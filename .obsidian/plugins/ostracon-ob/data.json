@@ -9734,6 +9734,30 @@
   ],
   "logs": [
     {
+      "id": "log-mx1nranx-7d50e9695ba1",
+      "level": "info",
+      "message": "plugin loaded",
+      "at": "2026-11-29T09:49:58.077Z"
+    },
+    {
+      "id": "log-mx1nranl-fcf194b7ad88",
+      "level": "info",
+      "message": "ws listening on ws://[::1]:27123",
+      "at": "2026-11-29T09:49:58.065Z"
+    },
+    {
+      "id": "log-mx1nqei7-fd5c70a8933c",
+      "level": "info",
+      "message": "plugin loaded",
+      "at": "2026-11-29T09:49:16.399Z"
+    },
+    {
+      "id": "log-mx1nqehu-89daebcfdf44",
+      "level": "info",
+      "message": "ws listening on ws://[::1]:27123",
+      "at": "2026-11-29T09:49:16.386Z"
+    },
+    {
       "id": "log-mx068lbf-b9282f989c26",
       "level": "info",
       "message": "plugin loaded",
@@ -10308,30 +10332,6 @@
       "level": "info",
       "message": "ingested packet ostracon-mvfeexd3-z8ay1p",
       "at": "2026-10-19T15:12:51.987Z"
-    },
-    {
-      "id": "log-mvfe2ijb-d4d28057f1cf",
-      "level": "info",
-      "message": "ingested packet ostracon-mvfe8u9j-0sgg5g",
-      "at": "2026-10-19T15:08:07.127Z"
-    },
-    {
-      "id": "log-mvfe1v2j-82b2594678ad",
-      "level": "info",
-      "message": "ingested packet ostracon-mvfe86rh-qnkrle",
-      "at": "2026-10-19T15:07:36.715Z"
-    },
-    {
-      "id": "log-mvfe19p0-395ae6e3951a",
-      "level": "info",
-      "message": "ingested packet ostracon-mvfe7l6z-4menuk",
-      "at": "2026-10-19T15:07:09.012Z"
-    },
-    {
-      "id": "log-mvfdzpll-92eaed174124",
-      "level": "info",
-      "message": "device approved: mn-client-mvfe444u-gbqbkq",
-      "at": "2026-10-19T15:05:56.313Z"
     }
   ]
 }
