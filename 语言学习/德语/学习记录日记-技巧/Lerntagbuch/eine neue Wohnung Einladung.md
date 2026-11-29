@@ -1524,7 +1524,7 @@ b) Bei mir in der Nähe gibt es ________ (ein) ________ (Flohmarkt).
 
 %% col-start %%
 
-%% col-break:b:primary %%
+%% col-break:50,b:primary %%
 
 ### 第一部分：推测你本来想表达的中文
 
@@ -1536,8 +1536,7 @@ b) Bei mir in der Nähe gibt es ________ (ein) ________ (Flohmarkt).
 > ¹ ⁴ Liebe Nina, ¹ Ich freude mich über deiner Einladung. ² Ich als dein Freund habe eine heizlichen Glückwunsch, dass du eine neue wohung gefunden hast! ³ Für dich ist nicht nur eine neue Erfahrung des Anfang, sondern auch ist das bequemer Leben.
 > ⁴ Ich will nicht weiter warten und möchte bei dir jetzt komme, ⁵ aber tüte mir leid，nächst jeder tage habe ich viel Arbeit zu machen, ⁶ deshalb plane ich bei dir gegen 20 Uhr, weil ich bis 18 Uhr arbeite. ⁷ Was für Möbel brauchst du? ⁸ Neben bei mir habe eine flomarkt, ich möchte ein paar Möbel für dich wählen. ⁹ Wenn du nicht Antworten schreibst, will ich etaw Tasse für dich mirbingen. ¹⁰ Liebe Grüßen, Kai Tang
 
-%% col-break:b:primary %%
-
+%% col-break:50,b:primary %%
 
 ### 第三部分：最小改动版（🛡️ 保分版，全部改对即可 75+）
 
@@ -1551,7 +1550,6 @@ b) Bei mir in der Nähe gibt es ________ (ein) ________ (Flohmarkt).
 > vielen Dank für deine Einladung zu deiner Einweihungsparty – ich freue mich riesig für dich! ¹ Als dein Freund gratuliere ich dir von Herzen zu deiner neuen Wohnung – endlich hast du dein eigenes Zuhause! ² Für dich bedeutet der Umzug nicht nur einen neuen Lebensabschnitt, sondern auch deutlich mehr Wohnkomfort. ³
 > Ich kann es kaum abwarten, endlich bei dir vorbeizukommen – allerdings werde ich wohl erst gegen 20 Uhr bei dir eintreffen, da ich bis 18 Uhr im Büro bleiben muss. ⁴ ⁵ ⁶ Leider schaffe ich es nicht früher, denn in den kommenden Tagen bin ich beruflich stark eingespannt. ⁷ Sag mir einfach, was du noch brauchst – ich könnte dir ein paar Möbelstücke vom Flohmarkt mitbringen. ⁸ Falls du mir nicht rechtzeitig schreibst, bringe ich vorsichtshalber ein paar Gläser und Tassen mit. ⁹
 > Ich freue mich schon auf Samstag! Liebe Grüße, Kai ¹⁰
-
 
 %% col-end %%
 
