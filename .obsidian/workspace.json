@@ -15,7 +15,7 @@
               "state": {
                 "file": "语言学习/德语/学习记录日记-技巧/Lerntagbuch/未命名思维导图.md",
                 "mode": "source",
-                "source": false,
+                "source": true,
                 "backlinks": false
               },
               "icon": "lucide-file",
@@ -413,7 +413,7 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "c20a4fd8c37a0a7e",
+  "active": "2b7d9ed99bedcde7",
   "lastOpenFiles": [
     "语言学习/德语/公共知识语法/10句型/疑问句/各种疑问句区别.md",
     "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/als和疑问代词作关系代词.md",
