@@ -114,13 +114,48 @@
       "codeMode": false,
       "presetPlugins": "",
       "cliPath": "",
-      "cliPathsByHost": {},
+      "cliPathsByHost": {
+        "device-ab326a8661d4f6bb0720f1fc894ed3b61c53771ba8700d41c553b29ba1d4a69f": "D:\\Users\\17741\\AppData\\Local\\Programs\\DeepSeek Harness"
+      },
       "environmentVariables": "",
-      "environmentHash": "",
-      "visibleModels": [],
+      "environmentHash": "runtime-input:v1:6c0b292404ea93a5370d808e254a1338b57c83a3bb78400f66f478c5f113fc2d",
+      "visibleModels": [
+        "deepseek:deepseek-official/deepseek-flash"
+      ],
       "modelAliases": {},
       "preferredReasoningByModel": {},
-      "selectedModels": [],
+      "selectedModels": [
+        {
+          "encodedId": "deepseek:deepseek-official/deepseek-flash",
+          "provider": "deepseek-official",
+          "providerName": "DeepSeek",
+          "id": "deepseek-flash",
+          "label": "DeepSeek-V4.1-Flash",
+          "reasoning": [
+            {
+              "id": "off",
+              "name": "Off",
+              "description": "Use for simple tasks that do not need reasoning."
+            },
+            {
+              "id": "low",
+              "name": "Low",
+              "description": "Prefer for routine or latency-sensitive tasks."
+            },
+            {
+              "id": "high",
+              "name": "High",
+              "description": "The default balance for most tasks."
+            },
+            {
+              "id": "max",
+              "name": "Max",
+              "description": "Reserve for the hardest quality-first tasks."
+            }
+          ],
+          "available": true
+        }
+      ],
       "installationMethodsByHost": {},
       "wslDistroOverridesByHost": {}
     },

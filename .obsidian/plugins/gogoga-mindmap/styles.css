@@ -111,15 +111,17 @@ body { --gg-mm-styles-loaded: 1; }
   left: 0;
   top: 0;
   transform-origin: 0 0;
-  /* will-change 由 canvas.ts 在平移/缩放时临时加、停手后摘掉；常驻会让放大后的文字糊 */
+  /* 不常驻 will-change：会让放大后的文字糊。手机上平移时由 canvas.ts holdLayer 临时加；电脑上不加（大图加了反而卡，t_benchpan） */
 }
 
 .mm-edges {
   position: absolute;
   left: 0;
   top: 0;
-  width: 1px;
-  height: 1px;
+  /* 不能用 1px：屏幕倍率是小数（安卓平板常见 1.75、2.25）时 1px 不是整数个设备像素，安卓 WebView 会把整层连线按取整后的尺寸缩放，
+     线和节点越往外错得越多（B 站、GitHub #62）。安卓的倍率都是 dpi/160，160px 乘上去一定是整数 */
+  width: 160px;
+  height: 160px;
   overflow: visible;
   pointer-events: none;
 }
@@ -317,7 +319,9 @@ body { --gg-mm-styles-loaded: 1; }
 .gg-mm-root.is-editable .mm-summary { cursor: pointer; }
 .mm-summary.is-active { border-color: var(--mm-selection); box-shadow: 0 0 0 1px var(--mm-selection); }
 .mm-summary.is-editing .mm-summary-text { overflow: visible; text-overflow: clip; }
+/* 编辑时宽度跟着内容走：绝对定位的框默认按最小内容收缩，CodeMirror 的 break-spaces 会一个字折一行（B 站 11-26） */
 .mm-summary.is-editing {
+  width: max-content;
   max-width: none;
   cursor: text;
   user-select: text;
@@ -362,6 +366,7 @@ body { --gg-mm-styles-loaded: 1; }
 .mm-box-title.is-editing,
 .mm-box-title:hover { opacity: 1; }
 .mm-box-title.is-editing {
+  width: max-content;
   overflow: visible;
   text-overflow: clip;
   max-width: none !important;
@@ -459,6 +464,8 @@ body { --gg-mm-styles-loaded: 1; }
   /* 连着的几个空格照原样显示：编辑时是 pre-wrap，显示时合成一个，两边长短不一样（群里反馈） */
   white-space: pre-wrap;
 }
+/* 空的主题也占一行字的高度：不然刚建出来只有内边距那么高，一进编辑就撑高，整张图上下各挪一次（大图上要几百毫秒，t_bench） */
+.mm-label:empty::before { content: "\200b"; }
 .gg-mm-node.is-editing .mm-label {
   cursor: text;
   user-select: text;
@@ -488,6 +495,10 @@ body { --gg-mm-styles-loaded: 1; }
 .mm-has-editor .mm-ed-code { padding: 0 0.3em; border-radius: 3px; background: rgba(127, 127, 127, 0.18); font-family: var(--font-monospace, monospace); }
 .mm-has-editor .mm-ed-mark { background: rgba(255, 210, 0, 0.45); border-radius: 2px; }
 .mm-has-editor .mm-ed-syntax { opacity: 0.45; }
+/* 链接（[[笔记]]、[文字](网址)、正在打的 [[…）和渲染出来的链接同色；深色底的节点和渲染时一样改用下划线 */
+.mm-has-editor .mm-ed-link { color: var(--link-color, var(--mm-selection)); }
+.gg-mm-node[data-depth="0"] .mm-has-editor .mm-ed-link,
+.theme-dark .gg-mm-root[data-theme="rainbow"] .gg-mm-node[data-depth="1"] .mm-ed-link { color: inherit; text-decoration: underline; }
 /* 藏起来的标记两边 CodeMirror 会垫一个空图片，它会打断中文标点挤压（「）：」相邻时压掉半个字），编辑时比显示宽一截；去掉它 */
 .mm-has-editor img.cm-widgetBuffer { display: none; }
 .mm-label strong { font-weight: 700; }
@@ -1590,6 +1601,11 @@ body.gg-mm-outline-wrap .mm-outline-row > :not(.mm-outline-text) { margin-top: 0
 .mm-toolbar[data-pos="left"],
 .mm-toolbar[data-pos="right"] { max-height: calc(100% - 24px); overflow-y: auto; scrollbar-width: none; }
 .mm-toolbar::-webkit-scrollbar { display: none; }
+/* 收起工具栏（#61）：整条藏起来，同一个角落只留一个小把手，点它展开 */
+.mm-toolbar-handle { display: none; padding: 2px; }
+.gg-mm-root.is-toolbar-hidden > .mm-toolbar:not(.mm-toolbar-handle) { display: none; }
+.gg-mm-root.is-toolbar-hidden > .mm-toolbar-handle { display: flex; }
+.mm-toolbar-handle .mm-tool { width: 22px; height: 22px; }
 .mm-toolbar > * { flex-shrink: 0; }
 .mm-toolbar[data-pos="top"] { top: 12px; bottom: auto; }
 .mm-toolbar[data-pos="left"],
@@ -2903,6 +2919,23 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt.can-left.can-right:not(.is-freeze) .ggt-scroll { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--ggt-fade), #000 calc(100% - var(--ggt-fade)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--ggt-fade), #000 calc(100% - var(--ggt-fade)), transparent); }
 .ggt button.ggt-handle { touch-action: none; }
 
+/* ---------- 从右到左（Obsidian 设置「从右到左」、笔记或段落 dir=rtl，#23）：左右对调 ---------- */
+/* 外框：行手柄那 14px 留在右边，加号那 26px 留在左边 */
+.ggt.is-rtl { padding: 10px 14px calc(26px + var(--ggt-sb, 0px)) 26px; margin-left: 0; margin-right: -14px; }
+.ggt-center-host > .ggt.is-rtl:not(.is-full) { margin-right: -14px; margin-left: -26px; }
+/* 填充柄在选区左下角：左边、下边留出位置 */
+.ggt.is-rtl .ggt-scroll { padding: 0 0 12px 12px; margin: 0 0 -12px -12px; }
+.ggt.is-rtl .ggt-add-col { right: auto; left: 4px; }
+.ggt.is-rtl .ggt-add-col-first { left: auto; right: -12px; }
+.ggt.is-rtl .ggt-add-row, .ggt.is-rtl .ggt-add-row-first { left: 26px; right: 14px; }
+/* 冻结的第一列贴右边；往左滚开以后（can-right）右边那道阴影、左边的渐隐 */
+.ggt.is-rtl.is-freeze .ggt-table .ggt-cell.is-frozen { left: auto; right: 0; }
+.ggt.is-rtl.is-freeze.can-left .ggt-cell.is-frozen:not(.is-selected), .theme-dark .ggt.is-rtl.is-freeze.can-left .ggt-cell.is-frozen:not(.is-selected) { box-shadow: none; }
+.ggt.is-rtl.is-freeze.can-right .ggt-cell.is-frozen:not(.is-selected) { box-shadow: -6px 0 6px -6px rgba(0, 0, 0, 0.18); }
+.theme-dark .ggt.is-rtl.is-freeze.can-right .ggt-cell.is-frozen:not(.is-selected) { box-shadow: -6px 0 6px -6px rgba(0, 0, 0, 0.5); }
+.ggt.is-rtl.is-freeze.can-right .ggt-scroll { -webkit-mask-image: none; mask-image: none; }
+.ggt.is-rtl.is-freeze.can-left .ggt-scroll { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--ggt-fade)); mask-image: linear-gradient(to right, transparent, #000 var(--ggt-fade)); }
+
 /* 实时预览里包表格的那层默认带 contain: paint，会把伸到表格外面的行手柄、加号裁掉一半 */
 /* Obsidian 的规则是 .markdown-source-view.mod-cm6 .cm-content > [contenteditable="false"] { contain: paint !important }，要比它更具体才盖得住 */
 .markdown-source-view.mod-cm6 .cm-content > .ggt-lp[contenteditable="false"] { contain: none !important; }
@@ -3033,6 +3066,8 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt-secret-modal .ggt-secret-input { display: block; width: 100%; margin-bottom: 10px; }
 .ggt-secret-modal .ggt-secret-keychain-wrong { margin: 0 0 8px; padding: 6px 10px; border-radius: var(--radius-s); background: rgba(var(--color-orange-rgb), 0.12); color: var(--text-normal); font-size: var(--font-ui-small); }
 .ggt-secret-modal .ggt-secret-error { min-height: 1.4em; color: var(--text-error); font-size: var(--font-ui-small); }
+.ggt-secret-modal .ggt-secret-forgot { display: inline-block; margin-top: 4px; color: var(--text-muted); font-size: var(--font-ui-small); }
+.ggt-secret-modal .ggt-secret-forgot:hover { color: var(--text-accent); }
 .ggt-secret-modal .setting-item { border: none; padding-bottom: 0; }
 .ggt-cell .is-not-date { text-decoration: underline wavy color-mix(in srgb, var(--text-warning) 55%, transparent); text-decoration-skip-ink: none; text-underline-offset: 3px; }
 
@@ -3179,6 +3214,7 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt .ggt-input-cm .ggt-ed-code { padding: 0 0.3em; border-radius: 3px; background: rgba(127, 127, 127, 0.18); font-family: var(--font-monospace, monospace); }
 .ggt .ggt-input-cm .ggt-ed-mark { background: var(--text-highlight-bg, rgba(255, 210, 0, 0.45)); border-radius: 2px; color: inherit; }
 .ggt .ggt-input-cm .ggt-ed-syntax { opacity: 0.45; }
+.ggt .ggt-input-cm .ggt-ed-link { color: var(--link-color, var(--text-accent)); }
 .ggt .ggt-input-cm .ggt-ed-mark[data-highlight="red"] { background: var(--highlight-background-red, rgba(var(--color-red-rgb, 233, 49, 71), 0.3)); }
 .ggt .ggt-input-cm .ggt-ed-mark[data-highlight="orange"] { background: var(--highlight-background-orange, rgba(var(--color-orange-rgb, 236, 117, 0), 0.3)); }
 .ggt .ggt-input-cm .ggt-ed-mark[data-highlight="yellow"] { background: var(--highlight-background-yellow, rgba(var(--color-yellow-rgb, 224, 172, 0), 0.3)); }
@@ -3659,3 +3695,45 @@ body.gg-mm-zen-app.is-hidden-frameless:not(.is-fullscreen) .workspace-tabs.mod-t
 .menu .menu-item.mm-menu-why { color: var(--text-faint); cursor: help; }
 .menu .menu-item.mm-menu-why .menu-item-icon { color: var(--text-faint); }
 .menu .menu-item.mm-menu-why:hover, .menu .menu-item.mm-menu-why.selected { background-color: transparent; }
+
+/* ---------- 演示模式 ---------- */
+/* 讲到的节点、上级、子节点正常显示，其余淡掉；全图时（is-present-all）全部正常 */
+.gg-mm-root.is-presenting .gg-mm-node,
+.gg-mm-root.is-presenting .mm-edge,
+.gg-mm-root.is-presenting .mm-callout,
+.gg-mm-root.is-presenting .mm-note-card { transition: opacity 0.3s ease; }
+.gg-mm-root.is-presenting:not(.is-present-all) .gg-mm-node:not(.is-present-on),
+.gg-mm-root.is-presenting:not(.is-present-all) .mm-callout:not(.is-present-on),
+.gg-mm-root.is-presenting:not(.is-present-all) .mm-note-card:not(.is-present-on) { opacity: 0.14; }
+.gg-mm-root.is-presenting:not(.is-present-all) .mm-edge:not(.is-present-on) { opacity: 0.1; }
+/* 外框、概要括号、关联线、标注和备注的引线：只在全图时显示正常 */
+.gg-mm-root.is-presenting:not(.is-present-all) :is(.mm-boxes, .mm-summaries, .mm-rel, .mm-callout-tails, .mm-note-links, .mm-summary, .mm-box-title) { opacity: 0.12; transition: opacity 0.3s ease; }
+.gg-mm-root.is-presenting .gg-mm-node.is-present-ring { box-shadow: 0 0 0 3px var(--interactive-accent), 0 0 0 8px color-mix(in srgb, var(--interactive-accent) 20%, transparent) !important; }
+.gg-mm-root.is-presenting .gg-mm-node { cursor: pointer; }
+.gg-mm-root.is-presenting .mm-nodebar,
+.gg-mm-root.is-presenting .mm-crumbs,
+.gg-mm-root.is-presenting .mm-toggle { display: none !important; }
+.gg-mm-root .mm-present-bar { position: absolute; left: 50%; bottom: max(16px, var(--mm-bottom-inset, 16px)); transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 4px; max-width: calc(100% - 32px); padding: 4px 6px; border-radius: 999px; background: var(--background-primary); border: 1px solid var(--background-modifier-border); box-shadow: var(--shadow-s); font-size: var(--font-ui-small); white-space: nowrap; overflow: hidden; box-sizing: border-box; }
+.gg-mm-root .mm-present-crumbs { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; padding: 0 6px; color: var(--text-muted); }
+.gg-mm-root .mm-present-crumb { overflow: hidden; text-overflow: ellipsis; max-width: 14em; flex-shrink: 1; min-width: 1.5em; }
+.gg-mm-root .mm-present-crumb.is-current { color: var(--text-normal); font-weight: 600; flex-shrink: 0; max-width: 20em; }
+.gg-mm-root .mm-present-crumb-sep { color: var(--text-faint); flex-shrink: 0; }
+.gg-mm-root .mm-present-count { padding: 0 8px; font-variant-numeric: tabular-nums; color: var(--text-muted); flex-shrink: 0; }
+.gg-mm-root button.mm-present-btn { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border-radius: 999px; background: transparent; box-shadow: none; color: var(--text-muted); cursor: pointer; flex-shrink: 0; }
+.gg-mm-root button.mm-present-btn:hover { background: var(--background-modifier-hover); color: var(--text-normal); }
+.gg-mm-root button.mm-present-btn.is-active { color: var(--interactive-accent); }
+.gg-mm-root button.mm-present-btn.is-disabled { opacity: 0.35; pointer-events: none; }
+.gg-mm-root .mm-present-progress { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--interactive-accent); transition: width 0.3s ease; }
+.is-mobile .gg-mm-root .mm-present-crumbs .mm-present-crumb:not(.is-current),
+.is-mobile .gg-mm-root .mm-present-crumbs .mm-present-crumb-sep { display: none; }
+
+/* ---------- 缩略图 ---------- */
+.gg-mm-root .mm-minimap { position: absolute; left: 12px; bottom: 12px; z-index: 2; overflow: hidden; border-radius: 8px; cursor: pointer; touch-action: none;
+  background: linear-gradient(var(--menu-background, var(--background-primary, #fff)), var(--menu-background, var(--background-primary, #fff))), var(--background-primary, #fff);
+  border: 1px solid var(--background-modifier-border, #e3e3e3); box-shadow: var(--shadow-s); }
+.gg-mm-root:not(.is-embedded) .mm-minimap { bottom: var(--mm-bottom-inset, 44px); }
+.gg-mm-root .mm-minimap canvas { display: block; }
+.gg-mm-root .mm-minimap-frame { position: absolute; box-sizing: border-box; border: 1.5px solid var(--interactive-accent); border-radius: 3px; background: color-mix(in srgb, var(--interactive-accent) 8%, transparent); pointer-events: none; }
+/* 禅模式、演示时不显示；工具栏放在左边时让开它 */
+.gg-mm-root.is-zen .mm-minimap { display: none; }
+.gg-mm-root:has(> .mm-toolbar[data-pos="left"]) .mm-minimap { left: 64px; }

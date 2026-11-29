@@ -206,6 +206,12 @@ var zh = {
   encRekeyFailed: "\u6709\u5185\u5BB9\u91CD\u65B0\u52A0\u5BC6\u5931\u8D25\uFF0C\u6CA1\u6709\u6539\u52A8\u4EFB\u4F55\u7B14\u8BB0\uFF0C\u4E3B\u5BC6\u7801\u6CA1\u53D8",
   encRekeyDone: "\u4E3B\u5BC6\u7801\u5DF2\u66F4\u6539\uFF1A{f} \u7BC7\u7B14\u8BB0\u91CC\u7684 {n} \u6BB5\u5185\u5BB9\u5DF2\u91CD\u65B0\u52A0\u5BC6\u3002",
   encRekeyKeychain: "\u94A5\u5319\u4E32\u91CC\u5B58\u7684\u4E3B\u5BC6\u7801\u4E5F\u8981\u6539\u6210\u65B0\u7684\u3002",
+  encForget: "\u5FD8\u8BB0\u4E3B\u5BC6\u7801\uFF0C\u91CD\u65B0\u8BBE\u7F6E",
+  encForgotLink: "\u5FD8\u4E86\u4E3B\u5BC6\u7801\uFF1F",
+  encForgetConfirm: "\u4E0D\u77E5\u9053\u539F\u6765\u7684\u4E3B\u5BC6\u7801\uFF0C\u4E5F\u53EF\u4EE5\u91CD\u65B0\u8BBE\u7F6E\u4E00\u4E2A\uFF0C\u4F46\u539F\u6765\u7684\u4E3B\u5BC6\u7801\u52A0\u5BC6\u7684\u5185\u5BB9\u5C31\u518D\u4E5F\u89E3\u4E0D\u5F00\u4E86\uFF1A\u5E93\u91CC {f} \u7BC7\u7B14\u8BB0\u4E2D\u6709 {n} \u6BB5\u52A0\u5BC6\u5185\u5BB9\uFF0C\u5B83\u4EEC\u4F1A\u539F\u6837\u7559\u5728\u7B14\u8BB0\u91CC\uFF0C\u65B0\u4E3B\u5BC6\u7801\u89E3\u4E0D\u5F00\u3002\u786E\u5B9A\u91CD\u65B0\u8BBE\u7F6E\uFF1F",
+  encForgetConfirmEmpty: "\u5E93\u91CC\u6CA1\u6709\u627E\u5230\u52A0\u5BC6\u5185\u5BB9\u3002\u91CD\u65B0\u8BBE\u7F6E\u4E00\u4E2A\u4E3B\u5BC6\u7801\uFF1F",
+  encForgetGo: "\u91CD\u65B0\u8BBE\u7F6E",
+  encForgetDone: "\u5DF2\u8BBE\u7F6E\u65B0\u7684\u4E3B\u5BC6\u7801\u3002",
   encCell: "\u52A0\u5BC6",
   decryptCell: "\u53D6\u6D88\u52A0\u5BC6",
   encDecryptCellConfirm: "\u628A\u9009\u4E2D\u7684\u683C\u5B50\u89E3\u5BC6\u6210\u660E\u6587\u5199\u56DE\u7B14\u8BB0\uFF1F\u4E4B\u540E\u4E0D\u7528\u4E3B\u5BC6\u7801\u4E5F\u80FD\u770B\u5230\u8FD9\u4E9B\u5185\u5BB9\u3002",
@@ -468,6 +474,12 @@ var en = {
   encRekeyFailed: "Something couldn't be re-encrypted, so no notes were changed and the master password stays the same.",
   encRekeyDone: "Master password changed: {n} items in {f} notes were re-encrypted.",
   encRekeyKeychain: "Update the master password saved in the keychain too.",
+  encForget: "Forgot master password, set a new one",
+  encForgotLink: "Forgot the master password?",
+  encForgetConfirm: "You can set a new master password without the old one, but anything encrypted with the old one can never be decrypted again: {n} encrypted items in {f} notes will stay in your notes as they are, and the new password can't open them. Set a new master password?",
+  encForgetConfirmEmpty: "No encrypted content was found in the vault. Set a new master password?",
+  encForgetGo: "Set new password",
+  encForgetDone: "New master password set.",
   encCell: "Encrypt",
   decryptCell: "Remove encryption",
   encDecryptCellConfirm: "Decrypt the selected cells and save them as plain text in the note? Anyone can then read them without the master password.",
@@ -3180,6 +3192,34 @@ function clearOnce(text, start, end) {
   return { text: out, start: ns, end: ne };
 }
 
+// src/core/paste-link.ts
+var URL_RE = /^(?:[a-z][a-z0-9+.-]*:\/\/\S+|(?:mailto|tel|obsidian):\S+)$/i;
+var POSIX_PATH_RE = /^\/[^/\s][^\n]*\/[^\n]*[^/\s]$/;
+var WIN_PATH_RE = /^[a-z]:[\\/][^\n]*$/i;
+var UNC_PATH_RE = /^\\\\[^\\\s]+\\[^\n]+$/;
+function escapeDest(s) {
+  return s.replace(/[\s()<>]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0"));
+}
+function linkDestination(clip) {
+  const s = clip.trim();
+  if (!s || s.includes("\n")) return null;
+  if (URL_RE.test(s)) return escapeDest(s);
+  let path = null;
+  if (POSIX_PATH_RE.test(s)) path = s;
+  else if (WIN_PATH_RE.test(s)) path = "/" + s.replace(/\\/g, "/");
+  else if (UNC_PATH_RE.test(s)) path = s.replace(/\\/g, "/").replace(/^\/\//, "");
+  if (path === null) return null;
+  return "file://" + escapeDest(path.replace(/%/g, "%25"));
+}
+function linkableLabel(selected) {
+  return !!selected.trim() && !/[\n[\]]/.test(selected);
+}
+function pastedLink(selected, clip) {
+  if (!linkableLabel(selected)) return null;
+  const dest = linkDestination(clip);
+  return dest ? `[${selected}](${dest})` : null;
+}
+
 // src/editor/cell-input.ts
 var import_state2 = require("@codemirror/state");
 var import_view2 = require("@codemirror/view");
@@ -3234,11 +3274,48 @@ function marksFor(prefix) {
   }
   return m;
 }
+var linkMarks = /* @__PURE__ */ new Map();
+function linkMark(prefix) {
+  let d = linkMarks.get(prefix);
+  if (!d) linkMarks.set(prefix, d = import_view.Decoration.mark({ class: `${prefix}-link` }));
+  return d;
+}
 function contentMark(span, prefix) {
   if (span.kind === "color") return import_view.Decoration.mark({ attributes: { style: `color: ${span.color}` } });
   if (span.highlight) return import_view.Decoration.mark({ class: `${prefix}-mark`, attributes: { "data-highlight": span.highlight } });
   if (span.kind === "bg") return import_view.Decoration.mark({ class: `${prefix}-mark`, attributes: { style: `background: ${span.color}` } });
   return marksFor(prefix).kinds[span.kind];
+}
+function linkRanges(text, caret, code = []) {
+  const out = [];
+  const inCode = (p) => code.some((c) => p >= c.from && p < c.to);
+  const re = /!?\[\[([^[\]\n]*)\]\]|\[([^[\]\n]+)\]\(([^()\s]+)\)/g;
+  let lastEnd = 0;
+  for (let m; m = re.exec(text); ) {
+    const a = m.index;
+    const b = a + m[0].length;
+    if (inCode(a)) continue;
+    lastEnd = Math.max(lastEnd, b);
+    if (m[1] !== void 0) {
+      const open = m[0].startsWith("!") ? 3 : 2;
+      out.push({ syntax: [[a, a + open], [b - 2, b]], textFrom: a + open, textTo: b - 2 });
+    } else {
+      const labelEnd = a + 1 + m[2].length;
+      out.push({ syntax: [[a, a + 1], [labelEnd, b]], textFrom: a + 1, textTo: labelEnd });
+    }
+  }
+  if (caret !== null) {
+    const before = text.slice(0, caret);
+    const open = before.lastIndexOf("[[");
+    if (open >= lastEnd && open >= 0 && !inCode(open)) {
+      const q = before.slice(open + 2);
+      if (!q.includes("]]") && !q.includes("\n") && !out.some((l) => open >= l.syntax[0][0] && open < l.syntax[l.syntax.length - 1][1])) {
+        const from = open > 0 && text[open - 1] === "!" ? open - 1 : open;
+        out.push({ syntax: [[from, open + 2]], textFrom: open + 2, textTo: caret });
+      }
+    }
+  }
+  return out;
 }
 function build(state) {
   const deco = [];
@@ -3246,7 +3323,15 @@ function build(state) {
   const all = state.facet(hideAll);
   const prefix = state.facet(prefixFacet);
   const SYNTAX = marksFor(prefix).syntax;
-  for (const span of formatSpans(state.doc.toString())) {
+  const text = state.doc.toString();
+  const spans = formatSpans(text);
+  const sel = state.selection.main;
+  const LINK = linkMark(prefix);
+  for (const l of linkRanges(text, sel.empty ? sel.head : null, spans.filter((x) => x.kind === "code"))) {
+    for (const [a, b] of l.syntax) if (b > a) deco.push(SYNTAX.range(a, b));
+    if (l.textTo > l.textFrom) deco.push(LINK.range(l.textFrom, l.textTo));
+  }
+  for (const span of spans) {
     deco.push(contentMark(span, prefix).range(span.innerFrom, span.innerTo));
     if (!all && revealed(span, state.selection.ranges)) {
       deco.push(SYNTAX.range(span.from, span.innerFrom), SYNTAX.range(span.innerTo, span.to));
@@ -3258,6 +3343,8 @@ function build(state) {
   }
   return { deco: import_view.Decoration.set(deco, true), atomic: import_view.Decoration.set(atomic, true) };
 }
+var redrawRange = import_state.StateEffect.define();
+var REDRAW = import_view.Decoration.mark({ attributes: { "data-redraw": "" } });
 var dragEnded = import_state.StateEffect.define();
 var livePreview = import_view.ViewPlugin.fromClass(
   class {
@@ -3276,15 +3363,39 @@ var livePreview = import_view.ViewPlugin.fromClass(
         this.dragging = false;
         queueMicrotask(() => this.view.dom.isConnected && this.view.dispatch({ effects: dragEnded.of(null) }));
       };
+      /**
+       * 输入法上屏后重画光标所在的链接（B 站 FORMORE：[[ 后用输入法打汉字，字是灰的，要多打几个才变链接色）。
+       * Chrome 把上屏的字塞进紧挨着的那个 DOM 节点，常常是灰色的 [[ 记号那层；CodeMirror 为了不打断组字不重画这个节点，
+       * 装饰对了、样子还是旧的，要等后面装饰变了才顺带重画。组字结束后给这段链接临时多套一层装饰，逼它重画。
+       * 不改文字：原样替换一次虽然也能重画，但不进历史的替换会把历史里这段的输入吞掉，撤销就撤不了
+       */
+      this.onCompositionEnd = () => {
+        setTimeout(() => {
+          const view = this.view;
+          if (!view.dom.isConnected || view.composing) return;
+          const sel = view.state.selection.main;
+          if (!sel.empty) return;
+          const end = (l) => Math.max(l.textTo, l.syntax[l.syntax.length - 1][1]);
+          const hit = linkRanges(view.state.doc.toString(), sel.head).find((l) => l.syntax[0][0] <= sel.head && sel.head <= end(l));
+          if (hit) view.dispatch({ effects: redrawRange.of({ from: hit.syntax[0][0], to: end(hit) }) });
+        });
+      };
       ({ deco: this.deco, atomic: this.atomic } = build(view.state));
+      view.contentDOM.addEventListener("compositionend", this.onCompositionEnd);
       view.contentDOM.addEventListener("mousedown", this.onDown);
       view.dom.ownerDocument.addEventListener("mouseup", this.onUp, true);
     }
     update(update) {
       const ended = update.transactions.some((tr) => tr.effects.some((e) => e.is(dragEnded)));
-      if (update.docChanged || ended || update.selectionSet && !this.dragging) ({ deco: this.deco, atomic: this.atomic } = build(update.state));
+      let redraw = null;
+      for (const tr of update.transactions) for (const e of tr.effects) if (e.is(redrawRange)) redraw = e.value;
+      if (update.docChanged || ended || redraw || update.selectionSet && !this.dragging) ({ deco: this.deco, atomic: this.atomic } = build(update.state));
+      if (redraw && redraw.to > redraw.from && redraw.to <= update.state.doc.length) {
+        this.deco = this.deco.update({ add: [REDRAW.range(redraw.from, redraw.to)] });
+      }
     }
     destroy() {
+      this.view.contentDOM.removeEventListener("compositionend", this.onCompositionEnd);
       this.view.contentDOM.removeEventListener("mousedown", this.onDown);
       this.view.dom.ownerDocument.removeEventListener("mouseup", this.onUp, true);
     }
@@ -3412,13 +3523,47 @@ var TextareaInput = class {
     if (!ta.isConnected) return null;
     const cs = (doc.defaultView ?? window).getComputedStyle(ta);
     const div = doc.body.appendChild(doc.createElement("div"));
-    for (const p of ["box-sizing", "width", "padding-top", "padding-right", "padding-bottom", "padding-left", "border-top-width", "border-right-width", "border-bottom-width", "border-left-width", "border-style", "font-family", "font-size", "font-weight", "font-style", "letter-spacing", "line-height", "text-transform", "word-spacing", "tab-size", "text-indent", "word-break", "overflow-wrap"])
+    for (const p of ["box-sizing", "width", "padding-top", "padding-right", "padding-bottom", "padding-left", "border-top-width", "border-right-width", "border-bottom-width", "border-left-width", "border-style", "font-family", "font-size", "font-weight", "font-style", "letter-spacing", "line-height", "text-transform", "word-spacing", "tab-size", "text-indent", "word-break", "overflow-wrap", "direction", "text-align"])
       div.style.setProperty(p, cs.getPropertyValue(p));
     div.className = "ggt-caret-mirror";
     return { div, cs };
   }
   visibleSelection() {
     return { from: this.el.selectionStart, to: this.el.selectionEnd };
+  }
+  posAt(x, y) {
+    const ta = this.el;
+    const text = ta.value;
+    if (!text || text.length > 5e3) return null;
+    const mm = this.mirror();
+    if (!mm) return null;
+    const m = mm.div;
+    m.textContent = text;
+    const node = m.firstChild;
+    const tr = ta.getBoundingClientRect();
+    const k = ta.offsetWidth ? tr.width / ta.offsetWidth : 1;
+    const px = (x - tr.left) / k + ta.scrollLeft;
+    const py = (y - tr.top) / k + ta.scrollTop;
+    const mr = m.getBoundingClientRect();
+    const range = ta.ownerDocument.createRange();
+    let best = null;
+    let bestD = Infinity;
+    if (node) {
+      for (let i = 0; i <= text.length; i++) {
+        range.setStart(node, i);
+        range.setEnd(node, i);
+        const rects = range.getClientRects();
+        const r = rects.length ? rects[rects.length - 1] : range.getBoundingClientRect();
+        if (!r.height) continue;
+        const d = Math.abs((r.top + r.bottom) / 2 - mr.top - py) * 1e3 + Math.abs(r.left - mr.left - px);
+        if (d < bestD) {
+          bestD = d;
+          best = i;
+        }
+      }
+    }
+    m.remove();
+    return best;
   }
   atEdge(dir) {
     const ta = this.el;
@@ -3608,6 +3753,9 @@ var CodeMirrorInput = class {
   visibleSelection() {
     return visibleSelection(this.view);
   }
+  posAt(x, y) {
+    return this._view?.posAtCoords({ x, y }) ?? null;
+  }
   atEdge(dir) {
     const v = this._view;
     if (!v) return true;
@@ -3658,6 +3806,11 @@ var CodeMirrorInput = class {
     this._view = null;
   }
 };
+
+// src/editor/hbar-position.ts
+function hbarBottom(left, right, bottom, height, status) {
+  return status && left < status.right && right > status.left && bottom > status.top && bottom - height < status.bottom ? status.top : bottom;
+}
 
 // src/core/secret.ts
 var PREFIX_HIDDEN = "%%\u{1F510}\u03B3 ";
@@ -3790,6 +3943,16 @@ var ARROW_EDGE = {
   ArrowLeft: { edge: "left", dr: 0, dc: -1 },
   ArrowRight: { edge: "right", dr: 0, dc: 1 }
 };
+function lineIndexAt(v, lines, rev, extend = false) {
+  const n = lines.length;
+  if (!n) return 0;
+  const w = rev ? -v : v;
+  const L3 = rev ? lines.map((l) => ({ a: -l.b, b: -l.a })) : lines;
+  for (let i = 0; i < n; i++) if (w < L3[i].b) return i;
+  if (!extend) return n - 1;
+  const last = L3[n - 1];
+  return n - 1 + Math.ceil((w - last.b) / Math.max(20, last.b - last.a));
+}
 function secretCellsOf(t2) {
   const out = [];
   const end = rowCount(t2) - (hasTotal(t2) ? 1 : 0);
@@ -3843,6 +4006,18 @@ function keepBlankLines(md) {
     return !fence && inner && !l.trim() ? "&nbsp;" : l;
   }).join("\n");
 }
+function hardBreaks(md) {
+  if (!md.includes("\n")) return md;
+  const lines = md.split("\n");
+  let fence = false;
+  return lines.map((l, i) => {
+    const mark = /^\s*(```|~~~)/.test(l);
+    if (mark) fence = !fence;
+    if (mark || fence || i === lines.length - 1 || !l.trim()) return l;
+    const slashes = /\\*$/.exec(l)?.[0].length ?? 0;
+    return slashes % 2 === 1 ? l : `${l.replace(/[ \t]+$/, "")}  `;
+  }).join("\n");
+}
 var MIN_FIT_COL = 56;
 var PLAIN_RE = /^[\p{L}\p{N}\p{Zs},.;:!?'"()%+\-/@，。、；：！？“”‘’（）《》【】…—·]*$/u;
 function isPlainText(md) {
@@ -3886,6 +4061,8 @@ function popupParent(doc) {
 var TableEditor = class {
   constructor(parent, table, host) {
     this.host = host;
+    /** 表格按从右到左排（Obsidian 设置「从右到左」、笔记或段落 dir=rtl，#23）：横向的计算都翻过来 */
+    this.rtl = false;
     this.sel = null;
     /** 多格选区的另一头（拖选、Shift）；null 是只选了一格 */
     this.anchor = null;
@@ -4107,11 +4284,11 @@ var TableEditor = class {
       case "insert-row-below":
         this.apply(insertRows(tb, r.r2 + 1, rows), { r: r.r2 + 1, c: p.c });
         return true;
+      // 命令名里的左右是屏幕上的方向：从右到左的表格里左边是后面（#23）
       case "insert-col-left":
-        this.apply(insertCols(tb, r.c1, cols), { r: p.r, c: r.c1 });
-        return true;
       case "insert-col-right":
-        this.apply(insertCols(tb, r.c2 + 1, cols), { r: p.r, c: r.c2 + 1 });
+        if (id === "insert-col-left" !== this.syncDir()) this.apply(insertCols(tb, r.c1, cols), { r: p.r, c: r.c1 });
+        else this.apply(insertCols(tb, r.c2 + 1, cols), { r: p.r, c: r.c2 + 1 });
         return true;
       case "duplicate-row":
         if (p.r === 0) return false;
@@ -4239,8 +4416,10 @@ var TableEditor = class {
       if (this.destroyed) return;
       if (!this.outer) this.findOuter?.();
       const sc = this.scroller;
-      this.root.classList.toggle("can-left", sc.scrollLeft > 1);
-      this.root.classList.toggle("can-right", sc.scrollLeft + sc.clientWidth < sc.scrollWidth - 1);
+      this.syncDir();
+      const offset = this.leftOffset(sc);
+      this.root.classList.toggle("can-left", offset > 1);
+      this.root.classList.toggle("can-right", offset + sc.clientWidth < sc.scrollWidth - 1);
       const bar = Math.max(0, sc.offsetHeight - sc.clientHeight);
       if (bar !== this.scrollbarH) {
         this.scrollbarH = bar;
@@ -4336,7 +4515,7 @@ var TableEditor = class {
             return;
           }
           const b = bar;
-          sc.scrollLeft = b.scrollLeft / Math.max(1, b.scrollWidth - b.clientWidth) * (sc.scrollWidth - sc.clientWidth);
+          this.setLeftOffset(sc, b.scrollLeft / Math.max(1, b.scrollWidth - b.clientWidth) * (sc.scrollWidth - sc.clientWidth));
         },
         { passive: true }
       );
@@ -4348,8 +4527,15 @@ var TableEditor = class {
     bar.classList.add("is-shown");
     bar.style.left = `${Math.round(left)}px`;
     bar.style.width = `${Math.round(w)}px`;
-    bar.style.top = `${Math.round(bottom - bar.offsetHeight)}px`;
-    const target = sc.scrollLeft / Math.max(1, sc.scrollWidth - sc.clientWidth) * Math.max(0, bar.scrollWidth - bar.clientWidth);
+    const status = this.root.ownerDocument.querySelector(".status-bar");
+    let statusRect = null;
+    if (status) {
+      const rect = status.getBoundingClientRect();
+      const style = win.getComputedStyle(status);
+      if (style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0) statusRect = rect;
+    }
+    bar.style.top = `${Math.round(hbarBottom(left, right, bottom, bar.offsetHeight, statusRect) - bar.offsetHeight)}px`;
+    const target = this.leftOffset(sc) / Math.max(1, sc.scrollWidth - sc.clientWidth) * Math.max(0, bar.scrollWidth - bar.clientWidth);
     if (Math.abs(bar.scrollLeft - target) > 1) {
       this.hbarSync = true;
       bar.scrollLeft = target;
@@ -4453,7 +4639,24 @@ var TableEditor = class {
     else this.root.style.removeProperty("--ggt-fs");
   }
   // ---------- 渲染 ----------
+  /** 看表格实际的文字方向（不读 Obsidian 的设置：整篇、某一段改了方向也算） */
+  syncDir() {
+    const rtl = this.root.isConnected && (this.root.ownerDocument.defaultView ?? window).getComputedStyle(this.root).direction === "rtl";
+    if (rtl !== this.rtl) {
+      this.rtl = rtl;
+      this.root.classList.toggle("is-rtl", rtl);
+    }
+    return rtl;
+  }
+  /** 横向滚动位置换成「离最左边多远」：从右到左时浏览器的 scrollLeft 是 0（最右）到负数 */
+  leftOffset(sc) {
+    return this.rtl ? sc.scrollWidth - sc.clientWidth + sc.scrollLeft : sc.scrollLeft;
+  }
+  setLeftOffset(sc, v) {
+    sc.scrollLeft = this.rtl ? v - (sc.scrollWidth - sc.clientWidth) : v;
+  }
   render() {
+    this.syncDir();
     const doc = this.root.ownerDocument;
     const hadFocus = this.input.hasFocus();
     const tb = this.table;
@@ -4627,11 +4830,11 @@ var TableEditor = class {
       if (!rest) return;
       const span = el.appendChild(el.ownerDocument.createElement("span"));
       span.className = "ggt-check-text";
-      if (this.host.renderMarkdown) this.host.renderMarkdown(span, keepBlankLines(rest));
+      if (this.host.renderMarkdown) this.host.renderMarkdown(span, hardBreaks(keepBlankLines(rest)));
       else span.textContent = rest;
       return;
     }
-    if (this.host.renderMarkdown && !isPlainText(md)) this.host.renderMarkdown(el, keepBlankLines(md));
+    if (this.host.renderMarkdown && !isPlainText(md)) this.host.renderMarkdown(el, hardBreaks(keepBlankLines(md)));
     else {
       el.textContent = md;
       if (this.host.renderMarkdown) el.dir = "auto";
@@ -4929,8 +5132,10 @@ var TableEditor = class {
     if (!r) return null;
     const top = this.lineBox(r.r1, true);
     const bottom = this.lineBox(r.r2, true);
-    const left = this.lineBox(r.c1, false);
-    const right = this.lineBox(r.c2, false);
+    const c1 = this.lineBox(r.c1, false);
+    const c2 = this.lineBox(r.c2, false);
+    const left = { a: Math.min(c1.a, c2.a) };
+    const right = { b: Math.max(c1.b, c2.b) };
     if (bottom.b > top.a && right.b > left.a) {
       const base2 = this.scroller.getBoundingClientRect();
       const k2 = this.scale();
@@ -4957,7 +5162,7 @@ var TableEditor = class {
   placeFill() {
     const box = !this.editing && !this.host.readonly && !this.folded() && !this.touched ? this.selBox() : null;
     this.fillHandle.classList.toggle("is-shown", !!box);
-    if (box) this.fillHandle.setAttribute("style", `left:${box.x + box.w - 4}px;top:${box.y + box.h - 4}px`);
+    if (box) this.fillHandle.setAttribute("style", `left:${this.rtl ? box.x - 4 : box.x + box.w - 4}px;top:${box.y + box.h - 4}px`);
   }
   /**
    * 十字高亮（设置里开，data-cross = select / hover）：把那一格所在的整行、整列铺一层淡色，看大表不串行。
@@ -4993,10 +5198,12 @@ var TableEditor = class {
     const tbm = y(tb.bottom);
     const frozen = this.root.classList.contains("is-freeze");
     let colLeft = left;
+    let colRight = right;
     if (frozen) {
       const f = this.grid[0]?.[0];
       const fw = f?.classList.contains("is-frozen") ? f.getBoundingClientRect().width / k : 0;
-      colLeft = Math.max(left, this.scroller.scrollLeft + fw);
+      if (this.rtl) colRight = Math.min(right, x(base.right) - fw);
+      else colLeft = Math.max(left, this.scroller.scrollLeft + fw);
       const own = this.grid[r1]?.[c1];
       const add = (el) => {
         if (!el || el === own || !el.classList.contains("is-frozen") || this.crossed.includes(el)) return;
@@ -5009,8 +5216,8 @@ var TableEditor = class {
     const rects = [
       [tl, top, left - tl, bottom - top],
       [right, top, tr - right, bottom - top],
-      [colLeft, tt, right - colLeft, top - tt],
-      [colLeft, bottom, right - colLeft, tbm - bottom]
+      [colLeft, tt, colRight - colLeft, top - tt],
+      [colLeft, bottom, colRight - colLeft, tbm - bottom]
     ];
     rects.forEach(([bx, by, bw, bh], i) => {
       const band = this.crossBands[i];
@@ -5424,6 +5631,9 @@ var TableEditor = class {
       if (!cell || target.closest("a, .tag, input, img, .ggt-secret-btn, .internal-embed")) return;
       if (Number(cell.dataset.r) !== this.sel.r || Number(cell.dataset.c) !== this.sel.c) return;
       this.startEdit(true);
+      if (!this.editing) return;
+      const pos = this.input.posAt(ev.clientX, ev.clientY);
+      if (pos !== null) this.input.setSelectionRange(pos, pos);
     });
     this.on(this.tableEl, "dblclick", (ev) => {
       const target = ev.target;
@@ -5633,7 +5843,8 @@ var TableEditor = class {
         ev.stopPropagation();
         return;
       }
-      const arrow = ARROW_EDGE[ev.key];
+      let arrow = ARROW_EDGE[ev.key];
+      if (arrow?.dc && this.syncDir()) arrow = { edge: arrow.edge === "left" ? "right" : "left", dr: 0, dc: -arrow.dc };
       if (arrow && !ev.shiftKey && !ev.altKey && !mod && this.input.atEdge(arrow.edge)) {
         ev.preventDefault();
         this.commit();
@@ -5681,12 +5892,13 @@ var TableEditor = class {
       case "ArrowDown":
         stop();
         return this.move(1, 0, false, ev.shiftKey);
+      // 从右到左的表格：← 往屏幕左边那一格走，也就是下一列（#23）
       case "ArrowLeft":
         stop();
-        return this.move(0, -1, false, ev.shiftKey);
+        return this.move(0, this.syncDir() ? 1 : -1, false, ev.shiftKey);
       case "ArrowRight":
         stop();
-        return this.move(0, 1, false, ev.shiftKey);
+        return this.move(0, this.syncDir() ? -1 : 1, false, ev.shiftKey);
       case "Tab":
         stop();
         return this.move(0, ev.shiftKey ? -1 : 1, true);
@@ -6418,11 +6630,7 @@ var TableEditor = class {
     const state = { plan: null, copy: ev.altKey };
     const rows = Array.from({ length: rowCount(this.table) }, (_, r) => this.lineBox(r, true));
     const cols = Array.from({ length: colCount(this.table) }, (_, c) => this.lineBox(c, false));
-    const indexAt = (v, lines) => {
-      for (let i = 0; i < lines.length; i++) if (v < lines[i].b) return i;
-      const last = lines[lines.length - 1];
-      return lines.length - 1 + Math.ceil((v - last.b) / Math.max(20, last.b - last.a));
-    };
+    const indexAt = (v, lines) => lineIndexAt(v, lines, lines === cols && this.rtl, true);
     const move = (e) => {
       state.copy = e.altKey;
       this.root.classList.toggle("is-fill-copy", e.altKey);
@@ -6475,10 +6683,7 @@ var TableEditor = class {
     const start = { r: src.r1, c: src.c1 };
     const rows = Array.from({ length: rowCount(this.table) }, (_, r) => this.lineBox(r, true));
     const cols = Array.from({ length: colCount(this.table) }, (_, c) => this.lineBox(c, false));
-    const indexAt = (v, lines) => {
-      for (let i = 0; i < lines.length; i++) if (v < lines[i].b) return i;
-      return lines.length - 1;
-    };
+    const indexAt = (v, lines) => lineIndexAt(v, lines, lines === cols && this.rtl);
     let last = "";
     const move = (e) => {
       const to = { r: Math.max(start.r, indexAt(e.clientY, rows)), c: Math.max(start.c, indexAt(e.clientX, cols)) };
@@ -6532,6 +6737,7 @@ var TableEditor = class {
       const last = lines[lines.length - 1];
       const size = Math.max(20, last.b - last.a);
       const k2 = i - (lines.length - 1);
+      if (lines === cols && this.rtl) return { a: last.a - k2 * size, b: last.a - (k2 - 1) * size };
       return { a: last.b + (k2 - 1) * size, b: last.b + k2 * size };
     };
     const r1 = plan.dir === "up" ? src.r1 - plan.count : plan.dir === "down" ? src.r2 + 1 : src.r1;
@@ -6540,8 +6746,10 @@ var TableEditor = class {
     const c2 = plan.dir === "right" ? src.c2 + plan.count : plan.dir === "left" ? src.c1 - 1 : src.c2;
     const top = ext(rows, Math.max(0, r1)).a;
     const bottom = ext(rows, r2).b;
-    const left = ext(cols, Math.max(0, c1)).a;
-    const right = ext(cols, c2).b;
+    const ca = ext(cols, Math.max(0, c1));
+    const cb = ext(cols, c2);
+    const left = Math.min(ca.a, cb.a);
+    const right = Math.max(ca.b, cb.b);
     const base = this.scroller.getBoundingClientRect();
     const k = this.scale();
     pv.setAttribute("style", `left:${(left - base.left) / k + this.scroller.scrollLeft}px;top:${(top - base.top) / k + this.scroller.scrollTop}px;width:${(right - left) / k}px;height:${(bottom - top) / k}px`);
@@ -6680,6 +6888,19 @@ var TableEditor = class {
   }
   onPaste(ev) {
     if (!this.sel || this.host.readonly || !ev.clipboardData) return;
+    if (this.editing && !this.input.composing) {
+      const from = this.input.selectionStart;
+      const to = this.input.selectionEnd;
+      const v = this.input.value;
+      const link = from !== to ? pastedLink(v.slice(from, to), ev.clipboardData.getData("text/plain")) : null;
+      if (link) {
+        ev.preventDefault();
+        this.input.value = v.slice(0, from) + link + v.slice(to);
+        this.input.setSelectionRange(from + link.length, from + link.length);
+        this.autosize();
+        return;
+      }
+    }
     const grid = this.editing ? null : gridFromClipboard(ev.clipboardData, this.root.ownerDocument);
     const image = this.host.saveImage && !(grid && (grid.length > 1 || grid[0].length > 1)) ? imageFrom(ev.clipboardData) : null;
     if (image) {
@@ -6770,10 +6991,7 @@ var TableEditor = class {
     let rows = [];
     let cols = [];
     let last = "";
-    const indexAt = (v, lines) => {
-      for (let i = 0; i < lines.length; i++) if (v < lines[i].b) return i;
-      return lines.length - 1;
-    };
+    const indexAt = (v, lines) => lineIndexAt(v, lines, lines === cols && this.rtl);
     const timer = window.setTimeout(() => {
       if (moved) return;
       pressed = true;
@@ -6816,8 +7034,9 @@ var TableEditor = class {
       const sc = this.scroller;
       if (sc.scrollWidth > sc.clientWidth + 1) {
         const r = sc.getBoundingClientRect();
-        if (lastX > r.right - EDGE && sc.scrollLeft < sc.scrollWidth - sc.clientWidth) dx = speed(lastX - (r.right - EDGE), EDGE);
-        else if (lastX < r.left + EDGE && sc.scrollLeft > 0) dx = -speed(r.left + EDGE - lastX, EDGE);
+        const offset = this.leftOffset(sc);
+        if (lastX > r.right - EDGE && offset < sc.scrollWidth - sc.clientWidth - 0.5) dx = speed(lastX - (r.right - EDGE), EDGE);
+        else if (lastX < r.left + EDGE && offset > 0.5) dx = -speed(r.left + EDGE - lastX, EDGE);
       }
       if (!this.outer) this.findOuter?.();
       const out = this.outer;
@@ -6911,10 +7130,10 @@ var TableEditor = class {
       const boxes = this.colBoxes();
       boxes.forEach((box, c) => {
         if (c >= c1 && c < c2) return;
-        const right = box.right;
-        if (hit < 0 && Math.abs(x - right) <= 4) {
+        const end = this.rtl ? box.left : box.right;
+        if (hit < 0 && Math.abs(x - end) <= 4) {
           hit = c;
-          at = right;
+          at = end;
         }
       });
     }
@@ -6946,7 +7165,8 @@ var TableEditor = class {
     const t2 = this.tableEl.getBoundingClientRect();
     const base = this.root.getBoundingClientRect();
     const k = this.scale();
-    const at = this.colBox(c).right;
+    const box = this.colBox(c);
+    const at = this.rtl ? box.left : box.right;
     bar.dataset.c = String(c);
     bar.setAttribute("style", `left:${(at - base.left) / k - 4}px;top:${(t2.top - base.top) / k}px;height:${t2.height / k}px`);
     const cb = cell.getBoundingClientRect();
@@ -6974,12 +7194,12 @@ var TableEditor = class {
     const move = (e) => {
       const r = this.resize;
       if (!r) return;
-      const w = Math.max(40, Math.round(r.startW + (e.clientX - r.startX) / k));
+      const w = Math.max(40, Math.round(r.startW + (e.clientX - r.startX) / k * (this.rtl ? -1 : 1)));
       r.col.style.width = `${w}px`;
       if (r.fitW) this.tableEl.style.width = `${r.fitW - r.startW + w}px`;
       const tr = this.tableEl.getBoundingClientRect();
       const base = this.root.getBoundingClientRect();
-      handle.setAttribute("style", `left:${startLeft + (w - r.startW)}px;top:${(tr.top - base.top) / k}px;height:${tr.height / k}px`);
+      handle.setAttribute("style", `left:${startLeft + (w - r.startW) * (this.rtl ? -1 : 1)}px;top:${(tr.top - base.top) / k}px;height:${tr.height / k}px`);
       if (grip) handle.style.setProperty("--ggt-grip-y", grip);
       this.placeHandles();
     };
@@ -7054,12 +7274,12 @@ var TableEditor = class {
       let slot = rects.length;
       for (let i = 0; i < rects.length; i++) {
         const mid = row ? rects[i].top + rects[i].height / 2 : rects[i].left + rects[i].width / 2;
-        if ((row ? y : x) < mid) {
+        if (row ? y < mid : this.rtl ? x > mid : x < mid) {
           slot = i;
           break;
         }
       }
-      const edge = slot < rects.length ? row ? rects[slot].top : rects[slot].left : row ? rects[rects.length - 1].bottom : rects[rects.length - 1].right;
+      const edge = slot < rects.length ? row ? rects[slot].top : this.rtl ? rects[slot].right : rects[slot].left : row ? rects[rects.length - 1].bottom : this.rtl ? rects[rects.length - 1].left : rects[rects.length - 1].right;
       const fromIdx = row ? from - 1 : from;
       const dest = slot > fromIdx ? slot - 1 : slot;
       return { index: row ? dest + 1 : dest, at: edge };
@@ -7156,7 +7376,8 @@ var TableEditor = class {
       const base2 = this.root.getBoundingClientRect();
       const tr = this.tableEl.getBoundingClientRect();
       const k2 = this.scale();
-      const x = Math.max(tr.left, vis.left);
+      this.syncDir();
+      const x = this.rtl ? Math.min(tr.right, vis.right) : Math.max(tr.left, vis.left);
       const y = Math.max(tr.top, vis.top);
       this.cornerBtn.setAttribute("style", `left:${(x - base2.left) / k2}px;top:${(y - base2.top) / k2}px`);
     }
@@ -7177,7 +7398,9 @@ var TableEditor = class {
       for (let c = 0; c < q.c && covered; c++) covered = isCovered(this.table, q.r, c);
       if (covered) return true;
       const el = this.cellEl(q);
-      return !!el && el.getBoundingClientRect().left <= vis.left + 1;
+      if (!el) return false;
+      const b = el.getBoundingClientRect();
+      return this.rtl ? b.right >= vis.right - 1 : b.left <= vis.left + 1;
     };
     const rowP = this.folded() ? null : (h && atRowStart(h) ? h : null) ?? lineRow ?? touchSel;
     const colP = (h && h.r < head ? h : null) ?? lineCol ?? touchSel;
@@ -7193,7 +7416,7 @@ var TableEditor = class {
         const rowMid = fr.top + fr.height / 2;
         if (rowMid < vis.top || rowMid > vis.bottom) this.rowHandle.classList.remove("is-shown");
         this.rowHandle.style.top = `${(rowMid - base.top) / k}px`;
-        this.rowHandle.style.left = `${(Math.max(fr.left, vis.left) - base.left) / k}px`;
+        this.rowHandle.style.left = `${((this.rtl ? Math.min(fr.right, vis.right) : Math.max(fr.left, vis.left)) - base.left) / k}px`;
         this.rowHandle.dataset.r = String(rowP.r);
         this.rowHandle.classList.toggle("is-fixed", rowP.r < headRows(this.table));
         this.rowHandle.dataset.c = String(rowP.c);
@@ -7367,12 +7590,13 @@ var TableEditor = class {
       if (!want(c0) && !want(c1)) continue;
       const r = el.getBoundingClientRect();
       if (!r.width) continue;
-      if (want(c0) && Number.isNaN(left[c0])) {
-        left[c0] = r.left;
+      const [startArr, endArr, startX, endX] = this.rtl ? [right, left, r.right, r.left] : [left, right, r.left, r.right];
+      if (want(c0) && Number.isNaN(startArr[c0])) {
+        startArr[c0] = startX;
         missing--;
       }
-      if (c1 < n && want(c1) && Number.isNaN(right[c1])) {
-        right[c1] = r.right;
+      if (c1 < n && want(c1) && Number.isNaN(endArr[c1])) {
+        endArr[c1] = endX;
         missing--;
       }
       if (missing <= 0) break;
@@ -7484,8 +7708,16 @@ var TableEditor = class {
       { title: t("sortAsc"), icon: "arrow-down-a-z", disabled: !canSortRows(tb) || colKindOf(tb, p.c) === "enc", why: colKindOf(tb, p.c) === "enc" ? t("whySortEnc") : t("whySortMerge"), run: () => this.apply(sortRows(tb, p.c, false, this.hasTotalRow(), this.dateParser()), p) },
       { title: t("sortDesc"), icon: "arrow-up-z-a", disabled: !canSortRows(tb) || colKindOf(tb, p.c) === "enc", why: colKindOf(tb, p.c) === "enc" ? t("whySortEnc") : t("whySortMerge"), run: () => this.apply(sortRows(tb, p.c, true, this.hasTotalRow(), this.dateParser()), p) },
       { separator: true },
-      { title: t("moveColLeft"), icon: "arrow-left", disabled: p.c === 0, run: () => this.apply(moveCol(tb, p.c, p.c - 1), { r: p.r, c: p.c - 1 }) },
-      { title: t("moveColRight"), icon: "arrow-right", disabled: p.c >= colCount(tb) - 1, run: () => this.apply(moveCol(tb, p.c, p.c + 1), { r: p.r, c: p.c + 1 }) },
+      // 菜单写的「左 / 右」是屏幕上的方向：从右到左的表格里左边是下一列（#23）
+      ...(() => {
+        const step = (dir) => () => this.apply(moveCol(tb, p.c, p.c + dir), { r: p.r, c: p.c + dir });
+        const [l, r] = this.rtl ? [1, -1] : [-1, 1];
+        const off = (dir) => dir < 0 ? p.c === 0 : p.c >= colCount(tb) - 1;
+        return [
+          { title: t("moveColLeft"), icon: "arrow-left", disabled: off(l), run: step(l) },
+          { title: t("moveColRight"), icon: "arrow-right", disabled: off(r), run: step(r) }
+        ];
+      })(),
       { separator: true },
       ...this.alignItems(p.c),
       ...widthOf(tb, p.c) != null ? [{ title: t("autoWidth"), icon: "move-horizontal", run: () => this.apply(setWidth(tb, p.c, null), p) }] : [],
@@ -7630,9 +7862,11 @@ var TableEditor = class {
     const left = this.isMulti() && r ? r.c1 : p.c;
     const rr = this.isMulti() && r ? r.c2 : right;
     const n = (key) => t(key).replace("{n}", String(k));
+    const before = () => this.apply(insertCols(tb, left, k), { r: p.r, c: left });
+    const after = () => this.apply(insertCols(tb, rr + 1, k), { r: p.r, c: rr + 1 });
     return [
-      { title: n(k > 1 ? "insertColsLeft" : "insertColLeft"), icon: "arrow-left-to-line", run: () => this.apply(insertCols(tb, left, k), { r: p.r, c: left }) },
-      { title: n(k > 1 ? "insertColsRight" : "insertColRight"), icon: "arrow-right-to-line", run: () => this.apply(insertCols(tb, rr + 1, k), { r: p.r, c: rr + 1 }) }
+      { title: n(k > 1 ? "insertColsLeft" : "insertColLeft"), icon: "arrow-left-to-line", run: this.rtl ? after : before },
+      { title: n(k > 1 ? "insertColsRight" : "insertColRight"), icon: "arrow-right-to-line", run: this.rtl ? before : after }
     ];
   }
   /** 列类型的二级菜单：普通、状态、多选、日期、数字、进度条，下面是这种类型的选项（日期写法、数字格式） */
@@ -8601,6 +8835,23 @@ ${after}` : nextBlank ? "" : "\n";
   editor.setCursor({ line: Math.min(editor.lineCount() - 1, end + (after ? 2 : 1)), ch: 0 });
 }
 
+// src/core/link-rank.ts
+var NAME_COLLATOR = new Intl.Collator("zh-Hans-u-co-pinyin", { numeric: true, sensitivity: "base" });
+function rankLinkTargets(list, query, max) {
+  const q = query.trim().toLowerCase();
+  const scored = [];
+  let notes = 0;
+  for (const t2 of list) {
+    const name = t2.name.toLowerCase();
+    const m = !q ? 0 : name === q ? 0 : name.startsWith(q) ? 1 : name.includes(q) ? 2 : `${t2.folder}/${name}`.toLowerCase().includes(q) ? 3 : -1;
+    if (m < 0) continue;
+    scored.push({ t: t2, s: m + (t2.isNote ? 0 : 0.5) });
+    if (t2.isNote) notes++;
+    if (!q && notes >= max) break;
+  }
+  return scored.sort((a, b) => a.s - b.s || (q ? NAME_COLLATOR.compare(a.t.name, b.t.name) : 0)).slice(0, max).map((x) => x.t);
+}
+
 // src/obsidian/host.ts
 var import_obsidian5 = require("obsidian");
 
@@ -8737,13 +8988,17 @@ var SecretBox = class {
   async doUnlock(samples) {
     const check = this.io.loadCheck();
     const checkEnv = check ? envelopeOf(check) : null;
-    const sample = checkEnv ? null : samples.map(envelopeOf).find((e) => e);
-    const target = checkEnv ?? sample ?? null;
+    let pool = check && checkEnv ? [check] : [...samples];
+    let targets = this.targetsOf(pool);
+    if (!targets.length && !checkEnv && this.io.findSamples) {
+      pool = await this.io.findSamples();
+      targets = this.targetsOf(pool);
+    }
     const verify = async (pw) => {
-      if (!target) return null;
-      const key = await deriveKey(pw, target.salt, target.iterations);
-      return await decryptData(key, target) !== null ? key : null;
+      for (const t2 of targets) if (await decryptData(await deriveKey(pw, t2.salt, t2.iterations), t2) !== null) return true;
+      return false;
     };
+    const target = targets.length ? targets : null;
     let password = null;
     let hint = "";
     const kept = this.io.remembered?.();
@@ -8754,8 +9009,8 @@ var SecretBox = class {
       password = r.password;
       hint = r.hint;
     } else {
-      const shownHint = check ? parseSecret(check)?.hint ?? "" : samples.map(parseSecret).find((p) => p?.hint)?.hint ?? "";
-      const r = await this.io.ask("unlock", shownHint, async (pw) => await verify(pw) !== null, !!kept);
+      const shownHint = check && checkEnv ? parseSecret(check)?.hint ?? "" : pool.map(parseSecret).find((p) => p?.hint)?.hint ?? "";
+      const r = await this.io.ask("unlock", shownHint, verify, !!kept);
       if (!r) return false;
       password = r.password;
       hint = shownHint;
@@ -8770,6 +9025,21 @@ var SecretBox = class {
     this.touch();
     this.notify();
     return true;
+  }
+  /** 拿来核对的几段：认得出的密文，salt 相同的只留一段（派生一次密钥 35ms 起，手机上更慢），最多 8 段 */
+  targetsOf(texts) {
+    const out = [];
+    const seen = /* @__PURE__ */ new Set();
+    for (const x of texts) {
+      const e = envelopeOf(x) ?? secretParts(x)?.map((p) => openData(p.data, p.v)).find((v) => v) ?? null;
+      if (!e) continue;
+      const id = `${toBase64(e.salt)}:${e.iterations}`;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      out.push(e);
+      if (out.length >= 8) break;
+    }
+    return out;
   }
   /** 锁上：忘掉密码、密钥、明文 */
   lock() {
@@ -8880,6 +9150,22 @@ var SecretBox = class {
       }
     };
   }
+  /**
+   * 忘了主密码：不用旧密码，直接设一个新的（输两遍 + 提示），换掉校验密文并用新密码解锁。
+   * 笔记里旧密码加密的内容原样不动，新密码解不开（peek 是 null）。取消返回 false，什么都不变
+   */
+  async reset() {
+    const r = await this.io.ask("setup", "", () => Promise.resolve(true));
+    if (!r) return false;
+    this.lock();
+    this.password = r.password;
+    this.salt = newSalt();
+    const key = await this.keyFor(this.salt, ITERATIONS);
+    this.io.saveCheck(writeSecret(await encryptData(key, this.salt, ITERATIONS, CHECK_TEXT), r.hint));
+    this.touch();
+    this.notify();
+    return true;
+  }
   /** 加密一格（要先解锁）：空的还是空的。顺手记下明文，画的时候不用再解 */
   async seal(text) {
     if (!text.trim()) return "";
@@ -8893,13 +9179,14 @@ var SecretBox = class {
 
 // src/obsidian/secret.ts
 var PasswordModal = class extends import_obsidian4.Modal {
-  constructor(app, mode, hint, verify, done, keychainWrong = false) {
+  constructor(app, mode, hint, verify, done, keychainWrong = false, onForgot) {
     super(app);
     this.mode = mode;
     this.hint = hint;
     this.verify = verify;
     this.done = done;
     this.keychainWrong = keychainWrong;
+    this.onForgot = onForgot;
     this.result = null;
   }
   onOpen() {
@@ -8920,6 +9207,15 @@ var PasswordModal = class extends import_obsidian4.Modal {
     const pw2 = setup ? field(t("encPassword2"), "password") : null;
     const hint = setup ? field(t("encHint"), "text") : null;
     const error = contentEl.createDiv({ cls: "ggt-secret-error" });
+    if (!setup && this.onForgot) {
+      const forgot = this.onForgot;
+      const link = contentEl.createEl("a", { text: t("encForgotLink"), cls: "ggt-secret-forgot", href: "#" });
+      link.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        this.close();
+        window.setTimeout(forgot, 0);
+      });
+    }
     let busy = false;
     const submit = async () => {
       if (busy) return;
@@ -8974,8 +9270,20 @@ function keychain(app) {
   return s && typeof s.getSecret === "function" ? s : null;
 }
 function makeSecretBox(app, settings, persist) {
-  return new SecretBox({
-    ask: (mode, hint, verify, keychainWrong) => new Promise((resolve) => new PasswordModal(app, mode, hint, verify, resolve, keychainWrong).open()),
+  const box = new SecretBox({
+    ask: (mode, hint, verify, keychainWrong) => new Promise(
+      (resolve) => new PasswordModal(app, mode, hint, verify, resolve, keychainWrong, () => void forgetMasterPassword(app, box, !!settings().secretKeychain)).open()
+    ),
+    findSamples: async () => {
+      const out = [];
+      for (const f of app.vault.getMarkdownFiles()) {
+        const text = await app.vault.cachedRead(f);
+        if (!text.includes("\u{1F510}")) continue;
+        out.push(...findSecrets(text));
+        if (out.length >= 50) break;
+      }
+      return out;
+    },
     loadCheck: () => settings().secretCheck ?? null,
     saveCheck: (check) => {
       settings().secretCheck = check;
@@ -8996,6 +9304,25 @@ function makeSecretBox(app, settings, persist) {
       return () => window.clearTimeout(id);
     }
   });
+  return box;
+}
+async function forgetMasterPassword(app, box, keychainUsed) {
+  await saveOpenNotes(app);
+  let n = 0;
+  let files = 0;
+  for (const f of app.vault.getMarkdownFiles()) {
+    const text = await app.vault.read(f);
+    if (!text.includes("\u{1F510}")) continue;
+    const segs = new Set(findSecrets(text)).size;
+    if (segs) {
+      n += segs;
+      files++;
+    }
+  }
+  const msg = n ? t("encForgetConfirm").replace("{n}", String(n)).replace("{f}", String(files)) : t("encForgetConfirmEmpty");
+  if (!await confirmBox(app, msg, t("encForgetGo"))) return;
+  if (!await box.reset()) return;
+  new import_obsidian4.Notice(t("encForgetDone") + (keychainUsed ? " " + t("encRekeyKeychain") : ""), 1e4);
 }
 async function changeMasterPassword(app, box, keychainUsed) {
   await saveOpenNotes(app);
@@ -9265,15 +9592,10 @@ function makeFactory(app, settings, persist = () => {
         formatColors: (root) => settings().formatBar || root?.closest(".mm-note-live") ? { text: FORMAT_TEXT_COLORS, highlight: FORMAT_HIGHLIGHT_COLORS } : null,
         colorMemory: () => colorMemory,
         dailyNote: () => dailyNote(app),
-        // [[ 补全：笔记按名字找（名字开头的排前面），插的是 Obsidian 生成的最短链接
+        // [[ 补全：排序和脑图一样（core/link-rank.ts），笔记排在图片等附件前面；插的是 Obsidian 生成的最短链接
         suggestLinks: (query) => {
-          const q = query.toLowerCase();
-          const files = app.vault.getFiles().filter((f) => f.basename.toLowerCase().includes(q));
-          files.sort((a, b) => Number(b.basename.toLowerCase().startsWith(q)) - Number(a.basename.toLowerCase().startsWith(q)) || a.basename.length - b.basename.length);
-          return files.slice(0, 12).map((f) => {
-            const text = app.metadataCache.fileToLinktext(f, sourcePath, true);
-            return text;
-          });
+          const files = app.vault.getFiles().sort((a, b) => b.stat.mtime - a.stat.mtime).map((f) => ({ file: f, name: f.extension === "md" ? f.basename : f.name, folder: f.parent && f.parent.path !== "/" ? f.parent.path : "", isNote: f.extension === "md" }));
+          return rankLinkTargets(files, query, 12).map((x) => app.metadataCache.fileToLinktext(x.file, sourcePath, true));
         },
         // # 补全：库里已有的标签
         suggestTags: (query) => {
@@ -10971,6 +11293,54 @@ function showUpdateNotice(plugin, opts, version, notes) {
 // src/whatsnew-data.ts
 var WHATS_NEW = [
   {
+    "version": "0.31.3",
+    "date": "2026-11-29",
+    "zh": "### \u4FEE\u590D\n- \u6253\u5F00 Obsidian \u7684\u300C\u4E25\u683C\u6362\u884C\u300D\u540E\uFF0C\u683C\u5B50\u91CC\u7528 Shift+\u56DE\u8F66\u5206\u7684\u884C\uFF0C\u9000\u51FA\u7F16\u8F91\u540E\u4F1A\u8FDE\u6210\u4E00\u884C\uFF0C\u5B9E\u65F6\u9884\u89C8\u548C\u9605\u8BFB\u89C6\u56FE\u90FD\u4F1A\uFF08B \u7AD9\u53CD\u9988\uFF09\u3002\u73B0\u5728\u4E0D\u7BA1\u5F00\u6CA1\u5F00\u8FD9\u4E2A\u8BBE\u7F6E\u90FD\u7167\u5E38\u5206\u884C\u3002\u53EA\u6539\u663E\u793A\uFF0C\u7B14\u8BB0\u5185\u5BB9\u4E0D\u53D8\u3002",
+    "en": `### Fixed
+- With Obsidian's "Strict line breaks" setting on, lines in a cell (Shift+Enter) ran together into one line once you stopped editing, in both Live Preview and Reading view (reported on Bilibili). They now always show as separate lines. Only the display changes; your notes stay as they are.`
+  },
+  {
+    "version": "0.31.2",
+    "date": "2026-11-29",
+    "zh": "### \u4FEE\u590D\n- \u7F16\u8F91\u683C\u5B50\u65F6\uFF08\u5F00\u7740\u300C\u7F16\u8F91\u683C\u5B50\u65F6\u76F4\u63A5\u663E\u793A\u683C\u5F0F\u300D\uFF09\uFF0C\u5728 `[[` \u540E\u9762\u7528\u8F93\u5165\u6CD5\u6253\u5B57\uFF0C\u4E0A\u5C4F\u7684\u5B57\u53EF\u80FD\u8FD8\u662F\u7070\u7684\uFF0C\u6CA1\u53D8\u6210\u94FE\u63A5\u8272\uFF08B \u7AD9\u53CD\u9988\uFF09\u3002\u73B0\u5728\u8F93\u5165\u6CD5\u4E00\u4E0A\u5C4F\u5C31\u5237\u65B0\u989C\u8272\u3002",
+    "en": '### Fixed\n- While editing a cell (with "Show formatting while editing a cell" on), text typed with an input method (such as Chinese pinyin) right after `[[` could stay gray instead of turning the link color (reported on Bilibili). Its color is now refreshed as soon as the input method commits the text.'
+  },
+  {
+    "version": "0.31.1",
+    "date": "2026-11-28",
+    "zh": "### \u6539\u8FDB\n- \u5F00\u7740\u300C\u5355\u51FB\u683C\u5B50\u76F4\u63A5\u7F16\u8F91\u300D\u65F6\uFF0C\u70B9\u4E00\u4E0B\u683C\u5B50\uFF0C\u5149\u6807\u843D\u5728\u70B9\u7684\u90A3\u4E2A\u5B57\u65C1\u8FB9\uFF0C\u4E0D\u518D\u603B\u662F\u8DD1\u5230\u6700\u540E\uFF1B\u60F3\u6539\u4E2D\u95F4\u7684\u5B57\u70B9\u4E00\u4E0B\u5C31\u884C\uFF08B \u7AD9\u53CD\u9988\uFF09\u3002\u53CC\u51FB\u8FDB\u7F16\u8F91\u8FD8\u662F\u653E\u5728\u6700\u540E\u3002",
+    "en": '### Changed\n- With "Edit a cell with a single click" on, the cursor now lands where you click instead of always at the end, so you can change text in the middle with one click (reported on Bilibili). Double-clicking still puts the cursor at the end.'
+  },
+  {
+    "version": "0.31.0",
+    "date": "2026-11-28",
+    "zh": "### \u4FEE\u590D\n- \u6253\u5F00 Obsidian \u7684\u300C\u4ECE\u53F3\u5230\u5DE6\u300D\u540E\uFF0C\u8868\u683C\u7684\u64CD\u4F5C\u662F\u53CD\u7684\uFF08#23\uFF09\u3002\u8868\u683C\u4ECE\u53F3\u5F80\u5DE6\u6392\u65F6\uFF0C\u4E0B\u9762\u8FD9\u4E9B\u73B0\u5728\u90FD\u6309\u5C4F\u5E55\u4E0A\u7684\u65B9\u5411\u6765\uFF1A\n  - \u65B9\u5411\u952E\uFF1A\u6309 \u2190 \u53BB\u5C4F\u5E55\u5DE6\u8FB9\u90A3\u4E00\u683C\uFF1B\u7F16\u8F91\u65F6\u5149\u6807\u5230\u4E86\u4E00\u7AEF\u518D\u6309\u65B9\u5411\u952E\uFF0C\u8DF3\u5230\u90A3\u4E00\u8FB9\u7684\u683C\u5B50\u3002\n  - \u62D6\u5217\u5BBD\uFF1A\u62D6\u6BCF\u4E00\u5217\u5DE6\u8FB9\u90A3\u6761\u7EBF\uFF0C\u5F80\u5DE6\u62D6\u53D8\u5BBD\uFF08\u4EE5\u524D\u6539\u7684\u662F\u65C1\u8FB9\u90A3\u4E00\u5217\uFF09\u3002\n  - \u884C\u624B\u67C4\u5728\u8868\u683C\u53F3\u8FB9\u5916\u9762\uFF0C\u6574\u8868\u83DC\u5355\u6309\u94AE\u5728\u53F3\u4E0A\u89D2\uFF0C\u586B\u5145\u67C4\u5728\u9009\u4E2D\u683C\u7684\u5DE6\u4E0B\u89D2\uFF0C\u52A0\u4E00\u5217\u7684\u6309\u94AE\u5728\u5DE6\u8FB9\u3002\n  - \u51BB\u7ED3\u9996\u5217\u8D34\u5728\u53F3\u8FB9\uFF1B\u6A2A\u5411\u6EDA\u52A8\u65F6\u4E24\u8FB9\u7684\u6E10\u9690\u3001\u6D6E\u52A8\u7684\u6A2A\u5411\u6EDA\u52A8\u6761\u8DDF\u7740\u8868\u683C\u8D70\u3002\n  - \u83DC\u5355\u91CC\u7684\u300C\u5728\u5DE6\u4FA7\u63D2\u5165\u5217\u300D\u300C\u5DE6\u79FB\u4E00\u5217\u300D\u7B49\u6309\u5C4F\u5E55\u4E0A\u7684\u5DE6\u53F3\u6765\u505A\u3002\n  - \u7528\u9F20\u6807\u3001\u624B\u6307\u6846\u9009\uFF0C\u62D6\u586B\u5145\u67C4\uFF0C\u62D6\u5217\u6362\u987A\u5E8F\uFF0C\u4E5F\u90FD\u6309\u4ECE\u53F3\u5F80\u5DE6\u7B97\u3002",
+    "en": `### Fixed
+- With Obsidian's "Right-to-left (RTL)" setting on, table interactions were reversed (#23). When a table is laid out right to left, these now follow the direction on screen:
+  - Arrow keys: \u2190 moves to the cell on the left of the screen; while editing, an arrow key at that end of the text jumps to the cell on that side.
+  - Column widths: drag a column's left edge, and dragging left widens it (before, the neighboring column changed).
+  - The row handle sits outside the table's right edge, the table menu button at the top-right corner, the fill handle at the bottom-left of the selection, and the add-column button on the left.
+  - A frozen first column sticks to the right; the side fades and the floating horizontal scrollbar follow the table when it scrolls sideways.
+  - Menu items such as "Insert column left" and "Move column left" use left and right as seen on screen.
+  - Selecting cells with the mouse or a finger, dragging the fill handle and dragging columns to reorder them all work right to left.`
+  },
+  {
+    "version": "0.30.1",
+    "date": "2026-11-28",
+    "zh": "### \u6539\u8FDB\n- \u7F16\u8F91\u683C\u5B50\u65F6\uFF08\u5F00\u7740\u300C\u7F16\u8F91\u683C\u5B50\u65F6\u76F4\u63A5\u663E\u793A\u683C\u5F0F\u300D\uFF09\uFF0C`[[\u7B14\u8BB0]]`\u3001`[\u6587\u5B57](\u7F51\u5740)` \u8FD9\u4E9B\u94FE\u63A5\u663E\u793A\u6210\u94FE\u63A5\u8272\uFF0C`[[`\u3001`]]` \u53D8\u6DE1\uFF0C\u548C Obsidian \u7F16\u8F91\u5668\u91CC\u4E00\u6837\uFF1B\u6B63\u5728\u6253\u7684 `[[\u2026` \u4E5F\u662F\u94FE\u63A5\u8272\uFF08B \u7AD9\u53CD\u9988\uFF09\u3002\n- \u8F93\u5165 `[[` \u7684\u8865\u5168\u91CC\uFF0C\u540D\u5B57\u5DEE\u4E0D\u591A\u65F6\u7B14\u8BB0\u6392\u5728\u56FE\u7247\u7B49\u9644\u4EF6\u524D\u9762\uFF0C\u6CA1\u6253\u5B57\u65F6\u6309\u6700\u8FD1\u4FEE\u6539\u6392\uFF08B \u7AD9\u53CD\u9988\uFF09\u3002\n\n### \u4FEE\u590D\n- \u7F16\u8F91\u683C\u5B50\u65F6\u9009\u4E2D\u6587\u5B57\u518D\u7C98\u8D34\u7F51\u5740\u6216\u672C\u5730\u6587\u4EF6\u8DEF\u5F84\uFF0C\u73B0\u5728\u4F1A\u53D8\u6210 `[\u6587\u5B57](\u7F51\u5740)`\uFF0C\u548C Obsidian \u81EA\u5E26\u7684\u8868\u683C\u4E00\u6837\uFF08B \u7AD9\u53CD\u9988\uFF09\u3002\u6CA1\u9009\u4E2D\u6587\u5B57\u65F6\u7167\u5E38\u7C98\u8D34\u3002\n- \u5BBD\u8868\u683C\u94FA\u5230\u7A97\u53E3\u53F3\u8FB9\u65F6\uFF0C\u53EF\u89C6\u533A\u5E95\u90E8\u6D6E\u51FA\u7684\u6A2A\u5411\u6EDA\u52A8\u6761\u4F1A\u76D6\u4F4F\u53F3\u4E0B\u89D2\u7684\u72B6\u6001\u680F\u3002\u73B0\u5728\u6EDA\u52A8\u6761\u62AC\u5230\u72B6\u6001\u680F\u4E0A\u9762\uFF0C\u72B6\u6001\u680F\u7167\u5E38\u80FD\u70B9\uFF08#21\uFF0C\u611F\u8C22 @zlzhang96\uFF09\u3002",
+    "en": "### Changed\n- While editing a cell (with \"Show formatting while editing a cell\" on), links such as `[[note]]` and `[text](url)` are shown in the link color with faded `[[` and `]]`, like in Obsidian's editor, including a `[[\u2026` you're still typing (reported on Bilibili).\n- In the `[[` suggestions, notes now come before images and other attachments with similar names, and with nothing typed yet they're listed by most recently modified (reported on Bilibili).\n\n### Fixed\n- Selecting text in a cell and pasting a URL or a local file path now turns it into `[text](url)`, as in Obsidian's own tables (reported on Bilibili). Without a selection it pastes as before.\n- When a wide table reached the right edge of the window, the floating horizontal scrollbar at the bottom of the view covered the status bar in the bottom-right corner. It now sits above the status bar, which stays clickable (#21, thanks @zlzhang96)."
+  },
+  {
+    "version": "0.30.0",
+    "date": "2026-11-27",
+    "zh": "### \u65B0\u589E\n- \u5FD8\u4E86\u4E3B\u5BC6\u7801\u53EF\u4EE5\u91CD\u65B0\u8BBE\u7F6E\uFF08\u7FA4\u53CB\u53CD\u9988\uFF1A\u5FD8\u4E86\u4E3B\u5BC6\u7801\uFF0C\u6309\u63D0\u793A\u600E\u4E48\u8F93\u90FD\u4E0D\u5BF9\uFF09\u3002\u8F93\u5165\u4E3B\u5BC6\u7801\u7684\u5F39\u6846\u91CC\u70B9\u300C\u5FD8\u4E86\u4E3B\u5BC6\u7801\uFF1F\u300D\uFF0C\u6216\u8005\u7528\u547D\u4EE4\u300C\u5FD8\u8BB0\u4E3B\u5BC6\u7801\uFF0C\u91CD\u65B0\u8BBE\u7F6E\u300D\uFF08\u8BBE\u7F6E\u9875\u4E5F\u6709\u8FD9\u4E00\u884C\uFF09\uFF0C\u4E0D\u7528\u8F93\u65E7\u5BC6\u7801\u5C31\u80FD\u8BBE\u4E00\u4E2A\u65B0\u7684\u3002\u5F00\u59CB\u524D\u4F1A\u8BF4\u660E\u5E93\u91CC\u6709\u51E0\u7BC7\u7B14\u8BB0\u3001\u51E0\u6BB5\u52A0\u5BC6\u5185\u5BB9\u4F1A\u518D\u4E5F\u89E3\u4E0D\u5F00\uFF1B\u786E\u8BA4\u540E\u7B14\u8BB0\u4E00\u4E2A\u5B57\u90FD\u4E0D\u6539\uFF0C\u65E7\u7684\u52A0\u5BC6\u5185\u5BB9\u539F\u6837\u7559\u7740\uFF0C\u53EA\u662F\u65B0\u4E3B\u5BC6\u7801\u89E3\u4E0D\u5F00\u3002\u4E4B\u540E\u52A0\u5BC6\u7684\u5185\u5BB9\u90FD\u7528\u65B0\u4E3B\u5BC6\u7801\u3002\u7528\u4E86\u94A5\u5319\u4E32\u7684\uFF0C\u8BB0\u5F97\u628A\u94A5\u5319\u4E32\u91CC\u5B58\u7684\u4E5F\u6539\u6210\u65B0\u5BC6\u7801\u3002\n\n### \u4FEE\u590D\n- \u6362\u4E86\u8BBE\u5907\u3001\u91CD\u88C5\u63D2\u4EF6\u540E\u63D2\u4EF6\u8BBE\u7F6E\u6CA1\u540C\u6B65\u8FC7\u6765\u65F6\uFF0C\u5728\u4E00\u5F20\u8FD8\u6CA1\u52A0\u5BC6\u8FC7\u7684\u8868\u91CC\u52A0\u5BC6\u4E00\u5217\uFF0C\u4F1A\u5F39\u300C\u8BBE\u7F6E\u4E3B\u5BC6\u7801\u300D\uFF0C\u8F93\u4E86\u522B\u7684\u5BC6\u7801\u5C31\u548C\u539F\u6765\u52A0\u5BC6\u7684\u5185\u5BB9\u5BF9\u4E0D\u4E0A\u4E86\u3002\u73B0\u5728\u4F1A\u5148\u627E\u5E93\u91CC\u5DF2\u6709\u7684\u52A0\u5BC6\u5185\u5BB9\uFF0C\u6709\u7684\u8BDD\u5F39\u300C\u8F93\u5165\u4E3B\u5BC6\u7801\u300D\uFF0C\u8981\u8F93\u539F\u6765\u7684\u4E3B\u5BC6\u7801\uFF08\u80FD\u89E3\u5F00\u5E93\u91CC\u5DF2\u6709\u5185\u5BB9\u7684\u5BC6\u7801\uFF09\u624D\u884C\u3002",
+    "en": `### Added
+- You can now set a new master password if you forgot the old one (reported in the user group: a forgotten master password and no way past the prompt). Click "Forgot the master password?" in the password prompt, or run "Forgot master password, set a new one" (also in settings), to set a new one without entering the old one. Before anything changes it tells you how many encrypted items in how many notes will no longer open. Your notes aren't modified: the old encrypted text stays as it is, the new password just can't open it. Everything you encrypt afterwards uses the new password. If you use the keychain, update the saved password there too.
+
+### Fixed
+- On a new device, or after reinstalling the plugin without its settings, encrypting a column in a table with no encrypted cells asked you to set a master password, so a different password there wouldn't match what you had already encrypted. It now looks for existing encrypted content in the vault first and, if there is any, asks for your master password instead (one that opens that content).`
+  },
+  {
     "version": "0.29.0",
     "date": "2026-11-26",
     "zh": "### \u6539\u8FDB\n- \u8868\u683C\u83DC\u5355\u91CC\u4E0D\u80FD\u7528\u7684\u9879\u4E0D\u518D\u53EA\u662F\u7070\u7740\u3001\u4E0D\u8BF4\u539F\u56E0\uFF08B \u7AD9\u53CD\u9988\uFF0C\u4EE5\u4E3A\u662F\u6536\u8D39\u7248\u624D\u80FD\u7528\uFF09\u3002\u6CA1\u4E1C\u897F\u53EF\u6E05\u7684\u300C\u6240\u6709\u5217\u6062\u590D\u81EA\u52A8\u5BBD\u5EA6\u300D\u300C\u6E05\u9664\u6240\u6709\u989C\u8272\u300D\u300C\u81EA\u52A8\u5217\u5BBD\u300D\u300C\u6E05\u7A7A\u5185\u5BB9\u300D\u300C\u4E0D\u5408\u8BA1\u300D\u4E0D\u518D\u51FA\u73B0\uFF0C\u7B49\u8BBE\u8FC7\u5217\u5BBD\u3001\u4E0A\u8FC7\u8272\u3001\u5199\u8FC7\u5B57\u3001\u8BBE\u8FC7\u5408\u8BA1\u624D\u6709\uFF1B\u300C\u589E\u52A0\u7F29\u8FDB\u300D\u300C\u51CF\u5C11\u7F29\u8FDB\u300D\u53EA\u663E\u793A\u80FD\u7528\u7684\u90A3\u4E2A\u3002\u6761\u4EF6\u4E0D\u76F4\u89C2\u7684\uFF08\u8868\u5934\u884C\u6570\u3001\u6298\u53E0\u8868\u683C\u3001\u5408\u5E76\u5355\u5143\u683C\u3001\u6392\u5E8F\u3001\u590D\u5236\u8868\u5934\u884C\u3001\u591A\u9009\u65F6\u52A0\u52FE\u9009\u6846\uFF09\u8FD8\u662F\u7070\u7684\uFF0C\u4F46\u9F20\u6807\u505C\u4E0A\u53BB\u4F1A\u8BF4\u660E\u539F\u56E0\uFF0C\u70B9\u4E00\u4E0B\u4E5F\u4F1A\u5F39\u63D0\u793A\uFF0C\u624B\u673A\u4E0A\u540C\u6837\u80FD\u770B\u5230\u3002\n- \u300C\u66F4\u65B0\u5185\u5BB9\u300D\u7A97\u53E3\u5E95\u90E8\u52A0\u4E86\u4E00\u884C\u652F\u6301\u8BF4\u660E\u548C\u300C\u8BF7\u6211\u559D\u676F\u5496\u5561\u300D\u6309\u94AE\uFF08\u6253\u5F00\u7231\u53D1\u7535\uFF09\uFF0C\u65C1\u8FB9\u300C\u597D\u7684\u300D\u5173\u7A97\u3002\u53EA\u5728\u8FD9\u4E2A\u7A97\u53E3\u91CC\u51FA\u73B0\uFF0C\u4E0D\u53E6\u5916\u5F39\u3002\n\n### \u4FEE\u590D\n- \u7528\u6A21\u677F\u65B0\u5EFA\u7B14\u8BB0\uFF08Templater\u3001\u9996\u9875\u770B\u677F\u3001\u65E5\u8BB0\u63D2\u4EF6\uFF09\u65F6\uFF0C\u8BCA\u65AD\u4F1A\u8BEF\u62A5\u300C\u5185\u5BB9\u4E00\u6B21\u5C11\u4E86\u4E09\u6210\u4EE5\u4E0A\u300D\uFF1A\u6A21\u677F\u91CC\u7684 `<% \u2026 %>` \u6362\u6210\u65E5\u671F\u3001\u94FE\u63A5\u540E\u53D8\u77ED\u4E86\u3002\u73B0\u5728\u6A21\u677F\u5C55\u5F00\u4E0D\u7B97\u5220\u51CF\uFF1B\u540C\u65F6\u771F\u5220\u6389\u4E86\u6B63\u6587\u7684\u7167\u6837\u4F1A\u63D0\u793A\u3002",
@@ -11008,52 +11378,6 @@ var WHATS_NEW = [
 
 ### Fixed
 - On Obsidian installed with an older installer (common on Windows, with an engine like Electron 25), the column-resize hit area and the crosshair highlight were shifted left, more so for columns further right (#22). These engines report column positions incorrectly, so positions are now taken from the cells in that case.`
-  },
-  {
-    "version": "0.26.0",
-    "date": "2026-11-24",
-    "zh": "### \u65B0\u589E\n- \u8BBE\u7F6E\u9875\u52A0\u4E86\u300C\u66F4\u6539\u4E3B\u5BC6\u7801\u300D\uFF0C\u548C\u547D\u4EE4\u9762\u677F\u91CC\u7684\u540C\u540D\u547D\u4EE4\u4E00\u6837\uFF08\u7FA4\u53CB\u627E\u4E0D\u5230\u5165\u53E3\uFF09\u3002\u8FD8\u6CA1\u52A0\u5BC6\u8FC7\u4EFB\u4F55\u5185\u5BB9\u65F6\u4E0D\u80FD\u70B9\u3002\n\n### \u6539\u8FDB\n- \u94A5\u5319\u4E32\u91CC\u9009\u7684\u90A3\u9879\u5B58\u7684\u4E0D\u662F\u4E3B\u5BC6\u7801\u65F6\uFF0C\u8F93\u5165\u4E3B\u5BC6\u7801\u7684\u5F39\u6846\u91CC\u4F1A\u8BF4\u660E\u300C\u94A5\u5319\u4E32\u91CC\u5B58\u7684\u4E0D\u662F\u4E3B\u5BC6\u7801\uFF0C\u6CA1\u6709\u7528\u4E0A\u300D\u3002\u4EE5\u524D\u6084\u6084\u8DF3\u8FC7\uFF0C\u7FA4\u53CB\u4EE5\u4E3A\u94A5\u5319\u4E32\u91CC\u7684\u5C31\u662F\u4E3B\u5BC6\u7801\uFF0C\u8F93\u4E86\u5374\u63D0\u793A\u5BC6\u7801\u4E0D\u5BF9\u3002\n- \u8F93\u5165\u4E3B\u5BC6\u7801\u7684\u5F39\u6846\u6807\u9898\u4ECE\u300C\u89E3\u9501\u52A0\u5BC6\u5185\u5BB9\u300D\u6539\u6210\u300C\u8F93\u5165\u4E3B\u5BC6\u7801\u300D\uFF1A\u52A0\u5BC6\u4E00\u5217\u65F6\u4E5F\u5F39\u5B83\uFF0C\u539F\u6765\u7684\u6807\u9898\u8BA9\u4EBA\u4EE5\u4E3A\u662F\u5728\u89E3\u5BC6\u3002\n- \u300C\u4E3B\u5BC6\u7801\u5B58\u5728\u94A5\u5319\u4E32\u91CC\u300D\u7684\u8BF4\u660E\u6539\u6E05\u695A\u4E86\uFF1A\u94A5\u5319\u4E32\u53EA\u662F\u66FF\u4F60\u8BB0\u4F4F\u4E3B\u5BC6\u7801\uFF0C\u4E0D\u4F1A\u8BBE\u7F6E\u6216\u6539\u6389\u4E3B\u5BC6\u7801\uFF0C\u5B58\u7684\u5FC5\u987B\u548C\u7B2C\u4E00\u6B21\u52A0\u5BC6\u65F6\u8BBE\u7684\u4E00\u6837\u3002\n\n### \u4FEE\u590D\n- \u683C\u5B50\u91CC\u6362\u884C\u5199\u7684\u5217\u8868\u5F85\u529E\uFF08`- [ ]`\uFF09\uFF0C\u70B9\u52FE\u9009\u6846\u53EA\u5728\u5C4F\u5E55\u4E0A\u6253\u4E86\u52FE\uFF0C\u7B14\u8BB0\u539F\u6587\u6CA1\u6539\uFF0C\u4E0B\u6B21\u8FDB\u7F16\u8F91\u6216\u91CD\u65B0\u6253\u5F00\u53C8\u5168\u53D8\u56DE\u672A\u5B8C\u6210\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u73B0\u5728\u70B9\u54EA\u4E00\u4E2A\u5C31\u6539\u539F\u6587\u91CC\u5BF9\u5E94\u7684\u90A3\u4E00\u6761\uFF0C\u80FD\u64A4\u9500\uFF1B\u5F00\u5934\u76F4\u63A5\u5199 `[ ]` \u7684\u7167\u65E7\u3002\n- \u5149\u6807\u5728\u5F69\u8272\u6587\u5B57\u7684\u5F00\u5934\u6216\u7ED3\u5C3E\u6309 Shift+Enter \u6362\u884C\uFF0C\u7F16\u8F91\u6846\u91CC\u4F1A\u9732\u51FA `</span>`\uFF08\u8111\u56FE\u7FA4\u53CB\u53CD\u9988\uFF0C\u683C\u5B50\u91CC\u4E5F\u4E00\u6837\uFF09\u3002\u73B0\u5728\u6362\u884C\u653E\u5728\u989C\u8272\u5916\u9762\uFF0C\u4E0D\u518D\u62C6\u51FA\u7A7A\u7684\u989C\u8272\u6807\u7B7E\u3002",
-    "en": '### Added\n- A "Change master password" item in settings, same as the command of that name (users couldn\'t find it). It\'s unavailable until something has been encrypted.\n\n### Changed\n- If the keychain entry you picked doesn\'t hold the master password, the password prompt now says it wasn\'t used. Before, it was skipped silently, so users thought the keychain password was the master password and got "Wrong password" when typing it.\n- The password prompt is now titled "Enter master password" instead of "Unlock encrypted content". It also appears when encrypting a column, and the old title made it look like decrypting.\n- Clearer description for "Master password from the keychain": the keychain only remembers your master password and doesn\'t set or change it, so the saved entry must match the password you set when you first encrypted something.\n\n### Fixed\n- Clicking a list task (`- [ ]`) inside a multi-line cell only ticked it on screen without changing the note, so it went back to unchecked the next time you edited the cell or reopened the note (reported in the user group). Clicking now updates that task in the note and can be undone. Cells that start with `[ ]` work as before.\n- Pressing Shift+Enter at the start or end of colored text showed a stray `</span>` in the editor (reported in the mind map user group; cells behaved the same). The line break now goes outside the color, without leaving an empty color tag behind.'
-  },
-  {
-    "version": "0.25.0",
-    "date": "2026-11-23",
-    "zh": "### \u65B0\u589E\n- \u8BBE\u7F6E\u300C\u9690\u85CF\u8868\u683C\u4E0A\u65B9\u7684\u7A7A\u884C\u300D\uFF08\u9ED8\u8BA4\u5173\uFF0CB \u7AD9\u5929\u5802\u9E1F0 \u7684\u5EFA\u8BAE\uFF09\uFF1AMarkdown \u89C4\u5B9A\u8868\u683C\u524D\u9762\u8981\u7A7A\u4E00\u884C\uFF0C\u5B9E\u65F6\u9884\u89C8\u91CC\u4F1A\u7559\u51FA\u4E00\u622A\u7A7A\u767D\uFF1B\u6253\u5F00\u540E\u85CF\u8D77\u6765\uFF0C\u8868\u683C\u7D27\u8D34\u7740\u4E0A\u9762\u7684\u6587\u5B57\uFF0C\u5149\u6807\u79FB\u5230\u8FD9\u4E00\u884C\u65F6\u7167\u5E38\u663E\u793A\u3002\u53EA\u6539\u663E\u793A\uFF0C\u7B14\u8BB0\u91CC\u7684\u7A7A\u884C\u8FD8\u5728\u3002\n- \u300C\u628A\u9009\u4E2D\u7684\u6587\u5B57\u8F6C\u6210\u8868\u683C\u300D\u80FD\u8BA4\u66F4\u591A\u5206\u5217\u65B9\u5F0F\uFF08\u5C0F\u7EA2\u4E66\u53CD\u9988\uFF09\uFF1A\u4E24\u4E2A\u4EE5\u4E0A\u7A7A\u683C\u3001\u5168\u89D2\u7A7A\u683C\uFF08AI \u5BF9\u8BDD\u3001\u7F51\u9875\u4E0A\u590D\u5236\u6765\u7684\u5BF9\u9F50\u6587\u5B57\uFF09\uFF0C\u6BCF\u884C\u5217\u6570\u4E00\u6837\u7684\u5355\u4E2A\u7A7A\u683C\uFF0C\u8FD8\u6709\u5E26\u7AD6\u7EBF\u7684 Markdown \u8868\u683C\u6837\u5B50\u7684\u6587\u5B57\u3002\u4EE5\u524D\u53EA\u8BA4\u5236\u8868\u7B26\u548C\u9017\u53F7\u3002\n- \u63D2\u4EF6\u7684\u6837\u5F0F\u6587\u4EF6 styles.css \u6CA1\u52A0\u8F7D\u65F6\uFF08\u624B\u52A8\u5B89\u88C5\u6F0F\u4E86\u8FD9\u4E2A\u6587\u4EF6\u3001\u540C\u6B65\u76D8\u6CA1\u540C\u6B65\u8FC7\u6765\uFF09\uFF0C\u542F\u52A8\u540E\u5F39\u51FA\u63D0\u793A\uFF0C\u8BF4\u660E\u53BB\u54EA\u91CC\u68C0\u67E5\u6216\u8005\u91CD\u65B0\u5B89\u88C5\u3002\u4EE5\u524D\u53EA\u4F1A\u770B\u5230\u8868\u683C\u4E0B\u9762\u591A\u51FA\u4E00\u6392\u6309\u94AE\u3001\u6BCF\u884C\u5F88\u9AD8\uFF08B \u7AD9\u53CD\u9988\uFF09\u3002",
-    "en": `### Added
-- "Hide the blank line above tables" setting (off by default, suggested on Bilibili): Markdown needs a blank line before a table, which leaves a gap in Live Preview. On: that line is hidden so the table sits right under the text above, and it shows again when the cursor is on it. Display only \u2014 the blank line stays in your notes.
-- "Convert selected text to table" understands more ways of splitting columns (requested on Xiaohongshu): two or more spaces or full-width spaces (aligned text copied from AI chats or web pages), single spaces when every line has the same number of columns, and text that looks like a Markdown table with pipes. Before, only tabs and commas worked.
-- If the plugin's styles.css didn't load (left out of a manual install, or not synced yet), a notice now says where to check or to reinstall. Before, tables just showed a row of buttons underneath and very tall rows (reported on Bilibili).`
-  },
-  {
-    "version": "0.24.1",
-    "date": "2026-11-22",
-    "zh": "### \u4FEE\u590D\n- \u6709\u7684\u4E3B\u9898\u6216 CSS \u7247\u6BB5\u628A\u8868\u683C\u683C\u5B50\u7EDF\u4E00\u8BBE\u6210\u5C45\u4E2D\uFF0C\u8FD9\u65F6\u9009\u4E2D\u683C\u5B50\u70B9\u300C\u5DE6\u5BF9\u9F50\u300D\u6CA1\u53CD\u5E94\uFF0C\u70B9\u300C\u5C45\u4E2D\u300D\u4E5F\u770B\u4E0D\u51FA\u53D8\u5316\uFF08B \u7AD9\u53CD\u9988\uFF09\u3002\u73B0\u5728\u5BF9\u9F50\u5199\u5728\u683C\u5B50\u91CC\u9762\u90A3\u5C42\uFF0C\u4E3B\u9898\u7684\u8BBE\u7F6E\u76D6\u4E0D\u6389\uFF0C\u7F16\u8F91\u683C\u5B50\u65F6\u4E5F\u4E00\u6837\u3002",
-    "en": '### Fixed\n- With themes or CSS snippets that center all table cells, "Align left" had no effect and "Align center" looked like it did nothing (reported on Bilibili). Alignment is now applied inside the cell, so the theme can no longer override it, including while editing.'
-  },
-  {
-    "version": "0.24.0",
-    "date": "2026-11-22",
-    "zh": "### \u65B0\u589E\n- \u624B\u673A\u3001\u5E73\u677F\u4E0A\u4E5F\u80FD\u5408\u5E76\u5355\u5143\u683C\u4E86\uFF08\u5C0F\u7EA2\u4E66\u53CD\u9988\uFF09\uFF1A\u957F\u6309\u683C\u5B50\uFF0C\u683C\u5B50\u53F3\u4E0B\u89D2\u9732\u51FA\u5706\u70B9\uFF0C\u6309\u4F4F\u5706\u70B9\u62D6\u5C31\u9009\u51FA\u4E00\u7247\uFF0C\u677E\u624B\u5F39\u51FA\u7684\u83DC\u5355\u7B2C\u4E00\u9879\u5C31\u662F\u300C\u5408\u5E76\u5355\u5143\u683C\u300D\u3002\u7535\u8111\u4E0A\u8FD9\u4E2A\u5706\u70B9\u7167\u65E7\u662F\u4E0B\u62C9\u586B\u5145\u3002\n- \u624B\u673A\u3001\u5E73\u677F\u4E0A\u7F16\u8F91\u6709\u5B57\u7684\u683C\u5B50\u65F6\uFF0C\u957F\u6309\u4EA4\u7ED9\u7CFB\u7EDF\uFF08\u632A\u5149\u6807\u3001\u9009\u5B57\u3001\u7C98\u8D34\uFF09\uFF0C\u8868\u683C\u83DC\u5355\u51FA\u4E0D\u6765\u3002\u952E\u76D8\u4E0A\u65B9\u7684\u8868\u683C\u5DE5\u5177\u6761\u52A0\u4E86\u300C\u8868\u683C\u83DC\u5355\u300D\u6309\u94AE\uFF08\u22EF\uFF09\uFF0C\u70B9\u5B83\u6536\u8D77\u952E\u76D8\u3001\u5F39\u51FA\u8FD9\u4E00\u683C\u7684\u83DC\u5355\u3002\n\n### \u4FEE\u590D\n- \u624B\u673A\u4E0A\u7F16\u8F91\u683C\u5B50\u65F6\uFF0C\u952E\u76D8\u4E0A\u65B9\u90A3\u6392\u8868\u683C\u5DE5\u5177\u6761\uFF08\u5B8C\u6210\u3001\u64A4\u9500\u3001\u52A0\u7C97\u3001\u53CC\u94FE\u3001\u4E0A\u4E00\u683C / \u4E0B\u4E00\u683C\u7B49\uFF09\u4E00\u76F4\u770B\u4E0D\u5230\uFF1AiPhone \u4E0A\u88AB\u952E\u76D8\u6321\u4F4F\uFF0C\u6CA1\u5F39\u952E\u76D8\u65F6\u88AB\u5E95\u90E8\u5BFC\u822A\u680F\u538B\u4F4F\uFF0CObsidian \u81EA\u5DF1\u7684\u7F16\u8F91\u5DE5\u5177\u6761\u8FD8\u53E0\u5728\u4E0A\u9762\u3002\u73B0\u5728\u5B83\u8D34\u5728\u952E\u76D8\u4E0A\u65B9\uFF0C\u7F16\u8F91\u683C\u5B50\u65F6 Obsidian \u90A3\u6761\u5148\u6536\u8D77\u6765\u3002\n- \u624B\u673A\u4E0A\u952E\u76D8\u5F39\u7740\u7684\u65F6\u5019\u957F\u6309\u683C\u5B50\uFF08\u5149\u6807\u5728\u683C\u5B50\u91CC\u6216\u8868\u683C\u5916\u7684\u6B63\u6587\u91CC\uFF09\uFF0C\u8868\u683C\u83DC\u5355\u88AB\u952E\u76D8\u6321\u4F4F\u3002\u73B0\u5728\u5148\u6536\u8D77\u952E\u76D8\u518D\u5F39\u83DC\u5355\u3002",
-    "en": `### Added
-- Merge cells on phones and tablets (requested on Xiaohongshu): long-press a cell and a dot appears at its bottom-right corner; drag the dot to select a block, and the menu that opens on release has "Merge cells" at the top. On desktop the dot still fills down.
-- On phones and tablets, long-pressing a cell that has text while editing it goes to the system (cursor, text selection, paste), so the table menu couldn't be reached. The table toolbar above the keyboard now has a Table menu button (\u22EF) that closes the keyboard and opens the menu for that cell.
-
-### Fixed
-- On phones, the table toolbar above the keyboard (Done, Undo, Bold, links, previous / next cell and so on) never showed: on iPhone it sat behind the keyboard, without a keyboard the bottom navigation bar covered it, and Obsidian's own editing toolbar sat on top of it. It now sits right above the keyboard, and Obsidian's toolbar is hidden while you edit a cell.
-- On phones, long-pressing a cell while the keyboard was up (cursor in a cell or in the note around the table) opened the table menu behind the keyboard. The keyboard now closes first.`
-  },
-  {
-    "version": "0.23.4",
-    "date": "2026-11-21",
-    "zh": "### \u4FEE\u590D\n- \u624B\u673A\u3001\u5E73\u677F\u4E0A\u8868\u683C\u5BBD\u65F6\u6574\u9875\u4E0D\u4F1A\u518D\u8DDF\u7740\u5DE6\u53F3\u6ED1\uFF1A\u52A0\u5217\u7684\u52A0\u53F7\u6536\u8FDB\u6B63\u6587\u91CC\uFF0C\u4E0D\u518D\u4F38\u51FA\u9875\u9762\u8FB9\u7F18\u3002\n- iPhone\u3001iPad \u4E0A\u8868\u683C\u83DC\u5355\uFF08\u957F\u6309\u683C\u5B50\u3001\u8868\u683C\u5DE6\u4E0A\u89D2\uFF09\u770B\u5F97\u89C1\u5374\u70B9\u4E0D\u52A8\uFF0C\u70B9\u4E0B\u53BB\u843D\u5230\u4E86\u540E\u9762\u7684\u683C\u5B50\u6216\u6B63\u6587\u4E0A\uFF0C\u53EA\u6709\u83DC\u5355\u521A\u597D\u76D6\u5728\u8868\u683C\u5916\u9762\u7684\u90A3\u51E0\u9879\u5076\u5C14\u80FD\u7528\uFF08\u5C0F\u7EA2\u4E66\u53CD\u9988\u300C\u5220\u9664\u884C\u5217\u53EA\u6709\u6700\u540E\u4E00\u884C\u4E00\u5217\u624D\u6709\u7528\u300D\uFF09\u3002\u73B0\u5728\u83DC\u5355\u3001\u683C\u5F0F\u680F\u3001\u8865\u5168\u5217\u8868\u3001\u65E5\u5386\u5728\u624B\u673A\u4E0A\u90FD\u80FD\u6B63\u5E38\u70B9\u3002\n- iPhone\u3001iPad \u4E0A\u8C03\u5217\u5BBD\u7684\u628A\u624B\u8DD1\u5230\u4E86\u8868\u683C\u6700\u5DE6\u8FB9\uFF0C\u4E00\u62D6\u5C31\u62C9\u51FA\u4E86 Obsidian \u7684\u5DE6\u4FA7\u680F\uFF0C\u5217\u5BBD\u5F88\u96BE\u6539\uFF08\u5C0F\u7EA2\u4E66\u53CD\u9988\uFF09\u3002\u73B0\u5728\u628A\u624B\u5728\u9009\u4E2D\u90A3\u4E00\u5217\u7684\u53F3\u8FB9\u7EBF\u4E0A\uFF0C\u62D6\u52A8\u65F6\u4E5F\u4E0D\u4F1A\u518D\u5E26\u51FA\u4FA7\u680F\u3002\n- \u624B\u673A\u3001\u5E73\u677F\u4E0A\u7F16\u8F91\u7740\u4E00\u4E2A\u7A7A\u683C\u5B50\u65F6\u957F\u6309\uFF0C\u53EA\u51FA\u7CFB\u7EDF\u7684\u300C\u7C98\u8D34\u3001\u9009\u62E9\u3001\u5168\u9009\u300D\uFF0C\u51FA\u4E0D\u6765\u8868\u683C\u83DC\u5355\uFF08\u5C0F\u7EA2\u4E66\u53CD\u9988\uFF09\u3002\u73B0\u5728\u7A7A\u683C\u5B50\u91CC\u957F\u6309\u51FA\u8868\u683C\u83DC\u5355\uFF1B\u6709\u5B57\u7684\u683C\u5B50\u7167\u65E7\u4EA4\u7ED9\u7CFB\u7EDF\uFF08\u653E\u5149\u6807\u3001\u9009\u5B57\uFF09\u3002",
-    "en": "### Fixed\n- On phones and tablets, a wide table no longer makes the whole page slide sideways: the add-column button now sits inside the page margin instead of poking past it.\n- On iPhone and iPad, table menus (long-pressing a cell, the table corner button) showed up but couldn't be tapped: taps went through to the cell or note behind them, so only items that happened to sit outside the table sometimes worked (reported on Xiaohongshu). Menus, the format bar, suggestions and the date picker now respond to taps on phones and tablets.\n- On iPhone and iPad, the column-width handle sat at the table's left edge, so dragging it opened Obsidian's left sidebar and resizing columns was hard (reported on Xiaohongshu). The handle now sits on the right edge of the selected column, and dragging it no longer pulls out the sidebar.\n- On phones and tablets, long-pressing an empty cell while editing it showed only the system's Paste / Select / Select All menu instead of the table menu (reported on Xiaohongshu). An empty cell now opens the table menu; cells with text still get the system long-press for placing the cursor and selecting text."
-  },
-  {
-    "version": "0.23.3",
-    "date": "2026-11-20",
-    "zh": "### \u4FEE\u590D\n- \u5F00\u7740\u300C\u7F16\u8F91\u683C\u5B50\u65F6\u76F4\u63A5\u663E\u793A\u683C\u5F0F\u300D\u65F6\uFF0C\u7F16\u8F91\u5C45\u4E2D\u3001\u53F3\u5BF9\u9F50\u7684\u683C\u5B50\uFF0C\u5B57\u4F1A\u5F80\u5DE6\u504F\u4E00\u622A\uFF0C\u770B\u8D77\u6765\u50CF\u5BF9\u9F50\u5931\u6548\u4E86\uFF08B\u7AD9\u53CD\u9988\uFF09\uFF1AObsidian \u7ED9\u7F16\u8F91\u5668\u7684\u6EDA\u52A8\u6761\u9884\u7559\u4E86\u4F4D\u7F6E\uFF0C\u683C\u5B50\u91CC\u7684\u7F16\u8F91\u6846\u53F3\u8FB9\u7A7A\u51FA 15px\u3002\u73B0\u5728\u7F16\u8F91\u6846\u6491\u6EE1\u6574\u683C\uFF0C\u7F16\u8F91\u65F6\u548C\u67E5\u770B\u65F6\u4F4D\u7F6E\u4E00\u6837\u3002",
-    "en": `### Fixed
-- With "Show formatting while editing a cell" on, text in centered and right-aligned cells shifted left while editing, so alignment looked broken (reported on Bilibili): Obsidian reserves room for the editor's scrollbar, which left 15px empty on the right of the cell editor. The editor now fills the cell, so text sits in the same place while editing as when viewing.`
   }
 ];
 
@@ -11077,6 +11401,10 @@ var TablePlugin = class extends import_obsidian10.Plugin {
   /** 更改主密码（命令和设置页共用） */
   changeMasterPassword() {
     if (this.factory) void changeMasterPassword(this.app, this.factory.secrets, !!this.settings.secretKeychain);
+  }
+  /** 忘了主密码，重新设置（命令和设置页共用） */
+  forgetMasterPassword() {
+    if (this.factory) void forgetMasterPassword(this.app, this.factory.secrets, !!this.settings.secretKeychain);
   }
   async onload() {
     setLanguage((0, import_obsidian10.getLanguage)());
@@ -11158,6 +11486,16 @@ var TablePlugin = class extends import_obsidian10.Plugin {
       name: t("encRekey"),
       icon: "key-round",
       callback: () => this.changeMasterPassword()
+    });
+    this.addCommand({
+      id: "forget-master-password",
+      name: t("encForget"),
+      icon: "key-square",
+      checkCallback: (checking) => {
+        if (!this.settings.secretCheck) return false;
+        if (!checking) this.forgetMasterPassword();
+        return true;
+      }
     });
     for (const id of TABLE_COMMANDS) {
       this.addCommand({
@@ -11330,6 +11668,8 @@ var TableSettingTab = class extends import_obsidian10.PluginSettingTab {
     }));
     const r = this.rekeyRow();
     items.push({ name: r.name, desc: r.desc, action: () => r.run(), disabled: () => !r.ready() });
+    const f = this.forgetRow();
+    items.push({ name: f.name, desc: f.desc, action: () => f.run(), disabled: () => !f.ready() });
     const diag = diagSettingDefinitions(this.app, this.plugin.diag);
     if (diag.length) items.push({ type: "group", heading: (0, import_obsidian10.getLanguage)().toLowerCase().startsWith("zh") ? "\u8BCA\u65AD" : "Diagnostics", items: diag });
     return items;
@@ -11342,6 +11682,16 @@ var TableSettingTab = class extends import_obsidian10.PluginSettingTab {
       desc: zh4 ? "\u7528\u65B0\u7684\u4E3B\u5BC6\u7801\u91CD\u65B0\u52A0\u5BC6\u6240\u6709\u8868\u683C\u7684\u52A0\u5BC6\u683C\u5B50\uFF08\u548C Meld Encrypt \u7528\u540C\u4E00\u4E2A\u5BC6\u7801\u52A0\u5BC6\u7684\u884C\u5185\u5185\u5BB9\uFF09\u3002\u8981\u5148\u8F93\u4E00\u6B21\u73B0\u5728\u7684\u4E3B\u5BC6\u7801\u3002\u8FD8\u6CA1\u52A0\u5BC6\u8FC7\u4EFB\u4F55\u5185\u5BB9\u65F6\u4E0D\u80FD\u7528\u3002" : "Re-encrypt every encrypted table cell (and Meld Encrypt inline text using the same password) with a new master password. You'll be asked for the current one first. Not available until something has been encrypted.",
       ready: () => !!this.plugin.settings.secretCheck,
       run: () => this.plugin.changeMasterPassword()
+    };
+  }
+  /** 「忘记主密码，重新设置」：同样还没设过主密码时不能点 */
+  forgetRow() {
+    const zh4 = t("encRekey") !== "Change master password";
+    return {
+      name: t("encForget"),
+      desc: zh4 ? "\u60F3\u4E0D\u8D77\u73B0\u5728\u7684\u4E3B\u5BC6\u7801\u65F6\u7528\uFF1A\u4E0D\u7528\u8F93\u65E7\u5BC6\u7801\uFF0C\u76F4\u63A5\u8BBE\u4E00\u4E2A\u65B0\u7684\u3002\u7528\u65E7\u4E3B\u5BC6\u7801\u52A0\u5BC6\u7684\u5185\u5BB9\u4F1A\u539F\u6837\u7559\u5728\u7B14\u8BB0\u91CC\uFF0C\u4F46\u518D\u4E5F\u89E3\u4E0D\u5F00\u3002" : "If you can't remember the current master password, set a new one without it. Anything encrypted with the old password stays in your notes but can't be decrypted anymore.",
+      ready: () => !!this.plugin.settings.secretCheck,
+      run: () => this.plugin.forgetMasterPassword()
     };
   }
   getControlValue(key) {
@@ -11367,6 +11717,8 @@ var TableSettingTab = class extends import_obsidian10.PluginSettingTab {
     }
     const r = this.rekeyRow();
     new import_obsidian10.Setting(containerEl).setName(r.name).setDesc(r.desc).addButton((b) => b.setButtonText(r.name).setDisabled(!r.ready()).onClick(() => r.run()));
+    const f = this.forgetRow();
+    new import_obsidian10.Setting(containerEl).setName(f.name).setDesc(f.desc).addButton((b) => b.setButtonText(t("encForgetGo")).setDisabled(!f.ready()).onClick(() => f.run()));
     if (this.plugin.diag) {
       new import_obsidian10.Setting(containerEl).setName((0, import_obsidian10.getLanguage)().toLowerCase().startsWith("zh") ? "\u8BCA\u65AD" : "Diagnostics").setHeading();
       renderDiagSettings(this.app, this.plugin.diag, containerEl);
