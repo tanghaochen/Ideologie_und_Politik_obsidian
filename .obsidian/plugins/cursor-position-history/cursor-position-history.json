@@ -5364,18 +5364,18 @@
       "top": 0,
       "left": 0,
       "clientHeight": 1522,
-      "clientWidth": 2083,
+      "clientWidth": 1036,
       "height": 1522,
-      "width": 2095
+      "width": 1048
     },
     "cursor": {
       "from": {
-        "ch": 87,
-        "line": 25
+        "ch": 0,
+        "line": 7
       },
       "to": {
-        "ch": 87,
-        "line": 25
+        "ch": 97,
+        "line": 8
       }
     }
   },
