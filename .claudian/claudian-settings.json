@@ -6,7 +6,7 @@
   "serviceTier": "default",
   "enableAutoTitleGeneration": true,
   "titleGenerationLocale": "",
-  "titleGenerationModel": "",
+  "titleGenerationModel": "deepseek:deepseek-official/deepseek-flash",
   "showTabTitlesByDefault": true,
   "chatFontScale": 100,
   "excludedTags": [],
@@ -123,7 +123,9 @@
         "deepseek:deepseek-official/deepseek-flash"
       ],
       "modelAliases": {},
-      "preferredReasoningByModel": {},
+      "preferredReasoningByModel": {
+        "deepseek:deepseek-official/deepseek-flash": "low"
+      },
       "selectedModels": [
         {
           "encodedId": "deepseek:deepseek-official/deepseek-flash",
@@ -193,7 +195,7 @@
   "deferMathRenderingDuringStreaming": true,
   "pluginRenderedFenceLanguages": [],
   "expandFileEditsByDefault": false,
-  "chatViewPlacement": "right-sidebar",
+  "chatViewPlacement": "main-tab",
   "enableZenMode": true,
   "zenModePosition": null,
   "enableDualPane": true,
