@@ -9734,6 +9734,18 @@
   ],
   "logs": [
     {
+      "id": "log-mx1pfjda-07b0a5fc510a",
+      "level": "info",
+      "message": "plugin loaded",
+      "at": "2026-11-29T10:36:48.718Z"
+    },
+    {
+      "id": "log-mx1pfjcw-f6311751e850",
+      "level": "info",
+      "message": "ws listening on ws://[::1]:27123",
+      "at": "2026-11-29T10:36:48.704Z"
+    },
+    {
       "id": "log-mx1nranx-7d50e9695ba1",
       "level": "info",
       "message": "plugin loaded",
@@ -10320,18 +10332,6 @@
       "level": "info",
       "message": "ingested packet ostracon-mvff5wep-ixr9ce",
       "at": "2026-10-19T15:33:56.193Z"
-    },
-    {
-      "id": "log-mvfeyd1c-fc3b91e4dd12",
-      "level": "info",
-      "message": "ingested packet ostracon-mvff4i41-5gwvd1",
-      "at": "2026-10-19T15:32:52.992Z"
-    },
-    {
-      "id": "log-mvfe8mc3-184890a10b0f",
-      "level": "info",
-      "message": "ingested packet ostracon-mvfeexd3-z8ay1p",
-      "at": "2026-10-19T15:12:51.987Z"
     }
   ]
 }

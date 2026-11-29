@@ -23,7 +23,7 @@
             }
           },
           {
-            "id": "6e1af51bbca58f95",
+            "id": "c3babe5aa5bee7a9",
             "type": "leaf",
             "state": {
               "type": "margin-study-workspace",
@@ -34,7 +34,7 @@
                     "documentId": "doc-mx1ntjfc-f6dpg2",
                     "state": {
                       "filePath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
-                      "scale": 0.972,
+                      "scale": 1.657,
                       "pdfLayout": "single",
                       "pdfContinuous": true,
                       "pdfFitWidth": true,
@@ -46,13 +46,13 @@
                     }
                   }
                 ],
-                "library": false,
-                "auxiliary": "cards",
+                "library": true,
+                "auxiliary": "none",
                 "reader": true,
                 "mindmap": true,
                 "ratio": 0.5,
                 "libraryWidth": 206,
-                "auxiliaryWidth": 320,
+                "auxiliaryWidth": 440,
                 "auxiliaryWidths": {
                   "cards": 320,
                   "review": 320,
@@ -65,13 +65,55 @@
                 "showTabs": true,
                 "documentNavigation": false,
                 "documentNavigationTab": "contents",
-                "bottomMode": "reading",
+                "bottomMode": "writing",
                 "bottomCollapsed": false,
                 "cleanView": false,
                 "activePath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf"
               },
               "icon": "panels-top-left",
               "title": "tes · MarginStudy"
+            }
+          },
+          {
+            "id": "8b476bc918dd599c",
+            "type": "leaf",
+            "state": {
+              "type": "margin-study-reader",
+              "state": {
+                "filePath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+                "scale": 2.485,
+                "pdfLayout": "single",
+                "pdfContinuous": true,
+                "pdfFitWidth": false,
+                "position": {
+                  "page": 1,
+                  "pageOffset": 0,
+                  "left": 0
+                }
+              },
+              "icon": "book-open",
+              "title": "📖 Deutschland und seine Kolonialverbrechen.pdf"
+            }
+          },
+          {
+            "id": "13800d52603a24e6",
+            "type": "leaf",
+            "state": {
+              "type": "margin-study-reader",
+              "state": {
+                "filePath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+                "scale": 2.485,
+                "pdfLayout": "single",
+                "pdfContinuous": true,
+                "pdfFitWidth": false,
+                "position": {
+                  "page": 1,
+                  "pageOffset": -0.01219512119478544,
+                  "left": 0
+                }
+              },
+              "icon": "book-open",
+              "title": "📖 Deutschland und seine Kolonialverbrechen.pdf"
             }
           }
         ],
@@ -153,7 +195,6 @@
       {
         "id": "0ed9c27411998641",
         "type": "tabs",
-        "dimension": 67.9902260232132,
         "children": [
           {
             "id": "dd8c0de9236cf3b8",
@@ -196,25 +237,24 @@
             }
           },
           {
-            "id": "d3ec81ed4c00a968",
-            "type": "leaf",
-            "state": {
-              "type": "advanced-tables-toolbar",
-              "state": {},
-              "icon": "lucide-ghost",
-              "title": "advanced-tables-toolbar"
-            }
-          },
-          {
             "id": "cf2b910cbf6b6677",
             "type": "leaf",
             "state": {
-              "type": "file-properties",
+              "type": "margin-study-reader",
               "state": {
-                "file": "思想思维心理哲学/个人问题处理/芜湖.md"
+                "filePath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+                "scale": 2.227,
+                "pdfLayout": "single",
+                "pdfContinuous": true,
+                "pdfFitWidth": false,
+                "position": {
+                  "page": 1,
+                  "pageOffset": 0,
+                  "left": 0
+                }
               },
-              "icon": "lucide-info",
-              "title": "笔记属性"
+              "icon": "book-open",
+              "title": "📖 Deutschland und seine Kolonialverbrechen.pdf"
             }
           },
           {
@@ -286,12 +326,12 @@
               "title": "Copilot Agent Chat"
             }
           }
-        ]
+        ],
+        "currentTab": 4
       },
       {
         "id": "28e75bfc7e894da7",
         "type": "tabs",
-        "dimension": 32.0097739767868,
         "children": [
           {
             "id": "c3592eded90586bf",
@@ -375,11 +415,13 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "6e1af51bbca58f95",
+  "active": "c3babe5aa5bee7a9",
   "lastOpenFiles": [
+    "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+    "语言学习/德语/公共知识语法/10句型/疑问句/各种疑问句区别.md",
+    "Diary/2026/20261128.md",
     "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf.mstudy.json",
     "_marginstudy-recovery/pending-annotations-52f5305cac7803cc2143a28fb243529862dda66f8f29a1e4c5c25bfa626268b9-device-rolling-000001.json",
-    "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
     "MarginStudyImports/import-mx1ntjdo-mno28r",
     "MarginStudyImports",
     "_marginstudy-recovery/pending-main-device-rolling-000001.json",
@@ -387,9 +429,7 @@
     "MarginStudyBackups/2026-11-29T09-49-34-513Z-backup-mx1nqshd-zzttwp/manifest.json",
     "MarginStudyBackups/2026-11-29T09-49-34-513Z-backup-mx1nqshd-zzttwp/data.json",
     "MarginStudyBackups/2026-11-29T09-49-34-513Z-backup-mx1nqshd-zzttwp/files",
-    "MarginStudyBackups/2026-11-29T09-49-34-513Z-backup-mx1nqshd-zzttwp",
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/未命名思维导图.md",
-    "语言学习/德语/公共知识语法/10句型/疑问句/各种疑问句区别.md",
     "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/als和疑问代词作关系代词.md",
     "语言学习/德语/公共知识语法/10句型/疑问句/间接疑问句.md",
     "语言学习/德语/公共知识语法/10句型/疑问句/6 补充疑问句及句子的语序.md",
@@ -400,7 +440,6 @@
     "assets/file-20261129142215412.png",
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/eine neue Wohnung Einladung.md",
     "语言学习/德语/公共知识语法/语法对应的场景.md",
-    "Diary/2026/20261128.md",
     "语言学习/德语/单词/生词/2026年6月.md",
     "电脑、软件、系统/ps-tang.md",
     "语言学习/德语/公共知识语法/格; 限定词.md",
