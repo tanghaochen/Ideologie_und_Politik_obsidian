@@ -76,10 +76,10 @@
                     "documentId": "doc-mx1ntjfc-f6dpg2",
                     "state": {
                       "filePath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
-                      "scale": 0.735,
+                      "scale": 0.872,
                       "pdfLayout": "single",
                       "pdfContinuous": true,
-                      "pdfFitWidth": false,
+                      "pdfFitWidth": true,
                       "position": {
                         "page": 1,
                         "pageOffset": 0,
@@ -457,6 +457,9 @@
   },
   "active": "7d186556b5862d1e",
   "lastOpenFiles": [
+    "MarginStudyBackups/2026-11-30T04-22-55-081Z-backup-mx2rik4p-fyotd8/manifest.json",
+    "MarginStudyBackups/2026-11-30T04-22-55-081Z-backup-mx2rik4p-fyotd8/files/MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf.mstudy.json",
+    "MarginStudyBackups/2026-11-30T04-22-55-081Z-backup-mx2rik4p-fyotd8/files/MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
     "MarginStudyBackups/2026-11-30T04-22-55-081Z-backup-mx2rik4p-fyotd8/files/MarginStudyImports",
     "MarginStudyBackups/2026-11-30T04-22-55-081Z-backup-mx2rik4p-fyotd8/data.json",
     "MarginStudyBackups/2026-11-30T04-22-55-081Z-backup-mx2rik4p-fyotd8/files",
@@ -476,9 +479,6 @@
     "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
     "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf.mstudy.json",
     "_marginstudy-recovery/pending-annotations-52f5305cac7803cc2143a28fb243529862dda66f8f29a1e4c5c25bfa626268b9-device-rolling-000001.json",
-    "MarginStudyImports/import-mx1ntjdo-mno28r",
-    "MarginStudyImports",
-    "_marginstudy-recovery/pending-main-device-rolling-000001.json",
     "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/als和疑问代词作关系代词.md",
     "语言学习/德语/公共知识语法/10句型/疑问句/间接疑问句.md",
     "语言学习/德语/公共知识语法/10句型/疑问句/6 补充疑问句及句子的语序.md",
