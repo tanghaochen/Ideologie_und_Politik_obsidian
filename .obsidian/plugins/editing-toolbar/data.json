@@ -241,6 +241,11 @@
       "id": "gogoga-mindmap:open-preview",
       "name": "gogoga Mind Map: Markdown 和思维导图分屏对照",
       "icon": "map"
+    },
+    {
+      "id": "realclaudian:open-view",
+      "name": "Claudian: Toggle chat view",
+      "icon": "bot-glyph"
     }
   ],
   "followingCommands": [
@@ -354,20 +359,8 @@
       "artifact": "03-agent"
     },
     "pkmer": {
-      "tokenExpiresAt": 1780839166758,
-      "userInfo": {
-        "sub": "e2090030-e955-43d0-85bd-be789294ed52",
-        "name": "17678929134",
-        "ai_quota": {
-          "quota": 47850000,
-          "usedQuota": 2150000,
-          "remainingQuota": 47850000,
-          "remainingTokens": 95,
-          "requestCount": 7
-        },
-        "thino": false,
-        "supporter": false
-      }
+      "tokenExpiresAt": 0,
+      "userInfo": null
     },
     "enableCustomModel": true,
     "customModel": {

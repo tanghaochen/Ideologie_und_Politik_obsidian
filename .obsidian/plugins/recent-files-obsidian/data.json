@@ -1,16 +1,12 @@
 {
   "recentFiles": [
     {
+      "basename": "未命名",
+      "path": "语言学习/德语/学习记录日记-技巧/leseaufgabe/未命名.md"
+    },
+    {
       "basename": "《Die Bibliothek als Wohnzimmer》(B1)",
       "path": "语言学习/德语/学习记录日记-技巧/leseaufgabe/《Die Bibliothek als Wohnzimmer》(B1).md"
-    },
-    {
-      "basename": "2026年11月20日",
-      "path": "语言学习/德语/学习记录日记-技巧/leseaufgabe/2026年11月20日.md"
-    },
-    {
-      "basename": "2026年11月20日.md.anno",
-      "path": "语言学习/德语/学习记录日记-技巧/leseaufgabe/2026年11月20日.md.anno.json"
     },
     {
       "basename": "B1 t2 Onlinehandel und leere Innenstädte – mein Kommentar im Forum",
@@ -19,6 +15,14 @@
     {
       "basename": "eine neue Wohnung Einladung",
       "path": "语言学习/德语/学习记录日记-技巧/Lerntagbuch/eine neue Wohnung Einladung.md"
+    },
+    {
+      "basename": "2026年11月20日",
+      "path": "语言学习/德语/学习记录日记-技巧/leseaufgabe/2026年11月20日.md"
+    },
+    {
+      "basename": "2026年11月20日.md.anno",
+      "path": "语言学习/德语/学习记录日记-技巧/leseaufgabe/2026年11月20日.md.anno.json"
     },
     {
       "basename": "被动态",
@@ -195,10 +199,6 @@
     {
       "basename": "W48",
       "path": "Diary/2026/W48.md"
-    },
-    {
-      "basename": "obsidian样式技巧",
-      "path": "电脑、软件、系统/obsidian plugin/obsidian样式技巧.md"
     }
   ],
   "omittedPaths": [],

@@ -12,14 +12,22 @@ Seit drei Jahren leitet Maria Brandt die kleine ==Stadtteilbibliothek== in Kasse
 
 „Früher kamen die Leute nur, um etwas ==auszuleihen==“, sagt Brandt. „Heute bleiben viele zwei oder drei Stunden.“ Besonders nachmittags ist die Bibliothek voll. Schüler machen ihre Hausaufgaben, ältere Menschen lesen Zeitung, und manchmal treffen sich hier auch Nachbarn, die sich vorher nicht kannten.
 
-Für die Bibliothek hat das Vorteile: Die Zahl der Besucher ist im letzten Jahr um fast 30 Prozent gestiegen. Gleichzeitig gibt es aber ein Problem. Viele Gäste kaufen keinen Kaffee und leihen auch keine Bücher aus. „Wir brauchen also mehr Geld für Strom, Heizung und Personal“, erklärt Brandt. „Von der Stadt haben wir bisher aber keine ==zusätzlichen== ==Mittel== bekommen.“
+Für die Bibliothek hat das Vorteile: Die Zahl der Besucher ist im letzten Jahr um fast 30 Prozent gestiegen. Gleichzeitig gibt es aber ein Problem. Viele Gäste kaufen keinen Kaffee und leihen auch keine Bücher aus. „Wir brauchen also mehr Geld für ==Strom==, Heizung und Personal“, erklärt Brandt. „Von der Stadt haben wir bisher aber keine ==zusätzlichen== ==Mittel== bekommen.“
 
-Deshalb hat die Bibliothek im Mai einen Förderverein gegründet. Wer Mitglied werden will, zahlt zwölf Euro im Jahr. Dafür bekommen die Mitglieder zehn Prozent Rabatt in dem kleinen Bücherladen neben der Bibliothek. Etwa 80 Personen sind schon dabei.
+Deshalb hat die Bibliothek im Mai einen ==Förderverein== gegründet. Wer ==Mitglied== werden will, zahlt zwölf Euro im Jahr. Dafür bekommen die Mitglieder zehn Prozent Rabatt in dem kleinen Bücherladen neben der Bibliothek. Etwa 80 Personen sind schon dabei.
 
-Maria Brandt hofft, dass bald mehr Leute mitmachen. „Die Bibliothek ist kein Ort, wo man immer leise sein muss. Wir wollen, dass sich alle willkommen fühlen.“ Einmal im Monat gibt es jetzt am Samstag ein kleines Fest mit Lesungen und Musik. Der Eintritt ist frei.
+Maria Brandt hofft, dass bald mehr Leute ==mitmachen==. „Die Bibliothek ist kein Ort, wo man immer ==leise== sein muss. Wir wollen, dass sich alle willkommen fühlen.“ Einmal im Monat gibt es jetzt am Samstag ein kleines ==Fest== mit ==Lesungen== und Musik. Der Eintritt ist frei.
 
 ---
+三年来，玛丽亚·布兰特一直负责卡塞尔这家规模较小的==社区图书馆==的运营。来到这里的人不仅能找到书籍，还能享受到诸多其他服务：儿童游戏区、供人做作业的长桌，甚至从今年起还有一台咖啡机。
 
+“以前人们只是来==借书==的，”布兰特说，“现在很多人会待上两三个小时。”尤其是下午，图书馆总是很热闹——学生们做作业，老年人阅读报纸，有时那些此前素不相识的邻居也会在这里相聚。
+
+这对图书馆来说是有好处的：去年到访人数增长了近30%。但同时也存在一个问题：许多访客既不买咖啡也不借书。“因此我们需要更多资金用于电费、供暖费用以及员工工资，”布兰特解释道，“不过到目前为止，我们还没有从市政府那里获得任何==额外补贴==。”
+
+正因如此，图书馆在五月成立了一个==赞助协会==。想要成为==会员==的人每年需支付12欧元，作为回报，他们可以在图书馆旁的小书店享受九折优惠。目前已有约80人加入该协会。
+
+玛丽亚·布兰特希望将来能有更多人==参与其中==。“图书馆并非必须时刻保持==安静==的地方。我们希望让每个人都感到宾至如归。”如今，图书馆每月都会在周六举办一场有小品朗诵和音乐表演的小型活动，门票免费。
 ## 1.2 文章难度判断
 
 | 项目 | 判断 |
@@ -87,8 +95,8 @@ c) Ein Fest mit Musik und Lesungen am Samstag.
 
 **6. Was bekommen die Vereinsmitglieder für ihre zwölf Euro?**
 a) Kostenlosen Kaffee in der Bibliothek.
-b) Freien Eintritt zu allen Veranstaltungen der Stadt.
-c) Einen Preisnachlass in einem Geschäft in der Nähe.
+b) Freien Eintritt zu allen ==Veranstaltungen== der Stadt.
+c) Einen ==Preisnachlass== in einem Geschäft in der Nähe.
 
 ---
 
