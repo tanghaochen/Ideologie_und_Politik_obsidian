@@ -4721,12 +4721,12 @@
   },
   "语言学习/德语/学习记录日记-技巧/leseaufgabe/2026年11月20日.md": {
     "scrollState": {
-      "top": 6309.60009765625,
+      "top": 1878,
       "left": 0,
-      "clientHeight": 1522,
-      "clientWidth": 1300,
-      "height": 1522,
-      "width": 1312
+      "clientHeight": 1558,
+      "clientWidth": 2083,
+      "height": 1558,
+      "width": 2095
     },
     "cursor": {
       "from": {
@@ -5436,6 +5436,26 @@
       "to": {
         "ch": 0,
         "line": 19
+      }
+    }
+  },
+  "语言学习/德语/学习记录日记-技巧/leseaufgabe/《Die Bibliothek als Wohnzimmer》(B1).md": {
+    "scrollState": {
+      "top": 0,
+      "left": 0,
+      "clientHeight": 1522,
+      "clientWidth": 2083,
+      "height": 1522,
+      "width": 2095
+    },
+    "cursor": {
+      "from": {
+        "ch": 356,
+        "line": 14
+      },
+      "to": {
+        "ch": 362,
+        "line": 14
       }
     }
   }

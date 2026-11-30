@@ -1,3 +1,5 @@
+# Onlinehandel und leere Innenstädte – mein Kommentar im Forum
+
 ### Teil 2 — Meinungsäußerung im Forum (ca. 80 Wörter)
 
 Sie lesen in einem Internetforum folgenden Beitrag:

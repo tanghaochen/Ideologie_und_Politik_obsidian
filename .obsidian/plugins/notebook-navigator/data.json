@@ -15,15 +15,19 @@
       "shortcuts": [
         {
           "type": "note",
-          "path": "电脑、软件、系统/obsidian plugin/obsidian样式技巧.md"
-        },
-        {
-          "type": "note",
           "path": "语言学习/德语/⭐必背所有知识点整理考察整理.md"
         },
         {
           "type": "folder",
           "path": "语言学习/德语/公共知识语法"
+        },
+        {
+          "type": "folder",
+          "path": "语言学习/德语/学习记录日记-技巧/Lerntagbuch"
+        },
+        {
+          "type": "folder",
+          "path": "语言学习/德语/学习记录日记-技巧/leseaufgabe"
         }
       ],
       "navRainbow": {
@@ -588,7 +592,9 @@
   "propertyChildOrder": {},
   "propertyAppearances": {},
   "virtualFolderColors": {},
-  "virtualFolderBackgroundColors": {},
+  "virtualFolderBackgroundColors": {
+    "shortcuts-root": "#84cc1634"
+  },
   "navigationSeparators": {
     "folder:语言学习/德语": true
   },
