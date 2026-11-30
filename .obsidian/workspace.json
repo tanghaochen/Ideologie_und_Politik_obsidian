@@ -145,9 +145,24 @@
               "icon": "lucide-file",
               "title": "动词现在时"
             }
+          },
+          {
+            "id": "b4f15a1495c3ee4f",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "语言学习/德语/公共知识语法/10句型/被动态.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "被动态"
+            }
           }
         ],
-        "currentTab": 6
+        "currentTab": 7
       }
     ],
     "direction": "vertical"
@@ -468,8 +483,11 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "df18be7eeb9a1555",
+  "active": "dd8c0de9236cf3b8",
   "lastOpenFiles": [
+    "语言学习/德语/公共知识语法/10句型/未命名.md",
+    "语言学习/德语/公共知识语法/10句型/被动态.md",
+    "语言学习/德语/公共知识语法/时态/动词现在时.md",
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/未命名.md",
     "MarginStudyBackups/2026-11-30T04-22-55-081Z-backup-mx2rik4p-fyotd8/manifest.json",
     "MarginStudyBackups/2026-11-30T04-22-55-081Z-backup-mx2rik4p-fyotd8/files/MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf.mstudy.json",
@@ -481,7 +499,6 @@
     "语言学习/德语/AI学习记录/2026-11-30 训练摘要.md",
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/eine neue Wohnung Einladung.md",
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/eine neue Wohnung Einladung.md.anno.json",
-    "语言学习/德语/公共知识语法/时态/动词现在时.md",
     "copilot/copilot-conversations/Inline_Verb_Translation_Addition@20261129_222655.md",
     "语言学习/德语/公共知识语法/10句型/疑问句/各种疑问句区别.md",
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/未命名思维导图.md",
@@ -514,7 +531,6 @@
     "assets/1736250996432-898f3236-51a7-4b21-9a54-a9b526db5550.webp",
     "assets/1736250996489-9628d721-327f-471c-a62e-937a1554f5ab.webp",
     "assets/1736250996416-d71811d1-eb6b-401a-8956-a4849cb2274d.webp",
-    "Diary/2026/20261121.md",
     "语言学习/德语/学习记录日记-技巧/2026.canvas",
     "Marginnote/Deutsch.canvas",
     "Marginnote/错题管理.canvas",

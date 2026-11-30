@@ -124,7 +124,7 @@
       ],
       "modelAliases": {},
       "preferredReasoningByModel": {
-        "deepseek:deepseek-official/deepseek-flash": "low"
+        "deepseek:deepseek-official/deepseek-flash": "max"
       },
       "selectedModels": [
         {
@@ -182,7 +182,8 @@
     "claude": "haiku"
   },
   "savedProviderEffort": {
-    "claude": "high"
+    "claude": "high",
+    "deepseek": "max"
   },
   "savedProviderServiceTier": {},
   "savedProviderPermissionMode": {
