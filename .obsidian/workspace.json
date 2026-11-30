@@ -65,6 +65,58 @@
             }
           },
           {
+            "id": "7d186556b5862d1e",
+            "type": "leaf",
+            "state": {
+              "type": "margin-study-workspace",
+              "state": {
+                "tabs": [
+                  {
+                    "path": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+                    "documentId": "doc-mx1ntjfc-f6dpg2",
+                    "state": {
+                      "filePath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+                      "scale": 0.735,
+                      "pdfLayout": "single",
+                      "pdfContinuous": true,
+                      "pdfFitWidth": false,
+                      "position": {
+                        "page": 1,
+                        "pageOffset": 0,
+                        "left": 0
+                      }
+                    }
+                  }
+                ],
+                "library": true,
+                "auxiliary": "none",
+                "reader": true,
+                "mindmap": true,
+                "ratio": 0.5,
+                "libraryWidth": 206,
+                "auxiliaryWidth": 440,
+                "auxiliaryWidths": {
+                  "cards": 320,
+                  "review": 320,
+                  "research": 440,
+                  "ai": 440
+                },
+                "linkMode": "both",
+                "placement": "left",
+                "tabLimit": 7,
+                "showTabs": true,
+                "documentNavigation": true,
+                "documentNavigationTab": "cards",
+                "bottomMode": "writing",
+                "bottomCollapsed": false,
+                "cleanView": false,
+                "activePath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf"
+              },
+              "icon": "panels-top-left",
+              "title": "tes · MarginStudy"
+            }
+          },
+          {
             "id": "51da546a2cd2feb9",
             "type": "leaf",
             "state": {
@@ -80,7 +132,7 @@
             }
           }
         ],
-        "currentTab": 3
+        "currentTab": 4
       }
     ],
     "direction": "vertical"
@@ -148,7 +200,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 425.5125274658203
+    "width": 425.5125274658203,
+    "collapsed": true
   },
   "right": {
     "id": "b2bf97bc0c7f8080",
@@ -361,7 +414,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 507.5
+    "width": 507.5,
+    "collapsed": true
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -401,8 +455,12 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "abbe63645f500822",
+  "active": "7d186556b5862d1e",
   "lastOpenFiles": [
+    "MarginStudyBackups/2026-11-30T04-22-55-081Z-backup-mx2rik4p-fyotd8/files/MarginStudyImports",
+    "MarginStudyBackups/2026-11-30T04-22-55-081Z-backup-mx2rik4p-fyotd8/data.json",
+    "MarginStudyBackups/2026-11-30T04-22-55-081Z-backup-mx2rik4p-fyotd8/files",
+    "MarginStudyBackups/2026-11-30T04-22-55-081Z-backup-mx2rik4p-fyotd8",
     "语言学习/德语/AI学习记录/2026-11-30 训练摘要.md",
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/eine neue Wohnung Einladung.md",
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/eine neue Wohnung Einladung.md.anno.json",
@@ -421,9 +479,6 @@
     "MarginStudyImports/import-mx1ntjdo-mno28r",
     "MarginStudyImports",
     "_marginstudy-recovery/pending-main-device-rolling-000001.json",
-    "_marginstudy-recovery",
-    "MarginStudyBackups/2026-11-29T09-49-34-513Z-backup-mx1nqshd-zzttwp/manifest.json",
-    "MarginStudyBackups/2026-11-29T09-49-34-513Z-backup-mx1nqshd-zzttwp/data.json",
     "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/als和疑问代词作关系代词.md",
     "语言学习/德语/公共知识语法/10句型/疑问句/间接疑问句.md",
     "语言学习/德语/公共知识语法/10句型/疑问句/6 补充疑问句及句子的语序.md",
@@ -448,7 +503,6 @@
     "assets/1736250996489-9628d721-327f-471c-a62e-937a1554f5ab.webp",
     "assets/1736250996416-d71811d1-eb6b-401a-8956-a4849cb2274d.webp",
     "Diary/2026/20261121.md",
-    "语言学习/德语/公共知识语法/1名词/不定式.md",
     "语言学习/德语/学习记录日记-技巧/2026.canvas",
     "Marginnote/Deutsch.canvas",
     "Marginnote/错题管理.canvas",

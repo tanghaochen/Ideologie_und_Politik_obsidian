@@ -9734,6 +9734,18 @@
   ],
   "logs": [
     {
+      "id": "log-mx2ri1zt-716c97917769",
+      "level": "info",
+      "message": "plugin loaded",
+      "at": "2026-11-30T04:22:31.577Z"
+    },
+    {
+      "id": "log-mx2ri1z3-cc7366ec02f5",
+      "level": "info",
+      "message": "ws listening on ws://[::1]:27123",
+      "at": "2026-11-30T04:22:31.551Z"
+    },
+    {
       "id": "log-mx1pfjda-07b0a5fc510a",
       "level": "info",
       "message": "plugin loaded",
@@ -10320,18 +10332,6 @@
       "level": "error",
       "message": "卡片拖拽数据无效: 卡片拖拽数据包含无效的colorIndex: -1",
       "at": "2026-10-19T16:11:15.365Z"
-    },
-    {
-      "id": "log-mvfg0nlp-0158b5bf57b8",
-      "level": "info",
-      "message": "ingested packet ostracon-mvfg6z9d-fp2bwc",
-      "at": "2026-10-19T16:02:39.613Z"
-    },
-    {
-      "id": "log-mvfezpsx-4a5f5cb4e53a",
-      "level": "info",
-      "message": "ingested packet ostracon-mvff5wep-ixr9ce",
-      "at": "2026-10-19T15:33:56.193Z"
     }
   ]
 }
