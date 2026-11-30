@@ -8,33 +8,6 @@
         "type": "tabs",
         "children": [
           {
-            "id": "91a5932a0826e4a3",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "语言学习/德语/公共知识语法/10句型/疑问句/各种疑问句区别.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "各种疑问句区别"
-            }
-          },
-          {
-            "id": "4f1aa4fb918cf322",
-            "type": "leaf",
-            "state": {
-              "type": "media-transcript-view",
-              "state": {
-                "file": "语言学习/德语/学习记录日记-技巧/Lerntagbuch/eine neue Wohnung Einladung.md.anno.json"
-              },
-              "icon": "lucide-file",
-              "title": "eine neue Wohnung Einladung.md.anno"
-            }
-          },
-          {
             "id": "11646d469a98bfac",
             "type": "leaf",
             "state": {
@@ -50,119 +23,22 @@
             }
           },
           {
-            "id": "abbe63645f500822",
+            "id": "d9a2e494cecb2eea",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "语言学习/德语/学习记录日记-技巧/Lerntagbuch/未命名.md",
+                "file": "语言学习/德语/学习记录日记-技巧/Lerntagbuch/B1 t2 Onlinehandel und leere Innenstädte – mein Kommentar im Forum.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": false
               },
               "icon": "lucide-file",
-              "title": "未命名"
-            }
-          },
-          {
-            "id": "7d186556b5862d1e",
-            "type": "leaf",
-            "state": {
-              "type": "margin-study-workspace",
-              "state": {
-                "tabs": [
-                  {
-                    "path": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
-                    "documentId": "doc-mx1ntjfc-f6dpg2",
-                    "state": {
-                      "filePath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
-                      "scale": 0.872,
-                      "pdfLayout": "single",
-                      "pdfContinuous": true,
-                      "pdfFitWidth": true,
-                      "position": {
-                        "page": 1,
-                        "pageOffset": 0,
-                        "left": 0
-                      }
-                    }
-                  }
-                ],
-                "library": true,
-                "auxiliary": "none",
-                "reader": true,
-                "mindmap": true,
-                "ratio": 0.5,
-                "libraryWidth": 206,
-                "auxiliaryWidth": 440,
-                "auxiliaryWidths": {
-                  "cards": 320,
-                  "review": 320,
-                  "research": 440,
-                  "ai": 440
-                },
-                "linkMode": "both",
-                "placement": "left",
-                "tabLimit": 7,
-                "showTabs": true,
-                "documentNavigation": true,
-                "documentNavigationTab": "cards",
-                "bottomMode": "writing",
-                "bottomCollapsed": false,
-                "cleanView": false,
-                "activePath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf"
-              },
-              "icon": "panels-top-left",
-              "title": "tes · MarginStudy"
-            }
-          },
-          {
-            "id": "51da546a2cd2feb9",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "语言学习/德语/公共知识语法/时态/动词现在时.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "动词现在时"
-            }
-          },
-          {
-            "id": "df18be7eeb9a1555",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "语言学习/德语/公共知识语法/时态/动词现在时.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "动词现在时"
-            }
-          },
-          {
-            "id": "b4f15a1495c3ee4f",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "语言学习/德语/公共知识语法/10句型/被动态.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "被动态"
+              "title": "B1 t2 Onlinehandel und leere Innenstädte – mein Kommentar im Forum"
             }
           }
         ],
-        "currentTab": 7
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -395,7 +271,8 @@
               "title": "Copilot Agent Chat"
             }
           }
-        ]
+        ],
+        "currentTab": 2
       },
       {
         "id": "28e75bfc7e894da7",
@@ -483,12 +360,13 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "dd8c0de9236cf3b8",
+  "active": "d9a2e494cecb2eea",
   "lastOpenFiles": [
-    "语言学习/德语/公共知识语法/10句型/未命名.md",
+    "语言学习/德语/学习记录日记-技巧/Lerntagbuch/eine neue Wohnung Einladung.md",
     "语言学习/德语/公共知识语法/10句型/被动态.md",
+    "语言学习/德语/公共知识语法/10句型/未命名.md",
     "语言学习/德语/公共知识语法/时态/动词现在时.md",
-    "语言学习/德语/学习记录日记-技巧/Lerntagbuch/未命名.md",
+    "语言学习/德语/学习记录日记-技巧/Lerntagbuch/B1 t2 Onlinehandel und leere Innenstädte – mein Kommentar im Forum.md",
     "MarginStudyBackups/2026-11-30T04-22-55-081Z-backup-mx2rik4p-fyotd8/manifest.json",
     "MarginStudyBackups/2026-11-30T04-22-55-081Z-backup-mx2rik4p-fyotd8/files/MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf.mstudy.json",
     "MarginStudyBackups/2026-11-30T04-22-55-081Z-backup-mx2rik4p-fyotd8/files/MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
@@ -497,7 +375,6 @@
     "MarginStudyBackups/2026-11-30T04-22-55-081Z-backup-mx2rik4p-fyotd8/files",
     "MarginStudyBackups/2026-11-30T04-22-55-081Z-backup-mx2rik4p-fyotd8",
     "语言学习/德语/AI学习记录/2026-11-30 训练摘要.md",
-    "语言学习/德语/学习记录日记-技巧/Lerntagbuch/eine neue Wohnung Einladung.md",
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/eine neue Wohnung Einladung.md.anno.json",
     "copilot/copilot-conversations/Inline_Verb_Translation_Addition@20261129_222655.md",
     "语言学习/德语/公共知识语法/10句型/疑问句/各种疑问句区别.md",
