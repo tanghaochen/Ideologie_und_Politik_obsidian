@@ -19680,12 +19680,12 @@
   "语言学习/德语/学习记录日记-技巧/leseaufgabe/未命名.md": {
     "cursor": {
       "from": {
-        "line": 10,
-        "ch": 11
+        "line": 5,
+        "ch": 0
       },
       "to": {
-        "line": 10,
-        "ch": 57
+        "line": 5,
+        "ch": 0
       }
     },
     "scroll": 17.700207602169826
@@ -20593,5 +20593,30 @@
       }
     },
     "scroll": 0
+  },
+  "语言学习/德语/学习记录日记-技巧/leseaufgabe/Ein Unternehmen verändert seine Arbeitszeiten.md": {
+    "cursor": {
+      "from": {
+        "line": 98,
+        "ch": 4
+      },
+      "to": {
+        "line": 98,
+        "ch": 4
+      }
+    },
+    "scroll": 0
+  },
+  "语言学习/德语/学习记录日记-技巧/leseaufgabe/待做-Ein Unternehmen verändert seine Arbeitszeiten.md": {
+    "cursor": {
+      "from": {
+        "line": 2,
+        "ch": 59
+      },
+      "to": {
+        "line": 2,
+        "ch": 59
+      }
+    }
   }
 }

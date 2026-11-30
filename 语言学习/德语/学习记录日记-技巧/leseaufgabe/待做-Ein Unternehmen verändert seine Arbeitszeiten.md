@@ -1,12 +1,4 @@
-这次换一个完全不同的主题，不再涉及维修、环保或社区服务。我会提高文章的信息密度，增加同义替换、转折、隐含观点和容易混淆的干扰项。
 
-这篇采用 **Goethe B1 阅读高难度训练**，词汇控制在 B1 上限，重点考察理解能力，而不是靠生僻词为难你。
-
-B1 难度上限
-
-全新阅读材料
-
-8 道选择题
 
 # **Lesen — Ein Unternehmen verändert seine Arbeitszeiten**
 
@@ -103,7 +95,6 @@ c) Feste Arbeitszeiten sind langfristig grundsätzlich besser als flexible Arbei
 建议：
 
 - 限时 15 分钟。
-    
 - 不查词典。
     
 - 不翻译全文。
