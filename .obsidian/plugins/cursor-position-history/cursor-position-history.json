@@ -5478,5 +5478,25 @@
         "line": 98
       }
     }
+  },
+  "Diary/2026/20261130.md": {
+    "scrollState": {
+      "top": 0,
+      "left": 0,
+      "clientHeight": 1522,
+      "clientWidth": 2083,
+      "height": 1522,
+      "width": 2095
+    },
+    "cursor": {
+      "from": {
+        "ch": 52,
+        "line": 22
+      },
+      "to": {
+        "ch": 52,
+        "line": 22
+      }
+    }
   }
 }

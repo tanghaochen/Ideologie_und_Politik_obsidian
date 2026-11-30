@@ -1,6 +1,10 @@
 {
   "recentFiles": [
     {
+      "basename": "20261130",
+      "path": "Diary/2026/20261130.md"
+    },
+    {
       "basename": "待做-Ein Unternehmen verändert seine Arbeitszeiten",
       "path": "语言学习/德语/学习记录日记-技巧/leseaufgabe/待做-Ein Unternehmen verändert seine Arbeitszeiten.md"
     },
@@ -195,10 +199,6 @@
     {
       "basename": "周报模板",
       "path": "OBSetting/templater/周报模板.md"
-    },
-    {
-      "basename": "W48",
-      "path": "Diary/2026/W48.md"
     }
   ],
   "omittedPaths": [],
