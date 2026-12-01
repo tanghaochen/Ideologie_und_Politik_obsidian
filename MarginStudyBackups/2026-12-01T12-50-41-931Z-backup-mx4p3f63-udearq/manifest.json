@@ -1,0 +1,21 @@
+{
+  "format": "margin-study-backup",
+  "version": 2,
+  "createdAt": "2026-12-01T12:50:43.272Z",
+  "dataSha256": "dded2fbcf12c90aafa94f66354ec12c926434c2c1aeb83a8cbfe18da3305af89",
+  "files": [
+    {
+      "path": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "storedPath": "files/MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "sha256": "31ae144b89e46bee77773666292a63e14a47f2935b26a984ded71b9505c9b218",
+      "bytes": 50130
+    },
+    {
+      "path": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf.mstudy.json",
+      "storedPath": "files/MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf.mstudy.json",
+      "sha256": "c1756e040a01164503cd8590e17d1cd1cde17c05a94de2fad2ba061a6c271ad6",
+      "bytes": 48548
+    }
+  ],
+  "missingFiles": []
+}
