@@ -1,0 +1,152 @@
+{
+  "settings": {
+    "desktopPi": "builtin",
+    "toolScope": "isolated",
+    "confirm": "ask",
+    "piChoice": "",
+    "piPath": "",
+    "model": "deepseek/deepseek-flash",
+    "thinking": "low",
+    "background": "",
+    "preferences": "",
+    "notesFolder": "",
+    "markGenerated": true,
+    "externalFolders": [],
+    "selectionMark": true,
+    "style": "icap",
+    "veilByDefault": true,
+    "maxConcurrent": 3,
+    "rememberContext": true,
+    "visuals": "auto",
+    "prepareDocuments": true,
+    "documentSummaries": false,
+    "guideCreated": true,
+    "mobileModel": "",
+    "mobileSecrets": {},
+    "mobileEndpoints": [],
+    "homeFolder": "ICAP",
+    "taskNotes": "off",
+    "activityBaseMade": false,
+    "activityViewAdded": false,
+    "taskNotesMigrated": false
+  },
+  "tasks": [],
+  "blocks": [
+    {
+      "id": "guide-quiz",
+      "kind": "quiz",
+      "topic": "ICAP 的四种模式",
+      "notePath": "用 ICAP 学习.md",
+      "taskId": null,
+      "instructions": "",
+      "turns": [
+        {
+          "id": "ubh2tp9mqx",
+          "kind": "single",
+          "question": "小林读完一章后合上书，用自己的话写下这一章的主要观点，又举了一个书里没有的例子。按 ICAP，这属于哪种模式？",
+          "options": [
+            {
+              "id": "a",
+              "label": "被动——只是在读书"
+            },
+            {
+              "id": "b",
+              "label": "主动——在整理书里已有的内容"
+            },
+            {
+              "id": "c",
+              "label": "建构——产生了材料之外的解释和例子"
+            },
+            {
+              "id": "d",
+              "label": "互动——写作就是在和作者对话"
+            }
+          ],
+          "local": true
+        }
+      ],
+      "phase": "idle",
+      "summary": "",
+      "error": null,
+      "settled": "open",
+      "createdAt": 1796134817193,
+      "authored": true
+    },
+    {
+      "id": "guide-recall",
+      "kind": "recall",
+      "topic": "建构与互动的区别",
+      "notePath": "用 ICAP 学习.md",
+      "taskId": null,
+      "instructions": "",
+      "turns": [
+        {
+          "id": "uw2sbyqn1x",
+          "kind": "text",
+          "question": "不往回看，用自己的话解释：**建构**和**互动**有什么区别？为什么说互动不只是“轮流说话”？",
+          "placeholder": "它是什么、为什么重要、怎样运作…",
+          "local": true
+        }
+      ],
+      "phase": "idle",
+      "summary": "",
+      "error": null,
+      "settled": "open",
+      "createdAt": 1796134817589,
+      "authored": true
+    },
+    {
+      "id": "guide-agent",
+      "kind": "agent",
+      "topic": "ICAP 框架",
+      "notePath": "用 ICAP 学习.md",
+      "taskId": null,
+      "instructions": "",
+      "turns": [
+        {
+          "id": "u6rlq8mn21",
+          "kind": "confirm",
+          "question": "为 **ICAP 框架** 写一篇独立的概念笔记，并把它和这篇笔记连起来。",
+          "confirmLabel": "开始",
+          "cancelLabel": "暂不",
+          "local": true
+        }
+      ],
+      "phase": "idle",
+      "summary": "",
+      "error": null,
+      "settled": "open",
+      "createdAt": 1796134817593,
+      "authored": true
+    },
+    {
+      "id": "q8ihqvwkjv",
+      "kind": "request",
+      "topic": "",
+      "notePath": "用 ICAP 学习.md",
+      "taskId": null,
+      "instructions": "",
+      "turns": [
+        {
+          "id": "ua7ehpqkjv",
+          "kind": "text",
+          "question": "",
+          "placeholder": "向你的 Agent 提任何请求…（[[ 链接文件，/ 使用命令）",
+          "local": true,
+          "request": true,
+          "answer": {
+            "text": "/model deepseek/deepseek-flash画一个能调学习率的梯度下降图"
+          },
+          "reply": "从下一个请求起，这个块使用 **deepseek/deepseek-flash画一个能调学习率的梯度下降图**。它不在你的 Pi 中已有凭证的模型里，下一个请求可能会失败。",
+          "control": true
+        }
+      ],
+      "phase": "completed",
+      "summary": "",
+      "error": null,
+      "settled": "open",
+      "createdAt": 1796135187595,
+      "model": "deepseek/deepseek-flash画一个能调学习率的梯度下降图"
+    }
+  ]
+}

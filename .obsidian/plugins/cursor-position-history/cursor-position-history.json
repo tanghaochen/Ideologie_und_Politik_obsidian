@@ -5578,5 +5578,25 @@
         "line": 204
       }
     }
+  },
+  "用 ICAP 学习.md": {
+    "scrollState": {
+      "top": 1800,
+      "left": 0,
+      "clientHeight": 1522,
+      "clientWidth": 2083,
+      "height": 1522,
+      "width": 2095
+    },
+    "cursor": {
+      "from": {
+        "ch": 42,
+        "line": 74
+      },
+      "to": {
+        "ch": 42,
+        "line": 74
+      }
+    }
   }
 }
