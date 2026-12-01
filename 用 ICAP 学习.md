@@ -75,12 +75,6 @@ start: 开始
 - Agent 可以在回复里画图表、做白板或交互式图示。也可以直接要：`画一个能调学习率的梯度下降图`。
 - 完成后选 **保留记录**，块会变成普通的 Markdown。
 
-```icap-ask
-id: q8ihqvwkjv
-kind: request
----
-向 Agent 的请求
-```
 
 ## 设置
 
