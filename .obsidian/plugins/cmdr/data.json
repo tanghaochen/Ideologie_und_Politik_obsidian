@@ -94,6 +94,12 @@
       "icon": "lucide-a-arrow-down",
       "name": "Annotator: Highlight selection: Pink",
       "mode": "any"
+    },
+    {
+      "id": "obsidian-excalidraw-plugin:excalidraw-open-sidepanel",
+      "icon": "lucide-map",
+      "name": "Excalidraw: 打开 Excalidraw 侧边面板",
+      "mode": "any"
     }
   ],
   "macros": [],

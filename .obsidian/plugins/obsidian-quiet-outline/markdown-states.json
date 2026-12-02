@@ -2822,12 +2822,12 @@
     "scroll": 0,
     "cursor": {
       "from": {
-        "line": 5,
-        "ch": 8
+        "line": 12,
+        "ch": 139
       },
       "to": {
-        "line": 5,
-        "ch": 0
+        "line": 12,
+        "ch": 139
       }
     },
     "expandedKeys": []
@@ -16738,15 +16738,15 @@
   "思想思维心理哲学/爱情/摄影/第3章 图形和摄影元素.md": {
     "cursor": {
       "from": {
-        "line": 934,
+        "line": 5,
         "ch": 0
       },
       "to": {
-        "line": 934,
+        "line": 5,
         "ch": 0
       }
     },
-    "scroll": 0
+    "scroll": 406.363533950581
   },
   "Diary/2026/20260816.md": {
     "scroll": 3.0877073232201053,
@@ -20724,15 +20724,15 @@
   "语言学习/德语/学习记录日记-技巧/leseaufgabe/PDF材料/Proteinprodukte! ein gefährlicher Trend.pdf.annotations.md": {
     "cursor": {
       "from": {
-        "line": 6,
-        "ch": 3
+        "line": 14,
+        "ch": 1
       },
       "to": {
-        "line": 6,
-        "ch": 3
+        "line": 14,
+        "ch": 1
       }
     },
-    "scroll": 252.89936619444745
+    "scroll": 0
   },
   "语言学习/德语/AI学习记录/2026-12-02 训练摘要.md": {
     "cursor": {
@@ -20742,6 +20742,19 @@
       },
       "to": {
         "line": 7,
+        "ch": 0
+      }
+    }
+  },
+  "语言学习/德语/学习记录日记-技巧/leseaufgabe/PDF材料/Proteinprodukte! ein gefährlicher Trend – Highlights.md": {
+    "scroll": 0,
+    "cursor": {
+      "from": {
+        "line": 73,
+        "ch": 0
+      },
+      "to": {
+        "line": 73,
         "ch": 0
       }
     }

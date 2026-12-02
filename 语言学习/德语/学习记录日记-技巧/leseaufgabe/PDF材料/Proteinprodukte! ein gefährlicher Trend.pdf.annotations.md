@@ -12,7 +12,7 @@ annotation-target: "语言学习/德语/学习记录日记-技巧/leseaufgabe/PD
 >*%%PREFIX%%DW Deutsch lernen.Mit dem Top-Thema.%%HIGHLIGHT%% ==Proteinprodukte== %%POSTFIX%%ein gefährlicher Trend?Immer mehr Jugendliche greifen zu Protein*
 >%%LINK%%[[#^277b1295cab54ae9999a4b3e01c1c63f|show annotation]]
 >%%COMMENT%%
->
+>122222
 >%%TAGS%%
 >
 ^277b1295cab54ae9999a4b3e01c1c63f
@@ -422,27 +422,27 @@ annotation-target: "语言学习/德语/学习记录日记-技巧/leseaufgabe/PD
 
 >%%
 >```annotation-json
->{"target":[{"source":"urn:x-pdf:cce4b578fb8e700c578744fd4447819d","selector":[{"type":"TextQuoteSelector","exact":"Deutsch ","prefix":"DW ","suffix":"lernen.Mit dem Top-Thema.Proteinprodukte ein gefährlicher Trend?"},{"type":"TextPositionSelector","start":3,"end":11}]}],"document":{"link":[{"href":"urn:x-pdf:cce4b578fb8e700c578744fd4447819d"}],"documentFingerprint":"cce4b578fb8e700c578744fd4447819d"},"created":"2026-12-02T14:46:27.350Z","updated":"2026-12-02T14:46:27.350Z","uri":"urn:x-pdf:cce4b578fb8e700c578744fd4447819d","nativePdf":{"version":1,"page":1,"units":"document-utf16"},"color":"green"}
+>{"target":[{"source":"urn:x-pdf:cce4b578fb8e700c578744fd4447819d","selector":[{"type":"TextQuoteSelector","exact":"dem ","prefix":"DW Deutsch lernen.Mit ","suffix":"Top-Thema.Proteinprodukte ein gefährlicher Trend?Immer mehr Juge"},{"type":"TextPositionSelector","start":22,"end":26}]}],"document":{"link":[{"href":"urn:x-pdf:cce4b578fb8e700c578744fd4447819d"}],"documentFingerprint":"cce4b578fb8e700c578744fd4447819d"},"created":"2026-12-02T16:00:13.979Z","updated":"2026-12-02T16:00:13.979Z","uri":"urn:x-pdf:cce4b578fb8e700c578744fd4447819d","nativePdf":{"version":1,"page":1,"units":"document-utf16"}}
 >```
 >%%
->*%%PREFIX%%DW%%HIGHLIGHT%% ==Deutsch== %%POSTFIX%%lernen.Mit dem Top-Thema.Proteinprodukte ein gefährlicher Trend?*
->%%LINK%%[[#^0fdf7e8302de4bcf83fefff8527b22ba|show annotation]]
+>*%%PREFIX%%DW Deutsch lernen.Mit%%HIGHLIGHT%% ==dem== %%POSTFIX%%Top-Thema.Proteinprodukte ein gefährlicher Trend?Immer mehr Juge*
+>%%LINK%%[[#^6f84732c3a544082807703fae47d1109|show annotation]]
 >%%COMMENT%%
 >
 >%%TAGS%%
 >
-^0fdf7e8302de4bcf83fefff8527b22ba
+^6f84732c3a544082807703fae47d1109
 
 >%%
 >```annotation-json
->{"target":[{"source":"urn:x-pdf:cce4b578fb8e700c578744fd4447819d","selector":[{"type":"TextQuoteSelector","exact":"dem","prefix":"DW Deutsch lernen.Mit ","suffix":" Top-Thema.Proteinprodukte ein gefährlicher Trend?Immer mehr Jug"},{"type":"TextPositionSelector","start":22,"end":25}]}],"document":{"link":[{"href":"urn:x-pdf:cce4b578fb8e700c578744fd4447819d"}],"documentFingerprint":"cce4b578fb8e700c578744fd4447819d"},"created":"2026-12-02T14:50:18.800Z","updated":"2026-12-02T14:50:18.800Z","uri":"urn:x-pdf:cce4b578fb8e700c578744fd4447819d","nativePdf":{"version":1,"page":1,"units":"document-utf16"},"color":"purple"}
+>{"text":"'''0000","target":[{"source":"urn:x-pdf:cce4b578fb8e700c578744fd4447819d"}],"references":["277b1295cab54ae9999a4b3e01c1c63f"],"document":{"link":[{"href":"urn:x-pdf:cce4b578fb8e700c578744fd4447819d"}],"documentFingerprint":"cce4b578fb8e700c578744fd4447819d"},"created":"2026-12-02T16:13:57.763Z","updated":"2026-12-02T16:13:57.763Z","uri":"urn:x-pdf:cce4b578fb8e700c578744fd4447819d"}
 >```
 >%%
->*%%PREFIX%%DW Deutsch lernen.Mit%%HIGHLIGHT%% ==dem== %%POSTFIX%%Top-Thema.Proteinprodukte ein gefährlicher Trend?Immer mehr Jug*
->%%LINK%%[[#^1b732187e9544407886126427f14ba0b|show annotation]]
+>*%%PREFIX%%%%HIGHLIGHT%% ==== %%POSTFIX%%*
+>%%LINK%%[[#^f3fd389a489c4b5a980e69899c582232|show annotation]]
 >%%COMMENT%%
->
+>'''0000
 >%%TAGS%%
 >
-^1b732187e9544407886126427f14ba0b
+^f3fd389a489c4b5a980e69899c582232
 
