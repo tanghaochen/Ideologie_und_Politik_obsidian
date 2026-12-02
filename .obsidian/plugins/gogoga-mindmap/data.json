@@ -11,6 +11,8 @@
   "outlineFoldSync": true,
   "toolbarPosition": "bottom",
   "toolbarHidden": false,
+  "toolbarAutoHide": false,
+  "nodebarPos": null,
   "inlineTitle": false,
   "showNodebar": true,
   "barPlacement": "above",
@@ -118,5 +120,5 @@
   "embedZoom": {
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/eine neue Wohnung Einladung.md|语言学习/德语/学习记录日记-技巧/Lerntagbuch/eine neue Wohnung Einladung.md#": 0.2
   },
-  "lastSeenVersion": "1.1.7"
+  "lastSeenVersion": "1.4.0"
 }

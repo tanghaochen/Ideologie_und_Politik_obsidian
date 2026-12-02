@@ -6,12 +6,18 @@
 /* 样式表加载了的标记：插件启动时检查它，没有就提示 styles.css 没加载 */
 body { --gg-mm-styles-loaded: 1; }
 
+/* 只给这张图设的画布背景（mindmap-background），优先于自定义主题的「画布背景」 */
+.gg-mm-root.gg-mm-root.has-canvas-bg { --mm-bg: var(--mm-canvas-bg); }
+.theme-dark .gg-mm-root.gg-mm-root.has-canvas-bg { --mm-bg: var(--mm-canvas-bg-dark); }
+
 .mm-view-content {
   padding: 0 !important;
   overflow: hidden !important;
 }
 
 .gg-mm-root {
+  /* 节点自己的文字大小（写在节点上）；节点里嵌着的脑图预览从 1 重新算，不跟着外面那个节点变 */
+  --mm-text-scale: 1;
   --mm-font: var(--mm-font-user, var(--font-interface, "Inter", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif));
   --mm-bg: var(--background-primary, #ffffff);
   --mm-line: #2b2b2b;
@@ -241,7 +247,18 @@ body { --gg-mm-styles-loaded: 1; }
   font-size: 12px;
   pointer-events: none;
 }
+.mm-rel-hint { display: flex; align-items: center; gap: 6px; max-width: calc(100% - 24px); box-sizing: border-box; padding-right: 5px; }
+.mm-rel-hint button.mm-rel-hint-close { all: unset; pointer-events: auto; flex: none; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; cursor: pointer; color: inherit; }
+.mm-rel-hint button.mm-rel-hint-close:hover { background: rgba(255, 255, 255, 0.25); }
+.mm-rel-hint-close .mm-icon { font-size: 13px; }
+.mm-rel-draft-mid { fill: var(--mm-selection); stroke: var(--mm-bg); stroke-width: 1.5; pointer-events: none; }
 .is-connecting .gg-mm-node { cursor: crosshair; }
+/* 工具栏在顶部时，提示让到它下面 */
+.gg-mm-root.is-connecting[data-toolbar="top"] .mm-rel-hint { top: 64px; }
+@media (pointer: coarse) {
+  .mm-rel-hint button.mm-rel-hint-close { width: 32px; height: 32px; }
+}
+.is-mobile .mm-rel-hint button.mm-rel-hint-close { width: 32px; height: 32px; }
 
 .mm-summary {
   position: absolute;
@@ -397,7 +414,7 @@ body { --gg-mm-styles-loaded: 1; }
   border-radius: var(--mm-node-radius);
   background: var(--mm-node-bg);
   color: var(--mm-node-fg);
-  font-size: calc(var(--mm-node-size) * var(--mm-font-scale, 1));
+  font-size: calc(var(--mm-node-size) * var(--mm-font-scale, 1) * var(--mm-text-scale, 1));
   font-weight: var(--mm-node-weight);
   line-height: 1.4;
   white-space: normal;
@@ -418,7 +435,7 @@ body { --gg-mm-styles-loaded: 1; }
   color: var(--mm-main-fg);
   padding: var(--mm-main-pad);
   border-radius: var(--mm-main-radius);
-  font-size: calc(var(--mm-main-size) * var(--mm-font-scale, 1));
+  font-size: calc(var(--mm-main-size) * var(--mm-font-scale, 1) * var(--mm-text-scale, 1));
   font-weight: var(--mm-main-weight);
 }
 
@@ -427,7 +444,7 @@ body { --gg-mm-styles-loaded: 1; }
   color: var(--mm-root-fg);
   padding: var(--mm-root-pad);
   border-radius: var(--mm-root-radius);
-  font-size: calc(var(--mm-root-size) * var(--mm-font-scale, 1));
+  font-size: calc(var(--mm-root-size) * var(--mm-font-scale, 1) * var(--mm-text-scale, 1));
   font-weight: var(--mm-root-weight);
   max-width: var(--mm-root-max-width);
   border: var(--mm-root-border);
@@ -584,13 +601,36 @@ body { --gg-mm-styles-loaded: 1; }
 .mm-quick-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 13px; color: var(--text-normal, #1f1f1f); }
 .mm-quick-row + .mm-quick-row { border-top: 1px solid var(--background-modifier-border, #eee); }
 .mm-quick-label { flex: 1; min-width: 0; }
-.mm-quick-toggle { all: unset; position: relative; flex: none; width: 32px; height: 18px; border-radius: 9px; background: var(--background-modifier-border, #ccc); cursor: pointer; transition: background 0.15s; }
-.mm-quick-toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); transition: left 0.15s; }
-.mm-quick-toggle.is-on { background: var(--interactive-accent, #7b6cd9); }
-.mm-quick-toggle.is-on::after { left: 16px; }
+.gg-mm-root .mm-quick-row button.mm-quick-toggle { all: unset; position: relative; flex: none; width: 32px; height: 18px; border-radius: 9px; background: var(--background-modifier-border, #ccc); cursor: pointer; transition: background 0.15s; }
+.gg-mm-root .mm-quick-row button.mm-quick-toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); transition: left 0.15s; }
+.gg-mm-root .mm-quick-row button.mm-quick-toggle.is-on { background: var(--interactive-accent, #7b6cd9); }
+.gg-mm-root .mm-quick-row button.mm-quick-toggle.is-on::after { left: 16px; }
+/* 画布背景：只列适合当底色的颜色，其他颜色用「自定义…」 */
+.mm-bg-palette .mm-palette-grid { display: none; }
+.mm-bg-palette .mm-palette-swatch.is-current { outline: 2px solid var(--interactive-accent, #7b6cd9); outline-offset: 1px; }
+.mm-tool-settings > div + div:not(:empty) { margin-top: 10px; }
+.mm-quick-select { flex: none; max-width: 180px; height: 26px; font-size: 12px; }
+.mm-quick-range { display: flex; align-items: center; gap: 6px; flex: none; }
+.mm-quick-range input[type="range"] { width: 96px; margin: 0; }
+.mm-quick-num { min-width: 38px; text-align: right; font-size: 12px; color: var(--text-muted, #888); font-variant-numeric: tabular-nums; }
+.gg-mm-root button.mm-menu-item.mm-tool-settings-more::before { display: none; }
+.gg-mm-root button.mm-menu-item.mm-tool-settings-more { margin-top: 6px; padding-left: 0; color: var(--text-muted, #888); }
+.gg-mm-root button.mm-menu-item.has-divider { margin-top: 5px; position: relative; }
+.gg-mm-root button.mm-menu-item.has-divider::after { content: ""; position: absolute; left: 4px; right: 4px; top: -3px; border-top: 1px solid var(--background-modifier-border, #eee); }
 .mm-quick-seg { display: inline-flex; flex: none; padding: 2px; border-radius: 6px; background: var(--background-modifier-hover, rgba(0, 0, 0, 0.05)); }
-.mm-quick-opt { all: unset; padding: 2px 8px; border-radius: 4px; font-size: 12px; color: var(--text-muted, #888); cursor: pointer; white-space: nowrap; }
-.mm-quick-opt.is-active { background: var(--background-primary, #fff); color: var(--text-normal, #1f1f1f); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
+.gg-mm-root .mm-quick-row button.mm-quick-opt { all: unset; padding: 2px 8px; border-radius: 4px; font-size: 12px; color: var(--text-muted, #888); cursor: pointer; white-space: nowrap; }
+.gg-mm-root .mm-quick-row button.mm-quick-opt.is-active { background: var(--background-primary, #fff); color: var(--text-normal, #1f1f1f); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
+/* 节点文字大小：一排大小不同的 A */
+.mm-palette.mm-size-menu { display: flex; align-items: center; gap: 4px; width: auto; padding: 6px; }
+.gg-mm-root .mm-size-menu button.mm-size-chip { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: 30px; height: 28px; border-radius: 6px; font-size: calc(14px * var(--mm-chip, 1)); font-weight: 500; line-height: 1; color: var(--text-normal, #1f1f1f); cursor: pointer; }
+.gg-mm-root .mm-size-menu button.mm-size-chip:hover { background: var(--background-modifier-hover, rgba(0, 0, 0, 0.06)); }
+.gg-mm-root .mm-size-menu button.mm-size-chip:focus-visible { outline: 2px solid var(--interactive-accent, #7b6cd9); }
+.gg-mm-root .mm-size-menu button.mm-size-chip.is-current { box-shadow: inset 0 0 0 1.5px var(--interactive-accent, #7b6cd9); color: var(--interactive-accent, #7b6cd9); }
+/* 手机、平板上大一些；接着鼠标的平板不算 coarse，所以按 is-mobile */
+.is-mobile .gg-mm-root .mm-size-menu button.mm-size-chip { width: 40px; height: 40px; }
+@media (pointer: coarse) {
+  .gg-mm-root .mm-size-menu button.mm-size-chip { width: 40px; height: 40px; }
+}
 /* 格式栏「拆分」的下拉：一列拆分方式 */
 .mm-palette.mm-split-menu { width: auto; min-width: 200px; padding: 4px; }
 .mm-palette.mm-split-menu button.mm-split-item { all: unset; background: transparent; box-shadow: none; box-sizing: border-box; display: block; width: 100%; padding: 6px 10px; border-radius: 6px; font-size: 13px; color: var(--text-normal, #1f1f1f); cursor: pointer; white-space: nowrap; }
@@ -768,8 +808,9 @@ body { --gg-mm-styles-loaded: 1; }
 }
 
 /* ---------- 工具栏 ---------- */
+/* 类名带 gg-：.mm-toolbar 和 markmap（Mindmap NextGen 等插件）撞名，两边样式会互相影响（#63） */
 
-.mm-toolbar {
+.gg-mm-toolbar {
   position: absolute;
   right: 12px;
   bottom: 12px;
@@ -912,6 +953,13 @@ body { --gg-mm-styles-loaded: 1; }
   background: var(--mm-selection);
   box-shadow: 0 0 0 2px var(--mm-bg);
 }
+/* 拖自由主题：会挂到哪个节点上。离得近才挂，线很短，用虚线会看不见 */
+.mm-drop-link {
+  fill: none;
+  stroke: var(--mm-selection);
+  stroke-width: 3;
+  pointer-events: none;
+}
 .gg-mm-node.is-dragging { opacity: 0.35; }
 .gg-mm-node.is-drop-target {
   box-shadow: 0 0 0 2px var(--mm-bg), 0 0 0 4px var(--mm-selection);
@@ -947,6 +995,9 @@ body { --gg-mm-styles-loaded: 1; }
   transform-origin: 0 0;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
 }
+.gg-mm-root.is-over-target :is(.is-carried, .mm-ghost.is-aligned) { opacity: 0.5; }
+/* 拖着走的自由主题分支：压在别的节点上面 */
+.gg-mm-root.is-dragging-node :is(.gg-mm-node, .mm-note-card, .mm-callout, .mm-box-title, .mm-summary, .mm-range-handle).is-carried { z-index: 4; }
 .gg-mm-root.is-dragging-node,
 .gg-mm-root.is-dragging-node .gg-mm-node { cursor: grabbing; }
 
@@ -979,6 +1030,16 @@ body { --gg-mm-styles-loaded: 1; }
   cursor: default;
 }
 .mm-nodebar.is-hidden { display: none; }
+/* 拖动柄：压在左边留出来的一条上，不参与折行 */
+.mm-nodebar.has-grip { padding-left: 17px; }
+.mm-nodebar-grip { position: absolute; left: 0; top: 0; bottom: 0; width: 16px; cursor: grab; touch-action: none; }
+.mm-nodebar-grip::before { content: ""; position: absolute; left: 5px; top: 50%; width: 6px; height: 14px; transform: translateY(-50%); opacity: 0.55; background: radial-gradient(circle, var(--text-muted, #888) 1px, transparent 1.4px) 0 0 / 4px 5px; }
+.mm-nodebar-grip:hover::before { opacity: 1; }
+/* 手机上一行刚好放满，不留拖动柄：按住工具栏拖 */
+@media (max-width: 500px) {
+  .mm-nodebar.has-grip { padding-left: 6px; }
+  .mm-nodebar-grip { display: none; }
+}
 .mm-nodebar-group { display: flex; align-items: center; gap: inherit; }
 .mm-nodebar.is-wrapped .mm-tool-sep { display: none; }
 .mm-nodebar .mm-tool {
@@ -1228,7 +1289,8 @@ body { --gg-mm-styles-loaded: 1; }
   position: absolute;
   right: 12px;
   top: 12px;
-  z-index: 3;
+  /* 比浮动工具栏（3）高：点了一条结果以后列表还开着，工具栏不能盖住它（#66） */
+  z-index: 4;
   display: flex;
   flex-direction: column;
   padding: 4px 4px 4px 8px;
@@ -1594,34 +1656,52 @@ body.gg-mm-outline-wrap .mm-outline-row > :not(.mm-outline-text) { margin-top: 0
 /* ---------- 工具栏位置 ---------- */
 
 /* 主视图里底部工具栏抬高，避开 Obsidian 右下角的状态栏 */
-.gg-mm-root:not(.is-embedded) .mm-toolbar[data-pos="bottom"] { bottom: var(--mm-bottom-inset, 44px); }
+.gg-mm-root:not(.is-embedded) .gg-mm-toolbar[data-pos="bottom"] { bottom: var(--mm-bottom-inset, 44px); }
 /* 窗格放不下所有按钮时自动折行（分屏、侧边栏），别藏在横向滚动里被截掉 */
-.mm-toolbar[data-pos="bottom"],
-.mm-toolbar[data-pos="top"] { max-width: calc(100% - 24px); flex-wrap: wrap; justify-content: flex-end; row-gap: 2px; }
-.mm-toolbar[data-pos="left"],
-.mm-toolbar[data-pos="right"] { max-height: calc(100% - 24px); overflow-y: auto; scrollbar-width: none; }
-.mm-toolbar::-webkit-scrollbar { display: none; }
+.gg-mm-toolbar[data-pos="bottom"],
+.gg-mm-toolbar[data-pos="top"] { max-width: calc(100% - 24px); flex-wrap: wrap; justify-content: flex-end; row-gap: 2px; }
+.gg-mm-toolbar[data-pos="left"],
+.gg-mm-toolbar[data-pos="right"] { max-height: calc(100% - 24px); overflow-y: auto; scrollbar-width: none; }
+.gg-mm-toolbar::-webkit-scrollbar { display: none; }
 /* 收起工具栏（#61）：整条藏起来，同一个角落只留一个小把手，点它展开 */
-.mm-toolbar-handle { display: none; padding: 2px; }
-.gg-mm-root.is-toolbar-hidden > .mm-toolbar:not(.mm-toolbar-handle) { display: none; }
-.gg-mm-root.is-toolbar-hidden > .mm-toolbar-handle { display: flex; }
-.mm-toolbar-handle .mm-tool { width: 22px; height: 22px; }
-.mm-toolbar > * { flex-shrink: 0; }
-.mm-toolbar[data-pos="top"] { top: 12px; bottom: auto; }
-.mm-toolbar[data-pos="left"],
-.mm-toolbar[data-pos="right"] {
+.gg-mm-toolbar-handle { display: none; padding: 2px; }
+.gg-mm-root.is-toolbar-hidden > .gg-mm-toolbar:not(.gg-mm-toolbar-handle) { display: none; }
+.gg-mm-root.is-toolbar-hidden > .gg-mm-toolbar-handle { display: flex; }
+.gg-mm-toolbar-handle .mm-tool { width: 22px; height: 22px; }
+/* 自动收起：工具栏还占着原来的位置（要量它在哪），只是看不见；小把手留着 */
+.gg-mm-root.is-toolbar-auto > .gg-mm-toolbar:not(.gg-mm-toolbar-handle) { transition: opacity 0.15s, visibility 0.15s; }
+.gg-mm-root.is-toolbar-auto:not(.is-toolbar-peek) > .gg-mm-toolbar:not(.gg-mm-toolbar-handle) { opacity: 0; visibility: hidden; pointer-events: none; }
+.gg-mm-root.is-toolbar-auto:not(.is-toolbar-peek) > .gg-mm-toolbar-handle { display: flex; }
+/* 正在拖的工具栏；要停靠的那条边 */
+.gg-mm-toolbar.is-bar-dragging, .mm-nodebar.is-bar-dragging { z-index: 20; cursor: grabbing; opacity: 0.92; box-shadow: var(--shadow-l, 0 8px 24px rgba(0, 0, 0, 0.2)); }
+.gg-mm-toolbar.is-bar-dragging *, .mm-nodebar.is-bar-dragging * { cursor: grabbing; }
+/* 拖着时不留按钮的提示 */
+body.gg-mm-bar-dragging > .tooltip { display: none; }
+.mm-dock-mark { position: absolute; z-index: 19; border-radius: 3px; background: var(--mm-selection); pointer-events: none; }
+.mm-dock-mark[data-pos="top"], .mm-dock-mark[data-pos="bottom"] { left: 12px; right: 12px; height: 4px; }
+.mm-dock-mark[data-pos="left"], .mm-dock-mark[data-pos="right"] { top: 12px; bottom: 12px; width: 4px; }
+.mm-dock-mark[data-pos="top"] { top: 2px; }
+.mm-dock-mark[data-pos="bottom"] { bottom: 2px; }
+.mm-dock-mark[data-pos="left"] { left: 2px; }
+.mm-dock-mark[data-pos="right"] { right: 2px; }
+/* 长按拖动时别弹系统的选字、放大镜 */
+.gg-mm-toolbar, .mm-nodebar { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.gg-mm-toolbar > * { flex-shrink: 0; }
+.gg-mm-toolbar[data-pos="top"] { top: 12px; bottom: auto; }
+.gg-mm-toolbar[data-pos="left"],
+.gg-mm-toolbar[data-pos="right"] {
   top: 50%;
   bottom: auto;
   transform: translateY(-50%);
   flex-direction: column;
   padding: 5px 4px;
 }
-.mm-toolbar[data-pos="left"] { left: 12px; right: auto; }
-.mm-toolbar[data-pos="right"] { right: 12px; }
-.mm-toolbar[data-pos="left"] .mm-tool-sep,
-.mm-toolbar[data-pos="right"] .mm-tool-sep { width: 18px; height: 1px; margin: 4px 0; }
-.mm-toolbar[data-pos="left"] .mm-zoom-label,
-.mm-toolbar[data-pos="right"] .mm-zoom-label { min-width: 0; width: 34px; padding: 0; font-size: 11px; }
+.gg-mm-toolbar[data-pos="left"] { left: 12px; right: auto; }
+.gg-mm-toolbar[data-pos="right"] { right: 12px; }
+.gg-mm-toolbar[data-pos="left"] .mm-tool-sep,
+.gg-mm-toolbar[data-pos="right"] .mm-tool-sep { width: 18px; height: 1px; margin: 4px 0; }
+.gg-mm-toolbar[data-pos="left"] .mm-zoom-label,
+.gg-mm-toolbar[data-pos="right"] .mm-zoom-label { min-width: 0; width: 34px; padding: 0; font-size: 11px; }
 /* 工具栏在上方时，搜索栏让到下方 */
 .gg-mm-root[data-toolbar="top"] .gg-mm-search { top: auto; bottom: 12px; }
 .gg-mm-root:not(.is-embedded)[data-toolbar="top"] .gg-mm-search { bottom: var(--mm-bottom-inset, 44px); }
@@ -1676,9 +1756,16 @@ body.gg-mm-outline-wrap .mm-outline-row > :not(.mm-outline-text) { margin-top: 0
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   background: rgba(0, 0, 0, 0.78);
   cursor: zoom-out;
+  /* 缩放、拖动自己处理，不让浏览器滚动、放大页面 */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
+/* 还没读到图片尺寸（或者读不到，比如没写尺寸的 SVG）时的样子：完整显示 */
 .mm-lightbox img {
   max-width: 92vw;
   max-height: 92vh;
@@ -1686,6 +1773,42 @@ body.gg-mm-outline-wrap .mm-outline-row > :not(.mm-outline-text) { margin-top: 0
   border-radius: 6px;
   box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
 }
+/* 读到尺寸后按算好的位置、大小放（image-viewer.ts）。有的主题给所有图片设了最大宽度，要压过去 */
+.mm-lightbox.is-ready img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--iv-w) !important;
+  height: var(--iv-h) !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  transform: translate(var(--iv-x), var(--iv-y));
+  cursor: zoom-in;
+}
+.mm-lightbox.is-pannable img { cursor: grab; }
+.mm-lightbox.is-dragging, .mm-lightbox.is-dragging img { cursor: grabbing; }
+/* Obsidian（尤其手机上）、主题给所有按钮设了底色、字号，多写一遍类名压过去 */
+.mm-lightbox > button.mm-lightbox-close.mm-lightbox-close {
+  position: absolute;
+  top: calc(12px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)));
+  right: calc(12px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px)));
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: none;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 24px;
+  line-height: 36px;
+  text-align: center;
+  cursor: pointer;
+}
+.mm-lightbox > button.mm-lightbox-close.mm-lightbox-close:hover { background: rgba(0, 0, 0, 0.8); }
+.is-mobile .mm-lightbox > button.mm-lightbox-close.mm-lightbox-close { width: 44px; height: 44px; line-height: 44px; }
 
 .mm-img-handle {
   position: absolute;
@@ -2096,8 +2219,8 @@ body.gg-mm-outline-wrap .mm-outline-row > :not(.mm-outline-text) { margin-top: 0
   .mm-theme-controls { max-height: 45vh; }
   .mm-theme-preview-canvas { height: 280px; flex: none; }
 }
-.mm-theme-preview .mm-toolbar { display: none; }
-.mm-toolbar.is-empty { display: none; }
+.mm-theme-preview .gg-mm-toolbar { display: none; }
+.gg-mm-toolbar.is-empty { display: none; }
 
 /* 右键菜单开着时藏起节点浮动工具栏，关掉菜单再回来 */
 .gg-mm-root.is-menu-open .mm-nodebar { visibility: hidden; }
@@ -2161,9 +2284,9 @@ body.gg-mm-outline-wrap .mm-outline-row > :not(.mm-outline-text) { margin-top: 0
 
 /* 设置「嵌入的脑图隐藏工具栏」：阅读模式不显示；编辑模式和白板卡片里鼠标移上来或焦点在图里时才显示。
    改图的时候（is-editable）也一样，鼠标移开、点到外面就收起来 */
-body.gg-mm-embed-toolbar-autohide .markdown-preview-view .gg-mm-root.is-embedded:not(.is-editable):not(.canvas-node *) .mm-toolbar { display: none; }
-body.gg-mm-embed-toolbar-autohide :is(.markdown-source-view, .canvas-node) .gg-mm-root.is-embedded .mm-toolbar { transition: opacity 0.15s; }
-body.gg-mm-embed-toolbar-autohide :is(.markdown-source-view, .canvas-node) .gg-mm-root.is-embedded:not(:hover):not(:focus-within) .mm-toolbar { opacity: 0; pointer-events: none; }
+body.gg-mm-embed-toolbar-autohide .markdown-preview-view .gg-mm-root.is-embedded:not(.is-editable):not(.canvas-node *) .gg-mm-toolbar { display: none; }
+body.gg-mm-embed-toolbar-autohide :is(.markdown-source-view, .canvas-node) .gg-mm-root.is-embedded .gg-mm-toolbar { transition: opacity 0.15s; }
+body.gg-mm-embed-toolbar-autohide :is(.markdown-source-view, .canvas-node) .gg-mm-root.is-embedded:not(:hover):not(:focus-within) .gg-mm-toolbar { opacity: 0; pointer-events: none; }
 
 /* 白板卡片里的嵌入脑图：铺满卡片 */
 .mm-file-embed.mm-in-canvas { height: 100%; }
@@ -2986,12 +3109,14 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 /* 勾选框：和 Obsidian 任务列表的勾选框一个样子 */
 .ggt-content .ggt-check { margin: 0 6px 0 0; vertical-align: -2px; cursor: pointer; }
 .ggt-check-text > p { display: inline; }
-.ggt-check:checked + .ggt-check-text { color: var(--text-faint); text-decoration: line-through; }
+/* 只划勾选框旁边那一行（wrapCheckedLine 包出来的） */
+.ggt-check:checked + .ggt-check-text .ggt-check-line { color: var(--text-faint); text-decoration: line-through; }
 
 /* 编辑格子时的 [[ 链接、# 标签补全 */
 .ggt-suggest { position: fixed; z-index: var(--layer-menu, 65); min-width: 200px; max-width: 360px; max-height: 280px; overflow-y: auto; padding: 4px; border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m, 8px); background: linear-gradient(var(--menu-background, var(--background-primary, #fff)), var(--menu-background, var(--background-primary, #fff))), var(--background-primary, #fff); backdrop-filter: var(--menu-backdrop-filter, none); box-shadow: var(--shadow-l, 0 8px 24px rgba(0, 0, 0, 0.16)); font-size: var(--font-ui-small, 13px); }
 .ggt-suggest-item { padding: 5px 8px; border-radius: 5px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ggt-suggest-item.is-active { background: var(--background-modifier-hover); }
+.ggt-suggest-item[data-level]::after { content: attr(data-level); margin-inline-start: 8px; color: var(--text-faint); font-size: var(--font-ui-smaller, 12px); }
 
 /* 插入表格：悬停网格选行列数 */
 .ggt-grid { display: grid; grid-template-columns: repeat(8, 22px); gap: 4px; padding: 4px 0; }
@@ -3097,9 +3222,32 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt-content li > p { margin: 0; }
 .ggt-content .list-bullet { margin-inline-start: -0.9em; }
 .ggt-content ul > li.task-list-item, .ggt-content ol > li.task-list-item { margin-inline-start: 0; }
+/* 待办列表（- [ ]）：Obsidian 把复选框往左挪 1.5 个复选框宽，上面收窄过的缩进不够它挪，会压到格子边框（群友反馈）。
+   缩进改成正好一个复选框加间距，复选框和开头直接写的 [ ] 左边对齐，文字的间距也一样；折行的字和第一行对齐 */
+.ggt .ggt-cell .ggt-content ul.contains-task-list { padding-inline-start: calc(var(--checkbox-size, 16px) + 6px); }
+.ggt .ggt-cell .ggt-content ul.contains-task-list > li.task-list-item > input.task-list-item-checkbox,
+.ggt .ggt-cell .ggt-content ul.contains-task-list > li.task-list-item > p > input.task-list-item-checkbox {
+  margin-inline: calc((var(--checkbox-size, 16px) + 6px) * -1) 6px;
+}
 
 /* 列表项下面的表格（实时预览）：按缩进层数往右挪，和列表项的文字对齐 */
 .markdown-source-view.mod-cm6 .cm-content > .ggt-lp.is-in-list { padding-inline-start: calc(var(--list-indent, 2.25em) * var(--ggt-depth, 1)); }
+
+/* 引用里的表格（实时预览）：和上下的引用行对齐。Obsidian 每层引用让出「> 」的宽度（约 0.92em），竖线从最左边画起，
+   列表里的引用也是；几层引用画几条 */
+.markdown-source-view.mod-cm6 .cm-content > .ggt-lp.is-in-quote {
+  position: relative;
+  margin: 0 !important;
+  padding-block: 4px;
+  padding-inline-start: calc(var(--list-indent, 2.25em) * var(--ggt-depth, 0) + 0.92em * var(--ggt-quote, 1));
+}
+.ggt-lp > .ggt-quote-bar {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(0.92em * var(--ggt-bar, 0));
+  border-inline-start: var(--blockquote-border-thickness, 2px) solid var(--blockquote-border-color, var(--interactive-accent));
+  pointer-events: none;
+}
 
 /*
  * 格子自己的底色压过一切默认底色：表头的浅灰、标题列、斑马纹、极简线和三线表的透明表头。
@@ -3235,9 +3383,16 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   background: rgba(0, 0, 0, 0.78);
   cursor: zoom-out;
+  /* 缩放、拖动自己处理，不让浏览器滚动、放大页面 */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
+/* 还没读到图片尺寸（或者读不到，比如没写尺寸的 SVG）时的样子：完整显示 */
 .ggt-lightbox img {
   max-width: 92vw;
   max-height: 92vh;
@@ -3245,6 +3400,42 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
   border-radius: 6px;
   box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
 }
+/* 读到尺寸后按算好的位置、大小放（image-viewer.ts）。有的主题给所有图片设了最大宽度，要压过去 */
+.ggt-lightbox.is-ready img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--iv-w) !important;
+  height: var(--iv-h) !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  transform: translate(var(--iv-x), var(--iv-y));
+  cursor: zoom-in;
+}
+.ggt-lightbox.is-pannable img { cursor: grab; }
+.ggt-lightbox.is-dragging, .ggt-lightbox.is-dragging img { cursor: grabbing; }
+/* Obsidian（尤其手机上）、主题给所有按钮设了底色、字号，多写一遍类名压过去 */
+.ggt-lightbox > button.ggt-lightbox-close.ggt-lightbox-close {
+  position: absolute;
+  top: calc(12px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)));
+  right: calc(12px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px)));
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: none;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 24px;
+  line-height: 36px;
+  text-align: center;
+  cursor: pointer;
+}
+.ggt-lightbox > button.ggt-lightbox-close.ggt-lightbox-close:hover { background: rgba(0, 0, 0, 0.8); }
+.is-mobile .ggt-lightbox > button.ggt-lightbox-close.ggt-lightbox-close { width: 44px; height: 44px; line-height: 44px; }
 .ggt-content img { cursor: zoom-in; }
 
 /* 实时预览里格子不在 .markdown-rendered 下面，Obsidian 给行内代码的样式套不上：照它的写法补一份（阅读视图里本来就有） */
@@ -3611,14 +3802,14 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .mm-map-preview-body { position: absolute; inset: 0; pointer-events: none; }
 .mm-map-preview.is-live .mm-map-preview-body { pointer-events: auto; }
 .mm-map-preview-body > .mm-codeblock { margin: 0; border: 0; border-radius: 0; }
-.mm-map-preview .mm-toolbar, .mm-map-preview .mm-crumbs, .mm-map-preview .mm-xmind-lost { display: none !important; }
+.mm-map-preview .gg-mm-toolbar, .mm-map-preview .mm-crumbs, .mm-map-preview .mm-xmind-lost { display: none !important; }
 .mm-map-preview-bar { position: absolute; top: 6px; right: 6px; z-index: 2; display: flex; gap: 4px; opacity: 0; transition: opacity 0.12s; }
 .gg-mm-node:hover .mm-map-preview-bar, .gg-mm-node.is-selected .mm-map-preview-bar, .mm-map-preview.is-live .mm-map-preview-bar { opacity: 1; }
 .mm-map-preview-bar button { height: auto; padding: 2px 8px; border: 1px solid var(--background-modifier-border, #e3e3e3); border-radius: 5px; background: var(--background-primary, #fff); box-shadow: none; color: var(--text-muted); font-size: 12px; line-height: 1.5; cursor: pointer; }
 .mm-map-preview-bar button:hover { color: var(--text-normal); background: var(--background-modifier-hover); }
 
 /* ---------- 禅模式（#43）：只留脑图本身 ---------- */
-.gg-mm-root.is-zen .mm-toolbar,
+.gg-mm-root.is-zen .gg-mm-toolbar,
 .gg-mm-root.is-zen .mm-nodebar,
 .gg-mm-root.is-zen .mm-wheel-hint,
 .gg-mm-zen .mm-outline,
@@ -3736,4 +3927,4 @@ body.gg-mm-zen-app.is-hidden-frameless:not(.is-fullscreen) .workspace-tabs.mod-t
 .gg-mm-root .mm-minimap-frame { position: absolute; box-sizing: border-box; border: 1.5px solid var(--interactive-accent); border-radius: 3px; background: color-mix(in srgb, var(--interactive-accent) 8%, transparent); pointer-events: none; }
 /* 禅模式、演示时不显示；工具栏放在左边时让开它 */
 .gg-mm-root.is-zen .mm-minimap { display: none; }
-.gg-mm-root:has(> .mm-toolbar[data-pos="left"]) .mm-minimap { left: 64px; }
+.gg-mm-root:has(> .gg-mm-toolbar[data-pos="left"]) .mm-minimap { left: 64px; }

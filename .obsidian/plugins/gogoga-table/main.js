@@ -156,6 +156,7 @@ var zh = {
   fxHint: "\u5217\u540D\u7528\u82B1\u62EC\u53F7\u62EC\u8D77\u6765\uFF1B\u53EF\u4EE5\u7528 + \u2212 \xD7 \xF7 ( )  SUM AVG MIN MAX ROUND",
   fxPlaces: "\u5C0F\u6570\u4F4D",
   fxAuto: "\u81EA\u52A8",
+  closeImage: "\u5173\u95ED",
   fxStart: "\u5199\u4E00\u4E2A\u516C\u5F0F\uFF0C\u6BD4\u5982 {\u5355\u4EF7} * {\u6570\u91CF}",
   fxPreview: "\u7B2C 1 \u884C\uFF1A{expr} = {v}",
   fxPreviewEmpty: "\u7B2C 1 \u884C\uFF1A\u7ED3\u679C\u4E3A\u7A7A\uFF08{why}\uFF09",
@@ -424,6 +425,7 @@ var en = {
   fxHint: "Put column names in braces; you can use + \u2212 \xD7 \xF7 ( )  SUM AVG MIN MAX ROUND",
   fxPlaces: "Decimals",
   fxAuto: "Auto",
+  closeImage: "Close",
   fxStart: "Write a formula, e.g. {Price} * {Qty}",
   fxPreview: "Row 1: {expr} = {v}",
   fxPreviewEmpty: "Row 1: empty ({why})",
@@ -586,8 +588,8 @@ var HIGHLIGHT_EMOJI = {
   "\u{1F7E3}": "purple",
   "\u{1F7EA}": "purple"
 };
-function highlightColor(inner) {
-  const cp = inner.codePointAt(0);
+function highlightColor(inner2) {
+  const cp = inner2.codePointAt(0);
   if (cp === void 0) return null;
   const ch = String.fromCodePoint(cp);
   const color = HIGHLIGHT_EMOJI[ch];
@@ -681,10 +683,10 @@ function toggleHighlight(text, s, e, color) {
   const whole = WHOLE_HIGHLIGHT.exec(text.slice(s, e));
   if (whole) {
     const was = whole[1] ? HIGHLIGHT_EMOJI[whole[1]] : void 0;
-    const inner = whole[2];
-    const next = was === color ? inner : `==${emoji}${inner}==`;
+    const inner2 = whole[2];
+    const next = was === color ? inner2 : `==${emoji}${inner2}==`;
     const lead = was === color ? 0 : 2 + emoji.length;
-    return { text: text.slice(0, s) + next + text.slice(e), start: s + lead, end: s + lead + inner.length };
+    return { text: text.slice(0, s) + next + text.slice(e), start: s + lead, end: s + lead + inner2.length };
   }
   const sel = text.slice(s, e);
   const wrapped = wrapLines(sel, `==${emoji}`, "==");
@@ -698,8 +700,8 @@ function removeHighlight(text, s, e) {
   }
   const whole = WHOLE_HIGHLIGHT.exec(text.slice(s, e));
   if (whole) {
-    const inner = whole[2];
-    return { text: text.slice(0, s) + inner + text.slice(e), start: s, end: s + inner.length };
+    const inner2 = whole[2];
+    return { text: text.slice(0, s) + inner2 + text.slice(e), start: s, end: s + inner2.length };
   }
   return { text, start: s, end: e };
 }
@@ -747,6 +749,26 @@ function dropEmpty(text, kind) {
 var ANY_TAG = `${COLOR_OPEN_SRC}|${BG_OPEN_SRC}|</span>|</mark>`;
 var LEADING_TAG = new RegExp(`^(?:${ANY_TAG})`);
 var TRAILING_TAG = new RegExp(`(?:${ANY_TAG})$`);
+var WHOLE_TAG = new RegExp(`${ANY_TAG}|</?u>|<mark>|<br\\s*/?>`, "g");
+function tagScraps(text) {
+  let n = text.replace(WHOLE_TAG, "").match(/<\/?(?:span|mark)\b|style="|#[0-9a-fA-F]{3,8}\s*;?\s*">/g)?.length ?? 0;
+  const open = {};
+  for (const [tag] of text.matchAll(WHOLE_TAG)) {
+    const name = /[a-z]+/.exec(tag)[0];
+    if (name !== "br") open[name] = (open[name] ?? 0) + (tag.startsWith("</") ? -1 : 1);
+  }
+  for (const v of Object.values(open)) n += Math.abs(v);
+  return n;
+}
+function leaveTags(text, s, e) {
+  for (const m of text.matchAll(WHOLE_TAG)) {
+    const from = m.index;
+    const to = from + m[0].length;
+    if (s > from && s < to) s = to;
+    if (e > from && e < to) e = from;
+  }
+  return [s, Math.max(s, e)];
+}
 function alignToTags(text, s, e) {
   for (let m; s < e && (m = LEADING_TAG.exec(text.slice(s, e))); ) s += m[0].length;
   for (let m; s < e && (m = TRAILING_TAG.exec(text.slice(s, e))); ) e -= m[0].length;
@@ -813,6 +835,8 @@ function applyColor(text, s, e, kind, color) {
 }
 function applyInlineFormat(text, start, end, fmt2) {
   let [s, e] = start === end ? [0, text.length] : [Math.min(start, end), Math.max(start, end)];
+  [s, e] = leaveTags(text, s, e);
+  if (s === e) return { text, start, end };
   [s, e] = trimRange(text, s, e);
   [s, e] = alignToTags(text, s, e);
   if (s === e) return { text, start, end };
@@ -1259,8 +1283,17 @@ function sanitizeMeta(raw) {
 function cellFromSource(s) {
   return s.replace(BR_RE, "\n");
 }
+function trimCell(s) {
+  return s.replace(/\r\n?/g, "\n").replace(/^[^\S\n]+|[^\S\n]+$/g, "");
+}
+function finishCellText(raw, before, keepBreaks) {
+  const text = raw.replace(/\r\n?/g, "\n");
+  if (text === before) return before;
+  if (!text.trim()) return "";
+  return keepBreaks ? trimCell(text) : text.trim();
+}
 function cellToSource(s) {
-  return s.replace(/\r\n?/g, "\n").trim().replace(/\n/g, "<br>").replace(/\|/g, "\\|");
+  return trimCell(s).replace(/\n/g, "<br>").replace(/\|/g, "\\|");
 }
 function parseTable(lines, meta = null) {
   if (lines.length < 2 || !isDelimiterRow(lines[1])) return null;
@@ -1347,8 +1380,8 @@ function serializeTable(t2) {
     return s + " ".repeat(extra);
   };
   const line = (cells) => {
-    const inner = cells.map((s) => ` ${s} `).join("|");
-    return t2.style.outerPipes ? `|${inner}|` : inner.trim() === "" ? inner : inner.replace(/^ /, "").replace(/ $/, "");
+    const inner2 = cells.map((s) => ` ${s} `).join("|");
+    return t2.style.outerPipes ? `|${inner2}|` : inner2.trim() === "" ? inner2 : inner2.replace(/^ /, "").replace(/ $/, "");
   };
   const out = [];
   out.push(line(src[0].map(pad2)));
@@ -2834,6 +2867,241 @@ function subTable(t2, rect) {
   return keepWorkingFormulas(sub);
 }
 
+// src/core/image-viewer.ts
+var FILL = 0.92;
+var LONG_RATIO = 2.5;
+var READABLE = 480;
+var OPEN_GUARD = 400;
+function fitScale(s) {
+  return Math.min(1, s.vw * FILL / s.iw, s.vh * FILL / s.ih);
+}
+function clampView(v, s) {
+  const axis = (pos, size, win) => {
+    const edge = win * (1 - FILL) / 2;
+    return size <= win * FILL ? (win - size) / 2 : Math.min(edge, Math.max(win - edge - size, pos));
+  };
+  return { k: v.k, x: axis(v.x, s.iw * v.k, s.vw), y: axis(v.y, s.ih * v.k, s.vh) };
+}
+function initialView(s) {
+  const fit = fitScale(s);
+  const tall = s.ih >= s.iw;
+  const short = tall ? s.iw : s.ih;
+  const long = tall ? s.ih : s.iw;
+  const room = (tall ? s.vw : s.vh) * FILL;
+  const readable = Math.min(short, READABLE, room);
+  if (long / short < LONG_RATIO || short * fit >= readable * 0.6) return clampView({ x: 0, y: 0, k: fit }, s);
+  return clampView({ x: s.vw, y: s.vh, k: Math.min(1, room / short) }, s);
+}
+function zoomView(v, s, factor, px, py) {
+  const fit = fitScale(s);
+  const k = Math.min(Math.max(4, fit * 8), Math.max(fit, v.k * factor));
+  const f = k / v.k;
+  return clampView({ k, x: px - (px - v.x) * f, y: py - (py - v.y) * f }, s);
+}
+function toggleView(v, s, px, py) {
+  const fit = fitScale(s);
+  const target = fit < 0.999 ? 1 : 2;
+  return zoomView(v, s, (Math.abs(v.k - target) < 1e-3 ? fit : target) / v.k, px, py);
+}
+function wheelFactor(deltaY, deltaMode, ctrl) {
+  const px = deltaMode === 1 ? deltaY * 33 : deltaMode === 2 ? deltaY * 100 : deltaY;
+  const pinch = ctrl && Math.abs(px) < 40;
+  return Math.exp(-Math.min(100, Math.max(-100, px)) * (pinch ? 0.01 : 18e-4));
+}
+function openImageViewer(img, cls, closeLabel, onClose) {
+  const doc = img.ownerDocument;
+  const win = doc.defaultView;
+  const box = doc.body.appendChild(doc.createElement("div"));
+  box.className = cls;
+  box.dataset.ignoreSwipe = "true";
+  const big = box.appendChild(doc.createElement("img"));
+  big.alt = img.alt;
+  big.draggable = false;
+  const x = box.appendChild(doc.createElement("button"));
+  x.type = "button";
+  x.className = `${cls}-close`;
+  x.textContent = "\xD7";
+  x.setAttribute("aria-label", closeLabel);
+  let view = null;
+  let closed = false;
+  const opened = win.performance.now();
+  const points = /* @__PURE__ */ new Map();
+  let moved = false;
+  let start = { x: 0, y: 0 };
+  let lastTap = { t: -Infinity, x: 0, y: 0 };
+  const size = () => ({ iw: big.naturalWidth, ih: big.naturalHeight, vw: box.clientWidth || win.innerWidth, vh: box.clientHeight || win.innerHeight });
+  const show = (v) => {
+    view = v;
+    const s = size();
+    for (const [name, n] of [["--iv-x", v.x], ["--iv-y", v.y], ["--iv-w", s.iw * v.k], ["--iv-h", s.ih * v.k]]) box.style.setProperty(name, `${n}px`);
+    box.classList.toggle("is-pannable", s.iw * v.k > s.vw * FILL + 1 || s.ih * v.k > s.vh * FILL + 1);
+  };
+  const ready = () => {
+    if (closed || view || !big.naturalWidth || !big.naturalHeight) return;
+    box.classList.add("is-ready");
+    show(initialView(size()));
+  };
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    box.remove();
+    doc.removeEventListener("keydown", onKey, true);
+    win.removeEventListener("resize", onResize);
+    onClose?.();
+  };
+  const onKey = (ev) => {
+    if (ev.key !== "Escape") return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    close();
+  };
+  const onResize = () => {
+    if (!view) return;
+    const s = size();
+    show(clampView({ ...view, k: Math.max(fitScale(s), view.k) }, s));
+  };
+  box.addEventListener(
+    "wheel",
+    (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (view) show(zoomView(view, size(), wheelFactor(ev.deltaY, ev.deltaMode, ev.ctrlKey), ev.clientX, ev.clientY));
+    },
+    { passive: false }
+  );
+  box.addEventListener("pointerdown", (ev) => {
+    ev.stopPropagation();
+    if (ev.button !== 0) return;
+    if (x.contains(ev.target)) return;
+    if (ev.isPrimary) {
+      points.clear();
+      moved = false;
+      start = { x: ev.clientX, y: ev.clientY };
+    } else moved = true;
+    points.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    box.setPointerCapture(ev.pointerId);
+  });
+  box.addEventListener("pointermove", (ev) => {
+    ev.stopPropagation();
+    const p = points.get(ev.pointerId);
+    if (!p) return;
+    const before = [...points.values()].map((q) => ({ ...q }));
+    p.x = ev.clientX;
+    p.y = ev.clientY;
+    const after = [...points.values()];
+    if (after.length >= 2) {
+      const [a, b] = before;
+      const [c, d] = after;
+      const from = Math.hypot(a.x - b.x, a.y - b.y);
+      const to = Math.hypot(c.x - d.x, c.y - d.y);
+      if (!view || !from || !to) return;
+      const mx = (c.x + d.x) / 2;
+      const my = (c.y + d.y) / 2;
+      const s = size();
+      const z = zoomView(view, s, to / from, mx, my);
+      show(clampView({ ...z, x: z.x + mx - (a.x + b.x) / 2, y: z.y + my - (a.y + b.y) / 2 }, s));
+      return;
+    }
+    if (!moved) {
+      if (Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < (ev.pointerType === "mouse" ? 4 : 10)) {
+        p.x = before[0].x;
+        p.y = before[0].y;
+        return;
+      }
+      moved = true;
+      box.classList.add("is-dragging");
+    }
+    if (view) show(clampView({ ...view, x: view.x + p.x - before[0].x, y: view.y + p.y - before[0].y }, size()));
+  });
+  const up = (ev) => {
+    ev.stopPropagation();
+    points.delete(ev.pointerId);
+    if (!points.size) box.classList.remove("is-dragging");
+  };
+  box.addEventListener("pointerup", up);
+  box.addEventListener("pointercancel", (ev) => {
+    moved = true;
+    up(ev);
+  });
+  box.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    const now = win.performance.now();
+    if (now - opened < OPEN_GUARD) return;
+    if (x.contains(ev.target)) {
+      close();
+      return;
+    }
+    if (moved) return;
+    const r = big.getBoundingClientRect();
+    if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) {
+      close();
+      return;
+    }
+    if (now - lastTap.t < 350 && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < 30) {
+      lastTap.t = -Infinity;
+      if (view) show(toggleView(view, size(), ev.clientX, ev.clientY));
+    } else lastTap = { t: now, x: ev.clientX, y: ev.clientY };
+  });
+  box.addEventListener("dblclick", (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+  });
+  doc.addEventListener("keydown", onKey, true);
+  win.addEventListener("resize", onResize);
+  big.addEventListener("load", ready);
+  big.src = img.currentSrc || img.src;
+  if (big.complete) ready();
+  return { el: box, close };
+}
+
+// src/core/link-rank.ts
+var NAME_COLLATOR = new Intl.Collator("zh-Hans-u-co-pinyin", { numeric: true, sensitivity: "base" });
+function rankLinkTargets(list, query, max) {
+  const q = query.trim().toLowerCase();
+  const scored = [];
+  let notes = 0;
+  for (const t2 of list) {
+    const name = t2.name.toLowerCase();
+    const m = !q ? 0 : name === q ? 0 : name.startsWith(q) ? 1 : name.includes(q) ? 2 : `${t2.folder}/${name}`.toLowerCase().includes(q) ? 3 : -1;
+    if (m < 0) continue;
+    scored.push({ t: t2, s: m + (t2.isNote ? 0 : 0.5) });
+    if (t2.isNote) notes++;
+    if (!q && notes >= max) break;
+  }
+  return scored.sort((a, b) => a.s - b.s || (q ? NAME_COLLATOR.compare(a.t.name, b.t.name) : 0)).slice(0, max).map((x) => x.t);
+}
+function linkInput(before) {
+  const m = /\[\[([^[\]\n]*)$/.exec(before);
+  if (!m) return null;
+  const body = m[1];
+  const start = before.length - body.length;
+  if (/[|^]/.test(body)) return { kind: "other" };
+  const hash = body.indexOf("#");
+  if (hash < 0) return { kind: "file", start, query: body };
+  const query = body.slice(hash + 1);
+  return query.includes("#") ? { kind: "other" } : { kind: "heading", start, path: body.slice(0, hash).trim(), query };
+}
+function headingCandidates(headings, toLink) {
+  const out = [];
+  for (const h of headings) {
+    const link = toLink(h.heading);
+    if (link.trim()) out.push({ name: h.heading.replace(/%%.*?%%/g, "").trim() || h.heading, level: h.level, link });
+  }
+  return out;
+}
+function rankHeadings(list, query, max) {
+  const norm = (s) => s.replace(/\u200b|\u200c|\u200d|\u2060|\ufeff/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+  const q = norm(query);
+  const starts = [];
+  const has = [];
+  for (const h of list) {
+    const texts = [norm(h.name), norm(h.link)];
+    if (texts.some((x) => x.startsWith(q))) starts.push(h);
+    else if (texts.some((x) => x.includes(q))) has.push(h);
+  }
+  return [...starts, ...has].slice(0, max);
+}
+
 // src/core/clipboard.ts
 function tsvCell(s) {
   return /[\t\n"]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -2924,14 +3192,18 @@ function sourceFromHTML(html) {
 var URL_STOP = String.raw`\s<>\]"'\x60。，、；：！？…「」『』【】〈〉《》（）“”‘’`;
 var BARE_URL = String.raw`(https?:\/\/[^${URL_STOP}]*[^${URL_STOP},.;:!?])`;
 var IFRAME = String.raw`<iframe\s([^>]*?)\/?>(?:\s*<\/iframe>)?`;
+function tagBody(name) {
+  const char = String.raw`(?!</?${name}\b).`;
+  let body = `(?:${char})`;
+  for (let i = 0; i < 3; i++) body = String.raw`(?:${char}|<${name}\b[^>]*>${body}*</${name}>)`;
+  return `(${body}+|.+?)</${name}>`;
+}
 var TOKEN_RE = new RegExp(
   String.raw`!\[\[([^\]|]+)(?:\|([^\]]+))?\]\]` + String.raw`|!\[([^\]]*)\]\(([^)\s]+)\)` + // $公式$ 和 $$公式$$ 共用一个分组；$$ 的按 \displaystyle 排（节点里不另起一块，只是大一号）
   String.raw`|\$\$?(?!\s)([^$\n]+?)(?<!\s)\$\$?(?!\d)` + String.raw`|\[\[([^\]|]+)(?:\|([^\]]+))?\]\]` + String.raw`|\[([^\]]+)\]\(([^)\s]+)\)` + String.raw`|\*\*(.+?)\*\*|__(.+?)__` + String.raw`|\x60([^\x60]+)\x60` + String.raw`|~~(.+?)~~|==(.+?)==` + String.raw`|(?<![\w*])\*([^*\s][^*]*?)\*(?![\w*])` + String.raw`|(?<![\w_])_([^_\s][^_]*?)_(?![\w_])` + String.raw`|(?<![\w#&])#([\p{L}\p{N}_\/-]*[\p{L}_\/-][\p{L}\p{N}_\/-]*)` + `|${BARE_URL}|${IFRAME}` + // 反斜杠转义：\<td\>、\*、\[ 之类只显示后面那个标点。反斜杠在被转义的符号前面，
   // 最左优先保证它先于以那个符号开头的标记被匹配到
   String.raw`|\\([!-/:-@[-\x60{-~])` + // 局部颜色：<span style="color:…">文字</span>、<mark style="background:…">文字</mark>，里面还能有别的格式
-  `|${COLOR_OPEN_SRC}(.+?)</span>|${BG_OPEN_SRC}(.+?)</mark>` + // 不带颜色的 <mark>文字</mark>：和 ==高亮== 一样
-  String.raw`|<mark>(.+?)</mark>` + // 下划线：<u>文字</u>（Markdown 没有下划线语法，Obsidian 里通行这个 HTML 写法）
-  String.raw`|<u>(.+?)</u>`,
+  `|${COLOR_OPEN_SRC}${tagBody("span")}|${BG_OPEN_SRC}${tagBody("mark")}|<mark>${tagBody("mark")}|<u>${tagBody("u")}`,
   "gu"
 );
 
@@ -2951,35 +3223,44 @@ var GROUPS = [
 ];
 function formatSpans(text) {
   const out = [];
+  let lines = text;
+  if (text.includes("\n")) {
+    scanAcross(text.replace(/\n/g, "\0"), 0, out);
+    for (const s of out) {
+      for (const [a, b] of [[s.from, s.innerFrom], [s.innerTo, s.to]]) lines = lines.slice(0, a) + "".repeat(b - a) + lines.slice(b);
+    }
+  }
+  const across = out.length > 0;
   let offset = 0;
-  for (const line of text.split("\n")) {
+  for (const line of lines.split("\n")) {
     scan(line, offset, out);
     offset += line.length + 1;
   }
-  if (text.includes("\n")) {
-    const flat = text.replace(/\n/g, "\0");
-    for (const m of flat.matchAll(TOKEN_RE)) {
-      const g = GROUPS.find((x) => m[x.group] !== void 0);
-      if (!g?.html || !m[0].includes("\0")) continue;
-      const from = m.index ?? 0;
-      const to = from + m[0].length;
-      const innerTo = to - g.close;
-      out.push({ kind: g.kind, from, to, innerFrom: innerTo - m[g.group].length, innerTo, ...g.colorGroup ? { color: m[g.colorGroup] } : {}, html: true });
-    }
-    out.sort((x, y) => x.from - y.from || y.to - x.to);
-  }
+  if (across) out.sort((x, y) => x.from - y.from || y.to - x.to);
   return out;
+}
+function scanAcross(flat, offset, out) {
+  for (const m of flat.matchAll(TOKEN_RE)) {
+    const g = GROUPS.find((x) => m[x.group] !== void 0);
+    if (!g?.html || !m[0].includes("\0")) continue;
+    const from = offset + (m.index ?? 0);
+    const to = from + m[0].length;
+    const innerTo = to - g.close;
+    const innerFrom = innerTo - m[g.group].length;
+    out.push({ kind: g.kind, from, to, innerFrom, innerTo, ...g.colorGroup ? { color: m[g.colorGroup] } : {}, html: true });
+    scanAcross(m[g.group], innerFrom, out);
+  }
 }
 function scan(text, offset, out) {
   for (const m of text.matchAll(TOKEN_RE)) {
     const g = GROUPS.find((x) => m[x.group] !== void 0);
     if (!g) continue;
     const hc = g.group === 14 ? highlightColor(m[g.group]) : null;
-    const inner = hc ? m[g.group].slice(hc.length) : m[g.group];
+    const inner2 = hc ? m[g.group].slice(hc.length) : m[g.group];
     const from = offset + (m.index ?? 0);
     const to = from + m[0].length;
     const innerTo = to - g.close;
-    const innerFrom = innerTo - inner.length;
+    const innerFrom = innerTo - inner2.length;
     out.push({
       kind: g.kind,
       from,
@@ -2990,7 +3271,7 @@ function scan(text, offset, out) {
       ...hc ? { highlight: hc.color } : {},
       ...g.html ? { html: true } : {}
     });
-    if (g.nested) scan(inner, innerFrom, out);
+    if (g.nested) scan(inner2, innerFrom, out);
   }
 }
 function revealed(span, ranges) {
@@ -3074,11 +3355,17 @@ function guardHiddenMarks(text, hidden, edits, backward, prevBreak, nextBreak) {
 function balancedSlice(text, from, to) {
   if (from >= to) return "";
   const spans = formatSpans(text);
-  for (const s of spans) {
-    if (from > s.from && from < s.innerFrom) from = s.from;
-    if (from > s.innerTo && from < s.to) from = s.to;
-    if (to > s.from && to < s.innerFrom) to = s.from;
-    if (to > s.innerTo && to < s.to) to = s.to;
+  for (let moved = true, n = 0; moved && n <= spans.length; n++) {
+    moved = false;
+    for (const s of spans) {
+      const was = from - to;
+      if (from > s.from && from < s.innerFrom) from = s.from;
+      if (from >= s.innerTo && from < s.to) from = s.to;
+      if (to > s.from && to <= s.innerFrom) to = s.from;
+      if (to > s.innerTo && to < s.to) to = s.to;
+      if (from >= to) return "";
+      if (from - to !== was) moved = true;
+    }
   }
   if (from >= to) return "";
   const pre = [];
@@ -3088,9 +3375,66 @@ function balancedSlice(text, from, to) {
     if (from > s.from) pre.push(s);
     if (to < s.to) post.push(s);
   }
+  const buried = (o) => !!o.html && spans.some((s) => s !== o && slotOf(s) === slotOf(o) && s.from >= o.innerFrom && s.to <= o.innerTo && s.innerFrom <= from && s.innerTo >= to);
+  for (const list of [pre, post]) for (let i = list.length - 1; i >= 0; i--) if (buried(list[i])) list.splice(i, 1);
   pre.sort((a, b) => a.from - b.from);
   post.sort((a, b) => b.from - a.from);
   return pre.map((s) => text.slice(s.from, s.innerFrom)).join("") + text.slice(from, to) + post.map((s) => text.slice(s.innerTo, s.to)).join("");
+}
+function slotOf(s) {
+  if (!s.html) return s.kind;
+  return s.kind === "color" ? "<span>" : s.kind === "u" ? "<u>" : "<mark>";
+}
+function sameLook(a, b) {
+  return a.kind === b.kind && (a.color ?? "").toLowerCase() === (b.color ?? "").toLowerCase();
+}
+function mergePaste(text, pos, insert) {
+  const outer = formatSpans(text).filter((s) => s.innerFrom <= pos && pos <= s.innerTo).sort((a, b) => a.from - b.from || b.to - a.to);
+  if (!outer.length || outer.some((s) => s.kind === "code")) return null;
+  const innermost = outer[outer.length - 1];
+  const spans = formatSpans(insert);
+  const contains = (a, b) => a !== b && a.innerFrom <= b.from && b.to <= a.innerTo;
+  const drop = /* @__PURE__ */ new Set();
+  const split = /* @__PURE__ */ new Set();
+  for (const s of spans) {
+    const slot = slotOf(s);
+    const inside = spans.filter((x) => contains(x, s) && slotOf(x) === slot && !drop.has(x)).pop();
+    const around = inside ?? outer.filter((x) => slotOf(x) === slot).pop();
+    if (!around) continue;
+    if (!s.html || sameLook(around, s)) drop.add(s);
+    else if (!inside && around === innermost && !spans.some((x) => contains(x, s) && !drop.has(x))) split.add(s);
+  }
+  if (!drop.size && !split.size) return null;
+  const open = text.slice(innermost.from, innermost.innerFrom);
+  const close = text.slice(innermost.innerTo, innermost.to);
+  const before = /* @__PURE__ */ new Map();
+  const after = /* @__PURE__ */ new Map();
+  const gone = [];
+  for (const s of drop) gone.push([s.from, s.innerFrom], [s.innerTo, s.to]);
+  for (const s of split) {
+    before.set(s.from, close);
+    after.set(s.to, open);
+  }
+  let merged = "";
+  for (let i = 0; i <= insert.length; i++) {
+    merged += (after.get(i) ?? "") + (before.get(i) ?? "");
+    if (i < insert.length && !gone.some(([a, b]) => i >= a && i < b)) merged += insert[i];
+  }
+  let from = pos;
+  let to = pos;
+  if (split.size) {
+    merged = merged.split(open + close).join("");
+    if (pos === innermost.innerFrom && merged.startsWith(close)) {
+      from = innermost.from;
+      merged = merged.slice(close.length);
+    }
+    if (pos === innermost.innerTo && merged.endsWith(open)) {
+      to = innermost.to;
+      merged = merged.slice(0, -open.length);
+      return { from, to, insert: merged, caret: from + merged.length };
+    }
+  }
+  return { from, to, insert: merged, caret: from + merged.length - (split.size && merged.endsWith(open) ? open.length : 0) };
 }
 function formatBreak(text, pos) {
   const all = formatSpans(text);
@@ -3109,13 +3453,14 @@ function formatBreak(text, pos) {
   }
   const spans = all.filter((s) => s.innerFrom < pos && pos < s.innerTo);
   const outer = [...spans].sort((a, b) => a.from - b.from);
-  const inner = [...spans].sort((a, b) => b.from - a.from);
-  return { pos, insert: inner.map((s) => text.slice(s.innerTo, s.to)).join("") + "\n" + outer.map((s) => text.slice(s.from, s.innerFrom)).join("") };
+  const inner2 = [...spans].sort((a, b) => b.from - a.from);
+  return { pos, insert: inner2.map((s) => text.slice(s.innerTo, s.to)).join("") + "\n" + outer.map((s) => text.slice(s.from, s.innerFrom)).join("") };
 }
 
 // src/core/format-apply.ts
 function applyFormat(text, start, end, fmt2) {
-  return fmt2.kind === "clear" ? clearFormat(text, start, end) : applyInlineFormat(text, start, end, fmt2);
+  const r = fmt2.kind === "clear" ? clearFormat(text, start, end) : applyInlineFormat(text, start, end, fmt2);
+  return tagScraps(r.text) > tagScraps(text) ? { text, start, end } : r;
 }
 function clearFormat(text, start, end) {
   let r = clearOnce(text, start, end);
@@ -3233,12 +3578,39 @@ function hiddenSpans(state) {
   const all = state.facet(hideAll);
   return formatSpans(state.doc.toString()).filter((s) => all || !revealed(s, state.selection.ranges));
 }
+function pasteMerged(tr, text, edits) {
+  const at = edits.findIndex((e) => e.insert);
+  if (at < 0 || edits.some((e, i) => i !== at && e.insert)) return null;
+  let rest = "";
+  let last = 0;
+  let pos = 0;
+  edits.forEach((e, i) => {
+    rest += text.slice(last, e.from);
+    if (i === at) pos = rest.length;
+    last = e.to;
+  });
+  rest += text.slice(last);
+  const m = mergePaste(rest, pos, edits[at].insert);
+  if (!m) return null;
+  const next = rest.slice(0, m.from) + m.insert + rest.slice(m.to);
+  let a = 0;
+  while (a < text.length && a < next.length && text[a] === next[a]) a++;
+  let b = 0;
+  while (b < text.length - a && b < next.length - a && text[text.length - 1 - b] === next[next.length - 1 - b]) b++;
+  return {
+    changes: { from: a, to: text.length - b, insert: next.slice(a, next.length - b) },
+    selection: import_state.EditorSelection.cursor(m.caret),
+    userEvent: tr.annotation(import_state.Transaction.userEvent),
+    scrollIntoView: tr.scrollIntoView
+  };
+}
 var keepMarksPaired = import_state.EditorState.transactionFilter.of((tr) => {
   if (!tr.docChanged || !(tr.isUserEvent("delete") || tr.isUserEvent("input.type") || tr.isUserEvent("input.paste"))) return tr;
   const st = tr.startState;
   if (st.selection.ranges.length > 1) return tr;
   const hidden = hiddenSpans(st);
-  if (!hidden.length) return tr;
+  const paste = tr.isUserEvent("input.paste");
+  if (!hidden.length && !paste) return tr;
   const edits = [];
   tr.changes.iterChanges((from, to, _a, _b, ins) => edits.push({ from, to, insert: ins.toString() }));
   const text = st.doc.toString();
@@ -3251,6 +3623,8 @@ var keepMarksPaired = import_state.EditorState.transactionFilter.of((tr) => {
     (p) => (0, import_state.findClusterBreak)(text, p, false),
     (p) => (0, import_state.findClusterBreak)(text, p, true)
   );
+  const merged = paste ? pasteMerged(tr, text, fixed ?? edits) : null;
+  if (merged) return merged;
   if (!fixed) return tr;
   if (!fixed.length) return [];
   const changes = st.changes(fixed);
@@ -3355,8 +3729,16 @@ var livePreview = import_view.ViewPlugin.fromClass(
        * 后面的字往左挪，CodeMirror 按鼠标位置重算选区又没包住、标记露出来、字又挪回去……一直来回闪。松手再更新
        */
       this.dragging = false;
+      /**
+       * 最近一次碰触屏的时间。触屏点一下，系统会补发挨在一起的 mousedown、mouseup，这不是拖选：
+       * 当成拖选的话，松手那次空的更新抢在 CodeMirror 读到新光标之前，又把光标放回原处，怎么点都挪不动（查 #60 时发现）
+       */
+      this.touchedAt = -Infinity;
+      this.onTouch = () => {
+        this.touchedAt = performance.now();
+      };
       this.onDown = (ev) => {
-        if (ev.button === 0) this.dragging = true;
+        if (ev.button === 0 && performance.now() - this.touchedAt > 2e3) this.dragging = true;
       };
       this.onUp = () => {
         if (!this.dragging) return;
@@ -3382,6 +3764,8 @@ var livePreview = import_view.ViewPlugin.fromClass(
       };
       ({ deco: this.deco, atomic: this.atomic } = build(view.state));
       view.contentDOM.addEventListener("compositionend", this.onCompositionEnd);
+      view.contentDOM.addEventListener("touchstart", this.onTouch, { passive: true });
+      view.contentDOM.addEventListener("touchend", this.onTouch, { passive: true });
       view.contentDOM.addEventListener("mousedown", this.onDown);
       view.dom.ownerDocument.addEventListener("mouseup", this.onUp, true);
     }
@@ -3396,6 +3780,8 @@ var livePreview = import_view.ViewPlugin.fromClass(
     }
     destroy() {
       this.view.contentDOM.removeEventListener("compositionend", this.onCompositionEnd);
+      this.view.contentDOM.removeEventListener("touchstart", this.onTouch);
+      this.view.contentDOM.removeEventListener("touchend", this.onTouch);
       this.view.contentDOM.removeEventListener("mousedown", this.onDown);
       this.view.dom.ownerDocument.removeEventListener("mouseup", this.onUp, true);
     }
@@ -3997,13 +4383,13 @@ function sameTable(a, b) {
 }
 var V_ICONS = { top: "align-vertical-justify-start", middle: "align-vertical-justify-center", bottom: "align-vertical-justify-end" };
 function keepBlankLines(md) {
-  if (!/\n[ \t]*\n/.test(md)) return md;
+  if (!md.includes("\n")) return md;
   const lines = md.split("\n");
   let fence = false;
   return lines.map((l, i) => {
     if (/^\s*(```|~~~)/.test(l)) fence = !fence;
-    const inner = i > 0 && i < lines.length - 1;
-    return !fence && inner && !l.trim() ? "&nbsp;" : l;
+    if (fence || l.trim()) return l;
+    return i === lines.length - 1 ? "&#8203;" : "&nbsp;";
   }).join("\n");
 }
 function hardBreaks(md) {
@@ -4017,6 +4403,40 @@ function hardBreaks(md) {
     const slashes = /\\*$/.exec(l)?.[0].length ?? 0;
     return slashes % 2 === 1 ? l : `${l.replace(/[ \t]+$/, "")}  `;
   }).join("\n");
+}
+var LINE_BLOCKS = "ul, ol, li, p, pre, blockquote, table, div, hr, h1, h2, h3, h4, h5, h6";
+function wrapCheckedLine(box, below) {
+  const doc = box.ownerDocument;
+  const blank = (n) => n.nodeType === 8 || n.nodeType === 3 && !n.textContent?.trim();
+  let block = box;
+  for (; ; ) {
+    const kids = [...block.childNodes];
+    const i = kids.findIndex((n) => !blank(n) && !n.matches?.(".list-bullet, .list-collapse-indicator, input"));
+    if (i < 0) return;
+    const first = kids[i];
+    if (first.matches?.(LINE_BLOCKS)) {
+      if (block === box && below && first.tagName !== "P") return;
+      if (first.matches("pre, table, hr")) {
+        first.classList.add("ggt-check-line");
+        return;
+      }
+      block = first;
+      continue;
+    }
+    const range = doc.createRange();
+    range.setStartBefore(first);
+    const stop = [...block.querySelectorAll(`br, ${LINE_BLOCKS}`)].find((e) => first === e || first.contains(e) || !!(first.compareDocumentPosition(e) & 4));
+    if (stop) range.setEndBefore(stop);
+    else range.setEndAfter(block.lastChild);
+    if (range.collapsed) return;
+    const line = doc.createElement("span");
+    line.className = "ggt-check-line";
+    const before = first.previousSibling;
+    line.append(range.extractContents());
+    if (before) before.after(line);
+    else block.prepend(line);
+    return;
+  }
 }
 var MIN_FIT_COL = 56;
 var PLAIN_RE = /^[\p{L}\p{N}\p{Zs},.;:!?'"()%+\-/@，。、；：！？“”‘’（）《》【】…—·]*$/u;
@@ -4253,8 +4673,7 @@ var TableEditor = class {
    */
   draft() {
     if (!this.editing || !this.sel) return null;
-    const text = this.input.value.replace(/\r\n?/g, "\n").replace(/^\s+|\s+$/g, "");
-    const edited = editCell(this.table, this.sel.r, this.sel.c, text);
+    const edited = editCell(this.table, this.sel.r, this.sel.c, this.finishedText(this.sel));
     return edited === this.table ? null : normalize(edited);
   }
   /** 结束编辑并把输入的内容交给宿主（宿主关掉、换文档、切只读之前调） */
@@ -4521,9 +4940,9 @@ var TableEditor = class {
       );
       this.hbar = bar;
     }
-    const inner = bar.firstElementChild;
+    const inner2 = bar.firstElementChild;
     const w = right - left;
-    inner.style.width = `${Math.round(sc.scrollWidth / sc.clientWidth * w)}px`;
+    inner2.style.width = `${Math.round(sc.scrollWidth / sc.clientWidth * w)}px`;
     bar.classList.add("is-shown");
     bar.style.left = `${Math.round(left)}px`;
     bar.style.width = `${Math.round(w)}px`;
@@ -4826,15 +5245,27 @@ var TableEditor = class {
       box.className = "ggt-check task-list-item-checkbox";
       box.checked = check[1] !== " ";
       box.tabIndex = -1;
-      const rest = md.slice(3).trim();
+      const rest = trimCell(md.slice(3).trimStart());
       if (!rest) return;
       const span = el.appendChild(el.ownerDocument.createElement("span"));
       span.className = "ggt-check-text";
-      if (this.host.renderMarkdown) this.host.renderMarkdown(span, hardBreaks(keepBlankLines(rest)));
-      else span.textContent = rest;
+      const below = /^[^\S\n]*\n/.test(md.slice(3));
+      const done = () => {
+        if (box.checked) wrapCheckedLine(span, below);
+      };
+      if (this.host.renderMarkdown) {
+        const p = this.host.renderMarkdown(span, hardBreaks(keepBlankLines(rest)));
+        if (p) void p.then(done, done);
+        else done();
+      } else {
+        const nl = rest.indexOf("\n");
+        span.textContent = nl < 0 ? rest : rest.slice(0, nl);
+        done();
+        if (nl >= 0) span.append(rest.slice(nl));
+      }
       return;
     }
-    if (this.host.renderMarkdown && !isPlainText(md)) this.host.renderMarkdown(el, hardBreaks(keepBlankLines(md)));
+    if (this.host.renderMarkdown && !isPlainText(md)) void this.host.renderMarkdown(el, hardBreaks(keepBlankLines(md)));
     else {
       el.textContent = md;
       if (this.host.renderMarkdown) el.dir = "auto";
@@ -5367,6 +5798,14 @@ var TableEditor = class {
     if (content) this.fillCell(content, p.r, p.c, shownText(this.table, p.r, p.c));
     this.refreshCross();
   }
+  /** 编辑框里的文字存进这一格时的样子（首尾换行、空白怎么处理见 finishCellText） */
+  finishedText(p) {
+    const shown = shownText(this.table, p.r, p.c);
+    const secret = this.isSecretCell(p);
+    const before = secret && isSealed(shown) ? this.host.secrets?.()?.peek(shown) ?? shown : shown;
+    const keepBreaks = !secret && (p.r < headRows(this.table) || colKindOf(this.table, p.c) === "text");
+    return finishCellText(this.input.value, before, keepBreaks);
+  }
   /** 编辑完：内容变了就交给宿主 */
   commit() {
     this.closeSuggest();
@@ -5376,7 +5815,7 @@ var TableEditor = class {
     const p = this.sel;
     this.editing = false;
     this.cellEl(p)?.classList.remove("is-editing");
-    const text = this.smartDate(p, this.input.value.replace(/\r\n?/g, "\n").replace(/^\s+|\s+$/g, ""));
+    const text = this.smartDate(p, this.finishedText(p));
     this.input.reset("");
     const secret = this.isSecretCell(p) ? this.secretCommit(p, text) : "plain";
     if (secret !== "plain") {
@@ -6368,16 +6807,23 @@ var TableEditor = class {
       }
     }
     const before = el.value.slice(0, el.selectionStart);
-    const link = /\[\[([^[\]|#^\n]*)$/.exec(before);
+    const link = linkInput(before);
+    if (link && link.kind !== "file") {
+      this.closeSuggest();
+      if (link.kind !== "heading" || !this.host.suggestHeadings) return;
+      const heads = rankHeadings(this.host.suggestHeadings(link.path), link.query, 50);
+      if (heads.length) this.openSuggestList("link", link.start, heads.map((h) => `${link.path}#${h.link}`), void 0, heads);
+      return;
+    }
     const tag = /(?:^|\s)#([^\s#[\]|,.;:!?，。；：！？]*)$/.exec(before);
     let kind = null;
     let query = "";
     let start = 0;
     if (link && this.host.suggestLinks) {
       kind = "link";
-      query = link[1];
-      start = before.length - link[1].length;
-    } else if (tag && this.host.suggestTags) {
+      query = link.query;
+      start = link.start;
+    } else if (!link && tag && this.host.suggestTags) {
       kind = "tag";
       query = tag[1];
       start = before.length - tag[1].length;
@@ -6418,8 +6864,11 @@ var TableEditor = class {
     if (!kind || !items.length) return this.closeSuggest();
     this.openSuggestList(kind, start, items);
   }
-  /** 补全列表：multi（多选列）时默认不选中任何一项，Enter 照常完成编辑，按 ↓ 才挑 */
-  openSuggestList(kind, start, items, multi) {
+  /**
+   * 补全列表：multi（多选列）时默认不选中任何一项，Enter 照常完成编辑，按 ↓ 才挑；
+   * heads 是标题补全时每一项显示的标题和级别
+   */
+  openSuggestList(kind, start, items, multi, heads) {
     const doc = this.root.ownerDocument;
     const box = this.suggest?.el ?? doc.body.appendChild(doc.createElement("div"));
     box.className = "ggt-suggest";
@@ -6428,7 +6877,8 @@ var TableEditor = class {
     items.forEach((it, i) => {
       const row = box.appendChild(doc.createElement("div"));
       row.className = "ggt-suggest-item" + (i === first ? " is-active" : "");
-      row.textContent = kind === "tag" ? `#${it}` : it;
+      row.textContent = heads ? heads[i].name : kind === "tag" ? `#${it}` : it;
+      if (heads) row.dataset.level = `H${heads[i].level}`;
       row.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         if (this.suggest) this.suggest.index = i;
@@ -6447,6 +6897,11 @@ var TableEditor = class {
     if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
       sg.index = sg.index < 0 && ev.key === "ArrowUp" ? sg.items.length - 1 : (sg.index + (ev.key === "ArrowDown" ? 1 : -1) + sg.items.length) % sg.items.length;
       Array.from(sg.el.children).forEach((c, i) => c.classList.toggle("is-active", i === sg.index));
+      const active = sg.el.children[sg.index];
+      if (active) {
+        if (active.offsetTop < sg.el.scrollTop) sg.el.scrollTop = active.offsetTop;
+        else if (active.offsetTop + active.offsetHeight > sg.el.scrollTop + sg.el.clientHeight) sg.el.scrollTop = active.offsetTop + active.offsetHeight - sg.el.clientHeight;
+      }
       return true;
     }
     if (ev.key === "Enter" || ev.key === "Tab") {
@@ -6861,7 +7316,7 @@ var TableEditor = class {
           if (cs2 > 1) span += ` colspan="${cs2}"`;
           if (rs2 > 1) span += ` rowspan="${rs2}"`;
         }
-        let inner = esc2(shownText(tb, r, c)).replace(/\n/g, "<br>");
+        let inner2 = esc2(shownText(tb, r, c)).replace(/\n/g, "<br>");
         const content = el?.querySelector(".ggt-content");
         if (content && el && !el.classList.contains("is-editing")) {
           const clone = content.cloneNode(true);
@@ -6877,10 +7332,10 @@ var TableEditor = class {
             if (i > 0) para.before(clone.ownerDocument.createElement("br"));
             para.replaceWith(...Array.from(para.childNodes));
           });
-          inner = clone.innerHTML;
+          inner2 = clone.innerHTML;
         }
         const tag = r < headRows(this.table) ? "th" : "td";
-        html += `<${tag}${span} style="${styles.join(";")}">${inner}</${tag}>`;
+        html += `<${tag}${span} style="${styles.join(";")}">${inner2}</${tag}>`;
       }
       html += "</tr>";
     }
@@ -6932,27 +7387,9 @@ var TableEditor = class {
     const next = cur.replace(new RegExp(`[ \\t]?!\\[\\[${esc2}(?:\\|[^\\]]*)?\\]\\]`), "").trim();
     if (next !== cur) this.apply(editCell(this.table, p.r, p.c, next), p);
   }
-  /** 双击格子里的图片：盖住整个窗口看原图，点一下或按 Esc 关掉 */
+  /** 双击格子里的图片：看大图，能缩放、拖动，点空白处或按 Esc 关掉（见 core/image-viewer.ts） */
   openLightbox(img) {
-    const doc = this.root.ownerDocument;
-    if (doc.querySelector(".ggt-lightbox")) return;
-    const box = doc.body.appendChild(doc.createElement("div"));
-    box.className = "ggt-lightbox";
-    const big = box.appendChild(doc.createElement("img"));
-    big.src = img.currentSrc || img.src;
-    big.alt = img.alt;
-    const close = () => {
-      box.remove();
-      doc.removeEventListener("keydown", onKey, true);
-    };
-    const onKey = (ev) => {
-      if (ev.key !== "Escape") return;
-      ev.preventDefault();
-      ev.stopPropagation();
-      close();
-    };
-    box.addEventListener("click", close);
-    doc.addEventListener("keydown", onKey, true);
+    if (!this.root.ownerDocument.querySelector(".ggt-lightbox")) openImageViewer(img, "ggt-lightbox", t("closeImage"));
   }
   /** 图片存好以后插进格子：编辑中插在光标处；只是选中就接在格子原有内容后面（不覆盖） */
   async pasteImage(file) {
@@ -8669,7 +9106,51 @@ function blockBoundary(line) {
   const t2 = line.trim();
   return t2 === "" || /^#{1,6}\s/.test(t2) || t2.startsWith("<!--") && t2.endsWith("-->");
 }
-function findTables(lines) {
+var QUOTE_PREFIX = /^[ \t]*(?:> ?)+/;
+var QUOTED_LINE = /^[ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)*>/;
+var CALLOUT_RE = /^\s*\[![^\]]+\]/;
+function linePrefix(line) {
+  return QUOTE_PREFIX.exec(line)?.[0] ?? indentOf(line);
+}
+function blankLine(line) {
+  return line.slice(linePrefix(line).length).trim() === "";
+}
+var quoteDepth = (prefix) => prefix.split(">").length - 1;
+function inner(line, lead, k) {
+  if (line === void 0 || !line.startsWith(lead)) return null;
+  let s = line.slice(lead.length);
+  for (let n = 0; n < k; n++) {
+    const m = /^ {0,3}> ?/.exec(s);
+    if (!m) return null;
+    s = s.slice(m[0].length);
+  }
+  return s;
+}
+function quoteOk(lines, i, lead, depth) {
+  for (let k = 1; k <= depth; k++) {
+    let start = i;
+    while (start > 0 && inner(lines[start - 1], lead, k) !== null) start--;
+    if (CALLOUT_RE.test(inner(lines[start], lead, k))) return false;
+    let fence = null;
+    for (let j = start; j < i; j++) {
+      const c = inner(lines[j], lead, k);
+      const f = FENCE_RE.exec(c);
+      if (fence) {
+        if (f && f[1][0] === fence[0] && f[1].length >= fence.length && c.trim() === f[1]) fence = null;
+      } else if (f) fence = f[1];
+    }
+    if (fence) return false;
+    for (let j = start - 1; j >= 0; j--) {
+      const c = k === 1 ? lines[j] : inner(lines[j], lead, k - 1);
+      if (c === null || !c.trim()) break;
+      if (QUOTED_LINE.test(c)) return false;
+      if (LIST_RE.test(c) || /^\s*#{1,6}\s/.test(c)) break;
+    }
+  }
+  const above = inner(lines[i - 1], lead, depth);
+  return above === null || blockBoundary(above);
+}
+function findTables(lines, opts = {}) {
   const out = [];
   let i = 0;
   if (lines[0]?.trim() === "---") {
@@ -8688,13 +9169,21 @@ function findTables(lines) {
       fence = f[1];
       continue;
     }
-    const indent = indentOf(line);
+    const indent = opts.quotes ? linePrefix(line) : indentOf(line);
+    const quote = quoteDepth(indent);
     const head = line.slice(indent.length);
     const delim = strip(lines[i + 1], indent);
     if (!rowLike(head) || delim === null || !isDelimiterRow(delim)) continue;
     if (splitRow(head).length !== splitRow(delim).length) continue;
     let owner = null;
-    if (indent) {
+    if (quote) {
+      const lead = indentOf(line);
+      if (lead) {
+        owner = ownerOf(lines, i, lead);
+        if (owner === null || indentWidth(lead) <= indentWidth(indentOf(lines[owner]))) continue;
+      }
+      if (!quoteOk(lines, i, lead, quote)) continue;
+    } else if (indent) {
       owner = ownerOf(lines, i, indent);
       if (owner === null || indentWidth(indent) <= indentWidth(indentOf(lines[owner]))) continue;
       if (i - 1 !== owner && lines[i - 1].trim() !== "") continue;
@@ -8707,31 +9196,47 @@ function findTables(lines) {
       if (row === null || !rowLike(row)) break;
       end++;
     }
+    const more = quote ? inner(lines[end], indentOf(line), quote) : null;
+    if (more !== null && rowLike(more.trim())) {
+      i = end;
+      continue;
+    }
     const tail = [];
+    const blanks = [];
     let k = end;
     const at = (n) => strip(lines[n], indent);
+    const isBlank = (n) => n < lines.length && (quote ? inner(lines[n], indentOf(line), quote)?.trim() === "" : lines[n].trim() === "");
+    const pushBlank = (n) => {
+      tail.push("");
+      blanks.push(quote ? lines[n] : "");
+    };
     if (k < lines.length && BLOCK_ID_RE.test(at(k) ?? "")) {
       tail.push(at(k++));
-      if (k < lines.length && lines[k].trim() === "") {
-        tail.push("");
-        k++;
-      }
+      if (isBlank(k)) pushBlank(k++);
     } else {
       while (k < lines.length && TBLFM_RE.test(at(k) ?? "")) tail.push(at(k++));
     }
     const blockIdNoBlank = tail.length === 1 && BLOCK_ID_RE.test(tail[0]);
     if (!blockIdNoBlank && !(k < lines.length && parseMetaLine(at(k) ?? ""))) {
       let j = k;
-      while (j < lines.length && lines[j].trim() === "") j++;
+      while (isBlank(j)) j++;
       if (j > k && j < lines.length && parseMetaLine(at(j) ?? "")) {
-        for (; k < j; k++) tail.push("");
+        for (; k < j; k++) pushBlank(k);
       }
     }
     const metaText = k < lines.length ? at(k) : null;
     const meta = !blockIdNoBlank && metaText !== null ? parseMetaLine(metaText) : null;
     const metaLine2 = meta ? k : null;
     const stop = meta ? k + 1 : k;
-    out.push({ start: i, end, metaLine: metaLine2, meta, stop, tail, indent, owner });
+    if (quote && !meta) {
+      let j = k;
+      while (isBlank(j)) j++;
+      if (parseMetaLine(inner(lines[j], indentOf(line), quote)?.trim() ?? "")) {
+        i = end - 1;
+        continue;
+      }
+    }
+    out.push({ start: i, end, metaLine: metaLine2, meta, stop, tail, indent, quote, blanks, owner });
     i = stop - 1;
   }
   return out;
@@ -8740,7 +9245,9 @@ function blockRows(lines, b) {
   return lines.slice(b.start, b.end).map((l) => l.slice(b.indent.length));
 }
 function writeBlock(t2, b) {
-  return serializeBlock(t2, b.tail).map((l) => l === "" ? l : b.indent + l);
+  const blank = b.indent.includes(">") ? b.indent.trimEnd() : "";
+  let n = 0;
+  return serializeBlock(t2, b.tail).map((l) => l === "" ? b.blanks?.[n++] ?? blank : b.indent + l);
 }
 function blockTable(lines, b) {
   return parseTable(blockRows(lines, b), b.meta);
@@ -8804,7 +9311,7 @@ function inFence(lines, line) {
 function canPasteTableAt(editor) {
   const from = editor.getCursor("from");
   const lines = Array.from({ length: editor.lineCount() }, (_, i) => editor.getLine(i));
-  if (findTables(lines).some((b) => b.start <= from.line && from.line < b.stop)) return false;
+  if (findTables(lines, { quotes: true }).some((b) => b.start <= from.line && from.line < b.stop)) return false;
   if (inFence(lines, from.line)) return false;
   const cm = editor.cm;
   if (!cm) return true;
@@ -8833,23 +9340,6 @@ ${after}` : nextBlank ? "" : "\n";
   editor.replaceRange(lead + lines.join("\n") + tail, { line: from.line, ch: 0 }, { line: to.line, ch: editor.getLine(to.line).length });
   const end = from.line + (lead.match(/\n/g)?.length ?? 0) + lines.length - 1;
   editor.setCursor({ line: Math.min(editor.lineCount() - 1, end + (after ? 2 : 1)), ch: 0 });
-}
-
-// src/core/link-rank.ts
-var NAME_COLLATOR = new Intl.Collator("zh-Hans-u-co-pinyin", { numeric: true, sensitivity: "base" });
-function rankLinkTargets(list, query, max) {
-  const q = query.trim().toLowerCase();
-  const scored = [];
-  let notes = 0;
-  for (const t2 of list) {
-    const name = t2.name.toLowerCase();
-    const m = !q ? 0 : name === q ? 0 : name.startsWith(q) ? 1 : name.includes(q) ? 2 : `${t2.folder}/${name}`.toLowerCase().includes(q) ? 3 : -1;
-    if (m < 0) continue;
-    scored.push({ t: t2, s: m + (t2.isNote ? 0 : 0.5) });
-    if (t2.isNote) notes++;
-    if (!q && notes >= max) break;
-  }
-  return scored.sort((a, b) => a.s - b.s || (q ? NAME_COLLATOR.compare(a.t.name, b.t.name) : 0)).slice(0, max).map((x) => x.t);
 }
 
 // src/obsidian/host.ts
@@ -9516,20 +10006,20 @@ function makeFactory(app, settings, persist = () => {
     host: (sourcePath, owner, own) => {
       const hoverParent = { hoverPopover: null };
       return {
-        renderMarkdown: (el, md) => {
-          void import_obsidian5.MarkdownRenderer.render(app, md, el, sourcePath, owner);
-        },
+        renderMarkdown: (el, md) => import_obsidian5.MarkdownRenderer.render(app, md, el, sourcePath, owner),
         setIcon: (el, name) => (0, import_obsidian5.setIcon)(el, name),
         notice: (message) => new import_obsidian5.Notice(message),
         // 格子里的双链：照 Obsidian 的习惯，⌘/Ctrl 点在新标签打开，⌘⌥ 点在右侧分屏
         openLink: (href, ev) => {
           void app.workspace.openLinkText(href, sourcePath, import_obsidian5.Keymap.isModEvent(ev));
         },
-        // 悬停预览：和笔记里的链接一样（实时预览里要按住 ⌘/Ctrl，按「页面预览」设置）
+        // 悬停预览：和 Obsidian 自己的表格一样，格子里的链接按「预览模式」算（默认不用按 ⌘/Ctrl，按「页面预览」设置）。
+        // Obsidian 在外层也会给渲染出来的链接弹一次，不拦住就弹出两个叠在一起
         hoverLink: (event, linktext, targetEl) => {
+          event.stopPropagation();
           app.workspace.trigger("hover-link", {
             event,
-            source: "editor",
+            source: "preview",
             hoverParent,
             targetEl,
             linktext,
@@ -9596,6 +10086,11 @@ function makeFactory(app, settings, persist = () => {
         suggestLinks: (query) => {
           const files = app.vault.getFiles().sort((a, b) => b.stat.mtime - a.stat.mtime).map((f) => ({ file: f, name: f.extension === "md" ? f.basename : f.name, folder: f.parent && f.parent.path !== "/" ? f.parent.path : "", isNote: f.extension === "md" }));
           return rankLinkTargets(files, query, 12).map((x) => app.metadataCache.fileToLinktext(x.file, sourcePath, true));
+        },
+        // [[笔记# 补全：标题从 Obsidian 的缓存里取，链接用它自己的方法生成，和正文里补全出来的一样
+        suggestHeadings: (path) => {
+          const file = app.metadataCache.getFirstLinkpathDest(path, sourcePath);
+          return headingCandidates((file && app.metadataCache.getFileCache(file)?.headings) ?? [], import_obsidian5.stripHeadingForLink);
         },
         // # 补全：库里已有的标签
         suggestTags: (query) => {
@@ -9708,6 +10203,7 @@ function unitFor(lines, item) {
   return spaces ? " ".repeat(spaces) : "	";
 }
 function canIndent(lines, block, dir) {
+  if (block.quote) return false;
   if (dir < 0) return block.owner !== null;
   const item = itemAbove(lines, block.start);
   return item !== null && item !== block.owner;
@@ -9755,24 +10251,22 @@ function docLines(doc) {
   return out;
 }
 var TableWidget = class extends import_view3.WidgetType {
-  constructor(table, source, factory, depth = 0) {
+  constructor(table, source, factory, depth = 0, quote = 0) {
     super();
     this.table = table;
     this.source = source;
     this.factory = factory;
     this.depth = depth;
+    this.quote = quote;
     this.editor = null;
   }
   eq(other) {
-    return other.source === this.source && other.depth === this.depth;
+    return other.source === this.source && other.depth === this.depth && other.quote === this.quote;
   }
   toDOM(view) {
     const wrap = document.createElement("div");
     wrap.className = "ggt-lp";
-    if (this.depth) {
-      wrap.classList.add("is-in-list");
-      wrap.style.setProperty("--ggt-depth", String(this.depth));
-    }
+    this.place(wrap);
     for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "click", "dblclick", "contextmenu", "keydown", "keyup", "keypress", "beforeinput", "input", "compositionstart", "compositionupdate", "compositionend", "focusin", "focusout", "paste", "copy", "cut", "dragstart", "drop"]) {
       wrap.addEventListener(type, (ev) => ev.stopPropagation());
     }
@@ -9801,12 +10295,24 @@ var TableWidget = class extends import_view3.WidgetType {
   updateDOM(dom) {
     const editor = dom.ggtEditor;
     if (!editor) return false;
-    dom.classList.toggle("is-in-list", this.depth > 0);
-    if (this.depth) dom.style.setProperty("--ggt-depth", String(this.depth));
-    else dom.style.removeProperty("--ggt-depth");
+    this.place(dom);
     editor.update(this.table);
     this.editor = editor;
     return true;
+  }
+  /** 列表里的往右挪，引用里的画竖线 */
+  place(dom) {
+    dom.classList.toggle("is-in-list", this.depth > 0);
+    if (this.depth) dom.style.setProperty("--ggt-depth", String(this.depth));
+    else dom.style.removeProperty("--ggt-depth");
+    dom.classList.toggle("is-in-quote", this.quote > 0);
+    dom.querySelectorAll(":scope > .ggt-quote-bar").forEach((x) => x.remove());
+    for (let i = 0; i < this.quote; i++) {
+      const bar = dom.createDiv({ cls: "ggt-quote-bar", prepend: true });
+      bar.style.setProperty("--ggt-bar", String(i));
+    }
+    if (this.quote) dom.style.setProperty("--ggt-quote", String(this.quote));
+    else dom.style.removeProperty("--ggt-quote");
   }
   destroy(dom) {
     const d = dom;
@@ -9831,7 +10337,7 @@ function cellOfRange(doc, tableFrom, from, to) {
   const r = idx === 0 ? 0 : idx - 1;
   const t2 = line.text;
   const off = from - line.from;
-  const lead = t2.length - t2.trimStart().length;
+  const lead = linePrefix(t2).length;
   let pipes = 0;
   let cellStart = lead;
   for (let i = lead; i < off; i++) {
@@ -9845,7 +10351,7 @@ function cellOfRange(doc, tableFrom, from, to) {
     }
   }
   for (let i = off; i < to - line.from; i++) if (t2[i] === "|" && t2[i - 1] !== "\\") return null;
-  const c = t2.trimStart().startsWith("|") ? pipes - 1 : pipes;
+  const c = t2.startsWith("|", lead) ? pipes - 1 : pipes;
   if (c < 0) return null;
   const text = doc.sliceString(from, to);
   const before = t2.slice(cellStart, off);
@@ -9884,6 +10390,18 @@ function noteTableWrite(view, kind, changes) {
   if (!d?.on) return;
   d.log("table-write", { file: view.state.field(import_obsidian6.editorInfoField, false)?.file?.path, kind, changes, len: view.state.doc.length });
 }
+function writeDoc(view, spec) {
+  const info = view.state.field(import_obsidian6.editorInfoField, false);
+  const native = info?.editor?.editorComponent;
+  if (native?.tableCell) {
+    try {
+      native.destroyTableCell?.();
+    } catch (e) {
+      console.error("gogoga-table: close native table cell failed", e);
+    }
+  }
+  view.dispatch(native?.tableCell ? { ...spec, filter: false } : spec);
+}
 function blockAt(view, dom) {
   let pos;
   try {
@@ -9893,7 +10411,7 @@ function blockAt(view, dom) {
   }
   const doc = view.state.doc;
   const line = doc.lineAt(Math.min(pos, doc.length)).number - 1;
-  const block = findTables(docLines(doc)).find((b) => b.start <= line && line < b.end) ?? findTables(docLines(doc)).find((b) => b.start === line);
+  const block = findTables(docLines(doc), { quotes: true }).find((b) => b.start <= line && line < b.end);
   if (!block) return null;
   const from = doc.line(block.start + 1).from;
   const to = doc.line(block.stop).to;
@@ -9907,14 +10425,20 @@ function writeBack(view, dom, table) {
   if (old === text) return;
   cursorBesideTable(view, at);
   const changes = diffText(old, text, at.from);
-  view.dispatch({ changes, userEvent: "input.table" });
+  writeDoc(view, { changes, userEvent: "input.table" });
   noteTableWrite(view, "cell", changes.length);
+}
+function besideTable(doc, tableFrom, pos) {
+  const line = doc.lineAt(pos);
+  if (!linePrefix(doc.lineAt(tableFrom).text).includes(">")) return line.from;
+  const p = linePrefix(line.text);
+  return p.includes(">") ? line.from + p.length : line.from;
 }
 function cursorBesideTable(view, at) {
   const doc = view.state.doc;
   const head = view.state.selection.main.head;
   if (view.state.selection.ranges.length === 1 && head >= at.from - 1 && head <= at.to + 1) return;
-  const pos = at.to < doc.length ? at.to + 1 : at.from > 0 ? at.from - 1 : -1;
+  const pos = at.to < doc.length ? besideTable(doc, at.from, at.to + 1) : at.from > 0 ? at.from - 1 : -1;
   if (pos < 0) return;
   view.dispatch({ selection: { anchor: pos }, annotations: import_state3.Transaction.addToHistory.of(false) });
 }
@@ -9933,8 +10457,11 @@ function indentAt(view, dom, dir) {
   if (!next) return;
   cursorBesideTable(view, at);
   const changes = diffText(doc.toString(), next.join("\n"));
-  view.dispatch({ changes, userEvent: "input.table" });
+  writeDoc(view, { changes, userEvent: "input.table" });
   noteTableWrite(view, dir > 0 ? "indent" : "outdent", changes.length);
+}
+function emptyBeside(block, line) {
+  return block.quote ? blankLine(line) && line.includes(">") : line.trim() === "";
 }
 function removeTable(view, dom) {
   const at = blockAt(view, dom);
@@ -9946,8 +10473,8 @@ function removeTable(view, dom) {
   else if (from > 0) from -= 1;
   const before = from > 0 ? doc.lineAt(from - 1) : null;
   const after = to < doc.length ? doc.lineAt(to) : null;
-  if (before && after && before.text.trim() === "" && after.text.trim() === "") to = Math.min(doc.length, after.to + 1);
-  view.dispatch({ changes: { from, to, insert: "" }, selection: { anchor: from }, userEvent: "delete.table" });
+  if (before && after && emptyBeside(at.block, before.text) && emptyBeside(at.block, after.text)) to = Math.min(doc.length, after.to + 1);
+  writeDoc(view, { changes: { from, to, insert: "" }, selection: { anchor: from }, userEvent: "delete.table" });
   noteTableWrite(view, "remove", 1);
   view.focus();
 }
@@ -9956,7 +10483,8 @@ function leave(view, dom, where) {
   if (!at) return;
   const doc = view.state.doc;
   const pos = where === "above" ? Math.max(0, at.from - 1) : Math.min(doc.length, at.to + 1);
-  view.dispatch({ selection: { anchor: where === "above" ? doc.lineAt(pos).from : pos }, scrollIntoView: true });
+  const anchor = where === "above" || at.block.quote && at.to < doc.length ? besideTable(doc, at.from, pos) : pos;
+  view.dispatch({ selection: { anchor }, scrollIntoView: true });
   view.focus();
 }
 function depthOf(indent) {
@@ -9969,13 +10497,13 @@ function build2(state, factory) {
   const doc = state.doc;
   const lines = docLines(doc);
   const builder = new import_state3.RangeSetBuilder();
-  for (const b of findTables(lines)) {
+  for (const b of findTables(lines, { quotes: true })) {
     const table = blockTable(lines, b);
     if (!table) continue;
     const from = doc.line(b.start + 1).from;
     const to = doc.line(b.end).to;
     const source = lines.slice(b.start, b.stop).join("\n");
-    builder.add(from, to, import_view3.Decoration.replace({ block: true, widget: new TableWidget(table, source, factory, depthOf(b.indent)) }));
+    builder.add(from, to, import_view3.Decoration.replace({ block: true, widget: new TableWidget(table, source, factory, depthOf(/^[ \t]*/.exec(b.indent)[0]), b.quote) }));
     if (b.metaLine !== null) {
       const m = doc.line(b.metaLine + 1);
       builder.add(m.from, m.to, import_view3.Decoration.replace({ block: true }));
@@ -10031,7 +10559,7 @@ function livePreviewTables(factory) {
             if (!hit) break;
             const h = hit;
             moved = true;
-            if (!back && h.to < doc.length) res = doc.lineAt(h.to + 1).from;
+            if (!back && h.to < doc.length) res = besideTable(doc, h.from, h.to + 1);
             else {
               if (!back && pointer && r.empty && pos >= h.from) {
                 append = true;
@@ -10090,7 +10618,7 @@ function livePreviewTables(factory) {
           const nf = tr.changes.mapPos(from, -1);
           const nt = tr.changes.mapPos(to, 1);
           const after = parseAt(newDoc, nf, nt);
-          if (before && after && sameTable(before, after)) reformat = true;
+          if (before && after && before.prefix === after.prefix && sameTable(before.table, after.table)) reformat = true;
           else other = true;
         });
         if (!inTable) other = true;
@@ -10140,8 +10668,15 @@ function parseAt(doc, from, to) {
   const a = doc.lineAt(Math.max(0, Math.min(from, doc.length))).number;
   const b = doc.lineAt(Math.max(0, Math.min(to, doc.length))).number;
   const lines = [];
-  for (let i = a; i <= b; i++) lines.push(doc.line(i).text.trimStart());
-  return parseTable(lines, null);
+  const prefixes = [];
+  for (let i = a; i <= b; i++) {
+    const text = doc.line(i).text;
+    const prefix = linePrefix(text);
+    prefixes.push(prefix);
+    lines.push(text.slice(prefix.length));
+  }
+  const table = parseTable(lines, null);
+  return table && { table, prefix: prefixes.join("\n") };
 }
 
 // src/obsidian/reading.ts
@@ -10213,8 +10748,9 @@ function leadText(li) {
   span.append(...lead);
   return span;
 }
-function locate(lines, base, near) {
-  return findTables(lines).filter((b) => {
+function locate(lines, base, near, quote) {
+  return findTables(lines, { quotes: true }).filter((b) => {
+    if (b.quote !== quote) return false;
     const t2 = blockTable(lines, b);
     return t2 && sameTable(t2, base);
   }).map((b) => ({ from: b.start, to: b.stop, block: b, dist: Math.abs(b.start - near) })).sort((a, b) => a.dist - b.dist);
@@ -10236,11 +10772,10 @@ function domSize(tableEl) {
 async function exportProcessor(app, factory, el, ctx, strict = false) {
   const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
   if (!(file instanceof import_obsidian7.TFile)) return;
-  const tables = Array.from(el.querySelectorAll("table")).filter(
-    (t2) => !t2.closest(".ggt, blockquote, .callout, .internal-embed, .markdown-embed")
-  );
-  if (!tables.length) return;
+  const tables = Array.from(el.querySelectorAll("table")).filter((t2) => !t2.closest(`blockquote, ${OTHERS}`));
+  if (!el.querySelector("table")) return;
   const lines = (await app.vault.cachedRead(file)).split("\n");
+  const quoted = pairQuotes(el, lines, findTables(lines, { quotes: true }));
   const blocks = findTables(lines).filter((b) => !b.indent || lines[b.start - 1]?.trim() === "");
   const promises = ctx.promises;
   const local = [];
@@ -10265,6 +10800,7 @@ async function exportProcessor(app, factory, el, ctx, strict = false) {
     bi = hit + 1;
     pairs2.push([tableEl, table]);
   }
+  for (const [tableEl, block] of quoted) pairs2.push([tableEl, blockTable(lines, block)]);
   for (const [tableEl, table] of pairs2) {
     const holder = createDiv({ cls: "ggt-reading" });
     tableEl.replaceWith(holder);
@@ -10279,6 +10815,7 @@ async function exportProcessor(app, factory, el, ctx, strict = false) {
         const p = import_obsidian7.MarkdownRenderer.render(app, md, cell, ctx.sourcePath, child);
         local.push(p);
         promises?.push(p);
+        return p;
       };
     }
     const editor = new TableEditor(holder, table, host);
@@ -10321,6 +10858,39 @@ function headerLooksSame(tableEl, table) {
     const shown = squash2(cell.textContent ?? "");
     if (!shown || cell.querySelector(".math, img, .internal-embed, a")) return true;
     return squash2(table.cells[0]?.[c] ?? "").includes(shown);
+  });
+}
+function plainText(s) {
+  return squash2(s.replace(/<[^>]*>/g, "").replace(/[*_~=`\\]/g, ""));
+}
+function looksSame(tableEl, table) {
+  const [rows, cols] = domSize(tableEl);
+  if (rows !== table.cells.length || cols !== (table.cells[0]?.length ?? 0)) return false;
+  return table.cells.every(
+    (row, r) => row.every((src, c) => {
+      if (/\[|\]|\$|%%|https?:|&[#\w]+;|#\S|:\w+:/.test(src)) return true;
+      return plainText(tableEl.rows[r]?.cells[c]?.textContent ?? "") === plainText(src);
+    })
+  );
+}
+function quoteDepthOf(tableEl, root) {
+  let n = 0;
+  for (let p = tableEl.parentElement; p && p !== root.parentElement; p = p.parentElement) if (p.tagName === "BLOCKQUOTE") n++;
+  return n;
+}
+var OTHERS = ".ggt, .callout, .internal-embed, .markdown-embed";
+function pairQuotes(root, lines, blocks) {
+  const tables = Array.from(root.querySelectorAll("blockquote table")).filter((t2) => !t2.closest(OTHERS));
+  if (!tables.length) return [];
+  const depths = new Map(tables.map((t2) => [t2, quoteDepthOf(t2, root)]));
+  const found = blocks.flatMap((block) => {
+    const table = block.quote ? blockTable(lines, block) : null;
+    return table ? [{ block, els: tables.filter((t2) => depths.get(t2) === block.quote && looksSame(t2, table)) }] : [];
+  });
+  return found.flatMap(({ block, els }) => {
+    const twins = found.filter((f) => f.els.some((t2) => els.includes(t2)));
+    if (twins.length !== els.length || twins.some((f) => f.els.length !== els.length)) return [];
+    return [[els[twins.findIndex((f) => f.block === block)], block]];
   });
 }
 var pendingDetached = /* @__PURE__ */ new Map();
@@ -10366,10 +10936,11 @@ async function patchOffPage(app, host, ctx) {
   const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
   if (!(file instanceof import_obsidian7.TFile)) return;
   const tables = Array.from(host.querySelectorAll("table")).filter(
-    (t2) => !t2.closest(".ggt, blockquote, .callout, .internal-embed, .markdown-embed") && !t2.dataset.ggtPatched
+    (t2) => !t2.closest(`blockquote, ${OTHERS}`) && !t2.dataset.ggtPatched
   );
-  if (!tables.length) return;
+  if (!host.querySelector("table")) return;
   const lines = (await app.vault.cachedRead(file)).split("\n");
+  const quoted = pairQuotes(host, lines, findTables(lines, { quotes: true })).filter(([t2]) => !t2.dataset.ggtPatched);
   const blocks = findTables(lines).filter((b) => !b.indent || lines[b.start - 1]?.trim() === "");
   const pairs2 = [];
   let bi = 0;
@@ -10387,6 +10958,7 @@ async function patchOffPage(app, host, ctx) {
     bi = hit + 1;
     pairs2.push([tableEl, blockTable(lines, blocks[hit])]);
   }
+  for (const [tableEl, block] of quoted) pairs2.push([tableEl, blockTable(lines, block)]);
   const css = getComputedStyle(host.doc.body);
   const v = (name) => css.getPropertyValue(name).trim();
   for (const [tableEl, table] of pairs2) {
@@ -10441,24 +11013,25 @@ function readingProcessor(app, factory) {
     const text = info.text || await sectionText(app, ctx, info.text);
     if (!text) return;
     const lines = text.split("\n");
-    const blocks = findTables(lines).filter((b) => b.start >= info.lineStart && b.start <= info.lineEnd);
+    const blocks = findTables(lines, { quotes: true }).filter((b) => b.start >= info.lineStart && b.start <= info.lineEnd);
     if (!blocks.length) return;
-    const native = blocks.filter((b) => !b.indent || lines[b.start - 1]?.trim() === "");
-    const tables = Array.from(new Set(el.querySelectorAll("table")));
+    const native = blocks.filter((b) => !b.quote && (!b.indent || lines[b.start - 1]?.trim() === ""));
+    const tables = Array.from(el.querySelectorAll("table")).filter((t2) => !t2.closest("blockquote, .callout"));
     const slots = [];
+    const swap = (tableEl, block) => slots.push({
+      block,
+      mount: (holder) => {
+        tableEl.replaceWith(holder);
+        return tableEl;
+      }
+    });
     native.forEach((block, i) => {
       const tableEl = tables[i];
-      if (!tableEl || tableEl.closest(".ggt")) return;
-      slots.push({
-        block,
-        mount: (holder) => {
-          tableEl.replaceWith(holder);
-          return tableEl;
-        }
-      });
+      if (tableEl && !tableEl.closest(".ggt")) swap(tableEl, block);
     });
+    for (const [tableEl, block] of pairQuotes(el, lines, blocks)) swap(tableEl, block);
     for (const block of blocks) {
-      if (native.includes(block) || block.owner === null) continue;
+      if (native.includes(block) || block.quote || block.owner === null) continue;
       const li = el.querySelector(`li[data-line="${block.owner - info.lineStart}"]`);
       if (!li || li.closest(".ggt")) continue;
       const owner = block.owner;
@@ -10491,7 +11064,7 @@ function readingProcessor(app, factory) {
           let written = false;
           void app.vault.process(file, (data) => {
             const all = data.split("\n");
-            const at = locate(all, prev, near)[0];
+            const at = locate(all, prev, near, block.quote)[0];
             if (!at) return data;
             all.splice(at.from, at.to - at.from, ...writeBlock(next, at.block));
             written = true;
@@ -10514,7 +11087,7 @@ function readingProcessor(app, factory) {
           const base = editor.getTable();
           void app.vault.process(file, (data) => {
             const all = data.split("\n");
-            const at = locate(all, base, near)[0];
+            const at = locate(all, base, near, block.quote)[0];
             const next = at && indentTable(all, at.block, dir);
             return next ? next.join("\n") : data;
           });
@@ -10528,10 +11101,11 @@ function readingProcessor(app, factory) {
           const base = editor.getTable();
           void app.vault.process(file, (data) => {
             const all = data.split("\n");
-            const at = locate(all, base, near)[0];
+            const at = locate(all, base, near, block.quote)[0];
             if (!at) return data;
             let { from, to } = at;
-            if ((all[from - 1] ?? "").trim() === "" && (all[to] ?? "").trim() === "" && to < all.length) to += 1;
+            const empty = (l) => block.quote ? !!l?.includes(">") && blankLine(l) : (l ?? "").trim() === "";
+            if (empty(all[from - 1]) && empty(all[to]) && to < all.length) to += 1;
             all.splice(from, to - from);
             return all.join("\n");
           });
@@ -11293,6 +11867,36 @@ function showUpdateNotice(plugin, opts, version, notes) {
 // src/whatsnew-data.ts
 var WHATS_NEW = [
   {
+    "version": "0.33.1",
+    "date": "2026-12-01",
+    "zh": "### \u4FEE\u590D\n- \u628A\u5E26\u989C\u8272\u7684\u6587\u5B57\u7C98\u5230\u53E6\u4E00\u6BB5\u5E26\u989C\u8272\u7684\u6587\u5B57\u91CC\uFF0C\u4F1A\u9732\u51FA `<span \u2026>`\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u8367\u5149\u7B14\u3001\u4E0B\u5212\u7EBF\u4E5F\u4F1A\u8FD9\u6837\uFF1B\u52A0\u7C97\u3001\u659C\u4F53\u3001\u9AD8\u4EAE\u548C\u5220\u9664\u7EBF\u7C98\u5230\u540C\u7C7B\u683C\u5F0F\u91CC\uFF0C\u7C98\u8FDB\u53BB\u7684\u6587\u5B57\u53CD\u800C\u6CA1\u6709\u683C\u5F0F\u3002\u73B0\u5728\u683C\u5F0F\u4E00\u6837\u5C31\u5408\u5E76\u6210\u4E00\u6BB5\uFF0C\u989C\u8272\u4E0D\u540C\u5C31\u5404\u81EA\u4FDD\u7559\uFF1B\u9AD8\u4EAE\u91CC\u9762\u518D\u7C98\u9AD8\u4EAE\uFF0C\u989C\u8272\u4EE5\u5916\u9762\u7684\u4E3A\u51C6\u3002\n- \u4EE5\u524D\u5DF2\u7ECF\u5957\u4E86\u4E24\u5C42\u7684\u6587\u5B57\uFF0C\u73B0\u5728\u4E5F\u80FD\u6B63\u5E38\u663E\u793A\uFF0C\u4E0D\u7528\u624B\u52A8\u6539\u3002\u4ECE\u91CC\u9762\u590D\u5236\u65F6\uFF0C\u4E0D\u4F1A\u518D\u8D8A\u5957\u8D8A\u591A\u3002\n- \u9009\u533A\u4ECE\u5E26\u683C\u5F0F\u7684\u6587\u5B57\u672B\u5C3E\u5F00\u59CB\u3001\u9009\u5230\u540E\u9762\u7684\u666E\u901A\u6587\u5B57\u65F6\uFF0C\u4E0D\u518D\u591A\u590D\u5236\u4E00\u4E2A\u6536\u5C3E\u6807\u7B7E\u3002\n- \u683C\u5B50\u91CC\u7684\u5F85\u529E\u5217\u8868\uFF08`- [ ]`\uFF09\uFF0C\u590D\u9009\u6846\u4F1A\u5F80\u5DE6\u504F\uFF0C\u79BB\u8FB9\u6846\u592A\u8FD1\uFF0C\u751A\u81F3\u8D34\u5728\u8FB9\u6846\u4E0A\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u73B0\u5728\u548C\u683C\u5B50\u5F00\u5934\u76F4\u63A5\u5199\u7684 `[ ]` \u5DE6\u5BF9\u9F50\uFF0C\u548C\u6587\u5B57\u7684\u95F4\u8DDD\u4E5F\u4E00\u6837\uFF1B\u6587\u5B57\u6362\u884C\u540E\u548C\u7B2C\u4E00\u884C\u5BF9\u9F50\u3002\n- \u683C\u5B50\u5F00\u5934\u7684 `[x]` \u73B0\u5728\u53EA\u5212\u6389\u590D\u9009\u6846\u65C1\u8FB9\u7684\u90A3\u4E00\u884C\uFF0C\u4E0D\u518D\u8FDE\u540E\u9762\u51E0\u884C\u548C\u4E0B\u9762\u7684\u5217\u8868\u4E00\u8D77\u5212\u6389\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u7B2C\u4E00\u884C\u7684\u52A0\u7C97\u3001\u989C\u8272\u7B49\u683C\u5F0F\u5EF6\u7EED\u5230\u4E0B\u4E00\u884C\u65F6\uFF0C\u4E5F\u4E0D\u4F1A\u53D7\u5F71\u54CD\u3002",
+    "en": "### Fixed\n- Pasting colored text into other colored text showed `<span \u2026>` (user feedback). Highlighter colors and underlines had the same problem, and bold, italic, highlighted or struck-through text lost its formatting when pasted into text with the same formatting. Text with the same formatting is now merged, and text in different colors keeps its own color. A highlight pasted inside another highlight takes the outer color.\n- Text that already had these extra tags now displays correctly, so you don't need to fix it by hand. Copying from it no longer adds more tags.\n- Copying from the very end of formatted text into the plain text after it no longer copies an extra closing tag.\n- Checkboxes in task lists (`- [ ]`) inside cells sat too far left and could touch the cell border (user feedback). They now line up with a `[ ]` typed directly at the start of a cell, with the same space before the text, and wrapped lines align with the first line.\n- A checked `[x]` at the start of a cell now crosses out only the line next to the checkbox, not the lines or lists below it (user feedback). Bold, color and other formatting that continues onto the next line isn't affected."
+  },
+  {
+    "version": "0.33.0",
+    "date": "2026-12-01",
+    "zh": "### \u65B0\u589E\n- \u666E\u901A\u5F15\u7528\uFF08`>` \u5F00\u5934\uFF09\u91CC\u7684\u8868\u683C\uFF0C\u5728\u7F16\u8F91\u6A21\u5F0F\u4E0B\u4E5F\u80FD\u663E\u793A\u548C\u7F16\u8F91\u4E86\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\uFF0C\u591A\u5C42\u5F15\u7528\u548C\u5217\u8868\u91CC\u7684\u5F15\u7528\u4E5F\u4E00\u6837\u3002\u4EE5\u524D\u7F16\u8F91\u6A21\u5F0F\u53EA\u663E\u793A\u6E90\u7801\uFF0C\u8FD9\u662F Obsidian \u672C\u8EAB\u7684\u9650\u5236\u3002\u5408\u5E76\u5355\u5143\u683C\u3001\u989C\u8272\u3001\u5217\u5BBD\u7B49\u90FD\u80FD\u7528\uFF1B\u4FDD\u5B58\u65F6\uFF0C\u6BCF\u884C\u7684 `>` \u90FD\u4F1A\u4FDD\u7559\u3002\u9605\u8BFB\u6A21\u5F0F\u548C\u5BFC\u51FA\u4E5F\u4F1A\u663E\u793A\u8FD9\u4E9B\u6548\u679C\u3002\u8868\u683C\u6BCF\u884C\u524D\u9762\u7684 `>` \u8981\u5199\u5F97\u4E00\u6837\uFF0C\u5426\u5219\u4E0D\u5904\u7406\uFF1B\u8868\u683C\u4E0A\u9762\u5982\u679C\u662F\u5F15\u7528\u91CC\u7684\u6587\u5B57\uFF0C\u4E2D\u95F4\u8981\u7A7A\u4E00\u884C\uFF08\u5199\u4E00\u4E2A `>`\uFF09\u3002callout \u91CC\u7684\u8868\u683C\u4ECD\u7531 Obsidian \u663E\u793A\u3002\n\n### \u4FEE\u590D\n- \u7B14\u8BB0\u4ECE\u5916\u9762\u66F4\u65B0\u65F6\uFF08\u6BD4\u5982\u4ECE\u522B\u7684\u8BBE\u5907\u540C\u6B65\u8FC7\u6765\uFF0C\u6216\u88AB\u5176\u4ED6\u8F6F\u4EF6\u4FEE\u6539\uFF09\uFF0C\u5982\u679C\u8868\u683C\u53EA\u6539\u4E86\u6BCF\u884C\u524D\u9762\u7684\u7F29\u8FDB\uFF0C\u7F16\u8F91\u5668\u91CC\u4F1A\u8FD8\u662F\u65E7\u5185\u5BB9\uFF0C\u548C\u6587\u4EF6\u4E0D\u4E00\u81F4\u3002\n- \u7ED9\u683C\u5B50\u91CC\u7684\u6587\u5B57\u52A0\u683C\u5F0F\u65F6\uFF0C\u5982\u679C\u9009\u533A\u7684\u4E00\u5934\u843D\u5728\u989C\u8272\u3001\u8367\u5149\u7B14\u7B49\u6807\u7B7E\u91CC\uFF0C\u6807\u7B7E\u4F1A\u88AB\u62C6\u574F\uFF1A\u539F\u6765\u7684\u6837\u5F0F\u6CA1\u4E86\uFF0C`#ffd43b99` \u8FD9\u6837\u7684\u989C\u8272\u4EE3\u7801\u8FD8\u53EF\u80FD\u53D8\u6210 Obsidian \u7684\u6807\u7B7E\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u73B0\u5728\u53EA\u7ED9\u9009\u4E2D\u7684\u6587\u5B57\u52A0\u683C\u5F0F\uFF1B\u53EA\u9009\u4E86\u6807\u7B7E\u91CC\u7684\u4EE3\u7801\u65F6\uFF0C\u5185\u5BB9\u4E0D\u53D8\u3002\u6E05\u9664\u683C\u5F0F\u4E5F\u4E0D\u4F1A\u518D\u62C6\u574F\u6807\u7B7E\uFF1B\u9047\u5230\u539F\u672C\u5C31\u5F88\u4E71\u3001\u5904\u7406\u540E\u4F1A\u62C6\u574F\u6807\u7B7E\u7684\u683C\u5F0F\uFF0C\u8FD9\u6B21\u64CD\u4F5C\u4E0D\u4F1A\u6539\u52A8\u5185\u5BB9\uFF08\u968F gogoga Mind Map \u540C\u6B65\uFF09\u3002",
+    "en": "### Added\n- Tables in regular blockquotes (lines starting with `>`) now show as tables and can be edited in Live Preview (user feedback), including in nested blockquotes and blockquotes in lists. They used to show only as source text there, which is how Obsidian works on its own. Merged cells, colors, column widths and more all work, and every `>` is kept when the table is saved. Reading view and exports show them too. Every line of the table needs the same `>` prefix, or the table is left alone. If there is text above the table in the blockquote, put an empty line (a single `>`) between them. Obsidian still shows tables in callouts.\n\n### Fixed\n- When a note was updated from outside (for example, synced from another device or changed by another app) and only the indentation of a table's lines changed, the editor kept the old content and no longer matched the file.\n- If one end of the selection was inside a tag, such as a text color or highlight, formatting text in a cell broke the tag: the style was lost, and color codes such as `#ffd43b99` could become Obsidian tags (user feedback). Formatting now applies only to the selected text, and selecting only the code inside a tag changes nothing. Clearing formatting no longer breaks tags either. If the existing formatting is too tangled to change without breaking a tag, the cell is left as it is (synced from gogoga Mind Map)."
+  },
+  {
+    "version": "0.32.2",
+    "date": "2026-11-30",
+    "zh": "### \u4FEE\u590D\n- \u7B14\u8BB0\u4ECE\u5916\u9762\u66F4\u65B0\u540E\uFF08\u6BD4\u5982\u4ECE\u522B\u7684\u8BBE\u5907\u540C\u6B65\u8FC7\u6765\uFF0C\u6216\u88AB\u5176\u4ED6\u8F6F\u4EF6\u3001\u63D2\u4EF6\u4FEE\u6539\uFF09\uFF0C\u5982\u679C\u5149\u6807\u6B63\u597D\u5728\u8868\u683C\u9644\u8FD1\uFF0C\u63A5\u7740\u6539\u683C\u5B50\uFF0C\u5185\u5BB9\u53EF\u80FD\u4F1A\u4E22\uFF1A\u8868\u683C\u91CC\u663E\u793A\u7684\u662F\u65B0\u5185\u5BB9\uFF0C\u7B14\u8BB0\u91CC\u5B58\u7684\u8FD8\u662F\u65E7\u5185\u5BB9\uFF0C\u4E5F\u6CA1\u6709\u63D0\u793A\u3002\u539F\u56E0\u662F Obsidian \u81EA\u5DF1\u7684\u8868\u683C\u4F1A\u5728\u540E\u53F0\u6253\u5F00\u4E00\u4E2A\u770B\u4E0D\u89C1\u7684\u7F16\u8F91\u6846\uFF0C\u62E6\u4E0B\u8FD9\u6B21\u4FEE\u6539\uFF0C\u4E4B\u540E\u53C8\u6CA1\u80FD\u5199\u8FDB\u7B14\u8BB0\u3002\u73B0\u5728\u5199\u5165\u524D\u4F1A\u5148\u628A\u5B83\u5173\u6389\u3002\n- \u6309\u4F4F \u2318 / Ctrl\uFF0C\u9F20\u6807\u505C\u5728\u683C\u5B50\u91CC\u7684\u94FE\u63A5\u4E0A\u65F6\uFF0C\u4F1A\u5F39\u51FA\u4E24\u4E2A\u53E0\u5728\u4E00\u8D77\u7684\u9884\u89C8\u3002\u73B0\u5728\u53EA\u5F39\u4E00\u4E2A\uFF0C\u548C Obsidian \u81EA\u5DF1\u7684\u8868\u683C\u4E00\u6837\uFF1A\u9ED8\u8BA4\u4E0D\u7528\u6309 \u2318 / Ctrl\uFF0C\u4E5F\u53EF\u4EE5\u5728\u300C\u9875\u9762\u9884\u89C8\u300D\u91CC\u6539\u300C\u9884\u89C8\u6A21\u5F0F\u300D\u7684\u8BBE\u7F6E\u3002",
+    "en": "### Fixed\n- Edits to a cell could be lost after the note was updated from outside (for example, synced from another device, or changed by another app or plugin) while the cursor was near the table: the table showed the new text, but the note still had the old text, with no warning. Obsidian's own table opened a hidden editor in the background, blocked the edit, then failed to write it to the note. That hidden editor is now closed before anything is written.\n- Holding \u2318 / Ctrl and hovering over a link in a cell opened two previews on top of each other. Only one opens now, as in Obsidian's own tables: by default you don't need to hold \u2318 / Ctrl, and you can change this for Reading view in the Page preview settings."
+  },
+  {
+    "version": "0.32.1",
+    "date": "2026-11-30",
+    "zh": "### \u4FEE\u590D\n- \u7F16\u8F91\u683C\u5B50\u65F6\u8F93\u5165 `[[#`\uFF0C\u73B0\u5728\u4F1A\u5217\u51FA\u5F53\u524D\u7B14\u8BB0\u7684\u6807\u9898\uFF1B\u8F93\u5165 `[[\u7B14\u8BB0#`\uFF0C\u4F1A\u5217\u51FA\u90A3\u7BC7\u7B14\u8BB0\u7684\u6807\u9898\uFF08#25\uFF09\u3002\u7EE7\u7EED\u6253\u5B57\u53EF\u4EE5\u7B5B\u9009\uFF0C\u2191\u2193 \u9009\u3001\u56DE\u8F66\u63D2\u5165\u3002\u63D2\u5165\u7684\u94FE\u63A5\u548C Obsidian \u5728\u6B63\u6587\u91CC\u8865\u5168\u7684\u4E00\u6837\uFF0C\u6807\u9898\u91CC\u6709\u770B\u4E0D\u89C1\u7684\u5B57\u7B26\u65F6\u4E5F\u80FD\u6B63\u5E38\u8DF3\u8F6C\u3002\u4EE5\u524D\u4E00\u6253 `#`\uFF0C\u8865\u5168\u5217\u8868\u5C31\u6CA1\u4E86\u3002\n- \u94FE\u63A5\u8FD8\u6CA1\u5199\u5B8C\u65F6\uFF0C\u8F93\u5165\u7A7A\u683C\u548C `#`\uFF08\u6BD4\u5982 `[[\u7B14\u8BB0 #`\uFF09\uFF0C\u4E0D\u518D\u5F39\u51FA\u6807\u7B7E\u5217\u8868\u3002\n- \u8865\u5168\u5217\u8868\u6BD4\u8F83\u957F\u65F6\uFF0C\u7528 \u2191\u2193 \u9009\uFF0C\u5217\u8868\u4F1A\u8DDF\u7740\u6EDA\u52A8\u3002",
+    "en": "### Fixed\n- Typing `[[#` while editing a cell now lists the current note's headings, and `[[note#` lists that note's headings (#25). Keep typing to filter, use \u2191\u2193 to choose, and press Enter to insert. The links match the ones Obsidian inserts in the note text, so headings with invisible characters work too. Before, the list closed as soon as you typed `#`.\n- Typing a space and `#` in an unfinished link (such as `[[note #`) no longer opens the tag list.\n- When a suggestion list is long, it now scrolls as you move with \u2191\u2193."
+  },
+  {
+    "version": "0.32.0",
+    "date": "2026-11-30",
+    "zh": "### \u4FEE\u590D\n- \u683C\u5B50\u5F00\u5934\u3001\u672B\u5C3E\u7684\u6362\u884C\u4F1A\u4E22\uFF08#13\uFF09\uFF1A\u5728\u672B\u5C3E\u6309 Shift+\u56DE\u8F66\uFF0C\u9000\u51FA\u7F16\u8F91\u540E\u6362\u884C\u5C31\u6CA1\u4E86\uFF1B\u6587\u4EF6\u91CC\u539F\u6765\u5C31\u6709\u7684 `<br>`\uFF0C\u6539\u540C\u4E00\u5F20\u8868\u7684\u5176\u4ED6\u683C\u5B50\u4E5F\u4F1A\u88AB\u5220\u6389\u3002\u73B0\u5728\u9996\u5C3E\u7684\u6362\u884C\u90FD\u4F1A\u5B58\u6210 `<br>` \u5E76\u663E\u793A\u51FA\u6765\uFF0C\u6CA1\u6539\u8FC7\u7684\u683C\u5B50\u91CC\u7684\u9996\u5C3E\u6362\u884C\u4E5F\u4F1A\u4FDD\u7559\u3002\u65E5\u671F\u3001\u6570\u5B57\u3001\u9009\u9879\u3001\u52A0\u5BC6\u7B49\u683C\u5B50\u7167\u65E7\u53BB\u6389\u591A\u4F59\u7684\u6362\u884C\uFF0C\u7A7A\u683C\u5B50\u91CC\u53EA\u8F93\u5165\u6362\u884C\u8FD8\u662F\u7A7A\u7684\u3002\n- \u5B89\u5353\u624B\u673A\u3001\u5E73\u677F\u4E0A\u5F00\u7740\u300C\u7F16\u8F91\u683C\u5B50\u65F6\u76F4\u63A5\u663E\u793A\u683C\u5F0F\u300D\u65F6\uFF0C\u7F16\u8F91\u4E2D\u70B9\u4E00\u4E0B\u522B\u5904\uFF0C\u5149\u6807\u632A\u4E0D\u8FC7\u53BB\u3002\u73B0\u5728\u70B9\u54EA\u91CC\u5149\u6807\u5C31\u5230\u54EA\u91CC\u3002\n- \u53CC\u51FB\u56FE\u7247\u770B\u5927\u56FE\u65F6\uFF0C\u7EC6\u957F\u6216\u5F88\u5BBD\u7684\u56FE\u4F1A\u7F29\u5F97\u5F88\u5C0F\uFF0C\u4E5F\u4E0D\u80FD\u7F29\u653E\u3002\u73B0\u5728\u8FD9\u7C7B\u56FE\u5148\u6309\u80FD\u770B\u6E05\u7684\u5927\u5C0F\u663E\u793A\uFF0C\u957F\u56FE\u4ECE\u9876\u90E8\u3001\u5BBD\u56FE\u4ECE\u5DE6\u8FB9\u770B\u8D77\uFF0C\u5176\u4ED6\u56FE\u7247\u7167\u65E7\u5B8C\u6574\u663E\u793A\u3002\u53EF\u4EE5\u7528\u6EDA\u8F6E\u6216\u53CC\u6307\u7F29\u653E\u3001\u6309\u4F4F\u62D6\u52A8\uFF0C\u53CC\u51FB\u5728\u5B8C\u6574\u663E\u793A\u548C\u539F\u59CB\u5927\u5C0F\u4E4B\u95F4\u5207\u6362\uFF1B\u70B9\u7A7A\u767D\u5904\u3001\u53F3\u4E0A\u89D2\u7684 \xD7 \u6216\u6309 Esc \u5173\u95ED\uFF0C\u70B9\u56FE\u7247\u4E0D\u518D\u5173\u95ED\u3002",
+    "en": "### Fixed\n- Line breaks at the start or end of a cell were lost (#13). A line break added at the end with Shift+Enter disappeared once you stopped editing, and an existing leading or trailing `<br>` was removed when you changed any other cell in the same table. These line breaks are now saved as `<br>` and shown, including those in cells you didn't change. Extra line breaks are still removed from date, number, option, encrypted and similar cells, and an empty cell where you only add line breaks stays empty.\n- On Android phones and tablets with \"Show formatting while editing a cell\" on, tapping elsewhere in the text while editing didn't move the cursor. It now goes where you tap.\n- When viewing an image large, long and narrow or very wide images shrank to almost nothing and couldn't be zoomed. They now open at a readable size, long ones from the top and wide ones from the left; other images still show in full. Zoom with the wheel or two fingers, drag to move, and double-click to switch between the whole image and its original size. Click empty space or the \xD7 in the top-right corner, or press Esc, to close; clicking the image no longer closes it."
+  },
+  {
     "version": "0.31.3",
     "date": "2026-11-29",
     "zh": "### \u4FEE\u590D\n- \u6253\u5F00 Obsidian \u7684\u300C\u4E25\u683C\u6362\u884C\u300D\u540E\uFF0C\u683C\u5B50\u91CC\u7528 Shift+\u56DE\u8F66\u5206\u7684\u884C\uFF0C\u9000\u51FA\u7F16\u8F91\u540E\u4F1A\u8FDE\u6210\u4E00\u884C\uFF0C\u5B9E\u65F6\u9884\u89C8\u548C\u9605\u8BFB\u89C6\u56FE\u90FD\u4F1A\uFF08B \u7AD9\u53CD\u9988\uFF09\u3002\u73B0\u5728\u4E0D\u7BA1\u5F00\u6CA1\u5F00\u8FD9\u4E2A\u8BBE\u7F6E\u90FD\u7167\u5E38\u5206\u884C\u3002\u53EA\u6539\u663E\u793A\uFF0C\u7B14\u8BB0\u5185\u5BB9\u4E0D\u53D8\u3002",
@@ -11329,55 +11933,6 @@ var WHATS_NEW = [
     "date": "2026-11-28",
     "zh": "### \u6539\u8FDB\n- \u7F16\u8F91\u683C\u5B50\u65F6\uFF08\u5F00\u7740\u300C\u7F16\u8F91\u683C\u5B50\u65F6\u76F4\u63A5\u663E\u793A\u683C\u5F0F\u300D\uFF09\uFF0C`[[\u7B14\u8BB0]]`\u3001`[\u6587\u5B57](\u7F51\u5740)` \u8FD9\u4E9B\u94FE\u63A5\u663E\u793A\u6210\u94FE\u63A5\u8272\uFF0C`[[`\u3001`]]` \u53D8\u6DE1\uFF0C\u548C Obsidian \u7F16\u8F91\u5668\u91CC\u4E00\u6837\uFF1B\u6B63\u5728\u6253\u7684 `[[\u2026` \u4E5F\u662F\u94FE\u63A5\u8272\uFF08B \u7AD9\u53CD\u9988\uFF09\u3002\n- \u8F93\u5165 `[[` \u7684\u8865\u5168\u91CC\uFF0C\u540D\u5B57\u5DEE\u4E0D\u591A\u65F6\u7B14\u8BB0\u6392\u5728\u56FE\u7247\u7B49\u9644\u4EF6\u524D\u9762\uFF0C\u6CA1\u6253\u5B57\u65F6\u6309\u6700\u8FD1\u4FEE\u6539\u6392\uFF08B \u7AD9\u53CD\u9988\uFF09\u3002\n\n### \u4FEE\u590D\n- \u7F16\u8F91\u683C\u5B50\u65F6\u9009\u4E2D\u6587\u5B57\u518D\u7C98\u8D34\u7F51\u5740\u6216\u672C\u5730\u6587\u4EF6\u8DEF\u5F84\uFF0C\u73B0\u5728\u4F1A\u53D8\u6210 `[\u6587\u5B57](\u7F51\u5740)`\uFF0C\u548C Obsidian \u81EA\u5E26\u7684\u8868\u683C\u4E00\u6837\uFF08B \u7AD9\u53CD\u9988\uFF09\u3002\u6CA1\u9009\u4E2D\u6587\u5B57\u65F6\u7167\u5E38\u7C98\u8D34\u3002\n- \u5BBD\u8868\u683C\u94FA\u5230\u7A97\u53E3\u53F3\u8FB9\u65F6\uFF0C\u53EF\u89C6\u533A\u5E95\u90E8\u6D6E\u51FA\u7684\u6A2A\u5411\u6EDA\u52A8\u6761\u4F1A\u76D6\u4F4F\u53F3\u4E0B\u89D2\u7684\u72B6\u6001\u680F\u3002\u73B0\u5728\u6EDA\u52A8\u6761\u62AC\u5230\u72B6\u6001\u680F\u4E0A\u9762\uFF0C\u72B6\u6001\u680F\u7167\u5E38\u80FD\u70B9\uFF08#21\uFF0C\u611F\u8C22 @zlzhang96\uFF09\u3002",
     "en": "### Changed\n- While editing a cell (with \"Show formatting while editing a cell\" on), links such as `[[note]]` and `[text](url)` are shown in the link color with faded `[[` and `]]`, like in Obsidian's editor, including a `[[\u2026` you're still typing (reported on Bilibili).\n- In the `[[` suggestions, notes now come before images and other attachments with similar names, and with nothing typed yet they're listed by most recently modified (reported on Bilibili).\n\n### Fixed\n- Selecting text in a cell and pasting a URL or a local file path now turns it into `[text](url)`, as in Obsidian's own tables (reported on Bilibili). Without a selection it pastes as before.\n- When a wide table reached the right edge of the window, the floating horizontal scrollbar at the bottom of the view covered the status bar in the bottom-right corner. It now sits above the status bar, which stays clickable (#21, thanks @zlzhang96)."
-  },
-  {
-    "version": "0.30.0",
-    "date": "2026-11-27",
-    "zh": "### \u65B0\u589E\n- \u5FD8\u4E86\u4E3B\u5BC6\u7801\u53EF\u4EE5\u91CD\u65B0\u8BBE\u7F6E\uFF08\u7FA4\u53CB\u53CD\u9988\uFF1A\u5FD8\u4E86\u4E3B\u5BC6\u7801\uFF0C\u6309\u63D0\u793A\u600E\u4E48\u8F93\u90FD\u4E0D\u5BF9\uFF09\u3002\u8F93\u5165\u4E3B\u5BC6\u7801\u7684\u5F39\u6846\u91CC\u70B9\u300C\u5FD8\u4E86\u4E3B\u5BC6\u7801\uFF1F\u300D\uFF0C\u6216\u8005\u7528\u547D\u4EE4\u300C\u5FD8\u8BB0\u4E3B\u5BC6\u7801\uFF0C\u91CD\u65B0\u8BBE\u7F6E\u300D\uFF08\u8BBE\u7F6E\u9875\u4E5F\u6709\u8FD9\u4E00\u884C\uFF09\uFF0C\u4E0D\u7528\u8F93\u65E7\u5BC6\u7801\u5C31\u80FD\u8BBE\u4E00\u4E2A\u65B0\u7684\u3002\u5F00\u59CB\u524D\u4F1A\u8BF4\u660E\u5E93\u91CC\u6709\u51E0\u7BC7\u7B14\u8BB0\u3001\u51E0\u6BB5\u52A0\u5BC6\u5185\u5BB9\u4F1A\u518D\u4E5F\u89E3\u4E0D\u5F00\uFF1B\u786E\u8BA4\u540E\u7B14\u8BB0\u4E00\u4E2A\u5B57\u90FD\u4E0D\u6539\uFF0C\u65E7\u7684\u52A0\u5BC6\u5185\u5BB9\u539F\u6837\u7559\u7740\uFF0C\u53EA\u662F\u65B0\u4E3B\u5BC6\u7801\u89E3\u4E0D\u5F00\u3002\u4E4B\u540E\u52A0\u5BC6\u7684\u5185\u5BB9\u90FD\u7528\u65B0\u4E3B\u5BC6\u7801\u3002\u7528\u4E86\u94A5\u5319\u4E32\u7684\uFF0C\u8BB0\u5F97\u628A\u94A5\u5319\u4E32\u91CC\u5B58\u7684\u4E5F\u6539\u6210\u65B0\u5BC6\u7801\u3002\n\n### \u4FEE\u590D\n- \u6362\u4E86\u8BBE\u5907\u3001\u91CD\u88C5\u63D2\u4EF6\u540E\u63D2\u4EF6\u8BBE\u7F6E\u6CA1\u540C\u6B65\u8FC7\u6765\u65F6\uFF0C\u5728\u4E00\u5F20\u8FD8\u6CA1\u52A0\u5BC6\u8FC7\u7684\u8868\u91CC\u52A0\u5BC6\u4E00\u5217\uFF0C\u4F1A\u5F39\u300C\u8BBE\u7F6E\u4E3B\u5BC6\u7801\u300D\uFF0C\u8F93\u4E86\u522B\u7684\u5BC6\u7801\u5C31\u548C\u539F\u6765\u52A0\u5BC6\u7684\u5185\u5BB9\u5BF9\u4E0D\u4E0A\u4E86\u3002\u73B0\u5728\u4F1A\u5148\u627E\u5E93\u91CC\u5DF2\u6709\u7684\u52A0\u5BC6\u5185\u5BB9\uFF0C\u6709\u7684\u8BDD\u5F39\u300C\u8F93\u5165\u4E3B\u5BC6\u7801\u300D\uFF0C\u8981\u8F93\u539F\u6765\u7684\u4E3B\u5BC6\u7801\uFF08\u80FD\u89E3\u5F00\u5E93\u91CC\u5DF2\u6709\u5185\u5BB9\u7684\u5BC6\u7801\uFF09\u624D\u884C\u3002",
-    "en": `### Added
-- You can now set a new master password if you forgot the old one (reported in the user group: a forgotten master password and no way past the prompt). Click "Forgot the master password?" in the password prompt, or run "Forgot master password, set a new one" (also in settings), to set a new one without entering the old one. Before anything changes it tells you how many encrypted items in how many notes will no longer open. Your notes aren't modified: the old encrypted text stays as it is, the new password just can't open it. Everything you encrypt afterwards uses the new password. If you use the keychain, update the saved password there too.
-
-### Fixed
-- On a new device, or after reinstalling the plugin without its settings, encrypting a column in a table with no encrypted cells asked you to set a master password, so a different password there wouldn't match what you had already encrypted. It now looks for existing encrypted content in the vault first and, if there is any, asks for your master password instead (one that opens that content).`
-  },
-  {
-    "version": "0.29.0",
-    "date": "2026-11-26",
-    "zh": "### \u6539\u8FDB\n- \u8868\u683C\u83DC\u5355\u91CC\u4E0D\u80FD\u7528\u7684\u9879\u4E0D\u518D\u53EA\u662F\u7070\u7740\u3001\u4E0D\u8BF4\u539F\u56E0\uFF08B \u7AD9\u53CD\u9988\uFF0C\u4EE5\u4E3A\u662F\u6536\u8D39\u7248\u624D\u80FD\u7528\uFF09\u3002\u6CA1\u4E1C\u897F\u53EF\u6E05\u7684\u300C\u6240\u6709\u5217\u6062\u590D\u81EA\u52A8\u5BBD\u5EA6\u300D\u300C\u6E05\u9664\u6240\u6709\u989C\u8272\u300D\u300C\u81EA\u52A8\u5217\u5BBD\u300D\u300C\u6E05\u7A7A\u5185\u5BB9\u300D\u300C\u4E0D\u5408\u8BA1\u300D\u4E0D\u518D\u51FA\u73B0\uFF0C\u7B49\u8BBE\u8FC7\u5217\u5BBD\u3001\u4E0A\u8FC7\u8272\u3001\u5199\u8FC7\u5B57\u3001\u8BBE\u8FC7\u5408\u8BA1\u624D\u6709\uFF1B\u300C\u589E\u52A0\u7F29\u8FDB\u300D\u300C\u51CF\u5C11\u7F29\u8FDB\u300D\u53EA\u663E\u793A\u80FD\u7528\u7684\u90A3\u4E2A\u3002\u6761\u4EF6\u4E0D\u76F4\u89C2\u7684\uFF08\u8868\u5934\u884C\u6570\u3001\u6298\u53E0\u8868\u683C\u3001\u5408\u5E76\u5355\u5143\u683C\u3001\u6392\u5E8F\u3001\u590D\u5236\u8868\u5934\u884C\u3001\u591A\u9009\u65F6\u52A0\u52FE\u9009\u6846\uFF09\u8FD8\u662F\u7070\u7684\uFF0C\u4F46\u9F20\u6807\u505C\u4E0A\u53BB\u4F1A\u8BF4\u660E\u539F\u56E0\uFF0C\u70B9\u4E00\u4E0B\u4E5F\u4F1A\u5F39\u63D0\u793A\uFF0C\u624B\u673A\u4E0A\u540C\u6837\u80FD\u770B\u5230\u3002\n- \u300C\u66F4\u65B0\u5185\u5BB9\u300D\u7A97\u53E3\u5E95\u90E8\u52A0\u4E86\u4E00\u884C\u652F\u6301\u8BF4\u660E\u548C\u300C\u8BF7\u6211\u559D\u676F\u5496\u5561\u300D\u6309\u94AE\uFF08\u6253\u5F00\u7231\u53D1\u7535\uFF09\uFF0C\u65C1\u8FB9\u300C\u597D\u7684\u300D\u5173\u7A97\u3002\u53EA\u5728\u8FD9\u4E2A\u7A97\u53E3\u91CC\u51FA\u73B0\uFF0C\u4E0D\u53E6\u5916\u5F39\u3002\n\n### \u4FEE\u590D\n- \u7528\u6A21\u677F\u65B0\u5EFA\u7B14\u8BB0\uFF08Templater\u3001\u9996\u9875\u770B\u677F\u3001\u65E5\u8BB0\u63D2\u4EF6\uFF09\u65F6\uFF0C\u8BCA\u65AD\u4F1A\u8BEF\u62A5\u300C\u5185\u5BB9\u4E00\u6B21\u5C11\u4E86\u4E09\u6210\u4EE5\u4E0A\u300D\uFF1A\u6A21\u677F\u91CC\u7684 `<% \u2026 %>` \u6362\u6210\u65E5\u671F\u3001\u94FE\u63A5\u540E\u53D8\u77ED\u4E86\u3002\u73B0\u5728\u6A21\u677F\u5C55\u5F00\u4E0D\u7B97\u5220\u51CF\uFF1B\u540C\u65F6\u771F\u5220\u6389\u4E86\u6B63\u6587\u7684\u7167\u6837\u4F1A\u63D0\u793A\u3002",
-    "en": `### Changed
-- Menu items that can't be used no longer just sit there greyed out without a reason (reported on Bilibili: a user thought they were paid features). "Auto width for all columns", "Clear all colors", "Auto width", "Clear contents" and "No total" only appear when there's something to reset or clear; of "Indent" and "Outdent" only the one that applies is shown. Items whose conditions aren't obvious (header rows, fold table, merge cells, sort, duplicate the header row, checkbox with several cells selected) are still greyed out, but hovering shows why and clicking shows a notice, so it works on phones too.
-- The "What's new" window now ends with a short note and a "Buy me a coffee" button (opens afdian), next to "Got it" to close it. It only appears in that window, never as a separate popup.
-
-### Fixed
-- Creating a note from a template (Templater, a home dashboard, a daily-notes plugin) could trigger a false diagnostics warning that the note lost over 30% of its content, because \`<% \u2026 %>\` was replaced with shorter dates and links. Template expansion no longer counts as a loss; if real text disappears at the same time it still warns.`
-  },
-  {
-    "version": "0.28.0",
-    "date": "2026-11-25",
-    "zh": "### \u65B0\u589E\n- \u8BCA\u65AD\u8BB0\u5F55\uFF08\u53EA\u5728\u7535\u8111\u7AEF\uFF0C\u8BBE\u7F6E \u2192\u300C\u8BCA\u65AD\u300D\uFF09\uFF1A\u7B14\u8BB0\u7A81\u7136\u53D8\u7A7A\u3001\u88AB\u5927\u91CF\u5220\u51CF\u6216\u7591\u4F3C\u88AB\u62FC\u574F\u65F6\uFF0C\u81EA\u52A8\u5728\u672C\u673A\u4FDD\u5B58\u53D8\u5316\u524D\u540E\u7684\u526F\u672C\u548C\u6700\u8FD1\u7684\u8BFB\u5199\u4E8B\u4EF6\uFF0C\u770B\u8D77\u6765\u4E0D\u662F\u4F60\u81EA\u5DF1\u6539\u7684\u4F1A\u5F39\u63D0\u793A\uFF0C\u53EF\u4EE5\u4E00\u952E\u6062\u590D\u4E3A\u65B0\u7B14\u8BB0\u3002\u5E73\u65F6\u53EA\u5728\u5185\u5B58\u91CC\u8BB0\u4E8B\u4EF6\uFF0C\u4E0D\u542B\u7B14\u8BB0\u5185\u5BB9\uFF1B\u5168\u90E8\u5B58\u5728\u5E93\u5916\u7684 Obsidian \u5E94\u7528\u6570\u636E\u76EE\u5F55\uFF0C\u4E0D\u4E0A\u4F20\u3001\u4E0D\u88AB git \u6216\u7F51\u76D8\u540C\u6B65\u3002\u8868\u683C\u5199\u56DE\u4E5F\u4F1A\u8BB0\u4E00\u7B14\uFF08\u53EA\u8BB0\u6539\u4E86\u51E0\u5904\uFF0C\u4E0D\u8BB0\u5185\u5BB9\uFF09\u3002\u53E6\u6709\u300C\u8BE6\u7EC6\u8BCA\u65AD\u300D\u548C\u300C\u5BFC\u51FA\u8BCA\u65AD\u5305\u300D\uFF0C\u65B9\u4FBF\u628A\u95EE\u9898\u53D1\u7ED9\u5F00\u53D1\u8005\u6392\u67E5\uFF08\u7FA4\u53CB\u53CD\u9988\u7B14\u8BB0\u88AB\u5199\u574F\u3001\u6E05\u7A7A\uFF09\u3002\n- \u66F4\u65B0\u540E\u63D0\u793A\u66F4\u65B0\u5185\u5BB9\uFF1A\u63D2\u4EF6\u66F4\u65B0\u540E\u53F3\u4E0B\u89D2\u63D0\u793A\u4E00\u4E0B\u66F4\u65B0\u5230\u4E86\u54EA\u4E2A\u7248\u672C\uFF0C\u70B9\u300C\u67E5\u770B\u66F4\u65B0\u5185\u5BB9\u300D\u770B\u8FD9\u6B21\u6539\u4E86\u4EC0\u4E48\uFF1B\u9694\u4E86\u51E0\u7248\u624D\u6253\u5F00\u4E5F\u53EA\u63D0\u793A\u4E00\u6B21\uFF0C\u5217\u51FA\u8FD9\u671F\u95F4\u7684\u5168\u90E8\u7248\u672C\u3002\u4E0D\u60F3\u770B\u53EF\u4EE5\u5728\u8BBE\u7F6E\u91CC\u5173\u6389\uFF0C\u547D\u4EE4\u9762\u677F\u7684\u300C\u67E5\u770B\u66F4\u65B0\u5185\u5BB9\u300D\u968F\u65F6\u80FD\u770B\u3002",
-    "en": `### Added
-- Diagnostics (desktop only, Settings \u2192 "Diagnostics"): if a note suddenly becomes empty, loses a large part or looks garbled, copies from before and after plus recent read/write events are saved on this computer; if it doesn't look like your own edit, a notice offers to restore it as a new note. Day to day only events are kept in memory, never note content; everything stays in Obsidian's app data folder outside the vault, never uploaded and untouched by git or cloud sync. Table write-backs are noted too (how many changes, not the content). "Detailed diagnostics" and "Export diagnostics" help send a problem to the developer (reports of notes being garbled or emptied).
-- What's new after updating: after the plugin updates, a notice in the bottom right says which version it is now; click "What's new" to see what changed. If you skipped a few versions it shows once, listing all of them. Turn it off in settings, or run "Show what's new" from the command palette any time.`
-  },
-  {
-    "version": "0.27.1",
-    "date": "2026-11-24",
-    "zh": "### \u4FEE\u590D\n- \u7528 Minimal \u4E3B\u9898\u5E76\u5173\u6389\u300C\u8868\u683C\u6837\u5F0F\u4F18\u5148\u4E8E\u4E3B\u9898\u300D\u65F6\uFF0C\u7AD6\u7740\u5408\u5E76\u683C\u5B50\u540E\uFF0C\u540E\u9762\u4E00\u5217\u6709\u51E0\u884C\u591A\u7F29\u8FDB\u4E00\u622A\u3001\u5BF9\u4E0D\u9F50\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002Minimal \u7ED9\u6BCF\u884C\u7B2C\u4E00\u4E2A\u683C\u5B50\u53BB\u6389\u4E86\u5DE6\u5185\u8FB9\u8DDD\uFF0C\u88AB\u5408\u5E76\u76D6\u4F4F\u7684\u90A3\u51E0\u884C\uFF0C\u7B2C\u4E00\u4E2A\u683C\u5B50\u6210\u4E86\u7B2C\u4E8C\u5217\u3002\u73B0\u5728\u683C\u5B50\u7684\u5185\u8FB9\u8DDD\u4E0D\u53D7\u4E3B\u9898\u5F71\u54CD\u3002\n- \u9009\u4E2D\u683C\u5B50\u540E\u70B9\u8868\u683C\u5916\u9762\u6216\u6309 Esc\uFF0C\u539F\u9009\u533A\u53F3\u4E0B\u89D2\u7684\u586B\u5145\u5C0F\u65B9\u5757\u4E0D\u6D88\u5931\uFF1B\u73B0\u5728\u8DDF\u7740\u9009\u533A\u4E00\u8D77\u6536\u8D77\u3002\n- \u624B\u673A\u3001\u5E73\u677F\u4E0A\u62D6\u8868\u683C\u7684\u628A\u624B\u548C\u8C03\u6574\u5927\u5C0F\u7684\u6A2A\u6761\u65F6\uFF0C\u4E0D\u4F1A\u518D\u88AB Obsidian \u6253\u5F00\u4FA7\u680F\u7684\u6ED1\u52A8\u624B\u52BF\u62A2\u8D70\u3002",
-    "en": `### Fixed
-- With the Minimal theme and "Table style over theme" turned off, merging cells down a column made some rows of the next column indented further, so the column didn't line up (feedback from the user group). Minimal removes the left padding of each row's first cell, and in the rows under a merged cell the first cell is the second column. Cell padding is no longer affected by the theme.
-- After selecting cells, clicking outside the table or pressing Esc left the small fill handle at the bottom right of the old selection; it now goes away with the selection.
-- On phones and tablets, dragging the table's handles and resize bar can no longer be taken over by Obsidian's swipe gesture that opens the sidebar.`
-  },
-  {
-    "version": "0.27.0",
-    "date": "2026-11-24",
-    "zh": "### \u65B0\u589E\n- \u8BBE\u7F6E\u300C\u5355\u51FB\u683C\u5B50\u76F4\u63A5\u7F16\u8F91\u300D\uFF08\u9ED8\u8BA4\u5173\uFF0CB \u7AD9\u53CD\u9988\uFF09\uFF1A\u7528\u9F20\u6807\u70B9\u4E00\u4E0B\u683C\u5B50\u5C31\u8FDB\u5165\u7F16\u8F91\uFF0C\u4E0D\u7528\u53CC\u51FB\u3002\u70B9\u94FE\u63A5\u3001\u52FE\u9009\u6846\u3001\u56FE\u7247\uFF0C\u62D6\u52A8\u6216\u6309\u4F4F Shift\u3001\u2318 \u70B9\u9009\u683C\u5B50\uFF0C\u90FD\u7167\u65E7\u3002\n- \u624B\u673A\u3001\u5E73\u677F\u4E0A\u957F\u6309\u683C\u5B50\u540E\u4E0D\u677E\u624B\u76F4\u63A5\u62D6\uFF0C\u5C31\u80FD\u6846\u9009\u591A\u4E2A\u683C\u5B50\uFF0C\u5F80\u54EA\u4E2A\u65B9\u5411\u90FD\u884C\uFF1B\u677E\u624B\u51FA\u83DC\u5355\uFF0C\u300C\u5408\u5E76\u5355\u5143\u683C\u300D\u5728\u6700\u4E0A\u9762\uFF08\u7FA4\u53CB\u5EFA\u8BAE\uFF1A\u53F3\u4E0B\u89D2\u7684\u5706\u70B9\u592A\u96BE\u6309\uFF09\u3002\u957F\u6309\u540E\u4E0D\u62D6\u5C31\u677E\u624B\uFF0C\u7167\u65E7\u662F\u8FD9\u4E00\u683C\u7684\u83DC\u5355\u3002\u62D6\u5230\u8868\u683C\u5DE6\u53F3\u8FB9\u7F18\u6216\u5C4F\u5E55\u4E0A\u4E0B\u8FB9\u7F18\u65F6\uFF0C\u8868\u683C\u548C\u7B14\u8BB0\u4F1A\u81EA\u52A8\u6EDA\u52A8\uFF0C\u9009\u533A\u8DDF\u7740\u6269\u5927\u3002\u62D6\u52A8\u65F6\u4E0D\u4F1A\u5192\u51FA\u7CFB\u7EDF\u7684\u9009\u5B57\u3002\u89E6\u5C4F\u4E0A\u4E0D\u518D\u663E\u793A\u53F3\u4E0B\u89D2\u90A3\u4E2A\u5C0F\u5706\u70B9\uFF1B\u7528\u9F20\u6807\u3001\u624B\u5199\u7B14\u65F6\u7167\u65E7\u6709\uFF08\u62D6\u5B83\u662F\u4E0B\u62C9\u586B\u5145\uFF09\u3002\n\n### \u4FEE\u590D\n- \u7528\u8F83\u65E9\u7684\u5B89\u88C5\u5668\u88C5\u7684 Obsidian\uFF08\u5E38\u89C1\u4E8E Windows\uFF0C\u5185\u6838\u662F Electron 25 \u8FD9\u7C7B\uFF09\uFF0C\u62D6\u5217\u5BBD\u7684\u89E6\u53D1\u70B9\u548C\u5341\u5B57\u9AD8\u4EAE\u4F1A\u5F80\u5DE6\u9519\u4F4D\uFF0C\u8D8A\u5F80\u53F3\u8D8A\u591A\uFF08#22\uFF09\u3002\u8FD9\u7C7B\u5185\u6838\u62A5\u544A\u7684\u5217\u4F4D\u7F6E\u4E0D\u5BF9\uFF0C\u73B0\u5728\u9047\u5230\u65F6\u6539\u6309\u683C\u5B50\u7684\u5B9E\u9645\u4F4D\u7F6E\u7B97\u3002",
-    "en": `### Added
-- "Edit a cell with a single click" setting (off by default, reported on Bilibili): clicking a cell with the mouse starts editing it, no double-click needed. Links, checkboxes and images, dragging, and Shift- or \u2318-clicking to select cells work as before.
-- On phones and tablets, press and hold a cell, then drag without lifting your finger to select a range of cells in any direction. Releasing opens the menu with Merge cells at the top (suggested in the user group: the corner dot was hard to hit). Releasing without dragging still opens the cell menu. Dragging to the left or right edge of the table, or the top or bottom of the screen, scrolls the table or note and keeps extending the selection. The system text selection no longer pops up while dragging. The small corner dot is no longer shown for touch; it's still there with a mouse or pencil (dragging it fills cells).
-
-### Fixed
-- On Obsidian installed with an older installer (common on Windows, with an engine like Electron 25), the column-resize hit area and the crosshair highlight were shifted left, more so for columns further right (#22). These engines report column positions incorrectly, so positions are now taken from the cells in that case.`
   }
 ];
 

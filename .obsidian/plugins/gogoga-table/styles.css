@@ -499,12 +499,14 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 /* 勾选框：和 Obsidian 任务列表的勾选框一个样子 */
 .ggt-content .ggt-check { margin: 0 6px 0 0; vertical-align: -2px; cursor: pointer; }
 .ggt-check-text > p { display: inline; }
-.ggt-check:checked + .ggt-check-text { color: var(--text-faint); text-decoration: line-through; }
+/* 只划勾选框旁边那一行（wrapCheckedLine 包出来的） */
+.ggt-check:checked + .ggt-check-text .ggt-check-line { color: var(--text-faint); text-decoration: line-through; }
 
 /* 编辑格子时的 [[ 链接、# 标签补全 */
 .ggt-suggest { position: fixed; z-index: var(--layer-menu, 65); min-width: 200px; max-width: 360px; max-height: 280px; overflow-y: auto; padding: 4px; border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m, 8px); background: linear-gradient(var(--menu-background, var(--background-primary, #fff)), var(--menu-background, var(--background-primary, #fff))), var(--background-primary, #fff); backdrop-filter: var(--menu-backdrop-filter, none); box-shadow: var(--shadow-l, 0 8px 24px rgba(0, 0, 0, 0.16)); font-size: var(--font-ui-small, 13px); }
 .ggt-suggest-item { padding: 5px 8px; border-radius: 5px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ggt-suggest-item.is-active { background: var(--background-modifier-hover); }
+.ggt-suggest-item[data-level]::after { content: attr(data-level); margin-inline-start: 8px; color: var(--text-faint); font-size: var(--font-ui-smaller, 12px); }
 
 /* 插入表格：悬停网格选行列数 */
 .ggt-grid { display: grid; grid-template-columns: repeat(8, 22px); gap: 4px; padding: 4px 0; }
@@ -610,9 +612,32 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt-content li > p { margin: 0; }
 .ggt-content .list-bullet { margin-inline-start: -0.9em; }
 .ggt-content ul > li.task-list-item, .ggt-content ol > li.task-list-item { margin-inline-start: 0; }
+/* 待办列表（- [ ]）：Obsidian 把复选框往左挪 1.5 个复选框宽，上面收窄过的缩进不够它挪，会压到格子边框（群友反馈）。
+   缩进改成正好一个复选框加间距，复选框和开头直接写的 [ ] 左边对齐，文字的间距也一样；折行的字和第一行对齐 */
+.ggt .ggt-cell .ggt-content ul.contains-task-list { padding-inline-start: calc(var(--checkbox-size, 16px) + 6px); }
+.ggt .ggt-cell .ggt-content ul.contains-task-list > li.task-list-item > input.task-list-item-checkbox,
+.ggt .ggt-cell .ggt-content ul.contains-task-list > li.task-list-item > p > input.task-list-item-checkbox {
+  margin-inline: calc((var(--checkbox-size, 16px) + 6px) * -1) 6px;
+}
 
 /* 列表项下面的表格（实时预览）：按缩进层数往右挪，和列表项的文字对齐 */
 .markdown-source-view.mod-cm6 .cm-content > .ggt-lp.is-in-list { padding-inline-start: calc(var(--list-indent, 2.25em) * var(--ggt-depth, 1)); }
+
+/* 引用里的表格（实时预览）：和上下的引用行对齐。Obsidian 每层引用让出「> 」的宽度（约 0.92em），竖线从最左边画起，
+   列表里的引用也是；几层引用画几条 */
+.markdown-source-view.mod-cm6 .cm-content > .ggt-lp.is-in-quote {
+  position: relative;
+  margin: 0 !important;
+  padding-block: 4px;
+  padding-inline-start: calc(var(--list-indent, 2.25em) * var(--ggt-depth, 0) + 0.92em * var(--ggt-quote, 1));
+}
+.ggt-lp > .ggt-quote-bar {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(0.92em * var(--ggt-bar, 0));
+  border-inline-start: var(--blockquote-border-thickness, 2px) solid var(--blockquote-border-color, var(--interactive-accent));
+  pointer-events: none;
+}
 
 /*
  * 格子自己的底色压过一切默认底色：表头的浅灰、标题列、斑马纹、极简线和三线表的透明表头。
@@ -748,9 +773,16 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   background: rgba(0, 0, 0, 0.78);
   cursor: zoom-out;
+  /* 缩放、拖动自己处理，不让浏览器滚动、放大页面 */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
+/* 还没读到图片尺寸（或者读不到，比如没写尺寸的 SVG）时的样子：完整显示 */
 .ggt-lightbox img {
   max-width: 92vw;
   max-height: 92vh;
@@ -758,6 +790,42 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
   border-radius: 6px;
   box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
 }
+/* 读到尺寸后按算好的位置、大小放（image-viewer.ts）。有的主题给所有图片设了最大宽度，要压过去 */
+.ggt-lightbox.is-ready img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--iv-w) !important;
+  height: var(--iv-h) !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  transform: translate(var(--iv-x), var(--iv-y));
+  cursor: zoom-in;
+}
+.ggt-lightbox.is-pannable img { cursor: grab; }
+.ggt-lightbox.is-dragging, .ggt-lightbox.is-dragging img { cursor: grabbing; }
+/* Obsidian（尤其手机上）、主题给所有按钮设了底色、字号，多写一遍类名压过去 */
+.ggt-lightbox > button.ggt-lightbox-close.ggt-lightbox-close {
+  position: absolute;
+  top: calc(12px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px)));
+  right: calc(12px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px)));
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: none;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 24px;
+  line-height: 36px;
+  text-align: center;
+  cursor: pointer;
+}
+.ggt-lightbox > button.ggt-lightbox-close.ggt-lightbox-close:hover { background: rgba(0, 0, 0, 0.8); }
+.is-mobile .ggt-lightbox > button.ggt-lightbox-close.ggt-lightbox-close { width: 44px; height: 44px; line-height: 44px; }
 .ggt-content img { cursor: zoom-in; }
 
 /* 实时预览里格子不在 .markdown-rendered 下面，Obsidian 给行内代码的样式套不上：照它的写法补一份（阅读视图里本来就有） */

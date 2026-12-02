@@ -32,6 +32,38 @@
   },
   "tasks": [
     {
+      "id": "togq9hz91t",
+      "kind": "quiz",
+      "title": "理解检验——“ICAP 的四种模式”",
+      "notePath": "用 ICAP 学习.md",
+      "status": "waiting",
+      "outcome": "",
+      "artifacts": [],
+      "error": null,
+      "createdAt": 1796187660689,
+      "endedAt": null,
+      "blockId": "guide-quiz",
+      "glossId": null,
+      "steps": [
+        {
+          "tool": "ask_learner",
+          "detail": "把题干里的两个动作分开看：第一步「用自己的话写下主要观点」，第二步「举了一个书里没有的例子」。哪一步让这次学习越过了「处理已有材料」的范围？按笔记里四种模式各自的定义，这决定了…",
+          "at": 1796187670928,
+          "id": "call_00_2bAhhGQCcD3100EjODbh5147"
+        }
+      ],
+      "usage": {
+        "input": 1493,
+        "output": 1308,
+        "cacheRead": 3712,
+        "cacheWrite": 0,
+        "cost": 0.002039772,
+        "costKnown": true,
+        "billed": false
+      },
+      "model": "deepseek/deepseek-flash"
+    },
+    {
       "id": "ta5rqu0m0i",
       "kind": "request",
       "title": "“画一个能调学习率的梯度下降图”",
@@ -94,14 +126,15 @@
       "kind": "recall",
       "title": "正在检查你对“建构与互动的区别”的解释",
       "notePath": "用 ICAP 学习.md",
-      "status": "waiting",
+      "status": "cancelled",
       "outcome": "",
       "artifacts": [],
       "error": null,
       "createdAt": 1796137670221,
-      "endedAt": null,
+      "endedAt": 1796137670221,
       "blockId": "guide-recall",
       "glossId": null,
+      "interrupted": true,
       "steps": [
         {
           "tool": "ask_learner",
@@ -128,8 +161,8 @@
       "kind": "quiz",
       "topic": "ICAP 的四种模式",
       "notePath": "用 ICAP 学习.md",
-      "taskId": null,
-      "instructions": "",
+      "taskId": "togq9hz91t",
+      "instructions": "This learning interaction began in the learner's note before you joined: its first question was written by the note's author.\n\nOriginal task:\n<task>\nNote: \"用 ICAP 学习\" (用 ICAP 学习.md)\n\nSection: 试一试 › ② 测验\n\nNote properties:\ntags: [learning, icap]\n\nLearner's stated background: none given. Do not assume a level; you may check related notes in the vault.\n\n<material>\n这是你的第一篇学习笔记，讲一个学习理论。读的时候，你会在原地用到插件的每一种交互。读完后，它就是一篇普通笔记：可以接着写，也可以删掉。\n\n## 四种投入方式\n\nICAP 框架（Chi & Wylie, 2014）把学习时的投入分成四种模式。从前到后，理解越来越深：\n\n- **被动（Passive）**：只接收，例如阅读、听讲。\n- **主动（Active）**：处理材料，例如划线、摘抄、重读。\n- **建构（Constructive）**：产生材料里没有的东西，例如用自己的话解释、举新例子。\n- **互动（Interactive）**：和一个会回应的伙伴一起建构，双方的贡献互相推进。\n\n所以，只给答案的助手会把你推回被动。好的导师提供 scaffolding，而不是讲解。\n\n## 试一试\n\n### ① 解释\n\n选中上一段的 *scaffolding*（双击；手机上长按），然后选 **解释**。解释出现在这一段下面。可以再要 **更深入**、**举个例子** 或 **说浅一点**。选 **留在笔记里** 保留它，选 **丢弃** 则笔记不变。\n\n### ② 测验\n\n选一个答案并提交。Agent 会回应你的选择：答错时，它用一个问题引导你自己找到答案。\n\n\n### ③ 回忆\n\n不往回看，写下你的回答。书写时笔记的其余部分会变模糊（按 Esc 取消）。Agent 指出遗漏并追问，但不替你改写。最后选 **整理成文**，你认可的版本和反馈会留在笔记里。\n\n\n### ④ 让 Agent 做事\n\n选 **开始**。Agent 会写一篇 ICAP 的概念笔记，并提议在这里加一个链接。只有你选 **应用修改**，这处修改才会写入。\n\n\n任务运行时，状态栏右侧有一个小圆点（手机上是侧边栏的按钮）。点它可以看到每个任务的状态和它改动过的文件。\n\n### ⑤ 请求\n\n其余的事，直接对 Agent 说：在命令面板（或右键菜单）运行 *在这里向 Agent 提问*，写下请求，按 <kbd>Ctrl</kbd> <kbd>↵</kbd>。\n\n- 输入 `[[` 或 `@` 从库里选笔记或 PDF，例如：`根据 [[某本书.pdf]] 为每一章写一篇笔记。`\n- 以 `/` 开头使用命令，例如 `/model`。\n- Agent 可以在回复里画图表、做白板或交互式图示。也可以直接要：`画一个能调学习率的梯度下降图`。\n- 完成后选 **保留记录**，块会变成普通的 Markdown。\n\n\n## 设置\n\n在 **设置 → ICAP Learning Agent** 中：\n\n- **登录…**：用已有的订阅账号（例如 Claude、ChatGPT）登录，或粘贴一个 API Key。手机上只能用 API Key。ICAP 内置 [Pi](https://pi.dev)，不需要另外安装。\n- **关于你**：写下你的背景和你喜欢怎样学。**这个库的约定** 会生成一篇 AGENTS.md，告诉 Agent 你在学什么、笔记怎么组织。\n- **高级 → Agent 配置**（电脑上）：选 *仅 ICAP（隔离）*，Agent 只能读这个库，不能运行 shell。\n\n## 之后\n\n- 在任何笔记里选中文字，选 **解释**。或在命令面板运行 *凭记忆复述（本节）*、*检验我对本节的理解*。\n- 保留下来的内容都是普通 Markdown，卸载插件后也能读。\n- 命令 *打开指南* 可以随时找回这篇笔记。\n</material>\n\nThe learner has just studied the note \"用 ICAP 学习\". Run a short understanding check inside their note:\n- Ask 2–4 questions, ONE at a time with ask_learner. Prefer questions that require reasoning or application over recall of wording.\n- Mix kinds where natural: \"single\" or \"multi\" for discriminating between close ideas (plausible distractors, each wrong option reflecting a real misconception), \"text\" for explaining why/how.\n- After each answer: on the NEXT ask_learner call, include feedback on that answer and a verdict. If the answer reveals a misconception, make the next question a targeted follow-up that lets them correct it, instead of moving on. In that case the feedback says what the chosen answer gets wrong and why, but does NOT reveal the correct answer — the follow-up is where they find it.\n- For multiple choice, don't reveal the answer before they respond.\n- Finish with a short final message (3–5 sentences): what they clearly understand, what to revisit (point to the part of the note), and one question to think about later. The last answer's feedback belongs in this final message.\n- The first question was written by the note's author and has already been asked and answered (see the transcript). Respond to that answer, then ask at most two more questions.\n</task>\n\nWhat happened so far in the learner's note (Q = your question, A = their answer, F = feedback you gave):\n<transcript>\nQ: 小林读完一章后合上书，用自己的话写下这一章的主要观点，又举了一个书里没有的例子。按 ICAP，这属于哪种模式？\n  (a) 被动——只是在读书\n  (b) 主动——在整理书里已有的内容\n  (c) 建构——产生了材料之外的解释和例子\n  (d) 互动——写作就是在和作者对话\nA: (b) 主动——在整理书里已有的内容\n</transcript>\n\nContinue the task from here, following the original instructions. The last answer has not received feedback yet: your next ask_learner call (or your final message) MUST start with feedback and a verdict on it.",
       "turns": [
         {
           "id": "ubh2tp9mqx",
@@ -153,10 +186,27 @@
               "label": "互动——写作就是在和作者对话"
             }
           ],
-          "local": true
+          "local": true,
+          "feedback": "你选了 (b)，而 (b) 自己括号里写的是「在整理书里已有的内容」。可是题干里有两步：用**自己的话**写主要观点，以及举一个**书里没有**的例子。第二步产生的东西在书里并不存在，这已经和 (b) 的描述打架了——选项自相矛盾的地方，通常就是该重新看的地方。",
+          "answer": {
+            "choices": [
+              "b"
+            ]
+          },
+          "draftChoices": [
+            "b"
+          ],
+          "verdict": "reconsider"
+        },
+        {
+          "id": "uucei29gyc",
+          "kind": "text",
+          "question": "把题干里的两个动作分开看：第一步「用自己的话写下主要观点」，第二步「举了一个书里没有的例子」。哪一步让这次学习越过了「处理已有材料」的范围？按笔记里四种模式各自的定义，这决定了它属于哪一种？",
+          "placeholder": "只说哪一步、为什么，一两句就够",
+          "revise": false
         }
       ],
-      "phase": "idle",
+      "phase": "waiting",
       "summary": "",
       "error": null,
       "settled": "open",
@@ -192,7 +242,7 @@
           "draft": "???"
         }
       ],
-      "phase": "waiting",
+      "phase": "interrupted",
       "summary": "",
       "error": null,
       "settled": "open",

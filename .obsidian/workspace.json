@@ -111,7 +111,7 @@
             }
           }
         ],
-        "currentTab": 6
+        "currentTab": 5
       }
     ],
     "direction": "vertical"
@@ -381,10 +381,7 @@
   },
   "left-ribbon": {
     "hiddenItems": {
-      "margin-study:MarginStudy 学习工作区": false,
       "templates:插入模板": false,
-      "media-transcript:媒体库": false,
-      "media-transcript:标注": false,
       "video-player-ai:Open video player": false,
       "video-player-ai:Playlists": false,
       "gogoga-mindmap:打开复习": false,
@@ -417,11 +414,11 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "2dc38ea46370cfcf",
+  "active": "4db6727487b64ed2",
   "lastOpenFiles": [
+    "语言学习/德语/单词/生词/26-8.md",
     "语言学习/德语/AI学习记录/2026-12-02 训练摘要.md",
     "用 ICAP 学习.md",
-    "语言学习/德语/单词/生词/26-8.md",
     "MarginStudyBackups/2026-12-01T12-50-41-931Z-backup-mx4p3f63-udearq/files/MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
     "语言学习/德语/公共知识语法/形容词.md",
     "MarginStudyBackups/2026-12-01T12-50-41-931Z-backup-mx4p3f63-udearq/manifest.json",
