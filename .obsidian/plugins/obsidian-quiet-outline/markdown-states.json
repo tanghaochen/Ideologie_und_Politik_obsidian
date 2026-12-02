@@ -20698,26 +20698,40 @@
   "用 ICAP 学习.md": {
     "cursor": {
       "from": {
-        "line": 104,
-        "ch": 646
+        "line": 112,
+        "ch": 12
       },
       "to": {
-        "line": 104,
-        "ch": 646
+        "line": 112,
+        "ch": 12
       }
     },
-    "scroll": 16.73999921544398
+    "scroll": 105.46053769237632
   },
   "语言学习/德语/AI学习记录/李万中 - 2017 - 思维的利剑--批判性思维让我们看清自己看清世界.pdf.annotations.md": {
     "cursor": {
       "from": {
-        "line": 32,
+        "line": 64,
         "ch": 0
       },
       "to": {
-        "line": 32,
+        "line": 64,
         "ch": 0
       }
-    }
+    },
+    "scroll": 53.49070757449596
+  },
+  "语言学习/德语/学习记录日记-技巧/leseaufgabe/PDF材料/Proteinprodukte! ein gefährlicher Trend.pdf.annotations.md": {
+    "cursor": {
+      "from": {
+        "line": 4,
+        "ch": 13
+      },
+      "to": {
+        "line": 4,
+        "ch": 13
+      }
+    },
+    "scroll": 1.5789473684210527
   }
 }

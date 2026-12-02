@@ -1,0 +1,10 @@
+{
+    "id": "url-webview-opener",
+    "name": "URL WebView Opener",
+    "version": "1.4.1",
+    "minAppVersion": "1.8.10",
+    "description": "Opens .url files in the internal webview.",
+    "author": "Luc Marongiu",
+    "authorUrl": "https://github.com/Kieirra",
+    "isDesktopOnly": true
+} 

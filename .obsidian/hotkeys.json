@@ -264,22 +264,6 @@
       "key": "B"
     }
   ],
-  "obsidian-footnotes:insert-autonumbered-footnote": [
-    {
-      "modifiers": [
-        "Alt"
-      ],
-      "key": "1"
-    }
-  ],
-  "obsidian-footnotes:insert-named-footnote": [
-    {
-      "modifiers": [
-        "Alt"
-      ],
-      "key": "2"
-    }
-  ],
   "darlal-switcher-plus:switcher-plus:open": [
     {
       "modifiers": [
@@ -315,5 +299,45 @@
   "command-palette:open": [],
   "file-explorer:new-file-in-new-pane": [],
   "easy-typing-obsidian:easy-typing-format-selection": [],
-  "easy-typing-obsidian:easy-typing-toggle-comment": []
+  "easy-typing-obsidian:easy-typing-toggle-comment": [],
+  "obsidian-annotator:highlight-selection-copy-link": [
+    {
+      "modifiers": [
+        "Alt"
+      ],
+      "key": "M"
+    }
+  ],
+  "obsidian-annotator:highlight-selection-yellow": [
+    {
+      "modifiers": [
+        "Alt"
+      ],
+      "key": "1"
+    }
+  ],
+  "obsidian-annotator:highlight-selection-orange": [
+    {
+      "modifiers": [
+        "Alt"
+      ],
+      "key": "2"
+    }
+  ],
+  "obsidian-annotator:highlight-selection-green": [
+    {
+      "modifiers": [
+        "Alt"
+      ],
+      "key": "3"
+    }
+  ],
+  "obsidian-annotator:highlight-selection-blue": [
+    {
+      "modifiers": [
+        "Alt"
+      ],
+      "key": "4"
+    }
+  ]
 }
