@@ -1,7 +1,7 @@
 ---
 annotation-target: "语言学习/德语/学习记录日记-技巧/leseaufgabe/PDF材料/Proteinprodukte! ein gefährlicher Trend.pdf"
 ---
-
+[(/> dem)[[[[语言学习/德语/学习记录日记-技巧/leseaufgabe/PDF材料/Proteinprodukte! ein gefährlicher Trend.pdf.annotations#^1b732187e9544407886126427f14ba0b|Page 1]]]]]
 # Annotations
 
 >%%
@@ -419,4 +419,30 @@ annotation-target: "语言学习/德语/学习记录日记-技巧/leseaufgabe/PD
 >%%TAGS%%
 >
 ^572d32299ae84ec5a067867bed472f29
+
+>%%
+>```annotation-json
+>{"target":[{"source":"urn:x-pdf:cce4b578fb8e700c578744fd4447819d","selector":[{"type":"TextQuoteSelector","exact":"Deutsch ","prefix":"DW ","suffix":"lernen.Mit dem Top-Thema.Proteinprodukte ein gefährlicher Trend?"},{"type":"TextPositionSelector","start":3,"end":11}]}],"document":{"link":[{"href":"urn:x-pdf:cce4b578fb8e700c578744fd4447819d"}],"documentFingerprint":"cce4b578fb8e700c578744fd4447819d"},"created":"2026-12-02T14:46:27.350Z","updated":"2026-12-02T14:46:27.350Z","uri":"urn:x-pdf:cce4b578fb8e700c578744fd4447819d","nativePdf":{"version":1,"page":1,"units":"document-utf16"},"color":"green"}
+>```
+>%%
+>*%%PREFIX%%DW%%HIGHLIGHT%% ==Deutsch== %%POSTFIX%%lernen.Mit dem Top-Thema.Proteinprodukte ein gefährlicher Trend?*
+>%%LINK%%[[#^0fdf7e8302de4bcf83fefff8527b22ba|show annotation]]
+>%%COMMENT%%
+>
+>%%TAGS%%
+>
+^0fdf7e8302de4bcf83fefff8527b22ba
+
+>%%
+>```annotation-json
+>{"target":[{"source":"urn:x-pdf:cce4b578fb8e700c578744fd4447819d","selector":[{"type":"TextQuoteSelector","exact":"dem","prefix":"DW Deutsch lernen.Mit ","suffix":" Top-Thema.Proteinprodukte ein gefährlicher Trend?Immer mehr Jug"},{"type":"TextPositionSelector","start":22,"end":25}]}],"document":{"link":[{"href":"urn:x-pdf:cce4b578fb8e700c578744fd4447819d"}],"documentFingerprint":"cce4b578fb8e700c578744fd4447819d"},"created":"2026-12-02T14:50:18.800Z","updated":"2026-12-02T14:50:18.800Z","uri":"urn:x-pdf:cce4b578fb8e700c578744fd4447819d","nativePdf":{"version":1,"page":1,"units":"document-utf16"},"color":"purple"}
+>```
+>%%
+>*%%PREFIX%%DW Deutsch lernen.Mit%%HIGHLIGHT%% ==dem== %%POSTFIX%%Top-Thema.Proteinprodukte ein gefährlicher Trend?Immer mehr Jug*
+>%%LINK%%[[#^1b732187e9544407886126427f14ba0b|show annotation]]
+>%%COMMENT%%
+>
+>%%TAGS%%
+>
+^1b732187e9544407886126427f14ba0b
 

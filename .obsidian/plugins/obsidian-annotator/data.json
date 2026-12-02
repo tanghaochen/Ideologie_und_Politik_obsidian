@@ -4,7 +4,8 @@
   "associations": {
     "\u0000annotator-collection:[\"语言学习/德语/AI学习记录/李万中 - 2017 - 思维的利剑--批判性思维让我们看清自己看清世界.pdf\",\"语言学习/德语/AI学习记录/李万中 - 2017 - 思维的利剑--批判性思维让我们看清自己看清世界.pdf.annotations.md\"]": "语言学习/德语/AI学习记录/李万中 - 2017 - 思维的利剑--批判性思维让我们看清自己看清世界.pdf.annotations.md",
     "语言学习/德语/学习记录日记-技巧/leseaufgabe/PDF材料/Proteinprodukte! ein gefährlicher Trend.pdf": "语言学习/德语/学习记录日记-技巧/leseaufgabe/PDF材料/Proteinprodukte! ein gefährlicher Trend.pdf.annotations.md",
-    "web:https://community.obsidian.md/plugins/obsidian-annotator?utm_source=chatgpt.com": "Web annotations ec6be629.md"
+    "web:https://community.obsidian.md/plugins/obsidian-annotator?utm_source=chatgpt.com": "Web annotations ec6be629.md",
+    "\u0000annotator-collection:[\"语言学习/德语/学习记录日记-技巧/leseaufgabe/PDF材料/Proteinprodukte! ein gefährlicher Trend.pdf\",\"语言学习/德语/学习记录日记-技巧/leseaufgabe/PDF材料/Proteinprodukte! ein gefährlicher Trend.pdf.annotations.md\"]": "语言学习/德语/学习记录日记-技巧/leseaufgabe/PDF材料/Proteinprodukte! ein gefährlicher Trend.pdf.annotations.md"
   },
   "reader": {
     "brightness": 100,
@@ -174,7 +175,7 @@
   "customDefaultPath": "",
   "autoOpen": false,
   "nativeInks": {
-    "last": "yellow",
+    "last": "purple",
     "style": "highlight",
     "textSize": "medium",
     "labels": {}
@@ -185,9 +186,9 @@
     "style": "s"
   },
   "nativeSummary": {
-    "style": "plain",
+    "style": "template",
     "links": true,
-    "template": ""
+    "template": "“{{quote}}” — {{link}}"
   },
   "nativeDisplay": {
     "compact": false,
@@ -201,7 +202,7 @@
     "writeTargetAlias": false,
     "zoteroFolder": "",
     "calibreLibraries": "",
-    "linkTemplate": "",
+    "linkTemplate": "“{{quote}}” — {{link}}",
     "noteHeading": "# Annotations",
     "writeUnder": "",
     "annotationHeadings": false,

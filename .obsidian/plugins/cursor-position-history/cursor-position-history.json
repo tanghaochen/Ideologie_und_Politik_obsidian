@@ -5621,7 +5621,27 @@
   },
   "语言学习/德语/学习记录日记-技巧/leseaufgabe/PDF材料/Proteinprodukte! ein gefährlicher Trend.pdf.annotations.md": {
     "scrollState": {
-      "top": 120,
+      "top": 4200,
+      "left": 0,
+      "clientHeight": 1474,
+      "clientWidth": 2084,
+      "height": 1474,
+      "width": 2096
+    },
+    "cursor": {
+      "from": {
+        "ch": 3,
+        "line": 6
+      },
+      "to": {
+        "ch": 3,
+        "line": 6
+      }
+    }
+  },
+  "语言学习/德语/AI学习记录/2026-12-02 训练摘要.md": {
+    "scrollState": {
+      "top": 0,
       "left": 0,
       "clientHeight": 1522,
       "clientWidth": 2084,
@@ -5630,12 +5650,12 @@
     },
     "cursor": {
       "from": {
-        "ch": 13,
-        "line": 4
+        "ch": 0,
+        "line": 7
       },
       "to": {
-        "ch": 13,
-        "line": 4
+        "ch": 0,
+        "line": 7
       }
     }
   }
