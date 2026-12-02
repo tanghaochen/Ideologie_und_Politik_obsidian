@@ -1,0 +1,216 @@
+{
+  "nativeSettingsVersion": 1,
+  "associations": {
+    "语言学习/德语/AI学习记录/Proteinprodukte! ein gefährlicher Trend.pdf": "语言学习/德语/AI学习记录/Proteinprodukte! ein gefährlicher Trend.pdf.annotations.md",
+    "语言学习/德语/AI学习记录/李万中 - 2017 - 思维的利剑--批判性思维让我们看清自己看清世界.pdf": "语言学习/德语/AI学习记录/李万中 - 2017 - 思维的利剑--批判性思维让我们看清自己看清世界.pdf.annotations.md"
+  },
+  "reader": {
+    "brightness": 100,
+    "contrast": 100,
+    "sepia": 0,
+    "readingMode": "scroll",
+    "fontSize": 100,
+    "theme": "dark",
+    "bookFont": "publisher",
+    "lineSpacing": 0,
+    "measure": "normal",
+    "justify": false,
+    "darkFigures": true
+  },
+  "positions": {},
+  "targetCopies": {},
+  "nativeProgress": {},
+  "localVaultTargets": {},
+  "appLinkPaths": {},
+  "archiveFiles": {},
+  "remoteSources": {},
+  "approvedSources": [],
+  "remoteHistory": {},
+  "nativeDrafts": [
+    {
+      "id": "de531d60-b8d1-4da0-9325-fe22135ba897",
+      "file": "语言学习/德语/AI学习记录/Proteinprodukte! ein gefährlicher Trend.pdf",
+      "comment": "32323",
+      "tags": [],
+      "tagInput": "",
+      "ink": "orange",
+      "updated": "2026-12-02T12:42:35.423Z",
+      "editing": {
+        "file": "语言学习/德语/AI学习记录/Proteinprodukte! ein gefährlicher Trend.pdf",
+        "annotation": {
+          "id": "56312b88bc3e4a268b0d05dd9b6e8f54",
+          "group": "__world__",
+          "user": "Obsidian User",
+          "permissions": {
+            "read": [
+              "Obsidian User"
+            ],
+            "update": [
+              "Obsidian User"
+            ],
+            "delete": [
+              "Obsidian User"
+            ]
+          },
+          "user_info": {
+            "display_name": "Obsidian User"
+          },
+          "text": "",
+          "tags": [],
+          "target": [
+            {
+              "source": "urn:x-pdf:cce4b578fb8e700c578744fd4447819d",
+              "selector": [
+                {
+                  "type": "TextQuoteSelector",
+                  "exact": "fährlicher",
+                  "prefix": "DW Deutsch lernen.Mit dem Top-Thema.Proteinprodukte ein ge",
+                  "suffix": "Trend?Immer mehr Jugendliche greifen zu Proteinprodukten wie Sh"
+                },
+                {
+                  "type": "TextPositionSelector",
+                  "start": 58,
+                  "end": 68
+                }
+              ]
+            }
+          ],
+          "document": {
+            "link": [
+              {
+                "href": "urn:x-pdf:cce4b578fb8e700c578744fd4447819d"
+              }
+            ],
+            "documentFingerprint": "cce4b578fb8e700c578744fd4447819d"
+          },
+          "created": "2026-12-02T12:41:47.661Z",
+          "updated": "2026-12-02T12:41:47.661Z",
+          "uri": "urn:x-pdf:cce4b578fb8e700c578744fd4447819d",
+          "hidden": false,
+          "flagged": false,
+          "links": {},
+          "nativePdf": {
+            "version": 1,
+            "page": 1,
+            "units": "document-utf16"
+          },
+          "color": "orange"
+        }
+      }
+    },
+    {
+      "id": "37b0701f-655a-4015-bdfe-5dd03b91be4a",
+      "file": "语言学习/德语/AI学习记录/李万中 - 2017 - 思维的利剑--批判性思维让我们看清自己看清世界.pdf",
+      "comment": "![[assets/李万中 - 2017 - 思维的利剑--批判性思维让我们看清自己看清世界 p194 area.png]]\n\n",
+      "tags": [],
+      "tagInput": "",
+      "ink": "green",
+      "updated": "2026-12-02T12:51:34.189Z",
+      "editing": {
+        "file": "语言学习/德语/AI学习记录/李万中 - 2017 - 思维的利剑--批判性思维让我们看清自己看清世界.pdf",
+        "annotation": {
+          "id": "df071300f4844c45880fcb514b13854f",
+          "group": "__world__",
+          "user": "Obsidian User",
+          "permissions": {
+            "read": [
+              "Obsidian User"
+            ],
+            "update": [
+              "Obsidian User"
+            ],
+            "delete": [
+              "Obsidian User"
+            ]
+          },
+          "user_info": {
+            "display_name": "Obsidian User"
+          },
+          "text": "![[assets/李万中 - 2017 - 思维的利剑--批判性思维让我们看清自己看清世界 p194 area.png]]",
+          "tags": [],
+          "target": [
+            {
+              "source": "urn:x-pdf:2900000023480000ff180000ff670000",
+              "selector": [
+                {
+                  "type": "FragmentSelector",
+                  "conformsTo": "http://www.w3.org/TR/media-frags/",
+                  "value": "page=194&xywh=percent:55.11,32.94,41.31,13.01"
+                }
+              ]
+            }
+          ],
+          "document": {
+            "link": [
+              {
+                "href": "urn:x-pdf:2900000023480000ff180000ff670000"
+              }
+            ],
+            "documentFingerprint": "2900000023480000ff180000ff670000"
+          },
+          "created": "2026-12-02T12:51:19.366Z",
+          "updated": "2026-12-02T12:51:19.366Z",
+          "uri": "urn:x-pdf:2900000023480000ff180000ff670000",
+          "hidden": false,
+          "flagged": false,
+          "links": {},
+          "nativePdf": {
+            "version": 1,
+            "page": 194,
+            "words": "的规范 伦理学 (normative ethics) 体 利主义 框架下 ，我 们应该 如何判 记住一 句话： 为了最 大多数 人的最 提升最 大多数 人的最 大利益 ，那么"
+          },
+          "color": "green"
+        }
+      }
+    }
+  ],
+  "annotationMarkdownSettings": {
+    "includePrefix": true,
+    "includePostfix": true,
+    "highlightHighlightedText": true
+  },
+  "customDefaultPath": "",
+  "autoOpen": false,
+  "nativeInks": {
+    "last": "green",
+    "style": "highlight",
+    "textSize": "medium",
+    "labels": {}
+  },
+  "nativeSelectionKeys": {
+    "mark": "h",
+    "note": "a",
+    "style": "s"
+  },
+  "nativeSummary": {
+    "style": "plain",
+    "links": true,
+    "template": ""
+  },
+  "nativeDisplay": {
+    "compact": false,
+    "alwaysActions": false,
+    "composer": "page",
+    "sidebarOnOpen": true,
+    "foldData": true,
+    "embeddedHighlights": true,
+    "embeddedAnnotate": true,
+    "targetAlias": "",
+    "writeTargetAlias": false,
+    "zoteroFolder": "",
+    "calibreLibraries": "",
+    "linkTemplate": "",
+    "noteHeading": "# Annotations",
+    "writeUnder": "",
+    "annotationHeadings": false,
+    "headingLevel": 3,
+    "progressProperty": false,
+    "noteTemplate": "",
+    "tabletDocked": false,
+    "referenceFolder": "",
+    "copySources": false,
+    "copyFolder": "Annotator sources",
+    "copyFoldersUsed": [],
+    "titleProperty": ""
+  }
+}

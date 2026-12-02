@@ -1,0 +1,8 @@
+{
+  "defaultViewer": true,
+  "pdfTheme": "dark",
+  "legacyAnnotationFolder": "PDF annotations",
+  "automaticPdfBackups": false,
+  "indexAnnotations": false,
+  "mobileToolbarDefault": "expanded"
+}

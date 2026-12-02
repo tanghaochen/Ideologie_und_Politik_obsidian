@@ -1,0 +1,24 @@
+{
+  "paletteColors": [
+    "",
+    "",
+    "",
+    ""
+  ],
+  "registerAsDefaultPdfHandler": true,
+  "enableNativeOverlay": true,
+  "renderAnnotationsAsMarkdown": true,
+  "annotationStorageMode": "folder",
+  "annotationStorageFolder": "PDF annotations",
+  "ai": {
+    "id": "custom",
+    "name": "Custom OpenAI-compatible",
+    "protocol": "openai-compatible",
+    "baseUrl": "",
+    "defaultModel": "",
+    "provider": "custom",
+    "model": ""
+  },
+  "syncEnabled": false,
+  "syncFolder": "_pdf-annotator-sync"
+}

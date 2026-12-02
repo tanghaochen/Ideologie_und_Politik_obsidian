@@ -23,65 +23,31 @@
             }
           },
           {
-            "id": "1ebe7ab8a7ba7cdb",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "语言学习/德语/公共知识语法/10句型/稀有句型变换转换/转换：dass改zu不定式.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "转换：dass改zu不定式"
-            }
-          },
-          {
-            "id": "b05c50a1d7e4ae52",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "语言学习/德语/公共知识语法/10句型/稀有句型变换转换/情态动词 + haben、sein 结尾的句型.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "情态动词 + haben、sein 结尾的句型"
-            }
-          },
-          {
-            "id": "df8db91ea9d50836",
-            "type": "leaf",
-            "state": {
-              "type": "excalidraw",
-              "state": {
-                "file": "语言学习/德语/公共知识语法/形容词.md"
-              },
-              "icon": "excalidraw-icon",
-              "title": "形容词"
-            }
-          },
-          {
-            "id": "813fa73be602d8ec",
+            "id": "016b8c2b23b480b1",
             "type": "leaf",
             "state": {
               "type": "pdf",
               "state": {
-                "file": "MarginStudyBackups/2026-12-01T12-50-41-931Z-backup-mx4p3f63-udearq/files/MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
-                "page": 1,
-                "left": -7,
-                "top": 792,
-                "zoom": 2.5036764705882355
+                "file": "语言学习/德语/AI学习记录/Proteinprodukte! ein gefährlicher Trend.pdf"
               },
               "icon": "lucide-file-text",
-              "title": "Deutschland und seine Kolonialverbrechen"
+              "title": "Proteinprodukte! ein gefährlicher Trend"
             }
           },
           {
-            "id": "4db6727487b64ed2",
+            "id": "a5284ab2c4e1dcbb",
+            "type": "leaf",
+            "state": {
+              "type": "pdf",
+              "state": {
+                "file": "语言学习/德语/AI学习记录/李万中 - 2017 - 思维的利剑--批判性思维让我们看清自己看清世界.pdf"
+              },
+              "icon": "lucide-file-text",
+              "title": "李万中 - 2017 - 思维的利剑--批判性思维让我们看清自己看清世界"
+            }
+          },
+          {
+            "id": "b76234f0848f3752",
             "type": "leaf",
             "state": {
               "type": "markdown",
@@ -94,55 +60,27 @@
               "icon": "lucide-file",
               "title": "用 ICAP 学习"
             }
-          },
-          {
-            "id": "358693a1035e6afc",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "语言学习/德语/公共知识语法/2动词/动词变名词化.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "动词变名词化"
-            }
-          },
-          {
-            "id": "cc96bb66f9f66833",
-            "type": "leaf",
-            "state": {
-              "type": "pdf",
-              "state": {
-                "file": "assets/3天搞定德语语法_1.pdf",
-                "page": 1,
-                "left": -6,
-                "top": 842,
-                "zoom": 2.5739123131194357
-              },
-              "icon": "lucide-file-text",
-              "title": "3天搞定德语语法_1"
-            }
-          },
-          {
-            "id": "2dc38ea46370cfcf",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "语言学习/德语/单词/生词/26-8.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "26-8"
-            }
           }
         ],
-        "currentTab": 7
+        "currentTab": 3
+      },
+      {
+        "id": "768d5bbad6c38e8b",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "ec0ed14d914eb6ff",
+            "type": "leaf",
+            "state": {
+              "type": "mindmap",
+              "state": {
+                "file": "用 ICAP 学习.md"
+              },
+              "icon": "mindmap-tree",
+              "title": "用 ICAP 学习"
+            }
+          }
+        ]
       }
     ],
     "direction": "vertical"
@@ -205,7 +143,8 @@
               "title": "Notebook Navigator"
             }
           }
-        ]
+        ],
+        "currentTab": 3
       }
     ],
     "direction": "horizontal",
@@ -359,8 +298,19 @@
               "icon": "copilot-agent",
               "title": "Copilot Agent Chat"
             }
+          },
+          {
+            "id": "b1607b36fc3f8213",
+            "type": "leaf",
+            "state": {
+              "type": "annotator-sidebar",
+              "state": {},
+              "icon": "highlighter",
+              "title": "Annotations"
+            }
           }
-        ]
+        ],
+        "currentTab": 2
       },
       {
         "id": "28e75bfc7e894da7",
@@ -408,7 +358,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 507.5
+    "width": 506.699951171875
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -424,9 +374,6 @@
       "mermaid-tools:Open Mermaid Toolbar": true,
       "canvas:新建白板": true,
       "omnisearch:Omnisearch": true,
-      "pdf-plus:PDF++: Toggle auto-copy": true,
-      "pdf-plus:PDF++: Toggle auto-focus": true,
-      "pdf-plus:PDF++: Toggle auto-paste": true,
       "workspaces:管理工作区布局": false,
       "templater-obsidian:Templater": false,
       "audio-recorder:开始/结束录音": true,
@@ -442,14 +389,23 @@
       "notebook-navigator:Notebook Navigator": false,
       "obsidian-local-images-plus:Local Images Plus  0.19.8\r\nLocalize attachments (plugin folder)": false,
       "copilot:Open Copilot Chat": false,
-      "periodic-notes:Open today": false
+      "periodic-notes:Open today": false,
+      "obsidian-annotator:Annotated sources": false
     }
   },
-  "active": "cc96bb66f9f66833",
+  "active": "ec0ed14d914eb6ff",
   "lastOpenFiles": [
-    "语言学习/德语/公共知识语法/2动词/动词变名词化.md",
+    "语言学习/德语/AI学习记录/李万中 - 2017 - 思维的利剑--批判性思维让我们看清自己看清世界.pdf",
     "用 ICAP 学习.md",
+    "assets/李万中 - 2017 - 思维的利剑--批判性思维让我们看清自己看清世界 p194 area.png",
+    "语言学习/德语/AI学习记录/李万中 - 2017 - 思维的利剑--批判性思维让我们看清自己看清世界.pdf.annotations.md",
+    "语言学习/德语/AI学习记录/Proteinprodukte! ein gefährlicher Trend.pdf",
+    "语言学习/德语/AI学习记录/Proteinprodukte! ein gefährlicher Trend.pdf.annotations.md",
+    "语言学习/德语/学习记录日记-技巧/leseaufgabe/待做-Ein Unternehmen verändert seine Arbeitszeiten.md",
     "语言学习/德语/单词/生词/26-8.md",
+    "assets/3天搞定德语语法_1.pdf",
+    "语言学习/德语/AI学习记录/11.pdf",
+    "语言学习/德语/公共知识语法/2动词/动词变名词化.md",
     "语言学习/德语/AI学习记录/2026-12-02 训练摘要.md",
     "MarginStudyBackups/2026-12-01T12-50-41-931Z-backup-mx4p3f63-udearq/files/MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
     "语言学习/德语/公共知识语法/形容词.md",
@@ -458,7 +414,6 @@
     "MarginStudyBackups/2026-12-01T12-50-41-931Z-backup-mx4p3f63-udearq/files/MarginStudyImports",
     "MarginStudyBackups/2026-12-01T12-50-41-931Z-backup-mx4p3f63-udearq/data.json",
     "MarginStudyBackups/2026-12-01T12-50-41-931Z-backup-mx4p3f63-udearq/files",
-    "MarginStudyBackups/2026-12-01T12-50-41-931Z-backup-mx4p3f63-udearq",
     "Diary/2026/20261201.md",
     "思想思维心理哲学/个人问题处理/性格行为问题总结/利他思维.md",
     "思想思维心理哲学/DW个人人生思想架构.md",
@@ -466,23 +421,16 @@
     "语言学习/德语/公共知识语法/10句型/稀有句型变换转换/情态动词 + haben、sein 结尾的句型.md",
     "语言学习/德语/公共知识语法/10句型/稀有句型变换转换/转换：dass改zu不定式.md",
     "Diary/2026/20261130.md",
-    "语言学习/德语/公共知识语法/10句型/稀有句型变换转换",
     "语言学习/德语/公共知识语法/2动词/情态动词表可能性.md",
     "Diary/2026/W48.md",
     "OBSetting/templater/周报模板.md",
-    "语言学习/德语/学习记录日记-技巧/leseaufgabe/待做-Ein Unternehmen verändert seine Arbeitszeiten.md",
     "语言学习/德语/AI学习记录/2026-12-01 训练摘要.md",
     "语言学习/德语/学习记录日记-技巧/leseaufgabe/《Die Bibliothek als Wohnzimmer》(B1).md",
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/B1 t2 Onlinehandel und leere Innenstädte – mein Kommentar im Forum.md",
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/eine neue Wohnung Einladung.md",
     "语言学习/德语/学习记录日记-技巧/leseaufgabe/2026年11月20日.md",
     "copilot/copilot-conversations/Extract_Highlighted_Words@20261130_230554.md",
-    "语言学习/德语/学习记录日记-技巧/leseaufgabe/《Die Bibliothek als Wohnzimmer》(B1).md.anno.json",
-    "语言学习/德语/学习记录日记-技巧/leseaufgabe/2026年11月20日.md.anno.json",
     "语言学习/德语/公共知识语法/10句型/被动态.md",
-    "语言学习/德语/公共知识语法/10句型/未命名.md",
-    "语言学习/德语/公共知识语法/时态/动词现在时.md",
-    "语言学习/德语/AI学习记录/2026-11-30 训练摘要.md",
     "assets/file-20261129142215412.png",
     "assets/1736250996871-81932f8d-5cf2-4988-adbb-8ad970a0ac10.gif",
     "assets/1746589600847-51db2b04-93ee-4311-9244-6115d9db8ff8.png",
@@ -492,7 +440,6 @@
     "assets/1736250996723-f6a3f203-1f61-4af2-9f63-492036e4a142.webp",
     "assets/1736250996432-898f3236-51a7-4b21-9a54-a9b526db5550.webp",
     "assets/1736250996489-9628d721-327f-471c-a62e-937a1554f5ab.webp",
-    "assets/1736250996416-d71811d1-eb6b-401a-8956-a4849cb2274d.webp",
     "语言学习/德语/学习记录日记-技巧/2026.canvas",
     "Marginnote/Deutsch.canvas",
     "Marginnote/错题管理.canvas",

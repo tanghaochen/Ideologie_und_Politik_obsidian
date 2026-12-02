@@ -9,7 +9,6 @@
   "obsidian-admonition",
   "obsidian-linter",
   "editing-toolbar",
-  "pdf-plus",
   "consistent-attachments-and-links",
   "lapel",
   "easy-typing-obsidian",
@@ -74,5 +73,6 @@
   "obsidian-hover-editor",
   "gogoga-outline",
   "obsidian-excalidraw-plugin",
-  "icap-agent"
+  "icap-agent",
+  "obsidian-annotator"
 ]
