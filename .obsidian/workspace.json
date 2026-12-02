@@ -62,25 +62,7 @@
             }
           }
         ],
-        "currentTab": 3
-      },
-      {
-        "id": "768d5bbad6c38e8b",
-        "type": "tabs",
-        "children": [
-          {
-            "id": "ec0ed14d914eb6ff",
-            "type": "leaf",
-            "state": {
-              "type": "mindmap",
-              "state": {
-                "file": "用 ICAP 学习.md"
-              },
-              "icon": "mindmap-tree",
-              "title": "用 ICAP 学习"
-            }
-          }
-        ]
+        "currentTab": 2
       }
     ],
     "direction": "vertical"
@@ -170,16 +152,6 @@
             }
           },
           {
-            "id": "36c96029ae4dd065",
-            "type": "leaf",
-            "state": {
-              "type": "copilot-chat-view",
-              "state": {},
-              "icon": "message-square",
-              "title": "Copilot Quick Chat"
-            }
-          },
-          {
             "id": "7b12c3c78fa9df39",
             "type": "leaf",
             "state": {
@@ -241,45 +213,6 @@
             }
           },
           {
-            "id": "7bcc90c64e14a360",
-            "type": "leaf",
-            "state": {
-              "type": "mxmind-view",
-              "state": {},
-              "icon": "lucide-ghost",
-              "title": "mxmind-view"
-            }
-          },
-          {
-            "id": "0f758d49a646ce9e",
-            "type": "leaf",
-            "state": {
-              "type": "tag",
-              "state": {
-                "sortOrder": "frequency",
-                "useHierarchy": true,
-                "showSearch": false,
-                "searchQuery": ""
-              },
-              "icon": "lucide-tags",
-              "title": "标签"
-            }
-          },
-          {
-            "id": "2166e25004a3aa52",
-            "type": "leaf",
-            "state": {
-              "type": "all-properties",
-              "state": {
-                "sortOrder": "frequency",
-                "showSearch": false,
-                "searchQuery": ""
-              },
-              "icon": "lucide-archive",
-              "title": "添加笔记属性"
-            }
-          },
-          {
             "id": "ea03bc998a9d233a",
             "type": "leaf",
             "state": {
@@ -287,16 +220,6 @@
               "state": {},
               "icon": "lucide-ghost",
               "title": "attention-review"
-            }
-          },
-          {
-            "id": "317e559ebfcbc4be",
-            "type": "leaf",
-            "state": {
-              "type": "copilot-agent-chat-view",
-              "state": {},
-              "icon": "copilot-agent",
-              "title": "Copilot Agent Chat"
             }
           },
           {
@@ -310,7 +233,7 @@
             }
           }
         ],
-        "currentTab": 2
+        "currentTab": 6
       },
       {
         "id": "28e75bfc7e894da7",
@@ -393,15 +316,15 @@
       "obsidian-annotator:Annotated sources": false
     }
   },
-  "active": "ec0ed14d914eb6ff",
+  "active": "a5284ab2c4e1dcbb",
   "lastOpenFiles": [
+    "语言学习/德语/学习记录日记-技巧/leseaufgabe/待做-Ein Unternehmen verändert seine Arbeitszeiten.md",
+    "语言学习/德语/AI学习记录/Proteinprodukte! ein gefährlicher Trend.pdf",
     "语言学习/德语/AI学习记录/李万中 - 2017 - 思维的利剑--批判性思维让我们看清自己看清世界.pdf",
     "用 ICAP 学习.md",
-    "assets/李万中 - 2017 - 思维的利剑--批判性思维让我们看清自己看清世界 p194 area.png",
     "语言学习/德语/AI学习记录/李万中 - 2017 - 思维的利剑--批判性思维让我们看清自己看清世界.pdf.annotations.md",
-    "语言学习/德语/AI学习记录/Proteinprodukte! ein gefährlicher Trend.pdf",
+    "assets/李万中 - 2017 - 思维的利剑--批判性思维让我们看清自己看清世界 p194 area.png",
     "语言学习/德语/AI学习记录/Proteinprodukte! ein gefährlicher Trend.pdf.annotations.md",
-    "语言学习/德语/学习记录日记-技巧/leseaufgabe/待做-Ein Unternehmen verändert seine Arbeitszeiten.md",
     "语言学习/德语/单词/生词/26-8.md",
     "assets/3天搞定德语语法_1.pdf",
     "语言学习/德语/AI学习记录/11.pdf",

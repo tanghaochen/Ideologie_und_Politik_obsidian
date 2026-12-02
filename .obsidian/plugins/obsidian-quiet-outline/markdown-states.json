@@ -20610,12 +20610,12 @@
   "语言学习/德语/学习记录日记-技巧/leseaufgabe/待做-Ein Unternehmen verändert seine Arbeitszeiten.md": {
     "cursor": {
       "from": {
-        "line": 2,
-        "ch": 59
+        "line": 3,
+        "ch": 0
       },
       "to": {
-        "line": 2,
-        "ch": 59
+        "line": 3,
+        "ch": 0
       }
     }
   },
@@ -20698,14 +20698,26 @@
   "用 ICAP 学习.md": {
     "cursor": {
       "from": {
-        "line": 19,
-        "ch": 11
+        "line": 104,
+        "ch": 646
       },
       "to": {
-        "line": 19,
-        "ch": 11
+        "line": 104,
+        "ch": 646
       }
     },
     "scroll": 16.73999921544398
+  },
+  "语言学习/德语/AI学习记录/李万中 - 2017 - 思维的利剑--批判性思维让我们看清自己看清世界.pdf.annotations.md": {
+    "cursor": {
+      "from": {
+        "line": 32,
+        "ch": 0
+      },
+      "to": {
+        "line": 32,
+        "ch": 0
+      }
+    }
   }
 }
