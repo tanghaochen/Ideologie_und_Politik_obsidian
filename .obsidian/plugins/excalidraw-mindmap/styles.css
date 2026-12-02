@@ -1,0 +1,501 @@
+.mm-host {
+  position: relative;
+}
+
+.mm-panel {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-s);
+}
+
+.mm-panel.mm-hidden {
+  display: none;
+}
+
+/* Docked at the bottom or top: a centered row, wrapping when it doesn't fit. */
+.mm-panel.mm-pos-bottom,
+.mm-panel.mm-pos-top {
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* Sits above Excalidraw's bottom row of zoom and undo controls. */
+.mm-panel.mm-pos-bottom {
+  bottom: 60px;
+}
+
+/* Below Excalidraw's tool bar. */
+.mm-panel.mm-pos-top {
+  top: 72px;
+}
+
+/* Docked on a side: a vertically centered column, scrolling when it doesn't fit. */
+.mm-panel.mm-pos-left,
+.mm-panel.mm-pos-right {
+  top: 0;
+  bottom: 0;
+  margin-block: auto;
+  height: fit-content;
+  max-height: calc(100% - 32px);
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.mm-panel.mm-pos-left {
+  left: 16px;
+}
+
+.mm-panel.mm-pos-right {
+  right: 16px;
+}
+
+.mm-group {
+  display: flex;
+  gap: 2px;
+}
+
+.mm-group + .mm-group {
+  border-left: 1px solid var(--background-modifier-border);
+  padding-left: 4px;
+}
+
+.mm-pos-left .mm-group,
+.mm-pos-right .mm-group {
+  flex-direction: column;
+}
+
+.mm-pos-left .mm-group + .mm-group,
+.mm-pos-right .mm-group + .mm-group {
+  border-left: none;
+  padding-left: 0;
+  border-top: 1px solid var(--background-modifier-border);
+  padding-top: 4px;
+}
+
+/* Paused: the button that resumes (pause, or the more menu on phones and tablets) stays lit. */
+.mm-panel.mm-paused .mm-btn.is-active {
+  color: var(--text-on-accent);
+  background-color: var(--interactive-accent);
+}
+
+.mm-btn:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* Panel styles. Buttons take their icon and hover colors from these variables, as Obsidian's own icons do. */
+
+/* Accent color: the panel in the theme's accent, its icons in the color text on it has. */
+.mm-panel.mm-style-accent {
+  --icon-color: var(--text-on-accent);
+  --icon-color-hover: var(--text-on-accent);
+  --icon-color-focused: var(--text-on-accent);
+  --background-modifier-hover: rgba(255, 255, 255, 0.18);
+  background: var(--interactive-accent);
+  border-color: var(--interactive-accent);
+}
+
+.mm-panel.mm-style-accent .mm-group + .mm-group {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.mm-panel.mm-style-accent.mm-paused .mm-btn.is-active {
+  color: var(--interactive-accent);
+  background-color: var(--text-on-accent);
+}
+
+/* High contrast: dark in a light theme, light in a dark one, so it stands out from the drawing. */
+.theme-light .mm-panel.mm-style-contrast {
+  --mm-panel-bg: #1e1e1e;
+  --mm-panel-fg: #f1f3f5;
+  --mm-panel-hover: rgba(255, 255, 255, 0.14);
+  --mm-panel-line: rgba(255, 255, 255, 0.22);
+}
+
+.theme-dark .mm-panel.mm-style-contrast {
+  --mm-panel-bg: #f1f3f5;
+  --mm-panel-fg: #1e1e1e;
+  --mm-panel-hover: rgba(0, 0, 0, 0.08);
+  --mm-panel-line: rgba(0, 0, 0, 0.15);
+}
+
+.mm-panel.mm-style-contrast {
+  --icon-color: var(--mm-panel-fg);
+  --icon-color-hover: var(--mm-panel-fg);
+  --icon-color-focused: var(--mm-panel-fg);
+  --background-modifier-hover: var(--mm-panel-hover);
+  background: var(--mm-panel-bg);
+  border-color: var(--mm-panel-bg);
+}
+
+.mm-panel.mm-style-contrast .mm-group + .mm-group {
+  border-color: var(--mm-panel-line);
+}
+
+.mm-panel.mm-style-contrast.mm-paused .mm-btn.is-active {
+  color: var(--mm-panel-bg);
+  background-color: var(--mm-panel-fg);
+}
+
+/* Translucent: the drawing shows through, blurred. */
+.mm-panel.mm-style-translucent {
+  background: color-mix(in srgb, var(--background-primary) 65%, transparent);
+  border-color: color-mix(in srgb, var(--background-modifier-border) 60%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Colorful icons: each group of buttons in a color of its own. */
+.mm-panel.mm-style-colorful .mm-group:nth-child(6n + 1) {
+  --icon-color: var(--color-blue);
+  --icon-color-hover: var(--color-blue);
+}
+
+.mm-panel.mm-style-colorful .mm-group:nth-child(6n + 2) {
+  --icon-color: var(--color-green);
+  --icon-color-hover: var(--color-green);
+}
+
+.mm-panel.mm-style-colorful .mm-group:nth-child(6n + 3) {
+  --icon-color: var(--color-orange);
+  --icon-color-hover: var(--color-orange);
+}
+
+.mm-panel.mm-style-colorful .mm-group:nth-child(6n + 4) {
+  --icon-color: var(--color-purple);
+  --icon-color-hover: var(--color-purple);
+}
+
+.mm-panel.mm-style-colorful .mm-group:nth-child(6n + 5) {
+  --icon-color: var(--color-cyan);
+  --icon-color-hover: var(--color-cyan);
+}
+
+.mm-panel.mm-style-colorful .mm-group:nth-child(6n) {
+  --icon-color: var(--color-red);
+  --icon-color-hover: var(--color-red);
+}
+
+/* A theme in the theme menu: a few of its colors before its name. */
+.mm-swatches {
+  display: inline-flex;
+  gap: 2px;
+  margin-inline-end: 8px;
+  vertical-align: middle;
+}
+
+.mm-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--mm-swatch);
+  box-shadow: 0 0 0 1px var(--background-modifier-border);
+}
+
+/* Clear Excalidraw's bottom toolbar on phones and tablets. */
+body.is-mobile .mm-panel.mm-pos-bottom {
+  bottom: 72px;
+}
+
+/* Phones: Excalidraw's tool and property bars fill the bottom, so a bottom panel docks at the top. A row is one
+   compact line that scrolls sideways when there are more buttons than fit. */
+body.is-phone .mm-panel.mm-pos-bottom {
+  top: 72px;
+  bottom: auto;
+}
+
+body.is-phone .mm-panel.mm-pos-bottom,
+body.is-phone .mm-panel.mm-pos-top {
+  flex-wrap: nowrap;
+  max-width: calc(100% - 16px);
+  overflow-x: auto;
+  justify-content: flex-start;
+}
+
+body.is-phone .mm-panel {
+  gap: 2px;
+  padding: 2px;
+}
+
+body.is-phone .mm-group {
+  flex-shrink: 0;
+}
+
+body.is-phone .mm-pos-bottom .mm-group + .mm-group,
+body.is-phone .mm-pos-top .mm-group + .mm-group {
+  padding-left: 2px;
+}
+
+body.is-phone .mm-pos-left .mm-group + .mm-group,
+body.is-phone .mm-pos-right .mm-group + .mm-group {
+  padding-top: 2px;
+}
+
+body.is-phone .mm-btn {
+  padding: 4px;
+}
+
+body.is-phone .mm-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* While a topic is dragged: the topic it becomes a subtopic of when dropped. */
+.mm-drop-target {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  border: 2px solid var(--interactive-accent);
+  border-radius: var(--radius-m);
+  background-color: hsla(var(--interactive-accent-hsl), 0.12);
+}
+
+.mm-drop-target.mm-hidden {
+  display: none;
+}
+
+/* The colors of a sticky note, yellow in light and dark themes alike, as on paper; the same as the C4 plugin's. */
+.mm-host {
+  --mm-sticky: #fff3a6;
+  --mm-sticky-fold: #f0dc6e;
+  --mm-sticky-edge: #d9c24f;
+  --mm-sticky-text: #3b3410;
+  --mm-sticky-muted: #6b5f1f;
+}
+
+/* Over the canvas, the marks of the topics that have a note, at their outer top corners. Not drawn, so not exported;
+   only the marks take the pointer. */
+.mm-note-marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.mm-note-marks .mm-note-mark {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.mm-note-marks .mm-note-mark-dot {
+  fill: var(--mm-sticky);
+  stroke: var(--mm-sticky-edge);
+  stroke-width: 1;
+  transition: stroke-width 0.1s;
+}
+
+.mm-note-marks .mm-note-mark:hover .mm-note-mark-dot {
+  stroke-width: 2;
+}
+
+/* The mark of the note open: as the fold of the note. */
+.mm-note-marks .mm-note-mark.is-open .mm-note-mark-dot {
+  fill: var(--mm-sticky-fold);
+  stroke-width: 2;
+}
+
+.mm-note-marks .mm-note-mark-icon {
+  color: var(--mm-sticky-text);
+  stroke-width: 2.5;
+}
+
+/* The note open: a sticky note over the canvas next to its mark, placed by the plugin, its bottom right corner folded. */
+.mm-note {
+  position: absolute;
+  left: var(--mm-note-x, 0);
+  top: var(--mm-note-y, 0);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  /* As wide as the note, a short one not narrower than the minimum, a long one wrapped at the maximum. */
+  width: max-content;
+  min-width: min(140px, calc(100% - 16px));
+  max-width: min(280px, calc(100% - 16px));
+  overflow-wrap: anywhere;
+  max-height: min(400px, calc(100% - 16px));
+  color: var(--mm-sticky-text);
+  background: linear-gradient(315deg, transparent 12px, var(--mm-sticky) 12px);
+  border-radius: 2px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.12));
+  font-size: var(--font-ui-small);
+  line-height: 1.5;
+}
+
+/* The fold: the corner turned over onto the note. */
+.mm-note::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 17px;
+  height: 17px;
+  background: linear-gradient(315deg, transparent 50%, var(--mm-sticky-fold) 50%);
+  border-top-left-radius: 2px;
+  pointer-events: none;
+}
+
+.mm-note.mm-hidden {
+  display: none;
+}
+
+/* Being written: as wide as the widest note, for the text field. */
+.mm-note.is-editing {
+  width: min(280px, calc(100% - 16px));
+}
+
+.mm-note.is-editing .mm-note-body {
+  display: none;
+}
+
+.mm-note-body {
+  padding: 16px 20px 20px;
+  overflow-y: auto;
+  user-select: text;
+  cursor: text;
+  /* Obsidian's Markdown colors, in the note's own. */
+  --text-normal: var(--mm-sticky-text);
+  --text-muted: var(--mm-sticky-muted);
+  --text-faint: var(--mm-sticky-muted);
+  --link-color: var(--mm-sticky-text);
+  --link-color-hover: var(--mm-sticky-text);
+  --link-external-color: var(--mm-sticky-text);
+  --link-external-color-hover: var(--mm-sticky-text);
+  --link-unresolved-color: var(--mm-sticky-muted);
+  --code-background: rgba(0, 0, 0, 0.06);
+  --code-normal: var(--mm-sticky-text);
+  --blockquote-border-color: var(--mm-sticky-edge);
+  --hr-color: var(--mm-sticky-edge);
+  --checkbox-border-color: var(--mm-sticky-muted);
+}
+
+.mm-note-body a {
+  text-decoration: underline;
+}
+
+/* No margin above the first block of the note or below its last one: the padding is the margin. Obsidian renders each
+   block in a div of its own. */
+.mm-note-body > :first-child,
+.mm-note-body > :first-child > :first-child {
+  margin-top: 0;
+}
+
+.mm-note-body > :last-child,
+.mm-note-body > :last-child > :last-child {
+  margin-bottom: 0;
+}
+
+/* The note being written: its Markdown source, on the paper itself, growing with what is written. */
+.mm-note textarea.mm-note-editor {
+  display: block;
+  width: 100%;
+  min-height: calc(6lh + 36px);
+  max-height: min(400px, calc(100vh - 16px));
+  field-sizing: content;
+  padding: 16px 20px 20px;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--mm-sticky-text);
+  caret-color: var(--mm-sticky-text);
+  font-family: var(--font-monospace);
+  font-size: var(--font-ui-small);
+  line-height: 1.5;
+  tab-size: 4;
+}
+
+.mm-note textarea.mm-note-editor::placeholder {
+  color: var(--mm-sticky-muted);
+}
+
+/* On a drawing nobody's yet, the row where each plugin drawing its own kind of diagram offers to take it over. Shared
+   by those plugins, which all style it with these same rules (see src/chooser.ts). */
+.dzoukr-diagram-chooser {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: 60px;
+  margin-inline: auto;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 4px 4px 10px;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-s);
+  font-size: var(--font-ui-small);
+}
+
+.dzoukr-diagram-chooser-label {
+  color: var(--text-muted);
+}
+
+.dzoukr-diagram-choice {
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-semibold);
+}
+
+.dzoukr-diagram-choice[data-kind="excalidraw"] {
+  font-weight: var(--font-normal);
+  color: var(--text-muted);
+}
+
+/* Clear Excalidraw's bottom toolbar on phones and tablets. */
+body.is-mobile .dzoukr-diagram-chooser {
+  bottom: 72px;
+}
+
+/* Phones: Excalidraw's tool and property bars fill the bottom, so the row docks at the top. It is one compact line,
+   its label shortened, that scrolls sideways when the choices still don't fit. */
+body.is-phone .dzoukr-diagram-chooser {
+  top: 72px;
+  bottom: auto;
+  max-width: calc(100% - 8px);
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  overflow-x: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  gap: 4px;
+  padding: 2px 2px 2px 8px;
+}
+
+body.is-phone .dzoukr-diagram-chooser > * {
+  flex-shrink: 0;
+}
+
+body.is-phone .dzoukr-diagram-chooser-label {
+  white-space: nowrap;
+}
+
+body.is-phone .dzoukr-diagram-chooser-label-long {
+  display: none;
+}
+
+body.is-phone .dzoukr-diagram-choice {
+  height: 30px;
+  padding: 0 10px;
+  white-space: nowrap;
+}

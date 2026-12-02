@@ -5678,5 +5678,25 @@
         "line": 12
       }
     }
+  },
+  "Diary/_backup/20261125-0023-v6/20261124.md": {
+    "scrollState": {
+      "top": 5379.60009765625,
+      "left": 0,
+      "clientHeight": 1522,
+      "clientWidth": 2054,
+      "height": 1522,
+      "width": 2066
+    },
+    "cursor": {
+      "from": {
+        "ch": 0,
+        "line": 180
+      },
+      "to": {
+        "ch": 0,
+        "line": 180
+      }
+    }
   }
 }
