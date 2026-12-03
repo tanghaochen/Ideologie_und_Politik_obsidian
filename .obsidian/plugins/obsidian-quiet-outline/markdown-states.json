@@ -20828,14 +20828,75 @@
   "思想思维心理哲学/阅读/思维的利剑/所有标注笔记.md": {
     "cursor": {
       "from": {
-        "line": 316,
+        "line": 31,
+        "ch": 139
+      },
+      "to": {
+        "line": 31,
+        "ch": 139
+      }
+    },
+    "scroll": 5.854945256159856
+  },
+  "file:C:/Users/17741/Downloads/注释 (2026-12-3 23-36-29).md": {
+    "cursor": {
+      "from": {
+        "line": 1,
+        "ch": 20
+      },
+      "to": {
+        "line": 2,
+        "ch": 20
+      }
+    }
+  },
+  "file:C:/Users/17741/Downloads/2.md": {
+    "cursor": {
+      "from": {
+        "line": 17,
+        "ch": 51
+      },
+      "to": {
+        "line": 17,
+        "ch": 51
+      }
+    }
+  },
+  "file:C:/Users/17741/Downloads/3.md": {
+    "cursor": {
+      "from": {
+        "line": 10,
+        "ch": 982
+      },
+      "to": {
+        "line": 10,
+        "ch": 982
+      }
+    }
+  },
+  "file:C:/Users/17741/Downloads/4.md": {
+    "cursor": {
+      "from": {
+        "line": 0,
         "ch": 0
       },
       "to": {
-        "line": 316,
-        "ch": 0
+        "line": 1626,
+        "ch": 211
+      }
+    }
+  },
+  "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf.annotations.md": {
+    "cursor": {
+      "from": {
+        "line": 144,
+        "ch": 1
+      },
+      "to": {
+        "line": 144,
+        "ch": 1
       }
     },
-    "scroll": 303.7764377100348
+    "scroll": 128.18990338912613
   }
 }

@@ -78,9 +78,36 @@
               "icon": "lucide-file",
               "title": "所有标注笔记"
             }
+          },
+          {
+            "id": "475d0c3a1bbf1dad",
+            "type": "leaf",
+            "state": {
+              "type": "pdf",
+              "state": {
+                "file": "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf"
+              },
+              "icon": "lucide-file-text",
+              "title": "认知天性：让学习轻而易举的心理学规律 彼得布朗"
+            }
+          },
+          {
+            "id": "8ad842b6d5036fee",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf.annotations.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf.annotations"
+            }
           }
         ],
-        "currentTab": 4
+        "currentTab": 5
       }
     ],
     "direction": "vertical"
@@ -196,36 +223,6 @@
             }
           },
           {
-            "id": "36c96029ae4dd065",
-            "type": "leaf",
-            "state": {
-              "type": "copilot-chat-view",
-              "state": {},
-              "icon": "lucide-ghost",
-              "title": "copilot-chat-view"
-            }
-          },
-          {
-            "id": "fc8efd10765ae511",
-            "type": "leaf",
-            "state": {
-              "type": "git-view",
-              "state": {},
-              "icon": "git-pull-request",
-              "title": "Source Control"
-            }
-          },
-          {
-            "id": "2cc3d386c974b5b6",
-            "type": "leaf",
-            "state": {
-              "type": "git-history-view",
-              "state": {},
-              "icon": "history",
-              "title": "History"
-            }
-          },
-          {
             "id": "d3ec81ed4c00a968",
             "type": "leaf",
             "state": {
@@ -233,53 +230,6 @@
               "state": {},
               "icon": "lucide-ghost",
               "title": "advanced-tables-toolbar"
-            }
-          },
-          {
-            "id": "cf2b910cbf6b6677",
-            "type": "leaf",
-            "state": {
-              "type": "file-properties",
-              "state": {
-                "file": "思想思维心理哲学/个人问题处理/芜湖.md"
-              },
-              "icon": "lucide-info",
-              "title": "笔记属性"
-            }
-          },
-          {
-            "id": "7492b847e238b9e1",
-            "type": "leaf",
-            "state": {
-              "type": "calendar",
-              "state": {},
-              "icon": "calendar-with-checkmark",
-              "title": "Calendar"
-            }
-          },
-          {
-            "id": "7bcc90c64e14a360",
-            "type": "leaf",
-            "state": {
-              "type": "mxmind-view",
-              "state": {},
-              "icon": "lucide-ghost",
-              "title": "mxmind-view"
-            }
-          },
-          {
-            "id": "0f758d49a646ce9e",
-            "type": "leaf",
-            "state": {
-              "type": "tag",
-              "state": {
-                "sortOrder": "frequency",
-                "useHierarchy": true,
-                "showSearch": false,
-                "searchQuery": ""
-              },
-              "icon": "lucide-tags",
-              "title": "标签"
             }
           },
           {
@@ -307,17 +257,19 @@
             }
           },
           {
-            "id": "317e559ebfcbc4be",
+            "id": "9ae89383f4146d86",
             "type": "leaf",
+            "pinned": true,
             "state": {
-              "type": "copilot-agent-chat-view",
+              "type": "annotator-sidebar",
               "state": {},
-              "icon": "lucide-ghost",
-              "title": "copilot-agent-chat-view"
+              "pinned": true,
+              "icon": "highlighter",
+              "title": "Annotations"
             }
           }
         ],
-        "currentTab": 1
+        "currentTab": 5
       },
       {
         "id": "28e75bfc7e894da7",
@@ -400,13 +352,25 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "b91bc3869477f595",
+  "active": "475d0c3a1bbf1dad",
   "lastOpenFiles": [
-    "Diary/_backup/20261203-2335-organize/_diffrep.json",
-    "file:C:/Users/17741/Downloads/注释.md",
+    "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf.annotations.md",
+    "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf",
     "思想思维心理哲学/阅读/思维的利剑/所有标注笔记.md",
-    "Diary/2026/sedOGKNqL",
+    "思想思维心理哲学/阅读/《认知天性》",
+    "思想思维心理哲学/阅读/思维的利剑/思维的利剑·自测题库.md",
+    "_chk.txt",
     "思想思维心理哲学/阅读/简单逻辑学/DW简单逻辑学.md",
+    "思想思维心理哲学/阅读/思维的利剑/_peek.txt",
+    "思想思维心理哲学/阅读/思维的利剑/_cand.txt",
+    "思想思维心理哲学/阅读/思维的利剑/_blocks.json",
+    "file:C:/Users/17741/Downloads/注释 (2026-12-3 23-36-29).md",
+    "file:C:/Users/17741/Downloads/4.md",
+    "file:C:/Users/17741/Downloads/3.md",
+    "file:C:/Users/17741/Downloads/2.md",
+    "file:C:/Users/17741/Downloads/注释.md",
+    "Diary/_backup/20261203-2335-organize/_diffrep.json",
+    "Diary/2026/sedOGKNqL",
     "Diary/_backup/20261203-2335-organize/20261203.md",
     "Diary/_backup/20261203-2335-organize/20261201.md",
     "Diary/_backup/20261203-2335-organize/20261130.md",
@@ -427,27 +391,14 @@
     "assets/德语关系从句选择总图.png",
     "assets/Designer (36).png",
     "_AI-Diagrams/Relativsatz关系从句B2.excalidraw",
-    "_AI-Diagrams/Relativsatz关系从句B2.md",
-    "_AI-Diagrams/Relativsatz关系从句B2.md.tmp.35864.5a34e82e4c21",
     "_AI-Diagrams/Relativsatz关系从句B2.png",
     "assets/file-20261203214547456.svg",
     "assets/file-20261203213704993.svg",
-    "语言学习/德语/学习记录日记-技巧/写作知识/写作逻辑框架.md",
-    "Diary/_backup/20261125-0023-v6/20261124.md",
-    "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/超齐全版系统讲解关系从句.md",
-    "语言学习/德语/学习记录日记-技巧/写作知识/所以写作论点，词汇、格式、模板、句子.md",
-    "语言学习/德语/公共知识语法/动词.md",
     "assets/Designer (31).png",
     "assets/Designer (35).png",
     "assets/Designer (22).png",
     "assets/file-20261203005252992.png",
     "assets/Designer (34).png",
-    "语言学习/德语/学习记录日记-技巧/leseaufgabe/PDF材料/Proteinprodukte! ein gefährlicher Trend.pdf",
-    "语言学习/德语/学习记录日记-技巧/leseaufgabe/PDF材料",
-    "语言学习/德语/AI学习记录/11.pdf",
-    "语言学习/德语/AI学习记录/Proteinprodukte! ein gefährlicher Trend.pdf",
-    "语言学习/德语/AI学习记录/李万中 - 2017 - 思维的利剑--批判性思维让我们看清自己看清世界.pdf",
-    "assets/3天搞定德语语法_1.pdf",
     "语言学习/德语/学习记录日记-技巧/2026.canvas",
     "Marginnote/Deutsch.canvas",
     "Marginnote/错题管理.canvas",
