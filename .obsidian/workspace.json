@@ -33,8 +33,19 @@
               "icon": "excalidraw-icon",
               "title": "DW简单逻辑学"
             }
+          },
+          {
+            "id": "74e3143f77b72c38",
+            "type": "leaf",
+            "state": {
+              "type": "empty",
+              "state": {},
+              "icon": "lucide-file",
+              "title": "新标签页"
+            }
           }
-        ]
+        ],
+        "currentTab": 2
       }
     ],
     "direction": "vertical"
@@ -98,7 +109,7 @@
             }
           }
         ],
-        "currentTab": 1
+        "currentTab": 3
       }
     ],
     "direction": "horizontal",
@@ -322,10 +333,8 @@
   "left-ribbon": {
     "hiddenItems": {
       "obsidian-local-images-plus:Local Images Plus  0.19.8\r\nLocalize attachments (plugin folder)": false,
-      "copilot:Open Copilot Chat": false,
       "obsidian-annotator:Annotated sources": false,
       "url-webview-opener:Create .url file": false,
-      "publish:发布更改": false,
       "templates:插入模板": false,
       "video-player-ai:Open video player": false,
       "video-player-ai:Playlists": false,
@@ -350,20 +359,21 @@
       "obsidian-excalidraw-plugin:新建绘图文件": false,
       "realclaudian:Open Claudian": false,
       "notebook-navigator:Notebook Navigator": false,
-      "periodic-notes:Open today": false,
-      "smart-composer:Open smart composer": false
+      "smart-composer:Open smart composer": false,
+      "periodic-notes:Open today": false
     }
   },
-  "active": "e5c1581e2eab3fc3",
+  "active": "74e3143f77b72c38",
   "lastOpenFiles": [
     "思想思维心理哲学/阅读/简单逻辑学/DW简单逻辑学.md",
+    "assets/Designer (31).png",
+    "assets/Designer (35).png",
+    "Diary/_backup/20261125-0023-v6/20261124.md",
     "assets/Designer (22).png",
     "assets/file-20261203005252992.png",
-    "Diary/_backup/20261125-0023-v6/20261124.md",
     "assets/Designer (34).png",
     "assets/Designer (33).png",
     "语言学习/德语/AI学习记录/2026-12-03 训练摘要.md",
-    "assets/Designer (31).png",
     "assets/file-20261203005305894.png",
     "assets/file-20261203005246387.png",
     "assets/Designer (27).png",
@@ -400,7 +410,6 @@
     "语言学习/德语/公共知识语法/10句型/稀有句型变换转换/情态动词 + haben、sein 结尾的句型.md",
     "语言学习/德语/公共知识语法/10句型/稀有句型变换转换/转换：dass改zu不定式.md",
     "Diary/2026/20261130.md",
-    "assets/file-20261129142215412.png",
     "语言学习/德语/学习记录日记-技巧/2026.canvas",
     "Marginnote/Deutsch.canvas",
     "Marginnote/错题管理.canvas",

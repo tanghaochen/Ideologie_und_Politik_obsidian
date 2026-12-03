@@ -1,12 +1,16 @@
 {
   "recentFiles": [
     {
-      "basename": "20261124",
-      "path": "Diary/_backup/20261125-0023-v6/20261124.md"
-    },
-    {
       "basename": "DW简单逻辑学",
       "path": "思想思维心理哲学/阅读/简单逻辑学/DW简单逻辑学.md"
+    },
+    {
+      "basename": "Designer (31)",
+      "path": "assets/Designer (31).png"
+    },
+    {
+      "basename": "20261124",
+      "path": "Diary/_backup/20261125-0023-v6/20261124.md"
     },
     {
       "basename": "Designer (22)",
@@ -195,10 +199,6 @@
     {
       "basename": "句子成分逻辑展示",
       "path": "语言学习/德语/公共知识语法/句子成分逻辑展示.md"
-    },
-    {
-      "basename": "语法对应的场景",
-      "path": "语言学习/德语/公共知识语法/语法对应的场景.md"
     }
   ],
   "omittedPaths": [],
