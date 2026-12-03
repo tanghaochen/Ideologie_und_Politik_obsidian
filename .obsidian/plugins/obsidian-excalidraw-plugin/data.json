@@ -599,7 +599,7 @@
     "borderColor": "#fff",
     "borderMatchElement": true,
     "borderOpacity": 0,
-    "filenameVisible": false,
+    "filenameVisible": true,
     "lockedReadingMode": false,
     "useObsidianDefaults": false
   },

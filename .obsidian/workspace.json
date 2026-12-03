@@ -55,33 +55,37 @@
             }
           },
           {
-            "id": "704c50a6c78b20a5",
+            "id": "7b605fe429d10e7b",
             "type": "leaf",
             "state": {
-              "type": "excalidraw",
+              "type": "markdown",
               "state": {
-                "file": "语言学习/德语/公共知识语法/句子成分逻辑展示.md"
+                "file": "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/关系代词的第二格形式.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
               },
-              "icon": "excalidraw-icon",
-              "title": "句子成分逻辑展示"
+              "icon": "lucide-file",
+              "title": "关系代词的第二格形式"
             }
           },
           {
-            "id": "1f4afa8fcef1270f",
+            "id": "07390a03c307aada",
             "type": "leaf",
-            "pinned": true,
             "state": {
-              "type": "excalidraw",
+              "type": "markdown",
               "state": {
-                "file": "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/Drawing 2026-12-03 21.29.01.excalidraw.md"
+                "file": "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/关系代词大全.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
               },
-              "pinned": true,
-              "icon": "excalidraw-icon",
-              "title": "Drawing 2026-12-03 21.29.01.excalidraw"
+              "icon": "lucide-file",
+              "title": "关系代词大全"
             }
           }
         ],
-        "currentTab": 4
+        "currentTab": 2
       }
     ],
     "direction": "vertical"
@@ -182,18 +186,12 @@
                   "openTabs": [
                     {
                       "tabId": "tab-1796280414846-i8amdvy",
-                      "conversationId": "conv-1796282969212-4saw50b5q"
-                    },
-                    {
-                      "tabId": "tab-1796292061431-4y7tgzi",
-                      "conversationId": "conv-1796282969212-4saw50b5q",
-                      "preview": true
+                      "conversationId": "conv-1796308878094-tvcb0m74o"
                     }
                   ],
-                  "activeTabId": "tab-1796292061431-4y7tgzi",
+                  "activeTabId": "tab-1796280414846-i8amdvy",
                   "expandedTitleTabIds": [
-                    "tab-1796280414846-i8amdvy",
-                    "tab-1796292061431-4y7tgzi"
+                    "tab-1796280414846-i8amdvy"
                   ]
                 }
               },
@@ -347,8 +345,7 @@
               "title": "Excalidraw 侧边面板"
             }
           }
-        ],
-        "currentTab": 14
+        ]
       },
       {
         "id": "28e75bfc7e894da7",
@@ -431,18 +428,23 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "1f4afa8fcef1270f",
+  "active": "03ffa0f07412beda",
   "lastOpenFiles": [
+    "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/关系代词的第二格形式.md",
+    "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/关系从句.md",
+    "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/关系代词大全.md",
+    "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/DW关系代词逻辑图.md",
+    "语言学习/德语/公共知识语法/句子成分逻辑展示.md",
+    "语言学习/德语/公共知识语法/语法对应的场景.md",
+    "assets/德语关系从句选择总图.png",
+    "assets/Designer (36).png",
+    "_AI-Diagrams/Relativsatz关系从句B2.excalidraw",
     "_AI-Diagrams/Relativsatz关系从句B2.md",
     "_AI-Diagrams/Relativsatz关系从句B2.md.tmp.35864.5a34e82e4c21",
     "_AI-Diagrams/Relativsatz关系从句B2.png",
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/B1 t2 Onlinehandel und leere Innenstädte – mein Kommentar im Forum.md",
-    "_AI-Diagrams/Relativsatz关系从句B2.excalidraw",
     "语言学习/德语/学习记录日记-技巧/leseaufgabe/待做-Ein Unternehmen verändert seine Arbeitszeiten.md",
-    "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/Drawing 2026-12-03 21.29.01.excalidraw.md",
-    "语言学习/德语/公共知识语法/句子成分逻辑展示.md",
     "assets/file-20261203214547456.svg",
-    "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/关系从句.md",
     "assets/file-20261203213704993.svg",
     "语言学习/德语/学习记录日记-技巧/写作知识/写作逻辑框架.md",
     "Diary/_backup/20261125-0023-v6/20261124.md",
@@ -461,17 +463,12 @@
     "assets/Designer (22).png",
     "assets/file-20261203005252992.png",
     "assets/Designer (34).png",
-    "assets/Designer (33).png",
     "语言学习/德语/AI学习记录/2026-12-03 训练摘要.md",
-    "assets/file-20261203005305894.png",
     "语言学习/德语/学习记录日记-技巧/leseaufgabe/PDF材料/Proteinprodukte! ein gefährlicher Trend.pdf",
     "思想思维心理哲学/爱情/摄影/第3章 图形和摄影元素.md",
     "思想思维心理哲学/爱情/摄影/DW_摄影.md",
     "语言学习/德语/AI学习记录/2026-11-25 训练摘要.md",
     "语言学习/德语/AI学习记录/2026-12-02 训练摘要.md",
-    "语言学习/德语/学习记录日记-技巧/leseaufgabe/PDF材料/Proteinprodukte! ein gefährlicher Trend.pdf.annotations.md",
-    "未命名 1.md",
-    "语言学习/德语/学习记录日记-技巧/leseaufgabe/PDF材料/Proteinprodukte! ein gefährlicher Trend – Highlights.md",
     "语言学习/德语/学习记录日记-技巧/leseaufgabe/PDF材料",
     "语言学习/德语/AI学习记录/11.pdf",
     "语言学习/德语/AI学习记录/Proteinprodukte! ein gefährlicher Trend.pdf",
