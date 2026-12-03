@@ -18100,12 +18100,12 @@
   "语言学习/德语/单词/生词/26-10.md": {
     "cursor": {
       "from": {
-        "line": 65,
+        "line": 0,
         "ch": 0
       },
       "to": {
-        "line": 84,
-        "ch": 0
+        "line": 11,
+        "ch": 17
       }
     },
     "scroll": 57.554162038678115
@@ -19383,7 +19383,7 @@
         "ch": 0
       }
     },
-    "scroll": 18.603164815484366
+    "scroll": 0
   },
   "语言学习/德语/学习记录日记-技巧/Lerntagbuch/Beitrag von _engagiert_im_Altenheim_.md": {
     "cursor": {

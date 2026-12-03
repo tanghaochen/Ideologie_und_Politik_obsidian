@@ -1581,21 +1581,21 @@
   },
   "语言学习/德语/单词/生词/26-10.md": {
     "scrollState": {
-      "top": 2574,
+      "top": 0,
       "left": 0,
       "clientHeight": 1522,
-      "clientWidth": 2083,
+      "clientWidth": 2054,
       "height": 1522,
-      "width": 2095
+      "width": 2066
     },
     "cursor": {
       "from": {
         "ch": 0,
-        "line": 65
+        "line": 0
       },
       "to": {
-        "ch": 0,
-        "line": 84
+        "ch": 17,
+        "line": 11
       }
     }
   },
@@ -5696,6 +5696,26 @@
       "to": {
         "ch": 0,
         "line": 180
+      }
+    }
+  },
+  "语言学习/德语/单词/生词/2025-11.md": {
+    "scrollState": {
+      "top": 0,
+      "left": 0,
+      "clientHeight": 1522,
+      "clientWidth": 2054,
+      "height": 1522,
+      "width": 2066
+    },
+    "cursor": {
+      "from": {
+        "ch": 0,
+        "line": 0
+      },
+      "to": {
+        "ch": 0,
+        "line": 0
       }
     }
   }
