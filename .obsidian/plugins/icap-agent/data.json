@@ -32,18 +32,69 @@
   },
   "tasks": [
     {
-      "id": "togq9hz91t",
-      "kind": "quiz",
-      "title": "理解检验——“ICAP 的四种模式”",
-      "notePath": "用 ICAP 学习.md",
+      "id": "twu8uiw79v",
+      "kind": "check",
+      "title": "正在检查你对“Teil 2 — Meinungsäußerung im Forum (ca. 80 Wörter)”的解释",
+      "notePath": "语言学习/德语/学习记录日记-技巧/Lerntagbuch/B1 t2 Onlinehandel und leere Innenstädte – mein Kommentar im Forum.md",
       "status": "waiting",
       "outcome": "",
       "artifacts": [],
       "error": null,
-      "createdAt": 1796187660689,
+      "createdAt": 1796291328019,
       "endedAt": null,
+      "blockId": "qsqqpax76i",
+      "glossId": null,
+      "steps": [
+        {
+          "tool": "read",
+          "detail": "语言学习/德语/学习记录日记-技巧/Lerntagbuch/B1 t2 Onlinehandel und leere Innenstädte – mein Kommentar …",
+          "at": 1796291333490,
+          "end": 1796291333504,
+          "out": "# Onlinehandel und leere Innenstädte – mein Kommentar im Forum ### Teil 2 — Meinungsäußerung im Forum (ca. 80 Wörter) Sie lesen in einem Internetforum folgend…"
+        },
+        {
+          "tool": "ask_learner",
+          "detail": "Kerstin hat selbst schon geschrieben, dass sie es schade findet. Wenn sie jetzt nur „Ich…",
+          "at": 1796291343600,
+          "end": 1796291364105,
+          "out": "{ \"status\": \"answered\", \"text\": \"2026年12月3日\\nIch habe mich gefeut, deinen Beitragen zu lesen. Ich teile deine Ansicht.\\n是否正确\", \"next\": \"Respond to this answer…"
+        },
+        {
+          "tool": "ask_learner",
+          "detail": "Nur ein Satz, noch kein ganzer Kommentar: Welche **eine** Beobachtung aus deinem Alltag …",
+          "at": 1796291367531,
+          "id": "call_00_LVsfnI9vpEvkTH6Sqt6I0299"
+        }
+      ],
+      "usage": {
+        "input": 4959,
+        "output": 3055,
+        "cacheRead": 20096,
+        "cacheWrite": 0,
+        "cost": 0.005274276,
+        "costKnown": true,
+        "billed": false
+      },
+      "model": "deepseek/deepseek-flash",
+      "context": {
+        "used": 11026,
+        "window": 1000000
+      }
+    },
+    {
+      "id": "togq9hz91t",
+      "kind": "quiz",
+      "title": "理解检验——“ICAP 的四种模式”",
+      "notePath": "用 ICAP 学习.md",
+      "status": "cancelled",
+      "outcome": "",
+      "artifacts": [],
+      "error": null,
+      "createdAt": 1796187660689,
+      "endedAt": 1796187660689,
       "blockId": "guide-quiz",
       "glossId": null,
+      "interrupted": true,
       "steps": [
         {
           "tool": "ask_learner",
@@ -206,7 +257,7 @@
           "revise": false
         }
       ],
-      "phase": "waiting",
+      "phase": "interrupted",
       "summary": "",
       "error": null,
       "settled": "open",
@@ -303,6 +354,50 @@
         "sig": "42ea7ff44df30bb5:3071"
       },
       "sessionSeq": 1
+    },
+    {
+      "id": "qsqqpax76i",
+      "kind": "check",
+      "topic": "Teil 2 — Meinungsäußerung im Forum (ca. 80 Wörter)",
+      "notePath": "语言学习/德语/学习记录日记-技巧/Lerntagbuch/B1 t2 Onlinehandel und leere Innenstädte – mein Kommentar im Forum.md",
+      "taskId": "twu8uiw79v",
+      "instructions": "Note: \"B1 t2 Onlinehandel und leere Innenstädte – mein Kommentar im Forum\" (语言学习/德语/学习记录日记-技巧/Lerntagbuch/B1 t2 Onlinehandel und leere Innenstädte – mein Kommentar im Forum.md)\n\nSection: Onlinehandel und leere Innenstädte – mein Kommentar im Forum › Teil 2 — Meinungsäußerung im Forum (ca. 80 Wörter)\n\nLearner's stated background: none given. Do not assume a level; you may check related notes in the vault.\n\n<reference_material_from_the_note>\n### Teil 2 — Meinungsäußerung im Forum (ca. 80 Wörter)\n\nSie lesen in einem Internetforum folgenden Beitrag:\n\n> **Kerstin_B:** „Immer mehr Menschen kaufen Kleidung und Möbel im Internet. Die Geschäfte in unserer Innenstadt werden dadurch immer leerer. Ich finde das sehr schade.\"\n\n**Aufgabe:** Schreiben Sie einen Kommentar. Sagen Sie Ihre **Meinung** und geben Sie **Gründe** oder **Beispiele** aus Ihrer Erfahrung.\n\n_Schreiben Sie ca. 80 Wörter._\n\n64\n\nIch freue mich über deinen Beitrag gelesen. Ich stimme deiner Meinung teilweise zu.\nZuerst hat es viel Branchen immer leerer, aber Lokale etaw Branchen kann  immer meher. Vorteile der Lokalen Wirkshaft Wäre es der Expressidienst. Wenn die Fracht von Internet kauft, ist der Versand Zeit mindest drei Tagen, aber wenn du im Internet  der lokale Fracht abwälet, kann der Zeit in 24 Stunden verringern.\nAnserdem kann es gunstige Preis werden, weil Konkurrenz kann viel Maßnehmen, um die Produkition zu bessern.\nInsgesamt vorteile größer als nachteile.\n\n\n145\n\n2026年12月3日\nIch habe mich gefeut, deinen Beitragen zu lesen. Ich teile deine Ansicht.\n\n```icap-ask\nid: qsqqpax76i\nkind: check\n---\n检查：Teil 2 — Meinungsäußerung im Forum (ca. 80 Wörter)\n```\n</reference_material_from_the_note>\n\nThe learner wrote this explanation in their own note:\n<learner_explanation>\n2026年12月3日\nIch habe mich gefeut, deinen Beitragen zu lesen. Ich teile deine Ansicht.\n</learner_explanation>\n\nCheck their understanding. Your job:\n1. Find real conceptual errors, important omissions and inaccuracies. Ignore style, wording and trivia.\n2. Explain WHY a misconception is a problem; give a hint or a counter-example rather than the corrected text.\n3. Never rewrite their explanation for them. They will correct it themselves.\n\nHow to respond:\n- If something important is wrong or missing: call ask_learner with kind \"text\", feedback, verdict (\"partly\" or \"reconsider\"), and ONE pointed follow-up question that makes them reason about the gap (a contrast, a counter-example, a \"what happens when…\"). Set revise: true instead if the best next step is to rewrite their explanation themselves.\n  Feedback is 2–4 sentences: name the specific claim that is wrong or missing and why it is a problem (what it would predict that is false). Do NOT state the correct explanation — leave that for the learner to construct; the follow-up question should lead them there.\n- Read their reply and continue the same way, at most 3 rounds in total. Acknowledge what they fixed.\n- When their understanding holds (or after the last round), end with a short final message: what now holds, anything still worth revisiting, in 2–4 sentences. No new question in the final message.\n- If it already holds at first read, skip questions and give the final message directly, mentioning one thing they could add to make it stronger.",
+      "turns": [
+        {
+          "id": "uyjml4b76i",
+          "kind": "text",
+          "question": "",
+          "local": true,
+          "inNote": true,
+          "answer": {
+            "text": "2026年12月3日\nIch habe mich gefeut, deinen Beitragen zu lesen. Ich teile deine Ansicht."
+          },
+          "feedback": "Deine Fassung hat eine klare Meinung, aber die Aufgabe verlangt zusätzlich **Gründe oder Beispiele aus deiner Erfahrung** und ca. 80 Wörter – hier stehen zwei Sätze, also ein reines Zustimmen ohne Begründung. Genau daran hängt die Aufgabenerfüllung: Ein Kommentar, der nur zustimmt, könnte auch von Kerstin selbst stammen und sagt dem Leser nichts Neues. Auffällig ist außerdem, dass du von „teilweise zustimmen\" auf volle Zustimmung gewechselt bist – dadurch fällt dein Argument aus dem ersten Versuch (Lieferzeit im Internet vs. lokal) ersatzlos weg.",
+          "verdict": "reconsider"
+        },
+        {
+          "id": "u7mayb2jaq",
+          "kind": "text",
+          "question": "Kerstin hat selbst schon geschrieben, dass sie es schade findet. Wenn sie jetzt nur „Ich teile deine Ansicht\" liest: Was erfährt sie dann über **deine** Erfahrung, das ihr Beitrag nicht schon enthält? Ergänze deinen Kommentar so, dass mindestens ein konkreter Grund oder ein Beispiel aus deinem Alltag dabei ist und der Text bei ca. 80 Wörtern landet.",
+          "revise": true,
+          "answer": {
+            "text": "2026年12月3日\nIch habe mich gefeut, deinen Beitragen zu lesen. Ich teile deine Ansicht.\n是否正确"
+          },
+          "feedback": "Meine Frage war nicht, ob die zwei Sätze grammatisch stimmen – sie stehen unverändert da, und damit fehlt der Teil, der in dieser Aufgabe die Punkte bringt. Vergleiche die Aufgabe mit dem, was du geschrieben hast: verlangt sind Meinung **und** Gründe oder Beispiele (ca. 80 Wörter); bei dir steht nur die Meinung, in etwa 12 Wörtern. Selbst fehlerfreie Sätze erfüllen die Aufgabe damit nicht, weil der Leser keinen einzigen Grund für deine Zustimmung erfährt.",
+          "verdict": "reconsider"
+        },
+        {
+          "id": "ugm964n1rg",
+          "kind": "text",
+          "question": "Nur ein Satz, noch kein ganzer Kommentar: Welche **eine** Beobachtung aus deinem Alltag passt zu Kerstins Behauptung – zum Beispiel ein Geschäft in deiner Stadt, das zugemacht hat, oder etwas, das du selbst zuletzt online statt im Laden gekauft hast?",
+          "revise": false
+        }
+      ],
+      "phase": "waiting",
+      "summary": "",
+      "error": null,
+      "settled": "open",
+      "createdAt": 1796291327898
     }
   ]
 }

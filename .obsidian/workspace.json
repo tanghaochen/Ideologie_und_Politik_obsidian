@@ -155,11 +155,17 @@
                     {
                       "tabId": "tab-1796280414846-i8amdvy",
                       "conversationId": "conv-1796282969212-4saw50b5q"
+                    },
+                    {
+                      "tabId": "tab-1796292061431-4y7tgzi",
+                      "conversationId": "conv-1796282969212-4saw50b5q",
+                      "preview": true
                     }
                   ],
-                  "activeTabId": "tab-1796280414846-i8amdvy",
+                  "activeTabId": "tab-1796292061431-4y7tgzi",
                   "expandedTitleTabIds": [
-                    "tab-1796280414846-i8amdvy"
+                    "tab-1796280414846-i8amdvy",
+                    "tab-1796292061431-4y7tgzi"
                   ]
                 }
               },
@@ -362,7 +368,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 512.699951171875
+    "width": 1039.4998779296875
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -397,7 +403,7 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "8ce505a804b8f9f8",
+  "active": "21846221466033fd",
   "lastOpenFiles": [
     "语言学习/德语/学习记录日记-技巧/写作知识/写作逻辑框架.md",
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/B1 t2 Onlinehandel und leere Innenstädte – mein Kommentar im Forum.md",
