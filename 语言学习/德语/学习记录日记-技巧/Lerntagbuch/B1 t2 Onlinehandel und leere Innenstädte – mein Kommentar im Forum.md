@@ -1,6 +1,6 @@
 # Onlinehandel und leere Innenstädte – mein Kommentar im Forum
 
-### Teil 2 — Meinungsäußerung im Forum (ca. 80 Wörter)
+## Teil 2 — Meinungsäußerung im Forum (ca. 80 Wörter)
 
 Sie lesen in einem Internetforum folgenden Beitrag:
 
@@ -10,7 +10,7 @@ Sie lesen in einem Internetforum folgenden Beitrag:
 
 _Schreiben Sie ca. 80 Wörter._
 
-64
+### 64
 
 Ich freue mich über deinen Beitrag gelesen. Ich stimme deiner Meinung teilweise zu.
 Zuerst hat es viel Branchen immer leerer, aber Lokale etaw Branchen kann  immer meher. Vorteile der Lokalen Wirkshaft Wäre es der Expressidienst. Wenn die Fracht von Internet kauft, ist der Versand Zeit mindest drei Tagen, aber wenn du im Internet  der lokale Fracht abwälet, kann der Zeit in 24 Stunden verringern.
@@ -18,7 +18,7 @@ Anserdem kann es gunstige Preis werden, weil Konkurrenz kann viel Maßnehmen, um
 Insgesamt vorteile größer als nachteile.
 
 
-145
+### 145
 
 2026年12月3日
 Ich habe mich gefeut, deinen Beitragen zu lesen. Ich stimme deiner Ansicht teilweise zu, vor allem darin, dass die Geschäfte in unserer innenstadt immer leerer werden.
