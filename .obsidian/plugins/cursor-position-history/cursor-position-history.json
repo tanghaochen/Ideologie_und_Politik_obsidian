@@ -5241,7 +5241,7 @@
   },
   "Diary/2026/20261126.md": {
     "scrollState": {
-      "top": 1792.800048828125,
+      "top": 360,
       "left": 0,
       "clientHeight": 1522,
       "clientWidth": 2083,
@@ -5250,12 +5250,12 @@
     },
     "cursor": {
       "from": {
-        "ch": 0,
-        "line": 2
+        "ch": 73,
+        "line": 31
       },
       "to": {
-        "ch": 0,
-        "line": 2
+        "ch": 73,
+        "line": 31
       }
     }
   },
@@ -5370,11 +5370,11 @@
     },
     "cursor": {
       "from": {
-        "ch": 87,
+        "ch": 67,
         "line": 25
       },
       "to": {
-        "ch": 87,
+        "ch": 67,
         "line": 25
       }
     }
@@ -5490,12 +5490,12 @@
     },
     "cursor": {
       "from": {
-        "ch": 52,
-        "line": 22
+        "ch": 83,
+        "line": 29
       },
       "to": {
-        "ch": 52,
-        "line": 22
+        "ch": 83,
+        "line": 29
       }
     }
   },
@@ -5503,19 +5503,19 @@
     "scrollState": {
       "top": 0,
       "left": 0,
-      "clientHeight": 1522,
+      "clientHeight": 1558,
       "clientWidth": 2083,
-      "height": 1522,
+      "height": 1558,
       "width": 2095
     },
     "cursor": {
       "from": {
-        "ch": 125,
-        "line": 16
+        "ch": 60,
+        "line": 18
       },
       "to": {
-        "ch": 125,
-        "line": 16
+        "ch": 60,
+        "line": 18
       }
     }
   },
