@@ -21,31 +21,8 @@
               "icon": "lucide-file",
               "title": "20261124"
             }
-          },
-          {
-            "id": "043053a7ed81e90e",
-            "type": "leaf",
-            "state": {
-              "type": "excalidraw",
-              "state": {
-                "file": "思想思维心理哲学/阅读/简单逻辑学/DW简单逻辑学.md"
-              },
-              "icon": "excalidraw-icon",
-              "title": "DW简单逻辑学"
-            }
-          },
-          {
-            "id": "74e3143f77b72c38",
-            "type": "leaf",
-            "state": {
-              "type": "empty",
-              "state": {},
-              "icon": "lucide-file",
-              "title": "新标签页"
-            }
           }
-        ],
-        "currentTab": 2
+        ]
       }
     ],
     "direction": "vertical"
@@ -363,7 +340,7 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "74e3143f77b72c38",
+  "active": "e5c1581e2eab3fc3",
   "lastOpenFiles": [
     "思想思维心理哲学/阅读/简单逻辑学/DW简单逻辑学.md",
     "assets/Designer (31).png",
