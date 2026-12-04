@@ -341,8 +341,21 @@
                   "icon": "excalidraw-icon",
                   "title": "DW关系代词逻辑图"
                 }
+              },
+              {
+                "id": "ef00472b1d58f889",
+                "type": "leaf",
+                "state": {
+                  "type": "excalidraw",
+                  "state": {
+                    "file": "语言学习/德语/公共知识语法/从句.md"
+                  },
+                  "icon": "excalidraw-icon",
+                  "title": "从句"
+                }
               }
-            ]
+            ],
+            "currentTab": 1
           }
         ],
         "direction": "vertical",
@@ -357,10 +370,11 @@
   },
   "active": "d97a93ae8dcad1f1",
   "lastOpenFiles": [
-    "思想思维心理哲学/阅读/思维的利剑/所有标注笔记.md",
-    "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/关系代词大全.md",
-    "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/关系从句.md",
+    "语言学习/德语/公共知识语法/从句.md",
     "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/DW关系代词逻辑图.md",
+    "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/关系代词大全.md",
+    "思想思维心理哲学/阅读/思维的利剑/所有标注笔记.md",
+    "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/关系从句.md",
     "语言学习/德语/公共知识语法/时态/动词的过去时.md",
     "语言学习/德语/公共知识语法/形容词.md",
     "语言学习/德语/单词/生词/26-9.md",
@@ -397,7 +411,6 @@
     "file:C:/Users/17741/Downloads/注释.md",
     "Diary/_backup/20261203-2335-organize/20261203.md",
     "Diary/_backup/20261203-2335-organize/20261201.md",
-    "Diary/_backup/20261203-2335-organize/20261130.md",
     "assets/德语关系从句选择总图.png",
     "assets/Designer (36).png",
     "_AI-Diagrams/Relativsatz关系从句B2.png",
