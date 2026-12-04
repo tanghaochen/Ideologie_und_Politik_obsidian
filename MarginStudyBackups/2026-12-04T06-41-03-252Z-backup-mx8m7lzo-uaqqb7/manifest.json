@@ -1,0 +1,27 @@
+{
+  "format": "margin-study-backup",
+  "version": 2,
+  "createdAt": "2026-12-04T06:41:03.466Z",
+  "dataSha256": "1d3db0a3c605734642a489ea748e9699b0e2fe5bdf4d20540c847c88c78c14b1",
+  "files": [
+    {
+      "path": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "storedPath": "files/MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "sha256": "31ae144b89e46bee77773666292a63e14a47f2935b26a984ded71b9505c9b218",
+      "bytes": 50130
+    },
+    {
+      "path": "_marginstudy-media/db700e96e3507a1d65386370937c431d95f6e2975c3f6de393fc51e21b48fdb3.jpg",
+      "storedPath": "files/_marginstudy-media/db700e96e3507a1d65386370937c431d95f6e2975c3f6de393fc51e21b48fdb3.jpg",
+      "sha256": "db700e96e3507a1d65386370937c431d95f6e2975c3f6de393fc51e21b48fdb3",
+      "bytes": 15003
+    },
+    {
+      "path": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf.mstudy.json",
+      "storedPath": "files/MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf.mstudy.json",
+      "sha256": "5d1119cef2bd23f9aa29085fb7d87cb244d10a7be06324a40615539957f6397f",
+      "bytes": 49100
+    }
+  ],
+  "missingFiles": []
+}

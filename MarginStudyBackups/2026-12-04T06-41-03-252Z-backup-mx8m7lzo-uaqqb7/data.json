@@ -1,0 +1,741 @@
+{
+  "schemaVersion": 3,
+  "revision": 129,
+  "writerId": "device-mx8m7l64-bhjyls",
+  "settings": {
+    "diagnosticNoPersist": false,
+    "hideHostTabBar": true,
+    "colors": [
+      "#ffd54f",
+      "#ff8a80",
+      "#80cbc4",
+      "#9fa8da",
+      "#ce93d8",
+      "#a5d6a7"
+    ],
+    "defaultColor": "#ffd54f",
+    "scale": 0.872,
+    "defaultEase": 2.5,
+    "pageGap": 24,
+    "layout": "right",
+    "immersive": false,
+    "theme": "light",
+    "readingTheme": "white",
+    "readingMode": "vertical",
+    "doublePage": false,
+    "blockSidebarSwipe": true,
+    "mobileLowRes": true,
+    "assistiveExcerpt": true,
+    "excerptPopup": true,
+    "excerptLockColors": false,
+    "excerptAutoExpandRect": true,
+    "appleOcrEngine": true,
+    "ocrSelectionCorrection": false,
+    "accent": "indigo",
+    "autoHighlightOnSelect": false,
+    "autoCardOnHighlight": true,
+    "autoExcerptMinChars": 4,
+    "autoCardOnRegion": true,
+    "autoReview": false,
+    "autoNodeOnCard": true,
+    "tagColors": {},
+    "backupEnabled": true,
+    "replaceNativeReader": true,
+    "handwritingPresets": [
+      {
+        "id": "pen-1",
+        "label": "原子笔 1",
+        "type": "ballpoint",
+        "color": "#000000",
+        "width": 3.4,
+        "opacity": 1,
+        "documentWidth": 3.4,
+        "mindmapWidth": 3.4,
+        "cardWidth": 3.4
+      },
+      {
+        "id": "pen-2",
+        "label": "墨水笔 1",
+        "type": "fountain",
+        "color": "#000000",
+        "width": 2.6,
+        "opacity": 1,
+        "documentWidth": 2.6,
+        "mindmapWidth": 2.6,
+        "cardWidth": 2.6
+      },
+      {
+        "id": "highlight-1",
+        "label": "荧光笔 1",
+        "type": "highlighter",
+        "color": "#ffd54f",
+        "width": 21,
+        "opacity": 0.8,
+        "documentWidth": 21,
+        "mindmapWidth": 21,
+        "cardWidth": 21
+      },
+      {
+        "id": "pencil-1",
+        "label": "铅笔 1",
+        "type": "pencil",
+        "color": "#696969",
+        "width": 1.8,
+        "opacity": 0.85,
+        "documentWidth": 1.8,
+        "mindmapWidth": 1.8,
+        "cardWidth": 1.8
+      }
+    ],
+    "lastBackup": "2026-12-01"
+  },
+  "cards": [
+    {
+      "id": "card-mx1nto1z-azxshh",
+      "docPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "type": "excerpt",
+      "color": "#ffd54f",
+      "front": " Overherero un",
+      "links": [],
+      "tags": [],
+      "anchorAnnId": "ann-mx1nto1q-5t1z16",
+      "page": 1,
+      "createdAt": "2026-11-29"
+    },
+    {
+      "id": "card-mx1o6sl6-nlgb5u",
+      "docPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "type": "excerpt",
+      "color": "#ff8a80",
+      "front": "Völkermo",
+      "links": [],
+      "tags": [],
+      "anchorAnnId": "ann-mx1o6skp-qcq1xz",
+      "page": 1,
+      "createdAt": "2026-11-29"
+    },
+    {
+      "id": "card-mx1o70iy-zpnmqc",
+      "docPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "type": "excerpt",
+      "color": "#ff8a80",
+      "front": "8 führte Deu",
+      "links": [],
+      "tags": [],
+      "anchorAnnId": "ann-mx1o70ik-xxasnt",
+      "page": 1,
+      "createdAt": "2026-11-29"
+    },
+    {
+      "id": "card-mx1o74dr-qp6k07",
+      "docPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "type": "excerpt",
+      "color": "#9fa8da",
+      "front": "n die Volks",
+      "links": [],
+      "tags": [],
+      "anchorAnnId": "ann-mx1o74d6-2rs55g",
+      "page": 1,
+      "createdAt": "2026-11-29"
+    },
+    {
+      "id": "card-mx1o7hl4-dxkpjs",
+      "docPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "type": "excerpt",
+      "color": "#ffd54f",
+      "front": "rten seit fast 1",
+      "links": [],
+      "tags": [],
+      "anchorAnnId": "ann-mx1o7hkk-xanysj",
+      "page": 1,
+      "createdAt": "2026-11-29"
+    },
+    {
+      "id": "card-mx1o7whn-7th6t3",
+      "docPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "type": "excerpt",
+      "color": "#ffd54f",
+      "front": " Overhere",
+      "links": [],
+      "tags": [],
+      "anchorAnnId": "ann-mx1o7wh9-memagn",
+      "page": 1,
+      "createdAt": "2026-11-29"
+    },
+    {
+      "id": "card-mx1pixzo-thx551",
+      "docPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "type": "comment",
+      "color": "#ffd54f",
+      "front": " Overherero un",
+      "links": [],
+      "tags": [],
+      "anchorAnnId": "ann-mx1nto1q-5t1z16",
+      "page": 1,
+      "createdAt": "2026-11-29"
+    },
+    {
+      "id": "card-mx1pl1u0-tugjc7",
+      "docPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "type": "excerpt",
+      "color": "#ffd54f",
+      "front": "[区域摘录]",
+      "links": [],
+      "tags": [],
+      "anchorAnnId": "ann-mx1pl1tk-nrin4j",
+      "page": 1,
+      "image": "_marginstudy-media/db700e96e3507a1d65386370937c431d95f6e2975c3f6de393fc51e21b48fdb3.jpg",
+      "createdAt": "2026-11-29"
+    },
+    {
+      "id": "card-mx1pofwu-wffelm",
+      "docPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "type": "excerpt",
+      "color": "#ff8a80",
+      "front": "Völkermo",
+      "links": [],
+      "tags": [],
+      "anchorAnnId": "ann-mx1o6skp-qcq1xz",
+      "page": 1,
+      "createdAt": "2026-11-29"
+    },
+    {
+      "id": "card-mx1polv5-tbr8xh",
+      "docPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "type": "excerpt",
+      "color": "#ffd54f",
+      "front": "in deu",
+      "links": [],
+      "tags": [],
+      "anchorAnnId": "ann-mx1poluo-xp6cpy",
+      "page": 1,
+      "createdAt": "2026-11-29"
+    },
+    {
+      "id": "card-mx1ptha3-iz2lsy",
+      "docPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "type": "comment",
+      "color": "#ffd54f",
+      "front": " Overherero un",
+      "links": [],
+      "tags": [],
+      "anchorAnnId": "ann-mx1nto1q-5t1z16",
+      "page": 1,
+      "createdAt": "2026-11-29"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "node-mx1nto20-ahigko",
+      "parentId": null,
+      "title": "Deutschland und seine Kolonialverbrechen",
+      "docPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "canvasId": "canvas-mx1nsypt-g6760k",
+      "collapsed": false,
+      "x": -86.86640465321184,
+      "y": 424.6268635645847,
+      "color": "#ffe8d6",
+      "order": 0,
+      "layout": "down"
+    },
+    {
+      "id": "node-mx1nto20-nw9glt",
+      "parentId": "node-mx1nto20-ahigko",
+      "title": " Overherero un",
+      "cardId": "card-mx1nto1z-azxshh",
+      "canvasId": "canvas-mx1nsypt-g6760k",
+      "docPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "collapsed": false,
+      "x": 320,
+      "y": 40,
+      "color": "#ffe8d6",
+      "order": 0,
+      "reference": true
+    },
+    {
+      "id": "node-mx1nwv11-eg9g6t",
+      "parentId": null,
+      "title": "44",
+      "docPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "canvasId": "canvas-mx1nsypt-g6760k",
+      "collapsed": false,
+      "x": 504.11269372093545,
+      "y": 119.46024758570309,
+      "color": "#ffd6e0",
+      "order": 1
+    },
+    {
+      "id": "node-mx1o10zn-qtjuys",
+      "parentId": null,
+      "title": "over",
+      "docPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "canvasId": "canvas-mx1nsypt-g6760k",
+      "collapsed": false,
+      "x": 432.72171976376677,
+      "y": 141.6140569940442,
+      "color": "#d4f5d4",
+      "order": 2
+    },
+    {
+      "id": "node-mx1o6sl7-7jpbjt",
+      "parentId": "node-mx1nto20-ahigko",
+      "title": "Völkermo",
+      "cardId": "card-mx1o6sl6-nlgb5u",
+      "canvasId": "canvas-mx1nsypt-g6760k",
+      "docPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "collapsed": false,
+      "x": 508.286038239292,
+      "y": -113.06985256438446,
+      "color": "#ffd6e0",
+      "order": 1,
+      "reference": true
+    },
+    {
+      "id": "node-mx1o70iz-72f4sn",
+      "parentId": "node-mx1nto20-ahigko",
+      "title": "8 führte Deu",
+      "cardId": "card-mx1o70iy-zpnmqc",
+      "canvasId": "canvas-mx1nsypt-g6760k",
+      "docPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "collapsed": false,
+      "x": 489.199951171875,
+      "y": 215.20001220703125,
+      "color": "#d4f5d4",
+      "order": 2,
+      "reference": true
+    },
+    {
+      "id": "node-mx1o74ds-k2xffg",
+      "parentId": "node-mx1nto20-ahigko",
+      "title": "n die Volks",
+      "cardId": "card-mx1o74dr-qp6k07",
+      "canvasId": "canvas-mx1nsypt-g6760k",
+      "docPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "collapsed": false,
+      "x": 365.30954729018083,
+      "y": 519.1994097818917,
+      "color": "#d4e5ff",
+      "order": 3,
+      "reference": true,
+      "layout": "logic"
+    },
+    {
+      "id": "node-mx1o7hl4-a38sey",
+      "parentId": "node-mx1o74ds-k2xffg",
+      "title": "rten seit fast 1",
+      "cardId": "card-mx1o7hl4-dxkpjs",
+      "canvasId": "canvas-mx1nsypt-g6760k",
+      "docPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "collapsed": false,
+      "x": 360,
+      "y": 680,
+      "color": "#f0d4ff",
+      "order": 0,
+      "reference": true
+    },
+    {
+      "id": "node-mx1o7who-sgsih1",
+      "parentId": "node-mx1nto20-ahigko",
+      "title": " Overhere",
+      "cardId": "card-mx1o7whn-7th6t3",
+      "canvasId": "canvas-mx1nsypt-g6760k",
+      "docPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "collapsed": false,
+      "x": 355.2406793397565,
+      "y": 750.7318246924635,
+      "color": "#fff2cc",
+      "order": 5,
+      "reference": true
+    },
+    {
+      "id": "node-mx1pixzp-xhkpg4",
+      "parentId": "node-mx1nto20-ahigko",
+      "title": " Overherero un",
+      "cardId": "card-mx1pixzo-thx551",
+      "canvasId": "canvas-mx1nsypt-g6760k",
+      "docPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "collapsed": false,
+      "x": 320,
+      "y": 790,
+      "color": "#fff2cc",
+      "order": 5,
+      "reference": true
+    },
+    {
+      "id": "node-mx1pl1u1-0dlnrq",
+      "parentId": "node-mx1nto20-ahigko",
+      "title": "[区域摘录]",
+      "cardId": "card-mx1pl1u0-tugjc7",
+      "canvasId": "canvas-mx1nsypt-g6760k",
+      "docPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "collapsed": false,
+      "x": 320,
+      "y": 940,
+      "color": "#e2f0cb",
+      "order": 6,
+      "reference": true
+    },
+    {
+      "id": "node-mx1pofwv-en0oce",
+      "parentId": "node-mx1nto20-ahigko",
+      "title": "Völkermo",
+      "cardId": "card-mx1pofwu-wffelm",
+      "canvasId": "canvas-mx1nsypt-g6760k",
+      "docPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "collapsed": false,
+      "x": 320,
+      "y": 1090,
+      "color": "#cfe8fc",
+      "order": 7,
+      "reference": true
+    },
+    {
+      "id": "node-mx1polv6-n07pzf",
+      "parentId": "node-mx1nto20-ahigko",
+      "title": "in deu",
+      "cardId": "card-mx1polv5-tbr8xh",
+      "canvasId": "canvas-mx1nsypt-g6760k",
+      "docPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "collapsed": false,
+      "x": 329.60009765625,
+      "y": 1214.7999877929688,
+      "color": "#ffe8d6",
+      "order": 8,
+      "reference": true
+    },
+    {
+      "id": "node-mx1ptha4-myi4s1",
+      "parentId": "node-mx1nto20-ahigko",
+      "title": " Overherero un",
+      "cardId": "card-mx1ptha3-iz2lsy",
+      "canvasId": "canvas-mx1nsypt-g6760k",
+      "docPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "collapsed": false,
+      "x": 320,
+      "y": 1390,
+      "color": "#ffd6e0",
+      "order": 9,
+      "reference": true
+    }
+  ],
+  "edges": [
+    {
+      "from": "node-mx1nwv11-eg9g6t",
+      "to": "node-mx1nto20-nw9glt"
+    }
+  ],
+  "srs": {},
+  "docMeta": {
+    "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf": {
+      "pdfExtendMode": "margin"
+    }
+  },
+  "reviewHistory": {},
+  "reviewLogs": [],
+  "practiceAttempts": [],
+  "reviewPending": [],
+  "cardTemplates": [],
+  "reviewDecks": [],
+  "studySets": [
+    {
+      "id": "study-mx1nsypt-zo21kn",
+      "name": "tes",
+      "docPaths": [
+        "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf"
+      ],
+      "createdAt": "2026-11-29T09:51:15.905Z",
+      "cardIds": [
+        "card-mx1nto1z-azxshh",
+        "card-mx1o6sl6-nlgb5u",
+        "card-mx1o70iy-zpnmqc",
+        "card-mx1o74dr-qp6k07",
+        "card-mx1o7hl4-dxkpjs",
+        "card-mx1o7whn-7th6t3",
+        "card-mx1pixzo-thx551",
+        "card-mx1pl1u0-tugjc7",
+        "card-mx1pofwu-wffelm",
+        "card-mx1polv5-tbr8xh",
+        "card-mx1ptha3-iz2lsy"
+      ],
+      "scene": {
+        "templateId": "standard",
+        "sceneId": "excerpt",
+        "interfaceMode": "scenes"
+      }
+    }
+  ],
+  "canvases": [
+    {
+      "id": "canvas-mx1nsypt-g6760k",
+      "studySetId": "study-mx1nsypt-zo21kn",
+      "name": "主脑图",
+      "createdAt": "2026-11-29T09:51:15.905Z",
+      "lastDocumentPath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "lastVisitedAt": "2026-11-29T10:43:52.306Z"
+    }
+  ],
+  "activeStudySetId": "study-mx1nsypt-zo21kn",
+  "activeCanvasId": "canvas-mx1nsypt-g6760k",
+  "documents": [
+    {
+      "id": "doc-mx1ntjfc-f6dpg2",
+      "path": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "kind": "pdf",
+      "createdAt": "2026-11-29T09:51:42.744Z",
+      "missing": false,
+      "byteSize": 50130,
+      "sha256": "31ae144b89e46bee77773666292a63e14a47f2935b26a984ded71b9505c9b218"
+    }
+  ],
+  "workspaceState": {
+    "tabs": [
+      {
+        "path": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+        "documentId": "doc-mx1ntjfc-f6dpg2",
+        "state": {
+          "filePath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+          "scale": 0.872,
+          "pdfLayout": "single",
+          "pdfContinuous": true,
+          "pdfFitWidth": true,
+          "position": {
+            "page": 1,
+            "pageOffset": 0,
+            "left": 0
+          }
+        }
+      }
+    ],
+    "library": true,
+    "auxiliary": "none",
+    "reader": true,
+    "mindmap": true,
+    "ratio": 0.5,
+    "libraryWidth": 206,
+    "auxiliaryWidth": 440,
+    "auxiliaryWidths": {
+      "cards": 320,
+      "review": 320,
+      "research": 440,
+      "ai": 440
+    },
+    "linkMode": "both",
+    "placement": "left",
+    "tabLimit": 7,
+    "showTabs": true,
+    "documentNavigation": true,
+    "documentNavigationTab": "cards",
+    "bottomMode": "writing",
+    "bottomCollapsed": false,
+    "cleanView": false,
+    "activePath": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf"
+  },
+  "localEvents": [
+    {
+      "id": "local-event-mx1nqgff-5wnmsr",
+      "at": "2026-11-29T09:49:18.891Z",
+      "kind": "loaded",
+      "objectIds": [],
+      "detail": "已读取本地数据；云端状态无法由本插件确认。"
+    },
+    {
+      "id": "local-event-mx1nrcbh-6cgiio",
+      "at": "2026-11-29T09:50:00.221Z",
+      "kind": "loaded",
+      "objectIds": [],
+      "detail": "已读取本地数据；云端状态无法由本插件确认。"
+    },
+    {
+      "id": "local-event-mx1pfm0e-lop194",
+      "at": "2026-11-29T10:36:52.142Z",
+      "kind": "loaded",
+      "objectIds": [],
+      "detail": "已读取本地数据；云端状态无法由本插件确认。"
+    },
+    {
+      "id": "local-event-mx2ri6i9-z84i2a",
+      "at": "2026-11-30T04:22:37.425Z",
+      "kind": "loaded",
+      "objectIds": [],
+      "detail": "已读取本地数据；云端状态无法由本插件确认。"
+    },
+    {
+      "id": "local-event-mx2riodk-xrtggu",
+      "at": "2026-11-30T04:23:00.584Z",
+      "kind": "pending",
+      "objectIds": [],
+      "detail": "本地修改等待保存。"
+    },
+    {
+      "id": "local-event-mx2rir8h-0fgejr",
+      "at": "2026-11-30T04:23:04.289Z",
+      "kind": "pending",
+      "objectIds": [],
+      "detail": "本地修改等待保存。"
+    },
+    {
+      "id": "local-event-mx2wn8pt-od56nd",
+      "at": "2026-11-30T06:46:31.649Z",
+      "kind": "pending",
+      "objectIds": [],
+      "detail": "本地修改等待保存。"
+    },
+    {
+      "id": "local-event-mx2wn9h7-ts59dl",
+      "at": "2026-11-30T06:46:32.635Z",
+      "kind": "saved",
+      "objectIds": [],
+      "detail": "本地数据已落盘。"
+    },
+    {
+      "id": "local-event-mx3bj6vx-ktip2u",
+      "at": "2026-11-30T13:43:16.893Z",
+      "kind": "loaded",
+      "objectIds": [],
+      "detail": "已读取本地数据；云端状态无法由本插件确认。"
+    },
+    {
+      "id": "local-event-mx3bjfg0-zyeboc",
+      "at": "2026-11-30T13:43:27.984Z",
+      "kind": "pending",
+      "objectIds": [],
+      "detail": "本地修改等待保存。"
+    },
+    {
+      "id": "local-event-mx3bjgql-is4oz9",
+      "at": "2026-11-30T13:43:29.661Z",
+      "kind": "saved",
+      "objectIds": [],
+      "detail": "本地数据已落盘。"
+    },
+    {
+      "id": "local-event-mx4p3eqi-pmzur0",
+      "at": "2026-12-01T12:50:41.370Z",
+      "kind": "loaded",
+      "objectIds": [],
+      "detail": "已读取本地数据；云端状态无法由本插件确认。"
+    },
+    {
+      "id": "local-event-mx4p3g7q-xqi3a6",
+      "at": "2026-12-01T12:50:43.286Z",
+      "kind": "pending",
+      "objectIds": [],
+      "detail": "本地修改等待保存。"
+    },
+    {
+      "id": "local-event-mx4p3ims-mlcrpi",
+      "at": "2026-12-01T12:50:46.420Z",
+      "kind": "saved",
+      "objectIds": [],
+      "detail": "本地数据已落盘。"
+    },
+    {
+      "id": "local-event-mx4p5cuj-1l3acr",
+      "at": "2026-12-01T12:52:12.235Z",
+      "kind": "pending",
+      "objectIds": [],
+      "detail": "本地修改等待保存。"
+    },
+    {
+      "id": "local-event-mx4p5n49-lgfw2d",
+      "at": "2026-12-01T12:52:25.545Z",
+      "kind": "saved",
+      "objectIds": [],
+      "detail": "本地数据已落盘。"
+    },
+    {
+      "id": "local-event-mx4p5z3y-s3chkh",
+      "at": "2026-12-01T12:52:41.086Z",
+      "kind": "saved",
+      "objectIds": [],
+      "detail": "本地数据已落盘。"
+    },
+    {
+      "id": "local-event-mx4p6aq9-0maf8q",
+      "at": "2026-12-01T12:52:56.145Z",
+      "kind": "pending",
+      "objectIds": [],
+      "detail": "本地修改等待保存。"
+    },
+    {
+      "id": "local-event-mx4p6m8g-qabc4a",
+      "at": "2026-12-01T12:53:11.056Z",
+      "kind": "saved",
+      "objectIds": [],
+      "detail": "本地数据已落盘。"
+    },
+    {
+      "id": "local-event-mx4p6m9o-pznpc9",
+      "at": "2026-12-01T12:53:11.100Z",
+      "kind": "saved",
+      "objectIds": [
+        "ann-mx1nto1q-5t1z16",
+        "ann-mx1o6skp-qcq1xz",
+        "ann-mx1o70ik-xxasnt",
+        "ann-mx1o74d6-2rs55g",
+        "ann-mx1o7f5r-l1vyh0",
+        "ann-mx1o7hkk-xanysj",
+        "ann-mx1o7wh9-memagn",
+        "ann-mx1pgv6r-dx2wce",
+        "ann-mx1pimox-og5oub",
+        "ann-mx1pl1tk-nrin4j",
+        "ann-mx1pnjjl-8l7arr",
+        "ann-mx1po9se-cuy00h",
+        "ann-mx1poluo-xp6cpy",
+        "ann-mx1ptvx3-9v84bb",
+        "ann-mx1ptwlo-8vx5nm",
+        "ann-mx4p6lqs-6ahvj8"
+      ],
+      "detail": "文档批注已落盘：MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf"
+    },
+    {
+      "id": "local-event-mx4p6m9o-x0b3t4",
+      "at": "2026-12-01T12:53:11.100Z",
+      "kind": "pending",
+      "objectIds": [],
+      "detail": "本地修改等待保存。"
+    },
+    {
+      "id": "local-event-mx4p6pi6-o5jrbm",
+      "at": "2026-12-01T12:53:15.294Z",
+      "kind": "saved",
+      "objectIds": [],
+      "detail": "本地数据已落盘。"
+    },
+    {
+      "id": "local-event-mx4p6yjc-la8ew3",
+      "at": "2026-12-01T12:53:27.000Z",
+      "kind": "pending",
+      "objectIds": [],
+      "detail": "本地修改等待保存。"
+    },
+    {
+      "id": "local-event-mx4p71ix-qijnh1",
+      "at": "2026-12-01T12:53:30.873Z",
+      "kind": "saved",
+      "objectIds": [],
+      "detail": "本地数据已落盘。"
+    },
+    {
+      "id": "local-event-mx8m7l6v-1vksh9",
+      "at": "2026-12-04T06:41:02.215Z",
+      "kind": "loaded",
+      "objectIds": [],
+      "detail": "已读取本地数据；云端状态无法由本插件确认。"
+    },
+    {
+      "id": "local-event-mx8m7l6y-pgd399",
+      "at": "2026-12-04T06:41:02.218Z",
+      "kind": "pending",
+      "objectIds": [],
+      "detail": "本地修改等待保存。"
+    },
+    {
+      "id": "local-event-mx8m7lsk-0011vb",
+      "at": "2026-12-04T06:41:02.996Z",
+      "kind": "saved",
+      "objectIds": [],
+      "detail": "本地数据已落盘。"
+    }
+  ]
+}

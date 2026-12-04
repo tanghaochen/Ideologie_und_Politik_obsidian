@@ -80,15 +80,18 @@
             }
           },
           {
-            "id": "475d0c3a1bbf1dad",
+            "id": "a72f6f9ad8827cf5",
             "type": "leaf",
             "state": {
-              "type": "pdf",
+              "type": "markdown",
               "state": {
-                "file": "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf"
+                "file": "语言学习/德语/单词/生词/26-9.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
               },
-              "icon": "lucide-file-text",
-              "title": "认知天性：让学习轻而易举的心理学规律 彼得布朗"
+              "icon": "lucide-file",
+              "title": "26-9"
             }
           },
           {
@@ -108,24 +111,6 @@
           }
         ],
         "currentTab": 5
-      },
-      {
-        "id": "734a3425f0cdbc35",
-        "type": "tabs",
-        "children": [
-          {
-            "id": "c46d069c542c2096",
-            "type": "leaf",
-            "state": {
-              "type": "excalidraw",
-              "state": {
-                "file": "思想思维心理哲学/阅读/《认知天性》/Drawing 2026-12-04 14.34.22.excalidraw.md"
-              },
-              "icon": "excalidraw-icon",
-              "title": "Drawing 2026-12-04 14.34.22.excalidraw"
-            }
-          }
-        ]
       }
     ],
     "direction": "vertical"
@@ -193,8 +178,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 425.5125274658203,
-    "collapsed": true
+    "width": 425.5125274658203
   },
   "right": {
     "id": "b2bf97bc0c7f8080",
@@ -203,7 +187,6 @@
       {
         "id": "0ed9c27411998641",
         "type": "tabs",
-        "dimension": 67.9902260232132,
         "children": [
           {
             "id": "dd8c0de9236cf3b8",
@@ -286,14 +269,23 @@
               "icon": "highlighter",
               "title": "Annotations"
             }
+          },
+          {
+            "id": "5d0cc246f9ce6369",
+            "type": "leaf",
+            "state": {
+              "type": "excalidraw-sidepanel",
+              "state": {},
+              "icon": "excalidraw-icon",
+              "title": "Excalidraw 侧边面板"
+            }
           }
         ],
-        "currentTab": 5
+        "currentTab": 6
       },
       {
         "id": "28e75bfc7e894da7",
         "type": "tabs",
-        "dimension": 32.0097739767868,
         "children": [
           {
             "id": "c3592eded90586bf",
@@ -368,18 +360,31 @@
       "obsidian-excalidraw-plugin:新建绘图文件": false,
       "realclaudian:Open Claudian": false,
       "notebook-navigator:Notebook Navigator": false,
-      "periodic-notes:Open today": false
+      "periodic-notes:Open today": false,
+      "margin-study:MarginStudy 学习工作区": false
     }
   },
-  "active": "c46d069c542c2096",
+  "active": "a72f6f9ad8827cf5",
   "lastOpenFiles": [
-    "assets/file-20261204143623583.png",
-    "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf",
-    "思想思维心理哲学/阅读/《认知天性》/Drawing 2026-12-04 14.34.22.excalidraw.md",
-    "assets/认知天性：让学习轻而易举的心理学规律 彼得布朗 p26 area.png",
-    "语言学习/德语/公共知识语法/时态/动词的过去时.md",
-    "语言学习/德语/单词/生词/26-9.md",
     "思想思维心理哲学/阅读/思维的利剑/所有标注笔记.md",
+    "语言学习/德语/公共知识语法/时态/动词的过去时.md",
+    "_marginstudy-media/fe1cb1f9565418a851070948b9bd7aa1b9f141120f061f69c0911a41bce8fb0a.jpg",
+    "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf.mstudy.json",
+    "_marginstudy-recovery/pending-annotations-fefb892f14febc9a358f3a485c91d8fdf44466bf955a0be1ea00e5fe1a7c1443-device-rolling-000001.json",
+    "思想思维心理哲学/阅读/《认知天性》/Drawing 2026-12-04 14.34.22.excalidraw.md",
+    "MarginStudyBackups/2026-12-04T06-41-03-252Z-backup-mx8m7lzo-uaqqb7/manifest.json",
+    "MarginStudyBackups/2026-12-04T06-41-03-252Z-backup-mx8m7lzo-uaqqb7/files/MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf.mstudy.json",
+    "MarginStudyBackups/2026-12-04T06-41-03-252Z-backup-mx8m7lzo-uaqqb7/files/_marginstudy-media/db700e96e3507a1d65386370937c431d95f6e2975c3f6de393fc51e21b48fdb3.jpg",
+    "MarginStudyBackups/2026-12-04T06-41-03-252Z-backup-mx8m7lzo-uaqqb7/files/_marginstudy-media",
+    "MarginStudyBackups/2026-12-04T06-41-03-252Z-backup-mx8m7lzo-uaqqb7/files/MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+    "MarginStudyBackups/2026-12-04T06-41-03-252Z-backup-mx8m7lzo-uaqqb7/files/MarginStudyImports",
+    "MarginStudyBackups/2026-12-04T06-41-03-252Z-backup-mx8m7lzo-uaqqb7/data.json",
+    "MarginStudyBackups/2026-12-04T06-41-03-252Z-backup-mx8m7lzo-uaqqb7/files",
+    "MarginStudyBackups/2026-12-04T06-41-03-252Z-backup-mx8m7lzo-uaqqb7",
+    "_marginstudy-media/db700e96e3507a1d65386370937c431d95f6e2975c3f6de393fc51e21b48fdb3.jpg",
+    "assets/file-20261204143623583.png",
+    "assets/认知天性：让学习轻而易举的心理学规律 彼得布朗 p26 area.png",
+    "语言学习/德语/单词/生词/26-9.md",
     "思想思维心理哲学/阅读/简单逻辑学/DW简单逻辑学.md",
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/B1 t2 Onlinehandel und leere Innenstädte – mein Kommentar im Forum.md",
     "思想思维心理哲学/阅读/思维的利剑/思维的利剑·自测题库.md",
@@ -390,35 +395,22 @@
     "Diary/2026/20261128.md",
     "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf.annotations.md",
     "Diary/2026/20261126.md",
-    "思想思维心理哲学/阅读/《认知天性》",
-    "_chk.txt",
-    "思想思维心理哲学/阅读/思维的利剑/_peek.txt",
-    "思想思维心理哲学/阅读/思维的利剑/_cand.txt",
-    "思想思维心理哲学/阅读/思维的利剑/_blocks.json",
     "file:C:/Users/17741/Downloads/注释 (2026-12-3 23-36-29).md",
     "file:C:/Users/17741/Downloads/4.md",
     "file:C:/Users/17741/Downloads/3.md",
     "file:C:/Users/17741/Downloads/2.md",
     "file:C:/Users/17741/Downloads/注释.md",
-    "Diary/_backup/20261203-2335-organize/_diffrep.json",
-    "Diary/2026/sedOGKNqL",
     "Diary/_backup/20261203-2335-organize/20261203.md",
     "Diary/_backup/20261203-2335-organize/20261201.md",
     "Diary/_backup/20261203-2335-organize/20261130.md",
     "Diary/_backup/20261203-2335-organize/20261128.md",
-    "Diary/_backup/20261203-2335-organize",
     "Diary/2026/20261203.md",
     "语言学习/德语/学习记录日记-技巧/leseaufgabe/待做-Ein Unternehmen verändert seine Arbeitszeiten.md",
     "assets/德语关系从句选择总图.png",
     "assets/Designer (36).png",
-    "_AI-Diagrams/Relativsatz关系从句B2.excalidraw",
     "_AI-Diagrams/Relativsatz关系从句B2.png",
     "assets/file-20261203214547456.svg",
     "assets/file-20261203213704993.svg",
-    "assets/Designer (31).png",
-    "assets/Designer (35).png",
-    "assets/Designer (22).png",
-    "assets/file-20261203005252992.png",
     "语言学习/德语/学习记录日记-技巧/2026.canvas",
     "Marginnote/Deutsch.canvas",
     "Marginnote/错题管理.canvas",

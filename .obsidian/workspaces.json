@@ -695,6 +695,7 @@
           {
             "id": "3bc015e7f0f64eeb",
             "type": "tabs",
+            "dimension": 56.62698412698413,
             "children": [
               {
                 "id": "0d6a078a1ca5b16a",
@@ -796,7 +797,26 @@
                 }
               }
             ],
-            "currentTab": 6
+            "currentTab": 5
+          },
+          {
+            "id": "734a3425f0cdbc35",
+            "type": "tabs",
+            "dimension": 43.37301587301587,
+            "children": [
+              {
+                "id": "c46d069c542c2096",
+                "type": "leaf",
+                "state": {
+                  "type": "excalidraw",
+                  "state": {
+                    "file": "思想思维心理哲学/阅读/《认知天性》/Drawing 2026-12-04 14.34.22.excalidraw.md"
+                  },
+                  "icon": "excalidraw-icon",
+                  "title": "Drawing 2026-12-04 14.34.22.excalidraw"
+                }
+              }
+            ]
           }
         ],
         "direction": "vertical"
@@ -864,7 +884,8 @@
           }
         ],
         "direction": "horizontal",
-        "width": 425.5125274658203
+        "width": 425.5125274658203,
+        "collapsed": true
       },
       "right": {
         "id": "b2bf97bc0c7f8080",
@@ -956,8 +977,19 @@
                   "icon": "highlighter",
                   "title": "Annotations"
                 }
+              },
+              {
+                "id": "5d0cc246f9ce6369",
+                "type": "leaf",
+                "state": {
+                  "type": "excalidraw-sidepanel",
+                  "state": {},
+                  "icon": "excalidraw-icon",
+                  "title": "Excalidraw 侧边面板"
+                }
               }
-            ]
+            ],
+            "currentTab": 6
           },
           {
             "id": "28e75bfc7e894da7",
@@ -1040,8 +1072,8 @@
           "periodic-notes:Open today": false
         }
       },
-      "active": "ab09d7e9f9a61b05",
-      "mtime": "2026-12-04T12:07:59+08:00"
+      "active": "c46d069c542c2096",
+      "mtime": "2026-12-04T14:39:59+08:00"
     },
     "生词": {
       "main": {
