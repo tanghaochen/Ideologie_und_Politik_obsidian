@@ -6,7 +6,8 @@
     "语言学习/德语/学习记录日记-技巧/leseaufgabe/PDF材料/Proteinprodukte! ein gefährlicher Trend.pdf": "语言学习/德语/学习记录日记-技巧/leseaufgabe/PDF材料/Proteinprodukte! ein gefährlicher Trend.pdf.annotations.md",
     "web:https://community.obsidian.md/plugins/obsidian-annotator?utm_source=chatgpt.com": "Web annotations ec6be629.md",
     "\u0000annotator-collection:[\"语言学习/德语/学习记录日记-技巧/leseaufgabe/PDF材料/Proteinprodukte! ein gefährlicher Trend.pdf\",\"语言学习/德语/学习记录日记-技巧/leseaufgabe/PDF材料/Proteinprodukte! ein gefährlicher Trend.pdf.annotations.md\"]": "语言学习/德语/学习记录日记-技巧/leseaufgabe/PDF材料/Proteinprodukte! ein gefährlicher Trend.pdf.annotations.md",
-    "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf": "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf.annotations.md"
+    "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf": "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf.annotations.md",
+    "\u0000annotator-collection:[\"思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf\",\"思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf.annotations.md\"]": "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf.annotations.md"
   },
   "reader": {
     "brightness": 100,
@@ -32,12 +33,12 @@
   "remoteHistory": {},
   "nativeDrafts": [],
   "annotationMarkdownSettings": {
-    "includePrefix": false,
+    "includePrefix": true,
     "includePostfix": true,
     "highlightHighlightedText": true
   },
   "customDefaultPath": "",
-  "autoOpen": false,
+  "autoOpen": true,
   "nativeInks": {
     "last": "yellow",
     "style": "highlight",
@@ -66,7 +67,7 @@
     "writeTargetAlias": false,
     "zoteroFolder": "",
     "calibreLibraries": "",
-    "linkTemplate": "“📄{{quote}}” ——{{note}} — {{link}}",
+    "linkTemplate": "“📄{{quote}}” ——{{note}} — {{link}}\n\nloc {{location}}\n",
     "noteHeading": "# Annotations",
     "writeUnder": "",
     "annotationHeadings": false,
