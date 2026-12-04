@@ -73,7 +73,7 @@
   "renameWithRoot": true,
   "headingsOnly": false,
   "quoteListNotes": false,
-  "followActiveNote": true,
+  "followActiveNote": false,
   "spacingScale": 100,
   "fontScale": 100,
   "notesExpanded": true,
@@ -101,6 +101,8 @@
   "colorsInNotes": true,
   "markersInNotes": "dot",
   "widthHandleOnHover": false,
+  "crossGuides": true,
+  "crossHover": true,
   "touchToggles": "always",
   "newNodeName": false,
   "numberByTyping": true,
@@ -120,5 +122,5 @@
   "embedZoom": {
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/eine neue Wohnung Einladung.md|语言学习/德语/学习记录日记-技巧/Lerntagbuch/eine neue Wohnung Einladung.md#": 0.2
   },
-  "lastSeenVersion": "1.4.0"
+  "lastSeenVersion": "1.10.0"
 }

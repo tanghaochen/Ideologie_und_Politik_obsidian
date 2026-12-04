@@ -1,6 +1,7 @@
 {
   "enabled": true,
   "preset": "default",
+  "zebra": false,
   "density": "comfortable",
   "crosshair": "off",
   "formatBar": false,
@@ -14,8 +15,11 @@
   "hideBlankAbove": false,
   "strictStyle": true,
   "cellPadX": 10,
+  "fontSize": 1,
+  "align": "left",
   "whatsNew": true,
+  "optionPresets": [],
   "secretLock": 15,
   "secretKeychain": "",
-  "lastSeenVersion": "0.33.1"
+  "lastSeenVersion": "0.38.0"
 }

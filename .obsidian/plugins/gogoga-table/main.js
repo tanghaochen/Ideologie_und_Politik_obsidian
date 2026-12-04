@@ -23,7 +23,7 @@ __export(main_exports, {
   default: () => TablePlugin
 });
 module.exports = __toCommonJS(main_exports);
-var import_obsidian10 = require("obsidian");
+var import_obsidian11 = require("obsidian");
 
 // src/editor/i18n.ts
 var zh = {
@@ -118,16 +118,22 @@ var zh = {
   color: "\u5E95\u8272",
   noColor: "\u65E0\u5E95\u8272",
   autoWidth: "\u81EA\u52A8\u5217\u5BBD",
+  setColWidth: "\u8BBE\u7F6E\u5217\u5BBD\u2026",
+  colWidthTitle: "\u5217\u5BBD\uFF08\u50CF\u7D20\uFF09",
+  colWidthTitleN: "\u8FD9 {n} \u5217\u7684\u5BBD\u5EA6\uFF08\u50CF\u7D20\uFF09",
+  colWidthHint: "\u586B 40\uFF5E2000 \u4E4B\u95F4\u7684\u6570\uFF0C\u9009\u4E2D\u7684\u5217\u90FD\u8BBE\u6210\u8FD9\u4E2A\u5BBD\u5EA6\u3002",
   clearCell: "\u6E05\u7A7A\u5185\u5BB9",
   mergeCells: "\u5408\u5E76\u5355\u5143\u683C",
   dragToSelect: "\u957F\u6309\u683C\u5B50\u540E\u62D6\u52A8\u53EF\u591A\u9009",
   fill: "\u62D6\u52A8\u6309\u89C4\u5F8B\u586B\u5145\uFF0C\u6309\u4F4F \u2325 \u7167\u6284",
   tableMenu: "\u8868\u683C\u8BBE\u7F6E",
+  fullscreen: "\u5168\u5C4F\u67E5\u770B",
+  exitFullscreen: "\u9000\u51FA\u5168\u5C4F\uFF08Esc\uFF09",
   tableStyle: "\u8FD9\u5F20\u8868\u7684\u6837\u5F0F",
   rowSpacing: "\u884C\u8DDD",
   followSettings: "\u8DDF\u968F\u8BBE\u7F6E",
   style_default: "\u9ED8\u8BA4",
-  style_zebra: "\u6591\u9A6C\u7EB9",
+  zebra: "\u6591\u9A6C\u7EB9\uFF08\u9694\u884C\u6362\u8272\uFF09",
   style_minimal: "\u6781\u7B80\u7EBF",
   style_academic: "\u4E09\u7EBF\u8868",
   textColor: "\u6587\u5B57\u989C\u8272",
@@ -251,8 +257,44 @@ var zh = {
   calClear: "\u6E05\u7A7A",
   notDate: "\u4E0D\u662F\u65E5\u671F\uFF1A\u65E5\u5386\u548C\u6309\u65E5\u671F\u6392\u5E8F\u4E0D\u8BA4\u5B83",
   statusColor: "\u300C{v}\u300D\u7684\u989C\u8272",
+  optEdit: "\u7F16\u8F91\u9009\u9879\u2026",
+  optApplyPreset: "\u5957\u7528\u9884\u8BBE\u2026",
+  optNoPreset: "\u8FD8\u6CA1\u6709\u9884\u8BBE\uFF1A\u5728 gogoga Table \u8BBE\u7F6E\u7684\u300C\u72B6\u6001\u5217\u9884\u8BBE\u300D\u91CC\u6DFB\u52A0\uFF0C\u6216\u5728\u300C\u7F16\u8F91\u9009\u9879\u300D\u91CC\u628A\u8FD9\u4E00\u5217\u5B58\u6210\u9884\u8BBE",
+  optPresetApplied: "\u5DF2\u5957\u7528\u9884\u8BBE\u300C{v}\u300D",
+  optPresetTitle: "\u5957\u7528\u9884\u8BBE\uFF08\u9884\u8BBE\u7684\u9009\u9879\u6309\u9884\u8BBE\u7684\u987A\u5E8F\u3001\u989C\u8272\u6392\u5728\u524D\u9762\uFF09",
+  optPresetNoName: "\u672A\u547D\u540D",
+  optTitle: "\u300C{c}\u300D\u7684\u9009\u9879",
+  optTitleCol: "\u8FD9\u4E00\u5217\u7684\u9009\u9879",
+  optAddPlaceholder: "\u6DFB\u52A0\u9009\u9879\uFF0C\u6309\u56DE\u8F66",
+  optAddBtn: "\u6DFB\u52A0",
+  optHint: "\u62D6\u5DE6\u8FB9\u7684\u628A\u624B\u6392\u987A\u5E8F\uFF0C\u987A\u5E8F\u5C31\u662F\u4E0B\u62C9\u91CC\u7684\u987A\u5E8F\u3002\u6539\u540D\u65F6\u6574\u5217\u5199\u7740\u5B83\u7684\u683C\u5B50\u4E00\u8D77\u6539\uFF0C\u6539\u6210\u5DF2\u6709\u7684\u540D\u5B57\u4F1A\u5E76\u8FDB\u53BB\uFF1B\u5220\u9664\u53EA\u53BB\u6389\u9009\u9879\uFF0C\u4E0D\u6539\u683C\u5B50\u3002",
+  optSavePreset: "\u5B58\u4E3A\u9884\u8BBE",
+  optPresetSaved: "\u5DF2\u5B58\u6210\u9884\u8BBE\u300C{v}\u300D\uFF0C\u53EF\u4EE5\u5728 gogoga Table \u8BBE\u7F6E\u91CC\u6539",
+  optDone: "\u5B8C\u6210",
+  optEmpty: "\u8FD8\u6CA1\u6709\u9009\u9879",
+  optDrag: "\u62D6\u52A8\u6392\u5E8F",
+  optColor: "\u6362\u989C\u8272",
+  optUsed: "{n} \u4E2A\u683C\u5B50\u5728\u7528",
+  optDelete: "\u5220\u9664\u9009\u9879",
+  whyOptInUse: "\u8FD8\u6709 {n} \u4E2A\u683C\u5B50\u5199\u7740\u300C{v}\u300D\uFF0C\u5220\u4E86\u4E5F\u4F1A\u88AB\u6536\u56DE\u6765\uFF1A\u5148\u6539\u6389\u8FD9\u4E9B\u683C\u5B50\uFF0C\u6216\u8005\u628A\u5B83\u6539\u540D\u6210\u522B\u7684\u9009\u9879\u3001\u5E76\u8FDB\u53BB",
+  optMerged: "\u5DF2\u628A\u300C{a}\u300D\u5E76\u8FDB\u300C{b}\u300D",
+  presetSetting: "\u72B6\u6001\u5217\u9884\u8BBE",
+  presetSettingDesc: "\u63D0\u524D\u5B9A\u597D\u5E38\u7528\u7684\u9009\u9879\u548C\u989C\u8272\uFF08\u6BD4\u5982\u300C\u672A\u5F00\u59CB\u3001\u8FDB\u884C\u4E2D\u3001\u5B8C\u6210\u300D\uFF09\u3002\u628A\u4E00\u5217\u8BBE\u6210\u72B6\u6001\u5217\u6216\u591A\u9009\u5217\u65F6\uFF0C\u5217\u6807\u9898\u5BF9\u4E0A\u4E86\u5C31\u81EA\u52A8\u5957\u7528\uFF1B\u4E5F\u53EF\u4EE5\u5728\u5217\u83DC\u5355\u91CC\u300C\u5957\u7528\u9884\u8BBE\u300D\uFF0C\u6216\u5728\u300C\u7F16\u8F91\u9009\u9879\u300D\u91CC\u628A\u73B0\u6210\u7684\u4E00\u5217\u5B58\u6210\u9884\u8BBE\u3002\u6807\u9898\u5BF9\u4E0A\u4E86\u4E5F\u4E0D\u4F1A\u628A\u666E\u901A\u5217\u6539\u6210\u72B6\u6001\u5217\u3002",
+  presetManage: "\u7BA1\u7406\u9884\u8BBE",
+  presetTitle: "\u72B6\u6001\u5217\u9884\u8BBE",
+  presetIntro: "\u628A\u4E00\u5217\u8BBE\u6210\u72B6\u6001\u5217\u6216\u591A\u9009\u5217\u65F6\uFF0C\u6309\u5217\u6807\u9898\u627E\u7B2C\u4E00\u4E2A\u5BF9\u4E0A\u7684\u9884\u8BBE\uFF0C\u9009\u9879\u6309\u8FD9\u91CC\u7684\u987A\u5E8F\u548C\u989C\u8272\u6392\u5728\u524D\u9762\uFF0C\u683C\u5B50\u91CC\u5DF2\u6709\u7684\u503C\u63A5\u5728\u540E\u9762\u3002\u6807\u9898\u53EF\u4EE5\u5199\u51E0\u4E2A\uFF0C\u7528\u9017\u53F7\u9694\u5F00\uFF0C\u4E0D\u5206\u5927\u5C0F\u5199\u3002",
+  presetEmpty: "\u8FD8\u6CA1\u6709\u9884\u8BBE\u3002",
+  presetEq: "\u6807\u9898\u7B49\u4E8E",
+  presetHas: "\u6807\u9898\u5305\u542B",
+  presetTextPlaceholder: "\u6BD4\u5982\uFF1A\u72B6\u6001, Status",
+  presetDelete: "\u5220\u9664\u8FD9\u4E2A\u9884\u8BBE",
+  presetUp: "\u4E0A\u79FB",
+  presetDown: "\u4E0B\u79FB",
+  presetAdd: "\u6DFB\u52A0\u9884\u8BBE",
   defaultText: "\u9ED8\u8BA4\u6587\u5B57\u989C\u8272",
   foldTable: "\u6298\u53E0\u8868\u683C\uFF08\u53EA\u663E\u793A\u8868\u5934\uFF09",
+  lockColWidth: "\u9501\u5B9A\u5217\u5BBD",
+  whyColLocked: "\u5217\u5BBD\u5DF2\u9501\u5B9A\uFF1A\u5728\u8868\u683C\u83DC\u5355\u91CC\u53D6\u6D88\u300C\u9501\u5B9A\u5217\u5BBD\u300D\u540E\u624D\u80FD\u6539",
   unfoldRows: "\u25B8 \u5C55\u5F00 {n} \u884C",
   headerColumn: "\u7B2C\u4E00\u5217\u4F5C\u4E3A\u6807\u9898\u5217",
   freezeHeaderCol: "\u51BB\u7ED3\u6807\u9898\u5217\uFF08\u5DE6\u53F3\u6EDA\u52A8\u65F6\u4E0D\u52A8\uFF09",
@@ -293,7 +335,21 @@ var zh = {
   whySortEnc: "\u52A0\u5BC6\u5217\u4E0D\u80FD\u6392\u5E8F",
   whySortMerge: "\u6709\u8DE8\u884C\u5408\u5E76\u7684\u683C\u5B50\uFF0C\u6392\u5E8F\u4F1A\u628A\u5B83\u62C6\u4E71\u3002\u5148\u53D6\u6D88\u5408\u5E76\u518D\u6392\u5E8F",
   whyMergeHead: "\u9009\u533A\u8DE8\u8FC7\u4E86\u8868\u5934\uFF0C\u8868\u5934\u548C\u6570\u636E\u884C\u4E0D\u80FD\u5408\u5E76\u5728\u4E00\u8D77",
-  whyCheckboxMulti: "\u9009\u4E2D\u4E86\u591A\u4E2A\u683C\u5B50\uFF0C\u52FE\u9009\u6846\u4E00\u6B21\u53EA\u80FD\u52A0\u5230\u4E00\u4E2A\u683C\u5B50"
+  whyCheckboxMulti: "\u9009\u4E2D\u4E86\u591A\u4E2A\u683C\u5B50\uFF0C\u52FE\u9009\u6846\u4E00\u6B21\u53EA\u80FD\u52A0\u5230\u4E00\u4E2A\u683C\u5B50",
+  insertLink: "\u63D2\u5165\u8D85\u94FE\u63A5",
+  searchRows: "\u5728\u8868\u683C\u91CC\u641C\u7D22",
+  filterPlaceholder: "\u641C\u7D22\u8FD9\u5F20\u8868\uFF0C\u53EA\u663E\u793A\u5BF9\u4E0A\u7684\u884C",
+  filterCount: "{n} / {total} \u884C",
+  filterTotalNote: " \xB7 \u5408\u8BA1\u6309\u5168\u90E8\u884C\u7B97",
+  filterClose: "\u5173\u95ED\u641C\u7D22",
+  whyFiltering: "\u641C\u7D22\u65F6\u4E0D\u80FD\u505A\u8FD9\u4E2A\u64CD\u4F5C\uFF1A\u4F1A\u6539\u5230\u85CF\u8D77\u6765\u7684\u884C\u3002\u5148\u5173\u6389\u641C\u7D22",
+  cmd_search_rows: "\u5728\u8868\u683C\u91CC\u641C\u7D22\uFF08\u53EA\u663E\u793A\u5BF9\u4E0A\u7684\u884C\uFF09",
+  whyLinkMulti: "\u9009\u4E2D\u4E86\u591A\u4E2A\u683C\u5B50\uFF0C\u94FE\u63A5\u4E00\u6B21\u53EA\u80FD\u52A0\u5230\u4E00\u4E2A\u683C\u5B50",
+  whyLinkLines: "\u9009\u4E2D\u7684\u6587\u5B57\u8DE8\u4E86\u597D\u51E0\u884C\uFF0C\u94FE\u63A5\u53EA\u80FD\u653E\u5728\u4E00\u884C\u91CC",
+  editCut: "\u526A\u5207",
+  editCopy: "\u590D\u5236",
+  editPaste: "\u7C98\u8D34",
+  editSelectAll: "\u5168\u9009"
 };
 var en = {
   insertRowAbove: "Insert row above",
@@ -387,16 +443,22 @@ var en = {
   color: "Background",
   noColor: "No background",
   autoWidth: "Auto width",
+  setColWidth: "Set column width\u2026",
+  colWidthTitle: "Column width (px)",
+  colWidthTitleN: "Width of these {n} columns (px)",
+  colWidthHint: "Enter a number from 40 to 2000; every selected column gets this width.",
   clearCell: "Clear contents",
   mergeCells: "Merge cells",
   dragToSelect: "Press and hold a cell, then drag to select more",
   fill: "Drag to fill a series, hold \u2325 to copy",
   tableMenu: "Table options",
+  fullscreen: "View full screen",
+  exitFullscreen: "Exit full screen (Esc)",
   tableStyle: "Style for this table",
   rowSpacing: "Row spacing",
   followSettings: "Follow settings",
   style_default: "Default",
-  style_zebra: "Zebra",
+  zebra: "Zebra stripes",
   style_minimal: "Minimal",
   style_academic: "Three-line",
   textColor: "Text color",
@@ -520,8 +582,44 @@ var en = {
   calClear: "Clear",
   notDate: "Not a date: the calendar and date sorting skip it",
   statusColor: "Color of \u201C{v}\u201D",
+  optEdit: "Edit options\u2026",
+  optApplyPreset: "Apply preset\u2026",
+  optNoPreset: "No presets yet: add one under Status column presets in gogoga Table settings, or save this column's options from Edit options",
+  optPresetApplied: "Applied preset \u201C{v}\u201D",
+  optPresetTitle: "Apply preset (its options come first, in its order and colors)",
+  optPresetNoName: "Untitled",
+  optTitle: "Options of \u201C{c}\u201D",
+  optTitleCol: "Options of this column",
+  optAddPlaceholder: "Add an option, press Enter",
+  optAddBtn: "Add",
+  optHint: "Drag the handles to reorder; this is the order in the dropdown. Renaming changes every cell in the column that uses it, and renaming to an existing option merges them. Deleting only removes the option, not the cells' text.",
+  optSavePreset: "Save as preset",
+  optPresetSaved: "Saved as preset \u201C{v}\u201D. You can change it in gogoga Table settings",
+  optDone: "Done",
+  optEmpty: "No options yet",
+  optDrag: "Drag to reorder",
+  optColor: "Change color",
+  optUsed: "Used in {n} cells",
+  optDelete: "Delete option",
+  whyOptInUse: "{n} cells still say \u201C{v}\u201D, so it would come right back. Change those cells first, or rename it to another option to merge them",
+  optMerged: "Merged \u201C{a}\u201D into \u201C{b}\u201D",
+  presetSetting: "Status column presets",
+  presetSettingDesc: "Set up options and colors you use often (like Not started, In progress, Done). When you turn a column into a status or multi-select column and its header matches, the preset is applied. You can also use Apply preset in the column menu, or save an existing column from Edit options. A matching header never turns a plain column into a status column by itself.",
+  presetManage: "Manage presets",
+  presetTitle: "Status column presets",
+  presetIntro: "When a column becomes a status or multi-select column, the first preset whose header rule matches is applied: its options come first in this order and these colors, followed by values already in the cells. Separate several headers with commas; case doesn't matter.",
+  presetEmpty: "No presets yet.",
+  presetEq: "Header is",
+  presetHas: "Header contains",
+  presetTextPlaceholder: "e.g. Status, \u72B6\u6001",
+  presetDelete: "Delete this preset",
+  presetUp: "Move up",
+  presetDown: "Move down",
+  presetAdd: "Add preset",
   defaultText: "Default text color",
   foldTable: "Fold table (header only)",
+  lockColWidth: "Lock column widths",
+  whyColLocked: 'Column widths are locked: turn off "Lock column widths" in the table menu first',
   unfoldRows: "\u25B8 Show {n} rows",
   headerColumn: "First column as header",
   freezeHeaderCol: "Freeze header column (stays put when scrolling sideways)",
@@ -562,7 +660,21 @@ var en = {
   whySortEnc: "Encrypted columns can't be sorted",
   whySortMerge: "Cells merged across rows would be broken apart by sorting. Unmerge them first",
   whyMergeHead: "The selection crosses the header; header and data cells can't be merged together",
-  whyCheckboxMulti: "Several cells are selected; a checkbox can only be added to one cell at a time"
+  whyCheckboxMulti: "Several cells are selected; a checkbox can only be added to one cell at a time",
+  insertLink: "Insert link",
+  searchRows: "Search this table",
+  filterPlaceholder: "Search this table, show matching rows",
+  filterCount: "{n} / {total} rows",
+  filterTotalNote: " \xB7 totals count all rows",
+  filterClose: "Close search",
+  whyFiltering: "Not available while searching: it would change hidden rows. Close the search first",
+  cmd_search_rows: "Search this table (show matching rows)",
+  whyLinkMulti: "Several cells are selected; a link can only be added to one cell at a time",
+  whyLinkLines: "The selected text spans several lines; a link has to stay on one line",
+  editCut: "Cut",
+  editCopy: "Copy",
+  editPaste: "Paste",
+  editSelectAll: "Select all"
 };
 var lang = "en";
 function setLanguage(code) {
@@ -1104,7 +1216,7 @@ var CELL_COLORS = ["gray", "red", "orange", "yellow", "green", "blue", "purple"]
 var CALCS = ["sum", "avg", "count", "max", "min"];
 var VALIGNS = ["middle", "bottom"];
 var CURRENCIES = ["\xA5", "$", "\u20AC", "\xA3"];
-var TABLE_STYLES = ["default", "zebra", "minimal", "academic"];
+var TABLE_STYLES = ["default", "minimal", "academic"];
 var TABLE_DENSITIES = ["comfortable", "compact"];
 var FONT_SIZES = [0.75, 0.85, 1, 1.15, 1.3];
 var fontSizeOk = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0.5 && v <= 3;
@@ -1260,7 +1372,7 @@ function sanitizeMeta(raw) {
     if (Object.keys(bg).length) meta.bg = bg;
     else delete meta.bg;
   }
-  if (raw.fs !== void 0 && (!fontSizeOk(raw.fs) || raw.fs === 1)) delete meta.fs;
+  if (raw.fs !== void 0 && !fontSizeOk(raw.fs)) delete meta.fs;
   if (raw.fz !== void 0) {
     const fz = {};
     if (raw.fz && typeof raw.fz === "object" && !Array.isArray(raw.fz)) {
@@ -1271,6 +1383,11 @@ function sanitizeMeta(raw) {
     if (Object.keys(fz).length) meta.fz = fz;
     else delete meta.fz;
   }
+  if (raw.style === "zebra") {
+    delete meta.style;
+    if (raw.zebra === void 0) meta.zebra = 1;
+  }
+  if (raw.zebra !== void 0 && raw.zebra !== 0 && raw.zebra !== 1) delete meta.zebra;
   if (raw.style !== void 0 && !TABLE_STYLES.includes(raw.style)) delete meta.style;
   if (raw.density !== void 0 && !TABLE_DENSITIES.includes(raw.density)) delete meta.density;
   if (raw.merge !== void 0) {
@@ -1349,7 +1466,6 @@ function metaToWrite(meta, cols) {
   if (out.bg && !Object.keys(out.bg).length) delete out.bg;
   if (out.fg && !Object.keys(out.fg).length) delete out.fg;
   if (out.fz && !Object.keys(out.fz).length) delete out.fz;
-  if (out.fs === 1) delete out.fs;
   for (const key of ["calc", "opts", "va", "ty"]) {
     const a = out[key];
     if (!a) continue;
@@ -1845,8 +1961,8 @@ function nameOk(name) {
   return !!name && !/[{}]/.test(name);
 }
 function renameInFormula(src, from, to) {
-  const esc2 = from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return src.replace(new RegExp(`[{\uFF5B]\\s*${esc2}\\s*[}\uFF5D]`, "g"), () => `{${to}}`);
+  const esc3 = from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return src.replace(new RegExp(`[{\uFF5B]\\s*${esc3}\\s*[}\uFF5D]`, "g"), () => `{${to}}`);
 }
 function prettyOps(src) {
   return src.replace(/\*/g, "\xD7").replace(/\//g, "\xF7");
@@ -2113,9 +2229,9 @@ function fontSizeOf(t2, r, c) {
   return t2.meta.fz?.[cellRef(r, c)] ?? null;
 }
 function setTableFontSize(t2, size) {
-  if ((t2.meta.fs ?? null) === (size === 1 ? null : size)) return t2;
+  if ((t2.meta.fs ?? null) === size) return t2;
   const n = cloneTable(t2);
-  if (size && size !== 1) n.meta.fs = size;
+  if (size) n.meta.fs = size;
   else delete n.meta.fs;
   return n;
 }
@@ -2256,6 +2372,10 @@ function setTableLook(t2, look) {
     if (look.density) n.meta.density = look.density;
     else delete n.meta.density;
   }
+  if (look.zebra !== void 0) {
+    if (look.zebra === null) delete n.meta.zebra;
+    else n.meta.zebra = look.zebra ? 1 : 0;
+  }
   return n;
 }
 function setFolded(t2, on) {
@@ -2264,6 +2384,13 @@ function setFolded(t2, on) {
   const n = cloneTable(t2);
   if (on) n.meta.fold = 1;
   else delete n.meta.fold;
+  return n;
+}
+function setColLock(t2, on) {
+  if (on === (t2.meta.lock === 1)) return t2;
+  const n = cloneTable(t2);
+  if (on) n.meta.lock = 1;
+  else delete n.meta.lock;
   return n;
 }
 function alignAll(t2, a) {
@@ -2865,6 +2992,177 @@ function subTable(t2, rect) {
     style: { ...t2.style }
   };
   return keepWorkingFormulas(sub);
+}
+
+// src/core/rowfilter.ts
+function searchText(md) {
+  if (md.includes("%%\u{1F510}")) return "";
+  return md.replace(/%%[\s\S]*?%%/g, " ").replace(/!?\[\[([^\]|]*)(?:\|([^\]]*))?\]\]/g, (_, target, alias) => ` ${alias ?? ""} ${target} `).replace(/!?\[([^\]]*)\]\(([^)]*)\)/g, " $1 $2 ").replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "").replace(/\\\|/g, "|").replace(/(\*\*|__|~~|==|`)/g, "").replace(/\s+/g, " ").trim();
+}
+function filterRows(t2, query) {
+  const q = query.trim().toLocaleLowerCase();
+  if (!q) return null;
+  const rows = rowCount(t2);
+  const cols = colCount(t2);
+  const head = headRows(t2);
+  const total = hasTotal(t2) && rows - 1 >= head ? rows - 1 : -1;
+  const parent = Array.from({ length: rows }, (_, i) => i);
+  const root = (i) => parent[i] === i ? i : parent[i] = root(parent[i]);
+  const ms = merges(t2);
+  for (const m of ms) for (let r = m.r1 + 1; r <= m.r2; r++) parent[root(r)] = root(m.r1);
+  const hit = /* @__PURE__ */ new Set();
+  for (let r = head; r < rows; r++) {
+    if (r === total) continue;
+    for (let c = 0; c < cols; c++) {
+      const m = ms.find((x) => r >= x.r1 && r <= x.r2 && c >= x.c1 && c <= x.c2);
+      if (m && (m.r1 !== r || m.c1 !== c)) continue;
+      if (searchText(t2.cells[r][c] ?? "").toLocaleLowerCase().includes(q)) {
+        hit.add(root(r));
+        break;
+      }
+    }
+  }
+  const shown = /* @__PURE__ */ new Set();
+  for (let r = 0; r < rows; r++) if (r < head || r === total || hit.has(root(r))) shown.add(r);
+  return shown;
+}
+function safeWhileFiltered(prev, next, shown) {
+  if (rowCount(prev) !== rowCount(next) || colCount(prev) !== colCount(next)) return false;
+  for (let r = 0; r < rowCount(prev); r++) {
+    if (shown.has(r)) continue;
+    const a = prev.cells[r];
+    const b = next.cells[r];
+    if (a === b) continue;
+    for (let c = 0; c < colCount(prev); c++) if ((a[c] ?? "") !== (b[c] ?? "")) return false;
+  }
+  return true;
+}
+
+// src/core/options.ts
+function cleanPresets(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (const x of raw) {
+    if (!x || typeof x !== "object") continue;
+    const o = x;
+    const opts = [];
+    if (Array.isArray(o.opts))
+      for (const y of o.opts) {
+        const v = typeof y?.v === "string" ? cleanOptionName(y.v) : "";
+        const c = y?.color;
+        if (v && !opts.some((z) => z.v === v)) opts.push({ v, color: CELL_COLORS.includes(c) ? c : "gray" });
+      }
+    out.push({ match: o.match === "has" ? "has" : "eq", text: typeof o.text === "string" ? o.text : "", opts });
+  }
+  return out;
+}
+function cleanOptionName(v, multi = false) {
+  let s = v.replace(/[\r\n]+/g, " ").replace(/\|/g, "\uFF5C").trim();
+  if (multi) s = s.replace(/[,，、]/g, " ").replace(/\s+/g, " ").trim();
+  return s;
+}
+function optionEntries(t2, c) {
+  return Object.entries(t2.meta.opts?.[c] ?? {}).map(([v, color]) => ({ v, color }));
+}
+function optionUsage(t2, c) {
+  const multi = t2.meta.ty?.[c]?.t === "multi";
+  const out = /* @__PURE__ */ new Map();
+  for (const r of dataCells(t2, c)) {
+    const raw = t2.cells[r]?.[c] ?? "";
+    for (const v of multi ? splitTags(raw) : [raw.trim()]) if (v) out.set(v, (out.get(v) ?? 0) + 1);
+  }
+  return out;
+}
+function withOpts(t2, c, entries) {
+  const n = cloneTable(t2);
+  const opts = Array.from({ length: colCount(n) }, (_, i) => n.meta.opts?.[i] ?? null);
+  const m = {};
+  for (const e of entries) if (e.v && !(e.v in m)) m[e.v] = e.color;
+  opts[c] = m;
+  n.meta.opts = opts;
+  return n;
+}
+function nextColor(entries) {
+  const used = new Set(entries.map((e) => e.color));
+  return OPT_COLORS.find((x) => !used.has(x)) ?? OPT_COLORS[entries.length % OPT_COLORS.length];
+}
+function addOption(t2, c, value, color) {
+  if (!t2.meta.opts?.[c]) return t2;
+  const v = cleanOptionName(value, t2.meta.ty?.[c]?.t === "multi");
+  const cur = optionEntries(t2, c);
+  if (!v || cur.some((e) => e.v === v)) return t2;
+  return withOpts(t2, c, [...cur, { v, color: color ?? nextColor(cur) }]);
+}
+function removeOption(t2, c, value) {
+  const cur = optionEntries(t2, c);
+  if (!cur.some((e) => e.v === value)) return t2;
+  return withOpts(
+    t2,
+    c,
+    cur.filter((e) => e.v !== value)
+  );
+}
+function moveOption(t2, c, from, to) {
+  const cur = optionEntries(t2, c);
+  if (from === to || from < 0 || to < 0 || from >= cur.length || to >= cur.length) return t2;
+  const [x] = cur.splice(from, 1);
+  cur.splice(to, 0, x);
+  return withOpts(t2, c, cur);
+}
+function renameOption(t2, c, from, toRaw) {
+  const multi = t2.meta.ty?.[c]?.t === "multi";
+  const to = cleanOptionName(toRaw, multi);
+  const cur = optionEntries(t2, c);
+  if (!to || to === from || !cur.some((e) => e.v === from)) return t2;
+  const merge = cur.some((e) => e.v === to);
+  const entries = merge ? cur.filter((e) => e.v !== from) : cur.map((e) => e.v === from ? { v: to, color: e.color } : e);
+  const n = withOpts(t2, c, entries);
+  for (const r of dataCells(n, c)) {
+    const raw = n.cells[r][c] ?? "";
+    if (multi) {
+      const tags = splitTags(raw);
+      if (!tags.includes(from)) continue;
+      const next = [];
+      for (const x of tags.map((y) => y === from ? to : y)) if (!next.includes(x)) next.push(x);
+      n.cells[r][c] = joinTags(next);
+    } else if (raw.trim() === from) n.cells[r][c] = to;
+  }
+  return n;
+}
+function recolorOption(t2, c, value, color) {
+  const cur = optionEntries(t2, c);
+  const e = cur.find((x) => x.v === value);
+  if (!e || e.color === color) return t2;
+  return withOpts(
+    t2,
+    c,
+    cur.map((x) => x.v === value ? { v: x.v, color } : x)
+  );
+}
+function headerKey(text) {
+  return text.replace(/\[\[([^\]|]*\|)?([^\]]*)\]\]/g, "$2").replace(/<[^>]+>/g, "").replace(/[*_~=`]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+}
+function presetMatches(p, header) {
+  const h = headerKey(header);
+  if (!h) return false;
+  return p.text.split(/[,，、]/).map(headerKey).filter(Boolean).some((k) => p.match === "has" ? h.includes(k) : h === k);
+}
+function presetFor(presets, t2, c) {
+  const header = columnNames(t2)[c] ?? "";
+  return presets.find((p) => p.opts.length && presetMatches(p, header)) ?? null;
+}
+function applyPreset(t2, c, p) {
+  if (!t2.meta.opts?.[c]) return t2;
+  const multi = t2.meta.ty?.[c]?.t === "multi";
+  const head = p.opts.map((o) => ({ v: cleanOptionName(o.v, multi), color: o.color })).filter((o) => o.v);
+  const rest = optionEntries(t2, c).filter((e) => !head.some((h) => h.v === e.v));
+  const next = [...head, ...rest];
+  const cur = optionEntries(t2, c);
+  if (next.length === cur.length && next.every((e, i) => e.v === cur[i].v && e.color === cur[i].color)) return t2;
+  return withOpts(t2, c, next);
+}
+function presetFromColumn(t2, c) {
+  return { match: "eq", text: columnNames(t2)[c] ?? "", opts: optionEntries(t2, c) };
 }
 
 // src/core/image-viewer.ts
@@ -4385,11 +4683,22 @@ var V_ICONS = { top: "align-vertical-justify-start", middle: "align-vertical-jus
 function keepBlankLines(md) {
   if (!md.includes("\n")) return md;
   const lines = md.split("\n");
+  const MARK = /^\s*(?:[-*+]|\d{1,9}[.)])(?:\s|$)|^\s*>/;
   let fence = false;
+  let inList = false;
   return lines.map((l, i) => {
     if (/^\s*(```|~~~)/.test(l)) fence = !fence;
-    if (fence || l.trim()) return l;
-    return i === lines.length - 1 ? "&#8203;" : "&nbsp;";
+    if (fence) return l;
+    if (l.trim()) {
+      if (MARK.test(l)) inList = true;
+      else if (i > 0 && !lines[i - 1].trim() && !/^\s/.test(l)) inList = false;
+      return l;
+    }
+    const hold = i === lines.length - 1 ? "&#8203;" : "&nbsp;";
+    if (!inList || i > 0 && !lines[i - 1].trim()) return hold;
+    const next = lines.slice(i + 1).find((x) => x.trim());
+    return next === void 0 || !/^\s/.test(next) && !MARK.test(next) ? `
+${hold}` : hold;
   }).join("\n");
 }
 function hardBreaks(md) {
@@ -4472,15 +4781,23 @@ var TABLE_COMMANDS = [
   "align-right",
   "select-row",
   "select-col",
-  "toggle-checkbox"
+  "toggle-checkbox",
+  "search-rows"
 ];
+var FILTER_BLOCKED_ICONS = /* @__PURE__ */ new Set(["arrow-up-to-line", "arrow-down-to-line", "arrow-left-to-line", "arrow-right-to-line", "copy-plus", "arrow-up", "arrow-down", "arrow-left", "arrow-right", "trash-2", "arrow-down-a-z", "arrow-up-z-a", "combine", "split"]);
 function popupParent(doc) {
   if (doc.body.classList.contains("is-mobile")) return doc.querySelector(".app-container") ?? doc.body;
   return doc.body;
 }
-var TableEditor = class {
+var TableEditor = class _TableEditor {
   constructor(parent, table, host) {
     this.host = host;
+    /** 表格右上角的全屏查看按钮（宿主不支持全屏、或自己就在全屏里时没有） */
+    this.fsBtn = null;
+    /** 开着的全屏层：另画的那一张表，宿主改了表时一起更新 */
+    this.fs = null;
+    /** 自己就是全屏层里的那一张 */
+    this.inFullscreen = false;
     /** 表格按从右到左排（Obsidian 设置「从右到左」、笔记或段落 dir=rtl，#23）：横向的计算都翻过来 */
     this.rtl = false;
     this.sel = null;
@@ -4517,6 +4834,8 @@ var TableEditor = class {
     this.typed = false;
     /** 上次弹菜单的位置（列类型的二级菜单在同一处打开） */
     this.menuAt = { x: 0, y: 0 };
+    /** 关掉浮层前要做的事（编辑选项面板：提交没提交的改名）；换浮层时清掉 */
+    this.popoverFlush = null;
     this.resize = null;
     this.destroyed = false;
     /** 横向滚动条占的高度（覆盖式滚动条是 0） */
@@ -4528,6 +4847,12 @@ var TableEditor = class {
     this.fitScale = 1;
     /** 上一次长按开菜单的时间（安卓随后还会来一次右键事件，忽略掉） */
     this.longPressAt = -Infinity;
+    /** 表格里搜索（#24）：表格上面的搜索栏；关着是 null */
+    this.filterBar = null;
+    /** 搜索着时要显示的行（含表头、合计行）；没在搜或搜索框是空的为 null。只影响显示，不写进笔记 */
+    this.shown = null;
+    /** 上次筛选时表有几行：行数变了（外面插删了行）才重新筛 */
+    this.shownRowsAt = 0;
     this.cleanups = [];
     this.outer = null;
     /** 找外面的滚动区（watchScroll 里定义；挂到页面上以前找不到，之后再试） */
@@ -4596,6 +4921,15 @@ var TableEditor = class {
     this.cornerBtn.setAttribute("aria-label", t("tableMenu"));
     if (this.host.setIcon) this.host.setIcon(this.cornerBtn, "table-2");
     else this.cornerBtn.textContent = "\u25A6";
+    if (host.fullscreen) {
+      this.fsBtn = this.root.appendChild(doc.createElement("button"));
+      this.fsBtn.setAttribute("type", "button");
+      this.fsBtn.className = "ggt-fs-btn";
+      this.fsBtn.tabIndex = -1;
+      this.fsBtn.setAttribute("aria-label", t("fullscreen"));
+      if (this.host.setIcon) this.host.setIcon(this.fsBtn, "maximize-2");
+      else this.fsBtn.textContent = "\u2922";
+    }
     this.colHandle = this.handle("ggt-col-handle", t("colMenu"), "grip-horizontal");
     this.addButton("ggt-add-col", t("addCol"), () => this.apply(insertCol(this.table, colCount(this.table)), { r: this.sel?.r ?? 0, c: colCount(this.table) }));
     this.addButton("ggt-add-row", t("addRow"), () => this.apply(insertRow(this.table, rowCount(this.table)), { r: rowCount(this.table), c: this.sel?.c ?? 0 }));
@@ -4625,6 +4959,7 @@ var TableEditor = class {
   // ---------- 对外 ----------
   /** 宿主那边的表变了（比如撤销、别处改了文件） */
   update(table) {
+    this.fs?.twin.update(table);
     if (sameTable(table, this.table)) {
       this.table = table;
       return;
@@ -4634,10 +4969,90 @@ var TableEditor = class {
       return;
     }
     this.table = table;
+    this.refilter();
     this.render();
   }
   getTable() {
     return this.table;
+  }
+  /**
+   * 全屏查看这张表（#26）：笔记上面盖一层变暗的底，中间一张大卡片（手机上铺满），里面另画一张，
+   * 列宽不受笔记的行宽限制，宽表格能铺开看。里面照样能改（只读的还是只读），改动走同一个宿主写回；
+   * Esc（没在编辑格子、没开菜单时）、右上角 ×、点卡片外面变暗的地方都能关
+   */
+  openFullscreen() {
+    if (this.fs || this.inFullscreen || this.destroyed || !this.host.fullscreen) return;
+    if (this.editing) this.commit();
+    this.closePopover();
+    const doc = this.root.ownerDocument;
+    const layer = doc.body.appendChild(doc.createElement("div"));
+    layer.className = "ggt-fs-layer";
+    layer.tabIndex = -1;
+    const card = layer.appendChild(doc.createElement("div"));
+    card.className = "ggt-fs-card";
+    const bar = card.appendChild(doc.createElement("div"));
+    bar.className = "ggt-fs-bar";
+    const title = bar.appendChild(doc.createElement("div"));
+    title.className = "ggt-fs-title";
+    title.textContent = this.host.docTitle?.() ?? "";
+    const close = bar.appendChild(doc.createElement("button"));
+    close.setAttribute("type", "button");
+    close.className = "ggt-fs-close";
+    close.setAttribute("aria-label", t("exitFullscreen"));
+    if (this.host.setIcon) this.host.setIcon(close, "x");
+    else close.textContent = "\xD7";
+    const body = card.appendChild(doc.createElement("div"));
+    body.className = "ggt-fs-body";
+    const host = Object.create(this.host);
+    host.fullscreen = void 0;
+    host.onLeave = (where) => {
+      if (where === "escape") this.closeFullscreen();
+    };
+    host.indentTable = void 0;
+    host.canIndentTable = void 0;
+    host.onDeleteTable = this.host.onDeleteTable ? () => {
+      this.closeFullscreen();
+      this.host.onDeleteTable?.();
+    } : void 0;
+    const twin = new _TableEditor(body, this.table, host);
+    twin.inFullscreen = true;
+    twin.root.classList.add("is-fs");
+    layer.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Escape" || ev.defaultPrevented || ev.isComposing) return;
+      ev.preventDefault();
+      this.closeFullscreen();
+    });
+    for (const type of ["keydown", "keyup", "keypress", "pointerdown", "mousedown", "click", "dblclick", "contextmenu", "paste", "copy", "cut"]) {
+      layer.addEventListener(type, (ev) => ev.stopPropagation());
+    }
+    close.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      this.closeFullscreen();
+    });
+    let downOut = false;
+    layer.addEventListener("pointerdown", (ev) => {
+      downOut = ev.target === layer;
+    });
+    layer.addEventListener("click", (ev) => {
+      if (downOut && ev.target === layer) this.closeFullscreen();
+      downOut = false;
+    });
+    this.fs = { layer, twin, cleanup: this.host.fullscreen?.(twin) ?? (() => {
+    }) };
+    layer.focus({ preventScroll: true });
+  }
+  /** 关掉全屏层（没开着就什么都不做） */
+  closeFullscreen() {
+    const fs = this.fs;
+    if (!fs) return;
+    this.fs = null;
+    fs.cleanup();
+    fs.twin.destroy();
+    fs.layer.remove();
+  }
+  /** 全屏开着没有（给宿主、测试用） */
+  isFullscreen() {
+    return !!this.fs;
   }
   select(r, c) {
     this.revealRow(r);
@@ -4696,6 +5111,9 @@ var TableEditor = class {
     const rows = r.r2 - r.r1 + 1;
     const cols = r.c2 - r.c1 + 1;
     switch (id) {
+      case "search-rows":
+        this.openFilter();
+        return true;
       case "insert-row-above":
         if (r.r1 === 0) return false;
         this.apply(insertRows(tb, r.r1, rows), { r: r.r1, c: p.c });
@@ -4816,6 +5234,7 @@ var TableEditor = class {
     searchMarkCell = el;
   }
   destroy() {
+    this.closeFullscreen();
     this.hideFormatBar();
     this.hideMobileBar();
     if (lastActive === this) lastActive = null;
@@ -5047,15 +5466,32 @@ var TableEditor = class {
     }
     this.root.classList.add("is-sd");
   }
+  /** 这张表现在有没有斑马纹：自己设了就用自己的，否则看设置（宿主给的 data-def-zebra） */
+  zebraOn() {
+    const z = this.table.meta.zebra;
+    return z !== void 0 ? z === 1 : this.root.dataset.defZebra === "1";
+  }
   /** 样式、行距：这张表自己定了就用它的，否则用宿主给的默认（data-def-*） */
   applyLook() {
     const d = this.root.dataset;
     d.preset = this.table.meta.style ?? d.defPreset ?? "default";
     d.density = this.table.meta.density ?? d.defDensity ?? "comfortable";
+    d.zebra = this.zebraOn() ? "1" : "0";
     this.root.classList.toggle("is-full", d.defFull === "1" && !this.table.meta.w?.some((x) => x != null));
     this.root.classList.toggle("is-strict", d.defStrict === "1");
-    if (this.table.meta.fs) this.root.setCssProps({ "--ggt-fs": String(this.table.meta.fs) });
+    const fs = this.table.meta.fs ?? this.defFontSize();
+    if (fs !== 1) this.root.setCssProps({ "--ggt-fs": String(fs) });
     else this.root.style.removeProperty("--ggt-fs");
+  }
+  /** 设置里的默认文字大小（宿主写在 data-def-fs；没给就是正常） */
+  defFontSize() {
+    const v = Number(this.root.dataset.defFs);
+    return fontSizeOk(v) ? v : 1;
+  }
+  /** 设置里的默认对齐（宿主写在 data-def-align；没写对齐的列按它显示） */
+  defAlign() {
+    const v = this.root.dataset.defAlign;
+    return v === "center" || v === "right" ? v : "left";
   }
   // ---------- 渲染 ----------
   /** 看表格实际的文字方向（不读 Obsidian 的设置：整篇、某一段改了方向也算） */
@@ -5086,6 +5522,7 @@ var TableEditor = class {
     if (this.sel) this.sel = this.canon({ r: Math.min(this.sel.r, rows - 1), c: Math.min(this.sel.c, cols - 1) });
     if (this.anchor) this.anchor = { r: Math.min(this.anchor.r, rows - 1), c: Math.min(this.anchor.c, cols - 1) };
     this.root.classList.toggle("is-folded", folded);
+    this.root.classList.toggle("is-filtering", !!this.shown);
     const ms = merges(tb);
     this.applyLook();
     this.tableEl.replaceChildren();
@@ -5113,6 +5550,7 @@ var TableEditor = class {
     this.root.classList.toggle("is-freeze", freeze);
     for (let r = 0; r < rows; r++) {
       const tr = (r < head ? thead : tbody).appendChild(doc.createElement("tr"));
+      if (this.shown && !this.shown.has(r)) tr.className = "ggt-filtered-out";
       for (let c = 0; c < cols; c++) {
         const m = ms.find((x) => r >= x.r1 && r <= x.r2 && c >= x.c1 && c <= x.c2);
         if (m && (m.r1 !== r || m.c1 !== c)) continue;
@@ -5493,7 +5931,7 @@ var TableEditor = class {
     if (this.destroyed || this.table !== base) return;
     let n = base;
     for (const [r, cc, v] of cells) n = editCell(n, r, cc, box?.peek(v) ?? v);
-    this.applyNow(normalize(setColKind(n, c, kind)), p);
+    this.applyNow(normalize(this.withKind(n, c, kind)), p);
   }
   /** 列菜单里加密列的几项：加密还没加密的格子、锁定 */
   secretColItems(c) {
@@ -5682,7 +6120,7 @@ var TableEditor = class {
       cell.classList.add("is-selected");
       this.marked.push(cell);
       const head = headRows(this.table);
-      const headCell = this.sel.r >= head ? this.cellEl({ r: head - 1, c: this.sel.c }) : null;
+      const headCell = !multi && this.sel.r >= head ? this.cellEl({ r: head - 1, c: this.sel.c }) : null;
       if (headCell) {
         headCell.classList.add("is-sel-head");
         this.marked.push(headCell);
@@ -5693,6 +6131,7 @@ var TableEditor = class {
     this.rangeBox.classList.toggle("is-shown", !!sb);
     if (sb) this.rangeBox.setAttribute("style", `left:${sb.x}px;top:${sb.y}px;width:${sb.w}px;height:${sb.h}px`);
     this.rangeBox.classList.toggle("is-under-frozen", !!sb && this.root.classList.contains("is-freeze") && (this.rangeRect()?.c1 ?? 0) > 0);
+    this.rangeBox.classList.toggle("is-over-head", !!sb && (this.rangeRect()?.r1 ?? (this.sel?.r ?? 1)) < headRows(this.table));
     this.markCross();
     this.placeFill();
     this.placeHandles();
@@ -5702,6 +6141,8 @@ var TableEditor = class {
   /** extend：保留选区的另一头（Shift、拖选），否则只选这一格 */
   setSel(p, focus, extend = false) {
     if (this.editing) this.commit();
+    if (this.shown) extend = false;
+    if (this.shown && p && !this.shown.has(p.r)) return;
     this.lineSel = false;
     if (extend && this.sel && p) this.anchor = this.anchor ?? this.sel;
     else this.anchor = null;
@@ -5884,6 +6325,10 @@ var TableEditor = class {
     if (this.editing) this.commit();
     const next = nextRaw === this.table ? nextRaw : normalize(nextRaw);
     if (next === this.table) return;
+    if (this.shown && !safeWhileFiltered(this.table, next, this.shown)) {
+      this.host.notice?.(t("whyFiltering"));
+      return;
+    }
     if (freshPlain(this.table, next)) {
       void this.sealThenApply(this.table, next, sel);
       return;
@@ -5911,7 +6356,7 @@ var TableEditor = class {
       if (dr > 0) r = m.r2;
       if (dc > 0) c = m.c2;
     }
-    if (extend) {
+    if (extend && !this.shown) {
       const nr = Math.max(0, Math.min(rows - 1, r + dr));
       const nc = Math.max(0, Math.min(cols - 1, c + dc));
       this.setSel({ r: nr, c: nc }, true, true);
@@ -5926,13 +6371,17 @@ var TableEditor = class {
       r--;
     }
     r += dr;
+    if (this.shown) {
+      const step = dr < 0 ? -1 : 1;
+      while (r >= 0 && r < rows && !this.shown.has(r)) r += step;
+    }
     if (r < 0) {
       this.setSel(null, false);
       this.host.onLeave?.("above");
       return;
     }
     if (r >= rows) {
-      if (wrap && !this.folded()) {
+      if (wrap && !this.folded() && !this.shown) {
         this.apply(insertRow(this.table, rows), { r: rows, c: 0 });
         return;
       }
@@ -6031,6 +6480,15 @@ var TableEditor = class {
       ev.stopPropagation();
       this.host.openLink(link.dataset.href ?? link.getAttribute("href") ?? "", ev);
     });
+    this.on(this.tableEl, "click", (ev) => {
+      const fn = ev.target.closest(".ggt-fn");
+      if (!fn || !fn.closest(".ggt-cell") || !this.host.openFootnote) return;
+      const n = Number(fn.dataset.fn);
+      if (!Number.isFinite(n)) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      this.host.openFootnote(n, fn.dataset.fnId ?? null, ev);
+    });
     this.on(this.tableEl, "auxclick", (ev) => {
       const link = ev.target.closest("a.internal-link");
       if (!link || ev.button !== 1 || !this.host.openLink) return;
@@ -6041,6 +6499,12 @@ var TableEditor = class {
       const link = ev.target.closest("a.internal-link");
       const href = link?.dataset.href ?? link?.getAttribute("href");
       if (link && href) this.host.hoverLink?.(ev, href, link);
+      const fn = ev.target.closest(".ggt-fn");
+      if (fn?.closest(".ggt-cell")) this.host.hoverFootnote?.(fn);
+    });
+    this.on(this.tableEl, "mouseout", (ev) => {
+      const fn = ev.target.closest(".ggt-fn");
+      if (fn && !fn.contains(ev.relatedTarget)) this.host.hoverFootnote?.(null);
     });
     this.on(this.tableEl, "click", (ev) => {
       const btn = ev.target.closest(".ggt-secret-btn");
@@ -6107,8 +6571,16 @@ var TableEditor = class {
       }
     }, { capture: true });
     this.on(this.tableEl, "contextmenu", (ev) => {
+      if (this.editing && this.input.contains(ev.target)) {
+        if (this.host.readonly || ev.pointerType === "touch" || this.touched) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        this.openMenu(this.editMenu(), ev.clientX, ev.clientY);
+        this.popover?.addEventListener("mousedown", (e) => e.preventDefault());
+        return;
+      }
       const cell = ev.target.closest(".ggt-cell");
-      if (!cell || this.host.readonly || this.editing && this.input.contains(ev.target)) return;
+      if (!cell || this.host.readonly) return;
       ev.preventDefault();
       ev.stopPropagation();
       if (performance.now() - this.longPressAt < 1e3) return;
@@ -6162,6 +6634,16 @@ var TableEditor = class {
       ev.preventDefault();
       ev.stopPropagation();
     });
+    if (this.fsBtn) {
+      this.on(this.fsBtn, "pointerdown", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+      });
+      this.on(this.fsBtn, "click", (ev) => {
+        ev.preventDefault();
+        this.openFullscreen();
+      });
+    }
     this.on(this.cornerBtn, "click", (ev) => {
       ev.preventDefault();
       if (this.host.readonly) return;
@@ -6172,10 +6654,12 @@ var TableEditor = class {
     this.on(this.resizeBar, "dblclick", (ev) => {
       ev.preventDefault();
       const c = Number(this.resizeBar.dataset.c);
-      if (!Number.isNaN(c)) this.apply(setWidth(this.table, c, null));
+      if (!Number.isNaN(c) && !this.colLocked()) this.apply(setWidth(this.table, c, null));
     });
     this.on(this.root, "pointermove", (ev) => {
-      if (!this.resize && ev.pointerType !== "touch" && !this.host.readonly) this.placeResizeBar(ev.clientX, ev.clientY);
+      const onFs = !!this.fsBtn && this.fsBtn.contains(ev.target);
+      if (onFs && !this.resize) this.resizeBar.classList.remove("is-shown");
+      else if (!this.resize && ev.pointerType !== "touch" && !this.host.readonly) this.placeResizeBar(ev.clientX, ev.clientY);
       if (this.resize || ev.pointerType === "touch" || this.root.classList.contains("is-dragging")) return;
       this.touched = false;
       if (performance.now() - this.scrolledAt < 150) return;
@@ -6309,6 +6793,11 @@ var TableEditor = class {
       ev.preventDefault();
       ev.stopPropagation();
     };
+    if (mod && !ev.shiftKey && !ev.altKey && key.toLowerCase() === "f") {
+      stop();
+      this.openFilter();
+      return;
+    }
     if (mod && key.toLowerCase() === "z") {
       stop();
       if (ev.shiftKey) this.host.redo?.();
@@ -6779,6 +7268,96 @@ var TableEditor = class {
     this.move(0, dir, true);
     this.startEdit(true);
   }
+  /** 快捷键写法：Mac、iPad 上是 ⌘K，别的系统是 Ctrl+K */
+  modKey(key) {
+    const ua = this.root.ownerDocument.defaultView?.navigator.userAgent ?? "";
+    return /Mac|iPhone|iPad|iPod/.test(ua) ? `\u2318${key}` : `Ctrl+${key}`;
+  }
+  /**
+   * 格子菜单里的「插入超链接」（群友 gogoga-wwf：⌘K 不顺手，想右键插）：进入编辑，整格的字变成 [字]()，光标停在括号里填网址；
+   * 整格本来就是 [字](网址)：选中网址，直接粘新的。计算出来的格子、加密格子不给（一个不能改，一个要先解锁）
+   */
+  linkItems(p, multi) {
+    const c = this.canon(p);
+    if (this.host.readonly || isFxCell(this.table, c.r, c.c) || this.isSecretCell(c)) return [];
+    return [{ title: t("insertLink"), icon: "link", hint: this.modKey("K"), disabled: multi, why: t("whyLinkMulti"), run: () => this.linkCell(c) }];
+  }
+  linkCell(p) {
+    this.setSel(p, true);
+    this.startEdit(true);
+    if (!this.editing) return;
+    const v = this.input.value;
+    const m = /^\[[^\]\n]*\]\(([^)\n]*)\)$/.exec(v.trim());
+    if (m) {
+      const end = v.trimEnd().length - 1;
+      this.input.setSelectionRange(end - m[1].length, end);
+      this.autosize();
+      return;
+    }
+    const a = v.length - v.trimStart().length;
+    this.input.setSelectionRange(a, v.trimEnd().length);
+    this.insertLink();
+  }
+  /** 编辑中右键编辑框的菜单：插入超链接，再是剪切、复制、粘贴、全选（拦了右键，系统自带的那份就没了，这几项要补上） */
+  editMenu() {
+    const el = this.input;
+    const from = el.selectionStart;
+    const to = el.selectionEnd;
+    const picked = el.value.slice(from, to);
+    const clip = this.root.ownerDocument.defaultView?.navigator.clipboard;
+    return [
+      { title: t("insertLink"), icon: "link", hint: this.modKey("K"), disabled: picked.includes("\n"), why: t("whyLinkLines"), run: () => this.afterMenu(() => this.insertLink()) },
+      { separator: true },
+      {
+        title: t("editCut"),
+        icon: "scissors",
+        hint: this.modKey("X"),
+        disabled: !picked || !clip,
+        run: () => this.afterMenu(() => {
+          void clip?.writeText(picked);
+          this.replaceInput(from, to, "");
+        })
+      },
+      { title: t("editCopy"), icon: "copy", hint: this.modKey("C"), disabled: !picked || !clip, run: () => this.afterMenu(() => void clip?.writeText(picked)) },
+      { title: t("editPaste"), icon: "clipboard-paste", hint: this.modKey("V"), disabled: !clip, run: () => this.afterMenu(() => void this.pasteFromMenu()) },
+      { title: t("editSelectAll"), icon: "text-select", hint: this.modKey("A"), run: () => this.afterMenu(() => el.setSelectionRange(0, el.value.length)) }
+    ];
+  }
+  /** 菜单点完：焦点回到编辑框（点菜单时它可能失焦了）再做 */
+  afterMenu(fn) {
+    if (!this.editing) return;
+    this.input.focus();
+    fn();
+  }
+  replaceInput(from, to, text) {
+    const v = this.input.value;
+    this.input.value = v.slice(0, from) + text + v.slice(to);
+    this.input.setSelectionRange(from + text.length, from + text.length);
+    this.autosize();
+  }
+  /** 菜单里的「粘贴」：读剪贴板，走和 ⌘V 一样的粘贴处理（选中文字粘网址变链接、粘图片存附件），没人处理就插纯文字 */
+  async pasteFromMenu() {
+    const win = this.root.ownerDocument.defaultView ?? window;
+    const clip = win.navigator.clipboard;
+    const data = new win.DataTransfer();
+    try {
+      for (const item of await clip.read()) {
+        for (const type of item.types) {
+          const blob = await item.getType(type);
+          if (type.startsWith("image/")) data.items.add(new win.File([blob], `pasted.${type.slice(6)}`, { type }));
+          else if (type === "text/plain" || type === "text/html") data.setData(type, await blob.text());
+        }
+      }
+    } catch {
+      data.setData("text/plain", await clip.readText().catch(() => ""));
+    }
+    if (!this.editing || this.destroyed) return;
+    const ev = new win.ClipboardEvent("paste", { clipboardData: data, cancelable: true });
+    this.onPaste(ev);
+    if (ev.defaultPrevented) return;
+    const text = data.getData("text/plain");
+    if (text) this.replaceInput(this.input.selectionStart, this.input.selectionEnd, text);
+  }
   /** ⌘K：选中的文字变成 [文字]()，光标放进括号里填网址 */
   insertLink() {
     const el = this.input;
@@ -7073,7 +7652,7 @@ var TableEditor = class {
   /** 按住填充柄往下 / 上 / 左 / 右拖：虚线框出要填的地方，松开按规律填上，拖出表格就加行加列 */
   fillDrag(ev) {
     const src = this.rangeRect();
-    if (!src || this.host.readonly) return;
+    if (!src || this.host.readonly || this.shown) return;
     ev.preventDefault();
     ev.stopPropagation();
     const handle = this.fillHandle;
@@ -7283,7 +7862,7 @@ var TableEditor = class {
   }
   buildHTML(rect, source, plain) {
     const tb = this.table;
-    const esc2 = (v) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const esc3 = (v) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     const win = this.root.ownerDocument.defaultView ?? window;
     const cols = Array.from(this.tableEl.querySelectorAll("col"));
     let html = `<table data-ggt="1"${source ? sourceAttr(source) : ""} style="border-collapse:collapse">`;
@@ -7299,15 +7878,15 @@ var TableEditor = class {
         const el = this.cellEl({ r, c });
         const cs = el ? win.getComputedStyle(el) : null;
         const styles = ["border:1px solid #d9d9d9", "padding:6px 10px", `vertical-align:${vAlignOf(tb, c) ?? "top"}`];
-        const a = tb.align[c];
-        if (a) styles.push(`text-align:${a}`);
+        const a = tb.align[c] ?? this.defAlign();
+        if (a !== "left") styles.push(`text-align:${a}`);
         if (cs) {
           const bg = plain ? null : onWhite(cs.backgroundColor);
           if (bg && bg !== "rgb(255, 255, 255)") styles.push(`background-color:${bg}`);
           if (!plain && fgOf(tb, r, c)) styles.push(`color:${onWhite(cs.color) ?? cs.color}`);
           if (Number(cs.fontWeight) >= 600) styles.push("font-weight:600");
         }
-        const size = (tb.meta.fs ?? 1) * (fontSizeOf(tb, r, c) ?? 1);
+        const size = (tb.meta.fs ?? this.defFontSize()) * (fontSizeOf(tb, r, c) ?? 1);
         if (!plain && size !== 1) styles.push(`font-size:${Math.round(size * 100)}%`);
         let span = "";
         if (m && m.r1 === r && m.c1 === c) {
@@ -7316,7 +7895,7 @@ var TableEditor = class {
           if (cs2 > 1) span += ` colspan="${cs2}"`;
           if (rs2 > 1) span += ` rowspan="${rs2}"`;
         }
-        let inner2 = esc2(shownText(tb, r, c)).replace(/\n/g, "<br>");
+        let inner2 = esc3(shownText(tb, r, c)).replace(/\n/g, "<br>");
         const content = el?.querySelector(".ggt-content");
         if (content && el && !el.classList.contains("is-editing")) {
           const clone = content.cloneNode(true);
@@ -7383,8 +7962,8 @@ var TableEditor = class {
   /** 从格子里去掉一张图的嵌入 ![[文件名]]（带 |100 这类尺寸的也算），前后多出的空格一起收掉 */
   removeEmbed(p, link) {
     const cur = shownText(this.table, p.r, p.c);
-    const esc2 = link.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const next = cur.replace(new RegExp(`[ \\t]?!\\[\\[${esc2}(?:\\|[^\\]]*)?\\]\\]`), "").trim();
+    const esc3 = link.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const next = cur.replace(new RegExp(`[ \\t]?!\\[\\[${esc3}(?:\\|[^\\]]*)?\\]\\]`), "").trim();
     if (next !== cur) this.apply(editCell(this.table, p.r, p.c, next), p);
   }
   /** 双击格子里的图片：看大图，能缩放、拖动，点空白处或按 Esc 关掉（见 core/image-viewer.ts） */
@@ -7551,6 +8130,10 @@ var TableEditor = class {
   /** 指针离哪条列边线（每列的右边）不到 4 像素，就把调列宽的线放到那里；不在附近就藏起来 */
   placeResizeBar(x, y) {
     const bar = this.resizeBar;
+    if (this.colLocked()) {
+      bar.classList.remove("is-shown", "is-touch");
+      return;
+    }
     bar.classList.remove("is-touch");
     const t2 = this.tableEl.getBoundingClientRect();
     let hit = -1;
@@ -7591,7 +8174,7 @@ var TableEditor = class {
   placeTouchResize() {
     const bar = this.resizeBar;
     if (this.resize) return;
-    const cell = this.touched && this.sel && !this.isMulti() && !this.host.readonly ? this.cellEl(this.sel) : null;
+    const cell = this.touched && this.sel && !this.isMulti() && !this.host.readonly && !this.colLocked() ? this.cellEl(this.sel) : null;
     if (!cell || !cell.isConnected) {
       if (bar.classList.contains("is-touch")) bar.classList.remove("is-shown", "is-touch");
       return;
@@ -7610,8 +8193,12 @@ var TableEditor = class {
     bar.style.setProperty("--ggt-grip-y", `${(cb.top + cb.height / 2 - t2.top) / k}px`);
     bar.classList.add("is-shown", "is-touch");
   }
+  /** 这张表锁定了列宽（见 TableMeta.lock） */
+  colLocked() {
+    return this.table.meta.lock === 1;
+  }
   startResize(ev, handle) {
-    if (this.host.readonly) return;
+    if (this.host.readonly || this.colLocked()) return;
     ev.preventDefault();
     ev.stopPropagation();
     if (this.editing) this.commit();
@@ -7817,6 +8404,10 @@ var TableEditor = class {
       const x = this.rtl ? Math.min(tr.right, vis.right) : Math.max(tr.left, vis.left);
       const y = Math.max(tr.top, vis.top);
       this.cornerBtn.setAttribute("style", `left:${(x - base2.left) / k2}px;top:${(y - base2.top) / k2}px`);
+      if (this.fsBtn) {
+        const fx = this.rtl ? Math.max(tr.left, vis.left) : Math.min(tr.right, vis.right);
+        this.fsBtn.setAttribute("style", `left:${(fx - base2.left) / k2}px;top:${(y - base2.top) / k2}px`);
+      }
     }
     const off = () => {
       this.rowHandle.classList.remove("is-shown");
@@ -7884,9 +8475,108 @@ var TableEditor = class {
   }
   // ---------- 菜单 ----------
   /** 整张表的菜单（左上角按钮） */
+  // ---------- 搜索（#24） ----------
+  /** 打开表格上面的搜索栏（开着就把光标放进去）；输入的字只用来筛选显示，不写进笔记 */
+  openFilter() {
+    if (this.editing) this.commit();
+    this.closePopover();
+    if (this.filterBar) {
+      this.filterBar.input.focus();
+      this.filterBar.input.select();
+      return;
+    }
+    const doc = this.root.ownerDocument;
+    const el = doc.createElement("div");
+    el.className = "ggt-filter";
+    for (const type of ["pointerdown", "mousedown", "click", "dblclick", "contextmenu"]) el.addEventListener(type, (ev) => ev.stopPropagation());
+    const icon = el.appendChild(doc.createElement("span"));
+    icon.className = "ggt-filter-icon";
+    if (this.host.setIcon) this.host.setIcon(icon, "search");
+    else icon.textContent = "\u2315";
+    const input = el.appendChild(doc.createElement("input"));
+    input.type = "search";
+    input.className = "ggt-filter-input";
+    input.placeholder = t("filterPlaceholder");
+    input.setAttribute("aria-label", t("searchRows"));
+    input.spellcheck = false;
+    const count = el.appendChild(doc.createElement("span"));
+    count.className = "ggt-filter-count";
+    const close = el.appendChild(doc.createElement("button"));
+    close.type = "button";
+    close.className = "ggt-filter-close";
+    close.setAttribute("aria-label", t("filterClose"));
+    if (this.host.setIcon) this.host.setIcon(close, "x");
+    else close.textContent = "\xD7";
+    close.addEventListener("click", () => this.closeFilter());
+    input.addEventListener("input", () => this.setFilter(input.value));
+    input.addEventListener("keydown", (ev) => {
+      ev.stopPropagation();
+      if (ev.isComposing) return;
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        this.closeFilter();
+      } else if (ev.key === "Enter" || ev.key === "ArrowDown") {
+        ev.preventDefault();
+        const r = this.shown ? [...this.shown].filter((x) => x >= headRows(this.table)).sort((a, b) => a - b)[0] : void 0;
+        if (r !== void 0) this.setSel({ r, c: this.sel?.c ?? 0 }, true);
+      }
+    });
+    for (const type of ["keyup", "keypress", "beforeinput", "paste", "copy", "cut"]) input.addEventListener(type, (ev) => ev.stopPropagation());
+    this.root.insertBefore(el, this.scroller);
+    this.filterBar = { el, input, count };
+    if (this.folded()) this.localUnfold = true;
+    this.setFilter("");
+    input.focus();
+  }
+  /** 关掉搜索栏，所有行都显示回来 */
+  closeFilter() {
+    if (!this.filterBar) return;
+    this.filterBar.el.remove();
+    this.filterBar = null;
+    this.shown = null;
+    this.render();
+    if (this.sel) this.setSel(this.sel, true);
+    this.placeHandles();
+  }
+  setFilter(query) {
+    this.shown = filterRows(this.table, query);
+    if (this.sel && this.shown && !this.shown.has(this.sel.r)) this.sel = null;
+    this.anchor = null;
+    this.render();
+    this.updateFilterCount();
+    this.placeHandles();
+  }
+  /** 表从外面变了：行列数变了就按现在的字重新筛（只改了格子的不重筛，改着的那一行不会一下子消失） */
+  refilter() {
+    if (!this.filterBar || !this.shown) return;
+    const tb = this.table;
+    const rows = rowCount(tb);
+    if ([...this.shown].some((r) => r >= rows) || this.shownRowsAt !== rows) {
+      this.shown = filterRows(tb, this.filterBar.input.value);
+      this.shownRowsAt = rows;
+    }
+    this.updateFilterCount();
+  }
+  updateFilterCount() {
+    const bar = this.filterBar;
+    if (!bar) return;
+    const tb = this.table;
+    this.shownRowsAt = rowCount(tb);
+    const head = headRows(tb);
+    const total = hasTotal(tb) ? 1 : 0;
+    const all = rowCount(tb) - head - total;
+    if (!this.shown) {
+      bar.count.textContent = "";
+      return;
+    }
+    const n = [...this.shown].filter((r) => r >= head && !(total && r === rowCount(tb) - 1)).length;
+    bar.count.textContent = t("filterCount").replace("{n}", String(n)).replace("{total}", String(all)) + (total ? t("filterTotalNote") : "");
+    bar.el.classList.toggle("is-empty", n === 0);
+  }
   tableMenu() {
     const tb = this.table;
     const keep = (next) => this.applyKeepRange(next);
+    const lockedWhy = this.lockedWhy();
     const look = (style) => ({
       title: style ? t(`style_${style}`) : t("followSettings"),
       checked: (tb.meta.style ?? null) === style,
@@ -7901,18 +8591,32 @@ var TableEditor = class {
       title,
       icon,
       inline: true,
-      checked: tb.align.every((x) => (x ?? "left") === a),
+      checked: tb.align.every((x) => (x ?? this.defAlign()) === a),
       run: () => keep(alignAll(this.table, a))
     });
     return [
+      ...this.host.fullscreen && !this.inFullscreen ? [{ title: t("fullscreen"), icon: "maximize-2", run: () => this.openFullscreen() }] : [],
+      { title: t("searchRows"), icon: "search", run: () => this.openFilter() },
+      { separator: true },
       { title: t("tableStyle") },
       look(null),
       ...TABLE_STYLES.map((x) => look(x)),
+      // 斑马纹是另一个开关，哪种样式都能加（#28）；切到和设置一样时就去掉表格自己的，跟着设置走
+      {
+        title: t("zebra"),
+        icon: "rows-3",
+        checked: this.zebraOn(),
+        run: () => {
+          const next = !this.zebraOn();
+          keep(setTableLook(this.table, { zebra: next === (this.root.dataset.defZebra === "1") ? null : next }));
+        }
+      },
       { separator: true },
       { title: t("rowSpacing") },
       dens(null),
       ...TABLE_DENSITIES.map((x) => dens(x)),
-      ...this.sizeItems(t("tableFontSize"), tb.meta.fs ?? 1, (v) => keep(setTableFontSize(this.table, v))),
+      // 选到设置里的默认就去掉表格自己的（跟着设置走）；其余的写进表格，包括「正常」
+      ...this.sizeItems(t("tableFontSize"), tb.meta.fs ?? this.defFontSize(), (v) => keep(setTableFontSize(this.table, v)), this.defFontSize()),
       { separator: true },
       { title: t("align") },
       align("left", t("alignAllLeft"), "align-left"),
@@ -7955,10 +8659,11 @@ var TableEditor = class {
       // 冻结是标题列的选项：标题列开着才出现
       ...tb.meta.headerCol ? [{ title: t("freezeHeaderCol"), icon: "pin", checked: tb.meta.freeze === 1, run: () => keep(setTableLook(this.table, { freeze: this.table.meta.freeze !== 1 })) }] : [],
       { separator: true },
-      { title: t("distributeCols"), icon: "columns-3", run: () => keep(setWidths(this.table, this.colWidths().map((_, _i, all) => all.reduce((a, b) => a + b, 0) / all.length))) },
-      { title: t("fitWidth"), icon: "move-horizontal", run: () => keep(setWide(setWidths(this.table, this.fitWidths()), false)) },
+      { title: t("distributeCols"), icon: "columns-3", ...lockedWhy, run: () => keep(setWidths(this.table, this.colWidths().map((_, _i, all) => all.reduce((a, b) => a + b, 0) / all.length))) },
+      { title: t("fitWidth"), icon: "move-horizontal", ...lockedWhy, run: () => keep(setWide(setWidths(this.table, this.fitWidths()), false)) },
       // 没拖过列宽、没上过色时不出现（灰着不说原因，会被当成功能坏了）
-      ...tb.meta.w?.some((x) => x != null) ? [{ title: t("autoWidthAll"), icon: "move-horizontal", run: () => keep(autoWidthAll(this.table)) }] : [],
+      ...tb.meta.w?.some((x) => x != null) ? [{ title: t("autoWidthAll"), icon: "move-horizontal", ...lockedWhy, run: () => keep(autoWidthAll(this.table)) }] : [],
+      { title: t("lockColWidth"), icon: "lock", checked: tb.meta.lock === 1, run: () => keep(setColLock(this.table, this.table.meta.lock !== 1)) },
       ...Object.keys(tb.meta.bg ?? {}).length || Object.keys(tb.meta.fg ?? {}).length ? [{ title: t("clearAllBg"), icon: "paintbrush", run: () => keep(clearAllBg(this.table)) }] : [],
       { separator: true },
       { title: t("copyTable"), icon: "copy", run: () => this.copyWhole(false) },
@@ -8136,6 +8841,7 @@ var TableEditor = class {
       { separator: true },
       ...colKindOf(tb, p.c) === "enc" ? [] : this.calcItems(p.c),
       { title: t("colType").replace("{v}", t(`kind_${colKindOf(tb, p.c)}`)), icon: KIND_ICONS[colKindOf(tb, p.c)], run: () => this.openTypeMenu(p) },
+      ...this.optionItems(p),
       ...this.secretColItems(p.c),
       ...formulaOf(tb, p.c) ? [
         { title: t("fxEdit"), icon: "calculator", run: () => this.openFormula(p.c) },
@@ -8157,7 +8863,8 @@ var TableEditor = class {
       })(),
       { separator: true },
       ...this.alignItems(p.c),
-      ...widthOf(tb, p.c) != null ? [{ title: t("autoWidth"), icon: "move-horizontal", run: () => this.apply(setWidth(tb, p.c, null), p) }] : [],
+      { title: t("setColWidth"), icon: "ruler", ...this.lockedWhy(), run: () => this.openWidthBox(p) },
+      ...widthOf(tb, p.c) != null ? [{ title: t("autoWidth"), icon: "move-horizontal", ...this.lockedWhy(), run: () => this.apply(setWidth(tb, p.c, null), p) }] : [],
       { separator: true },
       ...this.colorItems(Array.from({ length: rowCount(tb) }, (_, r) => ({ r, c: p.c }))),
       { separator: true },
@@ -8184,6 +8891,7 @@ var TableEditor = class {
       ...mergeFirst ? [] : mergeItems,
       ...!mergeFirst && mergeItems.length ? [{ separator: true }] : [],
       ...this.alignItems(cols),
+      ...cols.length > 1 && !this.host.readonly ? [{ title: t("setColWidth"), icon: "ruler", ...this.lockedWhy(), run: () => this.openWidthBox(p, cols) }] : [],
       { separator: true },
       ...this.statusColorItems(p),
       ...this.colorItems(cells),
@@ -8192,6 +8900,7 @@ var TableEditor = class {
         return this.sizeItems(t("fontSize"), sizes.size === 1 ? [...sizes][0] : void 0, (v) => this.applyKeepRange(setFontSize(this.table, cells, v)));
       })(),
       { separator: true },
+      ...this.linkItems(p, multi),
       { title: CHECK_RE.test(tb.cells[p.r][p.c]) ? t("removeCheckbox") : t("addCheckbox"), icon: "square-check", disabled: multi, why: t("whyCheckboxMulti"), run: () => this.apply(setCell(tb, p.r, p.c, CHECK_RE.test(tb.cells[p.r][p.c]) ? tb.cells[p.r][p.c].replace(CHECK_RE, "").trimStart() : `[ ] ${tb.cells[p.r][p.c]}`.trimEnd()), p) },
       ...cells.some((c) => tb.cells[c.r][c.c]) ? [{ title: t("clearCell"), icon: "eraser", run: () => this.apply(clearCells(tb, cells), this.sel ?? p) }] : [],
       ...this.cellSecretItems(cells),
@@ -8331,7 +9040,7 @@ var TableEditor = class {
           if (k === kind) return;
           if (k === "enc") void this.toSecretCol(c, p);
           else if (kind === "enc") void this.fromSecretCol(c, k, p);
-          else if (k === "text" || k === "status" || k === "multi") this.apply(setColKind(tb, c, k), p);
+          else if (k === "text" || k === "status" || k === "multi") this.apply(this.withKind(tb, c, k), p);
           else again(setColKind(tb, c, k));
         }
       });
@@ -8374,6 +9083,301 @@ var TableEditor = class {
       { separator: true }
     ]);
   }
+  /** 列菜单里状态列、多选列的两项：编辑选项、套用预设（#31） */
+  optionItems(p) {
+    if (!this.table.meta.opts?.[p.c] || this.host.readonly) return [];
+    const items = [{ title: t("optEdit"), icon: "list", run: () => this.openOptionsBox(p.c) }];
+    const presets = this.host.optionPresets?.();
+    if (presets) {
+      const none = !presets.some((x) => x.opts.length);
+      items.push({ title: t("optApplyPreset"), icon: "list-restart", disabled: none, why: t("optNoPreset"), run: () => this.openPresetMenu(p) });
+    }
+    return items;
+  }
+  /** 换列类型；普通列（没有选项的列）变成状态列、多选列时，标题对上预设就套用（#31） */
+  withKind(tb, c, kind) {
+    let n = setColKind(tb, c, kind);
+    if (tb.meta.opts?.[c] || !n.meta.opts?.[c]) return n;
+    const pr = presetFor(this.host.optionPresets?.() ?? [], n, c);
+    if (!pr) return n;
+    n = applyPreset(n, c, pr);
+    this.host.notice?.(t("optPresetApplied").replace("{v}", pr.text));
+    return n;
+  }
+  /** 「套用预设…」：在原菜单位置列出所有预设，标题对得上的排前面 */
+  openPresetMenu(p) {
+    const { x, y } = this.menuAt;
+    const all = (this.host.optionPresets?.() ?? []).filter((pr) => pr.opts.length);
+    const header = columnNames(this.table)[p.c] ?? "";
+    const sorted = [...all.filter((pr) => presetMatches(pr, header)), ...all.filter((pr) => !presetMatches(pr, header))];
+    const items = [{ title: t("optPresetTitle") }];
+    for (const pr of sorted) {
+      const names = pr.opts.map((o) => o.v);
+      const more = names.length > 4 ? ` \u2026` : "";
+      items.push({
+        title: `${pr.text || t("optPresetNoName")}\uFF1A${names.slice(0, 4).join(" / ")}${more}`,
+        icon: presetMatches(pr, header) ? "check-circle" : "list",
+        run: () => this.applyKeepRange(applyPreset(this.table, p.c, pr))
+      });
+    }
+    this.openMenu(items, x, y);
+  }
+  /**
+   * 「编辑选项…」：挂在这一列表头下面的面板（和设置列宽一个样子）。加选项、改名、删除、拖动排序、换颜色，
+   * 每一下都马上写回（⌘Z 能撤）。改名整列格子一起改，改成已有的名字就并进去；还有格子在用的选项不能删
+   * （删了整理表格时又会从格子里收回来），面板里标出每个选项用了几格（#31）
+   */
+  openOptionsBox(c) {
+    if (this.host.readonly || !this.table.meta.opts?.[c]) return;
+    if (this.editing) this.commit();
+    this.closePopover();
+    const doc = this.root.ownerDocument;
+    const el = (parent, tag, cls, text) => {
+      const e = parent.appendChild(doc.createElement(tag));
+      e.className = cls;
+      if (text !== void 0) e.textContent = text;
+      return e;
+    };
+    const icon = (b, name2, fallback) => {
+      if (this.host.setIcon) this.host.setIcon(b, name2);
+      else b.textContent = fallback;
+    };
+    const pop = popupParent(doc).appendChild(doc.createElement("div"));
+    pop.className = "ggt-menu ggt-fx ggt-opt-box";
+    const name = columnNames(this.table)[c];
+    el(pop, "div", "ggt-fx-title", name ? t("optTitle").replace("{c}", name) : t("optTitleCol"));
+    const list = el(pop, "div", "ggt-opt-list");
+    const addRow = el(pop, "div", "ggt-opt-add");
+    const addInput = el(addRow, "input", "ggt-opt-add-input");
+    addInput.type = "text";
+    addInput.placeholder = t("optAddPlaceholder");
+    addInput.spellcheck = false;
+    const addBtn = el(addRow, "button", "ggt-opt-add-btn", t("optAddBtn"));
+    addBtn.type = "button";
+    el(pop, "div", "ggt-fx-hint", t("optHint"));
+    const actions = el(pop, "div", "ggt-fx-actions");
+    if (this.host.saveOptionPreset && this.host.optionPresets?.()) {
+      const save = el(actions, "button", "ggt-opt-save", t("optSavePreset"));
+      save.type = "button";
+      save.addEventListener("click", () => {
+        const pr = presetFromColumn(this.table, c);
+        if (!pr.opts.length) return;
+        this.host.saveOptionPreset(pr);
+        this.host.notice?.(t("optPresetSaved").replace("{v}", pr.text || t("optPresetNoName")));
+      });
+    }
+    const done = el(actions, "button", "ggt-fx-ok mod-cta", t("optDone"));
+    done.type = "button";
+    const change = (next, focus) => {
+      if (next === this.table) return;
+      this.applyKeepRange(next);
+      draw(focus);
+    };
+    let openColors = null;
+    const flushers = [];
+    const draw = (focus) => {
+      if (this.popover !== pop) return;
+      const tb = this.table;
+      if (!tb.meta.opts?.[c]) {
+        this.closePopover();
+        return;
+      }
+      const entries = optionEntries(tb, c);
+      const usage = optionUsage(tb, c);
+      while (list.firstChild) list.firstChild.remove();
+      flushers.length = 0;
+      if (!entries.length) el(list, "div", "ggt-opt-empty", t("optEmpty"));
+      entries.forEach((e, i) => {
+        const row = el(list, "div", "ggt-opt-row");
+        row.dataset.v = e.v;
+        let cur = e.v;
+        const grip = el(row, "span", "ggt-opt-grip");
+        grip.setAttribute("aria-label", t("optDrag"));
+        icon(grip, "grip-vertical", "\u22EE\u22EE");
+        grip.addEventListener("pointerdown", (ev) => drag(ev, row, i));
+        const sw = el(row, "button", "ggt-swatch ggt-opt-swatch");
+        sw.type = "button";
+        sw.dataset.bg = e.color;
+        sw.setAttribute("aria-label", t("optColor"));
+        sw.addEventListener("click", () => {
+          openColors = openColors === cur ? null : cur;
+          draw({ v: cur, at: "swatch" });
+        });
+        const input = el(row, "input", "ggt-opt-name");
+        input.type = "text";
+        input.spellcheck = false;
+        input.value = e.v;
+        input.dataset.c = e.color;
+        const used = usage.get(e.v) ?? 0;
+        const count = el(row, "span", "ggt-opt-count", used ? String(used) : "");
+        if (used) count.title = t("optUsed").replace("{n}", String(used));
+        const del = el(row, "button", "ggt-opt-del");
+        del.type = "button";
+        icon(del, "x", "\xD7");
+        del.setAttribute("aria-label", t("optDelete"));
+        if (used) {
+          del.disabled = true;
+          del.title = t("whyOptInUse").replace("{n}", String(used)).replace("{v}", e.v);
+        }
+        del.addEventListener("click", () => {
+          if (used) return;
+          change(removeOption(this.table, c, cur));
+        });
+        const multi = () => colTypeOf(this.table, c)?.t === "multi";
+        const rename = (redraw) => {
+          if (this.destroyed) return;
+          const to = cleanOptionName(input.value, multi());
+          if (!to || to === cur) {
+            input.value = cur;
+            return;
+          }
+          const merge = optionEntries(this.table, c).some((x) => x.v === to);
+          const next = renameOption(this.table, c, cur, input.value);
+          if (next === this.table) return;
+          this.applyKeepRange(next);
+          if (merge) this.host.notice?.(t("optMerged").replace("{a}", cur).replace("{b}", to));
+          if (openColors === cur) openColors = to;
+          cur = to;
+          row.dataset.v = to;
+          input.value = to;
+          if (merge && redraw) draw();
+        };
+        flushers.push(() => rename(false));
+        input.addEventListener("keydown", (ev) => {
+          if (ev.isComposing) return;
+          if (ev.key === "Enter") {
+            ev.preventDefault();
+            rename(true);
+          } else if (ev.key === "Escape" && input.value !== cur) {
+            input.value = cur;
+          } else if (ev.altKey && (ev.key === "ArrowUp" || ev.key === "ArrowDown")) {
+            ev.preventDefault();
+            rename(false);
+            const to = i + (ev.key === "ArrowUp" ? -1 : 1);
+            if (to >= 0 && to < entries.length) change(moveOption(this.table, c, i, to), { v: cur, at: "name" });
+          } else return;
+          ev.stopPropagation();
+        });
+        input.addEventListener("blur", () => rename(true));
+        if (openColors === e.v) {
+          const strip2 = el(list, "div", "ggt-opt-colors");
+          for (const color of CELL_COLORS) {
+            const b = el(strip2, "button", "ggt-swatch" + (color === e.color ? " is-checked" : ""));
+            b.type = "button";
+            b.dataset.bg = color;
+            b.setAttribute("aria-label", t(color));
+            b.title = t(color);
+            b.addEventListener("click", () => {
+              openColors = null;
+              change(recolorOption(this.table, c, cur, color), { v: cur, at: "swatch" });
+            });
+          }
+        }
+        if (focus?.v === e.v) {
+          const target = focus.at === "name" ? input : sw;
+          target.focus({ preventScroll: true });
+          if (focus.at === "name") input.setSelectionRange(input.value.length, input.value.length);
+        }
+      });
+      if (focus?.at === "add") addInput.focus();
+    };
+    const drag = (ev, row, from) => {
+      if (ev.button !== 0) return;
+      ev.preventDefault();
+      const grip = ev.currentTarget;
+      try {
+        grip.setPointerCapture(ev.pointerId);
+      } catch {
+      }
+      const rows = Array.from(list.querySelectorAll(".ggt-opt-row"));
+      const mids = rows.map((r) => {
+        const b = r.getBoundingClientRect();
+        return b.top + b.height / 2;
+      });
+      const h = row.getBoundingClientRect().height;
+      const y0 = ev.clientY;
+      let to = from;
+      row.classList.add("is-dragging");
+      const move = (e) => {
+        const dy = e.clientY - y0;
+        const y = mids[from] + dy;
+        to = from;
+        while (to > 0 && y < mids[to - 1]) to--;
+        while (to < rows.length - 1 && y > mids[to + 1]) to++;
+        rows.forEach((r, k) => {
+          const off = k === from ? dy : k >= to && k < from ? h : k <= to && k > from ? -h : 0;
+          if (off) r.style.setProperty("transform", `translateY(${off}px)`);
+          else r.style.removeProperty("transform");
+        });
+      };
+      const up = () => {
+        grip.removeEventListener("pointermove", move);
+        grip.removeEventListener("pointerup", up);
+        grip.removeEventListener("pointercancel", up);
+        for (const r of rows) r.style.removeProperty("transform");
+        row.classList.remove("is-dragging");
+        if (to !== from) change(moveOption(this.table, c, from, to));
+      };
+      grip.addEventListener("pointermove", move);
+      grip.addEventListener("pointerup", up);
+      grip.addEventListener("pointercancel", up);
+    };
+    const add = () => {
+      const v = addInput.value;
+      if (!v.trim()) return;
+      addInput.value = "";
+      change(addOption(this.table, c, v), { v: "", at: "add" });
+    };
+    addBtn.addEventListener("click", add);
+    addInput.addEventListener("keydown", (ev) => {
+      if (ev.isComposing || ev.key !== "Enter") return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      add();
+    });
+    const close = () => {
+      this.closePopover();
+      this.input.focus();
+    };
+    done.addEventListener("click", close);
+    pop.addEventListener("keydown", (ev) => {
+      if (ev.isComposing || ev.key !== "Escape") return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      close();
+    });
+    this.popover = pop;
+    this.popoverFlush = () => {
+      for (const f of flushers) f();
+      const v = addInput.value;
+      addInput.value = "";
+      if (v.trim() && !this.destroyed) this.applyKeepRange(addOption(this.table, c, v));
+    };
+    draw();
+    const anchor = this.cellEl({ r: headRows(this.table) - 1, c }) ?? this.root;
+    const win = doc.defaultView ?? window;
+    const place = () => {
+      if (this.popover !== pop) return;
+      const vv2 = win.visualViewport;
+      const vw = doc.documentElement.clientWidth;
+      const top0 = vv2 ? vv2.offsetTop + 8 : 8;
+      const vh = vv2 ? vv2.offsetTop + vv2.height : doc.documentElement.clientHeight;
+      pop.style.maxHeight = `${Math.max(160, vh - top0 - 8)}px`;
+      const ar = anchor.getBoundingClientRect();
+      const pr = pop.getBoundingClientRect();
+      pop.style.left = `${Math.max(8, Math.min(ar.left, vw - pr.width - 8))}px`;
+      const below = ar.bottom + 4;
+      const top = below + pr.height <= vh - 8 ? below : ar.top - 4 - pr.height >= top0 ? ar.top - 4 - pr.height : Math.max(top0, vh - 8 - pr.height);
+      pop.style.top = `${top}px`;
+    };
+    place();
+    const vv = win.visualViewport;
+    if (vv) {
+      const onVV = () => this.popover === pop ? place() : vv.removeEventListener("resize", onVV);
+      vv.addEventListener("resize", onVV);
+    }
+    if (!optionEntries(this.table, c).length) addInput.focus();
+  }
   /** 合计：这一列怎么算（求和、平均……），勾着的是现在的 */
   calcItems(c) {
     const cur = this.table.meta.calc?.[c] ?? null;
@@ -8391,7 +9395,7 @@ var TableEditor = class {
   /** 对齐（一列或选区里的几列） */
   alignItems(c) {
     const cols = Array.isArray(c) ? c : [c];
-    const cur = new Set(cols.map((x) => this.table.align[x] ?? "left"));
+    const cur = new Set(cols.map((x) => this.table.align[x] ?? this.defAlign()));
     const one = cur.size === 1 ? [...cur][0] : null;
     const keep = () => ({ sel: this.sel, anchor: this.anchor });
     const item = (a, title, icon) => ({
@@ -8457,14 +9461,15 @@ var TableEditor = class {
     ];
   }
   /** 文字大小：一排大小不同的「A」。current 是现在的倍数（几格不一样时是 undefined，哪个都不勾） */
-  sizeItems(title, current, set) {
+  sizeItems(title, current, set, base = 1) {
     const names = ["fontSize_xs", "fontSize_s", "fontSize_m", "fontSize_l", "fontSize_xl"];
-    return FONT_SIZES.map((v, i) => ({ sizeChip: v, rowLabel: i === 0 ? title : void 0, title: t(names[i]), checked: current === v, run: () => set(v === 1 ? null : v) }));
+    return FONT_SIZES.map((v, i) => ({ sizeChip: v, rowLabel: i === 0 ? title : void 0, title: t(names[i]), checked: current === v, run: () => set(v === base ? null : v) }));
   }
   /** 自己画的弹出菜单：样式统一，色块能排成一行，手机上也好点 */
   /** avoid：菜单别盖住的一块（屏幕坐标），放不下就贴着它的上边或下边、限高滚动 */
   openMenu(items, x, y, avoidAt) {
     this.closePopover();
+    if (this.shown) items = items.map((it) => it.icon && FILTER_BLOCKED_ICONS.has(it.icon) && !it.disabled ? { ...it, disabled: true, why: t("whyFiltering") } : it);
     this.menuAt = { x, y };
     const doc = this.root.ownerDocument;
     const pop = popupParent(doc).appendChild(doc.createElement("div"));
@@ -8562,6 +9567,11 @@ var TableEditor = class {
       if (item.icon && this.host.setIcon) this.host.setIcon(ic, item.icon);
       else if (item.iconNode) ic.appendChild(item.iconNode.cloneNode(true));
       b.appendChild(doc.createElement("span")).textContent = item.title ?? "";
+      if (item.hint && !this.touched) {
+        const hint = b.appendChild(doc.createElement("span"));
+        hint.className = "ggt-menu-hint";
+        hint.textContent = item.hint;
+      }
       if (item.checked) {
         const ck = b.appendChild(doc.createElement("span"));
         ck.className = "ggt-menu-check";
@@ -8618,6 +9628,9 @@ var TableEditor = class {
     this.popover = pop;
   }
   closePopover() {
+    const flush = this.popoverFlush;
+    this.popoverFlush = null;
+    if (flush && this.popover) flush();
     this.popover?.remove();
     this.popover = null;
   }
@@ -8665,6 +9678,89 @@ var TableEditor = class {
       const note = fxCellNote(tb, r, c);
       if (note) cell.title = this.fxText(note);
     }
+  }
+  /**
+   * 「设置列宽…」（列菜单设这一列；选中一片跨几列时右键菜单里设这几列）：输入一个像素数，都设成这个宽度（在路上反馈：
+   * 平均分布只能按现有总宽平分，想按电脑、手机屏幕定一个具体宽度）。挂在表头下面，和公式框一个样子
+   */
+  /** 锁定列宽时，改列宽的菜单项灰掉并说明原因 */
+  lockedWhy() {
+    return this.colLocked() ? { disabled: true, why: t("whyColLocked") } : {};
+  }
+  openWidthBox(p, cols = [p.c]) {
+    if (this.colLocked()) return;
+    if (this.host.readonly) return;
+    if (this.editing) this.commit();
+    this.closePopover();
+    const tb = this.table;
+    const doc = this.root.ownerDocument;
+    const el = (parent, tag, cls, text) => {
+      const e = parent.appendChild(doc.createElement(tag));
+      e.className = cls;
+      if (text !== void 0) e.textContent = text;
+      return e;
+    };
+    const pop = doc.body.appendChild(doc.createElement("div"));
+    pop.className = "ggt-menu ggt-fx ggt-width-box";
+    el(pop, "div", "ggt-fx-title", cols.length > 1 ? t("colWidthTitleN").replace("{n}", String(cols.length)) : t("colWidthTitle"));
+    const input = el(pop, "input", "ggt-fx-input");
+    input.type = "number";
+    input.min = "40";
+    input.max = "2000";
+    input.step = "1";
+    input.inputMode = "numeric";
+    input.value = String(Math.round(widthOf(tb, p.c) ?? this.colWidths()[p.c] ?? 120));
+    el(pop, "div", "ggt-fx-hint", t("colWidthHint"));
+    const actions = el(pop, "div", "ggt-fx-actions");
+    const cancel = el(actions, "button", "ggt-fx-cancel", t("fxCancel"));
+    cancel.type = "button";
+    const ok = el(actions, "button", "ggt-fx-ok mod-cta", t("fxOk"));
+    ok.type = "button";
+    const value = () => {
+      const v = Number(input.value.trim().replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 65248)));
+      return Number.isFinite(v) && v >= 40 && v <= 2e3 ? Math.round(v) : null;
+    };
+    const update = () => {
+      ok.disabled = value() === null;
+    };
+    const close = () => {
+      this.closePopover();
+      this.input.focus();
+    };
+    const confirm = () => {
+      const w = value();
+      if (w === null) return;
+      this.closePopover();
+      let n = this.table;
+      for (const c of cols) n = setWidth(n, c, w);
+      this.apply(n, this.sel ?? p);
+      this.input.focus();
+    };
+    cancel.addEventListener("click", close);
+    ok.addEventListener("click", confirm);
+    input.addEventListener("input", update);
+    pop.addEventListener("keydown", (ev) => {
+      if (ev.isComposing) return;
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        close();
+      } else if (ev.key === "Enter" && ev.target === input) {
+        ev.preventDefault();
+        confirm();
+      } else return;
+      ev.stopPropagation();
+    });
+    const anchor = this.cellEl({ r: headRows(tb) - 1, c: p.c }) ?? this.root;
+    const ar = anchor.getBoundingClientRect();
+    const vw = doc.documentElement.clientWidth;
+    const vh = doc.documentElement.clientHeight;
+    const pr = pop.getBoundingClientRect();
+    pop.style.left = `${Math.max(8, Math.min(ar.left, vw - pr.width - 8))}px`;
+    pop.style.top = `${ar.bottom + 4 + pr.height > vh - 8 ? Math.max(8, ar.top - 4 - pr.height) : ar.bottom + 4}px`;
+    this.popover = pop;
+    update();
+    input.focus();
+    input.select();
   }
   /** 计算列的公式编辑框：挂在这一列的表头下面。输入 { 补全列名、点列名插入、边输入边用第一行数据预览 */
   openFormula(c) {
@@ -9345,6 +10441,96 @@ ${after}` : nextBlank ? "" : "\n";
 // src/obsidian/host.ts
 var import_obsidian5 = require("obsidian");
 
+// src/obsidian/footnote.ts
+var DEF_RE = /^ {0,3}\[\^([^\]\s]+)\]:[ \t]?(.*)$/;
+var MARK_RE = /\[\^([^\]\s]+)\](?!:)|\^\[((?:[^[\]\n]|\[\[[^\]\n]*\]\]|\[[^\]\n]*\])*)\]/g;
+var FENCE_RE2 = /^ {0,3}(`{3,}|~{3,})/;
+function blankCode(line) {
+  return line.replace(/(`+)([\s\S]*?)\1/g, (m) => " ".repeat(m.length));
+}
+function hasFootnote(md) {
+  return md.includes("[^") || md.includes("^[");
+}
+function footnoteIndex(doc) {
+  const lines = doc.split("\n");
+  const def = /* @__PURE__ */ new Map();
+  const defLine = /* @__PURE__ */ new Map();
+  const body = [];
+  let fence = null;
+  lines.forEach((line, i) => {
+    const f = FENCE_RE2.exec(line);
+    if (fence) {
+      if (f && f[1][0] === fence[0] && f[1].length >= fence.length) fence = null;
+      return;
+    }
+    if (f) {
+      fence = f[1];
+      return;
+    }
+    const d = DEF_RE.exec(line);
+    if (d) {
+      if (!def.has(d[1])) {
+        def.set(d[1], d[2].trim());
+        defLine.set(d[1], i);
+      }
+      return;
+    }
+    body.push([i, blankCode(line)]);
+  });
+  const ref = /* @__PURE__ */ new Map();
+  const inline = [];
+  let n = 0;
+  for (const [, line] of body) {
+    for (const m of line.matchAll(MARK_RE)) {
+      if (m[1] !== void 0) {
+        if (def.has(m[1]) && !ref.has(m[1])) ref.set(m[1], ++n);
+      } else inline.push({ text: m[2], n: ++n });
+    }
+  }
+  return { ref, inline, def, defLine };
+}
+function esc2(s) {
+  return s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function sup(n, attrs) {
+  return `<sup class="footnote-ref ggt-fn" data-fn="${n}"${attrs}><a class="footnote-link">[${n}]</a></sup>`;
+}
+function footnoteDef(doc, id) {
+  const line = footnoteIndex(doc).defLine.get(id);
+  if (line === void 0) return null;
+  const lines = doc.split("\n");
+  const out = [DEF_RE.exec(lines[line])?.[2] ?? ""];
+  for (let i = line + 1; i < lines.length; i++) {
+    const l = lines[i];
+    if (/^(?: {4}|\t)/.test(l)) out.push(l.replace(/^(?: {4}|\t)/, ""));
+    else if (!l.trim() && /^(?: {4}|\t)\S/.test(lines.slice(i + 1).find((x) => x.trim()) ?? "")) out.push("");
+    else break;
+  }
+  return out.join("\n").trim();
+}
+function markFootnotes(md, idx) {
+  const code = blankCode(md);
+  const used = /* @__PURE__ */ new Set();
+  let out = "";
+  let last = 0;
+  for (const m of code.matchAll(MARK_RE)) {
+    const at = m.index ?? 0;
+    let html = null;
+    if (m[1] !== void 0) {
+      const n = idx.ref.get(m[1]);
+      if (n !== void 0) html = sup(n, ` data-fn-id="${esc2(m[1])}"`);
+    } else {
+      const hit = idx.inline.find((x) => x.text === m[2] && !used.has(x.n));
+      if (hit) used.add(hit.n);
+      html = sup(hit ? hit.n : "*", ` data-fn-text="${esc2(m[2])}"`);
+    }
+    if (html === null) continue;
+    out += md.slice(last, at) + html;
+    last = at + m[0].length;
+  }
+  return last === 0 ? md : out + md.slice(last);
+}
+
 // src/obsidian/keys.ts
 var import_obsidian2 = require("obsidian");
 var FORMAT_COMMANDS = {
@@ -9373,6 +10559,11 @@ var OWN = [
   { modifiers: ["Mod", "Shift"], key: "X" },
   { modifiers: ["Mod", "Shift"], key: "H" }
 ];
+function searchHotkeys(app) {
+  const hm = app.hotkeyManager;
+  const keys = hm?.getHotkeys("editor:open-search") ?? hm?.getDefaultHotkeys("editor:open-search");
+  return keys?.length ? keys : [{ modifiers: ["Mod"], key: "F" }];
+}
 var FALLBACK = ["B", "I", "K", "/", "L", "Enter", "]", "["].map((key) => ({ modifiers: ["Mod"], key }));
 function guardEditorHotkeys(app, editor) {
   let scope = null;
@@ -9389,6 +10580,15 @@ function guardEditorHotkeys(app, editor) {
       const format = hk.command ? FORMAT_COMMANDS[hk.command] : void 0;
       scope.register(hk.modifiers, hk.key, (ev) => {
         if (!editor.formatKey(ev) && format) editor.formatCommand(format);
+        return false;
+      });
+    }
+    for (const hk of searchHotkeys(app)) {
+      const id = [...hk.modifiers].sort().join("+") + "+" + hk.key.toLowerCase();
+      if (seen.has(id)) continue;
+      seen.add(id);
+      scope.register(hk.modifiers, hk.key, () => {
+        editor.runCommand("search-rows");
         return false;
       });
     }
@@ -9901,6 +11101,7 @@ var FORMAT_HIGHLIGHT_COLORS = ["#ffd43b99", "#69db7c99", "#ff8fab99"];
 var DEFAULT_SETTINGS = {
   enabled: true,
   preset: "default",
+  zebra: false,
   density: "comfortable",
   crosshair: "off",
   formatBar: false,
@@ -9914,7 +11115,10 @@ var DEFAULT_SETTINGS = {
   hideBlankAbove: false,
   strictStyle: true,
   cellPadX: 10,
+  fontSize: 1,
+  align: "left",
   whatsNew: true,
+  optionPresets: [],
   secretLock: 15,
   secretKeychain: ""
 };
@@ -9981,6 +11185,131 @@ function keepMenu(menu) {
     if (shownMenu === menu) shownMenu = null;
   });
 }
+function viewOf(app, sourcePath) {
+  const active = app.workspace.getActiveViewOfType(import_obsidian5.MarkdownView);
+  if (active?.file?.path === sourcePath) return active;
+  for (const leaf of app.workspace.getLeavesOfType("markdown")) {
+    const v = leaf.view;
+    if (v instanceof import_obsidian5.MarkdownView && v.file?.path === sourcePath) return v;
+  }
+  return null;
+}
+var lastIndex = null;
+function withFootnotes(app, sourcePath, md) {
+  if (!hasFootnote(md)) return md;
+  const v = viewOf(app, sourcePath);
+  const text = v ? v.getMode() === "source" ? v.editor.getValue() : v.data : null;
+  if (typeof text !== "string") return md;
+  if (lastIndex?.text !== text) lastIndex = { text, idx: footnoteIndex(text) };
+  return markFootnotes(md, lastIndex.idx);
+}
+function openFootnote(app, sourcePath, n, id) {
+  const v = viewOf(app, sourcePath);
+  if (!v) return;
+  if (v.getMode() === "preview") {
+    const item = () => v.containerEl.querySelectorAll(".markdown-reading-view .footnotes li")[n - 1];
+    const hit = item();
+    if (hit) {
+      hit.scrollIntoView({ block: "center" });
+      return;
+    }
+    const text2 = v.data;
+    const line2 = (id ? footnoteIndex(text2).defLine.get(id) : void 0) ?? text2.split("\n").length - 1;
+    v.previewMode.applyScroll?.(line2);
+    let tries = 0;
+    const again = () => {
+      const el = item();
+      if (el) el.scrollIntoView({ block: "center" });
+      else if (++tries < 20) window.setTimeout(again, 50);
+    };
+    window.setTimeout(again, 50);
+    return;
+  }
+  if (!id) return;
+  const text = v.editor.getValue();
+  const line = (lastIndex?.text === text ? lastIndex.idx : footnoteIndex(text)).defLine.get(id);
+  if (line === void 0) return;
+  v.editor.setCursor({ line, ch: 0 });
+  v.editor.scrollIntoView({ from: { line, ch: 0 }, to: { line, ch: 0 } }, true);
+  v.editor.focus();
+}
+var fnPop = null;
+function hideFootnote() {
+  if (!fnPop) return;
+  window.clearTimeout(fnPop.timer);
+  fnPop.comp.unload();
+  fnPop.el.remove();
+  fnPop = null;
+}
+function footnotePopover(app, sourcePath, sup2) {
+  if (!sup2) {
+    if (fnPop) {
+      const p2 = fnPop;
+      window.clearTimeout(p2.timer);
+      p2.timer = window.setTimeout(() => fnPop === p2 && hideFootnote(), 300);
+    }
+    return;
+  }
+  if (fnPop?.anchor === sup2) {
+    window.clearTimeout(fnPop.timer);
+    return;
+  }
+  hideFootnote();
+  const n = Number(sup2.dataset.fn);
+  const id = sup2.dataset.fnId ?? null;
+  const v = viewOf(app, sourcePath);
+  const doc = sup2.ownerDocument;
+  const el = doc.body.createDiv({ cls: "popover hover-popover ggt-fn-pop" });
+  const body = el.createDiv({ cls: "markdown-preview-view markdown-rendered ggt-fn-pop-body" });
+  const comp = new import_obsidian5.Component();
+  comp.load();
+  const li = v && v.getMode() === "preview" && Number.isFinite(n) ? v.containerEl.querySelectorAll(".markdown-reading-view .footnotes li")[n - 1] : void 0;
+  if (li) {
+    const copy = li.cloneNode(true);
+    copy.querySelectorAll(".footnote-backref").forEach((b) => b.remove());
+    body.append(...Array.from(copy.childNodes));
+  } else {
+    const text = v ? v.getMode() === "source" ? v.editor.getValue() : v.data : "";
+    const md = id ? footnoteDef(text, id) : sup2.dataset.fnText ?? null;
+    if (!md) {
+      comp.unload();
+      el.remove();
+      return;
+    }
+    void import_obsidian5.MarkdownRenderer.render(app, md, body, sourcePath, comp);
+  }
+  const p = { el, anchor: sup2, comp, timer: 0 };
+  fnPop = p;
+  el.addEventListener("mouseenter", () => window.clearTimeout(p.timer));
+  el.addEventListener("mouseleave", () => footnotePopover(app, sourcePath, null));
+  const place = () => {
+    const r = sup2.getBoundingClientRect();
+    const vw = doc.documentElement.clientWidth;
+    const vh = doc.documentElement.clientHeight;
+    const pr = el.getBoundingClientRect();
+    el.style.left = `${Math.max(8, Math.min(r.left, vw - pr.width - 8))}px`;
+    el.style.top = `${r.bottom + 6 + pr.height > vh - 8 ? Math.max(8, r.top - 6 - pr.height) : r.bottom + 6}px`;
+  };
+  place();
+  window.setTimeout(() => fnPop === p && place(), 60);
+}
+function footnoteBackref(ev) {
+  const a = ev.target?.closest?.("a.footnote-backref");
+  const href = a?.getAttribute("href") ?? "";
+  const m = /^#fnref-(\d+)[-:]/.exec(href);
+  if (!a || !m) return;
+  const scope = a.closest(".markdown-reading-view, .markdown-preview-view") ?? a.ownerDocument.body;
+  if (scope.querySelector(`[id="${CSS.escape(href.slice(1))}"]`)) return;
+  const sup2 = Array.from(scope.querySelectorAll(`.ggt .ggt-fn[data-fn="${m[1]}"]`)).find((e) => e.offsetParent !== null);
+  if (!sup2) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  sup2.scrollIntoView({ block: "center" });
+  sup2.classList.remove("is-flash");
+  void sup2.offsetWidth;
+  sup2.classList.add("is-flash");
+  window.setTimeout(() => sup2.classList.remove("is-flash"), 1600);
+}
 function stamp(d = /* @__PURE__ */ new Date()) {
   const p = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
@@ -9999,14 +11328,19 @@ function makeFactory(app, settings, persist = () => {
       persist();
     }
   };
-  return {
+  const factory = {
     secrets,
     enabled: () => settings().enabled,
     readingReadonly: () => settings().readingReadonly,
     host: (sourcePath, owner, own) => {
       const hoverParent = { hoverPopover: null };
       return {
-        renderMarkdown: (el, md) => import_obsidian5.MarkdownRenderer.render(app, md, el, sourcePath, owner),
+        renderMarkdown: (el, md) => import_obsidian5.MarkdownRenderer.render(app, withFootnotes(app, sourcePath, md), el, sourcePath, owner),
+        openFootnote: (n, id) => {
+          hideFootnote();
+          openFootnote(app, sourcePath, n, id);
+        },
+        hoverFootnote: (el) => footnotePopover(app, sourcePath, el),
         setIcon: (el, name) => (0, import_obsidian5.setIcon)(el, name),
         notice: (message) => new import_obsidian5.Notice(message),
         // 格子里的双链：照 Obsidian 的习惯，⌘/Ctrl 点在新标签打开，⌘⌥ 点在右侧分屏
@@ -10081,6 +11415,11 @@ function makeFactory(app, settings, persist = () => {
         // 那里正文选中文字一直有格式栏，表格里没有就像是坏了（群友反馈「备注表格里的高亮还是不行」）
         formatColors: (root) => settings().formatBar || root?.closest(".mm-note-live") ? { text: FORMAT_TEXT_COLORS, highlight: FORMAT_HIGHLIGHT_COLORS } : null,
         colorMemory: () => colorMemory,
+        optionPresets: () => cleanPresets(settings().optionPresets),
+        saveOptionPreset: (pr) => {
+          settings().optionPresets = [...cleanPresets(settings().optionPresets), pr];
+          persist();
+        },
         dailyNote: () => dailyNote(app),
         // [[ 补全：排序和脑图一样（core/link-rank.ts），笔记排在图片等附件前面；插的是 Obsidian 生成的最短链接
         suggestLinks: (query) => {
@@ -10100,6 +11439,12 @@ function makeFactory(app, settings, persist = () => {
           ).map((x) => x.replace(/^#/, ""));
           return all.filter((x) => x.toLowerCase().includes(q)).sort((a, b) => Number(b.toLowerCase().startsWith(q)) - Number(a.toLowerCase().startsWith(q)) || a.length - b.length).slice(0, 12);
         },
+        docTitle: () => (sourcePath.split("/").pop() ?? "").replace(/\.md$/i, ""),
+        // 全屏层里那一张：样式、快捷键和笔记里的一样
+        fullscreen: (twin) => {
+          factory.style(twin.root);
+          return factory.attach(twin);
+        },
         ...own
       };
     },
@@ -10107,7 +11452,10 @@ function makeFactory(app, settings, persist = () => {
     // 设置里的是默认值：表格自己在注释里定了样式就用表格的（编辑器收到 ggt-restyle 后重新套）
     style: (root) => {
       root.dataset.defPreset = settings().preset;
+      root.dataset.defZebra = settings().zebra ? "1" : "";
       root.dataset.defDensity = settings().density;
+      root.dataset.defFs = String(settings().fontSize);
+      root.dataset.defAlign = settings().align;
       root.dataset.cross = settings().crosshair;
       root.dataset.clickEdit = settings().clickEdit ? "1" : "";
       root.dataset.defFull = settings().fullWidth ? "1" : "";
@@ -10122,6 +11470,7 @@ function makeFactory(app, settings, persist = () => {
       root.dispatchEvent(new Event("ggt-restyle"));
     }
   };
+  return factory;
 }
 
 // src/obsidian/live-preview.ts
@@ -10251,14 +11600,17 @@ function docLines(doc) {
   return out;
 }
 var TableWidget = class extends import_view3.WidgetType {
-  constructor(table, source, factory, depth = 0, quote = 0) {
+  constructor(table, source, factory, depth = 0, quote = 0, lastHeight = -1) {
     super();
     this.table = table;
     this.source = source;
     this.factory = factory;
     this.depth = depth;
     this.quote = quote;
+    this.lastHeight = lastHeight;
     this.editor = null;
+    /** 画出来的元素（toDOM 新建或 updateDOM 沿用的那个） */
+    this.dom = null;
   }
   eq(other) {
     return other.source === this.source && other.depth === this.depth && other.quote === this.quote;
@@ -10266,6 +11618,7 @@ var TableWidget = class extends import_view3.WidgetType {
   toDOM(view) {
     const wrap = document.createElement("div");
     wrap.className = "ggt-lp";
+    this.dom = wrap;
     this.place(wrap);
     for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "click", "dblclick", "contextmenu", "keydown", "keyup", "keypress", "beforeinput", "input", "compositionstart", "compositionupdate", "compositionend", "focusin", "focusout", "paste", "copy", "cut", "dragstart", "drop"]) {
       wrap.addEventListener(type, (ev) => ev.stopPropagation());
@@ -10298,6 +11651,7 @@ var TableWidget = class extends import_view3.WidgetType {
     this.place(dom);
     editor.update(this.table);
     this.editor = editor;
+    this.dom = dom;
     return true;
   }
   /** 列表里的往右挪，引用里的画竖线 */
@@ -10323,11 +11677,40 @@ var TableWidget = class extends import_view3.WidgetType {
   ignoreEvent() {
     return true;
   }
+  /** 现在画出来多高；还没画、已经拿下来的话用改动前量到的 */
+  measuredHeight() {
+    const h = this.dom?.isConnected ? this.dom.offsetHeight : 0;
+    return h > 0 ? h : this.lastHeight;
+  }
+  /**
+   * 编辑器按这个高度先排版，量到真实高度前都用它。改格子、勾选时表格会换成新的部件：只按行数估，多行格子的大表格会估得矮很多，
+   * 这时再来一次更新，编辑器按估矮的高度找滚动锚点，就锚到了表格下面的行，量完把那一行挪回原处，画面一下跳到笔记底部
+   * （群友反馈：表格在笔记最后、底下有反向链接时，改字、点勾选后跳到底部）。所以沿用改动前量到的高度
+   */
   get estimatedHeight() {
-    return 38 * this.table.cells.length + 40;
+    return this.lastHeight > 0 ? this.lastHeight : 38 * this.table.cells.length + 40;
   }
 };
 var revealEffect = import_state3.StateEffect.define();
+var rowEffect = import_state3.StateEffect.define();
+function scrollRowIntoView(view, tableFrom, r) {
+  let node = null;
+  try {
+    node = view.domAtPos(tableFrom + 1).node;
+  } catch {
+    return false;
+  }
+  const el = node.instanceOf(HTMLElement) ? node : node.parentElement;
+  const wrap = el?.closest(".ggt-lp") ?? el?.querySelector(".ggt-lp") ?? null;
+  const cell = wrap?.querySelector(`.ggt-cell[data-r="${r}"]`) ?? wrap?.querySelector(".ggt-cell");
+  if (!cell) return false;
+  const box = view.scrollDOM.getBoundingClientRect();
+  const c = cell.getBoundingClientRect();
+  const head = r > 0 ? wrap?.querySelector("thead")?.getBoundingClientRect().height ?? 0 : 0;
+  if (c.top < box.top + head) view.scrollDOM.scrollTop -= box.top + head - c.top + 8;
+  else if (c.bottom > box.bottom) view.scrollDOM.scrollTop += c.bottom - box.bottom + 8;
+  return true;
+}
 function cellOfRange(doc, tableFrom, from, to) {
   const first = doc.lineAt(tableFrom).number;
   const line = doc.lineAt(from);
@@ -10492,7 +11875,7 @@ function depthOf(indent) {
   for (const ch of indent) w += ch === "	" ? 4 : 1;
   return Math.round(w / 4);
 }
-function build2(state, factory) {
+function build2(state, factory, prev) {
   if (!factory.enabled() || !state.field(import_obsidian6.editorLivePreviewField, false)) return import_view3.Decoration.none;
   const doc = state.doc;
   const lines = docLines(doc);
@@ -10503,7 +11886,16 @@ function build2(state, factory) {
     const from = doc.line(b.start + 1).from;
     const to = doc.line(b.end).to;
     const source = lines.slice(b.start, b.stop).join("\n");
-    builder.add(from, to, import_view3.Decoration.replace({ block: true, widget: new TableWidget(table, source, factory, depthOf(/^[ \t]*/.exec(b.indent)[0]), b.quote) }));
+    let lastHeight = -1;
+    prev?.between(from, to, (_f, _t, value) => {
+      const w = value.spec.widget;
+      if (w instanceof TableWidget) {
+        lastHeight = w.measuredHeight();
+        return false;
+      }
+      return void 0;
+    });
+    builder.add(from, to, import_view3.Decoration.replace({ block: true, widget: new TableWidget(table, source, factory, depthOf(/^[ \t]*/.exec(b.indent)[0]), b.quote, lastHeight) }));
     if (b.metaLine !== null) {
       const m = doc.line(b.metaLine + 1);
       builder.add(m.from, m.to, import_view3.Decoration.replace({ block: true }));
@@ -10516,7 +11908,7 @@ function livePreviewTables(factory) {
     create: (state) => build2(state, factory),
     update(deco, tr) {
       const lpChanged = tr.startState.field(import_obsidian6.editorLivePreviewField, false) !== tr.state.field(import_obsidian6.editorLivePreviewField, false);
-      if (tr.docChanged || lpChanged) return build2(tr.state, factory);
+      if (tr.docChanged || lpChanged) return build2(tr.state, factory, lpChanged ? void 0 : deco.map(tr.changes));
       return deco;
     },
     provide: (f) => import_state3.Prec.highest(import_view3.EditorView.decorations.from(f))
@@ -10577,20 +11969,28 @@ function livePreviewTables(factory) {
         return import_state3.EditorSelection.range(anchor, head);
       });
       if (!moved) return tr;
+      const scroll = [];
+      if (append || tr.scrollIntoView) {
+        deco.between(main.head, main.head, (from, to, value) => {
+          if (value.spec.widget && main.head >= from && main.head <= to) {
+            scroll.push(rowEffect.of({ tableFrom: from, pos: main.head }));
+            return false;
+          }
+          return void 0;
+        });
+      }
       if (append) {
         return {
           changes: { from: doc.length, insert: "\n" },
           selection: import_state3.EditorSelection.create(ranges, tr.state.selection.mainIndex),
-          effects: tr.effects,
-          scrollIntoView: true,
+          effects: [...tr.effects, ...scroll],
           annotations: [import_state3.Transaction.userEvent.of("input.table")]
         };
       }
       return {
         changes: tr.changes,
         selection: import_state3.EditorSelection.create(ranges, tr.state.selection.mainIndex),
-        effects: reveal ? [...tr.effects, revealEffect.of(reveal)] : tr.effects,
-        scrollIntoView: tr.scrollIntoView,
+        effects: reveal ? [...tr.effects, revealEffect.of(reveal), ...scroll] : [...tr.effects, ...scroll],
         annotations: tr.annotation(import_state3.Transaction.userEvent) ? [import_state3.Transaction.userEvent.of(tr.annotation(import_state3.Transaction.userEvent))] : []
       };
     })
@@ -10662,7 +12062,37 @@ function livePreviewTables(factory) {
       wrap?.ggtEditor?.showMatch(where.r, where.c, where.text, where.k);
     });
   });
-  return [field, keepCursorOut, blockReformat, revealListener];
+  const rowListener = import_view3.EditorView.updateListener.of((u) => {
+    let hit = null;
+    for (const tr of u.transactions) for (const e of tr.effects) if (e.is(rowEffect)) hit = e.value;
+    if (!hit) return;
+    const { tableFrom, pos } = hit;
+    const doc = u.state.doc;
+    const idx = doc.lineAt(pos).number - doc.lineAt(tableFrom).number;
+    const r = idx <= 1 ? 0 : idx - 1;
+    const view = u.view;
+    view.dom.win.requestAnimationFrame(() => {
+      if (scrollRowIntoView(view, tableFrom, r)) return;
+      view.dispatch({ effects: import_view3.EditorView.scrollIntoView(tableFrom, { y: "start" }) });
+      view.dom.win.requestAnimationFrame(() => view.dom.win.requestAnimationFrame(() => scrollRowIntoView(view, tableFrom, r)));
+    });
+  });
+  const nativeCellListener = import_view3.EditorView.updateListener.of((u) => {
+    const deco = u.state.field(field, false);
+    if (!deco || deco.size === 0) return;
+    const native = u.state.field(import_obsidian6.editorInfoField, false)?.editor?.editorComponent;
+    if (!native?.tableCell) return;
+    const view = u.view;
+    queueMicrotask(() => {
+      if (!native.tableCell || view.dom.querySelector(".cm-table-widget")) return;
+      try {
+        native.destroyTableCell?.();
+      } catch (e) {
+        console.error("gogoga-table: close native table cell failed", e);
+      }
+    });
+  });
+  return [field, keepCursorOut, blockReformat, revealListener, rowListener, nativeCellListener];
 }
 function parseAt(doc, from, to) {
   const a = doc.lineAt(Math.max(0, Math.min(from, doc.length))).number;
@@ -10812,7 +12242,7 @@ async function exportProcessor(app, factory, el, ctx, strict = false) {
     }, readonly: true });
     if (host.renderMarkdown) {
       host.renderMarkdown = (cell, md) => {
-        const p = import_obsidian7.MarkdownRenderer.render(app, md, cell, ctx.sourcePath, child);
+        const p = import_obsidian7.MarkdownRenderer.render(app, withFootnotes(app, ctx.sourcePath, md), cell, ctx.sourcePath, child);
         local.push(p);
         promises?.push(p);
         return p;
@@ -11122,12 +12552,19 @@ function readingProcessor(app, factory) {
 var import_obsidian8 = require("obsidian");
 
 // src/core/diag.ts
-var DIAG_DEFAULTS = { blackbox: true, detailedUntil: 0, saveContent: true };
+var DIAG_DEFAULTS = { blackbox: true, detailedUntil: 0, saveContent: true, notify: true };
 var DETAILED_DAYS = 7;
 var RING = 500;
 var MAX_INCIDENTS = 30;
 var MAX_INCIDENT_BYTES = 20 * 1024 * 1024;
 var MAX_LOG_BYTES = 5 * 1024 * 1024;
+var truthy = (v) => v === true || v === "true" || typeof v === "string" && v.length > 0 && v !== "false";
+function isMindmapFrontmatter(fm) {
+  return !!fm && (truthy(fm["mindmap"]) || truthy(fm["mindmap-plugin"]));
+}
+function watchesNote(fm, detailed) {
+  return detailed || isMindmapFrontmatter(fm);
+}
 function hashText(s) {
   let h1 = 3735928559;
   let h2 = 1103547991;
@@ -11481,11 +12918,11 @@ function createDiag(app, plugin, src) {
   const shown = /* @__PURE__ */ new Map();
   diag = new Diag(src, key, env, (inc, before) => {
     const loud = inc.reason === "damage" || inc.reason === "conflict" || inc.origin === "external" && (inc.reason === "empty" || inc.reason === "shrink");
-    if (!loud) return;
+    if (!loud || !diag?.config().notify) return;
     const last = shown.get(inc.file) ?? 0;
     if (Date.now() - last < 6e4) return;
     shown.set(inc.file, Date.now());
-    incidentNotice(app, inc, before, diag);
+    incidentNotice(app, plugin, inc, before, diag);
   });
   const mine = (stack) => !!stack && stack.includes(`plugin:${plugin.manifest.id}`);
   plugin.registerDomEvent(window, "error", (ev) => {
@@ -11503,10 +12940,15 @@ function createDiag(app, plugin, src) {
   });
   return diag;
 }
-function incidentNotice(app, inc, before, diag) {
+function incidentNotice(app, plugin, inc, before, diag) {
   const name = inc.file.split("/").pop() ?? inc.file;
+  let notice = null;
   const frag = createFragment((f) => {
     f.createDiv({ text: L(`\u300C${name}\u300D\u7684\u5185\u5BB9${REASON[inc.reason]?.[0] ?? inc.reason}\u3002\u5DF2\u5728\u672C\u673A\u4FDD\u5B58\u4E00\u4EFD\u53D8\u5316\u524D\u7684\u526F\u672C\u3002`, `"${name}" ${REASON[inc.reason]?.[1] ?? inc.reason}. A copy from before the change was saved on this computer.`) });
+    f.createDiv({
+      cls: "gg-diag-notice-hint",
+      text: L("\u5982\u679C\u662F\u4F60\u81EA\u5DF1\u6216\u522B\u7684\u63D2\u4EF6\u6539\u7684\uFF0C\u53EF\u4EE5\u5FFD\u7565\u3002", "If you or another plugin made this change, you can ignore this.")
+    });
     const row = f.createDiv({ cls: "gg-diag-notice-actions" });
     if (diag.config().saveContent) {
       const b = row.createEl("button", { text: L("\u6062\u590D\u4E3A\u65B0\u7B14\u8BB0", "Restore as a new note") });
@@ -11514,8 +12956,46 @@ function incidentNotice(app, inc, before, diag) {
     }
     const o = row.createEl("button", { text: L("\u6253\u5F00\u8BCA\u65AD\u6587\u4EF6\u5939", "Open diagnostics folder") });
     o.addEventListener("click", () => openFolder(inc.dir));
+    const mute = row.createEl("button", { text: L("\u4E0D\u518D\u63D0\u793A", "Don't show again") });
+    mute.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      diag.setConfig({ notify: false });
+      notice?.hide();
+      new import_obsidian8.Notice(L("\u4EE5\u540E\u4E0D\u518D\u5F39\u51FA\u8FD9\u7C7B\u63D0\u793A\uFF0C\u526F\u672C\u7167\u6837\u4FDD\u5B58\u3002\u53EF\u4EE5\u5728\u8BBE\u7F6E\u7684\u300C\u8BCA\u65AD\u300D\u91CC\u91CD\u65B0\u6253\u5F00\u3002", "These notices won't show again; copies are still saved. You can turn them back on under Diagnostics in settings."), 8e3);
+    });
+    const set = row.createEl("button", { text: L("\u8BCA\u65AD\u8BBE\u7F6E", "Diagnostics settings") });
+    set.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      notice?.hide();
+      openDiagSettings(app, plugin);
+    });
   });
-  new import_obsidian8.Notice(frag, 0);
+  notice = new import_obsidian8.Notice(frag, 0);
+}
+function openDiagSettings(app, plugin) {
+  const setting = app.setting;
+  if (!setting) return;
+  setting.open();
+  setting.openTabById(plugin.manifest.id);
+  const want = L("\u8BB0\u5F55\u5F02\u5E38\u65F6\u7684\u8BCA\u65AD\u4FE1\u606F", "Keep diagnostics when a note goes wrong");
+  const group2 = L("\u8BCA\u65AD", "Diagnostics");
+  const named = (name) => [...activeDocument.querySelectorAll(".modal.mod-settings .setting-item-name")].find((e) => e.offsetParent && e.textContent?.trim() === name);
+  let tries = 0;
+  let entered = false;
+  const find = () => {
+    const el = named(want);
+    if (el) {
+      el.closest(".setting-item")?.scrollIntoView({ block: "start" });
+      return;
+    }
+    const entry = entered ? null : named(group2)?.closest(".setting-item");
+    if (entry && !entry.classList.contains("setting-item-heading")) {
+      entered = true;
+      entry.click();
+    }
+    if (++tries < 30) window.setTimeout(find, 60);
+  };
+  window.setTimeout(find, 60);
 }
 async function restoreAsNote(app, path, text) {
   const dot = path.lastIndexOf(".");
@@ -11548,15 +13028,16 @@ function watchMarkdown(app, plugin, diag, enabled) {
     }
     return s;
   };
+  const inScope = (p) => watchesNote(app.metadataCache.getCache(p)?.frontmatter, diag.detailed());
   const refresh = () => {
     if (!enabled() || !diag.on) {
       last.clear();
       return;
     }
     const open = openPaths();
-    for (const p of [...last.keys()]) if (!open.has(p)) last.delete(p);
+    for (const p of [...last.keys()]) if (!open.has(p) || !inScope(p)) last.delete(p);
     for (const p of open) {
-      if (last.has(p)) continue;
+      if (last.has(p) || !inScope(p)) continue;
       const f = app.vault.getAbstractFileByPath(p);
       if (!(f instanceof import_obsidian8.TFile)) continue;
       last.set(p, "");
@@ -11567,6 +13048,11 @@ function watchMarkdown(app, plugin, diag, enabled) {
   };
   plugin.registerEvent(app.workspace.on("layout-change", refresh));
   plugin.registerEvent(app.workspace.on("file-open", refresh));
+  plugin.registerEvent(
+    app.metadataCache.on("changed", (f) => {
+      if (!last.has(f.path) && openPaths().has(f.path)) refresh();
+    })
+  );
   app.workspace.onLayoutReady(refresh);
   plugin.registerEvent(
     app.vault.on("rename", (f, old) => {
@@ -11578,8 +13064,16 @@ function watchMarkdown(app, plugin, diag, enabled) {
   );
   plugin.registerEvent(
     app.vault.on("modify", (f) => {
-      if (!(f instanceof import_obsidian8.TFile) || !last.has(f.path) || !enabled() || !diag.on) return;
+      if (!(f instanceof import_obsidian8.TFile) || !enabled() || !diag.on) return;
       const path = f.path;
+      if (!inScope(path)) {
+        last.delete(path);
+        return;
+      }
+      if (!last.has(path)) {
+        if (openPaths().has(path)) void app.vault.read(f).then((now) => last.set(path, now));
+        return;
+      }
       void app.vault.read(f).then((now) => {
         const prev = last.get(path) ?? null;
         last.set(path, now);
@@ -11654,8 +13148,8 @@ function diagRows(app, diag) {
     {
       name: L("\u8BB0\u5F55\u5F02\u5E38\u65F6\u7684\u8BCA\u65AD\u4FE1\u606F", "Keep diagnostics when a note goes wrong"),
       desc: L(
-        "\u5728\u5185\u5B58\u91CC\u8BB0\u4E0B\u6700\u8FD1\u7684\u8BFB\u5199\u4E8B\u4EF6\uFF08\u4E0D\u542B\u7B14\u8BB0\u5185\u5BB9\uFF09\u3002\u7B14\u8BB0\u7A81\u7136\u53D8\u7A7A\u3001\u88AB\u5927\u91CF\u5220\u51CF\u6216\u7591\u4F3C\u88AB\u62FC\u574F\u65F6\uFF0C\u81EA\u52A8\u5728\u672C\u673A\u4FDD\u5B58\u53D8\u5316\u524D\u540E\u7684\u526F\u672C\u548C\u8FD9\u4E9B\u4E8B\u4EF6\uFF0C\u65B9\u4FBF\u6062\u590D\u548C\u6392\u67E5\u3002\u53EA\u5B58\u5728\u672C\u673A Obsidian \u7684\u5E94\u7528\u6570\u636E\u76EE\u5F55\u91CC\uFF0C\u4E0D\u5728\u5E93\u91CC\uFF0C\u4E0D\u4F1A\u4E0A\u4F20\uFF0C\u4E5F\u4E0D\u4F1A\u88AB git\u3001\u7F51\u76D8\u540C\u6B65\u3002",
-        "Keeps recent read/write events in memory (no note content). If a note suddenly becomes empty, loses a large part or looks garbled, a copy from before and after plus those events is saved on this computer, so you can recover it and we can find the cause. Stored only in Obsidian's app data folder outside your vault: never uploaded and not touched by git or cloud sync."
+        "\u53EA\u770B\u8111\u56FE\u7B14\u8BB0\uFF08\u5E26 mindmap: true \u7684\uFF09\uFF0C\u5728\u5185\u5B58\u91CC\u8BB0\u4E0B\u6700\u8FD1\u7684\u8BFB\u5199\u4E8B\u4EF6\uFF08\u4E0D\u542B\u7B14\u8BB0\u5185\u5BB9\uFF09\u3002\u8111\u56FE\u7B14\u8BB0\u7A81\u7136\u53D8\u7A7A\u3001\u88AB\u5927\u91CF\u5220\u51CF\u6216\u7591\u4F3C\u88AB\u62FC\u574F\u65F6\uFF0C\u81EA\u52A8\u5728\u672C\u673A\u4FDD\u5B58\u53D8\u5316\u524D\u540E\u7684\u526F\u672C\u548C\u8FD9\u4E9B\u4E8B\u4EF6\uFF0C\u65B9\u4FBF\u6062\u590D\u548C\u6392\u67E5\u3002\u5176\u4ED6\u7B14\u8BB0\u4E0D\u8BFB\u4E5F\u4E0D\u8BB0\u3002\u53EA\u5B58\u5728\u672C\u673A Obsidian \u7684\u5E94\u7528\u6570\u636E\u76EE\u5F55\u91CC\uFF0C\u4E0D\u5728\u5E93\u91CC\uFF0C\u4E0D\u4F1A\u4E0A\u4F20\uFF0C\u4E5F\u4E0D\u4F1A\u88AB git\u3001\u7F51\u76D8\u540C\u6B65\u3002",
+        "Watches mind map notes only (with mindmap: true) and keeps their recent read/write events in memory (no note content). If a mind map note suddenly becomes empty, loses a large part or looks garbled, a copy from before and after plus those events is saved on this computer, so you can recover it and we can find the cause. Other notes are not read or recorded. Stored only in Obsidian's app data folder outside your vault: never uploaded and not touched by git or cloud sync."
       ),
       render: (s) => {
         s.addToggle(
@@ -11667,13 +13161,27 @@ function diagRows(app, diag) {
     },
     {
       name: L("\u8BE6\u7EC6\u8BCA\u65AD", "Detailed diagnostics"),
-      desc: L(`\u628A\u6240\u6709\u8BFB\u5199\u4E8B\u4EF6\u6301\u7EED\u5199\u8FDB\u672C\u673A\u7684\u8BB0\u5F55\u6587\u4EF6\uFF0C\u6392\u67E5\u95EE\u9898\u65F6\u6309\u5F00\u53D1\u8005\u7684\u8981\u6C42\u6253\u5F00\uFF0C${DETAILED_DAYS} \u5929\u540E\u81EA\u52A8\u5173\u95ED\u3002`, `Writes every read/write event to a log file on this computer. Turn on when the developer asks; it turns itself off after ${DETAILED_DAYS} days.`),
+      desc: L(
+        `\u628A\u6240\u6709\u8BFB\u5199\u4E8B\u4EF6\u6301\u7EED\u5199\u8FDB\u672C\u673A\u7684\u8BB0\u5F55\u6587\u4EF6\uFF0C\u8303\u56F4\u4E5F\u653E\u5230\u6240\u6709\u6253\u5F00\u7740\u7684\u7B14\u8BB0\uFF08\u4E0D\u53EA\u662F\u8111\u56FE\u7B14\u8BB0\uFF09\u3002\u6392\u67E5\u95EE\u9898\u65F6\u6309\u5F00\u53D1\u8005\u7684\u8981\u6C42\u6253\u5F00\uFF0C${DETAILED_DAYS} \u5929\u540E\u81EA\u52A8\u5173\u95ED\u3002`,
+        `Writes every read/write event to a log file on this computer, and covers every open note, not just mind map notes. Turn on when the developer asks; it turns itself off after ${DETAILED_DAYS} days.`
+      ),
       render: (s) => {
         const info = s.descEl.createDiv({ text: untilText() });
         s.addToggle(
           (t2) => t2.setValue(diag.detailed()).onChange((v) => {
             diag.setConfig({ detailedUntil: v ? Date.now() + DETAILED_DAYS * day : 0, ...v ? { blackbox: true } : {} });
             info.setText(untilText());
+          })
+        );
+      }
+    },
+    {
+      name: L("\u7B14\u8BB0\u51FA\u5F02\u5E38\u65F6\u5F39\u51FA\u63D0\u793A", "Show a notice when a note goes wrong"),
+      desc: L("\u5173\u6389\u540E\u7167\u6837\u5728\u672C\u673A\u4FDD\u5B58\u526F\u672C\uFF0C\u53EA\u662F\u4E0D\u5F39\u51FA\u63D0\u793A\u3002", "When off, copies are still saved; you just won't see a notice."),
+      render: (s) => {
+        s.addToggle(
+          (t2) => t2.setValue(diag.config().notify).onChange((v) => {
+            diag.setConfig({ notify: v });
           })
         );
       }
@@ -11867,77 +13375,190 @@ function showUpdateNotice(plugin, opts, version, notes) {
 // src/whatsnew-data.ts
 var WHATS_NEW = [
   {
+    "version": "0.38.0",
+    "date": "2026-12-04",
+    "zh": "### \u65B0\u589E\n- \u53F3\u952E\u83DC\u5355\u91CC\u53EF\u4EE5\u63D2\u5165\u8D85\u94FE\u63A5\u4E86\uFF08\u7FA4\u53CB\u53CD\u9988\uFF1A\u2318K / Ctrl+K \u4E0D\u987A\u624B\uFF09\u3002\u53F3\u952E\u4E00\u4E2A\u683C\u5B50\u9009\u300C\u63D2\u5165\u8D85\u94FE\u63A5\u300D\uFF0C\u6574\u683C\u7684\u5B57\u53D8\u6210\u94FE\u63A5\u6587\u5B57\uFF0C\u5149\u6807\u505C\u5728\u7F51\u5740\u7684\u4F4D\u7F6E\uFF0C\u76F4\u63A5\u7C98\u8D34\u6216\u8F93\u5165\u7F51\u5740\uFF1B\u683C\u5B50\u672C\u6765\u5C31\u662F\u4E00\u4E2A\u94FE\u63A5\u65F6\uFF0C\u9009\u4E2D\u539F\u6765\u7684\u7F51\u5740\uFF0C\u7C98\u8D34\u65B0\u7684\u5C31\u6362\u6389\u3002\u7F16\u8F91\u683C\u5B50\u65F6\u9009\u4E2D\u4E00\u6BB5\u5B57\u518D\u53F3\u952E\uFF0C\u4E5F\u6709\u300C\u63D2\u5165\u8D85\u94FE\u63A5\u300D\uFF0C\u53EA\u628A\u9009\u4E2D\u7684\u5B57\u53D8\u6210\u94FE\u63A5\uFF1B\u8FD9\u4E2A\u83DC\u5355\u91CC\u8FD8\u6709\u526A\u5207\u3001\u590D\u5236\u3001\u7C98\u8D34\u3001\u5168\u9009\u3002\u624B\u673A\u3001\u5E73\u677F\u4E0A\u957F\u6309\u683C\u5B50\u51FA\u6765\u7684\u83DC\u5355\u91CC\u4E5F\u6709\u3002\n- \u72B6\u6001\u5217\u3001\u591A\u9009\u5217\u7684\u9009\u9879\u53EF\u4EE5\u7F16\u8F91\u4E86\uFF08#31\uFF09\u3002\u5217\u83DC\u5355\u91CC\u70B9\u300C\u7F16\u8F91\u9009\u9879\u2026\u300D\uFF0C\u5F39\u51FA\u8FD9\u4E00\u5217\u7684\u9009\u9879\uFF1A\u5728\u4E0B\u9762\u8F93\u5165\u65B0\u9009\u9879\u56DE\u8F66\u5C31\u52A0\u4E0A\uFF1B\u76F4\u63A5\u6539\u540D\u5B57\uFF0C\u6574\u5217\u5199\u7740\u5B83\u7684\u683C\u5B50\u4E00\u8D77\u6539\uFF08\u591A\u9009\u683C\u5B50\u53EA\u6362\u5BF9\u5E94\u7684\u90A3\u4E2A\u6807\u7B7E\uFF09\uFF0C\u6539\u6210\u5DF2\u6709\u7684\u540D\u5B57\u5C31\u5E76\u8FDB\u53BB\uFF1B\u70B9\u8272\u5757\u6362\u989C\u8272\uFF1B\u62D6\u5DE6\u8FB9\u7684\u628A\u624B\u6392\u987A\u5E8F\uFF0C\u4E0B\u62C9\u91CC\u5C31\u6309\u8FD9\u4E2A\u987A\u5E8F\u5217\u3002\u5220\u9664\u53EA\u53BB\u6389\u9009\u9879\uFF0C\u4E0D\u6539\u683C\u5B50\u91CC\u7684\u5B57\uFF0C\u6240\u4EE5\u8FD8\u6709\u683C\u5B50\u5728\u7528\u7684\u9009\u9879\u4E0D\u80FD\u5220\uFF0C\u6BCF\u4E2A\u9009\u9879\u540E\u9762\u6807\u7740\u7528\u4E86\u51E0\u683C\u2014\u2014\u60F3\u5220\u5C31\u5148\u6539\u6389\u8FD9\u4E9B\u683C\u5B50\uFF0C\u6216\u8005\u628A\u5B83\u6539\u540D\u5E76\u8FDB\u522B\u7684\u9009\u9879\u3002\n- \u72B6\u6001\u5217\u9884\u8BBE\uFF08#31\uFF09\u3002\u8BBE\u7F6E\u91CC\u7684\u300C\u72B6\u6001\u5217\u9884\u8BBE\u300D\u53EF\u4EE5\u63D0\u524D\u5B9A\u597D\u5E38\u7528\u7684\u9009\u9879\u548C\u989C\u8272\uFF0C\u6BCF\u4E2A\u9884\u8BBE\u5199\u4E00\u4E2A\u5217\u6807\u9898\u6761\u4EF6\uFF08\u7B49\u4E8E\u6216\u5305\u542B\uFF0C\u53EF\u4EE5\u7528\u9017\u53F7\u5199\u51E0\u4E2A\uFF09\u3002\u628A\u4E00\u5217\u8BBE\u6210\u72B6\u6001\u5217\u6216\u591A\u9009\u5217\u65F6\uFF0C\u6807\u9898\u5BF9\u4E0A\u4E86\u5C31\u81EA\u52A8\u5957\u7528\uFF1A\u9884\u8BBE\u7684\u9009\u9879\u6309\u987A\u5E8F\u548C\u989C\u8272\u6392\u5728\u524D\u9762\uFF0C\u683C\u5B50\u91CC\u5DF2\u6709\u7684\u503C\u63A5\u5728\u540E\u9762\u3002\u4E5F\u53EF\u4EE5\u5728\u5217\u83DC\u5355\u91CC\u300C\u5957\u7528\u9884\u8BBE\u2026\u300D\uFF0C\u6216\u5728\u300C\u7F16\u8F91\u9009\u9879\u300D\u91CC\u70B9\u300C\u5B58\u4E3A\u9884\u8BBE\u300D\u628A\u73B0\u6210\u7684\u4E00\u5217\u5B58\u4E0B\u6765\u3002\u6807\u9898\u5BF9\u4E0A\u4E86\u4E5F\u4E0D\u4F1A\u628A\u666E\u901A\u5217\u81EA\u52A8\u6539\u6210\u72B6\u6001\u5217\uFF0C\u6253\u5F00\u65E7\u7B14\u8BB0\u4E0D\u4F1A\u6539\u52A8\u8868\u683C\u3002\n- \u53EF\u4EE5\u5728\u8868\u683C\u91CC\u641C\u7D22\uFF0C\u53EA\u663E\u793A\u5BF9\u4E0A\u7684\u884C\uFF08#24\uFF09\u3002\u9009\u4E2D\u683C\u5B50\u6309 \u2318F / Ctrl+F\uFF0C\u6216\u5728\u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u91CC\u70B9\u300C\u5728\u8868\u683C\u91CC\u641C\u7D22\u300D\uFF0C\u8868\u683C\u4E0A\u9762\u4F1A\u51FA\u6765\u4E00\u6761\u641C\u7D22\u680F\u3002\u54EA\u4E00\u5217\u5305\u542B\u6253\u7684\u5B57\uFF0C\u8FD9\u4E00\u884C\u5C31\u7559\u7740\uFF08\u4E0D\u5206\u5927\u5C0F\u5199\uFF1B\u683C\u5F0F\u6807\u8BB0\u4E0D\u7B97\uFF0C\u94FE\u63A5\u6587\u5B57\u548C\u7F51\u5740\u7B97\uFF09\uFF1B\u8868\u5934\u3001\u5408\u8BA1\u884C\u4E00\u76F4\u5728\uFF0C\u4E0A\u4E0B\u5408\u5E76\u7684\u51E0\u884C\u4E00\u8D77\u663E\u793A\u6216\u9690\u85CF\u3002\u641C\u7D22\u680F\u91CC\u663E\u793A\u5BF9\u4E0A\u4E86\u51E0\u884C\uFF0C\u5408\u8BA1\u4ECD\u6309\u5168\u90E8\u884C\u7B97\u3002\u6309\u56DE\u8F66\u8DF3\u5230\u7B2C\u4E00\u884C\u5BF9\u4E0A\u7684\u683C\u5B50\uFF0C\u65B9\u5411\u952E\u4F1A\u8DF3\u8FC7\u85CF\u8D77\u6765\u7684\u884C\u3002\u641C\u7D22\u65F6\u53EF\u4EE5\u6539\u5355\u4E2A\u683C\u5B50\u3001\u590D\u5236\uFF0C\u4F46\u63D2\u5165\u3001\u5220\u9664\u3001\u79FB\u52A8\u3001\u590D\u5236\u884C\u5217\uFF0C\u6392\u5E8F\uFF0C\u5408\u5E76\uFF0C\u62D6\u52A8\u586B\u5145\uFF0C\u591A\u683C\u7C98\u8D34\u8FD9\u4E9B\u4F1A\u6539\u5230\u85CF\u8D77\u6765\u7684\u884C\uFF0C\u90FD\u4F1A\u7070\u6389\u5E76\u8BF4\u660E\u539F\u56E0\u3002\u6309 Esc \u6216\u70B9 \xD7 \u5173\u6389\uFF0C\u6240\u6709\u884C\u5C31\u56DE\u6765\u4E86\u3002\u641C\u7D22\u53EA\u6539\u53D8\u663E\u793A\uFF0C\u4E0D\u4F1A\u5199\u8FDB\u7B14\u8BB0\u3002\u60F3\u7528 Obsidian \u81EA\u5DF1\u7684\u67E5\u627E\uFF0C\u5148\u70B9\u5230\u8868\u683C\u5916\u9762\u518D\u6309 \u2318F\u3002\n\n### \u4FEE\u590D\n- \u9009\u4E2D\u4E00\u7247\u683C\u5B50\uFF08\u5355\u51FB\u4E00\u683C\u518D Shift \u70B9\u53E6\u4E00\u683C\uFF09\u65F6\uFF0C\u9009\u533A\u6240\u5728\u5217\u7684\u8868\u5934\u7070\u5E95\u53D8\u6210\u4E86\u767D\u8272\uFF0C\u548C\u522B\u7684\u8868\u5934\u4E0D\u4E00\u6837\u3002\u73B0\u5728\u9009\u4E86\u4E00\u7247\u65F6\u8868\u5934\u4FDD\u6301\u539F\u6765\u7684\u989C\u8272\uFF1B\u53EA\u9009\u4E00\u4E2A\u683C\u5B50\u65F6\uFF0C\u90A3\u4E00\u5217\u8868\u5934\u7167\u65E7\u6DE1\u8272\u9AD8\u4EAE\u3002",
+    "en": "### Added\n- Insert a link from the right-click menu (user feedback: \u2318K / Ctrl+K is awkward). Right-click a cell and choose **Insert link**: the cell's text becomes the link text and the cursor waits where the URL goes, so you can paste or type it. If the cell is already a single link, its URL is selected so pasting replaces it. While editing a cell, select some text and right-click to get **Insert link** for just that text; this menu also has cut, copy, paste and select all. On phones and tablets the long-press cell menu has it too.\n- Options of status and multi-select columns can be edited (#31). Choose **Edit options\u2026** in the column menu: type a new option at the bottom and press Enter to add it; rename an option and every cell in the column that uses it changes too (in multi-select cells only that tag), and renaming it to an existing option merges the two; click the color square to change its color; drag the handle on the left to reorder, which is the order the dropdown uses. Deleting only removes the option and never changes the text in cells, so an option still used by some cells can't be deleted \u2014 each option shows how many cells use it. Change those cells first, or rename the option to merge it into another.\n- Status column presets (#31). Under **Status column presets** in settings you can set up options and colors you use often, each with a header rule (is or contains; separate several headers with commas). When you turn a column into a status or multi-select column and its header matches, the preset is applied: its options come first in its order and colors, followed by values already in the cells. You can also choose **Apply preset\u2026** in the column menu, or **Save as preset** in Edit options to keep an existing column's options. A matching header never turns a plain column into a status column by itself, so opening old notes doesn't change their tables.\n- Search inside a table and show only matching rows (#24). With a cell selected press \u2318F / Ctrl+F, or choose **Search this table** in the table menu (top-left corner); a search bar appears above the table. Rows where any column contains what you type stay visible (case-insensitive; formatting marks don't count, link text and URLs do), the header and total row always stay, and rows joined by a vertical merge show or hide together. The bar shows how many rows match; totals still count all rows. Press Enter to jump to the first match; arrow keys skip hidden rows. While searching you can edit and copy single cells, but anything that could change hidden rows (inserting, deleting, moving or duplicating rows and columns, sorting, merging, fill, multi-cell paste) is turned off with the reason shown. Esc or \xD7 closes the search and every row comes back. Searching only changes what you see and is never written to the note. To use Obsidian's own find, click outside the table first.\n\n### Fixed\n- Selecting a range of cells (click one, then Shift-click another) turned the grey header of the selected column white. Headers now keep their colour while a range is selected; with a single cell selected, its column header is still lightly highlighted."
+  },
+  {
+    "version": "0.37.0",
+    "date": "2026-12-04",
+    "zh": "### \u65B0\u589E\n- \u5217\u5BBD\u53EF\u4EE5\u9501\u5B9A\u4E86\uFF08\u7FA4\u53CB\u53CD\u9988\uFF1A\u6A21\u677F\u8868\u683C\u7684\u5217\u5BBD\u8BBE\u597D\u540E\u4E00\u76F4\u8FD9\u4E48\u7528\uFF0C\u7535\u8111\u548C\u624B\u673A\u90FD\u6309\u8FD9\u4E2A\u5BBD\u5EA6\uFF09\u3002\u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u91CC\u6253\u5F00\u300C\u9501\u5B9A\u5217\u5BBD\u300D\uFF0C\u8FD9\u5F20\u8868\u7684\u5217\u5BBD\u5C31\u6539\u4E0D\u4E86\uFF1A\u62D6\u5217\u8FB9\u3001\u53CC\u51FB\u5217\u8FB9\u3001\u5E73\u5747\u5206\u5E03\u3001\u6491\u6EE1\u9875\u9762\u3001\u6062\u590D\u81EA\u52A8\u5BBD\u5EA6\u3001\u8BBE\u7F6E\u5217\u5BBD\u90FD\u4E0D\u8D77\u4F5C\u7528\uFF0C\u83DC\u5355\u91CC\u8FD9\u51E0\u9879\u53D8\u7070\u5E76\u8BF4\u660E\u539F\u56E0\uFF1B\u52A0\u5217\u3001\u6539\u5185\u5BB9\u7167\u5E38\u3002\u9501\u5B9A\u8DDF\u7740\u8868\u683C\u5B58\u5728\u7B14\u8BB0\u91CC\uFF0C\u590D\u5236\u8FD9\u5F20\u8868\u4E5F\u4F1A\u5E26\u8FC7\u53BB\u3002\u518D\u70B9\u4E00\u6B21\u300C\u9501\u5B9A\u5217\u5BBD\u300D\u89E3\u9501\u3002\n\n### \u4FEE\u590D\n- \u9009\u4E2D\u7684\u683C\u5B50\u91CC\u6709\u8868\u5934\u65F6\uFF0C\u770B\u4E0D\u5230\u9009\u4E2D\u6846\u548C\u5E95\u8272\uFF0C\u53EA\u770B\u5F97\u5230\u53F3\u4E0B\u89D2\u7684\u5C0F\u65B9\u5757\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\uFF1B\u4ECE\u8868\u5934\u62D6\u5230\u6B63\u6587\u65F6\uFF0C\u53EA\u6846\u4F4F\u4E86\u6B63\u6587\u90A3\u51E0\u683C\uFF0C\u770B\u8D77\u6765\u50CF\u53EA\u9009\u4E2D\u4E86\u4E0B\u9762\u7684\u3002\u73B0\u5728\u9009\u4E2D\u6846\u753B\u5728\u8868\u5934\u4E0A\u9762\u3002\n- \u624B\u673A\u4E0A\u5168\u5C4F\u67E5\u770B\u8868\u683C\u65F6\uFF0C\u53F3\u4E0A\u89D2\u7684 \xD7 \u843D\u5728\u72B6\u6001\u680F\u91CC\uFF0C\u5F88\u96BE\u70B9\u5230\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u73B0\u5728\u6309\u624B\u673A\u72B6\u6001\u680F\u7684\u9AD8\u5EA6\u5F80\u4E0B\u8BA9\u5F00\uFF0C\u6309\u94AE\u4E5F\u52A0\u5927\u4E86\u3002",
+    "en": "### Added\n- Column widths can be locked (user feedback: once a template table's widths are right, keep them that way on both desktop and phone). Turn on **Lock column widths** in the table menu (top-left corner) and the table's widths can't change: dragging or double-clicking a column edge, distribute, fit to page, reset to automatic and set column width do nothing, and those menu items are greyed out with the reason. Adding columns and editing content work as usual. The lock is saved with the table in the note and comes along when the table is copied. Click **Lock column widths** again to unlock.\n\n### Fixed\n- When a selection included header cells, its outline and tint didn't show, only the small square at the bottom right (user feedback); dragging from the header into the body outlined only the body cells, so it looked as if only those were selected. The selection outline is now drawn above the header.\n- On phones, the \xD7 in the top-right corner of the full-screen table view sat under the status bar and was hard to tap (user feedback). It now moves down by the height of the status bar, and the button is larger."
+  },
+  {
+    "version": "0.36.1",
+    "date": "2026-12-04",
+    "zh": "### \u6539\u8FDB\n- \u683C\u5B50\u91CC\u7684\u811A\u6CE8\uFF0C\u9F20\u6807\u505C\u5728\u4E0A\u9762\u5F39\u51FA\u7684\u5185\u5BB9\u73B0\u5728\u662F\u6E32\u67D3\u597D\u7684\uFF08#27\uFF09\uFF1A\u52A0\u7C97\u3001\u94FE\u63A5\u3001HTML \u6807\u7B7E\u90FD\u6B63\u5E38\u663E\u793A\uFF0C\u811A\u6CE8\u5B9A\u4E49\u91CC\u7F29\u8FDB\u7684\u7EED\u884C\u4E5F\u4E00\u8D77\u663E\u793A\uFF0C\u6837\u5B50\u548C Obsidian \u81EA\u5DF1\u7684\u60AC\u505C\u9884\u89C8\u4E00\u6837\u3002\u4EE5\u524D\u663E\u793A\u7684\u662F\u539F\u6587\u63D0\u793A\u6761\uFF0C\u53EA\u6709\u5B9A\u4E49\u7684\u7B2C\u4E00\u884C\u3002\n\n### \u4FEE\u590D\n- \u6539\u4E86\u811A\u6CE8\u7684\u5185\u5BB9\uFF08\u811A\u6CE8\u5B9A\u4E49\u6216\u884C\u5185\u811A\u6CE8\uFF09\u540E\u5207\u5230\u9605\u8BFB\u89C6\u56FE\uFF0C\u683C\u5B50\u91CC\u7684\u811A\u6CE8\u60AC\u505C\u770B\u5230\u7684\u8FD8\u662F\u65E7\u5185\u5BB9\uFF0C\u8981\u91CD\u65B0\u6253\u5F00\u7B14\u8BB0\u624D\u66F4\u65B0\uFF08#27\uFF09\u3002\u73B0\u5728\u60AC\u505C\u65F6\u603B\u662F\u53D6\u6700\u65B0\u7684\u5185\u5BB9\u3002\n- \u9605\u8BFB\u89C6\u56FE\u5E95\u4E0B\u811A\u6CE8\u5217\u8868\u91CC\u7684 \u21A9 \u8DF3\u4E0D\u56DE\u8868\u683C\u91CC\u7684\u811A\u6CE8\uFF08#27\uFF09\u3002\u73B0\u5728\u70B9 \u21A9 \u4F1A\u6EDA\u5230\u8868\u683C\u91CC\u5BF9\u5E94\u7684\u4E0A\u6807\uFF0C\u5E76\u95EA\u4E00\u4E0B\u3002",
+    "en": "### Changed\n- Hovering a footnote in a cell now shows its content rendered (#27): bold, links and HTML show properly, indented continuation lines of the definition are included, and it looks like Obsidian's own hover preview. It used to be a plain-text tooltip with only the first line of the definition.\n\n### Fixed\n- After editing a footnote's content (its definition or an inline footnote), switching to reading view still showed the old content when hovering the footnote in a cell until the note was reopened (#27). Hovering now always shows the current content.\n- The \u21A9 links in the footnote list at the bottom of reading view didn't jump back to footnotes in tables (#27). Clicking \u21A9 now scrolls to the matching superscript in the table and briefly highlights it."
+  },
+  {
+    "version": "0.36.0",
+    "date": "2026-12-04",
+    "zh": "### \u65B0\u589E\n- \u5217\u5BBD\u53EF\u4EE5\u8BBE\u6210\u5177\u4F53\u7684\u6570\u503C\u4E86\uFF08\u7FA4\u53CB\u53CD\u9988\uFF1A\u60F3\u6309\u7535\u8111\u548C\u624B\u673A\u7684\u5C4F\u5E55\u5B9A\u4E00\u4E2A\u5408\u9002\u7684\u5BBD\u5EA6\uFF09\u3002\u5217\u83DC\u5355\u91CC\u7684\u300C\u8BBE\u7F6E\u5217\u5BBD\u2026\u300D\u5F39\u51FA\u8F93\u5165\u6846\uFF0C\u586B\u50CF\u7D20\u6570\uFF0840\uFF5E2000\uFF09\uFF0C\u56DE\u8F66\u6216\u70B9\u786E\u5B9A\uFF1B\u9009\u4E2D\u4E00\u7247\u8DE8\u51E0\u5217\u65F6\uFF0C\u53F3\u952E\u83DC\u5355\u91CC\u7684\u300C\u8BBE\u7F6E\u5217\u5BBD\u2026\u300D\u628A\u8FD9\u51E0\u5217\u8BBE\u6210\u4E00\u6837\u5BBD\u3002\n\n### \u4FEE\u590D\n- Minimal\u3001Border \u7B49\u4E3B\u9898\u4E0B\uFF0C\u8868\u683C\u5BBD\u5EA6\u88AB\u9650\u5236\u5728\u6B63\u6587\u5BBD\u5EA6\u91CC\uFF0C\u62D6\u5BBD\u7684\u5217\u88AB\u6324\u7A84\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u8FD9\u4E9B\u4E3B\u9898\u7ED9\u7B14\u8BB0\u91CC\u6240\u6709\u8868\u683C\u90FD\u8BBE\u4E86\u6700\u5927\u5BBD\u5EA6\uFF0C\u73B0\u5728\u63D2\u4EF6\u7684\u8868\u683C\u4E0D\u53D7\u5B83\u5F71\u54CD\uFF0C\u548C\u9ED8\u8BA4\u4E3B\u9898\u4E00\u6837\u80FD\u6BD4\u6B63\u6587\u5BBD\u3001\u5DE6\u53F3\u6ED1\u52A8\u770B\u3002\n- \u683C\u5B50\u91CC\u5217\u8868\u540E\u9762\u7A7A\u4E00\u884C\u518D\u5199\u9876\u683C\u7684\u6587\u5B57\uFF0C\u663E\u793A\u65F6\u8FD9\u6BB5\u6587\u5B57\u4F1A\u7F29\u8FDB\u5230\u5217\u8868\u6700\u540E\u4E00\u9879\u91CC\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u73B0\u5728\u548C\u7F16\u8F91\u65F6\u4E00\u6837\u9876\u683C\u663E\u793A\uFF0C\u4E2D\u95F4\u7684\u7A7A\u884C\u7167\u6837\u4FDD\u7559\u3002",
+    "en": "### Added\n- Column widths can be set to an exact number (user feedback: to pick a width that suits both desktop and phone screens). **Set column width\u2026** in the column menu opens a box where you enter pixels (40\u20132000) and press Enter or click OK; with a selection spanning several columns, **Set column width\u2026** in the right-click menu gives them all the same width.\n\n### Fixed\n- With themes such as Minimal and Border, tables were held to the width of the text and widened columns got squeezed (user feedback). These themes cap the width of every table in a note; the plugin's tables are no longer affected and can be wider than the text with sideways scrolling, as with the default theme.\n- In a cell, text written flush left after a list and a blank line was shown indented into the last list item (user feedback). It now shows flush left as it does while editing, and the blank line is kept."
+  },
+  {
+    "version": "0.35.0",
+    "date": "2026-12-04",
+    "zh": "### \u65B0\u589E\n- \u8868\u683C\u53EF\u4EE5\u5168\u5C4F\u67E5\u770B\u4E86\uFF08#26\uFF09\u3002\u9F20\u6807\u79FB\u5230\u8868\u683C\u4E0A\uFF0C\u53F3\u4E0A\u89D2\u51FA\u73B0\u653E\u5927\u6309\u94AE\uFF0C\u70B9\u5F00\u540E\u7B14\u8BB0\u4E0A\u9762\u5F39\u51FA\u4E00\u4E2A\u51E0\u4E4E\u548C\u7A97\u53E3\u4E00\u6837\u5927\u7684\u5F39\u7A97\uFF08\u624B\u673A\u4E0A\u94FA\u6EE1\u5C4F\u5E55\uFF09\uFF0C\u8FD9\u5F20\u8868\u5728\u91CC\u9762\u94FA\u5F00\uFF0C\u5BBD\u8868\u683C\u4E0D\u7528\u5728\u7B14\u8BB0\u91CC\u6A2A\u7740\u6EDA\uFF1B\u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u7684\u7B2C\u4E00\u9879\u300C\u5168\u5C4F\u67E5\u770B\u300D\u4E5F\u80FD\u6253\u5F00\u3002\u5F39\u7A97\u91CC\u7167\u6837\u80FD\u6539\uFF0C\u6539\u52A8\u76F4\u63A5\u5199\u56DE\u7B14\u8BB0\uFF1B\u9605\u8BFB\u89C6\u56FE\u91CC\u53EA\u8BFB\u7684\u8868\u683C\u4E5F\u80FD\u5168\u5C4F\u770B\uFF0C\u8FD8\u662F\u53EA\u8BFB\u3002\u6309 Esc\uFF08\u6B63\u5728\u7F16\u8F91\u683C\u5B50\u65F6\u5148\u9000\u51FA\u7F16\u8F91\uFF09\u3001\u70B9\u53F3\u4E0A\u89D2 \xD7 \u6216\u70B9\u5F39\u7A97\u5916\u9762\u5173\u95ED\u3002\n\n### \u6539\u8FDB\n- \u6591\u9A6C\u7EB9\u548C\u8868\u683C\u6837\u5F0F\u5206\u5F00\u4E86\uFF0C\u9ED8\u8BA4\u3001\u6781\u7B80\u7EBF\u3001\u4E09\u7EBF\u8868\u90FD\u80FD\u52A0\u6591\u9A6C\u7EB9\uFF08#28\uFF09\u3002\u4EE5\u524D\u6591\u9A6C\u7EB9\u662F\u6837\u5F0F\u91CC\u7684\u4E00\u79CD\uFF0C\u9009\u4E86\u5B83\u5C31\u4E0D\u80FD\u518D\u7528\u6781\u7B80\u7EBF\u3001\u4E09\u7EBF\u8868\u3002\u73B0\u5728\u8BBE\u7F6E\u91CC\u300C\u6837\u5F0F\u300D\u4E0B\u9762\u591A\u4E86\u4E00\u4E2A\u300C\u6591\u9A6C\u7EB9\u300D\u5F00\u5173\uFF0C\u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u7684\u6837\u5F0F\u4E0B\u9762\u4E5F\u6709\u300C\u6591\u9A6C\u7EB9\uFF08\u9694\u884C\u6362\u8272\uFF09\u300D\uFF0C\u5355\u5F20\u8868\u53EF\u4EE5\u53E6\u5916\u5F00\u5173\u3002\u4EE5\u524D\u9009\u4E86\u6591\u9A6C\u7EB9\u6837\u5F0F\u7684\u8868\u683C\u548C\u8BBE\u7F6E\u4F1A\u81EA\u52A8\u6362\u6210\u300C\u9ED8\u8BA4\u6837\u5F0F + \u6591\u9A6C\u7EB9\u300D\uFF0C\u770B\u8D77\u6765\u548C\u539F\u6765\u4E00\u6837\u3002\n\n### \u4FEE\u590D\n- \u7B14\u8BB0\u5728\u522B\u5904\u88AB\u6539\u8FC7\uFF08\u540C\u6B65\u3001\u522B\u7684\u63D2\u4EF6\u5199\u5165\uFF09\u4E4B\u540E\uFF0C\u5728\u8868\u683C\u4E0B\u9762\u7684\u6B63\u6587\u91CC\u6309\u56DE\u8F66\uFF0C\u5076\u5C14\u4F1A\u628A\u8868\u683C\u6539\u4E71\uFF1A\u683C\u5B50\u91CC\u591A\u51FA\u7A7A\u683C\u548C `<br>`\uFF0C\u5149\u6807\u8DF3\u8FDB\u8868\u683C\u3002\u8FD9\u662F Obsidian \u81EA\u5E26\u7684\u8868\u683C\u7F16\u8F91\u5668\u5728\u540E\u53F0\u5F00\u7740\u3001\u63A5\u8D70\u4E86\u56DE\u8F66\uFF0C\u73B0\u5728\u5B83\u4E00\u6253\u5F00\u5C31\u4F1A\u88AB\u5173\u6389\u3002",
+    "en": "### Added\n- Tables can be viewed full screen (#26). Hover a table and click the expand button in its top-right corner to open it in a dialog nearly as large as the window (full screen on phones), so wide tables no longer need sideways scrolling in the note; **View full screen**, the first item in the table menu, does the same. You can still edit the table there and changes go straight back to the note; tables that are read-only in reading view can be viewed full screen too and stay read-only. Press Esc (it first leaves a cell you're editing), click \xD7 in the top-right corner or click outside the dialog to close.\n\n### Changed\n- Zebra stripes are no longer a style of their own, so Default, Minimal and Three-line tables can all have them (#28). Before, picking Zebra meant giving up Minimal or Three-line. Settings now have a **Zebra stripes** toggle under **Style**, and the table menu has **Zebra stripes** below the styles to turn them on or off for a single table. Tables and settings that used the Zebra style switch to Default plus zebra stripes automatically and look the same as before.\n\n### Fixed\n- After a note was changed elsewhere (sync or another plugin), pressing Enter in the text below a table could occasionally mangle the table, adding spaces and `<br>` to cells and moving the cursor into it. Obsidian's built-in table cell editor was left open in the background and took the Enter; it is now closed as soon as it opens."
+  },
+  {
+    "version": "0.34.2",
+    "date": "2026-12-03",
+    "zh": "### \u6539\u8FDB\n- \u8BCA\u65AD\u8BB0\u5F55\u4E0D\u518D\u770B\u666E\u901A\u7B14\u8BB0\u4E86\uFF08\u7528\u6237\u53CD\u9988\uFF1A\u6D4B\u8BD5\u522B\u7684\u63D2\u4EF6\u65F6\u5F39\u51FA\u300C\u7B14\u8BB0\u4E00\u6B21\u5C11\u4E86\u4E09\u6210\u4EE5\u4E0A\u300D\u7684\u63D0\u793A\uFF0C\u4E0D\u77E5\u9053\u600E\u4E48\u56DE\u4E8B\uFF09\u3002\u5E73\u65F6\u53EA\u770B\u5E26 `mindmap: true` \u7684\u8111\u56FE\u7B14\u8BB0\uFF0C\u5E26\u8868\u683C\u7684\u666E\u901A\u7B14\u8BB0\u548C\u5176\u4ED6\u7B14\u8BB0\u90FD\u4E0D\u8BFB\u4E5F\u4E0D\u8BB0\uFF0C\u522B\u7684\u63D2\u4EF6\u5927\u6539\u4E00\u7BC7\u7B14\u8BB0\u65F6\u4E0D\u4F1A\u518D\u5F39\u63D0\u793A\u3002\u6539\u683C\u5B50\u65F6\u8BB0\u4E0B\u7684\u5199\u56DE\u4E8B\u4EF6\u4E0D\u53D8\u3002\u6253\u5F00\u300C\u8BE6\u7EC6\u8BCA\u65AD\u300D\u65F6\u624D\u770B\u6240\u6709\u6253\u5F00\u7740\u7684\u7B14\u8BB0\uFF0C\u8FD9\u4E00\u9879\u6392\u67E5\u95EE\u9898\u65F6\u6309\u5F00\u53D1\u8005\u7684\u8981\u6C42\u6253\u5F00\uFF0C7 \u5929\u540E\u81EA\u52A8\u5173\u3002\n- \u7B14\u8BB0\u51FA\u5F02\u5E38\u65F6\u7684\u63D0\u793A\u91CC\u591A\u4E86\u4E00\u53E5\u300C\u5982\u679C\u662F\u4F60\u81EA\u5DF1\u6216\u522B\u7684\u63D2\u4EF6\u6539\u7684\uFF0C\u53EF\u4EE5\u5FFD\u7565\u300D\uFF0C\u8FD8\u6709\u4E24\u4E2A\u6309\u94AE\uFF1A\u300C\u4E0D\u518D\u63D0\u793A\u300D\uFF0C\u4EE5\u540E\u53EA\u5728\u672C\u673A\u4FDD\u5B58\u526F\u672C\u3001\u4E0D\u518D\u5F39\u51FA\uFF0C\u8BBE\u7F6E\u7684\u300C\u8BCA\u65AD\u300D\u91CC\u65B0\u589E\u7684\u300C\u7B14\u8BB0\u51FA\u5F02\u5E38\u65F6\u5F39\u51FA\u63D0\u793A\u300D\u53EF\u4EE5\u91CD\u65B0\u6253\u5F00\uFF1B\u300C\u8BCA\u65AD\u8BBE\u7F6E\u300D\uFF0C\u76F4\u63A5\u6253\u5F00\u8BBE\u7F6E\u91CC\u7684\u8BCA\u65AD\u90A3\u51E0\u884C\u3002",
+    "en": '### Changed\n- Diagnostics no longer watch ordinary notes (user feedback: a "lost over 30% at once" notice popped up while testing another plugin). By default only mind map notes with `mindmap: true` are watched; notes with tables and other notes are not read or recorded, so another plugin rewriting a note no longer shows a notice. Cell write-backs are still logged as before. Every open note is watched only while **Detailed diagnostics** is on, which you turn on when the developer asks; it turns itself off after 7 days.\n- The notice shown when a note goes wrong now says you can ignore it if you or another plugin made the change, and has two more buttons: **Don\'t show again** keeps saving copies on this computer without showing the notice (turn it back on with the new **Show a notice when a note goes wrong** setting under Diagnostics), and **Diagnostics settings** opens the diagnostics settings directly.'
+  },
+  {
+    "version": "0.34.1",
+    "date": "2026-12-03",
+    "zh": "### \u4FEE\u590D\n- \u6709\u591A\u884C\u683C\u5B50\u3001\u6BD4\u7A97\u53E3\u8FD8\u9AD8\u7684\u8868\u683C\uFF0C\u70B9\u52FE\u9009\u6216\u6539\u5B8C\u683C\u5B50\u540E\uFF0C\u753B\u9762\u4F1A\u4E00\u4E0B\u8DF3\u5230\u7B14\u8BB0\u5E95\u90E8\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u683C\u5B50\u91CC\u6362\u884C\u591A\u7684\u65F6\u5019\u5BB9\u6613\u9047\u5230\uFF0C\u8868\u683C\u5728\u7B14\u8BB0\u6700\u540E\u3001\u4E0B\u9762\u663E\u793A\u53CD\u5411\u94FE\u63A5\u65F6\u6700\u660E\u663E\u3002\u73B0\u5728\u753B\u9762\u505C\u5728\u539F\u5904\u3002",
+    "en": "### Fixed\n- In a table taller than the window with multi-line cells, ticking a checkbox or finishing a cell edit could make the view jump to the bottom of the note (user feedback). It showed most when the table sits at the end of the note with backlinks shown below it. The view now stays where it is."
+  },
+  {
+    "version": "0.34.0",
+    "date": "2026-12-03",
+    "zh": "### \u65B0\u589E\n- \u8BBE\u7F6E\u91CC\u53EF\u4EE5\u7ED9\u6240\u6709\u8868\u683C\u5B9A\u9ED8\u8BA4\u7684\u6587\u5B57\u5927\u5C0F\u548C\u5BF9\u9F50\u65B9\u5F0F\u4E86\uFF08#27\uFF09\uFF0C\u5728\u300C\u884C\u8DDD\u300D\u4E0B\u9762\uFF1A\u300C\u6587\u5B57\u5927\u5C0F\u300D\u6709\u5F88\u5C0F\u3001\u5C0F\u3001\u6B63\u5E38\u3001\u5927\u3001\u5F88\u5927\u4E94\u6863\uFF0C\u300C\u5BF9\u9F50\u65B9\u5F0F\u300D\u6709\u5DE6\u5BF9\u9F50\u3001\u5C45\u4E2D\u3001\u53F3\u5BF9\u9F50\u3002\u6CA1\u5355\u72EC\u8BBE\u8FC7\u6574\u8868\u6587\u5B57\u5927\u5C0F\u7684\u8868\u683C\u3001\u6CA1\u8BBE\u8FC7\u5BF9\u9F50\u7684\u5217\uFF0C\u90FD\u6309\u8FD9\u91CC\u663E\u793A\uFF1B\u5355\u72EC\u8BBE\u8FC7\u7684\u4E0D\u53D7\u5F71\u54CD\u3002\u8FD9\u4E24\u9879\u53EA\u6539\u663E\u793A\uFF0C\u4E0D\u5F80\u7B14\u8BB0\u91CC\u5199\uFF0C\u6240\u4EE5\u6CA1\u88C5\u63D2\u4EF6\u65F6\u8FD9\u4E9B\u5217\u8FD8\u662F\u5DE6\u5BF9\u9F50\u3002\u9ED8\u8BA4\u6587\u5B57\u5927\u5C0F\u4E0D\u662F\u300C\u6B63\u5E38\u300D\u65F6\uFF0C\u53EF\u4EE5\u5728\u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u91CC\u628A\u5355\u5F20\u8868\u8BBE\u56DE\u300C\u6B63\u5E38\u300D\uFF1B\u9009\u548C\u9ED8\u8BA4\u4E00\u6837\u7684\u90A3\u6863\uFF0C\u8FD9\u5F20\u8868\u5C31\u91CD\u65B0\u8DDF\u7740\u8BBE\u7F6E\u8D70\u3002",
+    "en": "### Added\n- Default text size and alignment for all tables (#27), in settings below Row spacing. Text size has five steps from Smallest to Largest; Alignment can be Left, Center or Right. Tables without their own Table text size, and columns without their own alignment, use these settings; tables and columns you've set yourself keep their settings. Display only \u2014 nothing is written to your notes, so without the plugin these columns are left-aligned. When the default text size isn't Normal, you can set a single table back to Normal from its table menu; picking the same size as the default makes the table follow the setting again."
+  },
+  {
+    "version": "0.33.2",
+    "date": "2026-12-02",
+    "zh": "### \u4FEE\u590D\n- \u683C\u5B50\u91CC\u7684\u811A\u6CE8\u663E\u793A\u4E0D\u51FA\u6765\uFF08#27\uFF09\uFF1A`[^1]` \u53EA\u663E\u793A\u6210\u4E00\u4E2A\u666E\u901A\u7684\u300C1\u300D\uFF1B\u884C\u5185\u811A\u6CE8 `^[\u2026]` \u7F16\u53F7\u603B\u4ECE 1 \u7B97\u8D77\uFF0C\u683C\u5B50\u91CC\u8FD8\u591A\u51FA\u4E00\u4E2A\u811A\u6CE8\u5217\u8868\u3002\u73B0\u5728\u4E24\u79CD\u90FD\u663E\u793A\u6210\u4E0A\u6807\uFF0C\u7F16\u53F7\u548C\u9605\u8BFB\u89C6\u56FE\u4E00\u6837\u6309\u6574\u7BC7\u7B14\u8BB0\u7684\u987A\u5E8F\u6392\u3002\u9F20\u6807\u505C\u5728\u4E0A\u6807\u4E0A\u80FD\u770B\u5230\u811A\u6CE8\u5185\u5BB9\uFF1B\u70B9\u4E00\u4E0B\uFF0C\u7F16\u8F91\u6A21\u5F0F\u91CC\u8DF3\u5230\u811A\u6CE8\u5B9A\u4E49\u90A3\u4E00\u884C\uFF0C\u9605\u8BFB\u6A21\u5F0F\u91CC\u6EDA\u5230\u7B14\u8BB0\u5E95\u90E8\u5BF9\u5E94\u7684\u90A3\u6761\u811A\u6CE8\u3002\n- \u5728\u6BD4\u7A97\u53E3\u8FD8\u9AD8\u7684\u5927\u8868\u683C\u91CC\u7F16\u8F91\uFF0C\u753B\u9762\u6709\u65F6\u4F1A\u7A81\u7136\u8DF3\u5230\u8868\u683C\u5E95\u90E8\uFF08B \u7AD9\u53CD\u9988\uFF09\u3002\u73B0\u5728\u5149\u6807\u88AB\u79FB\u51FA\u8868\u683C\u65F6\uFF0C\u753B\u9762\u505C\u5728\u539F\u5904\uFF1B\u8981\u6EDA\u7684\u8BDD\uFF0C\u53EA\u6EDA\u5230\u4F60\u8981\u770B\u7684\u90A3\u4E00\u884C\u3002",
+    "en": '### Fixed\n- Footnotes in cells didn\'t work (#27): `[^1]` showed as a plain "1", and inline footnotes (`^[\u2026]`) were always numbered from 1 and added their own footnote list inside the cell. Both now show as superscripts, numbered in note order like reading view. Hover over one to see the footnote; click it to jump to the footnote definition in Live Preview, or to the matching footnote at the bottom of the note in reading view.\n- Editing a table taller than the window could make the view jump to the bottom of the table (user feedback). The view now stays where it is when the cursor is moved out of the table, and only scrolls to the row you were going to.'
+  },
+  {
     "version": "0.33.1",
     "date": "2026-12-01",
     "zh": "### \u4FEE\u590D\n- \u628A\u5E26\u989C\u8272\u7684\u6587\u5B57\u7C98\u5230\u53E6\u4E00\u6BB5\u5E26\u989C\u8272\u7684\u6587\u5B57\u91CC\uFF0C\u4F1A\u9732\u51FA `<span \u2026>`\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u8367\u5149\u7B14\u3001\u4E0B\u5212\u7EBF\u4E5F\u4F1A\u8FD9\u6837\uFF1B\u52A0\u7C97\u3001\u659C\u4F53\u3001\u9AD8\u4EAE\u548C\u5220\u9664\u7EBF\u7C98\u5230\u540C\u7C7B\u683C\u5F0F\u91CC\uFF0C\u7C98\u8FDB\u53BB\u7684\u6587\u5B57\u53CD\u800C\u6CA1\u6709\u683C\u5F0F\u3002\u73B0\u5728\u683C\u5F0F\u4E00\u6837\u5C31\u5408\u5E76\u6210\u4E00\u6BB5\uFF0C\u989C\u8272\u4E0D\u540C\u5C31\u5404\u81EA\u4FDD\u7559\uFF1B\u9AD8\u4EAE\u91CC\u9762\u518D\u7C98\u9AD8\u4EAE\uFF0C\u989C\u8272\u4EE5\u5916\u9762\u7684\u4E3A\u51C6\u3002\n- \u4EE5\u524D\u5DF2\u7ECF\u5957\u4E86\u4E24\u5C42\u7684\u6587\u5B57\uFF0C\u73B0\u5728\u4E5F\u80FD\u6B63\u5E38\u663E\u793A\uFF0C\u4E0D\u7528\u624B\u52A8\u6539\u3002\u4ECE\u91CC\u9762\u590D\u5236\u65F6\uFF0C\u4E0D\u4F1A\u518D\u8D8A\u5957\u8D8A\u591A\u3002\n- \u9009\u533A\u4ECE\u5E26\u683C\u5F0F\u7684\u6587\u5B57\u672B\u5C3E\u5F00\u59CB\u3001\u9009\u5230\u540E\u9762\u7684\u666E\u901A\u6587\u5B57\u65F6\uFF0C\u4E0D\u518D\u591A\u590D\u5236\u4E00\u4E2A\u6536\u5C3E\u6807\u7B7E\u3002\n- \u683C\u5B50\u91CC\u7684\u5F85\u529E\u5217\u8868\uFF08`- [ ]`\uFF09\uFF0C\u590D\u9009\u6846\u4F1A\u5F80\u5DE6\u504F\uFF0C\u79BB\u8FB9\u6846\u592A\u8FD1\uFF0C\u751A\u81F3\u8D34\u5728\u8FB9\u6846\u4E0A\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u73B0\u5728\u548C\u683C\u5B50\u5F00\u5934\u76F4\u63A5\u5199\u7684 `[ ]` \u5DE6\u5BF9\u9F50\uFF0C\u548C\u6587\u5B57\u7684\u95F4\u8DDD\u4E5F\u4E00\u6837\uFF1B\u6587\u5B57\u6362\u884C\u540E\u548C\u7B2C\u4E00\u884C\u5BF9\u9F50\u3002\n- \u683C\u5B50\u5F00\u5934\u7684 `[x]` \u73B0\u5728\u53EA\u5212\u6389\u590D\u9009\u6846\u65C1\u8FB9\u7684\u90A3\u4E00\u884C\uFF0C\u4E0D\u518D\u8FDE\u540E\u9762\u51E0\u884C\u548C\u4E0B\u9762\u7684\u5217\u8868\u4E00\u8D77\u5212\u6389\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u7B2C\u4E00\u884C\u7684\u52A0\u7C97\u3001\u989C\u8272\u7B49\u683C\u5F0F\u5EF6\u7EED\u5230\u4E0B\u4E00\u884C\u65F6\uFF0C\u4E5F\u4E0D\u4F1A\u53D7\u5F71\u54CD\u3002",
     "en": "### Fixed\n- Pasting colored text into other colored text showed `<span \u2026>` (user feedback). Highlighter colors and underlines had the same problem, and bold, italic, highlighted or struck-through text lost its formatting when pasted into text with the same formatting. Text with the same formatting is now merged, and text in different colors keeps its own color. A highlight pasted inside another highlight takes the outer color.\n- Text that already had these extra tags now displays correctly, so you don't need to fix it by hand. Copying from it no longer adds more tags.\n- Copying from the very end of formatted text into the plain text after it no longer copies an extra closing tag.\n- Checkboxes in task lists (`- [ ]`) inside cells sat too far left and could touch the cell border (user feedback). They now line up with a `[ ]` typed directly at the start of a cell, with the same space before the text, and wrapped lines align with the first line.\n- A checked `[x]` at the start of a cell now crosses out only the line next to the checkbox, not the lines or lists below it (user feedback). Bold, color and other formatting that continues onto the next line isn't affected."
-  },
-  {
-    "version": "0.33.0",
-    "date": "2026-12-01",
-    "zh": "### \u65B0\u589E\n- \u666E\u901A\u5F15\u7528\uFF08`>` \u5F00\u5934\uFF09\u91CC\u7684\u8868\u683C\uFF0C\u5728\u7F16\u8F91\u6A21\u5F0F\u4E0B\u4E5F\u80FD\u663E\u793A\u548C\u7F16\u8F91\u4E86\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\uFF0C\u591A\u5C42\u5F15\u7528\u548C\u5217\u8868\u91CC\u7684\u5F15\u7528\u4E5F\u4E00\u6837\u3002\u4EE5\u524D\u7F16\u8F91\u6A21\u5F0F\u53EA\u663E\u793A\u6E90\u7801\uFF0C\u8FD9\u662F Obsidian \u672C\u8EAB\u7684\u9650\u5236\u3002\u5408\u5E76\u5355\u5143\u683C\u3001\u989C\u8272\u3001\u5217\u5BBD\u7B49\u90FD\u80FD\u7528\uFF1B\u4FDD\u5B58\u65F6\uFF0C\u6BCF\u884C\u7684 `>` \u90FD\u4F1A\u4FDD\u7559\u3002\u9605\u8BFB\u6A21\u5F0F\u548C\u5BFC\u51FA\u4E5F\u4F1A\u663E\u793A\u8FD9\u4E9B\u6548\u679C\u3002\u8868\u683C\u6BCF\u884C\u524D\u9762\u7684 `>` \u8981\u5199\u5F97\u4E00\u6837\uFF0C\u5426\u5219\u4E0D\u5904\u7406\uFF1B\u8868\u683C\u4E0A\u9762\u5982\u679C\u662F\u5F15\u7528\u91CC\u7684\u6587\u5B57\uFF0C\u4E2D\u95F4\u8981\u7A7A\u4E00\u884C\uFF08\u5199\u4E00\u4E2A `>`\uFF09\u3002callout \u91CC\u7684\u8868\u683C\u4ECD\u7531 Obsidian \u663E\u793A\u3002\n\n### \u4FEE\u590D\n- \u7B14\u8BB0\u4ECE\u5916\u9762\u66F4\u65B0\u65F6\uFF08\u6BD4\u5982\u4ECE\u522B\u7684\u8BBE\u5907\u540C\u6B65\u8FC7\u6765\uFF0C\u6216\u88AB\u5176\u4ED6\u8F6F\u4EF6\u4FEE\u6539\uFF09\uFF0C\u5982\u679C\u8868\u683C\u53EA\u6539\u4E86\u6BCF\u884C\u524D\u9762\u7684\u7F29\u8FDB\uFF0C\u7F16\u8F91\u5668\u91CC\u4F1A\u8FD8\u662F\u65E7\u5185\u5BB9\uFF0C\u548C\u6587\u4EF6\u4E0D\u4E00\u81F4\u3002\n- \u7ED9\u683C\u5B50\u91CC\u7684\u6587\u5B57\u52A0\u683C\u5F0F\u65F6\uFF0C\u5982\u679C\u9009\u533A\u7684\u4E00\u5934\u843D\u5728\u989C\u8272\u3001\u8367\u5149\u7B14\u7B49\u6807\u7B7E\u91CC\uFF0C\u6807\u7B7E\u4F1A\u88AB\u62C6\u574F\uFF1A\u539F\u6765\u7684\u6837\u5F0F\u6CA1\u4E86\uFF0C`#ffd43b99` \u8FD9\u6837\u7684\u989C\u8272\u4EE3\u7801\u8FD8\u53EF\u80FD\u53D8\u6210 Obsidian \u7684\u6807\u7B7E\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u73B0\u5728\u53EA\u7ED9\u9009\u4E2D\u7684\u6587\u5B57\u52A0\u683C\u5F0F\uFF1B\u53EA\u9009\u4E86\u6807\u7B7E\u91CC\u7684\u4EE3\u7801\u65F6\uFF0C\u5185\u5BB9\u4E0D\u53D8\u3002\u6E05\u9664\u683C\u5F0F\u4E5F\u4E0D\u4F1A\u518D\u62C6\u574F\u6807\u7B7E\uFF1B\u9047\u5230\u539F\u672C\u5C31\u5F88\u4E71\u3001\u5904\u7406\u540E\u4F1A\u62C6\u574F\u6807\u7B7E\u7684\u683C\u5F0F\uFF0C\u8FD9\u6B21\u64CD\u4F5C\u4E0D\u4F1A\u6539\u52A8\u5185\u5BB9\uFF08\u968F gogoga Mind Map \u540C\u6B65\uFF09\u3002",
-    "en": "### Added\n- Tables in regular blockquotes (lines starting with `>`) now show as tables and can be edited in Live Preview (user feedback), including in nested blockquotes and blockquotes in lists. They used to show only as source text there, which is how Obsidian works on its own. Merged cells, colors, column widths and more all work, and every `>` is kept when the table is saved. Reading view and exports show them too. Every line of the table needs the same `>` prefix, or the table is left alone. If there is text above the table in the blockquote, put an empty line (a single `>`) between them. Obsidian still shows tables in callouts.\n\n### Fixed\n- When a note was updated from outside (for example, synced from another device or changed by another app) and only the indentation of a table's lines changed, the editor kept the old content and no longer matched the file.\n- If one end of the selection was inside a tag, such as a text color or highlight, formatting text in a cell broke the tag: the style was lost, and color codes such as `#ffd43b99` could become Obsidian tags (user feedback). Formatting now applies only to the selected text, and selecting only the code inside a tag changes nothing. Clearing formatting no longer breaks tags either. If the existing formatting is too tangled to change without breaking a tag, the cell is left as it is (synced from gogoga Mind Map)."
-  },
-  {
-    "version": "0.32.2",
-    "date": "2026-11-30",
-    "zh": "### \u4FEE\u590D\n- \u7B14\u8BB0\u4ECE\u5916\u9762\u66F4\u65B0\u540E\uFF08\u6BD4\u5982\u4ECE\u522B\u7684\u8BBE\u5907\u540C\u6B65\u8FC7\u6765\uFF0C\u6216\u88AB\u5176\u4ED6\u8F6F\u4EF6\u3001\u63D2\u4EF6\u4FEE\u6539\uFF09\uFF0C\u5982\u679C\u5149\u6807\u6B63\u597D\u5728\u8868\u683C\u9644\u8FD1\uFF0C\u63A5\u7740\u6539\u683C\u5B50\uFF0C\u5185\u5BB9\u53EF\u80FD\u4F1A\u4E22\uFF1A\u8868\u683C\u91CC\u663E\u793A\u7684\u662F\u65B0\u5185\u5BB9\uFF0C\u7B14\u8BB0\u91CC\u5B58\u7684\u8FD8\u662F\u65E7\u5185\u5BB9\uFF0C\u4E5F\u6CA1\u6709\u63D0\u793A\u3002\u539F\u56E0\u662F Obsidian \u81EA\u5DF1\u7684\u8868\u683C\u4F1A\u5728\u540E\u53F0\u6253\u5F00\u4E00\u4E2A\u770B\u4E0D\u89C1\u7684\u7F16\u8F91\u6846\uFF0C\u62E6\u4E0B\u8FD9\u6B21\u4FEE\u6539\uFF0C\u4E4B\u540E\u53C8\u6CA1\u80FD\u5199\u8FDB\u7B14\u8BB0\u3002\u73B0\u5728\u5199\u5165\u524D\u4F1A\u5148\u628A\u5B83\u5173\u6389\u3002\n- \u6309\u4F4F \u2318 / Ctrl\uFF0C\u9F20\u6807\u505C\u5728\u683C\u5B50\u91CC\u7684\u94FE\u63A5\u4E0A\u65F6\uFF0C\u4F1A\u5F39\u51FA\u4E24\u4E2A\u53E0\u5728\u4E00\u8D77\u7684\u9884\u89C8\u3002\u73B0\u5728\u53EA\u5F39\u4E00\u4E2A\uFF0C\u548C Obsidian \u81EA\u5DF1\u7684\u8868\u683C\u4E00\u6837\uFF1A\u9ED8\u8BA4\u4E0D\u7528\u6309 \u2318 / Ctrl\uFF0C\u4E5F\u53EF\u4EE5\u5728\u300C\u9875\u9762\u9884\u89C8\u300D\u91CC\u6539\u300C\u9884\u89C8\u6A21\u5F0F\u300D\u7684\u8BBE\u7F6E\u3002",
-    "en": "### Fixed\n- Edits to a cell could be lost after the note was updated from outside (for example, synced from another device, or changed by another app or plugin) while the cursor was near the table: the table showed the new text, but the note still had the old text, with no warning. Obsidian's own table opened a hidden editor in the background, blocked the edit, then failed to write it to the note. That hidden editor is now closed before anything is written.\n- Holding \u2318 / Ctrl and hovering over a link in a cell opened two previews on top of each other. Only one opens now, as in Obsidian's own tables: by default you don't need to hold \u2318 / Ctrl, and you can change this for Reading view in the Page preview settings."
-  },
-  {
-    "version": "0.32.1",
-    "date": "2026-11-30",
-    "zh": "### \u4FEE\u590D\n- \u7F16\u8F91\u683C\u5B50\u65F6\u8F93\u5165 `[[#`\uFF0C\u73B0\u5728\u4F1A\u5217\u51FA\u5F53\u524D\u7B14\u8BB0\u7684\u6807\u9898\uFF1B\u8F93\u5165 `[[\u7B14\u8BB0#`\uFF0C\u4F1A\u5217\u51FA\u90A3\u7BC7\u7B14\u8BB0\u7684\u6807\u9898\uFF08#25\uFF09\u3002\u7EE7\u7EED\u6253\u5B57\u53EF\u4EE5\u7B5B\u9009\uFF0C\u2191\u2193 \u9009\u3001\u56DE\u8F66\u63D2\u5165\u3002\u63D2\u5165\u7684\u94FE\u63A5\u548C Obsidian \u5728\u6B63\u6587\u91CC\u8865\u5168\u7684\u4E00\u6837\uFF0C\u6807\u9898\u91CC\u6709\u770B\u4E0D\u89C1\u7684\u5B57\u7B26\u65F6\u4E5F\u80FD\u6B63\u5E38\u8DF3\u8F6C\u3002\u4EE5\u524D\u4E00\u6253 `#`\uFF0C\u8865\u5168\u5217\u8868\u5C31\u6CA1\u4E86\u3002\n- \u94FE\u63A5\u8FD8\u6CA1\u5199\u5B8C\u65F6\uFF0C\u8F93\u5165\u7A7A\u683C\u548C `#`\uFF08\u6BD4\u5982 `[[\u7B14\u8BB0 #`\uFF09\uFF0C\u4E0D\u518D\u5F39\u51FA\u6807\u7B7E\u5217\u8868\u3002\n- \u8865\u5168\u5217\u8868\u6BD4\u8F83\u957F\u65F6\uFF0C\u7528 \u2191\u2193 \u9009\uFF0C\u5217\u8868\u4F1A\u8DDF\u7740\u6EDA\u52A8\u3002",
-    "en": "### Fixed\n- Typing `[[#` while editing a cell now lists the current note's headings, and `[[note#` lists that note's headings (#25). Keep typing to filter, use \u2191\u2193 to choose, and press Enter to insert. The links match the ones Obsidian inserts in the note text, so headings with invisible characters work too. Before, the list closed as soon as you typed `#`.\n- Typing a space and `#` in an unfinished link (such as `[[note #`) no longer opens the tag list.\n- When a suggestion list is long, it now scrolls as you move with \u2191\u2193."
-  },
-  {
-    "version": "0.32.0",
-    "date": "2026-11-30",
-    "zh": "### \u4FEE\u590D\n- \u683C\u5B50\u5F00\u5934\u3001\u672B\u5C3E\u7684\u6362\u884C\u4F1A\u4E22\uFF08#13\uFF09\uFF1A\u5728\u672B\u5C3E\u6309 Shift+\u56DE\u8F66\uFF0C\u9000\u51FA\u7F16\u8F91\u540E\u6362\u884C\u5C31\u6CA1\u4E86\uFF1B\u6587\u4EF6\u91CC\u539F\u6765\u5C31\u6709\u7684 `<br>`\uFF0C\u6539\u540C\u4E00\u5F20\u8868\u7684\u5176\u4ED6\u683C\u5B50\u4E5F\u4F1A\u88AB\u5220\u6389\u3002\u73B0\u5728\u9996\u5C3E\u7684\u6362\u884C\u90FD\u4F1A\u5B58\u6210 `<br>` \u5E76\u663E\u793A\u51FA\u6765\uFF0C\u6CA1\u6539\u8FC7\u7684\u683C\u5B50\u91CC\u7684\u9996\u5C3E\u6362\u884C\u4E5F\u4F1A\u4FDD\u7559\u3002\u65E5\u671F\u3001\u6570\u5B57\u3001\u9009\u9879\u3001\u52A0\u5BC6\u7B49\u683C\u5B50\u7167\u65E7\u53BB\u6389\u591A\u4F59\u7684\u6362\u884C\uFF0C\u7A7A\u683C\u5B50\u91CC\u53EA\u8F93\u5165\u6362\u884C\u8FD8\u662F\u7A7A\u7684\u3002\n- \u5B89\u5353\u624B\u673A\u3001\u5E73\u677F\u4E0A\u5F00\u7740\u300C\u7F16\u8F91\u683C\u5B50\u65F6\u76F4\u63A5\u663E\u793A\u683C\u5F0F\u300D\u65F6\uFF0C\u7F16\u8F91\u4E2D\u70B9\u4E00\u4E0B\u522B\u5904\uFF0C\u5149\u6807\u632A\u4E0D\u8FC7\u53BB\u3002\u73B0\u5728\u70B9\u54EA\u91CC\u5149\u6807\u5C31\u5230\u54EA\u91CC\u3002\n- \u53CC\u51FB\u56FE\u7247\u770B\u5927\u56FE\u65F6\uFF0C\u7EC6\u957F\u6216\u5F88\u5BBD\u7684\u56FE\u4F1A\u7F29\u5F97\u5F88\u5C0F\uFF0C\u4E5F\u4E0D\u80FD\u7F29\u653E\u3002\u73B0\u5728\u8FD9\u7C7B\u56FE\u5148\u6309\u80FD\u770B\u6E05\u7684\u5927\u5C0F\u663E\u793A\uFF0C\u957F\u56FE\u4ECE\u9876\u90E8\u3001\u5BBD\u56FE\u4ECE\u5DE6\u8FB9\u770B\u8D77\uFF0C\u5176\u4ED6\u56FE\u7247\u7167\u65E7\u5B8C\u6574\u663E\u793A\u3002\u53EF\u4EE5\u7528\u6EDA\u8F6E\u6216\u53CC\u6307\u7F29\u653E\u3001\u6309\u4F4F\u62D6\u52A8\uFF0C\u53CC\u51FB\u5728\u5B8C\u6574\u663E\u793A\u548C\u539F\u59CB\u5927\u5C0F\u4E4B\u95F4\u5207\u6362\uFF1B\u70B9\u7A7A\u767D\u5904\u3001\u53F3\u4E0A\u89D2\u7684 \xD7 \u6216\u6309 Esc \u5173\u95ED\uFF0C\u70B9\u56FE\u7247\u4E0D\u518D\u5173\u95ED\u3002",
-    "en": "### Fixed\n- Line breaks at the start or end of a cell were lost (#13). A line break added at the end with Shift+Enter disappeared once you stopped editing, and an existing leading or trailing `<br>` was removed when you changed any other cell in the same table. These line breaks are now saved as `<br>` and shown, including those in cells you didn't change. Extra line breaks are still removed from date, number, option, encrypted and similar cells, and an empty cell where you only add line breaks stays empty.\n- On Android phones and tablets with \"Show formatting while editing a cell\" on, tapping elsewhere in the text while editing didn't move the cursor. It now goes where you tap.\n- When viewing an image large, long and narrow or very wide images shrank to almost nothing and couldn't be zoomed. They now open at a readable size, long ones from the top and wide ones from the left; other images still show in full. Zoom with the wheel or two fingers, drag to move, and double-click to switch between the whole image and its original size. Click empty space or the \xD7 in the top-right corner, or press Esc, to close; clicking the image no longer closes it."
-  },
-  {
-    "version": "0.31.3",
-    "date": "2026-11-29",
-    "zh": "### \u4FEE\u590D\n- \u6253\u5F00 Obsidian \u7684\u300C\u4E25\u683C\u6362\u884C\u300D\u540E\uFF0C\u683C\u5B50\u91CC\u7528 Shift+\u56DE\u8F66\u5206\u7684\u884C\uFF0C\u9000\u51FA\u7F16\u8F91\u540E\u4F1A\u8FDE\u6210\u4E00\u884C\uFF0C\u5B9E\u65F6\u9884\u89C8\u548C\u9605\u8BFB\u89C6\u56FE\u90FD\u4F1A\uFF08B \u7AD9\u53CD\u9988\uFF09\u3002\u73B0\u5728\u4E0D\u7BA1\u5F00\u6CA1\u5F00\u8FD9\u4E2A\u8BBE\u7F6E\u90FD\u7167\u5E38\u5206\u884C\u3002\u53EA\u6539\u663E\u793A\uFF0C\u7B14\u8BB0\u5185\u5BB9\u4E0D\u53D8\u3002",
-    "en": `### Fixed
-- With Obsidian's "Strict line breaks" setting on, lines in a cell (Shift+Enter) ran together into one line once you stopped editing, in both Live Preview and Reading view (reported on Bilibili). They now always show as separate lines. Only the display changes; your notes stay as they are.`
-  },
-  {
-    "version": "0.31.2",
-    "date": "2026-11-29",
-    "zh": "### \u4FEE\u590D\n- \u7F16\u8F91\u683C\u5B50\u65F6\uFF08\u5F00\u7740\u300C\u7F16\u8F91\u683C\u5B50\u65F6\u76F4\u63A5\u663E\u793A\u683C\u5F0F\u300D\uFF09\uFF0C\u5728 `[[` \u540E\u9762\u7528\u8F93\u5165\u6CD5\u6253\u5B57\uFF0C\u4E0A\u5C4F\u7684\u5B57\u53EF\u80FD\u8FD8\u662F\u7070\u7684\uFF0C\u6CA1\u53D8\u6210\u94FE\u63A5\u8272\uFF08B \u7AD9\u53CD\u9988\uFF09\u3002\u73B0\u5728\u8F93\u5165\u6CD5\u4E00\u4E0A\u5C4F\u5C31\u5237\u65B0\u989C\u8272\u3002",
-    "en": '### Fixed\n- While editing a cell (with "Show formatting while editing a cell" on), text typed with an input method (such as Chinese pinyin) right after `[[` could stay gray instead of turning the link color (reported on Bilibili). Its color is now refreshed as soon as the input method commits the text.'
-  },
-  {
-    "version": "0.31.1",
-    "date": "2026-11-28",
-    "zh": "### \u6539\u8FDB\n- \u5F00\u7740\u300C\u5355\u51FB\u683C\u5B50\u76F4\u63A5\u7F16\u8F91\u300D\u65F6\uFF0C\u70B9\u4E00\u4E0B\u683C\u5B50\uFF0C\u5149\u6807\u843D\u5728\u70B9\u7684\u90A3\u4E2A\u5B57\u65C1\u8FB9\uFF0C\u4E0D\u518D\u603B\u662F\u8DD1\u5230\u6700\u540E\uFF1B\u60F3\u6539\u4E2D\u95F4\u7684\u5B57\u70B9\u4E00\u4E0B\u5C31\u884C\uFF08B \u7AD9\u53CD\u9988\uFF09\u3002\u53CC\u51FB\u8FDB\u7F16\u8F91\u8FD8\u662F\u653E\u5728\u6700\u540E\u3002",
-    "en": '### Changed\n- With "Edit a cell with a single click" on, the cursor now lands where you click instead of always at the end, so you can change text in the middle with one click (reported on Bilibili). Double-clicking still puts the cursor at the end.'
-  },
-  {
-    "version": "0.31.0",
-    "date": "2026-11-28",
-    "zh": "### \u4FEE\u590D\n- \u6253\u5F00 Obsidian \u7684\u300C\u4ECE\u53F3\u5230\u5DE6\u300D\u540E\uFF0C\u8868\u683C\u7684\u64CD\u4F5C\u662F\u53CD\u7684\uFF08#23\uFF09\u3002\u8868\u683C\u4ECE\u53F3\u5F80\u5DE6\u6392\u65F6\uFF0C\u4E0B\u9762\u8FD9\u4E9B\u73B0\u5728\u90FD\u6309\u5C4F\u5E55\u4E0A\u7684\u65B9\u5411\u6765\uFF1A\n  - \u65B9\u5411\u952E\uFF1A\u6309 \u2190 \u53BB\u5C4F\u5E55\u5DE6\u8FB9\u90A3\u4E00\u683C\uFF1B\u7F16\u8F91\u65F6\u5149\u6807\u5230\u4E86\u4E00\u7AEF\u518D\u6309\u65B9\u5411\u952E\uFF0C\u8DF3\u5230\u90A3\u4E00\u8FB9\u7684\u683C\u5B50\u3002\n  - \u62D6\u5217\u5BBD\uFF1A\u62D6\u6BCF\u4E00\u5217\u5DE6\u8FB9\u90A3\u6761\u7EBF\uFF0C\u5F80\u5DE6\u62D6\u53D8\u5BBD\uFF08\u4EE5\u524D\u6539\u7684\u662F\u65C1\u8FB9\u90A3\u4E00\u5217\uFF09\u3002\n  - \u884C\u624B\u67C4\u5728\u8868\u683C\u53F3\u8FB9\u5916\u9762\uFF0C\u6574\u8868\u83DC\u5355\u6309\u94AE\u5728\u53F3\u4E0A\u89D2\uFF0C\u586B\u5145\u67C4\u5728\u9009\u4E2D\u683C\u7684\u5DE6\u4E0B\u89D2\uFF0C\u52A0\u4E00\u5217\u7684\u6309\u94AE\u5728\u5DE6\u8FB9\u3002\n  - \u51BB\u7ED3\u9996\u5217\u8D34\u5728\u53F3\u8FB9\uFF1B\u6A2A\u5411\u6EDA\u52A8\u65F6\u4E24\u8FB9\u7684\u6E10\u9690\u3001\u6D6E\u52A8\u7684\u6A2A\u5411\u6EDA\u52A8\u6761\u8DDF\u7740\u8868\u683C\u8D70\u3002\n  - \u83DC\u5355\u91CC\u7684\u300C\u5728\u5DE6\u4FA7\u63D2\u5165\u5217\u300D\u300C\u5DE6\u79FB\u4E00\u5217\u300D\u7B49\u6309\u5C4F\u5E55\u4E0A\u7684\u5DE6\u53F3\u6765\u505A\u3002\n  - \u7528\u9F20\u6807\u3001\u624B\u6307\u6846\u9009\uFF0C\u62D6\u586B\u5145\u67C4\uFF0C\u62D6\u5217\u6362\u987A\u5E8F\uFF0C\u4E5F\u90FD\u6309\u4ECE\u53F3\u5F80\u5DE6\u7B97\u3002",
-    "en": `### Fixed
-- With Obsidian's "Right-to-left (RTL)" setting on, table interactions were reversed (#23). When a table is laid out right to left, these now follow the direction on screen:
-  - Arrow keys: \u2190 moves to the cell on the left of the screen; while editing, an arrow key at that end of the text jumps to the cell on that side.
-  - Column widths: drag a column's left edge, and dragging left widens it (before, the neighboring column changed).
-  - The row handle sits outside the table's right edge, the table menu button at the top-right corner, the fill handle at the bottom-left of the selection, and the add-column button on the left.
-  - A frozen first column sticks to the right; the side fades and the floating horizontal scrollbar follow the table when it scrolls sideways.
-  - Menu items such as "Insert column left" and "Move column left" use left and right as seen on screen.
-  - Selecting cells with the mouse or a finger, dragging the fill handle and dragging columns to reorder them all work right to left.`
-  },
-  {
-    "version": "0.30.1",
-    "date": "2026-11-28",
-    "zh": "### \u6539\u8FDB\n- \u7F16\u8F91\u683C\u5B50\u65F6\uFF08\u5F00\u7740\u300C\u7F16\u8F91\u683C\u5B50\u65F6\u76F4\u63A5\u663E\u793A\u683C\u5F0F\u300D\uFF09\uFF0C`[[\u7B14\u8BB0]]`\u3001`[\u6587\u5B57](\u7F51\u5740)` \u8FD9\u4E9B\u94FE\u63A5\u663E\u793A\u6210\u94FE\u63A5\u8272\uFF0C`[[`\u3001`]]` \u53D8\u6DE1\uFF0C\u548C Obsidian \u7F16\u8F91\u5668\u91CC\u4E00\u6837\uFF1B\u6B63\u5728\u6253\u7684 `[[\u2026` \u4E5F\u662F\u94FE\u63A5\u8272\uFF08B \u7AD9\u53CD\u9988\uFF09\u3002\n- \u8F93\u5165 `[[` \u7684\u8865\u5168\u91CC\uFF0C\u540D\u5B57\u5DEE\u4E0D\u591A\u65F6\u7B14\u8BB0\u6392\u5728\u56FE\u7247\u7B49\u9644\u4EF6\u524D\u9762\uFF0C\u6CA1\u6253\u5B57\u65F6\u6309\u6700\u8FD1\u4FEE\u6539\u6392\uFF08B \u7AD9\u53CD\u9988\uFF09\u3002\n\n### \u4FEE\u590D\n- \u7F16\u8F91\u683C\u5B50\u65F6\u9009\u4E2D\u6587\u5B57\u518D\u7C98\u8D34\u7F51\u5740\u6216\u672C\u5730\u6587\u4EF6\u8DEF\u5F84\uFF0C\u73B0\u5728\u4F1A\u53D8\u6210 `[\u6587\u5B57](\u7F51\u5740)`\uFF0C\u548C Obsidian \u81EA\u5E26\u7684\u8868\u683C\u4E00\u6837\uFF08B \u7AD9\u53CD\u9988\uFF09\u3002\u6CA1\u9009\u4E2D\u6587\u5B57\u65F6\u7167\u5E38\u7C98\u8D34\u3002\n- \u5BBD\u8868\u683C\u94FA\u5230\u7A97\u53E3\u53F3\u8FB9\u65F6\uFF0C\u53EF\u89C6\u533A\u5E95\u90E8\u6D6E\u51FA\u7684\u6A2A\u5411\u6EDA\u52A8\u6761\u4F1A\u76D6\u4F4F\u53F3\u4E0B\u89D2\u7684\u72B6\u6001\u680F\u3002\u73B0\u5728\u6EDA\u52A8\u6761\u62AC\u5230\u72B6\u6001\u680F\u4E0A\u9762\uFF0C\u72B6\u6001\u680F\u7167\u5E38\u80FD\u70B9\uFF08#21\uFF0C\u611F\u8C22 @zlzhang96\uFF09\u3002",
-    "en": "### Changed\n- While editing a cell (with \"Show formatting while editing a cell\" on), links such as `[[note]]` and `[text](url)` are shown in the link color with faded `[[` and `]]`, like in Obsidian's editor, including a `[[\u2026` you're still typing (reported on Bilibili).\n- In the `[[` suggestions, notes now come before images and other attachments with similar names, and with nothing typed yet they're listed by most recently modified (reported on Bilibili).\n\n### Fixed\n- Selecting text in a cell and pasting a URL or a local file path now turns it into `[text](url)`, as in Obsidian's own tables (reported on Bilibili). Without a selection it pastes as before.\n- When a wide table reached the right edge of the window, the floating horizontal scrollbar at the bottom of the view covered the status bar in the bottom-right corner. It now sits above the status bar, which stays clickable (#21, thanks @zlzhang96)."
   }
 ];
 
+// src/obsidian/presets.ts
+var import_obsidian10 = require("obsidian");
+var PresetModal = class extends import_obsidian10.Modal {
+  constructor(app, initial, save) {
+    super(app);
+    this.save = save;
+    this.presets = cleanPresets(initial);
+  }
+  onOpen() {
+    this.titleEl.setText(t("presetTitle"));
+    this.modalEl.addClass("ggt-preset-modal");
+    this.draw();
+  }
+  onClose() {
+    this.contentEl.empty();
+  }
+  commit(redraw = true) {
+    this.save(this.presets.map((p) => ({ match: p.match, text: p.text, opts: p.opts.map((o) => ({ ...o })) })));
+    if (redraw) this.draw();
+  }
+  iconButton(parent, icon, label, run, cls = "") {
+    const b = parent.createEl("button", { cls: `clickable-icon ggt-preset-icon ${cls}`.trim(), attr: { type: "button", "aria-label": label } });
+    (0, import_obsidian10.setIcon)(b, icon);
+    b.addEventListener("click", run);
+    return b;
+  }
+  draw() {
+    const { contentEl } = this;
+    const focused = contentEl.querySelector("input.ggt-preset-add-input:focus")?.dataset.i;
+    contentEl.empty();
+    contentEl.createDiv({ cls: "ggt-preset-intro", text: t("presetIntro") });
+    if (!this.presets.length) contentEl.createDiv({ cls: "ggt-preset-empty", text: t("presetEmpty") });
+    this.presets.forEach((p, i) => {
+      const card = contentEl.createDiv({ cls: "ggt-preset" });
+      const head = card.createDiv({ cls: "ggt-preset-head" });
+      const mode = head.createEl("select", { cls: "dropdown ggt-preset-mode" });
+      for (const m of ["eq", "has"]) mode.createEl("option", { value: m, text: t(m === "eq" ? "presetEq" : "presetHas") });
+      mode.value = p.match;
+      mode.addEventListener("change", () => {
+        p.match = mode.value === "has" ? "has" : "eq";
+        this.commit(false);
+      });
+      const text = head.createEl("input", { cls: "ggt-preset-text", attr: { type: "text", placeholder: t("presetTextPlaceholder"), spellcheck: "false" } });
+      text.value = p.text;
+      text.addEventListener("change", () => {
+        p.text = text.value.trim();
+        this.commit(false);
+      });
+      this.iconButton(head, "trash-2", t("presetDelete"), () => {
+        this.presets.splice(i, 1);
+        this.commit();
+      });
+      const list = card.createDiv({ cls: "ggt-preset-opts" });
+      p.opts.forEach((o, k) => {
+        const row = list.createDiv({ cls: "ggt-preset-opt" });
+        const color = row.createEl("select", { cls: "dropdown ggt-preset-color", attr: { "aria-label": t("optColor") } });
+        for (const c of CELL_COLORS) color.createEl("option", { value: c, text: t(c) });
+        color.value = o.color;
+        color.dataset.c = o.color;
+        color.addEventListener("change", () => {
+          o.color = color.value;
+          color.dataset.c = o.color;
+          this.commit(false);
+        });
+        const name = row.createEl("input", { cls: "ggt-preset-name", attr: { type: "text", spellcheck: "false" } });
+        name.value = o.v;
+        name.dataset.c = o.color;
+        name.addEventListener("change", () => {
+          const v = cleanOptionName(name.value);
+          if (!v || p.opts.some((x, j) => j !== k && x.v === v)) {
+            name.value = o.v;
+            return;
+          }
+          o.v = v;
+          name.value = v;
+          this.commit(false);
+        });
+        const up = this.iconButton(row, "arrow-up", t("presetUp"), () => {
+          [p.opts[k - 1], p.opts[k]] = [p.opts[k], p.opts[k - 1]];
+          this.commit();
+        });
+        up.disabled = k === 0;
+        const down = this.iconButton(row, "arrow-down", t("presetDown"), () => {
+          [p.opts[k + 1], p.opts[k]] = [p.opts[k], p.opts[k + 1]];
+          this.commit();
+        });
+        down.disabled = k === p.opts.length - 1;
+        this.iconButton(row, "x", t("optDelete"), () => {
+          p.opts.splice(k, 1);
+          this.commit();
+        });
+      });
+      const add = card.createDiv({ cls: "ggt-preset-add" });
+      const input = add.createEl("input", { cls: "ggt-preset-add-input", attr: { type: "text", placeholder: t("optAddPlaceholder"), spellcheck: "false" } });
+      input.dataset.i = String(i);
+      const addOpt = () => {
+        const v = cleanOptionName(input.value);
+        if (!v || p.opts.some((x) => x.v === v)) return;
+        const used = new Set(p.opts.map((x) => x.color));
+        p.opts.push({ v, color: OPT_COLORS.find((x) => !used.has(x)) ?? OPT_COLORS[p.opts.length % OPT_COLORS.length] });
+        input.value = "";
+        this.commit();
+      };
+      input.addEventListener("keydown", (ev) => {
+        if (ev.isComposing || ev.key !== "Enter") return;
+        ev.preventDefault();
+        addOpt();
+      });
+      add.createEl("button", { text: t("optAddBtn"), attr: { type: "button" } }).addEventListener("click", addOpt);
+      if (focused === String(i)) input.focus();
+    });
+    const foot = contentEl.createDiv({ cls: "ggt-preset-foot" });
+    const b = foot.createEl("button", { cls: "mod-cta", text: t("presetAdd"), attr: { type: "button" } });
+    b.addEventListener("click", () => {
+      this.presets.push({ match: "eq", text: "", opts: [] });
+      this.commit();
+      contentEl.querySelectorAll("input.ggt-preset-text").item(this.presets.length - 1)?.focus();
+    });
+  }
+};
+
 // src/main.ts
-var TablePlugin = class extends import_obsidian10.Plugin {
+var TablePlugin = class extends import_obsidian11.Plugin {
   constructor() {
     super(...arguments);
     this.settings = { ...DEFAULT_SETTINGS };
@@ -11953,6 +13574,22 @@ var TablePlugin = class extends import_obsidian10.Plugin {
   get secrets() {
     return this.factory?.secrets ?? null;
   }
+  /** 状态列、多选列的选项预设（#31）：gogoga Mind Map 的节点表格也读这里 */
+  get optionPresets() {
+    return cleanPresets(this.settings.optionPresets);
+  }
+  /** 把一组选项存成预设（「编辑选项」面板里的「存为预设」；脑图的节点表格也用） */
+  saveOptionPreset(preset) {
+    this.settings.optionPresets = [...this.optionPresets, preset];
+    void this.saveData(this.settings);
+  }
+  /** 设置页「状态列预设」的编辑窗口 */
+  openPresets() {
+    new PresetModal(this.app, this.optionPresets, (presets) => {
+      this.settings.optionPresets = presets;
+      void this.saveData(this.settings);
+    }).open();
+  }
   /** 更改主密码（命令和设置页共用） */
   changeMasterPassword() {
     if (this.factory) void changeMasterPassword(this.app, this.factory.secrets, !!this.settings.secretKeychain);
@@ -11962,13 +13599,20 @@ var TablePlugin = class extends import_obsidian10.Plugin {
     if (this.factory) void forgetMasterPassword(this.app, this.factory.secrets, !!this.settings.secretKeychain);
   }
   async onload() {
-    setLanguage((0, import_obsidian10.getLanguage)());
+    setLanguage((0, import_obsidian11.getLanguage)());
     this.diag = createDiag(this.app, this, "table");
     diagRef.diag = this.diag;
     this.register(() => diagRef.diag = null);
     if (this.diag) watchMarkdown(this.app, this, this.diag, () => true);
     const saved = await this.loadData();
     this.settings = { ...DEFAULT_SETTINGS, ...saved };
+    if (this.settings.preset === "zebra") {
+      this.settings.preset = "default";
+      this.settings.zebra = true;
+      await this.saveData(this.settings);
+    }
+    this.registerDomEvent(activeDocument, "click", footnoteBackref, { capture: true });
+    this.registerEvent(this.app.workspace.on("window-open", (_w, win) => this.registerDomEvent(win.document, "click", footnoteBackref, { capture: true })));
     initWhatsNew(this, {
       name: "gogoga Table",
       icon: "table",
@@ -12067,7 +13711,7 @@ var TablePlugin = class extends import_obsidian10.Plugin {
     this.app.workspace.onLayoutReady(() => {
       this.refresh();
       const timer = window.setTimeout(() => {
-        if (!getComputedStyle(document.body).getPropertyValue("--ggt-styles-loaded").trim()) new import_obsidian10.Notice(t("stylesMissing").replace("{dir}", this.manifest.dir ?? ""), 0);
+        if (!getComputedStyle(document.body).getPropertyValue("--ggt-styles-loaded").trim()) new import_obsidian11.Notice(t("stylesMissing").replace("{dir}", this.manifest.dir ?? ""), 0);
       }, 3e3);
       this.register(() => window.clearTimeout(timer));
     });
@@ -12086,14 +13730,14 @@ var TablePlugin = class extends import_obsidian10.Plugin {
     if (this.settings.enabled && this.livePreview) this.extensions.push(this.livePreview);
     this.app.workspace.updateOptions();
     this.app.workspace.iterateAllLeaves((leaf) => {
-      if (!(leaf.view instanceof import_obsidian10.MarkdownView)) return;
+      if (!(leaf.view instanceof import_obsidian11.MarkdownView)) return;
       leaf.view.containerEl.querySelectorAll(".ggt").forEach((root) => this.factory?.style(root));
       if (leaf.view.getMode() === "preview") leaf.view.previewMode.rerender(true);
     });
   }
 };
 function settingSpecs(hasKeychain) {
-  const zh4 = (0, import_obsidian10.getLanguage)().startsWith("zh");
+  const zh4 = (0, import_obsidian11.getLanguage)().startsWith("zh");
   return [
     {
       key: "enabled",
@@ -12105,7 +13749,13 @@ function settingSpecs(hasKeychain) {
       key: "preset",
       name: zh4 ? "\u6837\u5F0F" : "Style",
       type: "dropdown",
-      options: zh4 ? { default: "\u9ED8\u8BA4", zebra: "\u6591\u9A6C\u7EB9", minimal: "\u6781\u7B80\u7EBF", academic: "\u4E09\u7EBF\u8868" } : { default: "Default", zebra: "Zebra", minimal: "Minimal", academic: "Three-line" }
+      options: zh4 ? { default: "\u9ED8\u8BA4", minimal: "\u6781\u7B80\u7EBF", academic: "\u4E09\u7EBF\u8868" } : { default: "Default", minimal: "Minimal", academic: "Three-line" }
+    },
+    {
+      key: "zebra",
+      name: zh4 ? "\u6591\u9A6C\u7EB9" : "Zebra stripes",
+      desc: zh4 ? "\u9694\u884C\u6362\u4E00\u79CD\u6DE1\u5E95\u8272\uFF0C\u54EA\u79CD\u6837\u5F0F\u90FD\u80FD\u52A0\u3002\u5355\u5F20\u8868\u53EF\u4EE5\u5728\u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u91CC\u53E6\u5916\u5F00\u5173\u3002" : "Shade every other row, on top of any style. Turn it on or off for a single table from its table menu.",
+      type: "toggle"
     },
     {
       key: "cellPadX",
@@ -12119,6 +13769,20 @@ function settingSpecs(hasKeychain) {
       name: zh4 ? "\u884C\u8DDD" : "Row spacing",
       type: "dropdown",
       options: zh4 ? { comfortable: "\u8212\u9002", compact: "\u7D27\u51D1" } : { comfortable: "Comfortable", compact: "Compact" }
+    },
+    {
+      key: "fontSize",
+      name: zh4 ? "\u6587\u5B57\u5927\u5C0F" : "Text size",
+      desc: zh4 ? "\u8868\u683C\u9ED8\u8BA4\u7684\u6587\u5B57\u5927\u5C0F\u3002\u5728\u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u91CC\u5355\u72EC\u8BBE\u8FC7\u300C\u6574\u8868\u6587\u5B57\u5927\u5C0F\u300D\u7684\u8868\u683C\u4E0D\u53D7\u5F71\u54CD\u3002\u53EA\u6539\u663E\u793A\uFF0C\u4E0D\u5F80\u7B14\u8BB0\u91CC\u5199\u4E1C\u897F\u3002" : "Default text size for tables. Tables with their own Table text size (set from the table menu) keep it. Display only \u2014 nothing is written to your notes.",
+      type: "dropdown",
+      options: zh4 ? { "0.75": "\u5F88\u5C0F", "0.85": "\u5C0F", "1": "\u6B63\u5E38", "1.15": "\u5927", "1.3": "\u5F88\u5927" } : { "0.75": "Smallest", "0.85": "Small", "1": "Normal", "1.15": "Large", "1.3": "Largest" }
+    },
+    {
+      key: "align",
+      name: zh4 ? "\u5BF9\u9F50\u65B9\u5F0F" : "Alignment",
+      desc: zh4 ? "\u6CA1\u8BBE\u8FC7\u5BF9\u9F50\u7684\u5217\u9ED8\u8BA4\u600E\u4E48\u5BF9\u9F50\u3002\u5355\u72EC\u8BBE\u8FC7\u5BF9\u9F50\u7684\u5217\u4E0D\u53D7\u5F71\u54CD\u3002\u53EA\u6539\u663E\u793A\uFF0C\u4E0D\u5F80\u7B14\u8BB0\u91CC\u5199\u4E1C\u897F\uFF1B\u6CA1\u88C5\u63D2\u4EF6\u65F6\u8FD9\u4E9B\u5217\u8FD8\u662F\u5DE6\u5BF9\u9F50\u3002" : "How columns without their own alignment are aligned. Columns you've aligned keep their alignment. Display only \u2014 nothing is written to your notes, so without the plugin these columns are left-aligned.",
+      type: "dropdown",
+      options: zh4 ? { left: "\u5DE6\u5BF9\u9F50", center: "\u5C45\u4E2D", right: "\u53F3\u5BF9\u9F50" } : { left: "Left", center: "Center", right: "Right" }
     },
     {
       key: "fullWidth",
@@ -12210,23 +13874,25 @@ function settingSpecs(hasKeychain) {
     ] : []
   ];
 }
-var TableSettingTab = class extends import_obsidian10.PluginSettingTab {
+var TableSettingTab = class extends import_obsidian11.PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
     this.plugin = plugin;
   }
   getSettingDefinitions() {
-    const items = settingSpecs(!!keychain(this.app) && (0, import_obsidian10.requireApiVersion)("1.13.2")).map((x) => ({
+    const items = settingSpecs(!!keychain(this.app) && (0, import_obsidian11.requireApiVersion)("1.13.2")).map((x) => ({
       name: x.name,
       desc: x.desc,
       control: x.type === "toggle" ? { type: "toggle", key: x.key } : x.type === "secret" ? { type: "secret", key: x.key } : { type: "dropdown", key: x.key, options: x.options ?? {} }
     }));
+    const at = items.findIndex((x) => "control" in x && x.control?.key === "secretLock");
+    items.splice(at < 0 ? items.length : at, 0, { name: t("presetSetting"), desc: t("presetSettingDesc"), action: () => this.plugin.openPresets() });
     const r = this.rekeyRow();
     items.push({ name: r.name, desc: r.desc, action: () => r.run(), disabled: () => !r.ready() });
     const f = this.forgetRow();
     items.push({ name: f.name, desc: f.desc, action: () => f.run(), disabled: () => !f.ready() });
     const diag = diagSettingDefinitions(this.app, this.plugin.diag);
-    if (diag.length) items.push({ type: "group", heading: (0, import_obsidian10.getLanguage)().toLowerCase().startsWith("zh") ? "\u8BCA\u65AD" : "Diagnostics", items: diag });
+    if (diag.length) items.push({ type: "group", heading: (0, import_obsidian11.getLanguage)().toLowerCase().startsWith("zh") ? "\u8BCA\u65AD" : "Diagnostics", items: diag });
     return items;
   }
   /** 「更改主密码」：命令面板里有，设置页也放一行（群友找不到）。还没设过主密码时不能点 */
@@ -12264,18 +13930,20 @@ var TableSettingTab = class extends import_obsidian10.PluginSettingTab {
     const { containerEl } = this;
     containerEl.empty();
     for (const x of settingSpecs(!!keychain(this.app))) {
-      const row = new import_obsidian10.Setting(containerEl).setName(x.name);
+      if (x.key === "secretLock")
+        new import_obsidian11.Setting(containerEl).setName(t("presetSetting")).setDesc(t("presetSettingDesc")).addButton((b) => b.setButtonText(t("presetManage")).onClick(() => this.plugin.openPresets()));
+      const row = new import_obsidian11.Setting(containerEl).setName(x.name);
       if (x.desc) row.setDesc(x.desc);
       if (x.type === "secret") row.addText((tx) => tx.setValue(this.getControlValue(x.key)).onChange((v) => this.setControlValue(x.key, v.trim())));
       else if (x.type === "toggle") row.addToggle((tg) => tg.setValue(this.getControlValue(x.key)).onChange((v) => this.setControlValue(x.key, v)));
       else row.addDropdown((dd) => dd.addOptions(x.options ?? {}).setValue(this.getControlValue(x.key)).onChange((v) => this.setControlValue(x.key, v)));
     }
     const r = this.rekeyRow();
-    new import_obsidian10.Setting(containerEl).setName(r.name).setDesc(r.desc).addButton((b) => b.setButtonText(r.name).setDisabled(!r.ready()).onClick(() => r.run()));
+    new import_obsidian11.Setting(containerEl).setName(r.name).setDesc(r.desc).addButton((b) => b.setButtonText(r.name).setDisabled(!r.ready()).onClick(() => r.run()));
     const f = this.forgetRow();
-    new import_obsidian10.Setting(containerEl).setName(f.name).setDesc(f.desc).addButton((b) => b.setButtonText(t("encForgetGo")).setDisabled(!f.ready()).onClick(() => f.run()));
+    new import_obsidian11.Setting(containerEl).setName(f.name).setDesc(f.desc).addButton((b) => b.setButtonText(t("encForgetGo")).setDisabled(!f.ready()).onClick(() => f.run()));
     if (this.plugin.diag) {
-      new import_obsidian10.Setting(containerEl).setName((0, import_obsidian10.getLanguage)().toLowerCase().startsWith("zh") ? "\u8BCA\u65AD" : "Diagnostics").setHeading();
+      new import_obsidian11.Setting(containerEl).setName((0, import_obsidian11.getLanguage)().toLowerCase().startsWith("zh") ? "\u8BCA\u65AD" : "Diagnostics").setHeading();
       renderDiagSettings(this.app, this.plugin.diag, containerEl);
     }
   }

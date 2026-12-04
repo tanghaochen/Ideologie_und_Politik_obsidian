@@ -36,6 +36,10 @@ body { --ggt-styles-loaded: 1; }
 .ggt-center-host > .ggt { min-width: 0; }
 .ggt-center-host > .ggt:not(.is-full) { margin-right: -26px; }
 .ggt-center-host > .ggt.is-full { flex: none; }
+/* 主题（Minimal、Border 等）会给笔记里所有 table 限宽：max-width: 100%、width 撑满正文，选择器层级很高，
+   表格被压在正文宽度里、列宽拖不宽（在路上反馈）。这里用 :not(#id) 抬高层级把宽度要回来；
+   撑满页面宽度、按比例缩放用的 !important 和行内宽度照样生效 */
+.ggt .ggt-table:not(#ggt-no-such-id) { width: max-content; min-width: 0; max-width: none; margin: 0 !important; }
 .ggt-table {
   border-collapse: separate;
   border-spacing: 0;
@@ -96,6 +100,9 @@ body { --ggt-styles-loaded: 1; }
 .ggt .ggt-cell { --ggt-align: left; }
 .ggt .ggt-cell[data-align="center"] { --ggt-align: center; }
 .ggt .ggt-cell[data-align="right"] { --ggt-align: right; }
+/* 设置里的默认对齐：没写对齐的列（Markdown 里是 ---）按它显示 */
+.ggt[data-def-align="center"] .ggt-cell:not([data-align]) { text-align: center; --ggt-align: center; }
+.ggt[data-def-align="right"] .ggt-cell:not([data-align]) { text-align: right; --ggt-align: right; }
 .ggt .ggt-cell > .ggt-content, .ggt .ggt-cell > .ggt-content > p, .ggt .ggt-cell .ggt-input, .ggt .ggt-cell .ggt-input.ggt-input-cm :is(.cm-content, .cm-line) { text-align: var(--ggt-align) !important; }
 
 .ggt-content {
@@ -161,9 +168,9 @@ body { --ggt-styles-loaded: 1; }
 .ggt .ggt-cell[data-bg="blue"] { --ggt-cell-bg: rgba(var(--color-blue-rgb), 0.13); }
 .ggt .ggt-cell[data-bg="purple"] { --ggt-cell-bg: rgba(var(--color-purple-rgb), 0.13); }
 
-/* 预设：斑马纹 */
+/* 斑马纹（隔行换色）：和样式分开，默认、极简线、三线表都能加（#28） */
 /* 冻结列不刷斑马纹：它要保持不透明，挡住往左滚到它底下的列（刷成半透明的浅灰会露出底下的字） */
-.ggt[data-preset="zebra"] tbody tr:nth-child(even) .ggt-cell:not([data-bg]):not(.is-frozen) { background: var(--ggt-zebra); }
+.ggt[data-zebra="1"] tbody tr:nth-child(even) .ggt-cell:not([data-bg]):not(.is-frozen) { background: var(--ggt-zebra); }
 /* 预设：极简线（只有横线，表头下面一道深线） */
 .ggt[data-preset="minimal"] .ggt-cell { border-left: 0 !important; border-right: 0; }
 .ggt[data-preset="minimal"] thead .ggt-cell { background: transparent; border-top: 0; border-bottom: 1.5px solid var(--text-normal); }
@@ -292,6 +299,24 @@ body.ggt-cell-editing .mobile-toolbar { display: none !important; }
 }
 .ggt .ggt-table td.ggt-fold-bar button.ggt-fold-btn:hover { background: rgba(var(--mono-rgb-100), 0.04); color: var(--text-normal); }
 
+/* 表格里搜索（#24）：表格上面一条搜索栏；没对上的行藏起来。搜索着不能加行加列、拖填充（会改到藏起来的行） */
+.ggt .ggt-table tr.ggt-filtered-out { display: none; }
+.ggt.is-filtering button.ggt-add, .ggt.is-filtering .ggt-fill { display: none !important; }
+.ggt .ggt-filter { display: flex; align-items: center; gap: 6px; max-width: 420px; margin: 0 0 6px; padding: 0 4px 0 8px; height: 30px; border: 1px solid var(--ggt-line); border-radius: 6px; background: var(--background-primary); }
+.ggt .ggt-filter:focus-within { border-color: var(--ggt-sel); }
+.ggt .ggt-filter-icon { display: flex; color: var(--text-faint); flex: none; }
+.ggt .ggt-filter-icon svg { width: 14px; height: 14px; }
+.ggt .ggt-filter input.ggt-filter-input { flex: 1; min-width: 60px; height: 100%; padding: 0; border: 0; background: transparent; box-shadow: none; font-size: var(--font-ui-small); color: var(--text-normal); }
+.ggt .ggt-filter input.ggt-filter-input:focus { box-shadow: none; outline: none; }
+.ggt .ggt-filter input.ggt-filter-input::-webkit-search-cancel-button { display: none; }
+.ggt .ggt-filter-count { flex: none; font-size: var(--font-ui-smaller); color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ggt .ggt-filter.is-empty .ggt-filter-count { color: var(--text-error); }
+.ggt .ggt-filter button.ggt-filter-close { display: flex; align-items: center; justify-content: center; flex: none; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 4px; background: transparent; box-shadow: none; color: var(--text-faint); cursor: pointer; }
+.ggt .ggt-filter button.ggt-filter-close:hover { background: rgba(var(--mono-rgb-100), 0.06); color: var(--text-normal); }
+.ggt .ggt-filter button.ggt-filter-close svg { width: 14px; height: 14px; }
+.is-mobile .ggt .ggt-filter { height: 36px; }
+.is-mobile .ggt .ggt-filter button.ggt-filter-close { width: 30px; height: 30px; }
+
 /* 弹出菜单 */
 /* 手机上压在编辑器上面（iPhone 上点击判定还是会落到后面，editor.ts 里按坐标认菜单兜底） */
 body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-backdrop-filter: none; transform: translateZ(0); isolation: isolate; }
@@ -344,6 +369,8 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt-menu button.ggt-menu-item.is-danger:not(:disabled) { color: var(--text-error); }
 .ggt-menu-icon { display: inline-flex; width: 16px; color: var(--text-muted); }
 .ggt-menu-icon svg { width: 15px; height: 15px; }
+/* 快捷键：灰字靠右（⌘K） */
+.ggt-menu-hint { margin-left: auto; padding-left: 16px; color: var(--text-faint); font-size: var(--font-ui-smaller, 12px); }
 .ggt-menu-check { margin-left: auto; display: inline-flex; color: var(--ggt-sel, var(--interactive-accent)); }
 .ggt-menu-check svg { width: 14px; height: 14px; }
 .ggt-menu-sep { height: 1px; margin: 4px 6px; background: var(--background-modifier-border); }
@@ -405,6 +432,8 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt-range-box.is-shown { display: block; }
 /* 选区不含冻结列时，选框放到冻结列下面：滚到冻结列底下的那部分被挡住，不再半透明地盖在冻结列上 */
 .ggt-range-box.is-under-frozen { z-index: 1; }
+/* 选区含表头：提到表头格子（3）上面；吸顶时表头挪下来了，框还在原位，不提 */
+.ggt:not(.is-stuck) .ggt-range-box.is-over-head { z-index: 4; }
 .ggt.has-range .ggt-cell.is-selected { box-shadow: none !important; }
 .ggt .ggt-cell.is-merged { vertical-align: middle; }
 
@@ -462,7 +491,6 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 
 /* 表头的行手柄拖不动，只能点开菜单 */
 .ggt button.ggt-row-handle.is-fixed { cursor: pointer; }
-.ggt.has-range .ggt-cell.is-sel-head { background-image: none; }
 
 /* 下拉填充：选区右下角的小方块，拖动时虚线框出要填的地方 */
 .ggt-fill { position: absolute; z-index: 6; display: none; width: 8px; height: 8px; box-sizing: border-box; border: 1.5px solid var(--background-primary); border-radius: 2px; background: var(--ggt-sel); cursor: crosshair; touch-action: none; }
@@ -481,10 +509,33 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt button.ggt-corner svg { width: 14px; height: 14px; }
 .is-mobile .ggt button.ggt-corner { opacity: 1; pointer-events: auto; width: 28px; height: 28px; }
 .ggt.is-readonly button.ggt-corner { display: none; }
+/* 全屏查看（#26）：右上角的放大按钮，样子和左上角的一样；只读的表格也有（查看正是用处）。
+   右上角正好是最后一列的右边线，调列宽的竖线（z-index 5）会出来盖住它，所以压在竖线上面 */
+.ggt button.ggt-fs-btn { position: absolute; z-index: 6; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; transform: translate(-50%, -50%); border: 1px solid var(--ggt-line); border-radius: 6px; background: var(--background-primary); color: var(--text-muted); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.12s; }
+.ggt:hover button.ggt-fs-btn, .ggt button.ggt-fs-btn:focus-visible { opacity: 1; pointer-events: auto; }
+.ggt button.ggt-fs-btn:hover { color: var(--text-normal); border-color: var(--ggt-sel); }
+.ggt button.ggt-fs-btn svg { width: 14px; height: 14px; }
+.is-mobile .ggt button.ggt-fs-btn { opacity: 1; pointer-events: auto; width: 28px; height: 28px; }
+/* 全屏层：笔记上面盖一层变暗的底，中间一张大卡片（像弹窗，看得出还在这篇笔记上）；手机上卡片铺满 */
+.ggt-fs-layer { position: fixed; inset: 0; z-index: var(--layer-modal); display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 4vh 4vw; background: var(--background-modifier-cover); outline: none; }
+.ggt-fs-card { display: flex; flex-direction: column; box-sizing: border-box; width: 100%; max-height: 100%; border: 1px solid var(--background-modifier-border); border-radius: var(--radius-l, 12px); background: var(--background-primary); box-shadow: var(--shadow-l); overflow: hidden; }
+.ggt-fs-bar { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 20px; border-bottom: 1px solid var(--background-modifier-border); }
+.ggt-fs-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-ui-medium); font-weight: var(--font-semibold); color: var(--text-normal); }
+.ggt-fs-bar button.ggt-fs-close { flex: none; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: none; border-radius: 6px; background: transparent; box-shadow: none; color: var(--text-muted); cursor: pointer; }
+.ggt-fs-bar button.ggt-fs-close:hover { background: var(--background-modifier-hover); color: var(--text-normal); }
+.ggt-fs-bar button.ggt-fs-close svg { width: 18px; height: 18px; }
+.ggt-fs-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 20px 28px 28px; }
+.is-mobile .ggt-fs-layer { padding: 0; }
+.is-mobile .ggt-fs-card { height: 100%; border: none; border-radius: 0; box-shadow: none; }
+/* 手机：安卓上 env() 常是 0，Obsidian 把状态栏高度放在 --safe-area-inset-*，两个取大的；关闭按钮放大到手指好点的 44px */
+.is-mobile .ggt-fs-bar { padding-top: calc(6px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px))); padding-right: calc(6px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px))); padding-bottom: 6px; }
+.is-mobile .ggt-fs-bar button.ggt-fs-close { width: 44px; height: 44px; }
+.is-mobile .ggt-fs-bar button.ggt-fs-close svg { width: 22px; height: 22px; }
+.is-mobile .ggt-fs-body { padding: 12px calc(16px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px))) calc(16px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px))) calc(16px + max(var(--safe-area-inset-left, 0px), env(safe-area-inset-left, 0px))); }
 
 /* 导出 PDF、打印：只留表格本身，手柄、加号、按钮、选区都不要 */
 @media print {
-  .ggt-handle, .ggt-add, .ggt-corner, .ggt-resize, .ggt-fill, .ggt-fill-preview, .ggt-range-box, .ggt-cross-band, .ggt-input { display: none !important; }
+  .ggt-handle, .ggt-add, .ggt-corner, .ggt-fs-btn, .ggt-resize, .ggt-fill, .ggt-fill-preview, .ggt-range-box, .ggt-cross-band, .ggt-input { display: none !important; }
   .ggt .ggt-scroll { -webkit-mask-image: none !important; mask-image: none !important; }
   .ggt .ggt-cell.is-selected { box-shadow: none !important; }
   /* 计算列的 ƒx 标记是编辑时用的，导出不要 */
@@ -938,15 +989,14 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 /* 正文格子：主题给行、格子加的底色（偶数行条纹之类）去掉；斑马纹、标题列、冻结列在下面按表格自己的来（优先级更高） */
 .ggt.is-strict .ggt-table tbody .ggt-cell:not([data-bg]) { background-color: transparent !important; }
 /* 斑马纹、标题列、冻结列的底色 */
-.ggt.is-strict[data-preset="zebra"] .ggt-table tbody tr:nth-child(even) .ggt-cell:not([data-bg]):not(.is-frozen) { background-color: var(--ggt-zebra) !important; }
+.ggt.is-strict[data-zebra="1"] .ggt-table tbody tr:nth-child(even) .ggt-cell:not([data-bg]):not(.is-frozen) { background-color: var(--ggt-zebra) !important; }
 .ggt.is-strict .ggt-table .ggt-cell.is-head-col:not([data-bg]):not(.is-frozen) { background-color: var(--ggt-head-bg) !important; }
 .ggt.is-strict.is-freeze .ggt-table .ggt-cell.is-frozen:not([data-bg]) { background-color: var(--background-primary) !important; background-image: linear-gradient(var(--ggt-frozen-tint), var(--ggt-frozen-tint)) !important; }
 .ggt.is-strict.is-freeze .ggt-table thead .ggt-cell.is-frozen:not([data-bg]) { background-image: linear-gradient(var(--ggt-head-bg), var(--ggt-head-bg)) !important; }
 
 .ggt.is-strict.is-freeze[data-preset="minimal"] .ggt-table thead .ggt-cell.is-frozen:not([data-bg]), .ggt.is-strict.is-freeze[data-preset="academic"] .ggt-table thead .ggt-cell.is-frozen:not([data-bg]) { background-image: none !important; }
-/* 选中格所在列的表头淡色高亮（选了一片时不要） */
+/* 选中格所在列的表头淡色高亮（选了一片时 JS 不加 is-sel-head） */
 .ggt.ggt.is-strict .ggt-table thead .ggt-cell.is-sel-head:not([data-bg]) { background-image: linear-gradient(var(--ggt-sel-soft), var(--ggt-sel-soft)) !important; }
-.ggt.ggt.is-strict.has-range .ggt-table thead .ggt-cell.is-sel-head:not([data-bg]) { background-image: none !important; }
 
 /* 导出 PDF、Export Image：设了列宽的表格按比例缩到页面宽（reading.ts 的 applyFit 写变量、加类）。
    !important 是要盖过编辑器写在 col 上的像素宽度（内联样式），和原来直接写内联样式的效果一样 */
@@ -988,6 +1038,52 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt-fx button.ggt-fx-chip:hover, .ggt-fx button.ggt-fx-place:hover { background: var(--background-modifier-hover); }
 .ggt-fx button.ggt-fx-place.is-checked { border-color: var(--interactive-accent); color: var(--text-accent); }
 .ggt-fx-hint { color: var(--text-faint); font-size: 12px; }
+.ggt-menu.ggt-width-box { width: 260px; }
+/* 「编辑选项」面板（#31）：一行一个选项——把手、颜色、名字、用了几格、删除。按钮规则带 .ggt-opt-box，压过平板上的 .is-tablet button */
+.ggt-menu.ggt-opt-box { width: 340px; }
+.ggt-opt-box .ggt-opt-list { display: flex; flex-direction: column; min-height: 0; max-height: 320px; margin: 0 -4px; padding: 0 4px; overflow-y: auto; }
+.ggt-opt-box .ggt-opt-empty { padding: 6px 2px; color: var(--text-faint); }
+.ggt-opt-box .ggt-opt-row { position: relative; display: flex; align-items: center; gap: 6px; padding: 3px 0; background: var(--background-primary); }
+.ggt-opt-box .ggt-opt-row.is-dragging { z-index: 1; box-shadow: var(--shadow-s); border-radius: 6px; }
+.ggt-opt-box .ggt-opt-grip { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 16px; height: 26px; color: var(--text-faint); cursor: grab; touch-action: none; user-select: none; }
+.ggt-opt-box .ggt-opt-row.is-dragging .ggt-opt-grip { cursor: grabbing; }
+.ggt-opt-box .ggt-opt-grip svg { width: 14px; height: 14px; }
+.ggt-menu.ggt-opt-box button.ggt-swatch { flex: 0 0 auto; }
+.ggt-opt-box input.ggt-opt-name { flex: 1 1 auto; min-width: 0; height: 28px; padding: 0 8px; border-radius: 6px; font-size: var(--font-ui-small, 13px); }
+.ggt-opt-box input.ggt-opt-name[data-c="gray"] { background: rgba(var(--mono-rgb-100), 0.06); }
+.ggt-opt-box input.ggt-opt-name[data-c="red"] { background: rgba(var(--color-red-rgb), 0.1); }
+.ggt-opt-box input.ggt-opt-name[data-c="orange"] { background: rgba(var(--color-orange-rgb), 0.1); }
+.ggt-opt-box input.ggt-opt-name[data-c="yellow"] { background: rgba(var(--color-yellow-rgb), 0.14); }
+.ggt-opt-box input.ggt-opt-name[data-c="green"] { background: rgba(var(--color-green-rgb), 0.1); }
+.ggt-opt-box input.ggt-opt-name[data-c="blue"] { background: rgba(var(--color-blue-rgb), 0.1); }
+.ggt-opt-box input.ggt-opt-name[data-c="purple"] { background: rgba(var(--color-purple-rgb), 0.1); }
+.ggt-opt-box .ggt-opt-count { flex: 0 0 auto; min-width: 1.6em; color: var(--text-faint); font-size: 11px; font-variant-numeric: tabular-nums; text-align: right; }
+.ggt-menu.ggt-opt-box button.ggt-opt-del { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 26px; height: 26px; padding: 0; border: none; border-radius: 5px; background: transparent; box-shadow: none; color: var(--text-muted); cursor: pointer; }
+.ggt-menu.ggt-opt-box button.ggt-opt-del:hover:not(:disabled) { background: var(--background-modifier-hover); color: var(--text-error); }
+.ggt-menu.ggt-opt-box button.ggt-opt-del:disabled { opacity: 0.3; cursor: help; }
+.ggt-opt-box .ggt-opt-del svg { width: 14px; height: 14px; }
+.ggt-opt-box .ggt-opt-colors { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 0 6px 50px; }
+.ggt-opt-box .ggt-opt-add { display: flex; align-items: center; gap: 6px; }
+.ggt-opt-box input.ggt-opt-add-input { flex: 1 1 auto; min-width: 0; height: 28px; font-size: var(--font-ui-small, 13px); }
+.ggt-menu.ggt-opt-box button.ggt-opt-add-btn, .ggt-menu.ggt-opt-box button.ggt-opt-save { flex: 0 0 auto; height: 28px; padding: 0 10px; font-size: var(--font-ui-small, 13px); }
+.ggt-menu.ggt-opt-box .ggt-fx-actions button { height: 28px; padding: 0 12px; font-size: var(--font-ui-small, 13px); }
+.ggt-menu.ggt-opt-box .ggt-fx-actions button.ggt-opt-save { margin-right: auto; }
+/* 手机、平板：手指点得中 */
+.is-mobile .ggt-menu.ggt-opt-box { width: min(360px, calc(100vw - 16px)); }
+.is-mobile .ggt-opt-box .ggt-opt-grip { width: 24px; height: 34px; }
+.is-mobile .ggt-opt-box input.ggt-opt-name, .is-mobile .ggt-opt-box input.ggt-opt-add-input { height: 34px; font-size: 16px; }
+.is-mobile .ggt-menu.ggt-opt-box button.ggt-opt-del { width: 34px; height: 34px; }
+.is-mobile .ggt-menu.ggt-opt-box button.ggt-opt-add-btn, .is-mobile .ggt-menu.ggt-opt-box .ggt-fx-actions button { height: 34px; }
+.is-mobile .ggt-opt-box .ggt-opt-colors { padding-left: 62px; }
+/* 格子里脚注的悬停浮窗（#27）：和 Obsidian 的悬停预览一个样子，内容渲染好 */
+.popover.hover-popover.ggt-fn-pop { position: fixed; width: max-content; min-width: 0; z-index: var(--layer-popover, 30); max-width: min(440px, calc(100vw - 16px)); max-height: 320px; overflow: auto; }
+.ggt-fn-pop .ggt-fn-pop-body { padding: 8px 14px; font-size: var(--font-text-size, 16px); }
+.ggt-fn-pop .ggt-fn-pop-body > :first-child, .ggt-fn-pop .ggt-fn-pop-body > li > :first-child { margin-top: 0; }
+.ggt-fn-pop .ggt-fn-pop-body > :last-child, .ggt-fn-pop .ggt-fn-pop-body > li > :last-child { margin-bottom: 0; }
+/* 脚注列表点 ↩ 跳回来：上标闪一下 */
+@keyframes ggt-fn-flash { 0%, 60% { background: var(--text-highlight-bg); } 100% { background: transparent; } }
+.ggt-fn.is-flash { animation: ggt-fn-flash 1.6s ease-out; border-radius: 3px; }
+.ggt-width-box .ggt-fx-input { font-family: inherit; }
 .ggt-fx-preview { padding: 6px 8px; border-radius: 6px; background: var(--background-secondary); color: var(--text-muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .ggt-fx-preview.is-error { color: var(--text-error); }
 .ggt-fx-actions { display: flex; justify-content: flex-end; gap: 8px; }
@@ -1031,7 +1127,8 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .gg-whatsnew-fund { display: inline-flex; align-items: center; gap: 6px; }
 .gg-whatsnew-fund-icon { display: inline-flex; }
 .gg-whatsnew-fund-icon svg { width: 16px; height: 16px; }
-.gg-diag-notice-actions { display: flex; gap: 6px; margin-top: 8px; }
+.gg-diag-notice-hint { margin-top: 4px; color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.gg-diag-notice-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 /* 右上角的更新提示（whatsnew.ts）：图标 + 插件名 + 版本号小标签，一行亮点，两个按钮；外框还是 Obsidian 的提示 */
 .notice.gg-update-notice { min-width: 260px; max-width: 360px; }
 .gg-update-notice-head { display: flex; align-items: center; gap: 8px; }
