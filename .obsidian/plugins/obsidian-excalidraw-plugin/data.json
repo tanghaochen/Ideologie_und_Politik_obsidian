@@ -1259,7 +1259,7 @@
       },
       "Base Stroke Width": {
         "hidden": false,
-        "value": 2.3
+        "value": 4.6
       },
       "Box Children": {
         "hidden": false,
@@ -1732,7 +1732,7 @@
       },
       "Preferred Zoom Level": {
         "hidden": false,
-        "value": "High"
+        "value": "Low"
       },
       "Rounded Corners": {
         "hidden": false,

@@ -956,14 +956,17 @@ const VERSION = "v26.11.04";
       const target = runtimeContext.ZOOM_LEVELS[level ?? runtimeContext.zoomLevel] || runtimeContext.ZOOM_LEVELS.Medium;
       return runtimeContext.ea.DEVICE.isMobile ? target.mobile : target.desktop;
     };
+    // Uniform font size for every hierarchy level (28 = Excalidraw "L").
+    // Change this single number to make the whole mind map bigger or smaller.
+    const UNIFORM_FONT_SIZE = 28;
     const fontScale = (type) => {
       switch (type) {
         case "Use scene fontsize":
           return Array(5).fill(runtimeContext.getAppState().currentItemFontSize);
         case "Fibonacci Scale":
-          return [68, 42, 26, 16, 10];
+          return Array(5).fill(UNIFORM_FONT_SIZE);
         default:
-          return [36, 28, 20, 16, 12];
+          return Array(5).fill(UNIFORM_FONT_SIZE);
       }
     };
     const getFontScale = (type) => fontScale(type) ?? fontScale("Normal Scale");
