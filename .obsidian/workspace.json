@@ -95,6 +95,18 @@
             }
           },
           {
+            "id": "afc736eaaebeeb53",
+            "type": "leaf",
+            "state": {
+              "type": "excalidraw",
+              "state": {
+                "file": "语言学习/德语/公共知识语法/形容词.md"
+              },
+              "icon": "excalidraw-icon",
+              "title": "形容词"
+            }
+          },
+          {
             "id": "ab09d7e9f9a61b05",
             "type": "leaf",
             "state": {
@@ -110,7 +122,7 @@
             }
           }
         ],
-        "currentTab": 5
+        "currentTab": 6
       }
     ],
     "direction": "vertical"
@@ -364,8 +376,9 @@
       "margin-study:MarginStudy 学习工作区": false
     }
   },
-  "active": "a72f6f9ad8827cf5",
+  "active": "afc736eaaebeeb53",
   "lastOpenFiles": [
+    "语言学习/德语/单词/生词/26-9.md",
     "思想思维心理哲学/阅读/思维的利剑/所有标注笔记.md",
     "语言学习/德语/公共知识语法/时态/动词的过去时.md",
     "_marginstudy-media/fe1cb1f9565418a851070948b9bd7aa1b9f141120f061f69c0911a41bce8fb0a.jpg",
@@ -384,7 +397,6 @@
     "_marginstudy-media/db700e96e3507a1d65386370937c431d95f6e2975c3f6de393fc51e21b48fdb3.jpg",
     "assets/file-20261204143623583.png",
     "assets/认知天性：让学习轻而易举的心理学规律 彼得布朗 p26 area.png",
-    "语言学习/德语/单词/生词/26-9.md",
     "思想思维心理哲学/阅读/简单逻辑学/DW简单逻辑学.md",
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/B1 t2 Onlinehandel und leere Innenstädte – mein Kommentar im Forum.md",
     "思想思维心理哲学/阅读/思维的利剑/思维的利剑·自测题库.md",
