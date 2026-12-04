@@ -4201,12 +4201,12 @@
   },
   "思想思维心理哲学/阅读/简单逻辑学/从“分析”到“综合”.md": {
     "scrollState": {
-      "top": 1560,
+      "top": 1080,
       "left": 0,
       "clientHeight": 1522,
-      "clientWidth": 2054,
+      "clientWidth": 2083,
       "height": 1522,
-      "width": 2066
+      "width": 2095
     },
     "cursor": {
       "from": {
@@ -5896,6 +5896,26 @@
       "to": {
         "ch": 1,
         "line": 144
+      }
+    }
+  },
+  "思想思维心理哲学/阅读/思维的利剑/思维的利剑·自测题库.md": {
+    "scrollState": {
+      "top": 11098.7998046875,
+      "left": 0,
+      "clientHeight": 1522,
+      "clientWidth": 2083,
+      "height": 1522,
+      "width": 2095
+    },
+    "cursor": {
+      "from": {
+        "ch": 0,
+        "line": 282
+      },
+      "to": {
+        "ch": 0,
+        "line": 282
       }
     }
   }
