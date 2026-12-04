@@ -8,121 +8,21 @@
         "type": "tabs",
         "children": [
           {
-            "id": "0d6a078a1ca5b16a",
+            "id": "ab09d7e9f9a61b05",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "语言学习/德语/学习记录日记-技巧/leseaufgabe/待做-Ein Unternehmen verändert seine Arbeitszeiten.md",
+                "file": "语言学习/德语/公共知识语法/时态/动词的过去时.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": false
               },
               "icon": "lucide-file",
-              "title": "待做-Ein Unternehmen verändert seine Arbeitszeiten"
-            }
-          },
-          {
-            "id": "41cdf273935a8b49",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "语言学习/德语/学习记录日记-技巧/Lerntagbuch/B1 t2 Onlinehandel und leere Innenstädte – mein Kommentar im Forum.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "B1 t2 Onlinehandel und leere Innenstädte – mein Kommentar im Forum"
-            }
-          },
-          {
-            "id": "07f191b992842352",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Diary/2026/20261203.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "20261203"
-            }
-          },
-          {
-            "id": "aa14e44075df6e09",
-            "type": "leaf",
-            "state": {
-              "type": "excalidraw",
-              "state": {
-                "file": "思想思维心理哲学/阅读/简单逻辑学/DW简单逻辑学.md"
-              },
-              "icon": "excalidraw-icon",
-              "title": "DW简单逻辑学"
-            }
-          },
-          {
-            "id": "0e2322993336e6b4",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "思想思维心理哲学/阅读/思维的利剑/思维的利剑·自测题库.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "思维的利剑·自测题库"
-            }
-          },
-          {
-            "id": "ccfdb4586723526d",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "思想思维心理哲学/阅读/思维的利剑/所有标注笔记.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "所有标注笔记"
-            }
-          },
-          {
-            "id": "475d0c3a1bbf1dad",
-            "type": "leaf",
-            "state": {
-              "type": "pdf",
-              "state": {
-                "file": "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf"
-              },
-              "icon": "lucide-file-text",
-              "title": "认知天性：让学习轻而易举的心理学规律 彼得布朗"
-            }
-          },
-          {
-            "id": "827ee641919c21c6",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "语言学习/德语/单词/生词/26-9.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "26-9"
+              "title": "动词的过去时"
             }
           }
-        ],
-        "currentTab": 7
+        ]
       }
     ],
     "direction": "vertical"
@@ -366,19 +266,22 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "827ee641919c21c6",
+  "active": "ab09d7e9f9a61b05",
   "lastOpenFiles": [
+    "语言学习/德语/单词/生词/26-9.md",
     "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf",
+    "思想思维心理哲学/阅读/思维的利剑/所有标注笔记.md",
+    "思想思维心理哲学/阅读/简单逻辑学/DW简单逻辑学.md",
+    "语言学习/德语/学习记录日记-技巧/Lerntagbuch/B1 t2 Onlinehandel und leere Innenstädte – mein Kommentar im Forum.md",
+    "语言学习/德语/公共知识语法/时态/动词的过去时.md",
     "思想思维心理哲学/阅读/思维的利剑/思维的利剑·自测题库.md",
     "思想思维心理哲学/阅读/简单逻辑学/从“分析”到“综合”.md",
-    "思想思维心理哲学/阅读/简单逻辑学/DW简单逻辑学.md",
     "语言学习/德语/AI学习记录/2026-12-04 训练摘要.md",
     "Diary/2026/20261130.md",
     "Diary/2026/20261201.md",
     "Diary/2026/20261128.md",
     "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf.annotations.md",
     "Diary/2026/20261126.md",
-    "思想思维心理哲学/阅读/思维的利剑/所有标注笔记.md",
     "思想思维心理哲学/阅读/《认知天性》",
     "_chk.txt",
     "思想思维心理哲学/阅读/思维的利剑/_peek.txt",
@@ -397,11 +300,8 @@
     "Diary/_backup/20261203-2335-organize/20261128.md",
     "Diary/_backup/20261203-2335-organize",
     "Diary/2026/20261203.md",
-    "语言学习/德语/学习记录日记-技巧/Lerntagbuch/B1 t2 Onlinehandel und leere Innenstädte – mein Kommentar im Forum.md",
     "语言学习/德语/学习记录日记-技巧/leseaufgabe/待做-Ein Unternehmen verändert seine Arbeitszeiten.md",
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/eine neue Wohnung Einladung.md",
-    "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/关系代词大全.md",
-    "语言学习/德语/公共知识语法/从句.md",
     "assets/德语关系从句选择总图.png",
     "assets/Designer (36).png",
     "_AI-Diagrams/Relativsatz关系从句B2.excalidraw",
