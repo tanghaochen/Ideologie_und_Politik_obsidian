@@ -1,692 +1,5 @@
 {
   "workspaces": {
-    "economic": {
-      "main": {
-        "id": "f5de525c029043e4",
-        "type": "split",
-        "children": [
-          {
-            "id": "b20ab8e2a289523a",
-            "type": "tabs",
-            "dimension": 50,
-            "children": [
-              {
-                "id": "a96a76816c727989",
-                "type": "leaf",
-                "pinned": true,
-                "state": {
-                  "type": "empty",
-                  "state": {},
-                  "pinned": true,
-                  "icon": "lucide-file",
-                  "title": "新标签页"
-                }
-              },
-              {
-                "id": "9806243c367f66da",
-                "type": "leaf",
-                "pinned": true,
-                "state": {
-                  "type": "markdown",
-                  "state": {
-                    "file": "经济学/投资方式/漫步华尔街.md",
-                    "mode": "source",
-                    "source": false,
-                    "backlinks": true,
-                    "backlinkOpts": {
-                      "collapseAll": false,
-                      "extraContext": false,
-                      "sortOrder": "alphabetical",
-                      "showSearch": false,
-                      "searchQuery": "",
-                      "backlinkCollapsed": false,
-                      "unlinkedCollapsed": true
-                    }
-                  },
-                  "pinned": true,
-                  "icon": "lucide-file",
-                  "title": "漫步华尔街"
-                }
-              },
-              {
-                "id": "0a6a202637bfceab",
-                "type": "leaf",
-                "pinned": true,
-                "state": {
-                  "type": "markdown",
-                  "state": {
-                    "file": "国家/日本经济发展和转型繁荣与停泻.md",
-                    "mode": "source",
-                    "source": false,
-                    "backlinks": true,
-                    "backlinkOpts": {
-                      "collapseAll": false,
-                      "extraContext": false,
-                      "sortOrder": "alphabetical",
-                      "showSearch": false,
-                      "searchQuery": "",
-                      "backlinkCollapsed": false,
-                      "unlinkedCollapsed": true
-                    }
-                  },
-                  "pinned": true,
-                  "icon": "lucide-file",
-                  "title": "日本经济发展和转型繁荣与停泻"
-                }
-              }
-            ],
-            "currentTab": 2
-          },
-          {
-            "id": "305992521a1973ed",
-            "type": "tabs",
-            "dimension": 50,
-            "children": [
-              {
-                "id": "8b33a4173bd45dc7",
-                "type": "leaf",
-                "pinned": true,
-                "state": {
-                  "type": "pdf",
-                  "state": {
-                    "file": "assets/pdf/漫步华尔街（原书第13版）.pdf",
-                    "page": 73,
-                    "left": -11,
-                    "top": 173,
-                    "zoom": 1.3311820176940983
-                  },
-                  "pinned": true,
-                  "icon": "lucide-file-text",
-                  "title": "漫步华尔街（原书第13版）"
-                }
-              },
-              {
-                "id": "2b788aa287efe233",
-                "type": "leaf",
-                "pinned": true,
-                "state": {
-                  "type": "pdf",
-                  "state": {
-                    "file": "assets/pdf/繁荣与停滞：日本经济发展和转型（有关于日本经济发展以及政策出台更翔实的一手资料。全景式剖析二战后日本经济的兴衰史） (伊藤隆敏  星岳雄) (Z-Library).pdf",
-                    "page": 78,
-                    "left": -12,
-                    "top": 548,
-                    "zoom": 1.2941176470588236
-                  },
-                  "pinned": true,
-                  "icon": "lucide-file-text",
-                  "title": "繁荣与停滞：日本经济发展和转型（有关于日本经济发展以及政策出台更翔实的一手资料。全景式剖析二战后日本经济的兴衰史） (伊藤隆敏  星岳雄) (Z-Library)"
-                }
-              }
-            ],
-            "currentTab": 1
-          }
-        ],
-        "direction": "vertical"
-      },
-      "left": {
-        "id": "dde9718a6f30ff5d",
-        "type": "split",
-        "children": [
-          {
-            "id": "69b90f7608974d6b",
-            "type": "tabs",
-            "children": [
-              {
-                "id": "56aec1574e68adfb",
-                "type": "leaf",
-                "state": {
-                  "type": "file-explorer",
-                  "state": {
-                    "sortOrder": "byModifiedTime",
-                    "autoReveal": false
-                  },
-                  "icon": "lucide-folder-closed",
-                  "title": "文件列表"
-                }
-              },
-              {
-                "id": "2bdbb354e1190468",
-                "type": "leaf",
-                "state": {
-                  "type": "search",
-                  "state": {
-                    "query": "",
-                    "matchingCase": false,
-                    "explainSearch": false,
-                    "collapseAll": false,
-                    "extraContext": false,
-                    "sortOrder": "alphabetical"
-                  },
-                  "icon": "lucide-search",
-                  "title": "搜索"
-                }
-              },
-              {
-                "id": "abbd6433f71b711a",
-                "type": "leaf",
-                "state": {
-                  "type": "bookmarks",
-                  "state": {},
-                  "icon": "lucide-bookmark",
-                  "title": "书签"
-                }
-              },
-              {
-                "id": "32264a9c229b4bb6",
-                "type": "leaf",
-                "pinned": true,
-                "state": {
-                  "type": "markdown",
-                  "state": {
-                    "file": "目录.md",
-                    "mode": "source",
-                    "source": false,
-                    "backlinks": true,
-                    "backlinkOpts": {
-                      "collapseAll": false,
-                      "extraContext": false,
-                      "sortOrder": "alphabetical",
-                      "showSearch": false,
-                      "searchQuery": "",
-                      "backlinkCollapsed": false,
-                      "unlinkedCollapsed": true
-                    }
-                  },
-                  "pinned": true,
-                  "icon": "lucide-file",
-                  "title": "目录"
-                }
-              },
-              {
-                "id": "93346b56582cde41",
-                "type": "leaf",
-                "state": {
-                  "type": "recent-files",
-                  "state": {},
-                  "icon": "clock",
-                  "title": "Recent Files"
-                }
-              },
-              {
-                "id": "fa32035546bb2f1f",
-                "type": "leaf",
-                "state": {
-                  "type": "file-tree-view",
-                  "state": {},
-                  "icon": "sheets-in-box",
-                  "title": "File Tree"
-                }
-              }
-            ],
-            "currentTab": 5
-          }
-        ],
-        "direction": "horizontal",
-        "width": 300.5
-      },
-      "right": {
-        "id": "b2bf97bc0c7f8080",
-        "type": "split",
-        "children": [
-          {
-            "id": "0ed9c27411998641",
-            "type": "tabs",
-            "children": [
-              {
-                "id": "a49850edf51b35c5",
-                "type": "leaf",
-                "state": {
-                  "type": "backlink",
-                  "state": {
-                    "file": "经济学/投资方式/漫步华尔街.md",
-                    "collapseAll": true,
-                    "extraContext": false,
-                    "sortOrder": "alphabetical",
-                    "showSearch": false,
-                    "searchQuery": "",
-                    "backlinkCollapsed": false,
-                    "unlinkedCollapsed": true
-                  },
-                  "icon": "links-coming-in",
-                  "title": "漫步华尔街 的反向链接列表"
-                }
-              },
-              {
-                "id": "ecbd8a769d2b5ffc",
-                "type": "leaf",
-                "state": {
-                  "type": "outgoing-link",
-                  "state": {
-                    "file": "经济学/投资方式/漫步华尔街.md",
-                    "linksCollapsed": false,
-                    "unlinkedCollapsed": true
-                  },
-                  "icon": "links-going-out",
-                  "title": "漫步华尔街 的出链列表"
-                }
-              },
-              {
-                "id": "3b5a1e9c28b5d61b",
-                "type": "leaf",
-                "state": {
-                  "type": "all-properties",
-                  "state": {
-                    "sortOrder": "frequency",
-                    "showSearch": false,
-                    "searchQuery": ""
-                  },
-                  "icon": "lucide-archive",
-                  "title": "添加笔记属性"
-                }
-              },
-              {
-                "id": "7e79f6ae4932e6ce",
-                "type": "leaf",
-                "state": {
-                  "type": "quiet-outline",
-                  "state": {},
-                  "icon": "lines-of-text",
-                  "title": "Quiet Outline"
-                }
-              },
-              {
-                "id": "4d95b01a3344ae17",
-                "type": "leaf",
-                "state": {
-                  "type": "tag",
-                  "state": {
-                    "sortOrder": "frequency",
-                    "useHierarchy": true,
-                    "showSearch": false,
-                    "searchQuery": ""
-                  },
-                  "icon": "lucide-tags",
-                  "title": "标签"
-                }
-              },
-              {
-                "id": "77d72b1a27fea44a",
-                "type": "leaf",
-                "state": {
-                  "type": "outline",
-                  "state": {
-                    "file": "国家/日本经济发展和转型繁荣与停泻.md",
-                    "followCursor": false,
-                    "showSearch": false,
-                    "searchQuery": ""
-                  },
-                  "icon": "lucide-list",
-                  "title": "日本经济发展和转型繁荣与停泻 的大纲"
-                }
-              },
-              {
-                "id": "624f2782d94fd2cb",
-                "type": "leaf",
-                "state": {
-                  "type": "mermaid-toolbar-view",
-                  "state": {},
-                  "icon": "trident-custom",
-                  "title": "Mermaid Toolbar"
-                }
-              }
-            ],
-            "currentTab": 6
-          }
-        ],
-        "direction": "horizontal",
-        "width": 400.5,
-        "collapsed": true
-      },
-      "left-ribbon": {
-        "hiddenItems": {
-          "mermaid-tools:Open Mermaid Toolbar": false,
-          "switcher:打开快速切换": false,
-          "canvas:新建白板": false,
-          "graph:查看关系图谱": false,
-          "daily-notes:打开/创建今天的日记": false,
-          "templates:插入模板": false,
-          "command-palette:打开命令面板": false,
-          "audio-recorder:开始/结束录音": false,
-          "bases:创建新数据库": false,
-          "zk-prefixer:创建时间戳笔记": false,
-          "omnisearch:Omnisearch": false,
-          "obsidian-local-images-plus:Local Images Plus  0.16.4\r\nLocalize attachments (plugin folder)": false,
-          "webpage-html-export:导出为HTML": false,
-          "obsidian-excalidraw-plugin:新建绘图文件": false,
-          "pdf-plus:PDF++: Toggle auto-copy": false,
-          "pdf-plus:PDF++: Toggle auto-focus": false,
-          "pdf-plus:PDF++: Toggle auto-paste": false,
-          "workspaces:管理工作区布局": false,
-          "templater-obsidian:Templater": false,
-          "file-tree-alternative:File Tree Alternative Plugin": false
-        }
-      },
-      "active": "0a6a202637bfceab",
-      "mtime": "2025-12-10T18:30:11+08:00"
-    },
-    "摄影": {
-      "main": {
-        "id": "f5de525c029043e4",
-        "type": "split",
-        "children": [
-          {
-            "id": "d5a252b342c9ae29",
-            "type": "tabs",
-            "children": [
-              {
-                "id": "90e20b58fcc19d1d",
-                "type": "leaf",
-                "state": {
-                  "type": "markdown",
-                  "state": {
-                    "file": "思想思维心理哲学/爱情/摄影/一本摄影书/第四章 点线面的运用.md",
-                    "mode": "source",
-                    "source": false,
-                    "backlinks": false
-                  },
-                  "icon": "lucide-file",
-                  "title": "第四章 点线面的运用"
-                }
-              }
-            ]
-          },
-          {
-            "id": "18cfb5ab0b8e42b0",
-            "type": "tabs",
-            "children": [
-              {
-                "id": "494e559d491143ff",
-                "type": "leaf",
-                "state": {
-                  "type": "markdown",
-                  "state": {
-                    "file": "电脑、软件、系统/软件使用记录/zotero.md",
-                    "mode": "source",
-                    "source": false,
-                    "backlinks": false
-                  },
-                  "icon": "lucide-file",
-                  "title": "zotero"
-                }
-              }
-            ]
-          }
-        ],
-        "direction": "vertical"
-      },
-      "left": {
-        "id": "dde9718a6f30ff5d",
-        "type": "split",
-        "children": [
-          {
-            "id": "69b90f7608974d6b",
-            "type": "tabs",
-            "children": [
-              {
-                "id": "4f2c85b5efb02241",
-                "type": "leaf",
-                "state": {
-                  "type": "notebook-navigator",
-                  "state": {},
-                  "icon": "notebook-navigator",
-                  "title": "Notebook Navigator"
-                }
-              },
-              {
-                "id": "abbd6433f71b711a",
-                "type": "leaf",
-                "state": {
-                  "type": "bookmarks",
-                  "state": {
-                    "showSearch": false,
-                    "searchQuery": ""
-                  },
-                  "icon": "lucide-bookmark",
-                  "title": "书签"
-                }
-              },
-              {
-                "id": "2bdbb354e1190468",
-                "type": "leaf",
-                "state": {
-                  "type": "search",
-                  "state": {
-                    "query": "extensions.zotero.an",
-                    "matchingCase": true,
-                    "explainSearch": false,
-                    "collapseAll": false,
-                    "extraContext": false,
-                    "sortOrder": "alphabetical"
-                  },
-                  "icon": "lucide-search",
-                  "title": "搜索"
-                }
-              },
-              {
-                "id": "232e94f80ffd93ce",
-                "type": "leaf",
-                "state": {
-                  "type": "recent-files",
-                  "state": {},
-                  "icon": "clock",
-                  "title": "Recent files"
-                }
-              }
-            ],
-            "currentTab": 2
-          }
-        ],
-        "direction": "horizontal",
-        "width": 399.1125030517578
-      },
-      "right": {
-        "id": "b2bf97bc0c7f8080",
-        "type": "split",
-        "children": [
-          {
-            "id": "0ed9c27411998641",
-            "type": "tabs",
-            "dimension": 75.59779276517474,
-            "children": [
-              {
-                "id": "dd8c0de9236cf3b8",
-                "type": "leaf",
-                "state": {
-                  "type": "quiet-outline",
-                  "state": {},
-                  "icon": "lines-of-text",
-                  "title": "Quiet Outline"
-                }
-              },
-              {
-                "id": "36c96029ae4dd065",
-                "type": "leaf",
-                "pinned": true,
-                "state": {
-                  "type": "copilot-chat-view",
-                  "state": {},
-                  "pinned": true,
-                  "icon": "message-square",
-                  "title": "Copilot (Quick Chat)"
-                }
-              },
-              {
-                "id": "fc8efd10765ae511",
-                "type": "leaf",
-                "state": {
-                  "type": "git-view",
-                  "state": {},
-                  "icon": "git-pull-request",
-                  "title": "Source Control"
-                }
-              },
-              {
-                "id": "2cc3d386c974b5b6",
-                "type": "leaf",
-                "state": {
-                  "type": "git-history-view",
-                  "state": {},
-                  "icon": "history",
-                  "title": "History"
-                }
-              },
-              {
-                "id": "d3ec81ed4c00a968",
-                "type": "leaf",
-                "state": {
-                  "type": "advanced-tables-toolbar",
-                  "state": {},
-                  "icon": "spreadsheet",
-                  "title": "Advanced Tables"
-                }
-              },
-              {
-                "id": "cf2b910cbf6b6677",
-                "type": "leaf",
-                "state": {
-                  "type": "file-properties",
-                  "state": {
-                    "file": "思想思维心理哲学/个人问题处理/芜湖.md"
-                  },
-                  "icon": "lucide-info",
-                  "title": "笔记属性"
-                }
-              },
-              {
-                "id": "7492b847e238b9e1",
-                "type": "leaf",
-                "state": {
-                  "type": "calendar",
-                  "state": {},
-                  "icon": "calendar-with-checkmark",
-                  "title": "Calendar"
-                }
-              },
-              {
-                "id": "7bcc90c64e14a360",
-                "type": "leaf",
-                "state": {
-                  "type": "mxmind-view",
-                  "state": {},
-                  "icon": "network",
-                  "title": "Mxmind"
-                }
-              },
-              {
-                "id": "0f758d49a646ce9e",
-                "type": "leaf",
-                "state": {
-                  "type": "tag",
-                  "state": {
-                    "sortOrder": "frequency",
-                    "useHierarchy": true,
-                    "showSearch": false,
-                    "searchQuery": ""
-                  },
-                  "icon": "lucide-tags",
-                  "title": "标签"
-                }
-              },
-              {
-                "id": "2166e25004a3aa52",
-                "type": "leaf",
-                "state": {
-                  "type": "all-properties",
-                  "state": {
-                    "sortOrder": "frequency",
-                    "showSearch": false,
-                    "searchQuery": ""
-                  },
-                  "icon": "lucide-archive",
-                  "title": "添加笔记属性"
-                }
-              }
-            ]
-          },
-          {
-            "id": "28e75bfc7e894da7",
-            "type": "tabs",
-            "dimension": 24.40220723482526,
-            "children": [
-              {
-                "id": "c3592eded90586bf",
-                "type": "leaf",
-                "pinned": true,
-                "state": {
-                  "type": "file-properties",
-                  "state": {
-                    "file": "语言学习/德语/公共知识语法/语法快查必背语法canvas.md"
-                  },
-                  "pinned": true,
-                  "icon": "lucide-info",
-                  "title": "语法快查必背语法canvas的笔记属性"
-                }
-              },
-              {
-                "id": "5020f6b7d22ceb0b",
-                "type": "leaf",
-                "state": {
-                  "type": "footnotes",
-                  "state": {
-                    "file": "思想思维心理哲学/个人问题处理/芜湖.md"
-                  },
-                  "icon": "lucide-file-signature",
-                  "title": "脚注"
-                }
-              },
-              {
-                "id": "e377fe748686f28e",
-                "type": "leaf",
-                "state": {
-                  "type": "notebook-navigator-calendar",
-                  "state": {},
-                  "icon": "lucide-calendar-days",
-                  "title": "日历"
-                }
-              }
-            ],
-            "currentTab": 2
-          }
-        ],
-        "direction": "horizontal",
-        "width": 507.5
-      },
-      "left-ribbon": {
-        "hiddenItems": {
-          "media-extended:打开媒体库": true,
-          "media-extended:打开媒体快速切换器": true,
-          "mermaid-tools:Open Mermaid Toolbar": true,
-          "canvas:新建白板": true,
-          "omnisearch:Omnisearch": true,
-          "pdf-plus:PDF++: Toggle auto-copy": true,
-          "pdf-plus:PDF++: Toggle auto-focus": true,
-          "pdf-plus:PDF++: Toggle auto-paste": true,
-          "workspaces:管理工作区布局": false,
-          "templater-obsidian:Templater": false,
-          "table-editor-obsidian:Advanced Tables Toolbar": true,
-          "mxmind:Mxmind": true,
-          "audio-recorder:开始/结束录音": true,
-          "obsidian-local-images-plus:Local Images Plus  0.16.4\r\nLocalize attachments (plugin folder)": true,
-          "markdown-importer:打开 Markdown 格式转换器": true,
-          "obsidian-git:Open Git source control": true,
-          "pexels-banner:🚩 Pixel Banner Menu": true,
-          "vscode-editor:新建代码文件": true,
-          "darlal-switcher-plus:Open in Headings Mode": true,
-          "darlal-switcher-plus:Open Symbols for the active editor": true,
-          "command-palette:打开命令面板": true,
-          "daily-notes:打开/创建今天的日记": false,
-          "obsidian-excalidraw-plugin:新建绘图文件": false,
-          "realclaudian:Open Claudian": false,
-          "agent-client:Open agent client": false,
-          "copilot:Open Copilot Agent Chat": false,
-          "notebook-navigator:Notebook Navigator": false,
-          "periodic-notes:Open today": false
-        }
-      },
-      "active": "494e559d491143ff",
-      "mtime": "2026-09-23T01:57:53+08:00"
-    },
     "D写作": {
       "main": {
         "id": "f5de525c029043e4",
@@ -695,82 +8,10 @@
           {
             "id": "3bc015e7f0f64eeb",
             "type": "tabs",
-            "dimension": 56.62698412698413,
+            "dimension": 58.69047619047619,
             "children": [
               {
-                "id": "0d6a078a1ca5b16a",
-                "type": "leaf",
-                "state": {
-                  "type": "markdown",
-                  "state": {
-                    "file": "语言学习/德语/学习记录日记-技巧/leseaufgabe/待做-Ein Unternehmen verändert seine Arbeitszeiten.md",
-                    "mode": "source",
-                    "source": false,
-                    "backlinks": false
-                  },
-                  "icon": "lucide-file",
-                  "title": "待做-Ein Unternehmen verändert seine Arbeitszeiten"
-                }
-              },
-              {
-                "id": "41cdf273935a8b49",
-                "type": "leaf",
-                "state": {
-                  "type": "markdown",
-                  "state": {
-                    "file": "语言学习/德语/学习记录日记-技巧/Lerntagbuch/B1 t2 Onlinehandel und leere Innenstädte – mein Kommentar im Forum.md",
-                    "mode": "source",
-                    "source": false,
-                    "backlinks": false
-                  },
-                  "icon": "lucide-file",
-                  "title": "B1 t2 Onlinehandel und leere Innenstädte – mein Kommentar im Forum"
-                }
-              },
-              {
-                "id": "aa14e44075df6e09",
-                "type": "leaf",
-                "state": {
-                  "type": "excalidraw",
-                  "state": {
-                    "file": "思想思维心理哲学/阅读/简单逻辑学/DW简单逻辑学.md"
-                  },
-                  "icon": "excalidraw-icon",
-                  "title": "DW简单逻辑学"
-                }
-              },
-              {
-                "id": "0e2322993336e6b4",
-                "type": "leaf",
-                "state": {
-                  "type": "markdown",
-                  "state": {
-                    "file": "思想思维心理哲学/阅读/思维的利剑/思维的利剑·自测题库.md",
-                    "mode": "source",
-                    "source": false,
-                    "backlinks": false
-                  },
-                  "icon": "lucide-file",
-                  "title": "思维的利剑·自测题库"
-                }
-              },
-              {
-                "id": "ccfdb4586723526d",
-                "type": "leaf",
-                "state": {
-                  "type": "markdown",
-                  "state": {
-                    "file": "思想思维心理哲学/阅读/思维的利剑/所有标注笔记.md",
-                    "mode": "source",
-                    "source": false,
-                    "backlinks": false
-                  },
-                  "icon": "lucide-file",
-                  "title": "所有标注笔记"
-                }
-              },
-              {
-                "id": "475d0c3a1bbf1dad",
+                "id": "522d05278e57e0d8",
                 "type": "leaf",
                 "state": {
                   "type": "pdf",
@@ -780,32 +21,16 @@
                   "icon": "lucide-file-text",
                   "title": "认知天性：让学习轻而易举的心理学规律 彼得布朗"
                 }
-              },
-              {
-                "id": "ab09d7e9f9a61b05",
-                "type": "leaf",
-                "state": {
-                  "type": "markdown",
-                  "state": {
-                    "file": "语言学习/德语/公共知识语法/时态/动词的过去时.md",
-                    "mode": "source",
-                    "source": false,
-                    "backlinks": false
-                  },
-                  "icon": "lucide-file",
-                  "title": "动词的过去时"
-                }
               }
-            ],
-            "currentTab": 5
+            ]
           },
           {
             "id": "734a3425f0cdbc35",
             "type": "tabs",
-            "dimension": 43.37301587301587,
+            "dimension": 41.30952380952381,
             "children": [
               {
-                "id": "c46d069c542c2096",
+                "id": "effd70af7ad9267c",
                 "type": "leaf",
                 "state": {
                   "type": "excalidraw",
@@ -815,8 +40,21 @@
                   "icon": "excalidraw-icon",
                   "title": "Drawing 2026-12-04 14.34.22.excalidraw"
                 }
+              },
+              {
+                "id": "f13df609f1768466",
+                "type": "leaf",
+                "state": {
+                  "type": "mindmap",
+                  "state": {
+                    "file": "思想思维心理哲学/阅读/《认知天性》/未命名思维导图.md"
+                  },
+                  "icon": "mindmap-tree",
+                  "title": "未命名思维导图"
+                }
               }
-            ]
+            ],
+            "currentTab": 1
           }
         ],
         "direction": "vertical"
@@ -918,7 +156,7 @@
                       "openTabs": [
                         {
                           "tabId": "tab-1796312101396-rs2emsr",
-                          "conversationId": "conv-1796312132116-i7oze849u"
+                          "conversationId": "conv-1796399669007-xd9xoinp3"
                         }
                       ],
                       "activeTabId": "tab-1796312101396-rs2emsr",
@@ -977,19 +215,9 @@
                   "icon": "highlighter",
                   "title": "Annotations"
                 }
-              },
-              {
-                "id": "5d0cc246f9ce6369",
-                "type": "leaf",
-                "state": {
-                  "type": "excalidraw-sidepanel",
-                  "state": {},
-                  "icon": "excalidraw-icon",
-                  "title": "Excalidraw 侧边面板"
-                }
               }
             ],
-            "currentTab": 6
+            "currentTab": 5
           },
           {
             "id": "28e75bfc7e894da7",
@@ -1069,11 +297,12 @@
           "obsidian-excalidraw-plugin:新建绘图文件": false,
           "realclaudian:Open Claudian": false,
           "notebook-navigator:Notebook Navigator": false,
-          "periodic-notes:Open today": false
+          "periodic-notes:Open today": false,
+          "obsidian-local-images-plus:Local Images Plus  0.20.6\r\nLocalize attachments (plugin folder)": false
         }
       },
-      "active": "c46d069c542c2096",
-      "mtime": "2026-12-04T14:39:59+08:00"
+      "active": "522d05278e57e0d8",
+      "mtime": "2026-12-05T00:13:06+08:00"
     },
     "生词": {
       "main": {
@@ -1416,43 +645,12 @@
         "type": "split",
         "children": [
           {
-            "id": "716e21d0632c40c0",
+            "id": "3bc015e7f0f64eeb",
             "type": "tabs",
+            "dimension": 50.548926014319804,
             "children": [
               {
-                "id": "4972eb2a0ae39f79",
-                "type": "leaf",
-                "pinned": true,
-                "state": {
-                  "type": "markdown",
-                  "state": {
-                    "file": "语言学习/德语/学习记录日记-技巧/leseaufgabe/待做-Ein Unternehmen verändert seine Arbeitszeiten.md",
-                    "mode": "source",
-                    "source": false,
-                    "backlinks": false
-                  },
-                  "pinned": true,
-                  "icon": "lucide-file",
-                  "title": "待做-Ein Unternehmen verändert seine Arbeitszeiten"
-                }
-              },
-              {
-                "id": "8ce505a804b8f9f8",
-                "type": "leaf",
-                "state": {
-                  "type": "markdown",
-                  "state": {
-                    "file": "语言学习/德语/学习记录日记-技巧/Lerntagbuch/B1 t2 Onlinehandel und leere Innenstädte – mein Kommentar im Forum.md",
-                    "mode": "source",
-                    "source": false,
-                    "backlinks": false
-                  },
-                  "icon": "lucide-file",
-                  "title": "B1 t2 Onlinehandel und leere Innenstädte – mein Kommentar im Forum"
-                }
-              },
-              {
-                "id": "03ffa0f07412beda",
+                "id": "53d02c84d57e9cb9",
                 "type": "leaf",
                 "state": {
                   "type": "markdown",
@@ -1467,37 +665,69 @@
                 }
               },
               {
-                "id": "fb39a52907cc20f4",
+                "id": "9ac50158fb365166",
                 "type": "leaf",
                 "state": {
                   "type": "markdown",
                   "state": {
-                    "file": "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/als和疑问代词作关系代词.md",
+                    "file": "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/超齐全版系统讲解关系从句.md",
                     "mode": "source",
                     "source": false,
                     "backlinks": false
                   },
                   "icon": "lucide-file",
-                  "title": "als和疑问代词作关系代词"
+                  "title": "超齐全版系统讲解关系从句"
                 }
               },
               {
-                "id": "7b605fe429d10e7b",
+                "id": "091c240bc76dd6d2",
+                "type": "leaf",
+                "state": {
+                  "type": "excalidraw",
+                  "state": {
+                    "file": "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/DW关系代词逻辑图.md"
+                  },
+                  "icon": "excalidraw-icon",
+                  "title": "DW关系代词逻辑图"
+                }
+              },
+              {
+                "id": "a63850d9fc0891a7",
+                "type": "leaf",
+                "state": {
+                  "type": "mindmap",
+                  "state": {
+                    "file": "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/MP 关系从句.md"
+                  },
+                  "icon": "mindmap-tree",
+                  "title": "MP 关系从句"
+                }
+              }
+            ],
+            "currentTab": 3
+          },
+          {
+            "id": "734a3425f0cdbc35",
+            "type": "tabs",
+            "dimension": 49.45107398568019,
+            "children": [
+              {
+                "id": "effd70af7ad9267c",
                 "type": "leaf",
                 "state": {
                   "type": "markdown",
                   "state": {
-                    "file": "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/关系代词的第二格形式.md",
+                    "file": "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/关系从句相关问答.md",
                     "mode": "source",
                     "source": false,
                     "backlinks": false
                   },
                   "icon": "lucide-file",
-                  "title": "关系代词的第二格形式"
+                  "title": "关系从句相关问答"
                 }
               },
               {
-                "id": "07390a03c307aada",
+                "id": "277a911107273fc3",
                 "type": "leaf",
                 "state": {
                   "type": "markdown",
@@ -1510,8 +740,24 @@
                   "icon": "lucide-file",
                   "title": "关系代词大全"
                 }
+              },
+              {
+                "id": "180c404535079d4b",
+                "type": "leaf",
+                "state": {
+                  "type": "markdown",
+                  "state": {
+                    "file": "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/超齐全版系统讲解关系从句.md",
+                    "mode": "source",
+                    "source": false,
+                    "backlinks": false
+                  },
+                  "icon": "lucide-file",
+                  "title": "超齐全版系统讲解关系从句"
+                }
               }
-            ]
+            ],
+            "currentTab": 1
           }
         ],
         "direction": "vertical"
@@ -1543,7 +789,7 @@
                 "state": {
                   "type": "search",
                   "state": {
-                    "query": "书籍与章节逻辑关系识别及可视化提示词",
+                    "query": "",
                     "matchingCase": true,
                     "explainSearch": false,
                     "collapseAll": false,
@@ -1579,7 +825,7 @@
           }
         ],
         "direction": "horizontal",
-        "width": 449.5125274658203
+        "width": 425.5125274658203
       },
       "right": {
         "id": "b2bf97bc0c7f8080",
@@ -1588,7 +834,7 @@
           {
             "id": "0ed9c27411998641",
             "type": "tabs",
-            "dimension": 75.59779276517474,
+            "dimension": 67.9902260232132,
             "children": [
               {
                 "id": "dd8c0de9236cf3b8",
@@ -1601,7 +847,7 @@
                 }
               },
               {
-                "id": "21846221466033fd",
+                "id": "b91bc3869477f595",
                 "type": "leaf",
                 "pinned": true,
                 "state": {
@@ -1611,63 +857,19 @@
                       "version": 1,
                       "openTabs": [
                         {
-                          "tabId": "tab-1796280414846-i8amdvy",
-                          "conversationId": "conv-1796308878094-tvcb0m74o"
+                          "tabId": "tab-1796312101396-rs2emsr",
+                          "conversationId": "conv-1796399669007-xd9xoinp3"
                         }
                       ],
-                      "activeTabId": "tab-1796280414846-i8amdvy",
+                      "activeTabId": "tab-1796312101396-rs2emsr",
                       "expandedTitleTabIds": [
-                        "tab-1796280414846-i8amdvy"
+                        "tab-1796312101396-rs2emsr"
                       ]
                     }
                   },
                   "pinned": true,
                   "icon": "bot",
                   "title": "Claudian"
-                }
-              },
-              {
-                "id": "36c96029ae4dd065",
-                "type": "leaf",
-                "pinned": true,
-                "state": {
-                  "type": "copilot-chat-view",
-                  "state": {},
-                  "pinned": true,
-                  "icon": "lucide-ghost",
-                  "title": "copilot-chat-view"
-                }
-              },
-              {
-                "id": "0904c4f879fe7747",
-                "type": "leaf",
-                "pinned": true,
-                "state": {
-                  "type": "smtcmp-chat-view",
-                  "state": {},
-                  "pinned": true,
-                  "icon": "wand-sparkles",
-                  "title": "Smart composer chat"
-                }
-              },
-              {
-                "id": "fc8efd10765ae511",
-                "type": "leaf",
-                "state": {
-                  "type": "git-view",
-                  "state": {},
-                  "icon": "git-pull-request",
-                  "title": "Source Control"
-                }
-              },
-              {
-                "id": "2cc3d386c974b5b6",
-                "type": "leaf",
-                "state": {
-                  "type": "git-history-view",
-                  "state": {},
-                  "icon": "history",
-                  "title": "History"
                 }
               },
               {
@@ -1678,53 +880,6 @@
                   "state": {},
                   "icon": "lucide-ghost",
                   "title": "advanced-tables-toolbar"
-                }
-              },
-              {
-                "id": "cf2b910cbf6b6677",
-                "type": "leaf",
-                "state": {
-                  "type": "file-properties",
-                  "state": {
-                    "file": "思想思维心理哲学/个人问题处理/芜湖.md"
-                  },
-                  "icon": "lucide-info",
-                  "title": "笔记属性"
-                }
-              },
-              {
-                "id": "7492b847e238b9e1",
-                "type": "leaf",
-                "state": {
-                  "type": "calendar",
-                  "state": {},
-                  "icon": "calendar-with-checkmark",
-                  "title": "Calendar"
-                }
-              },
-              {
-                "id": "7bcc90c64e14a360",
-                "type": "leaf",
-                "state": {
-                  "type": "mxmind-view",
-                  "state": {},
-                  "icon": "lucide-ghost",
-                  "title": "mxmind-view"
-                }
-              },
-              {
-                "id": "0f758d49a646ce9e",
-                "type": "leaf",
-                "state": {
-                  "type": "tag",
-                  "state": {
-                    "sortOrder": "frequency",
-                    "useHierarchy": true,
-                    "showSearch": false,
-                    "searchQuery": ""
-                  },
-                  "icon": "lucide-tags",
-                  "title": "标签"
                 }
               },
               {
@@ -1742,33 +897,25 @@
                 }
               },
               {
-                "id": "2cb591d0cac3ef1b",
+                "id": "ea03bc998a9d233a",
                 "type": "leaf",
                 "state": {
-                  "type": "ostracon-inbox-view",
+                  "type": "attention-review",
                   "state": {},
-                  "icon": "inbox",
-                  "title": "MN 卡片"
+                  "icon": "lucide-ghost",
+                  "title": "attention-review"
                 }
               },
               {
-                "id": "9755f4126e7d9700",
+                "id": "9ae89383f4146d86",
                 "type": "leaf",
+                "pinned": true,
                 "state": {
-                  "type": "ostracon-inbox-view",
+                  "type": "annotator-sidebar",
                   "state": {},
-                  "icon": "inbox",
-                  "title": "MN 卡片"
-                }
-              },
-              {
-                "id": "3389fbe2cbe03848",
-                "type": "leaf",
-                "state": {
-                  "type": "excalidraw-sidepanel",
-                  "state": {},
-                  "icon": "excalidraw-icon",
-                  "title": "Excalidraw 侧边面板"
+                  "pinned": true,
+                  "icon": "highlighter",
+                  "title": "Annotations"
                 }
               }
             ]
@@ -1776,7 +923,7 @@
           {
             "id": "28e75bfc7e894da7",
             "type": "tabs",
-            "dimension": 24.40220723482526,
+            "dimension": 32.0097739767868,
             "children": [
               {
                 "id": "c3592eded90586bf",
@@ -1798,7 +945,7 @@
                 "state": {
                   "type": "footnotes",
                   "state": {
-                    "file": "思想思维心理哲学/个人问题处理/芜湖.md"
+                    "file": "语言学习/德语/学习记录日记-技巧/Lerntagbuch/eine neue Wohnung Einladung.md"
                   },
                   "icon": "lucide-file-signature",
                   "title": "脚注"
@@ -1819,7 +966,7 @@
           }
         ],
         "direction": "horizontal",
-        "width": 576.2998046875
+        "width": 507.5
       },
       "left-ribbon": {
         "hiddenItems": {
@@ -1831,6 +978,7 @@
           "video-player-ai:Playlists": false,
           "gogoga-mindmap:打开复习": false,
           "gogoga-mindmap:新建思维导图": false,
+          "smart-composer:Open smart composer": false,
           "ostracon-ob:获取MN数据": false,
           "media-extended:打开媒体库": true,
           "media-extended:打开媒体快速切换器": true,
@@ -1850,12 +998,12 @@
           "obsidian-excalidraw-plugin:新建绘图文件": false,
           "realclaudian:Open Claudian": false,
           "notebook-navigator:Notebook Navigator": false,
-          "smart-composer:Open smart composer": false,
-          "periodic-notes:Open today": false
+          "periodic-notes:Open today": false,
+          "obsidian-local-images-plus:Local Images Plus  0.20.6\r\nLocalize attachments (plugin folder)": false
         }
       },
-      "active": "4972eb2a0ae39f79",
-      "mtime": "2026-12-03T23:23:42+08:00"
+      "active": "277a911107273fc3",
+      "mtime": "2026-12-05T00:11:23+08:00"
     },
     "错题": {
       "main": {

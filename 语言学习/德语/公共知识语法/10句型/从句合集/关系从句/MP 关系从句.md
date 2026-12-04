@@ -7,11 +7,25 @@ icon: lucide:mindmap-tree
 
 ## 性属格
 
-## 先行词
+## 关系代词
+%%num%%
 
 ### [[关系代词大全#6. welcher 系列与 der 系列混用（welches / welchem / auf welches / dessen / das）|6. welcher 系列与 der 系列混用（welches / welchem / auf welches / dessen / das）]]
 
 #### dem den des和whelch的区别？<br>A:[[关系代词大全#^moizn8|译文：那个]]
+
+### [[超齐全版系统讲解关系从句#3.3.5 `wie`、`warum`、`w-词`|3.3.5 `wie`、`warum`、`w-词`]]
+
+#### [[关系代词大全#**4. wer 系列：没有明示先行词的人物关系**|**4. wer 系列：没有明示先行词的人物关系**]]
+
+#### wie: 注意，它是代表的抽象名词，而不是中性名词
+
+### [[超齐全版系统讲解关系从句#家族三：`was`（不定 / 最高级 / 整句）|家族三：`was`（不定 / 最高级 / 整句）]]
+
+### 这两个关系代词都能代表这两个关系代词都能代表中性，它们的区别是什么？
+%%summary-topic=2%%
+
+#### [[关系从句相关问答#本质区别|本质区别]]
 
 ## 关系词与先行词关系<br>（先行词不同 关系代词不同）
 
