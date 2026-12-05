@@ -5681,12 +5681,12 @@
   },
   "Diary/_backup/20261125-0023-v6/20261124.md": {
     "scrollState": {
-      "top": 5838,
+      "top": 7940.400390625,
       "left": 0,
       "clientHeight": 1522,
-      "clientWidth": 1226,
+      "clientWidth": 547,
       "height": 1522,
-      "width": 1238
+      "width": 559
     },
     "cursor": {
       "from": {
@@ -6110,12 +6110,12 @@
     },
     "cursor": {
       "from": {
-        "ch": 26,
-        "line": 9
+        "ch": 0,
+        "line": 15
       },
       "to": {
-        "ch": 26,
-        "line": 9
+        "ch": 0,
+        "line": 15
       }
     }
   }
