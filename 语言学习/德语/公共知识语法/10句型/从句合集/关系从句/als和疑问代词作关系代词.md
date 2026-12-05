@@ -360,3 +360,5 @@ flowchart TD
 （主句里 der / den 一旦出现就占第一位，变位动词紧跟着它：Wer zuletzt lacht, der lacht am besten。）
 
 同类例子：Wer zu spät kommt, den bestraft das Leben.（迟到的人，生活会惩罚他。）和上面完全同一个规律：从句里 wer 是主语、第一格，主句里 den 是宾语、第四格——两边指同一个人，格却各管各的。
+
+
