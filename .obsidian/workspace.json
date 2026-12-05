@@ -4,31 +4,22 @@
     "type": "split",
     "children": [
       {
-        "id": "734a3425f0cdbc35",
+        "id": "85bac1bd7cf20d89",
         "type": "tabs",
         "children": [
           {
-            "id": "effd70af7ad9267c",
+            "id": "44c40807556ccd3a",
             "type": "leaf",
             "state": {
-              "type": "excalidraw",
+              "type": "markdown",
               "state": {
-                "file": "思想思维心理哲学/阅读/《认知天性》/Drawing 2026-12-04 14.34.22.excalidraw.md"
+                "file": "Diary/2026/20261205.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
               },
-              "icon": "excalidraw-icon",
-              "title": "Drawing 2026-12-04 14.34.22.excalidraw"
-            }
-          },
-          {
-            "id": "f13df609f1768466",
-            "type": "leaf",
-            "state": {
-              "type": "mindmap",
-              "state": {
-                "file": "思想思维心理哲学/阅读/《认知天性》/未命名思维导图.md"
-              },
-              "icon": "mindmap-tree",
-              "title": "未命名思维导图"
+              "icon": "lucide-file",
+              "title": "20261205"
             }
           }
         ]
@@ -63,7 +54,7 @@
             "state": {
               "type": "search",
               "state": {
-                "query": "书籍与章节逻辑关系识别及可视化提示词",
+                "query": "",
                 "matchingCase": true,
                 "explainSearch": false,
                 "collapseAll": false,
@@ -191,19 +182,8 @@
               "icon": "highlighter",
               "title": "Annotations"
             }
-          },
-          {
-            "id": "a3e591e6e4b0a4c2",
-            "type": "leaf",
-            "state": {
-              "type": "excalidraw-sidepanel",
-              "state": {},
-              "icon": "excalidraw-icon",
-              "title": "Excalidraw 侧边面板"
-            }
           }
-        ],
-        "currentTab": 6
+        ]
       },
       {
         "id": "28e75bfc7e894da7",
@@ -251,8 +231,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 507.5,
-    "collapsed": true
+    "width": 507.5
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -288,12 +267,15 @@
       "obsidian-local-images-plus:Local Images Plus  0.20.6\r\nLocalize attachments (plugin folder)": false
     }
   },
-  "active": "effd70af7ad9267c",
+  "active": "44c40807556ccd3a",
   "lastOpenFiles": [
+    "Diary/2026/20261205.md",
+    "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/超齐全版系统讲解关系从句.md",
+    "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/关系代词大全.md",
+    "思想思维心理哲学/阅读/《认知天性》/Drawing 2026-12-04 14.34.22.excalidraw.md",
     "assets/file-20261205012555167.png",
     "assets/file-20261205012036905.png",
     "思想思维心理哲学/阅读/《认知天性》/未命名思维导图.md",
-    "思想思维心理哲学/阅读/《认知天性》/Drawing 2026-12-04 14.34.22.excalidraw.md",
     "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf",
     "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf.annotations.md",
     "assets/file-20261205011915587.png",
@@ -303,9 +285,7 @@
     "未命名 2.md",
     "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/关系从句.md",
     "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/关系从句相关问答.md",
-    "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/关系代词大全.md",
     "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/MP 关系从句.md",
-    "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/超齐全版系统讲解关系从句.md",
     "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/DW关系代词逻辑图.md",
     "assets/Pasted image 20261204154016.png",
     "思想思维心理哲学/阅读/思维的利剑/所有标注笔记.md",

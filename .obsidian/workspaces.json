@@ -6,28 +6,8 @@
         "type": "split",
         "children": [
           {
-            "id": "3bc015e7f0f64eeb",
-            "type": "tabs",
-            "dimension": 58.69047619047619,
-            "children": [
-              {
-                "id": "522d05278e57e0d8",
-                "type": "leaf",
-                "state": {
-                  "type": "pdf",
-                  "state": {
-                    "file": "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf"
-                  },
-                  "icon": "lucide-file-text",
-                  "title": "认知天性：让学习轻而易举的心理学规律 彼得布朗"
-                }
-              }
-            ]
-          },
-          {
             "id": "734a3425f0cdbc35",
             "type": "tabs",
-            "dimension": 41.30952380952381,
             "children": [
               {
                 "id": "effd70af7ad9267c",
@@ -53,8 +33,7 @@
                   "title": "未命名思维导图"
                 }
               }
-            ],
-            "currentTab": 1
+            ]
           }
         ],
         "direction": "vertical"
@@ -86,7 +65,7 @@
                 "state": {
                   "type": "search",
                   "state": {
-                    "query": "",
+                    "query": "书籍与章节逻辑关系识别及可视化提示词",
                     "matchingCase": true,
                     "explainSearch": false,
                     "collapseAll": false,
@@ -122,8 +101,7 @@
           }
         ],
         "direction": "horizontal",
-        "width": 425.5125274658203,
-        "collapsed": true
+        "width": 425.5125274658203
       },
       "right": {
         "id": "b2bf97bc0c7f8080",
@@ -215,9 +193,19 @@
                   "icon": "highlighter",
                   "title": "Annotations"
                 }
+              },
+              {
+                "id": "a3e591e6e4b0a4c2",
+                "type": "leaf",
+                "state": {
+                  "type": "excalidraw-sidepanel",
+                  "state": {},
+                  "icon": "excalidraw-icon",
+                  "title": "Excalidraw 侧边面板"
+                }
               }
             ],
-            "currentTab": 5
+            "currentTab": 6
           },
           {
             "id": "28e75bfc7e894da7",
@@ -265,7 +253,8 @@
           }
         ],
         "direction": "horizontal",
-        "width": 507.5
+        "width": 507.5,
+        "collapsed": true
       },
       "left-ribbon": {
         "hiddenItems": {
@@ -301,8 +290,8 @@
           "obsidian-local-images-plus:Local Images Plus  0.20.6\r\nLocalize attachments (plugin folder)": false
         }
       },
-      "active": "522d05278e57e0d8",
-      "mtime": "2026-12-05T00:13:06+08:00"
+      "active": "effd70af7ad9267c",
+      "mtime": "2026-12-05T11:11:22+08:00"
     },
     "生词": {
       "main": {
@@ -1753,5 +1742,5 @@
       "mtime": "2026-11-16T20:24:28+08:00"
     }
   },
-  "active": "D写作"
+  "active": "逻辑学"
 }
