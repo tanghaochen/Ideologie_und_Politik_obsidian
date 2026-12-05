@@ -9698,7 +9698,7 @@
     ]
   },
   "电脑、软件、系统/obsidian plugin/obsidian样式技巧.md": {
-    "scroll": 7.8729164817116475,
+    "scroll": 20.81837139707623,
     "cursor": {
       "from": {
         "line": 38,
@@ -13147,7 +13147,7 @@
     "expandedKeys": []
   },
   "语言学习/德语/公共知识语法/2动词/系动词.md": {
-    "scroll": 667.5819983586694,
+    "scroll": 660.1607780532217,
     "cursor": {
       "from": {
         "line": 665,
@@ -13843,7 +13843,7 @@
     ]
   },
   "语言学习/德语/公共知识语法/10句型/代词/冠词类限定词（Artikelwörter）及其形容词词尾变化.md": {
-    "scroll": 68.69087885759583,
+    "scroll": 17.374647543463908,
     "cursor": {
       "from": {
         "line": 97,
@@ -19144,12 +19144,12 @@
   "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/als和疑问代词作关系代词.md": {
     "cursor": {
       "from": {
-        "line": 365,
-        "ch": 3
+        "line": 361,
+        "ch": 73
       },
       "to": {
-        "line": 365,
-        "ch": 3
+        "line": 361,
+        "ch": 73
       }
     },
     "scroll": 347.7369762420926
@@ -20611,15 +20611,15 @@
   "语言学习/德语/学习记录日记-技巧/leseaufgabe/待做-Ein Unternehmen verändert seine Arbeitszeiten.md": {
     "cursor": {
       "from": {
-        "line": 5,
-        "ch": 0
+        "line": 6,
+        "ch": 434
       },
       "to": {
-        "line": 5,
-        "ch": 0
+        "line": 6,
+        "ch": 444
       }
     },
-    "scroll": 0.6812903619581653
+    "scroll": 0
   },
   "Diary/2026/20261130.md": {
     "cursor": {
@@ -20974,5 +20974,17 @@
       }
     },
     "scroll": 0
+  },
+  ".obsidian/plugins/annotation-marker/annotations/语言学习&.德语&.学习记录日记-技巧&.leseaufgabe&.待做-Ein Unternehmen verändert seine Arbeitszeiten.md": {
+    "cursor": {
+      "from": {
+        "line": 21,
+        "ch": 482
+      },
+      "to": {
+        "line": 21,
+        "ch": 482
+      }
+    }
   }
 }

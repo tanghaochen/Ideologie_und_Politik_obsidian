@@ -32,18 +32,38 @@
   },
   "tasks": [
     {
+      "id": "tarnkut3sb",
+      "kind": "check",
+      "title": "正在检查你对“**1. Lesetext**”的解释",
+      "notePath": ".obsidian/plugins/annotation-marker/annotations/语言学习&.德语&.学习记录日记-技巧&.leseaufgabe&.待做-Ein Unternehmen verändert seine Arbeitszeiten.md",
+      "status": "cancelled",
+      "outcome": "",
+      "artifacts": [],
+      "error": null,
+      "createdAt": 1796486112299,
+      "endedAt": 1796486117944,
+      "blockId": "qpewk0v3oo",
+      "glossId": null,
+      "model": "deepseek/deepseek-flash",
+      "context": {
+        "used": 5715,
+        "window": 1000000
+      }
+    },
+    {
       "id": "twu8uiw79v",
       "kind": "check",
       "title": "正在检查你对“Teil 2 — Meinungsäußerung im Forum (ca. 80 Wörter)”的解释",
       "notePath": "语言学习/德语/学习记录日记-技巧/Lerntagbuch/B1 t2 Onlinehandel und leere Innenstädte – mein Kommentar im Forum.md",
-      "status": "waiting",
+      "status": "cancelled",
       "outcome": "",
       "artifacts": [],
       "error": null,
       "createdAt": 1796291328019,
-      "endedAt": null,
+      "endedAt": 1796291328019,
       "blockId": "qsqqpax76i",
       "glossId": null,
+      "interrupted": true,
       "steps": [
         {
           "tool": "read",
@@ -393,7 +413,7 @@
           "revise": false
         }
       ],
-      "phase": "waiting",
+      "phase": "interrupted",
       "summary": "",
       "error": null,
       "settled": "open",

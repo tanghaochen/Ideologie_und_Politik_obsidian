@@ -67,6 +67,6 @@
   "export": {
     "exportPath": ""
   },
-  "showCommentWidget": true,
+  "showCommentWidget": false,
   "showSelectionToolbar": true
 }
