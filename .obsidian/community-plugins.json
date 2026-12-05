@@ -25,10 +25,8 @@
   "calendar",
   "any-block",
   "obsidian-path-title",
-  "obsidian-local-images-plus",
   "pretty-properties",
   "obsidian-tidy-footnotes",
-  "image-converter",
   "obsidian-minimal-settings",
   "arrows-in-md",
   "text-snippets-obsidian",
@@ -73,5 +71,6 @@
   "icap-agent",
   "obsidian-annotator",
   "url-webview-opener",
-  "obsidian-excalidraw-plugin"
+  "obsidian-excalidraw-plugin",
+  "adjustable-media"
 ]

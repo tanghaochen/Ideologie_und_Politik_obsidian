@@ -1,0 +1,22 @@
+{
+  "live": true,
+  "reading": true,
+  "captionAlt": false,
+  "paste": true,
+  "template": "{笔记名}-{日期}-{序号}",
+  "conflictCheck": true,
+  "conflictIgnored": [
+    "image-converter",
+    "obsidian-custom-attachment-location",
+    "obsidian-local-images-plus",
+    "obsidian-image-toolkit"
+  ],
+  "annotColor": "#e5373b",
+  "annotSize": 1,
+  "annotRecent": [],
+  "localize": true,
+  "compress": "webp",
+  "quality": "high",
+  "thumbs": true,
+  "lastSeenVersion": ""
+}
