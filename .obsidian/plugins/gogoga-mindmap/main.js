@@ -951,16 +951,16 @@ function mergePaste(text, pos, insert) {
   if (!outer.length || outer.some((s) => s.kind === "code")) return null;
   const innermost = outer[outer.length - 1];
   const spans = formatSpans(insert);
-  const contains = (a, b) => a !== b && a.innerFrom <= b.from && b.to <= a.innerTo;
+  const contains2 = (a, b) => a !== b && a.innerFrom <= b.from && b.to <= a.innerTo;
   const drop = /* @__PURE__ */ new Set();
   const split = /* @__PURE__ */ new Set();
   for (const s of spans) {
     const slot = slotOf(s);
-    const inside = spans.filter((x) => contains(x, s) && slotOf(x) === slot && !drop.has(x)).pop();
+    const inside = spans.filter((x) => contains2(x, s) && slotOf(x) === slot && !drop.has(x)).pop();
     const around = inside ?? outer.filter((x) => slotOf(x) === slot).pop();
     if (!around) continue;
     if (!s.html || sameLook(around, s)) drop.add(s);
-    else if (!inside && around === innermost && !spans.some((x) => contains(x, s) && !drop.has(x))) split.add(s);
+    else if (!inside && around === innermost && !spans.some((x) => contains2(x, s) && !drop.has(x))) split.add(s);
   }
   if (!drop.size && !split.size) return null;
   const open = text.slice(innermost.from, innermost.innerFrom);
@@ -1729,6 +1729,284 @@ function latexSuiteAddon(app) {
       return (0, import_view5.runScopeHandlers)(view, ev, "latex-suite");
     }
   };
+}
+
+// src/math-cache.ts
+var MathCache = class {
+  constructor(limit = 4e3) {
+    this.limit = limit;
+    this.map = /* @__PURE__ */ new Map();
+  }
+  /** 有缓存就克隆一份；没有就用 render 渲染、存下原件、交出克隆（原件不进页面，免得被别的节点挪走） */
+  get(tex, render) {
+    const hit = this.map.get(tex);
+    if (hit) {
+      this.map.delete(tex);
+      this.map.set(tex, hit);
+      return hit.cloneNode(true);
+    }
+    const made = render(tex);
+    if (!made) return null;
+    this.map.set(tex, made);
+    if (this.map.size > this.limit) {
+      const oldest = this.map.keys().next().value;
+      if (oldest !== void 0) this.map.delete(oldest);
+    }
+    return made.cloneNode(true);
+  }
+  get size() {
+    return this.map.size;
+  }
+  clear() {
+    this.map.clear();
+  }
+};
+
+// src/size-cache.ts
+var STORE = "maps";
+var MAX_MAPS = 300;
+var SizeCacheDB = class {
+  constructor(name) {
+    this.name = name;
+    this.db = null;
+    this.mem = /* @__PURE__ */ new Map();
+  }
+  open() {
+    if (this.db) return this.db;
+    this.db = new Promise((resolve2) => {
+      try {
+        const req = indexedDB.open(this.name, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE, { keyPath: "path" });
+        };
+        req.onsuccess = () => resolve2(req.result);
+        req.onerror = () => resolve2(null);
+        req.onblocked = () => resolve2(null);
+      } catch {
+        resolve2(null);
+      }
+    });
+    return this.db;
+  }
+  /** 读进内存（最多等 300ms，读不到就当没有，不耽误打开） */
+  async preload(path) {
+    if (this.mem.has(path)) return;
+    const read = (async () => {
+      const db = await this.open();
+      if (!db) return;
+      const row = await new Promise((resolve2) => {
+        try {
+          const req = db.transaction(STORE, "readonly").objectStore(STORE).get(path);
+          req.onsuccess = () => resolve2(req.result);
+          req.onerror = () => resolve2(void 0);
+        } catch {
+          resolve2(void 0);
+        }
+      });
+      if (row) this.mem.set(path, row);
+    })();
+    await Promise.race([read, new Promise((r3) => window.setTimeout(r3, 300))]);
+  }
+  get(path, env) {
+    const row = this.mem.get(path);
+    return row && row.env === env ? row.sizes : null;
+  }
+  put(path, env, sizes) {
+    const row = { path, env, sizes, t: Date.now() };
+    this.mem.set(path, row);
+    void this.open().then((db) => {
+      if (!db) return;
+      try {
+        const tx = db.transaction(STORE, "readwrite");
+        const store = tx.objectStore(STORE);
+        store.put(row);
+        const all = store.getAll();
+        all.onsuccess = () => {
+          const rows = all.result.sort((a, b) => b.t - a.t);
+          for (const old of rows.slice(MAX_MAPS)) store.delete(old.path);
+        };
+      } catch {
+      }
+    });
+  }
+  /** 改名、移动：缓存跟着走 */
+  async rename(from, to) {
+    await this.preload(from);
+    const row = this.mem.get(from);
+    if (row) {
+      this.mem.delete(from);
+      this.put(to, row.env, row.sizes);
+    }
+    await this.open().then((db) => {
+      if (!db) return;
+      try {
+        db.transaction(STORE, "readwrite").objectStore(STORE).delete(from);
+      } catch {
+      }
+    });
+  }
+};
+
+// src/virtual-core.ts
+var VIRTUAL_THRESHOLD = 300;
+var WINDOW_MARGIN = 0.75;
+var REFRESH_MARGIN = 0.15;
+var MAX_DOM_NODES = 1500;
+var TIGHT_MARGIN = 0.1;
+function worldRect(v, margin) {
+  const k = v.k || 1;
+  return {
+    x: (-v.tx - margin * v.w) / k + 0,
+    y: (-v.ty - margin * v.h) / k + 0,
+    w: v.w * (1 + 2 * margin) / k,
+    h: v.h * (1 + 2 * margin) / k
+  };
+}
+function intersects(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+function contains(outer, inner2) {
+  return inner2.x >= outer.x && inner2.y >= outer.y && inner2.x + inner2.w <= outer.x + outer.w && inner2.y + inner2.h <= outer.y + outer.h;
+}
+function selectWindow(placed, v, pinned, max = MAX_DOM_NODES) {
+  const list = [...placed];
+  let covered = worldRect(v, WINDOW_MARGIN);
+  let ids = /* @__PURE__ */ new Set();
+  for (const p of list) if (intersects(p, covered)) ids.add(p.id);
+  if (ids.size > max) {
+    covered = worldRect(v, TIGHT_MARGIN);
+    ids = /* @__PURE__ */ new Set();
+    for (const p of list) if (intersects(p, covered)) ids.add(p.id);
+  }
+  for (const id of pinned) ids.add(id);
+  return { ids, covered };
+}
+function needsRefresh(covered, v) {
+  if (!covered) return true;
+  return !contains(covered, worldRect(v, REFRESH_MARGIN));
+}
+function pickAnchor(placed, candidates, preferred, v) {
+  const screen = worldRect(v, 0);
+  const pref = preferred ? placed.get(preferred) : void 0;
+  if (preferred && pref && intersects(pref, screen)) return preferred;
+  const cx = screen.x + screen.w / 2;
+  const cy = screen.y + screen.h / 2;
+  let best = null;
+  let bestD = Infinity;
+  for (const id of candidates) {
+    const p = placed.get(id);
+    if (!p || !intersects(p, screen)) continue;
+    const d = (p.x + p.w / 2 - cx) ** 2 + (p.y + p.h / 2 - cy) ** 2;
+    if (d < bestD) {
+      bestD = d;
+      best = id;
+    }
+  }
+  return best;
+}
+function hashKey(s) {
+  let h1 = 2166136261;
+  let h2 = 16777619;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 16777619);
+    h2 = Math.imul(h2 ^ c, 2246822507);
+  }
+  return (h2 >>> 0 & 2097151).toString(36) + (h1 >>> 0).toString(36);
+}
+var SizeStore = class {
+  constructor() {
+    this.map = /* @__PURE__ */ new Map();
+    this.gen = 0;
+    /** 有新的真实尺寸还没存盘 */
+    this.dirty = false;
+  }
+  beginPass() {
+    this.gen++;
+  }
+  get(key) {
+    const e = this.map.get(key);
+    if (!e) return void 0;
+    e.used = this.gen;
+    return { w: e.w, h: e.h, real: e.real, stored: e.stored };
+  }
+  /** 量到的真实尺寸；返回和之前记的是否不同（之前没有也算不同） */
+  setReal(key, s) {
+    const e = this.map.get(key);
+    const changed = !e || Math.abs(e.w - s.w) > 0.5 || Math.abs(e.h - s.h) > 0.5;
+    if (changed || !e?.real) this.dirty = true;
+    this.map.set(key, { w: s.w, h: s.h, real: true, stored: false, used: this.gen });
+    return changed;
+  }
+  setEstimate(key, s) {
+    if (this.map.get(key)?.real) return;
+    this.map.set(key, { w: s.w, h: s.h, real: false, stored: false, used: this.gen });
+  }
+  /** 从本机缓存读进来的（真实尺寸，但还没核对） */
+  load(entries) {
+    for (const [k, [w, h]] of Object.entries(entries)) {
+      if (this.map.get(k)?.real && !this.map.get(k)?.stored) continue;
+      this.map.set(k, { w, h, real: true, stored: true, used: this.gen });
+    }
+  }
+  /** 存盘用：只要真实尺寸、只要 keys 里的（这张图现在用到的） */
+  dump(keys) {
+    const out = {};
+    for (const k of keys) {
+      const e = this.map.get(k);
+      if (e?.real) out[k] = [e.w, e.h];
+    }
+    return out;
+  }
+  /** 丢掉从本机缓存读进来、还没核对过的（发现外观变了，缓存整份不可信） */
+  dropStored() {
+    for (const [k, e] of this.map) if (e.stored) this.map.delete(k);
+  }
+  dropEstimates() {
+    for (const [k, e] of this.map) if (!e.real) this.map.delete(k);
+  }
+  /** 超过 limit 条时丢掉这一轮没用到的 */
+  prune(limit) {
+    if (this.map.size <= limit) return;
+    for (const [k, e] of this.map) if (e.used !== this.gen) this.map.delete(k);
+  }
+  clear() {
+    this.map.clear();
+  }
+  get size() {
+    return this.map.size;
+  }
+};
+function displayText(text) {
+  let mathEm = 0;
+  let s = text.replace(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g, (_m, a, b) => {
+    const tex = (a ?? b ?? "").replace(/\\[a-zA-Z]+/g, "x").replace(/[{}^_\s]/g, "");
+    mathEm += Math.max(1, tex.length * 0.55);
+    return "";
+  });
+  s = s.replace(/%%[\s\S]*?%%/g, "").replace(/!\[\[[^\]]*\]\]|!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[\[([^\]|]*\|)?([^\]]*)\]\]/g, "$2").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/(\*\*|__|~~|==|`)/g, "").replace(/(^|\s)[*_]([^*_]+)[*_]/g, "$1$2").replace(/^\s*(?:[-*+]|\d+[.)])\s+(\[[ xX]\]\s*)?/gm, "").replace(/^#{1,6}\s+/gm, "");
+  return { text: s, mathEm };
+}
+function estimateSize(text, m, measure) {
+  const { text: shown, mathEm } = displayText(text);
+  const maxText = m.maxW > 0 ? Math.max(20, m.maxW - m.padX) : Infinity;
+  let lines = 0;
+  let widest = 0;
+  const paras = shown.split("\n");
+  paras.forEach((para, i) => {
+    let w2 = measure(para);
+    if (i === 0) w2 += mathEm * m.px;
+    if (w2 <= maxText) {
+      lines += 1;
+      widest = Math.max(widest, w2);
+    } else {
+      lines += Math.ceil(w2 / maxText);
+      widest = maxText;
+    }
+  });
+  const w = Math.max(m.minW, Math.ceil(widest + m.padX));
+  const h = Math.max(m.minH, Math.ceil(Math.max(1, lines) * m.lineH + m.padY));
+  return { w: m.maxW > 0 ? Math.min(w, m.maxW) : w, h };
 }
 
 // src/main.ts
@@ -5433,6 +5711,12 @@ function showUpdateNotice(plugin, opts, version2, notes) {
 // src/whatsnew-data.ts
 var WHATS_NEW = [
   {
+    "version": "1.11.0",
+    "date": "2026-12-05",
+    "zh": "### \u6539\u8FDB\n- \u5927\u56FE\u5FEB\u4E86\u5F88\u591A\uFF08\u7FA4\u53CB\u53CD\u9988\u51E0\u5343\u4E2A\u8282\u70B9\u3001\u6EE1\u662F\u516C\u5F0F\u7684\u56FE\u6253\u5F00\u8981\u597D\u51E0\u79D2\uFF0C\u62D6\u52A8\u3001\u7F29\u653E\u4E00\u5361\u4E00\u5361\u7684\uFF09\u3002\u770B\u5F97\u89C1\u7684\u8282\u70B9\u8D85\u8FC7 300 \u4E2A\u65F6\uFF0C\u53EA\u7ED9\u5C4F\u5E55\u9644\u8FD1\u7684\u8282\u70B9\u5EFA\u51FA\u6765\uFF0C\u62D6\u5230\u54EA\u5EFA\u5230\u54EA\uFF0C\u5C4F\u5E55\u4E0A\u770B\u5F97\u89C1\u7684\u8282\u70B9\u4E00\u4E2A\u4E0D\u5C11\uFF0C\u5927\u5C0F\u548C\u4F4D\u7F6E\u90FD\u662F\u5B9E\u9645\u91CF\u51FA\u6765\u7684\u3002\u5728\u6D4B\u8BD5\u673A\u4E0A\uFF1A\u7FA4\u53CB\u90A3\u5F20 1500 \u4E2A\u8282\u70B9\u7684\u516C\u5F0F\u56FE\uFF0C\u7B2C\u4E00\u6B21\u6253\u5F00\u4ECE 3.8 \u79D2\u964D\u5230 0.4 \u79D2\uFF0C\u518D\u6B21\u6253\u5F00\u4ECE 1.4 \u79D2\u964D\u5230 0.1 \u79D2\uFF0C\u62D6\u52A8\u3001\u7F29\u653E\u4ECE\u6BCF\u5E27\u7EA6 50 \u6BEB\u79D2\u964D\u5230 19 \u6BEB\u79D2\u5DE6\u53F3\uFF08\u6D41\u7545\uFF09\uFF1B1 \u4E07\u4E2A\u8282\u70B9\u7684\u56FE\u6253\u5F00\u4ECE 1.8 \u79D2\u964D\u5230 0.13 \u79D2\uFF0C\u65B0\u5EFA\u5B50\u8282\u70B9\u3001\u64A4\u9500\u4ECE\u7EA6 1 \u79D2\u964D\u5230 0.1 \u79D2\u4EE5\u5185\uFF0C\u5168\u90E8\u5C55\u5F00\u4ECE 2.5 \u79D2\u964D\u5230 0.5 \u79D2\u3002\n- \u5C4F\u5E55\u5916\u7684\u8282\u70B9\u5728\u7A7A\u95F2\u65F6\u6084\u6084\u91CF\u597D\u5927\u5C0F\uFF0C\u5B58\u5728\u672C\u673A\uFF08\u4E0D\u5199\u8FDB\u7B14\u8BB0\u3001\u4E0D\u8DDF\u7740\u540C\u6B65\uFF09\uFF0C\u4E0B\u6B21\u6253\u5F00\u76F4\u63A5\u7528\uFF0C\u6392\u7248\u4E0D\u4F1A\u8DF3\u3002\n- \u540C\u6837\u7684\u516C\u5F0F\u53EA\u6E32\u67D3\u4E00\u6B21\uFF0C\u516C\u5F0F\u591A\u7684\u56FE\u6253\u5F00\u3001\u7F16\u8F91\u90FD\u66F4\u5FEB\u3002\n- \u8BBE\u7F6E \u2192\u300C\u6253\u5F00\u4E0E\u663E\u793A\u300D\u91CC\u65B0\u52A0\u300C\u5927\u56FE\u4F18\u5316\u300D\u5F00\u5173\uFF0C\u9ED8\u8BA4\u6253\u5F00\u3002\u5173\u6389\u5C31\u548C\u4EE5\u524D\u4E00\u6837\uFF0C\u6240\u6709\u8282\u70B9\u90FD\u5EFA\u51FA\u6765\u3002\n\n### \u4FEE\u590D\n- \u91CD\u65B0\u52A0\u8F7D\u6216\u66F4\u65B0\u8111\u56FE\u63D2\u4EF6\u540E\uFF0CExcalidraw \u8FD9\u7C7B\u4E5F\u6539\u4E86\u6253\u5F00\u65B9\u5F0F\u7684\u63D2\u4EF6\u4F1A\u5931\u6548\uFF08Excalidraw \u7B14\u8BB0\u6253\u5F00\u6210\u4E00\u5806 Markdown \u539F\u6587\uFF09\u3002\u73B0\u5728\u5378\u8F7D\u8111\u56FE\u65F6\u4E0D\u4F1A\u628A\u522B\u7684\u63D2\u4EF6\u7684\u6539\u52A8\u4E00\u8D77\u64A4\u6389\u3002\n\n### \u8BF4\u660E\n- \u641C\u7D22\u3001\u65B9\u5411\u952E\u3001\u5168\u9009\u3001\u7F16\u8F91\u3001\u62D6\u52A8\u3001\u6298\u53E0\u5C55\u5F00\u3001\u6F14\u793A\u3001\u80CC\u8BF5\u3001\u5BFC\u51FA\u8FD9\u4E9B\u529F\u80FD\u5728\u5927\u56FE\u4E0A\u7167\u5E38\u53EF\u7528\u3002\u5BFC\u51FA\u56FE\u7247\u3001PDF \u65F6\u8981\u4E34\u65F6\u628A\u6574\u5F20\u56FE\u90FD\u5EFA\u51FA\u6765\uFF0C\u8D85\u5927\u7684\u56FE\u5BFC\u51FA\u4F1A\u6BD4\u4EE5\u524D\u591A\u7B49\u4E00\u4F1A\u513F\uFF081 \u4E07\u4E2A\u8282\u70B9\u7EA6\u591A 2\uFF5E3 \u79D2\uFF09\u3002",
+    "en": "### Improved\n- Large maps are much faster (user feedback: a map with thousands of nodes full of formulas took seconds to open and stuttered when panning and zooming). When more than 300 nodes are visible, only the nodes near the screen are built, more are built as you pan, and every node you can see is there, with its real measured size and position. On the test machine, a 1,500-node formula map opens in 0.4 s instead of 3.8 s the first time and 0.1 s instead of 1.4 s after that, and panning and zooming went from about 50 ms to about 19 ms per frame (smooth). A 10,000-node map opens in 0.13 s instead of 1.8 s, adding a child or undoing takes under 0.1 s instead of about 1 s, and expanding everything takes 0.5 s instead of 2.5 s.\n- Nodes off screen are measured quietly while idle and their sizes are kept on this device (not in the note, not synced), so the layout does not jump the next time you open the map.\n- Each formula is rendered once and reused, so formula-heavy maps open and edit faster.\n- New **Speed up large maps** toggle in Settings \u2192 Opening and display, on by default. Turn it off to build every node as before.\n\n### Fixed\n- After reloading or updating the mind map plugin, plugins that also change how files open, such as Excalidraw, stopped working (Excalidraw notes opened as raw Markdown). Unloading the mind map no longer undoes their changes.\n\n### Notes\n- Search, arrow keys, select all, editing, dragging, folding, presenting, recite mode and export all work as before on large maps. Exporting an image or PDF builds the whole map temporarily, so exporting a very large map takes a little longer than before (about 2\u20133 s more for 10,000 nodes)."
+  },
+  {
     "version": "1.10.0",
     "date": "2026-12-04",
     "zh": "### \u65B0\u589E\n- \u8282\u70B9\u91CC\u7684\u8868\u683C\uFF0C\u53F3\u952E\u83DC\u5355\u53EF\u4EE5\u63D2\u5165\u8D85\u94FE\u63A5\u4E86\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u53F3\u952E\u683C\u5B50\u9009\u300C\u63D2\u5165\u8D85\u94FE\u63A5\u300D\uFF0C\u6574\u683C\u7684\u5B57\u53D8\u6210\u94FE\u63A5\u6587\u5B57\uFF0C\u5149\u6807\u505C\u5728\u7F51\u5740\u7684\u4F4D\u7F6E\uFF1B\u7F16\u8F91\u683C\u5B50\u65F6\u9009\u4E2D\u4E00\u6BB5\u5B57\u518D\u53F3\u952E\uFF0C\u53EA\u628A\u9009\u4E2D\u7684\u5B57\u53D8\u6210\u94FE\u63A5\uFF0C\u8FD9\u4E2A\u83DC\u5355\u91CC\u8FD8\u6709\u526A\u5207\u3001\u590D\u5236\u3001\u7C98\u8D34\u3001\u5168\u9009\u3002\n- \u88C5\u4E86 Latex Suite \u63D2\u4EF6\u65F6\uFF0C\u7F16\u8F91\u8282\u70B9\u6587\u5B57\uFF08\u8FD8\u6709\u6807\u6CE8\u3001\u6982\u8981\u8FD9\u4E9B\u5728\u56FE\u4E0A\u76F4\u63A5\u6539\u7684\u6587\u5B57\uFF09\u4E5F\u80FD\u7528\u5B83\u7684\u5FEB\u6377\u8F93\u5165\u4E86\uFF08#67\uFF09\uFF1A\u5728 `$\u2026$` \u91CC\u6253 `@a` \u53D8\u6210 `\\alpha`\u3001\u6253 `//` \u53D8\u6210 `\\frac{}{}`\uFF0C\u548C\u5728\u7B14\u8BB0\u91CC\u4E00\u6837\uFF0C\u81EA\u5DF1\u8BBE\u7F6E\u7684\u7247\u6BB5\u4E5F\u80FD\u7528\uFF1B\u5149\u6807\u5728\u516C\u5F0F\u91CC\u65F6\uFF0C\u4E0A\u65B9\u540C\u6837\u4F1A\u51FA\u516C\u5F0F\u9884\u89C8\u3002\u7247\u6BB5\u91CC\u7684\u586B\u5199\u4F4D\u7F6E\u6309 Tab \u4F9D\u6B21\u8DF3\uFF0C\u8DF3\u5B8C\u540E Tab \u7167\u65E7\u662F\u6DFB\u52A0\u5B50\u8282\u70B9\uFF1B\u56DE\u8F66\u7167\u65E7\u662F\u63D0\u4EA4\u3002\u6CA1\u88C5\u6216\u6CA1\u542F\u7528 Latex Suite \u65F6\u4E00\u5207\u7167\u65E7\u3002\n- \u8282\u70B9\u91CC\u7684\u8868\u683C\u540C\u6B65\u4E86 gogoga Table \u7684\u72B6\u6001\u5217\u7F16\u8F91\uFF08#31\uFF09\uFF1A\u5217\u83DC\u5355\u300C\u7F16\u8F91\u9009\u9879\u2026\u300D\u53EF\u4EE5\u52A0\u9009\u9879\u3001\u6539\u540D\uFF08\u6574\u5217\u683C\u5B50\u4E00\u8D77\u6539\uFF09\u3001\u5220\u9664\u6CA1\u4EBA\u7528\u7684\u9009\u9879\u3001\u62D6\u52A8\u6392\u5E8F\u3001\u6362\u989C\u8272\u3002\u88C5\u7740\u5E76\u5F00\u7740 gogoga Table \u65F6\uFF0C\u8FD8\u80FD\u7528\u5B83\u8BBE\u7F6E\u91CC\u7684\u300C\u72B6\u6001\u5217\u9884\u8BBE\u300D\uFF1A\u628A\u4E00\u5217\u8BBE\u6210\u72B6\u6001\u5217\u6216\u591A\u9009\u5217\u65F6\u6309\u5217\u6807\u9898\u5957\u7528\uFF0C\u5217\u83DC\u5355\u91CC\u6709\u300C\u5957\u7528\u9884\u8BBE\u2026\u300D\uFF1B\u6CA1\u88C5\u65F6\u6CA1\u6709\u9884\u8BBE\uFF0C\u5176\u4F59\u7167\u5E38\u3002\n- \u8282\u70B9\u91CC\u7684\u8868\u683C\u4E5F\u80FD\u641C\u7D22\u4E86\uFF08gogoga Table #24\uFF09\uFF1A\u9009\u4E2D\u683C\u5B50\u6309 \u2318F / Ctrl+F\uFF0C\u6216\u5728\u8868\u683C\u83DC\u5355\u91CC\u70B9\u300C\u5728\u8868\u683C\u91CC\u641C\u7D22\u300D\uFF0C\u53EA\u663E\u793A\u5BF9\u4E0A\u7684\u884C\u3002\u8868\u5934\u3001\u5408\u8BA1\u884C\u4E00\u76F4\u5728\uFF0C\u4E0D\u4F1A\u5199\u8FDB\u7B14\u8BB0\uFF1B\u641C\u7D22\u65F6\u4F1A\u6539\u5230\u85CF\u8D77\u6765\u7684\u884C\u7684\u64CD\u4F5C\u90FD\u5173\u6389\u3002\u6309 Esc \u5173\u6389\u3002\n\n### \u4FEE\u590D\n- \u8282\u70B9\u91CC\u7684\u8868\u683C\u9009\u4E2D\u4E00\u7247\u683C\u5B50\u65F6\uFF0C\u9009\u533A\u6240\u5728\u5217\u7684\u8868\u5934\u7070\u5E95\u53D8\u6210\u767D\u8272\uFF08gogoga Table \u540C\u4E00\u95EE\u9898\uFF09\uFF0C\u73B0\u5728\u4FDD\u6301\u539F\u6765\u7684\u989C\u8272\u3002\n- \u7F16\u8F91\u8282\u70B9\u6587\u5B57\u65F6\uFF0C\u6BCF\u6253\u4E00\u4E2A\u5B57\u63A7\u5236\u53F0\u90FD\u4F1A\u62A5\u4E00\u6761\u6EDA\u52A8\u9519\u8BEF\uFF08\u300CReading the editor layout isn't allowed during an update\u300D\uFF09\uFF0C\u8FD9\u65F6\u628A\u5149\u6807\u6EDA\u8FDB\u89C6\u91CE\u4F1A\u9000\u56DE\u9ED8\u8BA4\u7684\u505A\u6CD5\uFF0C\u53EF\u80FD\u8FDE Obsidian \u5916\u5C42\u7684\u5BB9\u5668\u4E00\u8D77\u6EDA\u3002\u73B0\u5728\u4E0D\u518D\u62A5\u9519\uFF0C\u53EA\u6EDA\u8111\u56FE\u3001\u5927\u7EB2\u81EA\u5DF1\u7684\u5217\u8868\u3002",
@@ -5485,12 +5769,6 @@ var WHATS_NEW = [
     "date": "2026-12-03",
     "zh": "### \u65B0\u589E\n- \u81EA\u7531\u4E3B\u9898\u53EF\u4EE5\u5DE6\u53F3\u5206\u5E03\u4E86\uFF08\u5C0F\u7EA2\u4E66\u53CD\u9988\uFF09\uFF1A\u53F3\u952E\u81EA\u7531\u4E3B\u9898 \u2192\u300C\u66F4\u591A \u25B8 \u5206\u652F\u7ED3\u6784 \u25B8 \u601D\u7EF4\u5BFC\u56FE\uFF08\u5DE6\u53F3\u5206\u5E03\uFF09\u300D\uFF0C\u5B83\u7684\u5B50\u8282\u70B9\u50CF\u4E2D\u5FC3\u4E3B\u9898\u4E00\u6837\u5206\u5728\u5DE6\u53F3\u4E24\u8FB9\u3002\u628A\u5B50\u8282\u70B9\u62D6\u5230\u53E6\u4E00\u8FB9\uFF0C\u5B83\u5C31\u56FA\u5B9A\u5728\u90A3\u8FB9\u3002\u65B9\u5411\u952E \u2190 / \u2192 \u5206\u522B\u8FDB\u5DE6\u8FB9\u548C\u53F3\u8FB9\u7684\u5B50\u8282\u70B9\u3002\u6302\u56DE\u4E2D\u5FC3\u4E3B\u9898\u65F6\uFF0C\u5DE6\u53F3\u5206\u5E03\u7684\u8BBE\u7F6E\u4F1A\u81EA\u52A8\u53BB\u6389\u3002\u666E\u901A\u5206\u652F\u4E0D\u80FD\u9009\u8FD9\u4E00\u9879\uFF08\u5B83\u5DF2\u7ECF\u671D\u4E00\u4E2A\u65B9\u5411\u957F\u4E86\uFF0C\u518D\u5F80\u53CD\u65B9\u5411\u5206\u4F1A\u649E\u4E0A\u8FDE\u5411\u7236\u8282\u70B9\u7684\u7EBF\uFF09\u3002\u4ECE XMind \u6253\u5F00\u6587\u4EF6\u65F6\uFF0C\u8BBE\u6210\u5DE6\u53F3\u5206\u5E03\u7684\u81EA\u7531\u4E3B\u9898\u4E5F\u4F1A\u6309\u5DE6\u53F3\u5206\u5E03\u753B\u3002\u5728\u7B14\u8BB0\u91CC\u5B58\u6210 `%%layout=mindmap%%`\u3002\n\n### \u4FEE\u590D\n- \u5728\u7B14\u8BB0\u91CC\u7528 Editing Toolbar \u8FD9\u7C7B\u5DE5\u5177\u680F\u7ED9\u4E00\u884C\u6587\u5B57\u6807\u989C\u8272\uFF0C\u9009\u5230\u884C\u5C3E\u65F6\u4F1A\u591A\u51FA\u4E00\u4E2A `%%fold%%`\uFF08zhiqiang \u53CD\u9988\uFF09\uFF1A\u884C\u5C3E\u85CF\u7740\u7684\u8111\u56FE\u6807\u8BB0\u88AB\u4E00\u8D77\u9009\u8FDB\u53BB\uFF0C\u5305\u8FDB\u4E86 `<font color>\u2026</font>`\uFF0C\u539F\u4F4D\u53C8\u7559\u4E86\u4E00\u4EFD\u3002\u73B0\u5728\u6807\u8BB0\u53EA\u7559\u4E00\u4EFD\uFF0C\u653E\u5728\u683C\u5F0F\u5916\u9762\u3002\u7528\u52A0\u7C97\u3001\u9AD8\u4EAE\u8FD9\u7C7B\u547D\u4EE4\u5305\u4F4F\u6574\u884C\u65F6\u4E5F\u4E00\u6837\uFF0C\u4E0D\u4F1A\u628A\u6807\u8BB0\u5305\u8FDB\u53BB\uFF0C\u6298\u53E0\u3001\u989C\u8272\u8FD9\u4E9B\u8BBE\u7F6E\u4E0D\u4F1A\u4E22\u3002\u64A4\u9500\u4E00\u6B21\u5C31\u56DE\u5230\u539F\u6837\u3002",
     "en": "### Added\n- Floating topics can now spread to both sides (user feedback): right-click a floating topic \u2192 **More \u25B8 Branch structure \u25B8 Mind map (left and right)**, and its children split to the left and right like the central topic's. Drag a child to the other side to pin it there. \u2190 / \u2192 enter the children on the left or right. Attaching the topic back to the central topic removes this setting. Attached branches can't use it (they already grow in one direction, and children on the other side would run into the line to the parent). Floating topics set to a balanced map in XMind files open the same way. Saved in the note as `%%layout=mindmap%%`.\n\n### Fixed\n- Coloring a line in a note with a toolbar such as Editing Toolbar, with the selection running to the end of the line, added a second `%%fold%%` (user feedback): the hidden mind map marker at the end of the line was selected too, got wrapped in `<font color>\u2026</font>`, and the original was kept as well. Now there's one marker, placed outside the formatting. Wrapping a whole line in bold, highlight and similar commands works the same way, so the marker isn't swallowed and settings like folding and color are kept. One undo restores the original."
-  },
-  {
-    "version": "1.5.0",
-    "date": "2026-12-02",
-    "zh": '### \u65B0\u589E\n- \u6982\u8981\u53EF\u4EE5\u8DE8\u5206\u652F\u4E86\uFF08#1\uFF0CB \u7AD9\u3001\u5C0F\u7EA2\u4E66\u53CD\u9988\uFF09\uFF1A\u9009\u4E2D\u4E0D\u5728\u540C\u4E00\u4E2A\u7236\u8282\u70B9\u4E0B\u7684\u51E0\u4E2A\u8282\u70B9\uFF0C\u5C42\u7EA7\u4E0D\u540C\u4E5F\u53EF\u4EE5\uFF0C\u6BD4\u5982\u4E00\u6574\u652F\u548C\u9694\u58C1\u5206\u652F\u91CC\u6DF1\u4E24\u5C42\u7684\u67D0\u4E2A\u8282\u70B9\uFF0C\u7136\u540E\u53F3\u952E\u300C\u6DFB\u52A0\u6982\u8981\u300D\u6216\u6309 \u2318]\uFF08Windows \u4E0A\u662F Ctrl+]\uFF09\u3002\u4E00\u4E2A\u5927\u62EC\u53F7\u4F1A\u62EC\u4F4F\u4E24\u5934\u7684\u5206\u652F\u548C\u5939\u5728\u4E2D\u95F4\u7684\u5185\u5BB9\uFF0C\u753B\u5728\u8FD9\u4E00\u6574\u6BB5\u7684\u5916\u4FA7\u3002\u53CC\u51FB\u6587\u5B57\u53EF\u4EE5\u4FEE\u6539\u3002\u5355\u51FB\u6982\u8981\uFF0C\u62EC\u53F7\u4E24\u5934\u4F1A\u51FA\u73B0\u624B\u67C4\uFF0C\u628A\u624B\u67C4\u62D6\u5230\u522B\u7684\u8282\u70B9\u4E0A\uFF0C\u53EF\u4EE5\u6539\u6982\u8981\u4ECE\u54EA\u91CC\u5F00\u59CB\u3001\u5230\u54EA\u91CC\u4E3A\u6B62\u3002\u5220\u6389\u67D0\u4E00\u5934\u7684\u8282\u70B9\u65F6\uFF0C\u8FD9\u4E00\u5934\u4F1A\u632A\u5230\u62EC\u53F7\u91CC\u5269\u4E0B\u7684\u8282\u70B9\u4E0A\u3002\u62EC\u53F7\u79BB\u62EC\u4F4F\u7684\u8282\u70B9\u6BD4\u8F83\u8FDC\u65F6\uFF0C\u4E24\u5934\u5404\u6709\u4E00\u6761\u7EC6\u865A\u7EBF\u8FDE\u5230\u6700\u524D\u3001\u6700\u540E\u90A3\u4E2A\u8282\u70B9\uFF1B\u9F20\u6807\u505C\u5728\u6982\u8981\u4E0A\u6216\u9009\u4E2D\u5B83\u65F6\uFF0C\u62EC\u4F4F\u7684\u8282\u70B9\u4F1A\u63CF\u4E00\u5708\u3002\u8FD9\u4E24\u6837\u90FD\u53EF\u4EE5\u5728\u8BBE\u7F6E\u91CC\u5173\u6389\uFF08\u300C\u8DE8\u5206\u652F\u6982\u8981\u663E\u793A\u865A\u7EBF\u300D\u300C\u9F20\u6807\u505C\u5728\u8DE8\u5206\u652F\u6982\u8981\u4E0A\u65F6\u6807\u51FA\u62EC\u4F4F\u7684\u8282\u70B9\u300D\uFF09\u3002\u5728\u7B14\u8BB0\u91CC\uFF0C\u7B2C\u4E00\u4E2A\u8282\u70B9\u4E0A\u5B58\u6210 `%%summary-to=r1 "\u6587\u5B57"%%`\uFF0C\u6700\u540E\u4E00\u4E2A\u8282\u70B9\u4E0A\u5B58\u6210 `%%id=r1%%`\u3002\u65E7\u7248\u63D2\u4EF6\u4F1A\u628A\u8FD9\u4E9B\u6807\u8BB0\u5F53\u6210\u6587\u5B57\u663E\u793A\uFF0C\u591A\u53F0\u8BBE\u5907\u540C\u6B65\u7B14\u8BB0\u65F6\uFF0C\u8981\u628A\u63D2\u4EF6\u90FD\u66F4\u65B0\u5230\u8FD9\u4E00\u7248\u3002\u6682\u65F6\u4E0D\u652F\u6301\uFF1A\u9C7C\u9AA8\u56FE\u3001\u65F6\u95F4\u8F74\u7684\u4E3B\u4E3B\u9898\u4E4B\u95F4\uFF0C\u5DE6\u53F3\u5206\u5E03\u7684\u8111\u56FE\u91CC\u5206\u5728\u4E2D\u5FC3\u4E3B\u9898\u4E24\u8FB9\u7684\u8282\u70B9\uFF0C\u4EE5\u53CA\u81EA\u7531\u4E3B\u9898\u3002\u9047\u5230\u8FD9\u4E9B\u60C5\u51B5\u4F1A\u63D0\u793A\u539F\u56E0\u3002',
-    "en": '### Added\n- Summaries can now span branches (#1, user feedback): select topics under different parents, even at different levels, such as one whole branch and a topic two levels deeper in the next branch. Then right-click \u2192 **Add summary** or press \u2318] (Ctrl+] on Windows). One brace covers both branches and everything between them, drawn outside that whole range. Double-click the text to edit it. Click the summary to show the handles at both ends of the brace, and drag a handle onto another topic to change where the summary starts or ends. If you delete the topic at one end, that end moves to a topic still inside the brace. When the brace sits far from the topics it covers, a thin dashed line leads from each end back to the first and last covered topic. Pointing at or selecting the summary outlines the topics it covers. Both can be turned off in the settings (**Dashed guides on cross-branch summaries**, **Highlight covered nodes on hover**). Saved in the note as `%%summary-to=r1 "text"%%` on the first topic and `%%id=r1%%` on the last one. Older versions of the plugin show these markers as text, so if you sync notes between devices, update the plugin on all of them. Not supported yet: between main topics in a fishbone diagram or timeline, between the two sides of a balanced map, and with floating topics. In these cases you\'ll see a hint explaining why.'
   }
 ];
 
@@ -5675,6 +5953,8 @@ var en = {
   "present.exit": "Exit presentation (Esc)",
   "present.exitShort": "Exit presentation",
   "menu.presentFromHere": "Present from here",
+  "settings.virtualize.name": "Speed up large maps",
+  "settings.virtualize.desc": "For maps with more than 300 visible topics, only the topics near the screen are drawn; the rest are drawn as you scroll to them. Opening, editing, folding and undo get much faster. Exports always include the whole map. Turn off only to rule it out when something looks wrong.",
   "settings.presentLeaves.name": "Leaf topics get their own step when presenting",
   "settings.presentLeaves.desc": "When off, a presentation steps through topics that have subtopics and shows each one with its subtopics; topics without subtopics are shown together with their parent. Turn on to also stop at every leaf topic.",
   "canvas.toggleCallouts": "Show / hide callouts",
@@ -6731,6 +7011,8 @@ var zh3 = {
   "present.exit": "\u9000\u51FA\u6F14\u793A\uFF08Esc\uFF09",
   "present.exitShort": "\u9000\u51FA\u6F14\u793A",
   "menu.presentFromHere": "\u4ECE\u8FD9\u91CC\u5F00\u59CB\u6F14\u793A",
+  "settings.virtualize.name": "\u5927\u56FE\u4F18\u5316",
+  "settings.virtualize.desc": "\u770B\u5F97\u89C1\u7684\u4E3B\u9898\u8D85\u8FC7 300 \u4E2A\u65F6\uFF0C\u53EA\u753B\u5C4F\u5E55\u9644\u8FD1\u7684\u4E3B\u9898\uFF0C\u6EDA\u5230\u54EA\u753B\u5230\u54EA\u3002\u6253\u5F00\u3001\u7F16\u8F91\u3001\u6298\u53E0\u3001\u64A4\u9500\u90FD\u4F1A\u5FEB\u5F88\u591A\uFF1B\u5BFC\u51FA\u59CB\u7EC8\u662F\u6574\u5F20\u56FE\u3002\u53EA\u6709\u5728\u6000\u7591\u663E\u793A\u4E0D\u5BF9\u3001\u60F3\u6392\u9664\u5B83\u65F6\u624D\u5173\u6389\u3002",
   "settings.presentLeaves.name": "\u6F14\u793A\u65F6\u53F6\u5B50\u4E3B\u9898\u4E5F\u5355\u72EC\u5360\u4E00\u6B65",
   "settings.presentLeaves.desc": "\u5173\u7740\u65F6\uFF0C\u6F14\u793A\u53EA\u5728\u6709\u5B50\u4E3B\u9898\u7684\u4E3B\u9898\u4E0A\u505C\uFF0C\u6BCF\u4E00\u6B65\u663E\u793A\u5B83\u548C\u5B83\u7684\u5B50\u4E3B\u9898\uFF1B\u6CA1\u6709\u5B50\u4E3B\u9898\u7684\u8DDF\u7740\u4E0A\u7EA7\u4E00\u8D77\u51FA\u73B0\u3002\u6253\u5F00\u540E\u6BCF\u4E2A\u53F6\u5B50\u4E3B\u9898\u4E5F\u5404\u505C\u4E00\u6B65\u3002",
   "canvas.toggleCallouts": "\u663E\u793A / \u9690\u85CF\u6807\u6CE8",
@@ -14915,16 +15197,16 @@ function mergePaste2(text, pos, insert) {
   if (!outer.length || outer.some((s) => s.kind === "code")) return null;
   const innermost = outer[outer.length - 1];
   const spans = formatSpans2(insert);
-  const contains = (a, b) => a !== b && a.innerFrom <= b.from && b.to <= a.innerTo;
+  const contains2 = (a, b) => a !== b && a.innerFrom <= b.from && b.to <= a.innerTo;
   const drop = /* @__PURE__ */ new Set();
   const split = /* @__PURE__ */ new Set();
   for (const s of spans) {
     const slot = slotOf2(s);
-    const inside = spans.filter((x) => contains(x, s) && slotOf2(x) === slot && !drop.has(x)).pop();
+    const inside = spans.filter((x) => contains2(x, s) && slotOf2(x) === slot && !drop.has(x)).pop();
     const around = inside ?? outer.filter((x) => slotOf2(x) === slot).pop();
     if (!around) continue;
     if (!s.html || sameLook2(around, s)) drop.add(s);
-    else if (!inside && around === innermost && !spans.some((x) => contains(x, s) && !drop.has(x))) split.add(s);
+    else if (!inside && around === innermost && !spans.some((x) => contains2(x, s) && !drop.has(x))) split.add(s);
   }
   if (!drop.size && !split.size) return null;
   const open = text.slice(innermost.from, innermost.innerFrom);
@@ -21230,12 +21512,12 @@ function assignReviewIds(doc) {
   }
   return changed;
 }
-function displayText(text) {
+function displayText2(text) {
   return splitMarkers(text).rest.replace(/^\[( |x|X)\]\s+/, "");
 }
 function crumbOf(node) {
   const out = [];
-  for (let p = node.parent; p; p = p.parent) out.unshift(plain(displayText(p.text)));
+  for (let p = node.parent; p; p = p.parent) out.unshift(plain(displayText2(p.text)));
   return out;
 }
 function plain(md) {
@@ -21711,6 +21993,12 @@ var MindMapCanvas = class _MindMapCanvas {
     this.restoringSelection = false;
     this.pendingReveal = null;
     this.pendingSteady = false;
+    /**
+     * 画布的宽高：ResizeObserver 和 render() 开头记下来的值。平移缩放时每一下都要报视口，
+     * 现场读 clientWidth 会在刚写完一大批节点位置时强制整图重排（大图打开时白白多一次）
+     */
+    this.viewW = 0;
+    this.viewH = 0;
     this.locked = false;
     this.lockButton = null;
     this.splitSyncButton = null;
@@ -21731,6 +22019,45 @@ var MindMapCanvas = class _MindMapCanvas {
     this.sizeCheckedOnce = false;
     this.wasVisible = false;
     this.sizeFixes = 0;
+    /** render() 第一次排版时为 true：镜头还没放好，先不按视口补建节点 */
+    this.windowDeferred = false;
+    // ---------- 大图虚拟化 ----------
+    // 看得见的节点超过 VIRTUAL_THRESHOLD 个时只给视口附近的节点建 DOM（规则见 virtual-core.ts）。
+    // 没建 DOM 的节点排版用尺寸缓存（量过的真实尺寸，或者本机存下来的），没有就按同一层的字体估；
+    // 进了视口建出来以后量真实尺寸，和排版用的不一样就以屏幕上一个节点为锚重新排，眼前这一块不动。
+    // 首屏画完后用空闲时间把视口外的也量完（measureIdle），存到本机，下次打开直接是准的。
+    this.virtual = false;
+    /** 导出、打印时临时要全部节点的 DOM（withAllNodes 计数） */
+    this.allNodes = 0;
+    /** 每个看得见的节点的尺寸签名（内容 + 影响大小的外观） */
+    this.sizeKeys = /* @__PURE__ */ new Map();
+    /** 分支配色（没建 DOM 的节点也要给连线、缩略图上色） */
+    this.branchById = /* @__PURE__ */ new Map();
+    /** rebuild 留下的「给一个节点建 DOM」，视口挪动补建节点时用 */
+    this.buildOne = null;
+    /** 现在建了 DOM 的世界矩形 */
+    this.covered = null;
+    this.sizeStore = new SizeStore();
+    /** 排版用的尺寸里对齐之前的那份（判断新量到的尺寸有没有变） */
+    this.baseSizes = /* @__PURE__ */ new Map();
+    this.windowFrame = null;
+    /** 估尺寸用的每一层外观（从页面上同一层的节点读出来） */
+    this.tierMetrics = /* @__PURE__ */ new Map();
+    this.tierSig = "";
+    this.measureCtx = null;
+    /** 演示模式：哪些节点正常显示（新建出来的节点、换了主人的连线照着上） */
+    this.presentOn = null;
+    this.presentRings = [];
+    /** 浮窗、编辑框之类开着时要留住的节点（关掉时删掉） */
+    this.keepDom = /* @__PURE__ */ new Set();
+    // ---- 空闲时补量、存到本机 ----
+    this.idleHandle = null;
+    /** 量不了的（视频、嵌入的网页和脑图、图片）：等它进了视口再量 */
+    this.idleSkip = /* @__PURE__ */ new Set();
+    this.idleChanged = false;
+    this.idleRelaidAt = 0;
+    /** 本机缓存里读进来的尺寸，和页面上量到的对不上的个数（多了说明外观变了，整份不用） */
+    this.storedMismatch = 0;
     // ---------- 关联线 ----------
     /**
      * 每条关联线的元素（看得见的线、加宽的透明点击区、箭头、线上的文字），按「起点节点 id:序号」复用。
@@ -21876,6 +22203,7 @@ var MindMapCanvas = class _MindMapCanvas {
     );
     if (typeof ResizeObserver !== "undefined") {
       this.ro = new ResizeObserver(() => {
+        this.readViewSize();
         const kept = this.linkNode && performance.now() < this.linkNode.until ? this.nodeById.get(this.linkNode.id) : null;
         if (kept) this.el.win.requestAnimationFrame(() => this.revealLinkNode(kept));
         if (this.viewAnchor) {
@@ -22104,11 +22432,28 @@ var MindMapCanvas = class _MindMapCanvas {
   getBounds() {
     return this.layout?.bounds ?? null;
   }
+  /** 导出、复制成图片：整张图的节点都建出来（大图平时只建视口附近的），节点里的表格整个展开 */
+  async withFullTables(fn) {
+    return this.withAllNodes(() => this.fullTablesInner(fn));
+  }
+  /** 刚建出来的节点里的图片：等加载完（最多 5 秒）再按真实大小排一次，导出的位置才对 */
+  async waitImages() {
+    const pending = [...this.nodesEl.querySelectorAll(".gg-mm-node img")].filter((img) => !img.complete);
+    if (!pending.length) return;
+    await Promise.race([
+      Promise.all(pending.map((img) => new Promise((r3) => {
+        img.addEventListener("load", () => r3(), { once: true });
+        img.addEventListener("error", () => r3(), { once: true });
+      }))),
+      new Promise((r3) => window.setTimeout(r3, 5e3))
+    ]);
+    if (this.doc) this.reflow();
+  }
   /**
    * 导出图片 / PDF 时节点里的表格完整展开（小红书反馈：大表格导出只有节点里看得到的那一块，还带着滚动条和淡出）：
    * 去掉表格的最大宽高、不滚动不淡出，重新量一遍排版，导出完再还原。画布上平时的样子不变
    */
-  async withFullTables(fn) {
+  async fullTablesInner(fn) {
     const scrolls = [...this.nodesEl.querySelectorAll(".mm-node-table .ggt-scroll")];
     const clipped = scrolls.some((s) => s.scrollWidth > s.clientWidth + 1 || s.scrollHeight > s.clientHeight + 1);
     if (!clipped || !this.doc) return fn();
@@ -22145,7 +22490,7 @@ var MindMapCanvas = class _MindMapCanvas {
     if (!this.doc || path === null) return;
     const node = findByPath(this.doc.root, path);
     if (!node) return;
-    if (this.els.has(node.id)) {
+    if (this.nodeById.has(node.id)) {
       this.restoringSelection = true;
       try {
         this.select(node);
@@ -22351,9 +22696,14 @@ var MindMapCanvas = class _MindMapCanvas {
     this.formatBar = null;
     this.updateFormatBar();
   }
+  readViewSize() {
+    this.viewW = this.el.clientWidth;
+    this.viewH = this.el.clientHeight;
+  }
   getViewState() {
-    const cw = this.el.clientWidth;
-    const ch = this.el.clientHeight;
+    if (!this.viewW || !this.viewH) this.readViewSize();
+    const cw = this.viewW;
+    const ch = this.viewH;
     return cw && ch ? { tx: this.tx, ty: this.ty, k: this.k, cw, ch } : { tx: this.tx, ty: this.ty, k: this.k };
   }
   /** 恢复视口；之后首次渲染不再自动适应画布 */
@@ -22553,6 +22903,8 @@ var MindMapCanvas = class _MindMapCanvas {
     this.stopInsetWatch();
     if (this.present) this.endPresent();
     if (this.minimapFrame) this.el.win.cancelAnimationFrame(this.minimapFrame);
+    if (this.windowFrame !== null) this.el.win.cancelAnimationFrame(this.windowFrame);
+    this.cancelIdleMeasure();
     if (this.mapReview) this.endMapReview();
     if (this.zen) this.setZen(false);
     liveCanvases.delete(this);
@@ -22691,7 +23043,8 @@ var MindMapCanvas = class _MindMapCanvas {
   // ---------- 渲染 ----------
   render() {
     if (!this.doc) return;
-    if (!this.el.clientWidth && !this.el.clientHeight) {
+    this.readViewSize();
+    if (!this.viewW && !this.viewH) {
       this.needsRender = true;
       return;
     }
@@ -22708,9 +23061,16 @@ var MindMapCanvas = class _MindMapCanvas {
     this.updateHiddenButton();
     this.applyReviewDots();
     if (this.recite) this.applyRecite();
+    const firstView = !this.hasView;
+    this.windowDeferred = this.virtual && firstView;
     this.reflow();
+    this.windowDeferred = false;
     if (this.present) this.applyPresent(false);
     if (!this.hasView && this.initialFit()) this.hasView = true;
+    if (this.virtual && firstView) {
+      if (this.syncWindow() && this.hasView && !this.userView && !this.viewFrozen && this.initialFit()) this.syncWindow();
+      this.drawLayout();
+    }
     if (this.pendingSelectPath !== null) {
       const path = this.pendingSelectPath;
       this.pendingSelectPath = null;
@@ -22751,6 +23111,7 @@ var MindMapCanvas = class _MindMapCanvas {
     const base = this.focusRoot ?? doc.root;
     const prev = this.els;
     const next = /* @__PURE__ */ new Map();
+    let reuseFrom = prev;
     this.nodeById.clear();
     const deck = !!this.doc && !!deckIdOf(this.doc.frontmatter);
     const branched = deck && !!this.doc && !!reviewBranches(this.doc);
@@ -22760,9 +23121,7 @@ var MindMapCanvas = class _MindMapCanvas {
       for (let p = n; p; p = p.parent) if (p.review) return true;
       return false;
     };
-    const visit = (node) => {
-      this.nodeById.set(node.id, node);
-      const live = () => this.nodeById.get(node.id) ?? node;
+    const describe = (node) => {
       const rel = node.depth - base.depth;
       const branch = theme.branchColors ? branchOf.get(node.id) : void 0;
       const nt = node.table ? noteTable(node.note) : null;
@@ -22784,12 +23143,17 @@ var MindMapCanvas = class _MindMapCanvas {
         this.selected.has(node) ? "s" : "",
         this.search?.matches.has(node) ? this.search.list[this.search.index] === node ? "M" : "m" : ""
       ].join("");
-      const reused = prev.get(node.id);
+      const sizeKey = [contentSig, node.color ?? "", node.width ?? "", node.textScale ?? "", isUnderlineAt(theme, rel) ? "u" : "", Math.min(rel, 3), this.recite ? "r" : ""].join("");
+      return { rel, branch, nt, num: num2, prog, progText, progBelow, contentSig, sig, sizeKey };
+    };
+    const build5 = (node, d) => {
+      const { branch, nt, num: num2, prog, progText, progBelow, contentSig, sig } = d;
+      const rel = d.rel;
+      const live = () => this.nodeById.get(node.id) ?? node;
+      const reused = reuseFrom.get(node.id);
       if (reused && this.elSigs.get(reused) === sig) {
         next.set(node.id, reused);
         if (nt) this.syncTable(node, nt.table);
-        for (const c of visibleChildren(node)) visit(c);
-        for (const t3 of visibleTopics(node)) visit(t3);
         return;
       }
       const el = reused ?? createDiv();
@@ -22962,10 +23326,33 @@ var MindMapCanvas = class _MindMapCanvas {
       }
       if (!reused) this.nodesEl.append(el);
       next.set(node.id, el);
-      for (const c of visibleChildren(node)) visit(c);
-      for (const t3 of visibleTopics(node)) visit(t3);
     };
-    visit(base);
+    const order = [];
+    const descs = /* @__PURE__ */ new Map();
+    const walk2 = (node) => {
+      this.nodeById.set(node.id, node);
+      order.push(node);
+      descs.set(node.id, describe(node));
+      for (const c of visibleChildren(node)) walk2(c);
+      for (const t3 of visibleTopics(node)) walk2(t3);
+    };
+    walk2(base);
+    this.virtual = this.virtualAllowed() && order.length > VIRTUAL_THRESHOLD;
+    const stored = this.opts.sizeCache?.take();
+    if (stored) this.sizeStore.load(stored);
+    this.sizeKeys.clear();
+    this.branchById.clear();
+    for (const [id, d] of descs) {
+      if (this.virtual) this.sizeKeys.set(id, hashKey(d.sizeKey));
+      if (d.branch !== void 0) this.branchById.set(id, String(d.branch));
+    }
+    const want = this.virtual ? this.wantedIds() : null;
+    this.buildOne = (node) => {
+      if (!this.nodeById.has(node.id)) return null;
+      build5(node, describe(node));
+      return next.get(node.id) ?? null;
+    };
+    for (const node of order) if (!want || want.has(node.id)) build5(node, descs.get(node.id));
     for (const [id, el] of prev) {
       if (next.has(id)) continue;
       this.dropTable(id);
@@ -22976,6 +23363,7 @@ var MindMapCanvas = class _MindMapCanvas {
       el.remove();
     }
     this.els = next;
+    reuseFrom = next;
     this.renderCrumbs();
     this.opts.host?.afterRender?.();
   }
@@ -23107,23 +23495,24 @@ var MindMapCanvas = class _MindMapCanvas {
     const byDepth = /* @__PURE__ */ new Map();
     walkMap(base, (n) => {
       const el = this.els.get(n.id);
-      if (!el || el.classList.contains("has-width") || el.classList.contains("has-image")) return;
+      if (el ? el.classList.contains("has-width") || el.classList.contains("has-image") : !this.virtual || !this.nodeById.has(n.id) || !!n.width || /!\[/.test(n.text)) return;
       const rel = n.depth - base.depth;
       if (!tiers[tierOf(rel)]) return;
       const list = byDepth.get(rel) ?? [];
       list.push({ el, id: n.id });
       byDepth.set(rel, list);
     });
+    const natural = (id) => this.naturalSizes.get(id) ?? this.baseSizes.get(id);
     for (const list of byDepth.values()) {
-      const max = Math.max(...list.map((x) => this.naturalSizes.get(x.id)?.w ?? 0));
+      const max = Math.max(...list.map((x) => natural(x.id)?.w ?? 0));
       for (const { el, id } of list) {
-        const size = this.naturalSizes.get(id);
+        const size = natural(id);
         if (!size) continue;
         if (size.w < max) {
-          el.setCssStyles({ width: `${max}px` });
-          this.alignedEls.add(el);
+          el?.setCssStyles({ width: `${max}px` });
+          if (el) this.alignedEls.add(el);
           this.sizes.set(id, { w: max, h: size.h });
-        } else if (this.alignedEls.delete(el)) {
+        } else if (el && this.alignedEls.delete(el)) {
           el.setCssStyles({ width: "" });
         }
       }
@@ -23151,8 +23540,15 @@ var MindMapCanvas = class _MindMapCanvas {
       this.naturalSizes.clear();
       for (const [id, el] of this.els) this.naturalSizes.set(id, { w: el.offsetWidth, h: el.offsetHeight });
     }
-    this.sizes = new Map(this.naturalSizes);
-    this.alignWidths(base);
+    if (this.virtual) {
+      if (remeasure) {
+        const el = this.els.get(remeasure.id);
+        const sz = this.naturalSizes.get(remeasure.id);
+        if (el && sz) this.recordSize(remeasure.id, el, sz);
+      } else for (const [id, el] of this.els) this.recordSize(id, el, this.naturalSizes.get(id));
+      this.calibrateTiers(base);
+    }
+    this.applySizes(base);
     const raw = { ...DEFAULT_LAYOUT, ...theme.layout, structure: this.baseStructure() };
     const sp = (v) => Math.round(v * spacingScale);
     const layoutOpts = { ...raw, gapRoot: sp(raw.gapRoot), gapLevel: sp(raw.gapLevel), gapSibling: sp(raw.gapSibling), gapMain: sp(raw.gapMain), floatAt: (n) => this.liveFloatAt(n) };
@@ -23178,7 +23574,9 @@ var MindMapCanvas = class _MindMapCanvas {
       }
     ];
     this.layout = layoutMap(base, ...this.layoutArgs);
+    if (this.virtual && !this.windowDeferred) this.syncWindow();
     this.drawLayout();
+    if (this.virtual) this.scheduleIdleMeasure();
   }
   /** 按排好的位置摆放节点、画线；不重新测量 */
   drawLayout() {
@@ -23201,6 +23599,7 @@ var MindMapCanvas = class _MindMapCanvas {
     }
     const spines = allSpines(this.layout);
     let edgeIndex = 0;
+    const cover = this.virtual ? this.covered : null;
     const anchorBottom = (p) => isUnderlineAt(theme, p.node.depth - base.depth) && !p.node.color;
     for (const child of this.layout.placed.values()) {
       const parentNode = child.node.parent;
@@ -23208,6 +23607,7 @@ var MindMapCanvas = class _MindMapCanvas {
       if (this.layout.floating?.has(child.node) || isSummaryTopic(child.node)) continue;
       const parent = this.layout.placed.get(parentNode.id);
       if (!parent) continue;
+      if (cover && !edgeInRect(parent, child, cover)) continue;
       let seg;
       for (const sp of spines) if (seg = sp.segs.get(child.node.id)) break;
       let g = edgeGeometry(parent, child);
@@ -23244,7 +23644,8 @@ var MindMapCanvas = class _MindMapCanvas {
       if (path.dataset.depth !== depth) path.dataset.depth = depth;
       if (path.dataset.child !== child.node.id) path.dataset.child = child.node.id;
       this.partOwner.set(path, child.node.id);
-      const branch = this.els.get(child.node.id)?.dataset.branch;
+      const branch = this.branchById.get(child.node.id);
+      if (this.presentOn) path.classList.toggle("is-present-on", this.presentOn(child.node.id));
       const levelStroke = nodeDecor.levelColor?.(child.node.depth) ?? null;
       const stroke = levelStroke ?? (branch !== void 0 ? `var(--mm-branch-${branch})` : "");
       if (path.style.stroke !== stroke) path.style.stroke = stroke;
@@ -23271,7 +23672,7 @@ var MindMapCanvas = class _MindMapCanvas {
       if (path.dataset.child) delete path.dataset.child;
       this.partOwner.set(path, [...sp.segs.keys()].pop() ?? "");
       const last = sp.plain ? void 0 : [...sp.segs.keys()].pop();
-      const branch = last ? this.els.get(last)?.dataset.branch : void 0;
+      const branch = last ? this.branchById.get(last) : void 0;
       const stroke = branch !== void 0 ? `var(--mm-branch-${branch})` : "";
       if (path.style.stroke !== stroke) path.style.stroke = stroke;
       if (path.style.display) path.setCssStyles({ display: "" });
@@ -23289,6 +23690,363 @@ var MindMapCanvas = class _MindMapCanvas {
     this.collectLive();
     this.updateZoomLabel();
     this.opts.onLayout?.(this.layout.bounds);
+  }
+  /** 现在是不是只建了视口附近的节点 */
+  isVirtual() {
+    return this.virtual;
+  }
+  /** 建了 DOM 的节点数（测试、诊断用） */
+  domNodeCount() {
+    return this.els.size;
+  }
+  virtualAllowed() {
+    return this.allNodes === 0 && this.opts.virtualize?.() !== false;
+  }
+  viewNow() {
+    return { tx: this.tx, ty: this.ty, k: this.k, w: this.viewW || this.el.clientWidth, h: this.viewH || this.el.clientHeight };
+  }
+  placedRects() {
+    const out = [];
+    if (this.layout) for (const p of this.layout.placed.values()) out.push({ id: p.node.id, x: p.x, y: p.y, w: p.w, h: p.h });
+    return out;
+  }
+  /** 不管在不在视口里都要有 DOM 的节点：中心主题、选中的、正在编辑的、正在播的视频、搜索当前项、演示和复习当前的…… */
+  pinnedIds() {
+    const ids = /* @__PURE__ */ new Set();
+    const add = (n) => {
+      if (n) ids.add(n.id);
+    };
+    add(this.focusRoot ?? this.doc?.root);
+    add(this.primary);
+    add(this.editing);
+    if (this.selected.size <= 200) for (const n of this.selected) ids.add(n.id);
+    if (this.liveFrame) ids.add(this.liveFrame);
+    if (this.search && this.search.list.length) add(this.search.list[this.search.index]);
+    if (this.present) add(this.present.route[this.present.state.pos]);
+    add(this.mapReview?.node);
+    add(this.drag?.node);
+    add(this.widthHandleNode);
+    add(this.peekCallout);
+    add(this.editingCallout);
+    if (this.linkNode) ids.add(this.linkNode.id);
+    for (const id of this.keepDom) ids.add(id);
+    return ids;
+  }
+  wantedIds() {
+    const pinned = this.pinnedIds();
+    if (!this.layout) return pinned;
+    return selectWindow(this.placedRects(), this.viewNow(), pinned).ids;
+  }
+  /** 导出、打印这类要看到整张图的操作：临时把所有节点都建出来，做完回到只建视口附近的 */
+  async withAllNodes(fn) {
+    const was = this.virtual;
+    this.allNodes++;
+    try {
+      if (was) {
+        this.render();
+        await this.waitImages();
+      }
+      return await fn();
+    } finally {
+      this.allNodes--;
+      if (was && this.allNodes === 0) this.render();
+    }
+  }
+  /** 拆掉一个节点的 DOM（滚出视口） */
+  dropNodeEl(id, el) {
+    this.dropTable(id);
+    this.elSigs.delete(el);
+    this.elContent.delete(el);
+    this.lastPos.delete(el);
+    this.frames.delete(id);
+    this.dropMapPreviews(id);
+    this.alignedEls.delete(el);
+    this.naturalSizes.delete(id);
+    this.els.delete(id);
+    el.remove();
+  }
+  /** 新建出来的节点补上和别的节点一样的状态（背诵遮挡、复习点、演示明暗、跨级概要） */
+  decorateNew(ids) {
+    if (this.recite) this.applyRecite();
+    this.applyReviewDots();
+    for (const id of ids) {
+      const el = this.els.get(id);
+      if (!el) continue;
+      if (this.presentOn) {
+        el.classList.toggle("is-present-on", this.presentOn(id));
+        el.classList.toggle("is-present-ring", this.presentRings.includes(id));
+      }
+      if (this.xsumCovered.has(id)) el.classList.add("is-xsum-covered");
+      if (this.mapReview?.node?.id === id) el.classList.add("is-review-current");
+      const node = this.nodeById.get(id);
+      if (this.drag?.ghost && node && this.drag.subtree.has(node)) el.classList.add("is-dragging");
+    }
+  }
+  /** 量到一个节点的真实尺寸：记进尺寸缓存（图片还没加载完的不记，免得记下错的高度） */
+  recordSize(id, el, s) {
+    if (!this.virtual || !s.w || !s.h || !this.viewW || !this.el.isConnected) return;
+    for (const img of el.querySelectorAll("img")) if (!img.complete) return;
+    const key = this.sizeKeys.get(id);
+    if (!key) return;
+    const was = this.sizeStore.get(key);
+    if (was?.stored && (Math.abs(was.w - s.w) > 1 || Math.abs(was.h - s.h) > 1)) this.storedMismatch++;
+    this.sizeStore.setReal(key, s);
+  }
+  /** 排版用的尺寸：建了 DOM 的用量到的，没建的用缓存，再没有就估 */
+  applySizes(base) {
+    const m = new Map(this.naturalSizes);
+    if (this.virtual) {
+      this.sizeStore.beginPass();
+      for (const [id, node] of this.nodeById) {
+        if (m.has(id)) continue;
+        const key = this.sizeKeys.get(id);
+        const got = key ? this.sizeStore.get(key) : void 0;
+        if (got) {
+          m.set(id, { w: got.w, h: got.h });
+          continue;
+        }
+        const est = this.estimateNode(node, base);
+        if (key) this.sizeStore.setEstimate(key, est);
+        m.set(id, est);
+      }
+    }
+    this.baseSizes = m;
+    this.sizes = new Map(m);
+    this.alignWidths(base);
+  }
+  /** 从页面上每一层找一个普通的节点，读出字体、行高、内边距、最大宽度（估尺寸用） */
+  calibrateTiers(base) {
+    const sig = `${this.opts.theme}|${document.body.className}|${spacingScale}`;
+    if (sig !== this.tierSig) {
+      this.tierMetrics.clear();
+      this.tierSig = sig;
+    }
+    if (this.tierMetrics.size >= 4) return;
+    for (const [id, el] of this.els) {
+      const node = this.nodeById.get(id);
+      if (!node) continue;
+      const tier = Math.min(node.depth - base.depth, 3);
+      if (this.tierMetrics.has(tier)) continue;
+      if (node.textScale || el.matches(".has-width, .has-image, .has-table, .has-num, .has-frame, .has-progress-below") || el.querySelector(".mm-progress, .mm-math, .mm-toggle.is-folded")) continue;
+      const label = el.querySelector(".mm-label");
+      if (!label || !label.textContent) continue;
+      const cs = getComputedStyle(el);
+      const ls = getComputedStyle(label);
+      const px = parseFloat(ls.fontSize) || 14;
+      const lh = parseFloat(ls.lineHeight);
+      const num2 = (v) => parseFloat(v) || 0;
+      this.tierMetrics.set(tier, {
+        font: `${ls.fontStyle} ${ls.fontWeight} ${ls.fontSize} ${ls.fontFamily}`,
+        lineH: Number.isFinite(lh) ? lh : px * 1.5,
+        padX: num2(cs.paddingLeft) + num2(cs.paddingRight) + num2(cs.borderLeftWidth) + num2(cs.borderRightWidth),
+        padY: num2(cs.paddingTop) + num2(cs.paddingBottom) + num2(cs.borderTopWidth) + num2(cs.borderBottomWidth),
+        maxW: num2(cs.maxWidth),
+        minW: num2(cs.minWidth),
+        minH: num2(cs.minHeight),
+        px
+      });
+    }
+  }
+  /** 估一个没建 DOM、也没量过的节点的尺寸（建出来以后会量真实的） */
+  estimateNode(node, base) {
+    const tier = Math.min(node.depth - base.depth, 3);
+    const m = this.tierMetrics.get(tier) ?? this.tierMetrics.get(Math.min(tier + 1, 3)) ?? this.tierMetrics.get(Math.max(tier - 1, 0)) ?? [...this.tierMetrics.values()][0];
+    if (!m) return { w: 160, h: 36 };
+    const scale = node.textScale ?? 1;
+    const metrics = { ...m, lineH: m.lineH * scale, px: m.px * scale, maxW: node.width ?? m.maxW };
+    if (!this.measureCtx) this.measureCtx = createEl("canvas").getContext("2d");
+    const ctx = this.measureCtx;
+    const font = scale === 1 ? m.font : m.font.replace(/\b[\d.]+px\b/, `${m.px * scale}px`);
+    const measure = (s2) => {
+      if (!ctx) return s2.length * metrics.px * 0.6;
+      if (ctx.font !== font) ctx.font = font;
+      return ctx.measureText(s2).width;
+    };
+    const s = estimateSize(node.text, metrics, measure);
+    if (node.table) return { w: Math.max(s.w, 320), h: s.h + 40 + 30 * (node.note.match(/^\s*\|/gm)?.length ?? 3) };
+    const img = /!\[\[[^\]|]*\|(\d+)(?:x(\d+))?\]\]/.exec(node.text);
+    if (img) {
+      const w = Number(img[1]);
+      const h = img[2] ? Number(img[2]) : Math.round(w * 0.66);
+      return { w: Math.max(s.w, w + metrics.padX), h: s.h + h };
+    }
+    if (/!\[/.test(node.text)) return { w: Math.max(s.w, 260), h: s.h + 180 };
+    return node.width ? { w: node.width, h: s.h } : s;
+  }
+  /**
+   * 按现在的视口补建 / 拆掉节点 DOM。新建的量出真实尺寸，和排版用的不一样就以屏幕上一个节点为锚重新排。
+   * 返回布局有没有变（调用方据此重画连线）
+   */
+  syncWindow() {
+    if (!this.virtual || !this.layout || !this.doc) return false;
+    let relaid = false;
+    for (let pass = 0; pass < 3; pass++) {
+      const { ids, covered } = selectWindow(this.placedRects(), this.viewNow(), this.pinnedIds());
+      this.covered = covered;
+      for (const [id, el] of [...this.els]) if (!ids.has(id)) this.dropNodeEl(id, el);
+      const made = [];
+      for (const id of ids) {
+        if (this.els.has(id)) continue;
+        const node = this.nodeById.get(id);
+        const el = node ? this.buildOne?.(node) : null;
+        if (el) made.push([id, el]);
+      }
+      if (!made.length) break;
+      this.opts.host?.afterRender?.();
+      this.decorateNew(made.map(([id]) => id));
+      let changed = false;
+      for (const [id, el] of made) {
+        const s = { w: el.offsetWidth, h: el.offsetHeight };
+        this.naturalSizes.set(id, s);
+        this.recordSize(id, el, s);
+        const used = this.baseSizes.get(id);
+        if (!used || Math.abs(used.w - s.w) > 0.5 || Math.abs(used.h - s.h) > 0.5) changed = true;
+      }
+      if (this.storedMismatch >= 3) {
+        this.storedMismatch = 0;
+        this.sizeStore.dropStored();
+        changed = true;
+      }
+      if (!changed) {
+        for (const [id, el] of made) {
+          const used = this.sizes.get(id);
+          const nat = this.naturalSizes.get(id);
+          if (used && nat && used.w > nat.w + 0.5) {
+            el.setCssStyles({ width: `${used.w}px` });
+            this.alignedEls.add(el);
+          }
+        }
+        break;
+      }
+      this.relayoutAnchored();
+      relaid = true;
+    }
+    return relaid;
+  }
+  /** 尺寸变了重新排版：屏幕上的一个节点（选中的，或者离中心最近的）位置不动 */
+  relayoutAnchored() {
+    if (!this.layout || !this.layoutArgs || !this.doc) return;
+    const base = this.focusRoot ?? this.doc.root;
+    const before = this.layout.placed;
+    const anchor = pickAnchor(before, this.els.keys(), this.primary?.id ?? null, this.viewNow());
+    const a0 = anchor ? before.get(anchor) : void 0;
+    this.applySizes(base);
+    this.layout = layoutMap(base, ...this.layoutArgs);
+    const a1 = anchor ? this.layout.placed.get(anchor) : void 0;
+    if (a0 && a1 && (a0.x !== a1.x || a0.y !== a1.y)) this.shiftView((a0.x - a1.x) * this.k, (a0.y - a1.y) * this.k);
+  }
+  /** 镜头平移（正在拖着平移的手势也跟着挪，不然下一下 pointermove 又弹回去） */
+  shiftView(dx, dy) {
+    this.tx += dx;
+    this.ty += dy;
+    if (this.pan) {
+      this.pan.tx += dx;
+      this.pan.ty += dy;
+    }
+    this.applyTransform();
+  }
+  /** 平移缩放后：视口出了已建范围才补建（下一帧做，一帧里挪多少下都只做一次） */
+  scheduleWindowCheck() {
+    if (!this.virtual || this.windowFrame !== null) return;
+    this.windowFrame = this.el.win.requestAnimationFrame(() => {
+      this.windowFrame = null;
+      this.refreshWindow(false);
+    });
+  }
+  refreshWindow(force) {
+    if (!this.virtual || !this.layout || !this.doc) return;
+    if (!force && !needsRefresh(this.covered, this.viewNow())) return;
+    if (this.drag?.live) return;
+    this.syncWindow();
+    this.drawLayout();
+  }
+  scheduleIdleMeasure(delay = 0) {
+    if (!this.virtual || this.idleHandle) return;
+    const w = this.el.win;
+    const run = (d) => {
+      this.idleHandle = null;
+      this.measureIdle(d);
+    };
+    if (!delay && w.requestIdleCallback) this.idleHandle = { id: w.requestIdleCallback(run, { timeout: 1500 }), idle: true };
+    else this.idleHandle = { id: w.setTimeout(() => run({ timeRemaining: () => 10 }), delay || 50), idle: false };
+  }
+  cancelIdleMeasure() {
+    const h = this.idleHandle;
+    if (!h) return;
+    const w = this.el.win;
+    if (h.idle) w.cancelIdleCallback?.(h.id);
+    else w.clearTimeout(h.id);
+    this.idleHandle = null;
+  }
+  /** 节点在这次补量里量不了：要联网的、尺寸要等加载完才知道的 */
+  idleSkips(node) {
+    return /!\[|<iframe|<video|<audio|<img/i.test(node.text);
+  }
+  /**
+   * 空闲时一小批一小批地把视口外、还没量过的节点建出来量完再拆掉（每批不超过约 10ms），
+   * 量到的和排版用的不一样就以屏幕上的节点为锚重新排；全部量完通知存到本机
+   */
+  measureIdle(deadline) {
+    if (!this.virtual || !this.layout || !this.doc || !this.buildOne || !this.el.isConnected || !this.viewW) return;
+    if (this.editing || this.drag || this.pan || this.marquee || this.present?.anim) {
+      this.scheduleIdleMeasure(400);
+      return;
+    }
+    const start = performance.now();
+    const made = [];
+    let more = false;
+    for (const [id, node] of this.nodeById) {
+      if (this.els.has(id)) continue;
+      const key = this.sizeKeys.get(id);
+      if (!key || this.idleSkip.has(key)) continue;
+      if (this.sizeStore.get(key)?.real) continue;
+      if (this.idleSkips(node)) {
+        this.idleSkip.add(key);
+        continue;
+      }
+      if (made.length >= 40 || performance.now() - start > 10 || deadline.timeRemaining() < 2) {
+        more = true;
+        break;
+      }
+      const el = this.buildOne(node);
+      if (el) {
+        el.addClass("mm-idle-measure");
+        made.push([id, el]);
+      }
+    }
+    if (made.length) {
+      this.opts.host?.afterRender?.();
+      if (this.recite) this.applyRecite();
+      for (const [id, el] of made) {
+        const s = { w: el.offsetWidth, h: el.offsetHeight };
+        const key = this.sizeKeys.get(id);
+        if (key && s.w && s.h && [...el.querySelectorAll("img")].every((i) => i.complete)) {
+          this.sizeStore.setReal(key, s);
+          const used = this.baseSizes.get(id);
+          if (!used || Math.abs(used.w - s.w) > 0.5 || Math.abs(used.h - s.h) > 0.5) this.idleChanged = true;
+        } else if (key) this.idleSkip.add(key);
+      }
+      for (const [id, el] of made) this.dropNodeEl(id, el);
+    }
+    const now = performance.now();
+    if (this.idleChanged && (!more || now - this.idleRelaidAt > 300)) {
+      this.idleChanged = false;
+      this.idleRelaidAt = now;
+      this.relayoutAnchored();
+      this.syncWindow();
+      this.drawLayout();
+    }
+    if (more || made.length) this.scheduleIdleMeasure();
+    else if (this.sizeStore.dirty) this.opts.sizeCache?.changed();
+  }
+  sizesDirty() {
+    return this.virtual && this.sizeStore.dirty;
+  }
+  /** 这张图现在用到的真实尺寸（存到本机用）；不是大图返回 null */
+  sizesForSave() {
+    if (!this.virtual) return null;
+    this.sizeStore.dirty = false;
+    return this.sizeStore.dump(this.sizeKeys.values());
   }
   drawRels() {
     const layout = this.layout;
@@ -23653,7 +24411,7 @@ var MindMapCanvas = class _MindMapCanvas {
   }
   /** 选中节点并把它平滑移到画布中间（关联线的「跳到起点 / 终点」） */
   jumpToNode(node) {
-    if (!this.els.has(node.id)) return;
+    if (!this.nodeById.has(node.id)) return;
     this.activateRel(null);
     this.select(node);
     this.centerOn(node, true);
@@ -23921,7 +24679,7 @@ var MindMapCanvas = class _MindMapCanvas {
       }
       const attrs2 = { x: String(round2(b.x)), y: String(round2(b.y)), width: String(round2(b.w)), height: String(round2(b.h)) };
       for (const [k, v] of Object.entries(attrs2)) if (rect.getAttribute(k) !== v) rect.setAttribute(k, v);
-      const branch = this.els.get(b.start.id)?.dataset.branch;
+      const branch = this.branchById.get(b.start.id);
       const color = branch !== void 0 ? `var(--mm-branch-${branch})` : "";
       if (rect.style.getPropertyValue("--mm-box-color") !== color) rect.style.setProperty("--mm-box-color", color);
       if (rect.style.display) rect.setCssStyles({ display: "" });
@@ -24551,7 +25309,7 @@ var MindMapCanvas = class _MindMapCanvas {
     const c = start ? this.layout?.crosses?.find((x) => x.start === start) : void 0;
     const next = /* @__PURE__ */ new Set();
     if (c) {
-      for (const n of crossCovered(c.a, c.b)) if (this.els.has(n.id)) next.add(n.id);
+      for (const n of crossCovered(c.a, c.b)) if (this.nodeById.has(n.id)) next.add(n.id);
     }
     for (const id of this.xsumCovered) if (!next.has(id)) this.els.get(id)?.classList.remove("is-xsum-covered");
     for (const id of next) this.els.get(id)?.classList.add("is-xsum-covered");
@@ -24917,7 +25675,7 @@ var MindMapCanvas = class _MindMapCanvas {
       const el = this.calloutEls.get(c.node.id);
       const p = layout.placed.get(c.node.id);
       if (!el || !p) continue;
-      const branch = this.els.get(c.node.id)?.dataset.branch;
+      const branch = this.branchById.get(c.node.id);
       const fill = c.node.calloutColor;
       const fillVar = !fill ? "" : COLOR_NAMES.includes(fill) ? `var(--mm-c-${fill})` : fill;
       const color = fillVar || (branch !== void 0 ? `var(--mm-branch-${branch})` : "");
@@ -25621,6 +26379,7 @@ var MindMapCanvas = class _MindMapCanvas {
   }
   applyTransform() {
     this.viewport.style.transform = `translate(${this.tx}px, ${this.ty}px) scale(${this.k})`;
+    this.scheduleWindowCheck();
     this.placeMinimapFrame();
     this.holdLayer();
     this.updateZoomLabel();
@@ -26718,6 +27477,8 @@ var MindMapCanvas = class _MindMapCanvas {
     const p = this.present;
     if (!p) return;
     this.present = null;
+    this.presentOn = null;
+    this.presentRings = [];
     if (p.anim) this.el.win.cancelAnimationFrame(p.anim);
     p.cleanup();
     p.bar.remove();
@@ -26789,6 +27550,8 @@ var MindMapCanvas = class _MindMapCanvas {
       });
     }
     const on = (id) => !normal || !!id && normal.has(id);
+    this.presentOn = (id) => on(id);
+    this.presentRings = look.rings;
     this.el.classList.toggle("is-present-all", !normal);
     for (const [id, el] of this.els) {
       el.classList.toggle("is-present-on", on(id));
@@ -26980,10 +27743,9 @@ var MindMapCanvas = class _MindMapCanvas {
       };
       for (const p of layout.placed.values()) {
         const a = toMini(b, s, p.x, p.y, mm.o);
-        const el = this.els.get(p.node.id);
         const root = !p.node.parent;
         ctx.globalAlpha = root ? 1 : 0.8;
-        ctx.fillStyle = root ? muted : colorOf(el?.dataset.branch);
+        ctx.fillStyle = root ? muted : colorOf(this.branchById.get(p.node.id));
         ctx.fillRect(a.x, a.y, Math.max(1.5, p.w * s), Math.max(1.5, p.h * s));
       }
       ctx.globalAlpha = 1;
@@ -28156,6 +28918,7 @@ ${t("review.tipCurrent")}` : tips[i], "fixed", "bottom");
         this.primary = node;
       }
     }
+    if (node && this.virtual && this.layout && !this.els.has(node.id) && this.nodeById.has(node.id)) this.refreshWindow(true);
     this.syncSelectionClasses();
   }
   /**
@@ -28185,7 +28948,7 @@ ${t("review.tipCurrent")}` : tips[i], "fixed", "bottom");
     if (!this.doc) return;
     this.selected.clear();
     walkMap(this.doc.root, (n) => {
-      if (n.depth > 0 && this.els.has(n.id)) this.selected.add(n);
+      if (n.depth > 0 && this.nodeById.has(n.id)) this.selected.add(n);
     });
     this.primary = this.primary && this.selected.has(this.primary) ? this.primary : [...this.selected][0] ?? null;
     this.syncSelectionClasses();
@@ -32157,7 +32920,7 @@ ${rest}` : source, node.kind === "list");
       const el = this.noteEls.get(c.node.id);
       const p = layout.placed.get(c.node.id);
       if (!el || !p) continue;
-      const branch = this.els.get(c.node.id)?.dataset.branch;
+      const branch = this.branchById.get(c.node.id);
       const color = branch !== void 0 ? `var(--mm-branch-${branch})` : "";
       if (el.style.getPropertyValue("--mm-note-color") !== color) {
         if (color) el.style.setProperty("--mm-note-color", color);
@@ -32919,6 +33682,13 @@ ${rest}` : source, node.kind === "list");
     save?.();
   }
 };
+function edgeInRect(a, b, r3) {
+  const x1 = Math.min(a.x, b.x);
+  const y1 = Math.min(a.y, b.y);
+  const x2 = Math.max(a.x + a.w, b.x + b.w);
+  const y2 = Math.max(a.y + a.h, b.y + b.h);
+  return x1 < r3.x + r3.w && x2 > r3.x && y1 < r3.y + r3.h && y2 > r3.y;
+}
 
 // src/settings.ts
 var import_obsidian13 = require("obsidian");
@@ -35220,6 +35990,7 @@ var DEFAULT_SETTINGS = {
   colorMemory: { last: {}, recent: {} },
   wheelAction: "pan",
   minimap: "auto",
+  virtualize: true,
   leftDrag: "pan",
   editCaret: "select",
   autoPair: false,
@@ -35379,6 +36150,8 @@ var MindMapSettingTab = class extends import_obsidian13.PluginSettingTab {
         return redrawAllCanvases();
       case "minimap":
         return refreshAllMinimaps();
+      case "virtualize":
+        return redrawAllCanvases();
       case "embedToolbar":
         p.applyEmbedToolbar();
         refreshAllBars();
@@ -35444,6 +36217,7 @@ var MindMapSettingTab = class extends import_obsidian13.PluginSettingTab {
           toggle("rememberViewport", t("settings.rememberViewport.name"), t("settings.rememberViewport.desc")),
           toggle("rememberView", t("settings.rememberView.name"), t("settings.rememberView.desc")),
           dropdown("minimap", t("settings.minimap.name"), t("settings.minimap.desc"), { auto: t("settings.minimap.auto"), always: t("settings.minimap.always"), never: t("settings.minimap.never") }, ["minimap", "overview", "\u7F29\u7565\u56FE", "\u5BFC\u822A", "\u5168\u5C40"]),
+          toggle("virtualize", t("settings.virtualize.name"), t("settings.virtualize.desc"), ["performance", "\u6027\u80FD", "\u5361", "\u6162", "\u5927\u56FE", "large"]),
           toggle("whatsNew", t("settings.whatsNew.name"), t("settings.whatsNew.desc"), ["update", "changelog", "\u66F4\u65B0", "\u65B0\u529F\u80FD"]),
           dropdown("touchToggles", t("settings.touchToggles.name"), t("settings.touchToggles.desc"), { always: t("settings.touchToggles.always"), selected: t("settings.touchToggles.selected") }, ["fold", "\u6298\u53E0", "\u6309\u94AE", "touch", "\u624B\u673A", "\u5E73\u677F"]),
           dropdown("defaultStructure", t("settings.structure.name"), t("settings.structure.desc"), Object.fromEntries(STRUCTURES.map((x) => [x.id, x.label])), ["layout", "\u5E03\u5C40"]),
@@ -37478,6 +38252,9 @@ var MindMapView = class extends import_obsidian16.TextFileView {
     this.pendingLine = null;
     this.viewportTimer = null;
     this.restoringViewport = false;
+    /** 大图节点尺寸缓存：读文件前先从本机读进内存，画布第一次排版就能用上 */
+    this.sizesFor = null;
+    this.sizesTimer = null;
     /** 今天这张图的到期数（工具栏「复习 N」、小绿点、右键「复习这个分支」用） */
     this.reviewDue = null;
     this.unsubReview = null;
@@ -37862,6 +38639,8 @@ var MindMapView = class extends import_obsidian16.TextFileView {
       crossGuides: () => this.plugin.settings.crossGuides,
       crossHover: () => this.plugin.settings.crossHover,
       presentLeaves: () => this.plugin.settings.presentLeaves,
+      virtualize: () => this.plugin.settings.virtualize !== false,
+      sizeCache: { take: () => this.takeSizes(), changed: () => this.sizesChanged() },
       minimap: () => this.plugin.settings.minimap,
       hideSyntax: () => this.plugin.settings.hideSyntax,
       widthHandleOnHover: () => this.plugin.settings.widthHandleOnHover,
@@ -37976,8 +38755,31 @@ var MindMapView = class extends import_obsidian16.TextFileView {
       }
     };
   }
+  async onLoadFile(file) {
+    await this.plugin.sizeDB.preload(file.path);
+    this.sizesFor = file.path;
+    return super.onLoadFile(file);
+  }
+  takeSizes() {
+    const p = this.sizesFor;
+    if (!p || this.file?.path !== p) return null;
+    this.sizesFor = null;
+    return this.plugin.sizeDB.get(p, this.plugin.sizeEnv());
+  }
+  /** 量到了新尺寸：攒 2 秒存一次 */
+  sizesChanged() {
+    if (this.sizesTimer !== null) window.clearTimeout(this.sizesTimer);
+    this.sizesTimer = window.setTimeout(() => this.saveSizesNow(), 2e3);
+  }
+  saveSizesNow() {
+    if (this.sizesTimer !== null) window.clearTimeout(this.sizesTimer);
+    this.sizesTimer = null;
+    const sizes = this.canvas?.sizesDirty() ? this.canvas.sizesForSave() : null;
+    if (sizes && this.file) this.plugin.sizeDB.put(this.file.path, this.plugin.sizeEnv(), sizes);
+  }
   /** 卸载前把正在输入的内容提交，Obsidian 随后会 save(true) 写盘 */
   async onUnloadFile(file) {
+    this.saveSizesNow();
     if (this.canvas?.isPresenting()) this.canvas.endPresent();
     this.rememberViewportNow();
     this.canvas?.flush();
@@ -39054,23 +39856,23 @@ ${t("review.tipCurrent")}` : tip, { placement: "top" });
     const body = createDiv({ cls: `ggmm-rv-body is-${card.kind}` });
     if (card.kind === "cloze") {
       const q = body.createDiv({ cls: "ggmm-rv-q" });
-      await this.md(q, displayText(n.text), file.path);
+      await this.md(q, displayText2(n.text), file.path);
       for (const m of q.querySelectorAll("mark")) m.addClass(back ? "ggmm-rv-reveal" : "ggmm-rv-mask");
       if (back && n.note) await this.extra(body, n.note, file.path);
     } else if (card.kind === "answer") {
       const parent = n.parent;
       const q = body.createDiv({ cls: "ggmm-rv-q" });
-      await this.md(q, displayText(parent.text), file.path);
+      await this.md(q, displayText2(parent.text), file.path);
       if (back) {
         body.createEl("hr", { cls: "ggmm-rv-hr" });
         const a = body.createDiv({ cls: "ggmm-rv-a" });
-        await this.md(a, displayText(n.text), file.path);
+        await this.md(a, displayText2(n.text), file.path);
         await this.subtree(body, n, file.path);
       }
     } else {
       const quiz = body.createDiv({ cls: "ggmm-rv-quiz" });
       const stem = quiz.createDiv({ cls: "ggmm-rv-stem" });
-      await this.md(stem, displayText(n.text), file.path);
+      await this.md(stem, displayText2(n.text), file.path);
       stem.createSpan({ cls: "ggmm-rv-badge", text: t(isMultiChoice(n) ? "review.multi" : "review.single") });
       for (const o of n.children) {
         const state = taskState(o.text);
@@ -39080,7 +39882,7 @@ ${t("review.tipCurrent")}` : tip, { placement: "top" });
         const box = opt.createSpan({ cls: "ggmm-rv-box" });
         if (back && state === "done") (0, import_obsidian17.setIcon)(box, "check");
         const txt = opt.createDiv({ cls: "ggmm-rv-opttext" });
-        await this.md(txt, displayText(o.text), file.path);
+        await this.md(txt, displayText2(o.text), file.path);
         if (back) await this.subtree(txt, o, file.path);
       }
       if (back && n.note) await this.extra(body, n.note, file.path);
@@ -40475,6 +41277,7 @@ var XmindView = class extends import_obsidian20.FileView {
     this.addAction(MARKDOWN_ICON, t("xmind.convert"), () => void this.convert());
     const host = this.contentEl.createDiv();
     this.canvas = new MindMapCanvas(host, {
+      virtualize: () => this.plugin.settings.virtualize !== false,
       structure: this.plugin.settings.defaultStructure,
       theme: this.plugin.settings.defaultTheme,
       editable: false,
@@ -40650,6 +41453,7 @@ var MindMapEmbed = class extends import_obsidian21.Component {
       const wrap2 = this.ctx.containerEl.createDiv({ cls: "mm-codeblock" });
       this.wrap = wrap2;
       this.canvas = new MindMapCanvas(wrap2, {
+        virtualize: () => settings.virtualize !== false,
         structure: isStructure(structure) ? structure : settings.defaultStructure,
         theme: isThemeId(theme) ? theme : settings.defaultTheme,
         edge: edgeFromFrontmatter(fm),
@@ -41088,6 +41892,10 @@ var MindMapPlugin = class extends import_obsidian22.Plugin {
     /** 脑图笔记临时以 Markdown 打开时，标签页右上角那个「以思维导图打开」按钮 */
     this.mapButtons = /* @__PURE__ */ new Map();
     this.mathReady = false;
+    /** 大图节点尺寸的本机缓存（每个库一份） */
+    this.sizeDB = new SizeCacheDB(`gogoga-mindmap-sizes-${this.app.appId ?? "vault"}`);
+    /** 节点里的行内公式：同一段 tex 只渲染一次，之后克隆（大图打开、滚动时省掉重复的 MathJax） */
+    this.mathCache = new MathCache();
     this.propertyIcons = null;
     /** 备注里的表格由 gogoga Table 画：它太旧时格子里选中文字不出格式栏（群友装着 0.19.2，以为高亮没修好）。每次启动只提示一次 */
     this.oldTableWarned = false;
@@ -41156,6 +41964,16 @@ var MindMapPlugin = class extends import_obsidian22.Plugin {
     };
     /** 上次从脑图打开链接用的右侧分屏：还开着就接着用，免得每点一个链接多分一屏 */
     this.linkLeaf = null;
+  }
+  /**
+   * 会影响节点大小的环境：插件版本、全部设置、Obsidian 主题和 CSS 片段、亮暗色。
+   * 对不上时本机存的尺寸整份不用（页面上量到不一样也会自己作废，这里先挡掉明显的）
+   */
+  sizeEnv() {
+    const css = this.app.customCss;
+    return hashKey(
+      JSON.stringify([this.manifest.version, this.settings, css?.theme ?? "", [...css?.enabledSnippets ?? []].sort(), document.body.hasClass("theme-dark")])
+    );
   }
   warnOldTablePlugin() {
     if (this.oldTableWarned) return;
@@ -41998,7 +42816,9 @@ var MindMapPlugin = class extends import_obsidian22.Plugin {
     const proto = import_obsidian22.WorkspaceLeaf.prototype;
     const plugin = this;
     const original = Object.getOwnPropertyDescriptor(proto, "setViewState").value;
-    proto.setViewState = function(state, eState) {
+    let active = true;
+    const wrapper = function(state, eState) {
+      if (!active) return original.call(this, state, eState);
       const file = state?.state?.file;
       const current2 = this.view;
       const alreadyMarkdown = this.view?.getViewType() === "markdown" && current2?.file?.path === file;
@@ -42009,8 +42829,10 @@ var MindMapPlugin = class extends import_obsidian22.Plugin {
       }
       return original.call(this, state, eState);
     };
+    proto.setViewState = wrapper;
     this.register(() => {
-      proto.setViewState = original;
+      active = false;
+      if (proto.setViewState === wrapper) proto.setViewState = original;
     });
   }
   reuseOpenMindMap(leaf, path, eState) {
@@ -42672,6 +43494,7 @@ var MindMapPlugin = class extends import_obsidian22.Plugin {
       })
     );
     this.registerEvent(this.app.vault.on("rename", (f, old) => void this.review.renamed(old, f.path)));
+    this.registerEvent(this.app.vault.on("rename", (f, old) => void this.sizeDB.rename(old, f.path)));
     this.registerEvent(this.app.vault.on("delete", (f) => this.review.forget(f.path)));
     this.registerInterval(window.setInterval(() => this.review.changed(), 6e4));
     this.app.workspace.onLayoutReady(() => {
@@ -43117,6 +43940,7 @@ ${topics}`;
         });
       };
       const canvas = new MindMapCanvas(wrap2, {
+        virtualize: () => this.settings.virtualize !== false,
         structure: isStructure(structure) ? structure : this.settings.defaultStructure,
         theme: isThemeId(theme) ? theme : this.settings.defaultTheme,
         edge: edgeFromFrontmatter((k) => frontmatterValue(doc.frontmatter, k)),
@@ -43305,6 +44129,7 @@ ${topics}`;
         };
         const canvas = new MindMapCanvas(host, {
           ...this.blockCanvasOptions(),
+          virtualize: () => this.settings.virtualize !== false,
           structure: isStructure(structure) ? structure : this.settings.defaultStructure,
           theme: isThemeId(theme) ? theme : this.settings.defaultTheme,
           edge: edgeFromFrontmatter((k) => frontmatterValue(doc.frontmatter, k)),
@@ -43594,7 +44419,7 @@ ${topics}`;
       renderMath: (tex) => {
         if (!this.mathReady) return null;
         try {
-          return (0, import_obsidian22.renderMath)(tex, false);
+          return this.mathCache.get(tex, (t3) => (0, import_obsidian22.renderMath)(t3, false));
         } catch {
           return null;
         }

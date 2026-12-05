@@ -26,6 +26,7 @@
   },
   "wheelAction": "pan",
   "minimap": "auto",
+  "virtualize": true,
   "leftDrag": "pan",
   "editCaret": "end",
   "autoPair": false,
@@ -122,5 +123,5 @@
   "embedZoom": {
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/eine neue Wohnung Einladung.md|语言学习/德语/学习记录日记-技巧/Lerntagbuch/eine neue Wohnung Einladung.md#": 0.2
   },
-  "lastSeenVersion": "1.10.0"
+  "lastSeenVersion": "1.11.0"
 }
