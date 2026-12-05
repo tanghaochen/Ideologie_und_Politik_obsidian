@@ -1,0 +1,25 @@
+{
+  "version": "2.0",
+  "lastModified": 1796486511379,
+  "highlights": {
+    "highlight-577f63b4-459f-4f95-9794-eba2ecc41952": {
+      "text": "andere stärker unter Druck als",
+      "position": 1588,
+      "created": 1796486399933,
+      "updated": 1796486399933,
+      "backgroundColor": "var(--text-highlight-bg, #ffeb3b)",
+      "syntax": "markdown",
+      "contextBefore": "ährend viele Mitarbeiter die neue Freiheit positiv bewerteten, ==fühlten== sich",
+      "contextAfter": "zuvor.⁹ Einige berichteten, dass sie nun häufiger ==spätabends== Nachrichten vo",
+      "textFingerprint": "andere stärker unter Druck als",
+      "comments": [
+        {
+          "id": "comment-1796486399933-3p3owx4g3",
+          "content": "这种表达倒是没学过，只学过比较级直接加als, 中间还能夹东西吗？",
+          "created": 1796486399933,
+          "updated": 1796486399933
+        }
+      ]
+    }
+  }
+}

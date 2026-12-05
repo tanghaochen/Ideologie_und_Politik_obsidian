@@ -19,7 +19,7 @@ Die Geschäftsleitung versprach sich davon nicht nur zufriedenere Mitarbeiter, s
 > 6. 比如说，早上特别能集中精力工作的人，就不应该再被迫在某个固定时间出现在办公室。
 > 7. 同时人们还希望，私人事务与工作任务能够更容易地彼此协调。
 
-Nach sechs Monaten wurde eine erste Umfrage durchgeführt.⁸ Dabei zeigte sich ein überraschendes Ergebnis: Während viele Mitarbeiter die neue Freiheit positiv bewerteten, ==fühlten== sich ==andere stärker unter Druck als== zuvor.⁹ Einige berichteten, dass sie nun häufiger spätabends Nachrichten von Kollegen erhielten.¹⁰ Obwohl niemand ausdrücklich verpflichtet war, außerhalb seiner Arbeitszeit zu antworten, entstand bei manchen das Gefühl, ständig erreichbar sein zu müssen.¹¹
+Nach sechs Monaten wurde eine erste Umfrage durchgeführt.⁸ Dabei zeigte sich ein überraschendes Ergebnis: Während viele Mitarbeiter die neue Freiheit positiv bewerteten, ==fühlten== sich ==andere stärker unter Druck als== zuvor.⁹ Einige berichteten, dass sie nun häufiger ==spätabends== Nachrichten von Kollegen erhielten.¹⁰ Obwohl niemand ausdrücklich verpflichtet war, außerhalb seiner Arbeitszeit zu antworten, entstand bei manchen das ==Gefühl==, ==ständig== erreichbar sein zu müssen.¹¹
 
 > [!quote]- 译文
 > 8. 六个月后进行了一次首次问卷调查。
@@ -27,7 +27,7 @@ Nach sechs Monaten wurde eine erste Umfrage durchgeführt.⁸ Dabei zeigte sich 
 > 10. 有些人报告说，他们现在更频繁地在深夜收到同事的消息。
 > 11. 尽管没有人被明确规定要在工作时间之外回复，但有些人还是产生了必须时刻保持可联系的感觉。
 
-Ein weiteres Problem ==betraf== die Zusammenarbeit zwischen den Abteilungen.¹² Da nicht mehr alle zur gleichen Zeit arbeiteten, war es manchmal schwierig, kurzfristig einen gemeinsamen Termin zu finden.¹³ Besonders ==neue Mitarbeiter== hatten Schwierigkeiten, erfahrene Kollegen um Hilfe zu bitten, wenn diese gerade nicht erreichbar waren.¹⁴
+Ein weiteres Problem ==betraf== die Zusammenarbeit zwischen den Abteilungen.¹² Da nicht mehr alle zur gleichen Zeit arbeiteten, war es manchmal schwierig, kurzfristig einen ==gemeinsamen== Termin zu finden.¹³ Besonders ==neue Mitarbeiter== hatten Schwierigkeiten, erfahrene Kollegen um Hilfe zu bitten, wenn diese gerade nicht erreichbar waren.¹⁴
 
 > [!quote]- 译文
 > 12. 另一个问题涉及部门之间的合作。
