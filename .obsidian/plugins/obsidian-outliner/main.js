@@ -109,7 +109,6 @@ function foldInside(view, from, to) {
 class MyEditor {
     constructor(e) {
         this.e = e;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         this.view = this.e.cm;
     }
     getCursor() {
@@ -1599,16 +1598,20 @@ function getEditorViewFromHTMLElement(e) {
 }
 function isClickOnBullet(e) {
     let el = e.target;
+    let onHandle = false;
     while (el) {
+        // Native folding is a separate action, including its SVG children.
+        if (el.classList.contains("cm-fold-indicator")) {
+            return false;
+        }
         if (el.classList.contains("cm-formatting-list") ||
-            el.classList.contains("cm-fold-indicator") ||
             el.classList.contains("task-list-item-checkbox") ||
             el.hasAttribute("data-outliner-drag-handle")) {
-            return true;
+            onHandle = true;
         }
         el = el.parentElement;
     }
-    return false;
+    return onHandle;
 }
 function getEventDocument(e) {
     const target = e.target;
@@ -2667,7 +2670,6 @@ class SystemInfoModal extends obsidian.Modal {
     onOpen() {
         return __awaiter(this, void 0, void 0, function* () {
             this.titleEl.setText("System Information");
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const app = this.app;
             const data = {
                 process: {
@@ -3302,7 +3304,6 @@ class Logger {
 }
 
 function getHiddenObsidianConfig(app) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return app.vault.config;
 }
 class ObsidianSettings {

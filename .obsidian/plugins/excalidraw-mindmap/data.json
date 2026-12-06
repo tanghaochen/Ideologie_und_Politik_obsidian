@@ -1,0 +1,130 @@
+{
+  "showPanelOnDesktop": true,
+  "panelPosition": "bottom",
+  "panelStyle": "default",
+  "allowDeleteCentralTopic": false,
+  "arrows": false,
+  "structure": "right",
+  "autoAlign": true,
+  "theme": "custom",
+  "themes": [
+    {
+      "id": "custom",
+      "name": "Custom",
+      "colors": {
+        "central": {
+          "text": "#ffffff",
+          "border": "#1e1e1e",
+          "fill": "#1e1e1e"
+        },
+        "topicText": "#1e1e1e",
+        "summary": {
+          "text": "#1e1e1e",
+          "border": "#1e1e1e",
+          "fill": "#ffffff"
+        },
+        "boundary": {
+          "line": "#868e96",
+          "fill": "#e9ecef",
+          "title": "#1e1e1e",
+          "titleFill": "#adb5bd"
+        },
+        "relationship": {
+          "line": "#495057",
+          "text": "#495057"
+        },
+        "callout": {
+          "text": "#ffffff",
+          "fill": "#e8590c"
+        },
+        "highlight": {
+          "text": "#1e1e1e",
+          "fill": "#ffd43b"
+        },
+        "branches": [
+          {
+            "stroke": "#e03131",
+            "fill": "#ffc9c9"
+          },
+          {
+            "stroke": "#1971c2",
+            "fill": "#a5d8ff"
+          },
+          {
+            "stroke": "#2f9e44",
+            "fill": "#b2f2bb"
+          },
+          {
+            "stroke": "#f08c00",
+            "fill": "#ffec99"
+          },
+          {
+            "stroke": "#9c36b5",
+            "fill": "#eebefa"
+          },
+          {
+            "stroke": "#0c8599",
+            "fill": "#99e9f2"
+          }
+        ]
+      }
+    }
+  ],
+  "shortcuts": {
+    "addChild": [
+      "Tab",
+      "Insert"
+    ],
+    "addSibling": [
+      "Enter"
+    ],
+    "addSiblingAbove": [
+      "Shift+Enter"
+    ],
+    "edit": [
+      "F2",
+      "Space"
+    ],
+    "editNote": [
+      "Mod+Shift+N"
+    ],
+    "finishEditing": [
+      "Enter"
+    ],
+    "remove": [
+      "Delete",
+      "Backspace"
+    ],
+    "duplicate": [
+      "Mod+D"
+    ],
+    "toggleFold": [
+      "Mod+/"
+    ],
+    "selectUp": [
+      "ArrowUp"
+    ],
+    "selectDown": [
+      "ArrowDown"
+    ],
+    "selectLeft": [
+      "ArrowLeft"
+    ],
+    "selectRight": [
+      "ArrowRight"
+    ],
+    "moveUp": [
+      "Alt+ArrowUp"
+    ],
+    "moveDown": [
+      "Alt+ArrowDown"
+    ],
+    "levelLeft": [
+      "Alt+ArrowLeft"
+    ],
+    "levelRight": [
+      "Alt+ArrowRight"
+    ]
+  },
+  "askKind": false
+}

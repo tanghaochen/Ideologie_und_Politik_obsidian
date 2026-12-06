@@ -1,8 +1,13 @@
 "use strict";
+var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __commonJS = (cb, mod) => function __require() {
+  return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+};
 var __export = (target, all) => {
   for (var name in all)
     __defProp(target, name, { get: all[name], enumerable: true });
@@ -15,7 +20,6435 @@ var __copyProps = (to, from, except, desc) => {
   }
   return to;
 };
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  // If the importer is in node compatibility mode or this is not an ESM
+  // file that has been converted to a CommonJS file using a Babel-
+  // compatible transform (i.e. "__esModule" has not been set), then set
+  // "default" to the CommonJS "module.exports" for node compatibility.
+  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+  mod
+));
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+// node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/utils/common.js
+var require_common = __commonJS({
+  "node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/utils/common.js"(exports) {
+    "use strict";
+    var TYPED_OK = typeof Uint8Array !== "undefined" && typeof Uint16Array !== "undefined" && typeof Int32Array !== "undefined";
+    function _has(obj, key) {
+      return Object.prototype.hasOwnProperty.call(obj, key);
+    }
+    exports.assign = function(obj) {
+      var sources = Array.prototype.slice.call(arguments, 1);
+      while (sources.length) {
+        var source = sources.shift();
+        if (!source) {
+          continue;
+        }
+        if (typeof source !== "object") {
+          throw new TypeError(source + "must be non-object");
+        }
+        for (var p in source) {
+          if (_has(source, p)) {
+            obj[p] = source[p];
+          }
+        }
+      }
+      return obj;
+    };
+    exports.shrinkBuf = function(buf2, size) {
+      if (buf2.length === size) {
+        return buf2;
+      }
+      if (buf2.subarray) {
+        return buf2.subarray(0, size);
+      }
+      buf2.length = size;
+      return buf2;
+    };
+    var fnTyped = {
+      arraySet: function(dest, src, src_offs, len, dest_offs) {
+        if (src.subarray && dest.subarray) {
+          dest.set(src.subarray(src_offs, src_offs + len), dest_offs);
+          return;
+        }
+        for (var i = 0; i < len; i++) {
+          dest[dest_offs + i] = src[src_offs + i];
+        }
+      },
+      // Join array of chunks to single array.
+      flattenChunks: function(chunks2) {
+        var i, l, len, pos, chunk, result;
+        len = 0;
+        for (i = 0, l = chunks2.length; i < l; i++) {
+          len += chunks2[i].length;
+        }
+        result = new Uint8Array(len);
+        pos = 0;
+        for (i = 0, l = chunks2.length; i < l; i++) {
+          chunk = chunks2[i];
+          result.set(chunk, pos);
+          pos += chunk.length;
+        }
+        return result;
+      }
+    };
+    var fnUntyped = {
+      arraySet: function(dest, src, src_offs, len, dest_offs) {
+        for (var i = 0; i < len; i++) {
+          dest[dest_offs + i] = src[src_offs + i];
+        }
+      },
+      // Join array of chunks to single array.
+      flattenChunks: function(chunks2) {
+        return [].concat.apply([], chunks2);
+      }
+    };
+    exports.setTyped = function(on) {
+      if (on) {
+        exports.Buf8 = Uint8Array;
+        exports.Buf16 = Uint16Array;
+        exports.Buf32 = Int32Array;
+        exports.assign(exports, fnTyped);
+      } else {
+        exports.Buf8 = Array;
+        exports.Buf16 = Array;
+        exports.Buf32 = Array;
+        exports.assign(exports, fnUntyped);
+      }
+    };
+    exports.setTyped(TYPED_OK);
+  }
+});
+
+// node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/zlib/trees.js
+var require_trees = __commonJS({
+  "node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/zlib/trees.js"(exports) {
+    "use strict";
+    var utils = require_common();
+    var Z_FIXED = 4;
+    var Z_BINARY = 0;
+    var Z_TEXT = 1;
+    var Z_UNKNOWN = 2;
+    function zero(buf2) {
+      var len = buf2.length;
+      while (--len >= 0) {
+        buf2[len] = 0;
+      }
+    }
+    var STORED_BLOCK = 0;
+    var STATIC_TREES = 1;
+    var DYN_TREES = 2;
+    var MIN_MATCH = 3;
+    var MAX_MATCH = 258;
+    var LENGTH_CODES = 29;
+    var LITERALS = 256;
+    var L_CODES = LITERALS + 1 + LENGTH_CODES;
+    var D_CODES = 30;
+    var BL_CODES = 19;
+    var HEAP_SIZE = 2 * L_CODES + 1;
+    var MAX_BITS = 15;
+    var Buf_size = 16;
+    var MAX_BL_BITS = 7;
+    var END_BLOCK = 256;
+    var REP_3_6 = 16;
+    var REPZ_3_10 = 17;
+    var REPZ_11_138 = 18;
+    var extra_lbits = (
+      /* extra bits for each length code */
+      [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0]
+    );
+    var extra_dbits = (
+      /* extra bits for each distance code */
+      [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13]
+    );
+    var extra_blbits = (
+      /* extra bits for each bit length code */
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 7]
+    );
+    var bl_order = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+    var DIST_CODE_LEN = 512;
+    var static_ltree = new Array((L_CODES + 2) * 2);
+    zero(static_ltree);
+    var static_dtree = new Array(D_CODES * 2);
+    zero(static_dtree);
+    var _dist_code = new Array(DIST_CODE_LEN);
+    zero(_dist_code);
+    var _length_code = new Array(MAX_MATCH - MIN_MATCH + 1);
+    zero(_length_code);
+    var base_length = new Array(LENGTH_CODES);
+    zero(base_length);
+    var base_dist = new Array(D_CODES);
+    zero(base_dist);
+    function StaticTreeDesc(static_tree, extra_bits, extra_base, elems, max_length) {
+      this.static_tree = static_tree;
+      this.extra_bits = extra_bits;
+      this.extra_base = extra_base;
+      this.elems = elems;
+      this.max_length = max_length;
+      this.has_stree = static_tree && static_tree.length;
+    }
+    var static_l_desc;
+    var static_d_desc;
+    var static_bl_desc;
+    function TreeDesc(dyn_tree, stat_desc) {
+      this.dyn_tree = dyn_tree;
+      this.max_code = 0;
+      this.stat_desc = stat_desc;
+    }
+    function d_code(dist2) {
+      return dist2 < 256 ? _dist_code[dist2] : _dist_code[256 + (dist2 >>> 7)];
+    }
+    function put_short(s, w) {
+      s.pending_buf[s.pending++] = w & 255;
+      s.pending_buf[s.pending++] = w >>> 8 & 255;
+    }
+    function send_bits(s, value, length) {
+      if (s.bi_valid > Buf_size - length) {
+        s.bi_buf |= value << s.bi_valid & 65535;
+        put_short(s, s.bi_buf);
+        s.bi_buf = value >> Buf_size - s.bi_valid;
+        s.bi_valid += length - Buf_size;
+      } else {
+        s.bi_buf |= value << s.bi_valid & 65535;
+        s.bi_valid += length;
+      }
+    }
+    function send_code(s, c, tree) {
+      send_bits(
+        s,
+        tree[c * 2],
+        tree[c * 2 + 1]
+        /*.Len*/
+      );
+    }
+    function bi_reverse(code, len) {
+      var res = 0;
+      do {
+        res |= code & 1;
+        code >>>= 1;
+        res <<= 1;
+      } while (--len > 0);
+      return res >>> 1;
+    }
+    function bi_flush(s) {
+      if (s.bi_valid === 16) {
+        put_short(s, s.bi_buf);
+        s.bi_buf = 0;
+        s.bi_valid = 0;
+      } else if (s.bi_valid >= 8) {
+        s.pending_buf[s.pending++] = s.bi_buf & 255;
+        s.bi_buf >>= 8;
+        s.bi_valid -= 8;
+      }
+    }
+    function gen_bitlen(s, desc) {
+      var tree = desc.dyn_tree;
+      var max_code = desc.max_code;
+      var stree = desc.stat_desc.static_tree;
+      var has_stree = desc.stat_desc.has_stree;
+      var extra = desc.stat_desc.extra_bits;
+      var base = desc.stat_desc.extra_base;
+      var max_length = desc.stat_desc.max_length;
+      var h;
+      var n, m;
+      var bits;
+      var xbits;
+      var f;
+      var overflow = 0;
+      for (bits = 0; bits <= MAX_BITS; bits++) {
+        s.bl_count[bits] = 0;
+      }
+      tree[s.heap[s.heap_max] * 2 + 1] = 0;
+      for (h = s.heap_max + 1; h < HEAP_SIZE; h++) {
+        n = s.heap[h];
+        bits = tree[tree[n * 2 + 1] * 2 + 1] + 1;
+        if (bits > max_length) {
+          bits = max_length;
+          overflow++;
+        }
+        tree[n * 2 + 1] = bits;
+        if (n > max_code) {
+          continue;
+        }
+        s.bl_count[bits]++;
+        xbits = 0;
+        if (n >= base) {
+          xbits = extra[n - base];
+        }
+        f = tree[n * 2];
+        s.opt_len += f * (bits + xbits);
+        if (has_stree) {
+          s.static_len += f * (stree[n * 2 + 1] + xbits);
+        }
+      }
+      if (overflow === 0) {
+        return;
+      }
+      do {
+        bits = max_length - 1;
+        while (s.bl_count[bits] === 0) {
+          bits--;
+        }
+        s.bl_count[bits]--;
+        s.bl_count[bits + 1] += 2;
+        s.bl_count[max_length]--;
+        overflow -= 2;
+      } while (overflow > 0);
+      for (bits = max_length; bits !== 0; bits--) {
+        n = s.bl_count[bits];
+        while (n !== 0) {
+          m = s.heap[--h];
+          if (m > max_code) {
+            continue;
+          }
+          if (tree[m * 2 + 1] !== bits) {
+            s.opt_len += (bits - tree[m * 2 + 1]) * tree[m * 2];
+            tree[m * 2 + 1] = bits;
+          }
+          n--;
+        }
+      }
+    }
+    function gen_codes(tree, max_code, bl_count) {
+      var next_code = new Array(MAX_BITS + 1);
+      var code = 0;
+      var bits;
+      var n;
+      for (bits = 1; bits <= MAX_BITS; bits++) {
+        next_code[bits] = code = code + bl_count[bits - 1] << 1;
+      }
+      for (n = 0; n <= max_code; n++) {
+        var len = tree[n * 2 + 1];
+        if (len === 0) {
+          continue;
+        }
+        tree[n * 2] = bi_reverse(next_code[len]++, len);
+      }
+    }
+    function tr_static_init() {
+      var n;
+      var bits;
+      var length;
+      var code;
+      var dist2;
+      var bl_count = new Array(MAX_BITS + 1);
+      length = 0;
+      for (code = 0; code < LENGTH_CODES - 1; code++) {
+        base_length[code] = length;
+        for (n = 0; n < 1 << extra_lbits[code]; n++) {
+          _length_code[length++] = code;
+        }
+      }
+      _length_code[length - 1] = code;
+      dist2 = 0;
+      for (code = 0; code < 16; code++) {
+        base_dist[code] = dist2;
+        for (n = 0; n < 1 << extra_dbits[code]; n++) {
+          _dist_code[dist2++] = code;
+        }
+      }
+      dist2 >>= 7;
+      for (; code < D_CODES; code++) {
+        base_dist[code] = dist2 << 7;
+        for (n = 0; n < 1 << extra_dbits[code] - 7; n++) {
+          _dist_code[256 + dist2++] = code;
+        }
+      }
+      for (bits = 0; bits <= MAX_BITS; bits++) {
+        bl_count[bits] = 0;
+      }
+      n = 0;
+      while (n <= 143) {
+        static_ltree[n * 2 + 1] = 8;
+        n++;
+        bl_count[8]++;
+      }
+      while (n <= 255) {
+        static_ltree[n * 2 + 1] = 9;
+        n++;
+        bl_count[9]++;
+      }
+      while (n <= 279) {
+        static_ltree[n * 2 + 1] = 7;
+        n++;
+        bl_count[7]++;
+      }
+      while (n <= 287) {
+        static_ltree[n * 2 + 1] = 8;
+        n++;
+        bl_count[8]++;
+      }
+      gen_codes(static_ltree, L_CODES + 1, bl_count);
+      for (n = 0; n < D_CODES; n++) {
+        static_dtree[n * 2 + 1] = 5;
+        static_dtree[n * 2] = bi_reverse(n, 5);
+      }
+      static_l_desc = new StaticTreeDesc(static_ltree, extra_lbits, LITERALS + 1, L_CODES, MAX_BITS);
+      static_d_desc = new StaticTreeDesc(static_dtree, extra_dbits, 0, D_CODES, MAX_BITS);
+      static_bl_desc = new StaticTreeDesc(new Array(0), extra_blbits, 0, BL_CODES, MAX_BL_BITS);
+    }
+    function init_block(s) {
+      var n;
+      for (n = 0; n < L_CODES; n++) {
+        s.dyn_ltree[n * 2] = 0;
+      }
+      for (n = 0; n < D_CODES; n++) {
+        s.dyn_dtree[n * 2] = 0;
+      }
+      for (n = 0; n < BL_CODES; n++) {
+        s.bl_tree[n * 2] = 0;
+      }
+      s.dyn_ltree[END_BLOCK * 2] = 1;
+      s.opt_len = s.static_len = 0;
+      s.last_lit = s.matches = 0;
+    }
+    function bi_windup(s) {
+      if (s.bi_valid > 8) {
+        put_short(s, s.bi_buf);
+      } else if (s.bi_valid > 0) {
+        s.pending_buf[s.pending++] = s.bi_buf;
+      }
+      s.bi_buf = 0;
+      s.bi_valid = 0;
+    }
+    function copy_block(s, buf2, len, header) {
+      bi_windup(s);
+      if (header) {
+        put_short(s, len);
+        put_short(s, ~len);
+      }
+      utils.arraySet(s.pending_buf, s.window, buf2, len, s.pending);
+      s.pending += len;
+    }
+    function smaller(tree, n, m, depth) {
+      var _n2 = n * 2;
+      var _m2 = m * 2;
+      return tree[_n2] < tree[_m2] || tree[_n2] === tree[_m2] && depth[n] <= depth[m];
+    }
+    function pqdownheap(s, tree, k) {
+      var v = s.heap[k];
+      var j = k << 1;
+      while (j <= s.heap_len) {
+        if (j < s.heap_len && smaller(tree, s.heap[j + 1], s.heap[j], s.depth)) {
+          j++;
+        }
+        if (smaller(tree, v, s.heap[j], s.depth)) {
+          break;
+        }
+        s.heap[k] = s.heap[j];
+        k = j;
+        j <<= 1;
+      }
+      s.heap[k] = v;
+    }
+    function compress_block(s, ltree, dtree) {
+      var dist2;
+      var lc;
+      var lx = 0;
+      var code;
+      var extra;
+      if (s.last_lit !== 0) {
+        do {
+          dist2 = s.pending_buf[s.d_buf + lx * 2] << 8 | s.pending_buf[s.d_buf + lx * 2 + 1];
+          lc = s.pending_buf[s.l_buf + lx];
+          lx++;
+          if (dist2 === 0) {
+            send_code(s, lc, ltree);
+          } else {
+            code = _length_code[lc];
+            send_code(s, code + LITERALS + 1, ltree);
+            extra = extra_lbits[code];
+            if (extra !== 0) {
+              lc -= base_length[code];
+              send_bits(s, lc, extra);
+            }
+            dist2--;
+            code = d_code(dist2);
+            send_code(s, code, dtree);
+            extra = extra_dbits[code];
+            if (extra !== 0) {
+              dist2 -= base_dist[code];
+              send_bits(s, dist2, extra);
+            }
+          }
+        } while (lx < s.last_lit);
+      }
+      send_code(s, END_BLOCK, ltree);
+    }
+    function build_tree(s, desc) {
+      var tree = desc.dyn_tree;
+      var stree = desc.stat_desc.static_tree;
+      var has_stree = desc.stat_desc.has_stree;
+      var elems = desc.stat_desc.elems;
+      var n, m;
+      var max_code = -1;
+      var node;
+      s.heap_len = 0;
+      s.heap_max = HEAP_SIZE;
+      for (n = 0; n < elems; n++) {
+        if (tree[n * 2] !== 0) {
+          s.heap[++s.heap_len] = max_code = n;
+          s.depth[n] = 0;
+        } else {
+          tree[n * 2 + 1] = 0;
+        }
+      }
+      while (s.heap_len < 2) {
+        node = s.heap[++s.heap_len] = max_code < 2 ? ++max_code : 0;
+        tree[node * 2] = 1;
+        s.depth[node] = 0;
+        s.opt_len--;
+        if (has_stree) {
+          s.static_len -= stree[node * 2 + 1];
+        }
+      }
+      desc.max_code = max_code;
+      for (n = s.heap_len >> 1; n >= 1; n--) {
+        pqdownheap(s, tree, n);
+      }
+      node = elems;
+      do {
+        n = s.heap[
+          1
+          /*SMALLEST*/
+        ];
+        s.heap[
+          1
+          /*SMALLEST*/
+        ] = s.heap[s.heap_len--];
+        pqdownheap(
+          s,
+          tree,
+          1
+          /*SMALLEST*/
+        );
+        m = s.heap[
+          1
+          /*SMALLEST*/
+        ];
+        s.heap[--s.heap_max] = n;
+        s.heap[--s.heap_max] = m;
+        tree[node * 2] = tree[n * 2] + tree[m * 2];
+        s.depth[node] = (s.depth[n] >= s.depth[m] ? s.depth[n] : s.depth[m]) + 1;
+        tree[n * 2 + 1] = tree[m * 2 + 1] = node;
+        s.heap[
+          1
+          /*SMALLEST*/
+        ] = node++;
+        pqdownheap(
+          s,
+          tree,
+          1
+          /*SMALLEST*/
+        );
+      } while (s.heap_len >= 2);
+      s.heap[--s.heap_max] = s.heap[
+        1
+        /*SMALLEST*/
+      ];
+      gen_bitlen(s, desc);
+      gen_codes(tree, max_code, s.bl_count);
+    }
+    function scan_tree(s, tree, max_code) {
+      var n;
+      var prevlen = -1;
+      var curlen;
+      var nextlen = tree[0 * 2 + 1];
+      var count = 0;
+      var max_count = 7;
+      var min_count = 4;
+      if (nextlen === 0) {
+        max_count = 138;
+        min_count = 3;
+      }
+      tree[(max_code + 1) * 2 + 1] = 65535;
+      for (n = 0; n <= max_code; n++) {
+        curlen = nextlen;
+        nextlen = tree[(n + 1) * 2 + 1];
+        if (++count < max_count && curlen === nextlen) {
+          continue;
+        } else if (count < min_count) {
+          s.bl_tree[curlen * 2] += count;
+        } else if (curlen !== 0) {
+          if (curlen !== prevlen) {
+            s.bl_tree[curlen * 2]++;
+          }
+          s.bl_tree[REP_3_6 * 2]++;
+        } else if (count <= 10) {
+          s.bl_tree[REPZ_3_10 * 2]++;
+        } else {
+          s.bl_tree[REPZ_11_138 * 2]++;
+        }
+        count = 0;
+        prevlen = curlen;
+        if (nextlen === 0) {
+          max_count = 138;
+          min_count = 3;
+        } else if (curlen === nextlen) {
+          max_count = 6;
+          min_count = 3;
+        } else {
+          max_count = 7;
+          min_count = 4;
+        }
+      }
+    }
+    function send_tree(s, tree, max_code) {
+      var n;
+      var prevlen = -1;
+      var curlen;
+      var nextlen = tree[0 * 2 + 1];
+      var count = 0;
+      var max_count = 7;
+      var min_count = 4;
+      if (nextlen === 0) {
+        max_count = 138;
+        min_count = 3;
+      }
+      for (n = 0; n <= max_code; n++) {
+        curlen = nextlen;
+        nextlen = tree[(n + 1) * 2 + 1];
+        if (++count < max_count && curlen === nextlen) {
+          continue;
+        } else if (count < min_count) {
+          do {
+            send_code(s, curlen, s.bl_tree);
+          } while (--count !== 0);
+        } else if (curlen !== 0) {
+          if (curlen !== prevlen) {
+            send_code(s, curlen, s.bl_tree);
+            count--;
+          }
+          send_code(s, REP_3_6, s.bl_tree);
+          send_bits(s, count - 3, 2);
+        } else if (count <= 10) {
+          send_code(s, REPZ_3_10, s.bl_tree);
+          send_bits(s, count - 3, 3);
+        } else {
+          send_code(s, REPZ_11_138, s.bl_tree);
+          send_bits(s, count - 11, 7);
+        }
+        count = 0;
+        prevlen = curlen;
+        if (nextlen === 0) {
+          max_count = 138;
+          min_count = 3;
+        } else if (curlen === nextlen) {
+          max_count = 6;
+          min_count = 3;
+        } else {
+          max_count = 7;
+          min_count = 4;
+        }
+      }
+    }
+    function build_bl_tree(s) {
+      var max_blindex;
+      scan_tree(s, s.dyn_ltree, s.l_desc.max_code);
+      scan_tree(s, s.dyn_dtree, s.d_desc.max_code);
+      build_tree(s, s.bl_desc);
+      for (max_blindex = BL_CODES - 1; max_blindex >= 3; max_blindex--) {
+        if (s.bl_tree[bl_order[max_blindex] * 2 + 1] !== 0) {
+          break;
+        }
+      }
+      s.opt_len += 3 * (max_blindex + 1) + 5 + 5 + 4;
+      return max_blindex;
+    }
+    function send_all_trees(s, lcodes, dcodes, blcodes) {
+      var rank;
+      send_bits(s, lcodes - 257, 5);
+      send_bits(s, dcodes - 1, 5);
+      send_bits(s, blcodes - 4, 4);
+      for (rank = 0; rank < blcodes; rank++) {
+        send_bits(s, s.bl_tree[bl_order[rank] * 2 + 1], 3);
+      }
+      send_tree(s, s.dyn_ltree, lcodes - 1);
+      send_tree(s, s.dyn_dtree, dcodes - 1);
+    }
+    function detect_data_type(s) {
+      var black_mask = 4093624447;
+      var n;
+      for (n = 0; n <= 31; n++, black_mask >>>= 1) {
+        if (black_mask & 1 && s.dyn_ltree[n * 2] !== 0) {
+          return Z_BINARY;
+        }
+      }
+      if (s.dyn_ltree[9 * 2] !== 0 || s.dyn_ltree[10 * 2] !== 0 || s.dyn_ltree[13 * 2] !== 0) {
+        return Z_TEXT;
+      }
+      for (n = 32; n < LITERALS; n++) {
+        if (s.dyn_ltree[n * 2] !== 0) {
+          return Z_TEXT;
+        }
+      }
+      return Z_BINARY;
+    }
+    var static_init_done = false;
+    function _tr_init(s) {
+      if (!static_init_done) {
+        tr_static_init();
+        static_init_done = true;
+      }
+      s.l_desc = new TreeDesc(s.dyn_ltree, static_l_desc);
+      s.d_desc = new TreeDesc(s.dyn_dtree, static_d_desc);
+      s.bl_desc = new TreeDesc(s.bl_tree, static_bl_desc);
+      s.bi_buf = 0;
+      s.bi_valid = 0;
+      init_block(s);
+    }
+    function _tr_stored_block(s, buf2, stored_len, last) {
+      send_bits(s, (STORED_BLOCK << 1) + (last ? 1 : 0), 3);
+      copy_block(s, buf2, stored_len, true);
+    }
+    function _tr_align(s) {
+      send_bits(s, STATIC_TREES << 1, 3);
+      send_code(s, END_BLOCK, static_ltree);
+      bi_flush(s);
+    }
+    function _tr_flush_block(s, buf2, stored_len, last) {
+      var opt_lenb, static_lenb;
+      var max_blindex = 0;
+      if (s.level > 0) {
+        if (s.strm.data_type === Z_UNKNOWN) {
+          s.strm.data_type = detect_data_type(s);
+        }
+        build_tree(s, s.l_desc);
+        build_tree(s, s.d_desc);
+        max_blindex = build_bl_tree(s);
+        opt_lenb = s.opt_len + 3 + 7 >>> 3;
+        static_lenb = s.static_len + 3 + 7 >>> 3;
+        if (static_lenb <= opt_lenb) {
+          opt_lenb = static_lenb;
+        }
+      } else {
+        opt_lenb = static_lenb = stored_len + 5;
+      }
+      if (stored_len + 4 <= opt_lenb && buf2 !== -1) {
+        _tr_stored_block(s, buf2, stored_len, last);
+      } else if (s.strategy === Z_FIXED || static_lenb === opt_lenb) {
+        send_bits(s, (STATIC_TREES << 1) + (last ? 1 : 0), 3);
+        compress_block(s, static_ltree, static_dtree);
+      } else {
+        send_bits(s, (DYN_TREES << 1) + (last ? 1 : 0), 3);
+        send_all_trees(s, s.l_desc.max_code + 1, s.d_desc.max_code + 1, max_blindex + 1);
+        compress_block(s, s.dyn_ltree, s.dyn_dtree);
+      }
+      init_block(s);
+      if (last) {
+        bi_windup(s);
+      }
+    }
+    function _tr_tally(s, dist2, lc) {
+      s.pending_buf[s.d_buf + s.last_lit * 2] = dist2 >>> 8 & 255;
+      s.pending_buf[s.d_buf + s.last_lit * 2 + 1] = dist2 & 255;
+      s.pending_buf[s.l_buf + s.last_lit] = lc & 255;
+      s.last_lit++;
+      if (dist2 === 0) {
+        s.dyn_ltree[lc * 2]++;
+      } else {
+        s.matches++;
+        dist2--;
+        s.dyn_ltree[(_length_code[lc] + LITERALS + 1) * 2]++;
+        s.dyn_dtree[d_code(dist2) * 2]++;
+      }
+      return s.last_lit === s.lit_bufsize - 1;
+    }
+    exports._tr_init = _tr_init;
+    exports._tr_stored_block = _tr_stored_block;
+    exports._tr_flush_block = _tr_flush_block;
+    exports._tr_tally = _tr_tally;
+    exports._tr_align = _tr_align;
+  }
+});
+
+// node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/zlib/adler32.js
+var require_adler32 = __commonJS({
+  "node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/zlib/adler32.js"(exports, module2) {
+    "use strict";
+    function adler32(adler, buf2, len, pos) {
+      var s1 = adler & 65535 | 0, s2 = adler >>> 16 & 65535 | 0, n = 0;
+      while (len !== 0) {
+        n = len > 2e3 ? 2e3 : len;
+        len -= n;
+        do {
+          s1 = s1 + buf2[pos++] | 0;
+          s2 = s2 + s1 | 0;
+        } while (--n);
+        s1 %= 65521;
+        s2 %= 65521;
+      }
+      return s1 | s2 << 16 | 0;
+    }
+    module2.exports = adler32;
+  }
+});
+
+// node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/zlib/crc32.js
+var require_crc32 = __commonJS({
+  "node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/zlib/crc32.js"(exports, module2) {
+    "use strict";
+    function makeTable() {
+      var c, table2 = [];
+      for (var n = 0; n < 256; n++) {
+        c = n;
+        for (var k = 0; k < 8; k++) {
+          c = c & 1 ? 3988292384 ^ c >>> 1 : c >>> 1;
+        }
+        table2[n] = c;
+      }
+      return table2;
+    }
+    var crcTable = makeTable();
+    function crc322(crc, buf2, len, pos) {
+      var t2 = crcTable, end = pos + len;
+      crc ^= -1;
+      for (var i = pos; i < end; i++) {
+        crc = crc >>> 8 ^ t2[(crc ^ buf2[i]) & 255];
+      }
+      return crc ^ -1;
+    }
+    module2.exports = crc322;
+  }
+});
+
+// node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/zlib/messages.js
+var require_messages = __commonJS({
+  "node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/zlib/messages.js"(exports, module2) {
+    "use strict";
+    module2.exports = {
+      2: "need dictionary",
+      /* Z_NEED_DICT       2  */
+      1: "stream end",
+      /* Z_STREAM_END      1  */
+      0: "",
+      /* Z_OK              0  */
+      "-1": "file error",
+      /* Z_ERRNO         (-1) */
+      "-2": "stream error",
+      /* Z_STREAM_ERROR  (-2) */
+      "-3": "data error",
+      /* Z_DATA_ERROR    (-3) */
+      "-4": "insufficient memory",
+      /* Z_MEM_ERROR     (-4) */
+      "-5": "buffer error",
+      /* Z_BUF_ERROR     (-5) */
+      "-6": "incompatible version"
+      /* Z_VERSION_ERROR (-6) */
+    };
+  }
+});
+
+// node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/zlib/deflate.js
+var require_deflate = __commonJS({
+  "node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/zlib/deflate.js"(exports) {
+    "use strict";
+    var utils = require_common();
+    var trees = require_trees();
+    var adler32 = require_adler32();
+    var crc322 = require_crc32();
+    var msg = require_messages();
+    var Z_NO_FLUSH = 0;
+    var Z_PARTIAL_FLUSH = 1;
+    var Z_FULL_FLUSH = 3;
+    var Z_FINISH = 4;
+    var Z_BLOCK = 5;
+    var Z_OK = 0;
+    var Z_STREAM_END = 1;
+    var Z_STREAM_ERROR = -2;
+    var Z_DATA_ERROR = -3;
+    var Z_BUF_ERROR = -5;
+    var Z_DEFAULT_COMPRESSION = -1;
+    var Z_FILTERED = 1;
+    var Z_HUFFMAN_ONLY = 2;
+    var Z_RLE = 3;
+    var Z_FIXED = 4;
+    var Z_DEFAULT_STRATEGY = 0;
+    var Z_UNKNOWN = 2;
+    var Z_DEFLATED = 8;
+    var MAX_MEM_LEVEL = 9;
+    var MAX_WBITS = 15;
+    var DEF_MEM_LEVEL = 8;
+    var LENGTH_CODES = 29;
+    var LITERALS = 256;
+    var L_CODES = LITERALS + 1 + LENGTH_CODES;
+    var D_CODES = 30;
+    var BL_CODES = 19;
+    var HEAP_SIZE = 2 * L_CODES + 1;
+    var MAX_BITS = 15;
+    var MIN_MATCH = 3;
+    var MAX_MATCH = 258;
+    var MIN_LOOKAHEAD = MAX_MATCH + MIN_MATCH + 1;
+    var PRESET_DICT = 32;
+    var INIT_STATE = 42;
+    var EXTRA_STATE = 69;
+    var NAME_STATE = 73;
+    var COMMENT_STATE = 91;
+    var HCRC_STATE = 103;
+    var BUSY_STATE = 113;
+    var FINISH_STATE = 666;
+    var BS_NEED_MORE = 1;
+    var BS_BLOCK_DONE = 2;
+    var BS_FINISH_STARTED = 3;
+    var BS_FINISH_DONE = 4;
+    var OS_CODE = 3;
+    function err(strm, errorCode) {
+      strm.msg = msg[errorCode];
+      return errorCode;
+    }
+    function rank(f) {
+      return (f << 1) - (f > 4 ? 9 : 0);
+    }
+    function zero(buf2) {
+      var len = buf2.length;
+      while (--len >= 0) {
+        buf2[len] = 0;
+      }
+    }
+    function flush_pending(strm) {
+      var s = strm.state;
+      var len = s.pending;
+      if (len > strm.avail_out) {
+        len = strm.avail_out;
+      }
+      if (len === 0) {
+        return;
+      }
+      utils.arraySet(strm.output, s.pending_buf, s.pending_out, len, strm.next_out);
+      strm.next_out += len;
+      s.pending_out += len;
+      strm.total_out += len;
+      strm.avail_out -= len;
+      s.pending -= len;
+      if (s.pending === 0) {
+        s.pending_out = 0;
+      }
+    }
+    function flush_block_only(s, last) {
+      trees._tr_flush_block(s, s.block_start >= 0 ? s.block_start : -1, s.strstart - s.block_start, last);
+      s.block_start = s.strstart;
+      flush_pending(s.strm);
+    }
+    function put_byte(s, b) {
+      s.pending_buf[s.pending++] = b;
+    }
+    function putShortMSB(s, b) {
+      s.pending_buf[s.pending++] = b >>> 8 & 255;
+      s.pending_buf[s.pending++] = b & 255;
+    }
+    function read_buf(strm, buf2, start, size) {
+      var len = strm.avail_in;
+      if (len > size) {
+        len = size;
+      }
+      if (len === 0) {
+        return 0;
+      }
+      strm.avail_in -= len;
+      utils.arraySet(buf2, strm.input, strm.next_in, len, start);
+      if (strm.state.wrap === 1) {
+        strm.adler = adler32(strm.adler, buf2, len, start);
+      } else if (strm.state.wrap === 2) {
+        strm.adler = crc322(strm.adler, buf2, len, start);
+      }
+      strm.next_in += len;
+      strm.total_in += len;
+      return len;
+    }
+    function longest_match(s, cur_match) {
+      var chain_length = s.max_chain_length;
+      var scan = s.strstart;
+      var match;
+      var len;
+      var best_len = s.prev_length;
+      var nice_match = s.nice_match;
+      var limit = s.strstart > s.w_size - MIN_LOOKAHEAD ? s.strstart - (s.w_size - MIN_LOOKAHEAD) : 0;
+      var _win = s.window;
+      var wmask = s.w_mask;
+      var prev = s.prev;
+      var strend = s.strstart + MAX_MATCH;
+      var scan_end1 = _win[scan + best_len - 1];
+      var scan_end = _win[scan + best_len];
+      if (s.prev_length >= s.good_match) {
+        chain_length >>= 2;
+      }
+      if (nice_match > s.lookahead) {
+        nice_match = s.lookahead;
+      }
+      do {
+        match = cur_match;
+        if (_win[match + best_len] !== scan_end || _win[match + best_len - 1] !== scan_end1 || _win[match] !== _win[scan] || _win[++match] !== _win[scan + 1]) {
+          continue;
+        }
+        scan += 2;
+        match++;
+        do {
+        } while (_win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && scan < strend);
+        len = MAX_MATCH - (strend - scan);
+        scan = strend - MAX_MATCH;
+        if (len > best_len) {
+          s.match_start = cur_match;
+          best_len = len;
+          if (len >= nice_match) {
+            break;
+          }
+          scan_end1 = _win[scan + best_len - 1];
+          scan_end = _win[scan + best_len];
+        }
+      } while ((cur_match = prev[cur_match & wmask]) > limit && --chain_length !== 0);
+      if (best_len <= s.lookahead) {
+        return best_len;
+      }
+      return s.lookahead;
+    }
+    function fill_window(s) {
+      var _w_size = s.w_size;
+      var p, n, m, more, str;
+      do {
+        more = s.window_size - s.lookahead - s.strstart;
+        if (s.strstart >= _w_size + (_w_size - MIN_LOOKAHEAD)) {
+          utils.arraySet(s.window, s.window, _w_size, _w_size, 0);
+          s.match_start -= _w_size;
+          s.strstart -= _w_size;
+          s.block_start -= _w_size;
+          n = s.hash_size;
+          p = n;
+          do {
+            m = s.head[--p];
+            s.head[p] = m >= _w_size ? m - _w_size : 0;
+          } while (--n);
+          n = _w_size;
+          p = n;
+          do {
+            m = s.prev[--p];
+            s.prev[p] = m >= _w_size ? m - _w_size : 0;
+          } while (--n);
+          more += _w_size;
+        }
+        if (s.strm.avail_in === 0) {
+          break;
+        }
+        n = read_buf(s.strm, s.window, s.strstart + s.lookahead, more);
+        s.lookahead += n;
+        if (s.lookahead + s.insert >= MIN_MATCH) {
+          str = s.strstart - s.insert;
+          s.ins_h = s.window[str];
+          s.ins_h = (s.ins_h << s.hash_shift ^ s.window[str + 1]) & s.hash_mask;
+          while (s.insert) {
+            s.ins_h = (s.ins_h << s.hash_shift ^ s.window[str + MIN_MATCH - 1]) & s.hash_mask;
+            s.prev[str & s.w_mask] = s.head[s.ins_h];
+            s.head[s.ins_h] = str;
+            str++;
+            s.insert--;
+            if (s.lookahead + s.insert < MIN_MATCH) {
+              break;
+            }
+          }
+        }
+      } while (s.lookahead < MIN_LOOKAHEAD && s.strm.avail_in !== 0);
+    }
+    function deflate_stored(s, flush) {
+      var max_block_size = 65535;
+      if (max_block_size > s.pending_buf_size - 5) {
+        max_block_size = s.pending_buf_size - 5;
+      }
+      for (; ; ) {
+        if (s.lookahead <= 1) {
+          fill_window(s);
+          if (s.lookahead === 0 && flush === Z_NO_FLUSH) {
+            return BS_NEED_MORE;
+          }
+          if (s.lookahead === 0) {
+            break;
+          }
+        }
+        s.strstart += s.lookahead;
+        s.lookahead = 0;
+        var max_start = s.block_start + max_block_size;
+        if (s.strstart === 0 || s.strstart >= max_start) {
+          s.lookahead = s.strstart - max_start;
+          s.strstart = max_start;
+          flush_block_only(s, false);
+          if (s.strm.avail_out === 0) {
+            return BS_NEED_MORE;
+          }
+        }
+        if (s.strstart - s.block_start >= s.w_size - MIN_LOOKAHEAD) {
+          flush_block_only(s, false);
+          if (s.strm.avail_out === 0) {
+            return BS_NEED_MORE;
+          }
+        }
+      }
+      s.insert = 0;
+      if (flush === Z_FINISH) {
+        flush_block_only(s, true);
+        if (s.strm.avail_out === 0) {
+          return BS_FINISH_STARTED;
+        }
+        return BS_FINISH_DONE;
+      }
+      if (s.strstart > s.block_start) {
+        flush_block_only(s, false);
+        if (s.strm.avail_out === 0) {
+          return BS_NEED_MORE;
+        }
+      }
+      return BS_NEED_MORE;
+    }
+    function deflate_fast(s, flush) {
+      var hash_head;
+      var bflush;
+      for (; ; ) {
+        if (s.lookahead < MIN_LOOKAHEAD) {
+          fill_window(s);
+          if (s.lookahead < MIN_LOOKAHEAD && flush === Z_NO_FLUSH) {
+            return BS_NEED_MORE;
+          }
+          if (s.lookahead === 0) {
+            break;
+          }
+        }
+        hash_head = 0;
+        if (s.lookahead >= MIN_MATCH) {
+          s.ins_h = (s.ins_h << s.hash_shift ^ s.window[s.strstart + MIN_MATCH - 1]) & s.hash_mask;
+          hash_head = s.prev[s.strstart & s.w_mask] = s.head[s.ins_h];
+          s.head[s.ins_h] = s.strstart;
+        }
+        if (hash_head !== 0 && s.strstart - hash_head <= s.w_size - MIN_LOOKAHEAD) {
+          s.match_length = longest_match(s, hash_head);
+        }
+        if (s.match_length >= MIN_MATCH) {
+          bflush = trees._tr_tally(s, s.strstart - s.match_start, s.match_length - MIN_MATCH);
+          s.lookahead -= s.match_length;
+          if (s.match_length <= s.max_lazy_match && s.lookahead >= MIN_MATCH) {
+            s.match_length--;
+            do {
+              s.strstart++;
+              s.ins_h = (s.ins_h << s.hash_shift ^ s.window[s.strstart + MIN_MATCH - 1]) & s.hash_mask;
+              hash_head = s.prev[s.strstart & s.w_mask] = s.head[s.ins_h];
+              s.head[s.ins_h] = s.strstart;
+            } while (--s.match_length !== 0);
+            s.strstart++;
+          } else {
+            s.strstart += s.match_length;
+            s.match_length = 0;
+            s.ins_h = s.window[s.strstart];
+            s.ins_h = (s.ins_h << s.hash_shift ^ s.window[s.strstart + 1]) & s.hash_mask;
+          }
+        } else {
+          bflush = trees._tr_tally(s, 0, s.window[s.strstart]);
+          s.lookahead--;
+          s.strstart++;
+        }
+        if (bflush) {
+          flush_block_only(s, false);
+          if (s.strm.avail_out === 0) {
+            return BS_NEED_MORE;
+          }
+        }
+      }
+      s.insert = s.strstart < MIN_MATCH - 1 ? s.strstart : MIN_MATCH - 1;
+      if (flush === Z_FINISH) {
+        flush_block_only(s, true);
+        if (s.strm.avail_out === 0) {
+          return BS_FINISH_STARTED;
+        }
+        return BS_FINISH_DONE;
+      }
+      if (s.last_lit) {
+        flush_block_only(s, false);
+        if (s.strm.avail_out === 0) {
+          return BS_NEED_MORE;
+        }
+      }
+      return BS_BLOCK_DONE;
+    }
+    function deflate_slow(s, flush) {
+      var hash_head;
+      var bflush;
+      var max_insert;
+      for (; ; ) {
+        if (s.lookahead < MIN_LOOKAHEAD) {
+          fill_window(s);
+          if (s.lookahead < MIN_LOOKAHEAD && flush === Z_NO_FLUSH) {
+            return BS_NEED_MORE;
+          }
+          if (s.lookahead === 0) {
+            break;
+          }
+        }
+        hash_head = 0;
+        if (s.lookahead >= MIN_MATCH) {
+          s.ins_h = (s.ins_h << s.hash_shift ^ s.window[s.strstart + MIN_MATCH - 1]) & s.hash_mask;
+          hash_head = s.prev[s.strstart & s.w_mask] = s.head[s.ins_h];
+          s.head[s.ins_h] = s.strstart;
+        }
+        s.prev_length = s.match_length;
+        s.prev_match = s.match_start;
+        s.match_length = MIN_MATCH - 1;
+        if (hash_head !== 0 && s.prev_length < s.max_lazy_match && s.strstart - hash_head <= s.w_size - MIN_LOOKAHEAD) {
+          s.match_length = longest_match(s, hash_head);
+          if (s.match_length <= 5 && (s.strategy === Z_FILTERED || s.match_length === MIN_MATCH && s.strstart - s.match_start > 4096)) {
+            s.match_length = MIN_MATCH - 1;
+          }
+        }
+        if (s.prev_length >= MIN_MATCH && s.match_length <= s.prev_length) {
+          max_insert = s.strstart + s.lookahead - MIN_MATCH;
+          bflush = trees._tr_tally(s, s.strstart - 1 - s.prev_match, s.prev_length - MIN_MATCH);
+          s.lookahead -= s.prev_length - 1;
+          s.prev_length -= 2;
+          do {
+            if (++s.strstart <= max_insert) {
+              s.ins_h = (s.ins_h << s.hash_shift ^ s.window[s.strstart + MIN_MATCH - 1]) & s.hash_mask;
+              hash_head = s.prev[s.strstart & s.w_mask] = s.head[s.ins_h];
+              s.head[s.ins_h] = s.strstart;
+            }
+          } while (--s.prev_length !== 0);
+          s.match_available = 0;
+          s.match_length = MIN_MATCH - 1;
+          s.strstart++;
+          if (bflush) {
+            flush_block_only(s, false);
+            if (s.strm.avail_out === 0) {
+              return BS_NEED_MORE;
+            }
+          }
+        } else if (s.match_available) {
+          bflush = trees._tr_tally(s, 0, s.window[s.strstart - 1]);
+          if (bflush) {
+            flush_block_only(s, false);
+          }
+          s.strstart++;
+          s.lookahead--;
+          if (s.strm.avail_out === 0) {
+            return BS_NEED_MORE;
+          }
+        } else {
+          s.match_available = 1;
+          s.strstart++;
+          s.lookahead--;
+        }
+      }
+      if (s.match_available) {
+        bflush = trees._tr_tally(s, 0, s.window[s.strstart - 1]);
+        s.match_available = 0;
+      }
+      s.insert = s.strstart < MIN_MATCH - 1 ? s.strstart : MIN_MATCH - 1;
+      if (flush === Z_FINISH) {
+        flush_block_only(s, true);
+        if (s.strm.avail_out === 0) {
+          return BS_FINISH_STARTED;
+        }
+        return BS_FINISH_DONE;
+      }
+      if (s.last_lit) {
+        flush_block_only(s, false);
+        if (s.strm.avail_out === 0) {
+          return BS_NEED_MORE;
+        }
+      }
+      return BS_BLOCK_DONE;
+    }
+    function deflate_rle(s, flush) {
+      var bflush;
+      var prev;
+      var scan, strend;
+      var _win = s.window;
+      for (; ; ) {
+        if (s.lookahead <= MAX_MATCH) {
+          fill_window(s);
+          if (s.lookahead <= MAX_MATCH && flush === Z_NO_FLUSH) {
+            return BS_NEED_MORE;
+          }
+          if (s.lookahead === 0) {
+            break;
+          }
+        }
+        s.match_length = 0;
+        if (s.lookahead >= MIN_MATCH && s.strstart > 0) {
+          scan = s.strstart - 1;
+          prev = _win[scan];
+          if (prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan]) {
+            strend = s.strstart + MAX_MATCH;
+            do {
+            } while (prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && scan < strend);
+            s.match_length = MAX_MATCH - (strend - scan);
+            if (s.match_length > s.lookahead) {
+              s.match_length = s.lookahead;
+            }
+          }
+        }
+        if (s.match_length >= MIN_MATCH) {
+          bflush = trees._tr_tally(s, 1, s.match_length - MIN_MATCH);
+          s.lookahead -= s.match_length;
+          s.strstart += s.match_length;
+          s.match_length = 0;
+        } else {
+          bflush = trees._tr_tally(s, 0, s.window[s.strstart]);
+          s.lookahead--;
+          s.strstart++;
+        }
+        if (bflush) {
+          flush_block_only(s, false);
+          if (s.strm.avail_out === 0) {
+            return BS_NEED_MORE;
+          }
+        }
+      }
+      s.insert = 0;
+      if (flush === Z_FINISH) {
+        flush_block_only(s, true);
+        if (s.strm.avail_out === 0) {
+          return BS_FINISH_STARTED;
+        }
+        return BS_FINISH_DONE;
+      }
+      if (s.last_lit) {
+        flush_block_only(s, false);
+        if (s.strm.avail_out === 0) {
+          return BS_NEED_MORE;
+        }
+      }
+      return BS_BLOCK_DONE;
+    }
+    function deflate_huff(s, flush) {
+      var bflush;
+      for (; ; ) {
+        if (s.lookahead === 0) {
+          fill_window(s);
+          if (s.lookahead === 0) {
+            if (flush === Z_NO_FLUSH) {
+              return BS_NEED_MORE;
+            }
+            break;
+          }
+        }
+        s.match_length = 0;
+        bflush = trees._tr_tally(s, 0, s.window[s.strstart]);
+        s.lookahead--;
+        s.strstart++;
+        if (bflush) {
+          flush_block_only(s, false);
+          if (s.strm.avail_out === 0) {
+            return BS_NEED_MORE;
+          }
+        }
+      }
+      s.insert = 0;
+      if (flush === Z_FINISH) {
+        flush_block_only(s, true);
+        if (s.strm.avail_out === 0) {
+          return BS_FINISH_STARTED;
+        }
+        return BS_FINISH_DONE;
+      }
+      if (s.last_lit) {
+        flush_block_only(s, false);
+        if (s.strm.avail_out === 0) {
+          return BS_NEED_MORE;
+        }
+      }
+      return BS_BLOCK_DONE;
+    }
+    function Config(good_length, max_lazy, nice_length, max_chain, func) {
+      this.good_length = good_length;
+      this.max_lazy = max_lazy;
+      this.nice_length = nice_length;
+      this.max_chain = max_chain;
+      this.func = func;
+    }
+    var configuration_table;
+    configuration_table = [
+      /*      good lazy nice chain */
+      new Config(0, 0, 0, 0, deflate_stored),
+      /* 0 store only */
+      new Config(4, 4, 8, 4, deflate_fast),
+      /* 1 max speed, no lazy matches */
+      new Config(4, 5, 16, 8, deflate_fast),
+      /* 2 */
+      new Config(4, 6, 32, 32, deflate_fast),
+      /* 3 */
+      new Config(4, 4, 16, 16, deflate_slow),
+      /* 4 lazy matches */
+      new Config(8, 16, 32, 32, deflate_slow),
+      /* 5 */
+      new Config(8, 16, 128, 128, deflate_slow),
+      /* 6 */
+      new Config(8, 32, 128, 256, deflate_slow),
+      /* 7 */
+      new Config(32, 128, 258, 1024, deflate_slow),
+      /* 8 */
+      new Config(32, 258, 258, 4096, deflate_slow)
+      /* 9 max compression */
+    ];
+    function lm_init(s) {
+      s.window_size = 2 * s.w_size;
+      zero(s.head);
+      s.max_lazy_match = configuration_table[s.level].max_lazy;
+      s.good_match = configuration_table[s.level].good_length;
+      s.nice_match = configuration_table[s.level].nice_length;
+      s.max_chain_length = configuration_table[s.level].max_chain;
+      s.strstart = 0;
+      s.block_start = 0;
+      s.lookahead = 0;
+      s.insert = 0;
+      s.match_length = s.prev_length = MIN_MATCH - 1;
+      s.match_available = 0;
+      s.ins_h = 0;
+    }
+    function DeflateState() {
+      this.strm = null;
+      this.status = 0;
+      this.pending_buf = null;
+      this.pending_buf_size = 0;
+      this.pending_out = 0;
+      this.pending = 0;
+      this.wrap = 0;
+      this.gzhead = null;
+      this.gzindex = 0;
+      this.method = Z_DEFLATED;
+      this.last_flush = -1;
+      this.w_size = 0;
+      this.w_bits = 0;
+      this.w_mask = 0;
+      this.window = null;
+      this.window_size = 0;
+      this.prev = null;
+      this.head = null;
+      this.ins_h = 0;
+      this.hash_size = 0;
+      this.hash_bits = 0;
+      this.hash_mask = 0;
+      this.hash_shift = 0;
+      this.block_start = 0;
+      this.match_length = 0;
+      this.prev_match = 0;
+      this.match_available = 0;
+      this.strstart = 0;
+      this.match_start = 0;
+      this.lookahead = 0;
+      this.prev_length = 0;
+      this.max_chain_length = 0;
+      this.max_lazy_match = 0;
+      this.level = 0;
+      this.strategy = 0;
+      this.good_match = 0;
+      this.nice_match = 0;
+      this.dyn_ltree = new utils.Buf16(HEAP_SIZE * 2);
+      this.dyn_dtree = new utils.Buf16((2 * D_CODES + 1) * 2);
+      this.bl_tree = new utils.Buf16((2 * BL_CODES + 1) * 2);
+      zero(this.dyn_ltree);
+      zero(this.dyn_dtree);
+      zero(this.bl_tree);
+      this.l_desc = null;
+      this.d_desc = null;
+      this.bl_desc = null;
+      this.bl_count = new utils.Buf16(MAX_BITS + 1);
+      this.heap = new utils.Buf16(2 * L_CODES + 1);
+      zero(this.heap);
+      this.heap_len = 0;
+      this.heap_max = 0;
+      this.depth = new utils.Buf16(2 * L_CODES + 1);
+      zero(this.depth);
+      this.l_buf = 0;
+      this.lit_bufsize = 0;
+      this.last_lit = 0;
+      this.d_buf = 0;
+      this.opt_len = 0;
+      this.static_len = 0;
+      this.matches = 0;
+      this.insert = 0;
+      this.bi_buf = 0;
+      this.bi_valid = 0;
+    }
+    function deflateResetKeep(strm) {
+      var s;
+      if (!strm || !strm.state) {
+        return err(strm, Z_STREAM_ERROR);
+      }
+      strm.total_in = strm.total_out = 0;
+      strm.data_type = Z_UNKNOWN;
+      s = strm.state;
+      s.pending = 0;
+      s.pending_out = 0;
+      if (s.wrap < 0) {
+        s.wrap = -s.wrap;
+      }
+      s.status = s.wrap ? INIT_STATE : BUSY_STATE;
+      strm.adler = s.wrap === 2 ? 0 : 1;
+      s.last_flush = Z_NO_FLUSH;
+      trees._tr_init(s);
+      return Z_OK;
+    }
+    function deflateReset(strm) {
+      var ret = deflateResetKeep(strm);
+      if (ret === Z_OK) {
+        lm_init(strm.state);
+      }
+      return ret;
+    }
+    function deflateSetHeader(strm, head) {
+      if (!strm || !strm.state) {
+        return Z_STREAM_ERROR;
+      }
+      if (strm.state.wrap !== 2) {
+        return Z_STREAM_ERROR;
+      }
+      strm.state.gzhead = head;
+      return Z_OK;
+    }
+    function deflateInit2(strm, level, method, windowBits, memLevel, strategy) {
+      if (!strm) {
+        return Z_STREAM_ERROR;
+      }
+      var wrap = 1;
+      if (level === Z_DEFAULT_COMPRESSION) {
+        level = 6;
+      }
+      if (windowBits < 0) {
+        wrap = 0;
+        windowBits = -windowBits;
+      } else if (windowBits > 15) {
+        wrap = 2;
+        windowBits -= 16;
+      }
+      if (memLevel < 1 || memLevel > MAX_MEM_LEVEL || method !== Z_DEFLATED || windowBits < 8 || windowBits > 15 || level < 0 || level > 9 || strategy < 0 || strategy > Z_FIXED) {
+        return err(strm, Z_STREAM_ERROR);
+      }
+      if (windowBits === 8) {
+        windowBits = 9;
+      }
+      var s = new DeflateState();
+      strm.state = s;
+      s.strm = strm;
+      s.wrap = wrap;
+      s.gzhead = null;
+      s.w_bits = windowBits;
+      s.w_size = 1 << s.w_bits;
+      s.w_mask = s.w_size - 1;
+      s.hash_bits = memLevel + 7;
+      s.hash_size = 1 << s.hash_bits;
+      s.hash_mask = s.hash_size - 1;
+      s.hash_shift = ~~((s.hash_bits + MIN_MATCH - 1) / MIN_MATCH);
+      s.window = new utils.Buf8(s.w_size * 2);
+      s.head = new utils.Buf16(s.hash_size);
+      s.prev = new utils.Buf16(s.w_size);
+      s.lit_bufsize = 1 << memLevel + 6;
+      s.pending_buf_size = s.lit_bufsize * 4;
+      s.pending_buf = new utils.Buf8(s.pending_buf_size);
+      s.d_buf = 1 * s.lit_bufsize;
+      s.l_buf = (1 + 2) * s.lit_bufsize;
+      s.level = level;
+      s.strategy = strategy;
+      s.method = method;
+      return deflateReset(strm);
+    }
+    function deflateInit(strm, level) {
+      return deflateInit2(strm, level, Z_DEFLATED, MAX_WBITS, DEF_MEM_LEVEL, Z_DEFAULT_STRATEGY);
+    }
+    function deflate(strm, flush) {
+      var old_flush, s;
+      var beg, val;
+      if (!strm || !strm.state || flush > Z_BLOCK || flush < 0) {
+        return strm ? err(strm, Z_STREAM_ERROR) : Z_STREAM_ERROR;
+      }
+      s = strm.state;
+      if (!strm.output || !strm.input && strm.avail_in !== 0 || s.status === FINISH_STATE && flush !== Z_FINISH) {
+        return err(strm, strm.avail_out === 0 ? Z_BUF_ERROR : Z_STREAM_ERROR);
+      }
+      s.strm = strm;
+      old_flush = s.last_flush;
+      s.last_flush = flush;
+      if (s.status === INIT_STATE) {
+        if (s.wrap === 2) {
+          strm.adler = 0;
+          put_byte(s, 31);
+          put_byte(s, 139);
+          put_byte(s, 8);
+          if (!s.gzhead) {
+            put_byte(s, 0);
+            put_byte(s, 0);
+            put_byte(s, 0);
+            put_byte(s, 0);
+            put_byte(s, 0);
+            put_byte(s, s.level === 9 ? 2 : s.strategy >= Z_HUFFMAN_ONLY || s.level < 2 ? 4 : 0);
+            put_byte(s, OS_CODE);
+            s.status = BUSY_STATE;
+          } else {
+            put_byte(
+              s,
+              (s.gzhead.text ? 1 : 0) + (s.gzhead.hcrc ? 2 : 0) + (!s.gzhead.extra ? 0 : 4) + (!s.gzhead.name ? 0 : 8) + (!s.gzhead.comment ? 0 : 16)
+            );
+            put_byte(s, s.gzhead.time & 255);
+            put_byte(s, s.gzhead.time >> 8 & 255);
+            put_byte(s, s.gzhead.time >> 16 & 255);
+            put_byte(s, s.gzhead.time >> 24 & 255);
+            put_byte(s, s.level === 9 ? 2 : s.strategy >= Z_HUFFMAN_ONLY || s.level < 2 ? 4 : 0);
+            put_byte(s, s.gzhead.os & 255);
+            if (s.gzhead.extra && s.gzhead.extra.length) {
+              put_byte(s, s.gzhead.extra.length & 255);
+              put_byte(s, s.gzhead.extra.length >> 8 & 255);
+            }
+            if (s.gzhead.hcrc) {
+              strm.adler = crc322(strm.adler, s.pending_buf, s.pending, 0);
+            }
+            s.gzindex = 0;
+            s.status = EXTRA_STATE;
+          }
+        } else {
+          var header = Z_DEFLATED + (s.w_bits - 8 << 4) << 8;
+          var level_flags = -1;
+          if (s.strategy >= Z_HUFFMAN_ONLY || s.level < 2) {
+            level_flags = 0;
+          } else if (s.level < 6) {
+            level_flags = 1;
+          } else if (s.level === 6) {
+            level_flags = 2;
+          } else {
+            level_flags = 3;
+          }
+          header |= level_flags << 6;
+          if (s.strstart !== 0) {
+            header |= PRESET_DICT;
+          }
+          header += 31 - header % 31;
+          s.status = BUSY_STATE;
+          putShortMSB(s, header);
+          if (s.strstart !== 0) {
+            putShortMSB(s, strm.adler >>> 16);
+            putShortMSB(s, strm.adler & 65535);
+          }
+          strm.adler = 1;
+        }
+      }
+      if (s.status === EXTRA_STATE) {
+        if (s.gzhead.extra) {
+          beg = s.pending;
+          while (s.gzindex < (s.gzhead.extra.length & 65535)) {
+            if (s.pending === s.pending_buf_size) {
+              if (s.gzhead.hcrc && s.pending > beg) {
+                strm.adler = crc322(strm.adler, s.pending_buf, s.pending - beg, beg);
+              }
+              flush_pending(strm);
+              beg = s.pending;
+              if (s.pending === s.pending_buf_size) {
+                break;
+              }
+            }
+            put_byte(s, s.gzhead.extra[s.gzindex] & 255);
+            s.gzindex++;
+          }
+          if (s.gzhead.hcrc && s.pending > beg) {
+            strm.adler = crc322(strm.adler, s.pending_buf, s.pending - beg, beg);
+          }
+          if (s.gzindex === s.gzhead.extra.length) {
+            s.gzindex = 0;
+            s.status = NAME_STATE;
+          }
+        } else {
+          s.status = NAME_STATE;
+        }
+      }
+      if (s.status === NAME_STATE) {
+        if (s.gzhead.name) {
+          beg = s.pending;
+          do {
+            if (s.pending === s.pending_buf_size) {
+              if (s.gzhead.hcrc && s.pending > beg) {
+                strm.adler = crc322(strm.adler, s.pending_buf, s.pending - beg, beg);
+              }
+              flush_pending(strm);
+              beg = s.pending;
+              if (s.pending === s.pending_buf_size) {
+                val = 1;
+                break;
+              }
+            }
+            if (s.gzindex < s.gzhead.name.length) {
+              val = s.gzhead.name.charCodeAt(s.gzindex++) & 255;
+            } else {
+              val = 0;
+            }
+            put_byte(s, val);
+          } while (val !== 0);
+          if (s.gzhead.hcrc && s.pending > beg) {
+            strm.adler = crc322(strm.adler, s.pending_buf, s.pending - beg, beg);
+          }
+          if (val === 0) {
+            s.gzindex = 0;
+            s.status = COMMENT_STATE;
+          }
+        } else {
+          s.status = COMMENT_STATE;
+        }
+      }
+      if (s.status === COMMENT_STATE) {
+        if (s.gzhead.comment) {
+          beg = s.pending;
+          do {
+            if (s.pending === s.pending_buf_size) {
+              if (s.gzhead.hcrc && s.pending > beg) {
+                strm.adler = crc322(strm.adler, s.pending_buf, s.pending - beg, beg);
+              }
+              flush_pending(strm);
+              beg = s.pending;
+              if (s.pending === s.pending_buf_size) {
+                val = 1;
+                break;
+              }
+            }
+            if (s.gzindex < s.gzhead.comment.length) {
+              val = s.gzhead.comment.charCodeAt(s.gzindex++) & 255;
+            } else {
+              val = 0;
+            }
+            put_byte(s, val);
+          } while (val !== 0);
+          if (s.gzhead.hcrc && s.pending > beg) {
+            strm.adler = crc322(strm.adler, s.pending_buf, s.pending - beg, beg);
+          }
+          if (val === 0) {
+            s.status = HCRC_STATE;
+          }
+        } else {
+          s.status = HCRC_STATE;
+        }
+      }
+      if (s.status === HCRC_STATE) {
+        if (s.gzhead.hcrc) {
+          if (s.pending + 2 > s.pending_buf_size) {
+            flush_pending(strm);
+          }
+          if (s.pending + 2 <= s.pending_buf_size) {
+            put_byte(s, strm.adler & 255);
+            put_byte(s, strm.adler >> 8 & 255);
+            strm.adler = 0;
+            s.status = BUSY_STATE;
+          }
+        } else {
+          s.status = BUSY_STATE;
+        }
+      }
+      if (s.pending !== 0) {
+        flush_pending(strm);
+        if (strm.avail_out === 0) {
+          s.last_flush = -1;
+          return Z_OK;
+        }
+      } else if (strm.avail_in === 0 && rank(flush) <= rank(old_flush) && flush !== Z_FINISH) {
+        return err(strm, Z_BUF_ERROR);
+      }
+      if (s.status === FINISH_STATE && strm.avail_in !== 0) {
+        return err(strm, Z_BUF_ERROR);
+      }
+      if (strm.avail_in !== 0 || s.lookahead !== 0 || flush !== Z_NO_FLUSH && s.status !== FINISH_STATE) {
+        var bstate = s.strategy === Z_HUFFMAN_ONLY ? deflate_huff(s, flush) : s.strategy === Z_RLE ? deflate_rle(s, flush) : configuration_table[s.level].func(s, flush);
+        if (bstate === BS_FINISH_STARTED || bstate === BS_FINISH_DONE) {
+          s.status = FINISH_STATE;
+        }
+        if (bstate === BS_NEED_MORE || bstate === BS_FINISH_STARTED) {
+          if (strm.avail_out === 0) {
+            s.last_flush = -1;
+          }
+          return Z_OK;
+        }
+        if (bstate === BS_BLOCK_DONE) {
+          if (flush === Z_PARTIAL_FLUSH) {
+            trees._tr_align(s);
+          } else if (flush !== Z_BLOCK) {
+            trees._tr_stored_block(s, 0, 0, false);
+            if (flush === Z_FULL_FLUSH) {
+              zero(s.head);
+              if (s.lookahead === 0) {
+                s.strstart = 0;
+                s.block_start = 0;
+                s.insert = 0;
+              }
+            }
+          }
+          flush_pending(strm);
+          if (strm.avail_out === 0) {
+            s.last_flush = -1;
+            return Z_OK;
+          }
+        }
+      }
+      if (flush !== Z_FINISH) {
+        return Z_OK;
+      }
+      if (s.wrap <= 0) {
+        return Z_STREAM_END;
+      }
+      if (s.wrap === 2) {
+        put_byte(s, strm.adler & 255);
+        put_byte(s, strm.adler >> 8 & 255);
+        put_byte(s, strm.adler >> 16 & 255);
+        put_byte(s, strm.adler >> 24 & 255);
+        put_byte(s, strm.total_in & 255);
+        put_byte(s, strm.total_in >> 8 & 255);
+        put_byte(s, strm.total_in >> 16 & 255);
+        put_byte(s, strm.total_in >> 24 & 255);
+      } else {
+        putShortMSB(s, strm.adler >>> 16);
+        putShortMSB(s, strm.adler & 65535);
+      }
+      flush_pending(strm);
+      if (s.wrap > 0) {
+        s.wrap = -s.wrap;
+      }
+      return s.pending !== 0 ? Z_OK : Z_STREAM_END;
+    }
+    function deflateEnd(strm) {
+      var status;
+      if (!strm || !strm.state) {
+        return Z_STREAM_ERROR;
+      }
+      status = strm.state.status;
+      if (status !== INIT_STATE && status !== EXTRA_STATE && status !== NAME_STATE && status !== COMMENT_STATE && status !== HCRC_STATE && status !== BUSY_STATE && status !== FINISH_STATE) {
+        return err(strm, Z_STREAM_ERROR);
+      }
+      strm.state = null;
+      return status === BUSY_STATE ? err(strm, Z_DATA_ERROR) : Z_OK;
+    }
+    function deflateSetDictionary(strm, dictionary) {
+      var dictLength = dictionary.length;
+      var s;
+      var str, n;
+      var wrap;
+      var avail;
+      var next2;
+      var input;
+      var tmpDict;
+      if (!strm || !strm.state) {
+        return Z_STREAM_ERROR;
+      }
+      s = strm.state;
+      wrap = s.wrap;
+      if (wrap === 2 || wrap === 1 && s.status !== INIT_STATE || s.lookahead) {
+        return Z_STREAM_ERROR;
+      }
+      if (wrap === 1) {
+        strm.adler = adler32(strm.adler, dictionary, dictLength, 0);
+      }
+      s.wrap = 0;
+      if (dictLength >= s.w_size) {
+        if (wrap === 0) {
+          zero(s.head);
+          s.strstart = 0;
+          s.block_start = 0;
+          s.insert = 0;
+        }
+        tmpDict = new utils.Buf8(s.w_size);
+        utils.arraySet(tmpDict, dictionary, dictLength - s.w_size, s.w_size, 0);
+        dictionary = tmpDict;
+        dictLength = s.w_size;
+      }
+      avail = strm.avail_in;
+      next2 = strm.next_in;
+      input = strm.input;
+      strm.avail_in = dictLength;
+      strm.next_in = 0;
+      strm.input = dictionary;
+      fill_window(s);
+      while (s.lookahead >= MIN_MATCH) {
+        str = s.strstart;
+        n = s.lookahead - (MIN_MATCH - 1);
+        do {
+          s.ins_h = (s.ins_h << s.hash_shift ^ s.window[str + MIN_MATCH - 1]) & s.hash_mask;
+          s.prev[str & s.w_mask] = s.head[s.ins_h];
+          s.head[s.ins_h] = str;
+          str++;
+        } while (--n);
+        s.strstart = str;
+        s.lookahead = MIN_MATCH - 1;
+        fill_window(s);
+      }
+      s.strstart += s.lookahead;
+      s.block_start = s.strstart;
+      s.insert = s.lookahead;
+      s.lookahead = 0;
+      s.match_length = s.prev_length = MIN_MATCH - 1;
+      s.match_available = 0;
+      strm.next_in = next2;
+      strm.input = input;
+      strm.avail_in = avail;
+      s.wrap = wrap;
+      return Z_OK;
+    }
+    exports.deflateInit = deflateInit;
+    exports.deflateInit2 = deflateInit2;
+    exports.deflateReset = deflateReset;
+    exports.deflateResetKeep = deflateResetKeep;
+    exports.deflateSetHeader = deflateSetHeader;
+    exports.deflate = deflate;
+    exports.deflateEnd = deflateEnd;
+    exports.deflateSetDictionary = deflateSetDictionary;
+    exports.deflateInfo = "pako deflate (from Nodeca project)";
+  }
+});
+
+// node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/utils/strings.js
+var require_strings = __commonJS({
+  "node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/utils/strings.js"(exports) {
+    "use strict";
+    var utils = require_common();
+    var STR_APPLY_OK = true;
+    var STR_APPLY_UIA_OK = true;
+    try {
+      String.fromCharCode.apply(null, [0]);
+    } catch (__) {
+      STR_APPLY_OK = false;
+    }
+    try {
+      String.fromCharCode.apply(null, new Uint8Array(1));
+    } catch (__) {
+      STR_APPLY_UIA_OK = false;
+    }
+    var _utf8len = new utils.Buf8(256);
+    for (q = 0; q < 256; q++) {
+      _utf8len[q] = q >= 252 ? 6 : q >= 248 ? 5 : q >= 240 ? 4 : q >= 224 ? 3 : q >= 192 ? 2 : 1;
+    }
+    var q;
+    _utf8len[254] = _utf8len[254] = 1;
+    exports.string2buf = function(str) {
+      var buf2, c, c2, m_pos, i, str_len = str.length, buf_len = 0;
+      for (m_pos = 0; m_pos < str_len; m_pos++) {
+        c = str.charCodeAt(m_pos);
+        if ((c & 64512) === 55296 && m_pos + 1 < str_len) {
+          c2 = str.charCodeAt(m_pos + 1);
+          if ((c2 & 64512) === 56320) {
+            c = 65536 + (c - 55296 << 10) + (c2 - 56320);
+            m_pos++;
+          }
+        }
+        buf_len += c < 128 ? 1 : c < 2048 ? 2 : c < 65536 ? 3 : 4;
+      }
+      buf2 = new utils.Buf8(buf_len);
+      for (i = 0, m_pos = 0; i < buf_len; m_pos++) {
+        c = str.charCodeAt(m_pos);
+        if ((c & 64512) === 55296 && m_pos + 1 < str_len) {
+          c2 = str.charCodeAt(m_pos + 1);
+          if ((c2 & 64512) === 56320) {
+            c = 65536 + (c - 55296 << 10) + (c2 - 56320);
+            m_pos++;
+          }
+        }
+        if (c < 128) {
+          buf2[i++] = c;
+        } else if (c < 2048) {
+          buf2[i++] = 192 | c >>> 6;
+          buf2[i++] = 128 | c & 63;
+        } else if (c < 65536) {
+          buf2[i++] = 224 | c >>> 12;
+          buf2[i++] = 128 | c >>> 6 & 63;
+          buf2[i++] = 128 | c & 63;
+        } else {
+          buf2[i++] = 240 | c >>> 18;
+          buf2[i++] = 128 | c >>> 12 & 63;
+          buf2[i++] = 128 | c >>> 6 & 63;
+          buf2[i++] = 128 | c & 63;
+        }
+      }
+      return buf2;
+    };
+    function buf2binstring(buf2, len) {
+      if (len < 65534) {
+        if (buf2.subarray && STR_APPLY_UIA_OK || !buf2.subarray && STR_APPLY_OK) {
+          return String.fromCharCode.apply(null, utils.shrinkBuf(buf2, len));
+        }
+      }
+      var result = "";
+      for (var i = 0; i < len; i++) {
+        result += String.fromCharCode(buf2[i]);
+      }
+      return result;
+    }
+    exports.buf2binstring = function(buf2) {
+      return buf2binstring(buf2, buf2.length);
+    };
+    exports.binstring2buf = function(str) {
+      var buf2 = new utils.Buf8(str.length);
+      for (var i = 0, len = buf2.length; i < len; i++) {
+        buf2[i] = str.charCodeAt(i);
+      }
+      return buf2;
+    };
+    exports.buf2string = function(buf2, max) {
+      var i, out, c, c_len;
+      var len = max || buf2.length;
+      var utf16buf = new Array(len * 2);
+      for (out = 0, i = 0; i < len; ) {
+        c = buf2[i++];
+        if (c < 128) {
+          utf16buf[out++] = c;
+          continue;
+        }
+        c_len = _utf8len[c];
+        if (c_len > 4) {
+          utf16buf[out++] = 65533;
+          i += c_len - 1;
+          continue;
+        }
+        c &= c_len === 2 ? 31 : c_len === 3 ? 15 : 7;
+        while (c_len > 1 && i < len) {
+          c = c << 6 | buf2[i++] & 63;
+          c_len--;
+        }
+        if (c_len > 1) {
+          utf16buf[out++] = 65533;
+          continue;
+        }
+        if (c < 65536) {
+          utf16buf[out++] = c;
+        } else {
+          c -= 65536;
+          utf16buf[out++] = 55296 | c >> 10 & 1023;
+          utf16buf[out++] = 56320 | c & 1023;
+        }
+      }
+      return buf2binstring(utf16buf, out);
+    };
+    exports.utf8border = function(buf2, max) {
+      var pos;
+      max = max || buf2.length;
+      if (max > buf2.length) {
+        max = buf2.length;
+      }
+      pos = max - 1;
+      while (pos >= 0 && (buf2[pos] & 192) === 128) {
+        pos--;
+      }
+      if (pos < 0) {
+        return max;
+      }
+      if (pos === 0) {
+        return max;
+      }
+      return pos + _utf8len[buf2[pos]] > max ? pos : max;
+    };
+  }
+});
+
+// node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/zlib/zstream.js
+var require_zstream = __commonJS({
+  "node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/zlib/zstream.js"(exports, module2) {
+    "use strict";
+    function ZStream() {
+      this.input = null;
+      this.next_in = 0;
+      this.avail_in = 0;
+      this.total_in = 0;
+      this.output = null;
+      this.next_out = 0;
+      this.avail_out = 0;
+      this.total_out = 0;
+      this.msg = "";
+      this.state = null;
+      this.data_type = 2;
+      this.adler = 0;
+    }
+    module2.exports = ZStream;
+  }
+});
+
+// node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/deflate.js
+var require_deflate2 = __commonJS({
+  "node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/deflate.js"(exports) {
+    "use strict";
+    var zlib_deflate = require_deflate();
+    var utils = require_common();
+    var strings = require_strings();
+    var msg = require_messages();
+    var ZStream = require_zstream();
+    var toString = Object.prototype.toString;
+    var Z_NO_FLUSH = 0;
+    var Z_FINISH = 4;
+    var Z_OK = 0;
+    var Z_STREAM_END = 1;
+    var Z_SYNC_FLUSH = 2;
+    var Z_DEFAULT_COMPRESSION = -1;
+    var Z_DEFAULT_STRATEGY = 0;
+    var Z_DEFLATED = 8;
+    function Deflate(options) {
+      if (!(this instanceof Deflate)) return new Deflate(options);
+      this.options = utils.assign({
+        level: Z_DEFAULT_COMPRESSION,
+        method: Z_DEFLATED,
+        chunkSize: 16384,
+        windowBits: 15,
+        memLevel: 8,
+        strategy: Z_DEFAULT_STRATEGY,
+        to: ""
+      }, options || {});
+      var opt = this.options;
+      if (opt.raw && opt.windowBits > 0) {
+        opt.windowBits = -opt.windowBits;
+      } else if (opt.gzip && opt.windowBits > 0 && opt.windowBits < 16) {
+        opt.windowBits += 16;
+      }
+      this.err = 0;
+      this.msg = "";
+      this.ended = false;
+      this.chunks = [];
+      this.strm = new ZStream();
+      this.strm.avail_out = 0;
+      var status = zlib_deflate.deflateInit2(
+        this.strm,
+        opt.level,
+        opt.method,
+        opt.windowBits,
+        opt.memLevel,
+        opt.strategy
+      );
+      if (status !== Z_OK) {
+        throw new Error(msg[status]);
+      }
+      if (opt.header) {
+        zlib_deflate.deflateSetHeader(this.strm, opt.header);
+      }
+      if (opt.dictionary) {
+        var dict;
+        if (typeof opt.dictionary === "string") {
+          dict = strings.string2buf(opt.dictionary);
+        } else if (toString.call(opt.dictionary) === "[object ArrayBuffer]") {
+          dict = new Uint8Array(opt.dictionary);
+        } else {
+          dict = opt.dictionary;
+        }
+        status = zlib_deflate.deflateSetDictionary(this.strm, dict);
+        if (status !== Z_OK) {
+          throw new Error(msg[status]);
+        }
+        this._dict_set = true;
+      }
+    }
+    Deflate.prototype.push = function(data, mode) {
+      var strm = this.strm;
+      var chunkSize = this.options.chunkSize;
+      var status, _mode;
+      if (this.ended) {
+        return false;
+      }
+      _mode = mode === ~~mode ? mode : mode === true ? Z_FINISH : Z_NO_FLUSH;
+      if (typeof data === "string") {
+        strm.input = strings.string2buf(data);
+      } else if (toString.call(data) === "[object ArrayBuffer]") {
+        strm.input = new Uint8Array(data);
+      } else {
+        strm.input = data;
+      }
+      strm.next_in = 0;
+      strm.avail_in = strm.input.length;
+      do {
+        if (strm.avail_out === 0) {
+          strm.output = new utils.Buf8(chunkSize);
+          strm.next_out = 0;
+          strm.avail_out = chunkSize;
+        }
+        status = zlib_deflate.deflate(strm, _mode);
+        if (status !== Z_STREAM_END && status !== Z_OK) {
+          this.onEnd(status);
+          this.ended = true;
+          return false;
+        }
+        if (strm.avail_out === 0 || strm.avail_in === 0 && (_mode === Z_FINISH || _mode === Z_SYNC_FLUSH)) {
+          if (this.options.to === "string") {
+            this.onData(strings.buf2binstring(utils.shrinkBuf(strm.output, strm.next_out)));
+          } else {
+            this.onData(utils.shrinkBuf(strm.output, strm.next_out));
+          }
+        }
+      } while ((strm.avail_in > 0 || strm.avail_out === 0) && status !== Z_STREAM_END);
+      if (_mode === Z_FINISH) {
+        status = zlib_deflate.deflateEnd(this.strm);
+        this.onEnd(status);
+        this.ended = true;
+        return status === Z_OK;
+      }
+      if (_mode === Z_SYNC_FLUSH) {
+        this.onEnd(Z_OK);
+        strm.avail_out = 0;
+        return true;
+      }
+      return true;
+    };
+    Deflate.prototype.onData = function(chunk) {
+      this.chunks.push(chunk);
+    };
+    Deflate.prototype.onEnd = function(status) {
+      if (status === Z_OK) {
+        if (this.options.to === "string") {
+          this.result = this.chunks.join("");
+        } else {
+          this.result = utils.flattenChunks(this.chunks);
+        }
+      }
+      this.chunks = [];
+      this.err = status;
+      this.msg = this.strm.msg;
+    };
+    function deflate(input, options) {
+      var deflator = new Deflate(options);
+      deflator.push(input, true);
+      if (deflator.err) {
+        throw deflator.msg || msg[deflator.err];
+      }
+      return deflator.result;
+    }
+    function deflateRaw(input, options) {
+      options = options || {};
+      options.raw = true;
+      return deflate(input, options);
+    }
+    function gzip(input, options) {
+      options = options || {};
+      options.gzip = true;
+      return deflate(input, options);
+    }
+    exports.Deflate = Deflate;
+    exports.deflate = deflate;
+    exports.deflateRaw = deflateRaw;
+    exports.gzip = gzip;
+  }
+});
+
+// node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/zlib/inffast.js
+var require_inffast = __commonJS({
+  "node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/zlib/inffast.js"(exports, module2) {
+    "use strict";
+    var BAD = 30;
+    var TYPE = 12;
+    module2.exports = function inflate_fast(strm, start) {
+      var state;
+      var _in;
+      var last;
+      var _out;
+      var beg;
+      var end;
+      var dmax;
+      var wsize;
+      var whave;
+      var wnext;
+      var s_window;
+      var hold;
+      var bits;
+      var lcode;
+      var dcode;
+      var lmask;
+      var dmask;
+      var here;
+      var op;
+      var len;
+      var dist2;
+      var from;
+      var from_source;
+      var input, output;
+      state = strm.state;
+      _in = strm.next_in;
+      input = strm.input;
+      last = _in + (strm.avail_in - 5);
+      _out = strm.next_out;
+      output = strm.output;
+      beg = _out - (start - strm.avail_out);
+      end = _out + (strm.avail_out - 257);
+      dmax = state.dmax;
+      wsize = state.wsize;
+      whave = state.whave;
+      wnext = state.wnext;
+      s_window = state.window;
+      hold = state.hold;
+      bits = state.bits;
+      lcode = state.lencode;
+      dcode = state.distcode;
+      lmask = (1 << state.lenbits) - 1;
+      dmask = (1 << state.distbits) - 1;
+      top:
+        do {
+          if (bits < 15) {
+            hold += input[_in++] << bits;
+            bits += 8;
+            hold += input[_in++] << bits;
+            bits += 8;
+          }
+          here = lcode[hold & lmask];
+          dolen:
+            for (; ; ) {
+              op = here >>> 24;
+              hold >>>= op;
+              bits -= op;
+              op = here >>> 16 & 255;
+              if (op === 0) {
+                output[_out++] = here & 65535;
+              } else if (op & 16) {
+                len = here & 65535;
+                op &= 15;
+                if (op) {
+                  if (bits < op) {
+                    hold += input[_in++] << bits;
+                    bits += 8;
+                  }
+                  len += hold & (1 << op) - 1;
+                  hold >>>= op;
+                  bits -= op;
+                }
+                if (bits < 15) {
+                  hold += input[_in++] << bits;
+                  bits += 8;
+                  hold += input[_in++] << bits;
+                  bits += 8;
+                }
+                here = dcode[hold & dmask];
+                dodist:
+                  for (; ; ) {
+                    op = here >>> 24;
+                    hold >>>= op;
+                    bits -= op;
+                    op = here >>> 16 & 255;
+                    if (op & 16) {
+                      dist2 = here & 65535;
+                      op &= 15;
+                      if (bits < op) {
+                        hold += input[_in++] << bits;
+                        bits += 8;
+                        if (bits < op) {
+                          hold += input[_in++] << bits;
+                          bits += 8;
+                        }
+                      }
+                      dist2 += hold & (1 << op) - 1;
+                      if (dist2 > dmax) {
+                        strm.msg = "invalid distance too far back";
+                        state.mode = BAD;
+                        break top;
+                      }
+                      hold >>>= op;
+                      bits -= op;
+                      op = _out - beg;
+                      if (dist2 > op) {
+                        op = dist2 - op;
+                        if (op > whave) {
+                          if (state.sane) {
+                            strm.msg = "invalid distance too far back";
+                            state.mode = BAD;
+                            break top;
+                          }
+                        }
+                        from = 0;
+                        from_source = s_window;
+                        if (wnext === 0) {
+                          from += wsize - op;
+                          if (op < len) {
+                            len -= op;
+                            do {
+                              output[_out++] = s_window[from++];
+                            } while (--op);
+                            from = _out - dist2;
+                            from_source = output;
+                          }
+                        } else if (wnext < op) {
+                          from += wsize + wnext - op;
+                          op -= wnext;
+                          if (op < len) {
+                            len -= op;
+                            do {
+                              output[_out++] = s_window[from++];
+                            } while (--op);
+                            from = 0;
+                            if (wnext < len) {
+                              op = wnext;
+                              len -= op;
+                              do {
+                                output[_out++] = s_window[from++];
+                              } while (--op);
+                              from = _out - dist2;
+                              from_source = output;
+                            }
+                          }
+                        } else {
+                          from += wnext - op;
+                          if (op < len) {
+                            len -= op;
+                            do {
+                              output[_out++] = s_window[from++];
+                            } while (--op);
+                            from = _out - dist2;
+                            from_source = output;
+                          }
+                        }
+                        while (len > 2) {
+                          output[_out++] = from_source[from++];
+                          output[_out++] = from_source[from++];
+                          output[_out++] = from_source[from++];
+                          len -= 3;
+                        }
+                        if (len) {
+                          output[_out++] = from_source[from++];
+                          if (len > 1) {
+                            output[_out++] = from_source[from++];
+                          }
+                        }
+                      } else {
+                        from = _out - dist2;
+                        do {
+                          output[_out++] = output[from++];
+                          output[_out++] = output[from++];
+                          output[_out++] = output[from++];
+                          len -= 3;
+                        } while (len > 2);
+                        if (len) {
+                          output[_out++] = output[from++];
+                          if (len > 1) {
+                            output[_out++] = output[from++];
+                          }
+                        }
+                      }
+                    } else if ((op & 64) === 0) {
+                      here = dcode[(here & 65535) + (hold & (1 << op) - 1)];
+                      continue dodist;
+                    } else {
+                      strm.msg = "invalid distance code";
+                      state.mode = BAD;
+                      break top;
+                    }
+                    break;
+                  }
+              } else if ((op & 64) === 0) {
+                here = lcode[(here & 65535) + (hold & (1 << op) - 1)];
+                continue dolen;
+              } else if (op & 32) {
+                state.mode = TYPE;
+                break top;
+              } else {
+                strm.msg = "invalid literal/length code";
+                state.mode = BAD;
+                break top;
+              }
+              break;
+            }
+        } while (_in < last && _out < end);
+      len = bits >> 3;
+      _in -= len;
+      bits -= len << 3;
+      hold &= (1 << bits) - 1;
+      strm.next_in = _in;
+      strm.next_out = _out;
+      strm.avail_in = _in < last ? 5 + (last - _in) : 5 - (_in - last);
+      strm.avail_out = _out < end ? 257 + (end - _out) : 257 - (_out - end);
+      state.hold = hold;
+      state.bits = bits;
+      return;
+    };
+  }
+});
+
+// node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/zlib/inftrees.js
+var require_inftrees = __commonJS({
+  "node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/zlib/inftrees.js"(exports, module2) {
+    "use strict";
+    var utils = require_common();
+    var MAXBITS = 15;
+    var ENOUGH_LENS = 852;
+    var ENOUGH_DISTS = 592;
+    var CODES = 0;
+    var LENS = 1;
+    var DISTS = 2;
+    var lbase = [
+      /* Length codes 257..285 base */
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      13,
+      15,
+      17,
+      19,
+      23,
+      27,
+      31,
+      35,
+      43,
+      51,
+      59,
+      67,
+      83,
+      99,
+      115,
+      131,
+      163,
+      195,
+      227,
+      258,
+      0,
+      0
+    ];
+    var lext = [
+      /* Length codes 257..285 extra */
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      17,
+      17,
+      17,
+      17,
+      18,
+      18,
+      18,
+      18,
+      19,
+      19,
+      19,
+      19,
+      20,
+      20,
+      20,
+      20,
+      21,
+      21,
+      21,
+      21,
+      16,
+      72,
+      78
+    ];
+    var dbase = [
+      /* Distance codes 0..29 base */
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      9,
+      13,
+      17,
+      25,
+      33,
+      49,
+      65,
+      97,
+      129,
+      193,
+      257,
+      385,
+      513,
+      769,
+      1025,
+      1537,
+      2049,
+      3073,
+      4097,
+      6145,
+      8193,
+      12289,
+      16385,
+      24577,
+      0,
+      0
+    ];
+    var dext = [
+      /* Distance codes 0..29 extra */
+      16,
+      16,
+      16,
+      16,
+      17,
+      17,
+      18,
+      18,
+      19,
+      19,
+      20,
+      20,
+      21,
+      21,
+      22,
+      22,
+      23,
+      23,
+      24,
+      24,
+      25,
+      25,
+      26,
+      26,
+      27,
+      27,
+      28,
+      28,
+      29,
+      29,
+      64,
+      64
+    ];
+    module2.exports = function inflate_table(type, lens, lens_index, codes, table2, table_index, work, opts) {
+      var bits = opts.bits;
+      var len = 0;
+      var sym = 0;
+      var min = 0, max = 0;
+      var root = 0;
+      var curr = 0;
+      var drop = 0;
+      var left = 0;
+      var used = 0;
+      var huff = 0;
+      var incr;
+      var fill;
+      var low;
+      var mask;
+      var next2;
+      var base = null;
+      var base_index = 0;
+      var end;
+      var count = new utils.Buf16(MAXBITS + 1);
+      var offs = new utils.Buf16(MAXBITS + 1);
+      var extra = null;
+      var extra_index = 0;
+      var here_bits, here_op, here_val;
+      for (len = 0; len <= MAXBITS; len++) {
+        count[len] = 0;
+      }
+      for (sym = 0; sym < codes; sym++) {
+        count[lens[lens_index + sym]]++;
+      }
+      root = bits;
+      for (max = MAXBITS; max >= 1; max--) {
+        if (count[max] !== 0) {
+          break;
+        }
+      }
+      if (root > max) {
+        root = max;
+      }
+      if (max === 0) {
+        table2[table_index++] = 1 << 24 | 64 << 16 | 0;
+        table2[table_index++] = 1 << 24 | 64 << 16 | 0;
+        opts.bits = 1;
+        return 0;
+      }
+      for (min = 1; min < max; min++) {
+        if (count[min] !== 0) {
+          break;
+        }
+      }
+      if (root < min) {
+        root = min;
+      }
+      left = 1;
+      for (len = 1; len <= MAXBITS; len++) {
+        left <<= 1;
+        left -= count[len];
+        if (left < 0) {
+          return -1;
+        }
+      }
+      if (left > 0 && (type === CODES || max !== 1)) {
+        return -1;
+      }
+      offs[1] = 0;
+      for (len = 1; len < MAXBITS; len++) {
+        offs[len + 1] = offs[len] + count[len];
+      }
+      for (sym = 0; sym < codes; sym++) {
+        if (lens[lens_index + sym] !== 0) {
+          work[offs[lens[lens_index + sym]]++] = sym;
+        }
+      }
+      if (type === CODES) {
+        base = extra = work;
+        end = 19;
+      } else if (type === LENS) {
+        base = lbase;
+        base_index -= 257;
+        extra = lext;
+        extra_index -= 257;
+        end = 256;
+      } else {
+        base = dbase;
+        extra = dext;
+        end = -1;
+      }
+      huff = 0;
+      sym = 0;
+      len = min;
+      next2 = table_index;
+      curr = root;
+      drop = 0;
+      low = -1;
+      used = 1 << root;
+      mask = used - 1;
+      if (type === LENS && used > ENOUGH_LENS || type === DISTS && used > ENOUGH_DISTS) {
+        return 1;
+      }
+      for (; ; ) {
+        here_bits = len - drop;
+        if (work[sym] < end) {
+          here_op = 0;
+          here_val = work[sym];
+        } else if (work[sym] > end) {
+          here_op = extra[extra_index + work[sym]];
+          here_val = base[base_index + work[sym]];
+        } else {
+          here_op = 32 + 64;
+          here_val = 0;
+        }
+        incr = 1 << len - drop;
+        fill = 1 << curr;
+        min = fill;
+        do {
+          fill -= incr;
+          table2[next2 + (huff >> drop) + fill] = here_bits << 24 | here_op << 16 | here_val | 0;
+        } while (fill !== 0);
+        incr = 1 << len - 1;
+        while (huff & incr) {
+          incr >>= 1;
+        }
+        if (incr !== 0) {
+          huff &= incr - 1;
+          huff += incr;
+        } else {
+          huff = 0;
+        }
+        sym++;
+        if (--count[len] === 0) {
+          if (len === max) {
+            break;
+          }
+          len = lens[lens_index + work[sym]];
+        }
+        if (len > root && (huff & mask) !== low) {
+          if (drop === 0) {
+            drop = root;
+          }
+          next2 += min;
+          curr = len - drop;
+          left = 1 << curr;
+          while (curr + drop < max) {
+            left -= count[curr + drop];
+            if (left <= 0) {
+              break;
+            }
+            curr++;
+            left <<= 1;
+          }
+          used += 1 << curr;
+          if (type === LENS && used > ENOUGH_LENS || type === DISTS && used > ENOUGH_DISTS) {
+            return 1;
+          }
+          low = huff & mask;
+          table2[low] = root << 24 | curr << 16 | next2 - table_index | 0;
+        }
+      }
+      if (huff !== 0) {
+        table2[next2 + huff] = len - drop << 24 | 64 << 16 | 0;
+      }
+      opts.bits = root;
+      return 0;
+    };
+  }
+});
+
+// node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/zlib/inflate.js
+var require_inflate = __commonJS({
+  "node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/zlib/inflate.js"(exports) {
+    "use strict";
+    var utils = require_common();
+    var adler32 = require_adler32();
+    var crc322 = require_crc32();
+    var inflate_fast = require_inffast();
+    var inflate_table = require_inftrees();
+    var CODES = 0;
+    var LENS = 1;
+    var DISTS = 2;
+    var Z_FINISH = 4;
+    var Z_BLOCK = 5;
+    var Z_TREES = 6;
+    var Z_OK = 0;
+    var Z_STREAM_END = 1;
+    var Z_NEED_DICT = 2;
+    var Z_STREAM_ERROR = -2;
+    var Z_DATA_ERROR = -3;
+    var Z_MEM_ERROR = -4;
+    var Z_BUF_ERROR = -5;
+    var Z_DEFLATED = 8;
+    var HEAD2 = 1;
+    var FLAGS = 2;
+    var TIME = 3;
+    var OS = 4;
+    var EXLEN = 5;
+    var EXTRA = 6;
+    var NAME = 7;
+    var COMMENT = 8;
+    var HCRC = 9;
+    var DICTID = 10;
+    var DICT = 11;
+    var TYPE = 12;
+    var TYPEDO = 13;
+    var STORED = 14;
+    var COPY_ = 15;
+    var COPY = 16;
+    var TABLE = 17;
+    var LENLENS = 18;
+    var CODELENS = 19;
+    var LEN_ = 20;
+    var LEN = 21;
+    var LENEXT = 22;
+    var DIST = 23;
+    var DISTEXT = 24;
+    var MATCH = 25;
+    var LIT = 26;
+    var CHECK = 27;
+    var LENGTH = 28;
+    var DONE = 29;
+    var BAD = 30;
+    var MEM = 31;
+    var SYNC = 32;
+    var ENOUGH_LENS = 852;
+    var ENOUGH_DISTS = 592;
+    var MAX_WBITS = 15;
+    var DEF_WBITS = MAX_WBITS;
+    function zswap32(q) {
+      return (q >>> 24 & 255) + (q >>> 8 & 65280) + ((q & 65280) << 8) + ((q & 255) << 24);
+    }
+    function InflateState() {
+      this.mode = 0;
+      this.last = false;
+      this.wrap = 0;
+      this.havedict = false;
+      this.flags = 0;
+      this.dmax = 0;
+      this.check = 0;
+      this.total = 0;
+      this.head = null;
+      this.wbits = 0;
+      this.wsize = 0;
+      this.whave = 0;
+      this.wnext = 0;
+      this.window = null;
+      this.hold = 0;
+      this.bits = 0;
+      this.length = 0;
+      this.offset = 0;
+      this.extra = 0;
+      this.lencode = null;
+      this.distcode = null;
+      this.lenbits = 0;
+      this.distbits = 0;
+      this.ncode = 0;
+      this.nlen = 0;
+      this.ndist = 0;
+      this.have = 0;
+      this.next = null;
+      this.lens = new utils.Buf16(320);
+      this.work = new utils.Buf16(288);
+      this.lendyn = null;
+      this.distdyn = null;
+      this.sane = 0;
+      this.back = 0;
+      this.was = 0;
+    }
+    function inflateResetKeep(strm) {
+      var state;
+      if (!strm || !strm.state) {
+        return Z_STREAM_ERROR;
+      }
+      state = strm.state;
+      strm.total_in = strm.total_out = state.total = 0;
+      strm.msg = "";
+      if (state.wrap) {
+        strm.adler = state.wrap & 1;
+      }
+      state.mode = HEAD2;
+      state.last = 0;
+      state.havedict = 0;
+      state.dmax = 32768;
+      state.head = null;
+      state.hold = 0;
+      state.bits = 0;
+      state.lencode = state.lendyn = new utils.Buf32(ENOUGH_LENS);
+      state.distcode = state.distdyn = new utils.Buf32(ENOUGH_DISTS);
+      state.sane = 1;
+      state.back = -1;
+      return Z_OK;
+    }
+    function inflateReset(strm) {
+      var state;
+      if (!strm || !strm.state) {
+        return Z_STREAM_ERROR;
+      }
+      state = strm.state;
+      state.wsize = 0;
+      state.whave = 0;
+      state.wnext = 0;
+      return inflateResetKeep(strm);
+    }
+    function inflateReset2(strm, windowBits) {
+      var wrap;
+      var state;
+      if (!strm || !strm.state) {
+        return Z_STREAM_ERROR;
+      }
+      state = strm.state;
+      if (windowBits < 0) {
+        wrap = 0;
+        windowBits = -windowBits;
+      } else {
+        wrap = (windowBits >> 4) + 1;
+        if (windowBits < 48) {
+          windowBits &= 15;
+        }
+      }
+      if (windowBits && (windowBits < 8 || windowBits > 15)) {
+        return Z_STREAM_ERROR;
+      }
+      if (state.window !== null && state.wbits !== windowBits) {
+        state.window = null;
+      }
+      state.wrap = wrap;
+      state.wbits = windowBits;
+      return inflateReset(strm);
+    }
+    function inflateInit2(strm, windowBits) {
+      var ret;
+      var state;
+      if (!strm) {
+        return Z_STREAM_ERROR;
+      }
+      state = new InflateState();
+      strm.state = state;
+      state.window = null;
+      ret = inflateReset2(strm, windowBits);
+      if (ret !== Z_OK) {
+        strm.state = null;
+      }
+      return ret;
+    }
+    function inflateInit(strm) {
+      return inflateInit2(strm, DEF_WBITS);
+    }
+    var virgin = true;
+    var lenfix;
+    var distfix;
+    function fixedtables(state) {
+      if (virgin) {
+        var sym;
+        lenfix = new utils.Buf32(512);
+        distfix = new utils.Buf32(32);
+        sym = 0;
+        while (sym < 144) {
+          state.lens[sym++] = 8;
+        }
+        while (sym < 256) {
+          state.lens[sym++] = 9;
+        }
+        while (sym < 280) {
+          state.lens[sym++] = 7;
+        }
+        while (sym < 288) {
+          state.lens[sym++] = 8;
+        }
+        inflate_table(LENS, state.lens, 0, 288, lenfix, 0, state.work, { bits: 9 });
+        sym = 0;
+        while (sym < 32) {
+          state.lens[sym++] = 5;
+        }
+        inflate_table(DISTS, state.lens, 0, 32, distfix, 0, state.work, { bits: 5 });
+        virgin = false;
+      }
+      state.lencode = lenfix;
+      state.lenbits = 9;
+      state.distcode = distfix;
+      state.distbits = 5;
+    }
+    function updatewindow(strm, src, end, copy) {
+      var dist2;
+      var state = strm.state;
+      if (state.window === null) {
+        state.wsize = 1 << state.wbits;
+        state.wnext = 0;
+        state.whave = 0;
+        state.window = new utils.Buf8(state.wsize);
+      }
+      if (copy >= state.wsize) {
+        utils.arraySet(state.window, src, end - state.wsize, state.wsize, 0);
+        state.wnext = 0;
+        state.whave = state.wsize;
+      } else {
+        dist2 = state.wsize - state.wnext;
+        if (dist2 > copy) {
+          dist2 = copy;
+        }
+        utils.arraySet(state.window, src, end - copy, dist2, state.wnext);
+        copy -= dist2;
+        if (copy) {
+          utils.arraySet(state.window, src, end - copy, copy, 0);
+          state.wnext = copy;
+          state.whave = state.wsize;
+        } else {
+          state.wnext += dist2;
+          if (state.wnext === state.wsize) {
+            state.wnext = 0;
+          }
+          if (state.whave < state.wsize) {
+            state.whave += dist2;
+          }
+        }
+      }
+      return 0;
+    }
+    function inflate(strm, flush) {
+      var state;
+      var input, output;
+      var next2;
+      var put;
+      var have, left;
+      var hold;
+      var bits;
+      var _in, _out;
+      var copy;
+      var from;
+      var from_source;
+      var here = 0;
+      var here_bits, here_op, here_val;
+      var last_bits, last_op, last_val;
+      var len;
+      var ret;
+      var hbuf = new utils.Buf8(4);
+      var opts;
+      var n;
+      var order = (
+        /* permutation of code lengths */
+        [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]
+      );
+      if (!strm || !strm.state || !strm.output || !strm.input && strm.avail_in !== 0) {
+        return Z_STREAM_ERROR;
+      }
+      state = strm.state;
+      if (state.mode === TYPE) {
+        state.mode = TYPEDO;
+      }
+      put = strm.next_out;
+      output = strm.output;
+      left = strm.avail_out;
+      next2 = strm.next_in;
+      input = strm.input;
+      have = strm.avail_in;
+      hold = state.hold;
+      bits = state.bits;
+      _in = have;
+      _out = left;
+      ret = Z_OK;
+      inf_leave:
+        for (; ; ) {
+          switch (state.mode) {
+            case HEAD2:
+              if (state.wrap === 0) {
+                state.mode = TYPEDO;
+                break;
+              }
+              while (bits < 16) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input[next2++] << bits;
+                bits += 8;
+              }
+              if (state.wrap & 2 && hold === 35615) {
+                state.check = 0;
+                hbuf[0] = hold & 255;
+                hbuf[1] = hold >>> 8 & 255;
+                state.check = crc322(state.check, hbuf, 2, 0);
+                hold = 0;
+                bits = 0;
+                state.mode = FLAGS;
+                break;
+              }
+              state.flags = 0;
+              if (state.head) {
+                state.head.done = false;
+              }
+              if (!(state.wrap & 1) || /* check if zlib header allowed */
+              (((hold & 255) << 8) + (hold >> 8)) % 31) {
+                strm.msg = "incorrect header check";
+                state.mode = BAD;
+                break;
+              }
+              if ((hold & 15) !== Z_DEFLATED) {
+                strm.msg = "unknown compression method";
+                state.mode = BAD;
+                break;
+              }
+              hold >>>= 4;
+              bits -= 4;
+              len = (hold & 15) + 8;
+              if (state.wbits === 0) {
+                state.wbits = len;
+              } else if (len > state.wbits) {
+                strm.msg = "invalid window size";
+                state.mode = BAD;
+                break;
+              }
+              state.dmax = 1 << len;
+              strm.adler = state.check = 1;
+              state.mode = hold & 512 ? DICTID : TYPE;
+              hold = 0;
+              bits = 0;
+              break;
+            case FLAGS:
+              while (bits < 16) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input[next2++] << bits;
+                bits += 8;
+              }
+              state.flags = hold;
+              if ((state.flags & 255) !== Z_DEFLATED) {
+                strm.msg = "unknown compression method";
+                state.mode = BAD;
+                break;
+              }
+              if (state.flags & 57344) {
+                strm.msg = "unknown header flags set";
+                state.mode = BAD;
+                break;
+              }
+              if (state.head) {
+                state.head.text = hold >> 8 & 1;
+              }
+              if (state.flags & 512) {
+                hbuf[0] = hold & 255;
+                hbuf[1] = hold >>> 8 & 255;
+                state.check = crc322(state.check, hbuf, 2, 0);
+              }
+              hold = 0;
+              bits = 0;
+              state.mode = TIME;
+            /* falls through */
+            case TIME:
+              while (bits < 32) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input[next2++] << bits;
+                bits += 8;
+              }
+              if (state.head) {
+                state.head.time = hold;
+              }
+              if (state.flags & 512) {
+                hbuf[0] = hold & 255;
+                hbuf[1] = hold >>> 8 & 255;
+                hbuf[2] = hold >>> 16 & 255;
+                hbuf[3] = hold >>> 24 & 255;
+                state.check = crc322(state.check, hbuf, 4, 0);
+              }
+              hold = 0;
+              bits = 0;
+              state.mode = OS;
+            /* falls through */
+            case OS:
+              while (bits < 16) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input[next2++] << bits;
+                bits += 8;
+              }
+              if (state.head) {
+                state.head.xflags = hold & 255;
+                state.head.os = hold >> 8;
+              }
+              if (state.flags & 512) {
+                hbuf[0] = hold & 255;
+                hbuf[1] = hold >>> 8 & 255;
+                state.check = crc322(state.check, hbuf, 2, 0);
+              }
+              hold = 0;
+              bits = 0;
+              state.mode = EXLEN;
+            /* falls through */
+            case EXLEN:
+              if (state.flags & 1024) {
+                while (bits < 16) {
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input[next2++] << bits;
+                  bits += 8;
+                }
+                state.length = hold;
+                if (state.head) {
+                  state.head.extra_len = hold;
+                }
+                if (state.flags & 512) {
+                  hbuf[0] = hold & 255;
+                  hbuf[1] = hold >>> 8 & 255;
+                  state.check = crc322(state.check, hbuf, 2, 0);
+                }
+                hold = 0;
+                bits = 0;
+              } else if (state.head) {
+                state.head.extra = null;
+              }
+              state.mode = EXTRA;
+            /* falls through */
+            case EXTRA:
+              if (state.flags & 1024) {
+                copy = state.length;
+                if (copy > have) {
+                  copy = have;
+                }
+                if (copy) {
+                  if (state.head) {
+                    len = state.head.extra_len - state.length;
+                    if (!state.head.extra) {
+                      state.head.extra = new Array(state.head.extra_len);
+                    }
+                    utils.arraySet(
+                      state.head.extra,
+                      input,
+                      next2,
+                      // extra field is limited to 65536 bytes
+                      // - no need for additional size check
+                      copy,
+                      /*len + copy > state.head.extra_max - len ? state.head.extra_max : copy,*/
+                      len
+                    );
+                  }
+                  if (state.flags & 512) {
+                    state.check = crc322(state.check, input, copy, next2);
+                  }
+                  have -= copy;
+                  next2 += copy;
+                  state.length -= copy;
+                }
+                if (state.length) {
+                  break inf_leave;
+                }
+              }
+              state.length = 0;
+              state.mode = NAME;
+            /* falls through */
+            case NAME:
+              if (state.flags & 2048) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                copy = 0;
+                do {
+                  len = input[next2 + copy++];
+                  if (state.head && len && state.length < 65536) {
+                    state.head.name += String.fromCharCode(len);
+                  }
+                } while (len && copy < have);
+                if (state.flags & 512) {
+                  state.check = crc322(state.check, input, copy, next2);
+                }
+                have -= copy;
+                next2 += copy;
+                if (len) {
+                  break inf_leave;
+                }
+              } else if (state.head) {
+                state.head.name = null;
+              }
+              state.length = 0;
+              state.mode = COMMENT;
+            /* falls through */
+            case COMMENT:
+              if (state.flags & 4096) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                copy = 0;
+                do {
+                  len = input[next2 + copy++];
+                  if (state.head && len && state.length < 65536) {
+                    state.head.comment += String.fromCharCode(len);
+                  }
+                } while (len && copy < have);
+                if (state.flags & 512) {
+                  state.check = crc322(state.check, input, copy, next2);
+                }
+                have -= copy;
+                next2 += copy;
+                if (len) {
+                  break inf_leave;
+                }
+              } else if (state.head) {
+                state.head.comment = null;
+              }
+              state.mode = HCRC;
+            /* falls through */
+            case HCRC:
+              if (state.flags & 512) {
+                while (bits < 16) {
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input[next2++] << bits;
+                  bits += 8;
+                }
+                if (hold !== (state.check & 65535)) {
+                  strm.msg = "header crc mismatch";
+                  state.mode = BAD;
+                  break;
+                }
+                hold = 0;
+                bits = 0;
+              }
+              if (state.head) {
+                state.head.hcrc = state.flags >> 9 & 1;
+                state.head.done = true;
+              }
+              strm.adler = state.check = 0;
+              state.mode = TYPE;
+              break;
+            case DICTID:
+              while (bits < 32) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input[next2++] << bits;
+                bits += 8;
+              }
+              strm.adler = state.check = zswap32(hold);
+              hold = 0;
+              bits = 0;
+              state.mode = DICT;
+            /* falls through */
+            case DICT:
+              if (state.havedict === 0) {
+                strm.next_out = put;
+                strm.avail_out = left;
+                strm.next_in = next2;
+                strm.avail_in = have;
+                state.hold = hold;
+                state.bits = bits;
+                return Z_NEED_DICT;
+              }
+              strm.adler = state.check = 1;
+              state.mode = TYPE;
+            /* falls through */
+            case TYPE:
+              if (flush === Z_BLOCK || flush === Z_TREES) {
+                break inf_leave;
+              }
+            /* falls through */
+            case TYPEDO:
+              if (state.last) {
+                hold >>>= bits & 7;
+                bits -= bits & 7;
+                state.mode = CHECK;
+                break;
+              }
+              while (bits < 3) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input[next2++] << bits;
+                bits += 8;
+              }
+              state.last = hold & 1;
+              hold >>>= 1;
+              bits -= 1;
+              switch (hold & 3) {
+                case 0:
+                  state.mode = STORED;
+                  break;
+                case 1:
+                  fixedtables(state);
+                  state.mode = LEN_;
+                  if (flush === Z_TREES) {
+                    hold >>>= 2;
+                    bits -= 2;
+                    break inf_leave;
+                  }
+                  break;
+                case 2:
+                  state.mode = TABLE;
+                  break;
+                case 3:
+                  strm.msg = "invalid block type";
+                  state.mode = BAD;
+              }
+              hold >>>= 2;
+              bits -= 2;
+              break;
+            case STORED:
+              hold >>>= bits & 7;
+              bits -= bits & 7;
+              while (bits < 32) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input[next2++] << bits;
+                bits += 8;
+              }
+              if ((hold & 65535) !== (hold >>> 16 ^ 65535)) {
+                strm.msg = "invalid stored block lengths";
+                state.mode = BAD;
+                break;
+              }
+              state.length = hold & 65535;
+              hold = 0;
+              bits = 0;
+              state.mode = COPY_;
+              if (flush === Z_TREES) {
+                break inf_leave;
+              }
+            /* falls through */
+            case COPY_:
+              state.mode = COPY;
+            /* falls through */
+            case COPY:
+              copy = state.length;
+              if (copy) {
+                if (copy > have) {
+                  copy = have;
+                }
+                if (copy > left) {
+                  copy = left;
+                }
+                if (copy === 0) {
+                  break inf_leave;
+                }
+                utils.arraySet(output, input, next2, copy, put);
+                have -= copy;
+                next2 += copy;
+                left -= copy;
+                put += copy;
+                state.length -= copy;
+                break;
+              }
+              state.mode = TYPE;
+              break;
+            case TABLE:
+              while (bits < 14) {
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input[next2++] << bits;
+                bits += 8;
+              }
+              state.nlen = (hold & 31) + 257;
+              hold >>>= 5;
+              bits -= 5;
+              state.ndist = (hold & 31) + 1;
+              hold >>>= 5;
+              bits -= 5;
+              state.ncode = (hold & 15) + 4;
+              hold >>>= 4;
+              bits -= 4;
+              if (state.nlen > 286 || state.ndist > 30) {
+                strm.msg = "too many length or distance symbols";
+                state.mode = BAD;
+                break;
+              }
+              state.have = 0;
+              state.mode = LENLENS;
+            /* falls through */
+            case LENLENS:
+              while (state.have < state.ncode) {
+                while (bits < 3) {
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input[next2++] << bits;
+                  bits += 8;
+                }
+                state.lens[order[state.have++]] = hold & 7;
+                hold >>>= 3;
+                bits -= 3;
+              }
+              while (state.have < 19) {
+                state.lens[order[state.have++]] = 0;
+              }
+              state.lencode = state.lendyn;
+              state.lenbits = 7;
+              opts = { bits: state.lenbits };
+              ret = inflate_table(CODES, state.lens, 0, 19, state.lencode, 0, state.work, opts);
+              state.lenbits = opts.bits;
+              if (ret) {
+                strm.msg = "invalid code lengths set";
+                state.mode = BAD;
+                break;
+              }
+              state.have = 0;
+              state.mode = CODELENS;
+            /* falls through */
+            case CODELENS:
+              while (state.have < state.nlen + state.ndist) {
+                for (; ; ) {
+                  here = state.lencode[hold & (1 << state.lenbits) - 1];
+                  here_bits = here >>> 24;
+                  here_op = here >>> 16 & 255;
+                  here_val = here & 65535;
+                  if (here_bits <= bits) {
+                    break;
+                  }
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input[next2++] << bits;
+                  bits += 8;
+                }
+                if (here_val < 16) {
+                  hold >>>= here_bits;
+                  bits -= here_bits;
+                  state.lens[state.have++] = here_val;
+                } else {
+                  if (here_val === 16) {
+                    n = here_bits + 2;
+                    while (bits < n) {
+                      if (have === 0) {
+                        break inf_leave;
+                      }
+                      have--;
+                      hold += input[next2++] << bits;
+                      bits += 8;
+                    }
+                    hold >>>= here_bits;
+                    bits -= here_bits;
+                    if (state.have === 0) {
+                      strm.msg = "invalid bit length repeat";
+                      state.mode = BAD;
+                      break;
+                    }
+                    len = state.lens[state.have - 1];
+                    copy = 3 + (hold & 3);
+                    hold >>>= 2;
+                    bits -= 2;
+                  } else if (here_val === 17) {
+                    n = here_bits + 3;
+                    while (bits < n) {
+                      if (have === 0) {
+                        break inf_leave;
+                      }
+                      have--;
+                      hold += input[next2++] << bits;
+                      bits += 8;
+                    }
+                    hold >>>= here_bits;
+                    bits -= here_bits;
+                    len = 0;
+                    copy = 3 + (hold & 7);
+                    hold >>>= 3;
+                    bits -= 3;
+                  } else {
+                    n = here_bits + 7;
+                    while (bits < n) {
+                      if (have === 0) {
+                        break inf_leave;
+                      }
+                      have--;
+                      hold += input[next2++] << bits;
+                      bits += 8;
+                    }
+                    hold >>>= here_bits;
+                    bits -= here_bits;
+                    len = 0;
+                    copy = 11 + (hold & 127);
+                    hold >>>= 7;
+                    bits -= 7;
+                  }
+                  if (state.have + copy > state.nlen + state.ndist) {
+                    strm.msg = "invalid bit length repeat";
+                    state.mode = BAD;
+                    break;
+                  }
+                  while (copy--) {
+                    state.lens[state.have++] = len;
+                  }
+                }
+              }
+              if (state.mode === BAD) {
+                break;
+              }
+              if (state.lens[256] === 0) {
+                strm.msg = "invalid code -- missing end-of-block";
+                state.mode = BAD;
+                break;
+              }
+              state.lenbits = 9;
+              opts = { bits: state.lenbits };
+              ret = inflate_table(LENS, state.lens, 0, state.nlen, state.lencode, 0, state.work, opts);
+              state.lenbits = opts.bits;
+              if (ret) {
+                strm.msg = "invalid literal/lengths set";
+                state.mode = BAD;
+                break;
+              }
+              state.distbits = 6;
+              state.distcode = state.distdyn;
+              opts = { bits: state.distbits };
+              ret = inflate_table(DISTS, state.lens, state.nlen, state.ndist, state.distcode, 0, state.work, opts);
+              state.distbits = opts.bits;
+              if (ret) {
+                strm.msg = "invalid distances set";
+                state.mode = BAD;
+                break;
+              }
+              state.mode = LEN_;
+              if (flush === Z_TREES) {
+                break inf_leave;
+              }
+            /* falls through */
+            case LEN_:
+              state.mode = LEN;
+            /* falls through */
+            case LEN:
+              if (have >= 6 && left >= 258) {
+                strm.next_out = put;
+                strm.avail_out = left;
+                strm.next_in = next2;
+                strm.avail_in = have;
+                state.hold = hold;
+                state.bits = bits;
+                inflate_fast(strm, _out);
+                put = strm.next_out;
+                output = strm.output;
+                left = strm.avail_out;
+                next2 = strm.next_in;
+                input = strm.input;
+                have = strm.avail_in;
+                hold = state.hold;
+                bits = state.bits;
+                if (state.mode === TYPE) {
+                  state.back = -1;
+                }
+                break;
+              }
+              state.back = 0;
+              for (; ; ) {
+                here = state.lencode[hold & (1 << state.lenbits) - 1];
+                here_bits = here >>> 24;
+                here_op = here >>> 16 & 255;
+                here_val = here & 65535;
+                if (here_bits <= bits) {
+                  break;
+                }
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input[next2++] << bits;
+                bits += 8;
+              }
+              if (here_op && (here_op & 240) === 0) {
+                last_bits = here_bits;
+                last_op = here_op;
+                last_val = here_val;
+                for (; ; ) {
+                  here = state.lencode[last_val + ((hold & (1 << last_bits + last_op) - 1) >> last_bits)];
+                  here_bits = here >>> 24;
+                  here_op = here >>> 16 & 255;
+                  here_val = here & 65535;
+                  if (last_bits + here_bits <= bits) {
+                    break;
+                  }
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input[next2++] << bits;
+                  bits += 8;
+                }
+                hold >>>= last_bits;
+                bits -= last_bits;
+                state.back += last_bits;
+              }
+              hold >>>= here_bits;
+              bits -= here_bits;
+              state.back += here_bits;
+              state.length = here_val;
+              if (here_op === 0) {
+                state.mode = LIT;
+                break;
+              }
+              if (here_op & 32) {
+                state.back = -1;
+                state.mode = TYPE;
+                break;
+              }
+              if (here_op & 64) {
+                strm.msg = "invalid literal/length code";
+                state.mode = BAD;
+                break;
+              }
+              state.extra = here_op & 15;
+              state.mode = LENEXT;
+            /* falls through */
+            case LENEXT:
+              if (state.extra) {
+                n = state.extra;
+                while (bits < n) {
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input[next2++] << bits;
+                  bits += 8;
+                }
+                state.length += hold & (1 << state.extra) - 1;
+                hold >>>= state.extra;
+                bits -= state.extra;
+                state.back += state.extra;
+              }
+              state.was = state.length;
+              state.mode = DIST;
+            /* falls through */
+            case DIST:
+              for (; ; ) {
+                here = state.distcode[hold & (1 << state.distbits) - 1];
+                here_bits = here >>> 24;
+                here_op = here >>> 16 & 255;
+                here_val = here & 65535;
+                if (here_bits <= bits) {
+                  break;
+                }
+                if (have === 0) {
+                  break inf_leave;
+                }
+                have--;
+                hold += input[next2++] << bits;
+                bits += 8;
+              }
+              if ((here_op & 240) === 0) {
+                last_bits = here_bits;
+                last_op = here_op;
+                last_val = here_val;
+                for (; ; ) {
+                  here = state.distcode[last_val + ((hold & (1 << last_bits + last_op) - 1) >> last_bits)];
+                  here_bits = here >>> 24;
+                  here_op = here >>> 16 & 255;
+                  here_val = here & 65535;
+                  if (last_bits + here_bits <= bits) {
+                    break;
+                  }
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input[next2++] << bits;
+                  bits += 8;
+                }
+                hold >>>= last_bits;
+                bits -= last_bits;
+                state.back += last_bits;
+              }
+              hold >>>= here_bits;
+              bits -= here_bits;
+              state.back += here_bits;
+              if (here_op & 64) {
+                strm.msg = "invalid distance code";
+                state.mode = BAD;
+                break;
+              }
+              state.offset = here_val;
+              state.extra = here_op & 15;
+              state.mode = DISTEXT;
+            /* falls through */
+            case DISTEXT:
+              if (state.extra) {
+                n = state.extra;
+                while (bits < n) {
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input[next2++] << bits;
+                  bits += 8;
+                }
+                state.offset += hold & (1 << state.extra) - 1;
+                hold >>>= state.extra;
+                bits -= state.extra;
+                state.back += state.extra;
+              }
+              if (state.offset > state.dmax) {
+                strm.msg = "invalid distance too far back";
+                state.mode = BAD;
+                break;
+              }
+              state.mode = MATCH;
+            /* falls through */
+            case MATCH:
+              if (left === 0) {
+                break inf_leave;
+              }
+              copy = _out - left;
+              if (state.offset > copy) {
+                copy = state.offset - copy;
+                if (copy > state.whave) {
+                  if (state.sane) {
+                    strm.msg = "invalid distance too far back";
+                    state.mode = BAD;
+                    break;
+                  }
+                }
+                if (copy > state.wnext) {
+                  copy -= state.wnext;
+                  from = state.wsize - copy;
+                } else {
+                  from = state.wnext - copy;
+                }
+                if (copy > state.length) {
+                  copy = state.length;
+                }
+                from_source = state.window;
+              } else {
+                from_source = output;
+                from = put - state.offset;
+                copy = state.length;
+              }
+              if (copy > left) {
+                copy = left;
+              }
+              left -= copy;
+              state.length -= copy;
+              do {
+                output[put++] = from_source[from++];
+              } while (--copy);
+              if (state.length === 0) {
+                state.mode = LEN;
+              }
+              break;
+            case LIT:
+              if (left === 0) {
+                break inf_leave;
+              }
+              output[put++] = state.length;
+              left--;
+              state.mode = LEN;
+              break;
+            case CHECK:
+              if (state.wrap) {
+                while (bits < 32) {
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold |= input[next2++] << bits;
+                  bits += 8;
+                }
+                _out -= left;
+                strm.total_out += _out;
+                state.total += _out;
+                if (_out) {
+                  strm.adler = state.check = /*UPDATE(state.check, put - _out, _out);*/
+                  state.flags ? crc322(state.check, output, _out, put - _out) : adler32(state.check, output, _out, put - _out);
+                }
+                _out = left;
+                if ((state.flags ? hold : zswap32(hold)) !== state.check) {
+                  strm.msg = "incorrect data check";
+                  state.mode = BAD;
+                  break;
+                }
+                hold = 0;
+                bits = 0;
+              }
+              state.mode = LENGTH;
+            /* falls through */
+            case LENGTH:
+              if (state.wrap && state.flags) {
+                while (bits < 32) {
+                  if (have === 0) {
+                    break inf_leave;
+                  }
+                  have--;
+                  hold += input[next2++] << bits;
+                  bits += 8;
+                }
+                if (hold !== (state.total & 4294967295)) {
+                  strm.msg = "incorrect length check";
+                  state.mode = BAD;
+                  break;
+                }
+                hold = 0;
+                bits = 0;
+              }
+              state.mode = DONE;
+            /* falls through */
+            case DONE:
+              ret = Z_STREAM_END;
+              break inf_leave;
+            case BAD:
+              ret = Z_DATA_ERROR;
+              break inf_leave;
+            case MEM:
+              return Z_MEM_ERROR;
+            case SYNC:
+            /* falls through */
+            default:
+              return Z_STREAM_ERROR;
+          }
+        }
+      strm.next_out = put;
+      strm.avail_out = left;
+      strm.next_in = next2;
+      strm.avail_in = have;
+      state.hold = hold;
+      state.bits = bits;
+      if (state.wsize || _out !== strm.avail_out && state.mode < BAD && (state.mode < CHECK || flush !== Z_FINISH)) {
+        if (updatewindow(strm, strm.output, strm.next_out, _out - strm.avail_out)) {
+          state.mode = MEM;
+          return Z_MEM_ERROR;
+        }
+      }
+      _in -= strm.avail_in;
+      _out -= strm.avail_out;
+      strm.total_in += _in;
+      strm.total_out += _out;
+      state.total += _out;
+      if (state.wrap && _out) {
+        strm.adler = state.check = /*UPDATE(state.check, strm.next_out - _out, _out);*/
+        state.flags ? crc322(state.check, output, _out, strm.next_out - _out) : adler32(state.check, output, _out, strm.next_out - _out);
+      }
+      strm.data_type = state.bits + (state.last ? 64 : 0) + (state.mode === TYPE ? 128 : 0) + (state.mode === LEN_ || state.mode === COPY_ ? 256 : 0);
+      if ((_in === 0 && _out === 0 || flush === Z_FINISH) && ret === Z_OK) {
+        ret = Z_BUF_ERROR;
+      }
+      return ret;
+    }
+    function inflateEnd(strm) {
+      if (!strm || !strm.state) {
+        return Z_STREAM_ERROR;
+      }
+      var state = strm.state;
+      if (state.window) {
+        state.window = null;
+      }
+      strm.state = null;
+      return Z_OK;
+    }
+    function inflateGetHeader(strm, head) {
+      var state;
+      if (!strm || !strm.state) {
+        return Z_STREAM_ERROR;
+      }
+      state = strm.state;
+      if ((state.wrap & 2) === 0) {
+        return Z_STREAM_ERROR;
+      }
+      state.head = head;
+      head.done = false;
+      return Z_OK;
+    }
+    function inflateSetDictionary(strm, dictionary) {
+      var dictLength = dictionary.length;
+      var state;
+      var dictid;
+      var ret;
+      if (!strm || !strm.state) {
+        return Z_STREAM_ERROR;
+      }
+      state = strm.state;
+      if (state.wrap !== 0 && state.mode !== DICT) {
+        return Z_STREAM_ERROR;
+      }
+      if (state.mode === DICT) {
+        dictid = 1;
+        dictid = adler32(dictid, dictionary, dictLength, 0);
+        if (dictid !== state.check) {
+          return Z_DATA_ERROR;
+        }
+      }
+      ret = updatewindow(strm, dictionary, dictLength, dictLength);
+      if (ret) {
+        state.mode = MEM;
+        return Z_MEM_ERROR;
+      }
+      state.havedict = 1;
+      return Z_OK;
+    }
+    exports.inflateReset = inflateReset;
+    exports.inflateReset2 = inflateReset2;
+    exports.inflateResetKeep = inflateResetKeep;
+    exports.inflateInit = inflateInit;
+    exports.inflateInit2 = inflateInit2;
+    exports.inflate = inflate;
+    exports.inflateEnd = inflateEnd;
+    exports.inflateGetHeader = inflateGetHeader;
+    exports.inflateSetDictionary = inflateSetDictionary;
+    exports.inflateInfo = "pako inflate (from Nodeca project)";
+  }
+});
+
+// node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/zlib/constants.js
+var require_constants = __commonJS({
+  "node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/zlib/constants.js"(exports, module2) {
+    "use strict";
+    module2.exports = {
+      /* Allowed flush values; see deflate() and inflate() below for details */
+      Z_NO_FLUSH: 0,
+      Z_PARTIAL_FLUSH: 1,
+      Z_SYNC_FLUSH: 2,
+      Z_FULL_FLUSH: 3,
+      Z_FINISH: 4,
+      Z_BLOCK: 5,
+      Z_TREES: 6,
+      /* Return codes for the compression/decompression functions. Negative values
+      * are errors, positive values are used for special but normal events.
+      */
+      Z_OK: 0,
+      Z_STREAM_END: 1,
+      Z_NEED_DICT: 2,
+      Z_ERRNO: -1,
+      Z_STREAM_ERROR: -2,
+      Z_DATA_ERROR: -3,
+      //Z_MEM_ERROR:     -4,
+      Z_BUF_ERROR: -5,
+      //Z_VERSION_ERROR: -6,
+      /* compression levels */
+      Z_NO_COMPRESSION: 0,
+      Z_BEST_SPEED: 1,
+      Z_BEST_COMPRESSION: 9,
+      Z_DEFAULT_COMPRESSION: -1,
+      Z_FILTERED: 1,
+      Z_HUFFMAN_ONLY: 2,
+      Z_RLE: 3,
+      Z_FIXED: 4,
+      Z_DEFAULT_STRATEGY: 0,
+      /* Possible values of the data_type field (though see inflate()) */
+      Z_BINARY: 0,
+      Z_TEXT: 1,
+      //Z_ASCII:                1, // = Z_TEXT (deprecated)
+      Z_UNKNOWN: 2,
+      /* The deflate compression method */
+      Z_DEFLATED: 8
+      //Z_NULL:                 null // Use -1 or null inline, depending on var type
+    };
+  }
+});
+
+// node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/zlib/gzheader.js
+var require_gzheader = __commonJS({
+  "node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/zlib/gzheader.js"(exports, module2) {
+    "use strict";
+    function GZheader() {
+      this.text = 0;
+      this.time = 0;
+      this.xflags = 0;
+      this.os = 0;
+      this.extra = null;
+      this.extra_len = 0;
+      this.name = "";
+      this.comment = "";
+      this.hcrc = 0;
+      this.done = false;
+    }
+    module2.exports = GZheader;
+  }
+});
+
+// node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/inflate.js
+var require_inflate2 = __commonJS({
+  "node_modules/.pnpm/pako@1.0.11/node_modules/pako/lib/inflate.js"(exports) {
+    "use strict";
+    var zlib_inflate = require_inflate();
+    var utils = require_common();
+    var strings = require_strings();
+    var c = require_constants();
+    var msg = require_messages();
+    var ZStream = require_zstream();
+    var GZheader = require_gzheader();
+    var toString = Object.prototype.toString;
+    function Inflate(options) {
+      if (!(this instanceof Inflate)) return new Inflate(options);
+      this.options = utils.assign({
+        chunkSize: 16384,
+        windowBits: 0,
+        to: ""
+      }, options || {});
+      var opt = this.options;
+      if (opt.raw && opt.windowBits >= 0 && opt.windowBits < 16) {
+        opt.windowBits = -opt.windowBits;
+        if (opt.windowBits === 0) {
+          opt.windowBits = -15;
+        }
+      }
+      if (opt.windowBits >= 0 && opt.windowBits < 16 && !(options && options.windowBits)) {
+        opt.windowBits += 32;
+      }
+      if (opt.windowBits > 15 && opt.windowBits < 48) {
+        if ((opt.windowBits & 15) === 0) {
+          opt.windowBits |= 15;
+        }
+      }
+      this.err = 0;
+      this.msg = "";
+      this.ended = false;
+      this.chunks = [];
+      this.strm = new ZStream();
+      this.strm.avail_out = 0;
+      var status = zlib_inflate.inflateInit2(
+        this.strm,
+        opt.windowBits
+      );
+      if (status !== c.Z_OK) {
+        throw new Error(msg[status]);
+      }
+      this.header = new GZheader();
+      zlib_inflate.inflateGetHeader(this.strm, this.header);
+      if (opt.dictionary) {
+        if (typeof opt.dictionary === "string") {
+          opt.dictionary = strings.string2buf(opt.dictionary);
+        } else if (toString.call(opt.dictionary) === "[object ArrayBuffer]") {
+          opt.dictionary = new Uint8Array(opt.dictionary);
+        }
+        if (opt.raw) {
+          status = zlib_inflate.inflateSetDictionary(this.strm, opt.dictionary);
+          if (status !== c.Z_OK) {
+            throw new Error(msg[status]);
+          }
+        }
+      }
+    }
+    Inflate.prototype.push = function(data, mode) {
+      var strm = this.strm;
+      var chunkSize = this.options.chunkSize;
+      var dictionary = this.options.dictionary;
+      var status, _mode;
+      var next_out_utf8, tail, utf8str;
+      var allowBufError = false;
+      if (this.ended) {
+        return false;
+      }
+      _mode = mode === ~~mode ? mode : mode === true ? c.Z_FINISH : c.Z_NO_FLUSH;
+      if (typeof data === "string") {
+        strm.input = strings.binstring2buf(data);
+      } else if (toString.call(data) === "[object ArrayBuffer]") {
+        strm.input = new Uint8Array(data);
+      } else {
+        strm.input = data;
+      }
+      strm.next_in = 0;
+      strm.avail_in = strm.input.length;
+      do {
+        if (strm.avail_out === 0) {
+          strm.output = new utils.Buf8(chunkSize);
+          strm.next_out = 0;
+          strm.avail_out = chunkSize;
+        }
+        status = zlib_inflate.inflate(strm, c.Z_NO_FLUSH);
+        if (status === c.Z_NEED_DICT && dictionary) {
+          status = zlib_inflate.inflateSetDictionary(this.strm, dictionary);
+        }
+        if (status === c.Z_BUF_ERROR && allowBufError === true) {
+          status = c.Z_OK;
+          allowBufError = false;
+        }
+        if (status !== c.Z_STREAM_END && status !== c.Z_OK) {
+          this.onEnd(status);
+          this.ended = true;
+          return false;
+        }
+        if (strm.next_out) {
+          if (strm.avail_out === 0 || status === c.Z_STREAM_END || strm.avail_in === 0 && (_mode === c.Z_FINISH || _mode === c.Z_SYNC_FLUSH)) {
+            if (this.options.to === "string") {
+              next_out_utf8 = strings.utf8border(strm.output, strm.next_out);
+              tail = strm.next_out - next_out_utf8;
+              utf8str = strings.buf2string(strm.output, next_out_utf8);
+              strm.next_out = tail;
+              strm.avail_out = chunkSize - tail;
+              if (tail) {
+                utils.arraySet(strm.output, strm.output, next_out_utf8, tail, 0);
+              }
+              this.onData(utf8str);
+            } else {
+              this.onData(utils.shrinkBuf(strm.output, strm.next_out));
+            }
+          }
+        }
+        if (strm.avail_in === 0 && strm.avail_out === 0) {
+          allowBufError = true;
+        }
+      } while ((strm.avail_in > 0 || strm.avail_out === 0) && status !== c.Z_STREAM_END);
+      if (status === c.Z_STREAM_END) {
+        _mode = c.Z_FINISH;
+      }
+      if (_mode === c.Z_FINISH) {
+        status = zlib_inflate.inflateEnd(this.strm);
+        this.onEnd(status);
+        this.ended = true;
+        return status === c.Z_OK;
+      }
+      if (_mode === c.Z_SYNC_FLUSH) {
+        this.onEnd(c.Z_OK);
+        strm.avail_out = 0;
+        return true;
+      }
+      return true;
+    };
+    Inflate.prototype.onData = function(chunk) {
+      this.chunks.push(chunk);
+    };
+    Inflate.prototype.onEnd = function(status) {
+      if (status === c.Z_OK) {
+        if (this.options.to === "string") {
+          this.result = this.chunks.join("");
+        } else {
+          this.result = utils.flattenChunks(this.chunks);
+        }
+      }
+      this.chunks = [];
+      this.err = status;
+      this.msg = this.strm.msg;
+    };
+    function inflate(input, options) {
+      var inflator = new Inflate(options);
+      inflator.push(input, true);
+      if (inflator.err) {
+        throw inflator.msg || msg[inflator.err];
+      }
+      return inflator.result;
+    }
+    function inflateRaw(input, options) {
+      options = options || {};
+      options.raw = true;
+      return inflate(input, options);
+    }
+    exports.Inflate = Inflate;
+    exports.inflate = inflate;
+    exports.inflateRaw = inflateRaw;
+    exports.ungzip = inflate;
+  }
+});
+
+// node_modules/.pnpm/pako@1.0.11/node_modules/pako/index.js
+var require_pako = __commonJS({
+  "node_modules/.pnpm/pako@1.0.11/node_modules/pako/index.js"(exports, module2) {
+    "use strict";
+    var assign = require_common().assign;
+    var deflate = require_deflate2();
+    var inflate = require_inflate2();
+    var constants = require_constants();
+    var pako = {};
+    assign(pako, deflate, inflate, constants);
+    module2.exports = pako;
+  }
+});
+
+// node_modules/.pnpm/utif@3.1.0/node_modules/utif/UTIF.js
+var require_UTIF = __commonJS({
+  "node_modules/.pnpm/utif@3.1.0/node_modules/utif/UTIF.js"(exports, module2) {
+    (function() {
+      var UTIF2 = {};
+      if (typeof module2 == "object") {
+        module2.exports = UTIF2;
+      } else {
+        self.UTIF = UTIF2;
+      }
+      var pako;
+      if (typeof require == "function") {
+        pako = require_pako();
+      } else {
+        pako = self.pako;
+      }
+      function log() {
+        if (typeof process == "undefined" || true) console.log.apply(console, arguments);
+      }
+      (function(UTIF3, pako2) {
+        (function() {
+          var V = "function" === typeof Symbol && "symbol" === typeof Symbol.iterator ? function(g) {
+            return typeof g;
+          } : function(g) {
+            return g && "function" === typeof Symbol && g.constructor === Symbol && g !== Symbol.prototype ? "symbol" : typeof g;
+          }, D = function() {
+            function g(g2) {
+              this.message = "JPEG error: " + g2;
+            }
+            g.prototype = Error();
+            g.prototype.name = "JpegError";
+            return g.constructor = g;
+          }(), P = function() {
+            function g(g2, D2) {
+              this.message = g2;
+              this.g = D2;
+            }
+            g.prototype = Error();
+            g.prototype.name = "DNLMarkerError";
+            return g.constructor = g;
+          }();
+          (function() {
+            function g() {
+              this.M = null;
+              this.B = -1;
+            }
+            function W(a, d) {
+              for (var f = 0, e = [], b, B, k = 16; 0 < k && !a[k - 1]; ) k--;
+              e.push({ children: [], index: 0 });
+              var l = e[0], r;
+              for (b = 0; b < k; b++) {
+                for (B = 0; B < a[b]; B++) {
+                  l = e.pop();
+                  for (l.children[l.index] = d[f]; 0 < l.index; ) l = e.pop();
+                  l.index++;
+                  for (e.push(l); e.length <= b; ) e.push(r = { children: [], index: 0 }), l.children[l.index] = r.children, l = r;
+                  f++;
+                }
+                b + 1 < k && (e.push(r = { children: [], index: 0 }), l.children[l.index] = r.children, l = r);
+              }
+              return e[0].children;
+            }
+            function X(a, d, f, e, b, B, k, l, r) {
+              function n() {
+                if (0 < x) return x--, z >> x & 1;
+                z = a[d++];
+                if (255 === z) {
+                  var c2 = a[d++];
+                  if (c2) {
+                    if (220 === c2 && g2) {
+                      d += 2;
+                      var b2 = a[d++] << 8 | a[d++];
+                      if (0 < b2 && b2 !== f.g) throw new P("Found DNL marker (0xFFDC) while parsing scan data", b2);
+                    }
+                    throw new D("unexpected marker " + (z << 8 | c2).toString(16));
+                  }
+                }
+                x = 7;
+                return z >>> 7;
+              }
+              function q(a2) {
+                for (; ; ) {
+                  a2 = a2[n()];
+                  if ("number" === typeof a2) return a2;
+                  if ("object" !== ("undefined" === typeof a2 ? "undefined" : V(a2))) throw new D("invalid huffman sequence");
+                }
+              }
+              function h(a2) {
+                for (var c2 = 0; 0 < a2; ) c2 = c2 << 1 | n(), a2--;
+                return c2;
+              }
+              function c(a2) {
+                if (1 === a2) return 1 === n() ? 1 : -1;
+                var c2 = h(a2);
+                return c2 >= 1 << a2 - 1 ? c2 : c2 + (-1 << a2) + 1;
+              }
+              function C(a2, b2) {
+                var d2 = q(a2.D);
+                d2 = 0 === d2 ? 0 : c(d2);
+                a2.a[b2] = a2.m += d2;
+                for (d2 = 1; 64 > d2; ) {
+                  var h2 = q(a2.o), k2 = h2 & 15;
+                  h2 >>= 4;
+                  if (0 === k2) {
+                    if (15 > h2) break;
+                    d2 += 16;
+                  } else d2 += h2, a2.a[b2 + J[d2]] = c(k2), d2++;
+                }
+              }
+              function w(a2, d2) {
+                var b2 = q(a2.D);
+                b2 = 0 === b2 ? 0 : c(b2) << r;
+                a2.a[d2] = a2.m += b2;
+              }
+              function p(a2, c2) {
+                a2.a[c2] |= n() << r;
+              }
+              function m(a2, b2) {
+                if (0 < A) A--;
+                else for (var d2 = B; d2 <= k; ) {
+                  var e2 = q(a2.o), f2 = e2 & 15;
+                  e2 >>= 4;
+                  if (0 === f2) {
+                    if (15 > e2) {
+                      A = h(e2) + (1 << e2) - 1;
+                      break;
+                    }
+                    d2 += 16;
+                  } else d2 += e2, a2.a[b2 + J[d2]] = c(f2) * (1 << r), d2++;
+                }
+              }
+              function t2(a2, d2) {
+                for (var b2 = B, e2 = 0, f2; b2 <= k; ) {
+                  f2 = d2 + J[b2];
+                  var l2 = 0 > a2.a[f2] ? -1 : 1;
+                  switch (E) {
+                    case 0:
+                      e2 = q(a2.o);
+                      f2 = e2 & 15;
+                      e2 >>= 4;
+                      if (0 === f2) 15 > e2 ? (A = h(e2) + (1 << e2), E = 4) : (e2 = 16, E = 1);
+                      else {
+                        if (1 !== f2) throw new D("invalid ACn encoding");
+                        Q = c(f2);
+                        E = e2 ? 2 : 3;
+                      }
+                      continue;
+                    case 1:
+                    case 2:
+                      a2.a[f2] ? a2.a[f2] += l2 * (n() << r) : (e2--, 0 === e2 && (E = 2 === E ? 3 : 0));
+                      break;
+                    case 3:
+                      a2.a[f2] ? a2.a[f2] += l2 * (n() << r) : (a2.a[f2] = Q << r, E = 0);
+                      break;
+                    case 4:
+                      a2.a[f2] && (a2.a[f2] += l2 * (n() << r));
+                  }
+                  b2++;
+                }
+                4 === E && (A--, 0 === A && (E = 0));
+              }
+              var g2 = 9 < arguments.length && void 0 !== arguments[9] ? arguments[9] : false, u = f.P, v = d, z = 0, x = 0, A = 0, E = 0, Q, K2 = e.length, F, L, M, I;
+              var R = f.S ? 0 === B ? 0 === l ? w : p : 0 === l ? m : t2 : C;
+              var G = 0;
+              var O = 1 === K2 ? e[0].c * e[0].l : u * f.O;
+              for (var S6, T; G < O; ) {
+                var U = b ? Math.min(O - G, b) : O;
+                for (F = 0; F < K2; F++) e[F].m = 0;
+                A = 0;
+                if (1 === K2) {
+                  var y = e[0];
+                  for (I = 0; I < U; I++) R(y, 64 * ((y.c + 1) * (G / y.c | 0) + G % y.c)), G++;
+                } else for (I = 0; I < U; I++) {
+                  for (F = 0; F < K2; F++) for (y = e[F], S6 = y.h, T = y.j, L = 0; L < T; L++) for (M = 0; M < S6; M++) R(y, 64 * ((y.c + 1) * ((G / u | 0) * y.j + L) + (G % u * y.h + M)));
+                  G++;
+                }
+                x = 0;
+                (y = N(a, d)) && y.f && ((0, _util.warn)("decodeScan - unexpected MCU data, current marker is: " + y.f), d = y.offset);
+                y = y && y.F;
+                if (!y || 65280 >= y) throw new D("marker was not found");
+                if (65488 <= y && 65495 >= y) d += 2;
+                else break;
+              }
+              (y = N(a, d)) && y.f && ((0, _util.warn)("decodeScan - unexpected Scan data, current marker is: " + y.f), d = y.offset);
+              return d - v;
+            }
+            function Y(a, d) {
+              for (var f = d.c, e = d.l, b = new Int16Array(64), B = 0; B < e; B++) for (var k = 0; k < f; k++) {
+                var l = 64 * ((d.c + 1) * B + k), r = b, n = d.G, q = d.a;
+                if (!n) throw new D("missing required Quantization Table.");
+                for (var h = 0; 64 > h; h += 8) {
+                  var c = q[l + h];
+                  var C = q[l + h + 1];
+                  var w = q[l + h + 2];
+                  var p = q[l + h + 3];
+                  var m = q[l + h + 4];
+                  var t2 = q[l + h + 5];
+                  var g2 = q[l + h + 6];
+                  var u = q[l + h + 7];
+                  c *= n[h];
+                  if (0 === (C | w | p | m | t2 | g2 | u)) c = 5793 * c + 512 >> 10, r[h] = c, r[h + 1] = c, r[h + 2] = c, r[h + 3] = c, r[h + 4] = c, r[h + 5] = c, r[h + 6] = c, r[h + 7] = c;
+                  else {
+                    C *= n[h + 1];
+                    w *= n[h + 2];
+                    p *= n[h + 3];
+                    m *= n[h + 4];
+                    t2 *= n[h + 5];
+                    g2 *= n[h + 6];
+                    u *= n[h + 7];
+                    var v = 5793 * c + 128 >> 8;
+                    var z = 5793 * m + 128 >> 8;
+                    var x = w;
+                    var A = g2;
+                    m = 2896 * (C - u) + 128 >> 8;
+                    u = 2896 * (C + u) + 128 >> 8;
+                    p <<= 4;
+                    t2 <<= 4;
+                    v = v + z + 1 >> 1;
+                    z = v - z;
+                    c = 3784 * x + 1567 * A + 128 >> 8;
+                    x = 1567 * x - 3784 * A + 128 >> 8;
+                    A = c;
+                    m = m + t2 + 1 >> 1;
+                    t2 = m - t2;
+                    u = u + p + 1 >> 1;
+                    p = u - p;
+                    v = v + A + 1 >> 1;
+                    A = v - A;
+                    z = z + x + 1 >> 1;
+                    x = z - x;
+                    c = 2276 * m + 3406 * u + 2048 >> 12;
+                    m = 3406 * m - 2276 * u + 2048 >> 12;
+                    u = c;
+                    c = 799 * p + 4017 * t2 + 2048 >> 12;
+                    p = 4017 * p - 799 * t2 + 2048 >> 12;
+                    t2 = c;
+                    r[h] = v + u;
+                    r[h + 7] = v - u;
+                    r[h + 1] = z + t2;
+                    r[h + 6] = z - t2;
+                    r[h + 2] = x + p;
+                    r[h + 5] = x - p;
+                    r[h + 3] = A + m;
+                    r[h + 4] = A - m;
+                  }
+                }
+                for (n = 0; 8 > n; ++n) c = r[n], C = r[n + 8], w = r[n + 16], p = r[n + 24], m = r[n + 32], t2 = r[n + 40], g2 = r[n + 48], u = r[n + 56], 0 === (C | w | p | m | t2 | g2 | u) ? (c = 5793 * c + 8192 >> 14, c = -2040 > c ? 0 : 2024 <= c ? 255 : c + 2056 >> 4, q[l + n] = c, q[l + n + 8] = c, q[l + n + 16] = c, q[l + n + 24] = c, q[l + n + 32] = c, q[l + n + 40] = c, q[l + n + 48] = c, q[l + n + 56] = c) : (v = 5793 * c + 2048 >> 12, z = 5793 * m + 2048 >> 12, x = w, A = g2, m = 2896 * (C - u) + 2048 >> 12, u = 2896 * (C + u) + 2048 >> 12, v = (v + z + 1 >> 1) + 4112, z = v - z, c = 3784 * x + 1567 * A + 2048 >> 12, x = 1567 * x - 3784 * A + 2048 >> 12, A = c, m = m + t2 + 1 >> 1, t2 = m - t2, u = u + p + 1 >> 1, p = u - p, v = v + A + 1 >> 1, A = v - A, z = z + x + 1 >> 1, x = z - x, c = 2276 * m + 3406 * u + 2048 >> 12, m = 3406 * m - 2276 * u + 2048 >> 12, u = c, c = 799 * p + 4017 * t2 + 2048 >> 12, p = 4017 * p - 799 * t2 + 2048 >> 12, t2 = c, c = v + u, u = v - u, C = z + t2, g2 = z - t2, w = x + p, t2 = x - p, p = A + m, m = A - m, c = 16 > c ? 0 : 4080 <= c ? 255 : c >> 4, C = 16 > C ? 0 : 4080 <= C ? 255 : C >> 4, w = 16 > w ? 0 : 4080 <= w ? 255 : w >> 4, p = 16 > p ? 0 : 4080 <= p ? 255 : p >> 4, m = 16 > m ? 0 : 4080 <= m ? 255 : m >> 4, t2 = 16 > t2 ? 0 : 4080 <= t2 ? 255 : t2 >> 4, g2 = 16 > g2 ? 0 : 4080 <= g2 ? 255 : g2 >> 4, u = 16 > u ? 0 : 4080 <= u ? 255 : u >> 4, q[l + n] = c, q[l + n + 8] = C, q[l + n + 16] = w, q[l + n + 24] = p, q[l + n + 32] = m, q[l + n + 40] = t2, q[l + n + 48] = g2, q[l + n + 56] = u);
+              }
+              return d.a;
+            }
+            function N(a, d) {
+              var f = 2 < arguments.length && void 0 !== arguments[2] ? arguments[2] : d, e = a.length - 1;
+              f = f < d ? f : d;
+              if (d >= e) return null;
+              var b = a[d] << 8 | a[d + 1];
+              if (65472 <= b && 65534 >= b) return { f: null, F: b, offset: d };
+              for (var B = a[f] << 8 | a[f + 1]; !(65472 <= B && 65534 >= B); ) {
+                if (++f >= e) return null;
+                B = a[f] << 8 | a[f + 1];
+              }
+              return { f: b.toString(16), F: B, offset: f };
+            }
+            var J = new Uint8Array([
+              0,
+              1,
+              8,
+              16,
+              9,
+              2,
+              3,
+              10,
+              17,
+              24,
+              32,
+              25,
+              18,
+              11,
+              4,
+              5,
+              12,
+              19,
+              26,
+              33,
+              40,
+              48,
+              41,
+              34,
+              27,
+              20,
+              13,
+              6,
+              7,
+              14,
+              21,
+              28,
+              35,
+              42,
+              49,
+              56,
+              57,
+              50,
+              43,
+              36,
+              29,
+              22,
+              15,
+              23,
+              30,
+              37,
+              44,
+              51,
+              58,
+              59,
+              52,
+              45,
+              38,
+              31,
+              39,
+              46,
+              53,
+              60,
+              61,
+              54,
+              47,
+              55,
+              62,
+              63
+            ]);
+            g.prototype = { parse: function(a) {
+              function d() {
+                var d2 = a[k] << 8 | a[k + 1];
+                k += 2;
+                return d2;
+              }
+              function f() {
+                var b2 = d();
+                b2 = k + b2 - 2;
+                var c2 = N(a, b2, k);
+                c2 && c2.f && ((0, _util.warn)("readDataBlock - incorrect length, current marker is: " + c2.f), b2 = c2.offset);
+                b2 = a.subarray(k, b2);
+                k += b2.length;
+                return b2;
+              }
+              function e(a2) {
+                for (var b2 = Math.ceil(a2.v / 8 / a2.s), c2 = Math.ceil(a2.g / 8 / a2.u), d2 = 0; d2 < a2.b.length; d2++) {
+                  v = a2.b[d2];
+                  var e2 = Math.ceil(Math.ceil(a2.v / 8) * v.h / a2.s), f2 = Math.ceil(Math.ceil(a2.g / 8) * v.j / a2.u);
+                  v.a = new Int16Array(64 * c2 * v.j * (b2 * v.h + 1));
+                  v.c = e2;
+                  v.l = f2;
+                }
+                a2.P = b2;
+                a2.O = c2;
+              }
+              var b = (1 < arguments.length && void 0 !== arguments[1] ? arguments[1] : {}).N, B = void 0 === b ? null : b, k = 0, l = null, r = 0;
+              b = [];
+              var n = [], q = [], h = d();
+              if (65496 !== h) throw new D("SOI not found");
+              for (h = d(); 65497 !== h; ) {
+                switch (h) {
+                  case 65504:
+                  case 65505:
+                  case 65506:
+                  case 65507:
+                  case 65508:
+                  case 65509:
+                  case 65510:
+                  case 65511:
+                  case 65512:
+                  case 65513:
+                  case 65514:
+                  case 65515:
+                  case 65516:
+                  case 65517:
+                  case 65518:
+                  case 65519:
+                  case 65534:
+                    var c = f();
+                    65518 === h && 65 === c[0] && 100 === c[1] && 111 === c[2] && 98 === c[3] && 101 === c[4] && (l = { version: c[5] << 8 | c[6], Y: c[7] << 8 | c[8], Z: c[9] << 8 | c[10], W: c[11] });
+                    break;
+                  case 65499:
+                    h = d() + k - 2;
+                    for (var g2; k < h; ) {
+                      var w = a[k++], p = new Uint16Array(64);
+                      if (0 === w >> 4) for (c = 0; 64 > c; c++) g2 = J[c], p[g2] = a[k++];
+                      else if (1 === w >> 4) for (c = 0; 64 > c; c++) g2 = J[c], p[g2] = d();
+                      else throw new D("DQT - invalid table spec");
+                      b[w & 15] = p;
+                    }
+                    break;
+                  case 65472:
+                  case 65473:
+                  case 65474:
+                    if (m) throw new D("Only single frame JPEGs supported");
+                    d();
+                    var m = {};
+                    m.X = 65473 === h;
+                    m.S = 65474 === h;
+                    m.precision = a[k++];
+                    h = d();
+                    m.g = B || h;
+                    m.v = d();
+                    m.b = [];
+                    m.C = {};
+                    c = a[k++];
+                    for (h = p = w = 0; h < c; h++) {
+                      g2 = a[k];
+                      var t2 = a[k + 1] >> 4;
+                      var H = a[k + 1] & 15;
+                      w < t2 && (w = t2);
+                      p < H && (p = H);
+                      t2 = m.b.push({ h: t2, j: H, T: a[k + 2], G: null });
+                      m.C[g2] = t2 - 1;
+                      k += 3;
+                    }
+                    m.s = w;
+                    m.u = p;
+                    e(m);
+                    break;
+                  case 65476:
+                    g2 = d();
+                    for (h = 2; h < g2; ) {
+                      w = a[k++];
+                      p = new Uint8Array(16);
+                      for (c = t2 = 0; 16 > c; c++, k++) t2 += p[c] = a[k];
+                      H = new Uint8Array(t2);
+                      for (c = 0; c < t2; c++, k++) H[c] = a[k];
+                      h += 17 + t2;
+                      (0 === w >> 4 ? q : n)[w & 15] = W(p, H);
+                    }
+                    break;
+                  case 65501:
+                    d();
+                    var u = d();
+                    break;
+                  case 65498:
+                    c = 1 === ++r && !B;
+                    d();
+                    w = a[k++];
+                    g2 = [];
+                    for (h = 0; h < w; h++) {
+                      p = m.C[a[k++]];
+                      var v = m.b[p];
+                      p = a[k++];
+                      v.D = q[p >> 4];
+                      v.o = n[p & 15];
+                      g2.push(v);
+                    }
+                    h = a[k++];
+                    w = a[k++];
+                    p = a[k++];
+                    try {
+                      var z = X(a, k, m, g2, u, h, w, p >> 4, p & 15, c);
+                      k += z;
+                    } catch (x) {
+                      if (x instanceof P) return (0, _util.warn)('Attempting to re-parse JPEG image using "scanLines" parameter found in DNL marker (0xFFDC) segment.'), this.parse(a, { N: x.g });
+                      throw x;
+                    }
+                    break;
+                  case 65500:
+                    k += 4;
+                    break;
+                  case 65535:
+                    255 !== a[k] && k--;
+                    break;
+                  default:
+                    if (255 === a[k - 3] && 192 <= a[k - 2] && 254 >= a[k - 2]) k -= 3;
+                    else if ((c = N(a, k - 2)) && c.f) (0, _util.warn)("JpegImage.parse - unexpected data, current marker is: " + c.f), k = c.offset;
+                    else throw new D("unknown marker " + h.toString(16));
+                }
+                h = d();
+              }
+              this.width = m.v;
+              this.height = m.g;
+              this.A = l;
+              this.b = [];
+              for (h = 0; h < m.b.length; h++) {
+                v = m.b[h];
+                if (u = b[v.T]) v.G = u;
+                this.b.push({ R: Y(m, v), U: v.h / m.s, V: v.j / m.u, c: v.c, l: v.l });
+              }
+              this.i = this.b.length;
+            }, L: function(a, d) {
+              var f = this.width / a, e = this.height / d, b, g2, k = this.b.length, l = a * d * k, r = new Uint8ClampedArray(l), n = new Uint32Array(a);
+              for (g2 = 0; g2 < k; g2++) {
+                var q = this.b[g2];
+                var h = q.U * f;
+                var c = q.V * e;
+                var C = g2;
+                var w = q.R;
+                var p = q.c + 1 << 3;
+                for (b = 0; b < a; b++) q = 0 | b * h, n[b] = (q & 4294967288) << 3 | q & 7;
+                for (h = 0; h < d; h++) for (q = 0 | h * c, q = p * (q & 4294967288) | (q & 7) << 3, b = 0; b < a; b++) r[C] = w[q + n[b]], C += k;
+              }
+              if (e = this.M) for (g2 = 0; g2 < l; ) for (f = q = 0; q < k; q++, g2++, f += 2) r[g2] = (r[g2] * e[f] >> 8) + e[f + 1];
+              return r;
+            }, w: function() {
+              return this.A ? !!this.A.W : 3 === this.i ? 0 === this.B ? false : true : 1 === this.B ? true : false;
+            }, I: function(a) {
+              for (var d, f, e, b = 0, g2 = a.length; b < g2; b += 3) d = a[b], f = a[b + 1], e = a[b + 2], a[b] = d - 179.456 + 1.402 * e, a[b + 1] = d + 135.459 - 0.344 * f - 0.714 * e, a[b + 2] = d - 226.816 + 1.772 * f;
+              return a;
+            }, K: function(a) {
+              for (var d, f, e, b, g2 = 0, k = 0, l = a.length; k < l; k += 4) d = a[k], f = a[k + 1], e = a[k + 2], b = a[k + 3], a[g2++] = -122.67195406894 + f * (-660635669420364e-19 * f + 437130475926232e-18 * e - 54080610064599e-18 * d + 48449797120281e-17 * b - 0.154362151871126) + e * (-957964378445773e-18 * e + 817076911346625e-18 * d - 0.00477271405408747 * b + 1.53380253221734) + d * (961250184130688e-18 * d - 0.00266257332283933 * b + 0.48357088451265) + b * (-336197177618394e-18 * b + 0.484791561490776), a[g2++] = 107.268039397724 + f * (219927104525741e-19 * f - 640992018297945e-18 * e + 659397001245577e-18 * d + 426105652938837e-18 * b - 0.176491792462875) + e * (-778269941513683e-18 * e + 0.00130872261408275 * d + 770482631801132e-18 * b - 0.151051492775562) + d * (0.00126935368114843 * d - 0.00265090189010898 * b + 0.25802910206845) + b * (-318913117588328e-18 * b - 0.213742400323665), a[g2++] = -20.810012546947 + f * (-570115196973677e-18 * f - 263409051004589e-19 * e + 0.0020741088115012 * d - 0.00288260236853442 * b + 0.814272968359295) + e * (-153496057440975e-19 * e - 132689043961446e-18 * d + 560833691242812e-18 * b - 0.195152027534049) + d * (0.00174418132927582 * d - 0.00255243321439347 * b + 0.116935020465145) + b * (-343531996510555e-18 * b + 0.24165260232407);
+              return a.subarray(
+                0,
+                g2
+              );
+            }, J: function(a) {
+              for (var d, f, e, b = 0, g2 = a.length; b < g2; b += 4) d = a[b], f = a[b + 1], e = a[b + 2], a[b] = 434.456 - d - 1.402 * e, a[b + 1] = 119.541 - d + 0.344 * f + 0.714 * e, a[b + 2] = 481.816 - d - 1.772 * f;
+              return a;
+            }, H: function(a) {
+              for (var d, f, e, b, g2 = 0, k = 1 / 255, l = 0, r = a.length; l < r; l += 4) d = a[l] * k, f = a[l + 1] * k, e = a[l + 2] * k, b = a[l + 3] * k, a[g2++] = 255 + d * (-4.387332384609988 * d + 54.48615194189176 * f + 18.82290502165302 * e + 212.25662451639585 * b - 285.2331026137004) + f * (1.7149763477362134 * f - 5.6096736904047315 * e - 17.873870861415444 * b - 5.497006427196366) + e * (-2.5217340131683033 * e - 21.248923337353073 * b + 17.5119270841813) - b * (21.86122147463605 * b + 189.48180835922747), a[g2++] = 255 + d * (8.841041422036149 * d + 60.118027045597366 * f + 6.871425592049007 * e + 31.159100130055922 * b - 79.2970844816548) + f * (-15.310361306967817 * f + 17.575251261109482 * e + 131.35250912493976 * b - 190.9453302588951) + e * (4.444339102852739 * e + 9.8632861493405 * b - 24.86741582555878) - b * (20.737325471181034 * b + 187.80453709719578), a[g2++] = 255 + d * (0.8842522430003296 * d + 8.078677503112928 * f + 30.89978309703729 * e - 0.23883238689178934 * b - 14.183576799673286) + f * (10.49593273432072 * f + 63.02378494754052 * e + 50.606957656360734 * b - 112.23884253719248) + e * (0.03296041114873217 * e + 115.60384449646641 * b - 193.58209356861505) - b * (22.33816807309886 * b + 180.12613974708367);
+              return a.subarray(0, g2);
+            }, getData: function(a, d, f) {
+              if (4 < this.i) throw new D("Unsupported color mode");
+              a = this.L(a, d);
+              if (1 === this.i && f) {
+                f = a.length;
+                d = new Uint8ClampedArray(3 * f);
+                for (var e = 0, b = 0; b < f; b++) {
+                  var g2 = a[b];
+                  d[e++] = g2;
+                  d[e++] = g2;
+                  d[e++] = g2;
+                }
+                return d;
+              }
+              if (3 === this.i && this.w()) return this.I(a);
+              if (4 === this.i) {
+                if (this.w()) return f ? this.K(a) : this.J(a);
+                if (f) return this.H(a);
+              }
+              return a;
+            } };
+            UTIF3.JpegDecoder = g;
+          })();
+        })();
+        UTIF3.encodeImage = function(rgba, w, h, metadata) {
+          var idf = {
+            "t256": [w],
+            "t257": [h],
+            "t258": [8, 8, 8, 8],
+            "t259": [1],
+            "t262": [2],
+            "t273": [1e3],
+            // strips offset
+            "t277": [4],
+            "t278": [h],
+            /* rows per strip */
+            "t279": [w * h * 4],
+            // strip byte counts
+            "t282": [1],
+            "t283": [1],
+            "t284": [1],
+            "t286": [0],
+            "t287": [0],
+            "t296": [1],
+            "t305": ["Photopea (UTIF.js)"],
+            "t338": [1]
+          };
+          if (metadata) for (var i in metadata) idf[i] = metadata[i];
+          var prfx = new Uint8Array(UTIF3.encode([idf]));
+          var img = new Uint8Array(rgba);
+          var data = new Uint8Array(1e3 + w * h * 4);
+          for (var i = 0; i < prfx.length; i++) data[i] = prfx[i];
+          for (var i = 0; i < img.length; i++) data[1e3 + i] = img[i];
+          return data.buffer;
+        };
+        UTIF3.encode = function(ifds) {
+          var data = new Uint8Array(2e4), offset = 4, bin = UTIF3._binBE;
+          data[0] = 77;
+          data[1] = 77;
+          data[3] = 42;
+          var ifdo = 8;
+          bin.writeUint(data, offset, ifdo);
+          offset += 4;
+          for (var i = 0; i < ifds.length; i++) {
+            var noffs = UTIF3._writeIFD(bin, data, ifdo, ifds[i]);
+            ifdo = noffs[1];
+            if (i < ifds.length - 1) bin.writeUint(data, noffs[0], ifdo);
+          }
+          return data.slice(0, ifdo).buffer;
+        };
+        UTIF3.decode = function(buff) {
+          UTIF3.decode._decodeG3.allow2D = null;
+          var data = new Uint8Array(buff), offset = 0;
+          var id = UTIF3._binBE.readASCII(data, offset, 2);
+          offset += 2;
+          var bin = id == "II" ? UTIF3._binLE : UTIF3._binBE;
+          var num2 = bin.readUshort(data, offset);
+          offset += 2;
+          var ifdo = bin.readUint(data, offset);
+          offset += 4;
+          var ifds = [];
+          while (true) {
+            var noff = UTIF3._readIFD(bin, data, ifdo, ifds, 0, false);
+            ifdo = bin.readUint(data, noff);
+            if (ifdo == 0) break;
+          }
+          return ifds;
+        };
+        UTIF3.decodeImage = function(buff, img, ifds) {
+          var data = new Uint8Array(buff);
+          var id = UTIF3._binBE.readASCII(data, 0, 2);
+          if (img["t256"] == null) return;
+          img.isLE = id == "II";
+          img.width = img["t256"][0];
+          img.height = img["t257"][0];
+          var cmpr = img["t259"] ? img["t259"][0] : 1;
+          var fo = img["t266"] ? img["t266"][0] : 1;
+          if (img["t284"] && img["t284"][0] == 2) log("PlanarConfiguration 2 should not be used!");
+          var bipp;
+          if (img["t258"]) bipp = Math.min(32, img["t258"][0]) * img["t258"].length;
+          else bipp = img["t277"] ? img["t277"][0] : 1;
+          if (cmpr == 1 && img["t279"] != null && img["t278"] && img["t262"][0] == 32803) {
+            bipp = Math.round(img["t279"][0] * 8 / (img.width * img["t278"][0]));
+          }
+          var bipl = Math.ceil(img.width * bipp / 8) * 8;
+          var soff = img["t273"];
+          if (soff == null) soff = img["t324"];
+          var bcnt = img["t279"];
+          if (cmpr == 1 && soff.length == 1) bcnt = [img.height * (bipl >>> 3)];
+          if (bcnt == null) bcnt = img["t325"];
+          var bytes = new Uint8Array(img.height * (bipl >>> 3)), bilen = 0;
+          if (img["t322"] != null) {
+            var tw = img["t322"][0], th = img["t323"][0];
+            var tx = Math.floor((img.width + tw - 1) / tw);
+            var ty = Math.floor((img.height + th - 1) / th);
+            var tbuff = new Uint8Array(Math.ceil(tw * th * bipp / 8) | 0);
+            for (var y = 0; y < ty; y++)
+              for (var x = 0; x < tx; x++) {
+                var i = y * tx + x;
+                for (var j = 0; j < tbuff.length; j++) tbuff[j] = 0;
+                UTIF3.decode._decompress(img, ifds, data, soff[i], bcnt[i], cmpr, tbuff, 0, fo);
+                if (cmpr == 6) bytes = tbuff;
+                else UTIF3._copyTile(tbuff, Math.ceil(tw * bipp / 8) | 0, th, bytes, Math.ceil(img.width * bipp / 8) | 0, img.height, Math.ceil(x * tw * bipp / 8) | 0, y * th);
+              }
+            bilen = bytes.length * 8;
+          } else {
+            var rps = img["t278"] ? img["t278"][0] : img.height;
+            rps = Math.min(rps, img.height);
+            for (var i = 0; i < soff.length; i++) {
+              UTIF3.decode._decompress(img, ifds, data, soff[i], bcnt[i], cmpr, bytes, Math.ceil(bilen / 8) | 0, fo);
+              bilen += bipl * rps;
+            }
+            bilen = Math.min(bilen, bytes.length * 8);
+          }
+          img.data = new Uint8Array(bytes.buffer, 0, Math.ceil(bilen / 8) | 0);
+        };
+        UTIF3.decode._decompress = function(img, ifds, data, off, len, cmpr, tgt, toff, fo) {
+          if (false) {
+          } else if (cmpr == 1 || len == tgt.length && cmpr != 32767) for (var j = 0; j < len; j++) tgt[toff + j] = data[off + j];
+          else if (cmpr == 3) UTIF3.decode._decodeG3(data, off, len, tgt, toff, img.width, fo);
+          else if (cmpr == 4) UTIF3.decode._decodeG4(data, off, len, tgt, toff, img.width, fo);
+          else if (cmpr == 5) UTIF3.decode._decodeLZW(data, off, tgt, toff);
+          else if (cmpr == 6) UTIF3.decode._decodeOldJPEG(img, data, off, len, tgt, toff);
+          else if (cmpr == 7) UTIF3.decode._decodeNewJPEG(img, data, off, len, tgt, toff);
+          else if (cmpr == 8) {
+            var src = new Uint8Array(data.buffer, off, len);
+            var bin = pako2["inflate"](src);
+            for (var i = 0; i < bin.length; i++) tgt[toff + i] = bin[i];
+          } else if (cmpr == 32767) UTIF3.decode._decodeARW(img, data, off, len, tgt, toff);
+          else if (cmpr == 32773) UTIF3.decode._decodePackBits(data, off, len, tgt, toff);
+          else if (cmpr == 32809) UTIF3.decode._decodeThunder(data, off, len, tgt, toff);
+          else if (cmpr == 34713)
+            UTIF3.decode._decodeNikon(img, ifds, data, off, len, tgt, toff);
+          else log("Unknown compression", cmpr);
+          var bps = img["t258"] ? Math.min(32, img["t258"][0]) : 1;
+          var noc = img["t277"] ? img["t277"][0] : 1, bpp = bps * noc >>> 3, h = img["t278"] ? img["t278"][0] : img.height, bpl = Math.ceil(bps * noc * img.width / 8);
+          if (bps == 16 && !img.isLE && img["t33422"] == null)
+            for (var y = 0; y < h; y++) {
+              var roff = toff + y * bpl;
+              for (var x = 1; x < bpl; x += 2) {
+                var t2 = tgt[roff + x];
+                tgt[roff + x] = tgt[roff + x - 1];
+                tgt[roff + x - 1] = t2;
+              }
+            }
+          if (img["t317"] && img["t317"][0] == 2) {
+            for (var y = 0; y < h; y++) {
+              var ntoff = toff + y * bpl;
+              if (bps == 16) for (var j = bpp; j < bpl; j += 2) {
+                var nv = (tgt[ntoff + j + 1] << 8 | tgt[ntoff + j]) + (tgt[ntoff + j - bpp + 1] << 8 | tgt[ntoff + j - bpp]);
+                tgt[ntoff + j] = nv & 255;
+                tgt[ntoff + j + 1] = nv >>> 8 & 255;
+              }
+              else if (noc == 3) for (var j = 3; j < bpl; j += 3) {
+                tgt[ntoff + j] = tgt[ntoff + j] + tgt[ntoff + j - 3] & 255;
+                tgt[ntoff + j + 1] = tgt[ntoff + j + 1] + tgt[ntoff + j - 2] & 255;
+                tgt[ntoff + j + 2] = tgt[ntoff + j + 2] + tgt[ntoff + j - 1] & 255;
+              }
+              else for (var j = bpp; j < bpl; j++) tgt[ntoff + j] = tgt[ntoff + j] + tgt[ntoff + j - bpp] & 255;
+            }
+          }
+        };
+        UTIF3.decode._ljpeg_diff = function(data, prm, huff) {
+          var getbithuff = UTIF3.decode._getbithuff;
+          var len, diff;
+          len = getbithuff(data, prm, huff[0], huff);
+          diff = getbithuff(data, prm, len, 0);
+          if ((diff & 1 << len - 1) == 0) diff -= (1 << len) - 1;
+          return diff;
+        };
+        UTIF3.decode._decodeARW = function(img, inp, off, src_length, tgt, toff) {
+          var raw_width = img["t256"][0], height = img["t257"][0], tiff_bps = img["t258"][0];
+          var bin = img.isLE ? UTIF3._binLE : UTIF3._binBE;
+          var arw2 = raw_width * height == src_length || raw_width * height * 1.5 == src_length;
+          if (!arw2) {
+            height += 8;
+            var prm = [off, 0, 0, 0];
+            var huff = new Uint16Array(32770);
+            var tab = [
+              3857,
+              3856,
+              3599,
+              3342,
+              3085,
+              2828,
+              2571,
+              2314,
+              2057,
+              1800,
+              1543,
+              1286,
+              1029,
+              772,
+              771,
+              768,
+              514,
+              513
+            ];
+            var i, c, n, col, row, sum = 0;
+            var ljpeg_diff = UTIF3.decode._ljpeg_diff;
+            huff[0] = 15;
+            for (n = i = 0; i < 18; i++) {
+              var lim = 32768 >>> (tab[i] >>> 8);
+              for (var c = 0; c < lim; c++) huff[++n] = tab[i];
+            }
+            for (col = raw_width; col--; )
+              for (row = 0; row < height + 1; row += 2) {
+                if (row == height) row = 1;
+                sum += ljpeg_diff(inp, prm, huff);
+                if (row < height) {
+                  var clr = sum & 4095;
+                  UTIF3.decode._putsF(tgt, (row * raw_width + col) * tiff_bps, clr << 16 - tiff_bps);
+                }
+              }
+            return;
+          }
+          if (raw_width * height * 1.5 == src_length) {
+            for (var i = 0; i < src_length; i += 3) {
+              var b0 = inp[off + i + 0], b1 = inp[off + i + 1], b2 = inp[off + i + 2];
+              tgt[toff + i] = b1 << 4 | b0 >>> 4;
+              tgt[toff + i + 1] = b0 << 4 | b2 >>> 4;
+              tgt[toff + i + 2] = b2 << 4 | b1 >>> 4;
+            }
+            return;
+          }
+          var pix = new Uint16Array(16);
+          var row, col, val, max, min, imax, imin, sh, bit, i, dp;
+          var data = new Uint8Array(raw_width + 1);
+          for (row = 0; row < height; row++) {
+            for (var j = 0; j < raw_width; j++) data[j] = inp[off++];
+            for (dp = 0, col = 0; col < raw_width - 30; dp += 16) {
+              max = 2047 & (val = bin.readUint(data, dp));
+              min = 2047 & val >>> 11;
+              imax = 15 & val >>> 22;
+              imin = 15 & val >>> 26;
+              for (sh = 0; sh < 4 && 128 << sh <= max - min; sh++) ;
+              for (bit = 30, i = 0; i < 16; i++)
+                if (i == imax) pix[i] = max;
+                else if (i == imin) pix[i] = min;
+                else {
+                  pix[i] = ((bin.readUshort(data, dp + (bit >> 3)) >>> (bit & 7) & 127) << sh) + min;
+                  if (pix[i] > 2047) pix[i] = 2047;
+                  bit += 7;
+                }
+              for (i = 0; i < 16; i++, col += 2) {
+                var clr = pix[i] << 1;
+                UTIF3.decode._putsF(tgt, (row * raw_width + col) * tiff_bps, clr << 16 - tiff_bps);
+              }
+              col -= col & 1 ? 1 : 31;
+            }
+          }
+        };
+        UTIF3.decode._decodeNikon = function(img, imgs, data, off, src_length, tgt, toff) {
+          var nikon_tree = [
+            [
+              0,
+              0,
+              1,
+              5,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              /* 12-bit lossy */
+              5,
+              4,
+              3,
+              6,
+              2,
+              7,
+              1,
+              0,
+              8,
+              9,
+              11,
+              10,
+              12
+            ],
+            [
+              0,
+              0,
+              1,
+              5,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              /* 12-bit lossy after split */
+              57,
+              90,
+              56,
+              39,
+              22,
+              5,
+              4,
+              3,
+              2,
+              1,
+              0,
+              11,
+              12,
+              12
+            ],
+            [
+              0,
+              0,
+              1,
+              4,
+              2,
+              3,
+              1,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              /* 12-bit lossless */
+              5,
+              4,
+              6,
+              3,
+              7,
+              2,
+              8,
+              1,
+              9,
+              0,
+              10,
+              11,
+              12
+            ],
+            [
+              0,
+              0,
+              1,
+              4,
+              3,
+              1,
+              1,
+              1,
+              1,
+              1,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              /* 14-bit lossy */
+              5,
+              6,
+              4,
+              7,
+              8,
+              3,
+              9,
+              2,
+              1,
+              0,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            [
+              0,
+              0,
+              1,
+              5,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              1,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              /* 14-bit lossy after split */
+              8,
+              92,
+              75,
+              58,
+              41,
+              7,
+              6,
+              5,
+              4,
+              3,
+              2,
+              1,
+              0,
+              13,
+              14
+            ],
+            [
+              0,
+              0,
+              1,
+              4,
+              2,
+              2,
+              3,
+              1,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              /* 14-bit lossless */
+              7,
+              6,
+              8,
+              5,
+              9,
+              4,
+              10,
+              3,
+              11,
+              12,
+              2,
+              0,
+              1,
+              13,
+              14
+            ]
+          ];
+          var raw_width = img["t256"][0], height = img["t257"][0], tiff_bps = img["t258"][0];
+          var tree = 0, split = 0;
+          var make_decoder = UTIF3.decode._make_decoder;
+          var getbithuff = UTIF3.decode._getbithuff;
+          var mn = imgs[0].exifIFD.makerNote, md = mn["t150"] ? mn["t150"] : mn["t140"], mdo = 0;
+          var ver0 = md[mdo++], ver1 = md[mdo++];
+          if (ver0 == 73 || ver1 == 88) mdo += 2110;
+          if (ver0 == 70) tree = 2;
+          if (tiff_bps == 14) tree += 3;
+          var vpred = [[0, 0], [0, 0]], bin = img.isLE ? UTIF3._binLE : UTIF3._binBE;
+          for (var i = 0; i < 2; i++) for (var j = 0; j < 2; j++) {
+            vpred[i][j] = bin.readShort(md, mdo);
+            mdo += 2;
+          }
+          var max = 1 << tiff_bps & 32767, step = 0;
+          var csize = bin.readShort(md, mdo);
+          mdo += 2;
+          if (csize > 1) step = Math.floor(max / (csize - 1));
+          if (ver0 == 68 && ver1 == 32 && step > 0) split = bin.readShort(md, 562);
+          var i;
+          var row, col;
+          var len, shl, diff;
+          var min_v = 0;
+          var hpred = [0, 0];
+          var huff = make_decoder(nikon_tree[tree]);
+          var prm = [off, 0, 0, 0];
+          for (min_v = row = 0; row < height; row++) {
+            if (split && row == split) {
+              huff = make_decoder(nikon_tree[tree + 1]);
+            }
+            for (col = 0; col < raw_width; col++) {
+              i = getbithuff(data, prm, huff[0], huff);
+              len = i & 15;
+              shl = i >>> 4;
+              diff = (getbithuff(data, prm, len - shl, 0) << 1) + 1 << shl >>> 1;
+              if ((diff & 1 << len - 1) == 0)
+                diff -= (1 << len) - (shl == 0 ? 1 : 0);
+              if (col < 2) hpred[col] = vpred[row & 1][col] += diff;
+              else hpred[col & 1] += diff;
+              var clr = Math.min(Math.max(hpred[col & 1], 0), (1 << tiff_bps) - 1);
+              var bti = (row * raw_width + col) * tiff_bps;
+              UTIF3.decode._putsF(tgt, bti, clr << 16 - tiff_bps);
+            }
+          }
+        };
+        UTIF3.decode._putsF = function(dt, pos, val) {
+          val = val << 8 - (pos & 7);
+          var o = pos >>> 3;
+          dt[o] |= val >>> 16;
+          dt[o + 1] |= val >>> 8;
+          dt[o + 2] |= val;
+        };
+        UTIF3.decode._getbithuff = function(data, prm, nbits, huff) {
+          var zero_after_ff = 0;
+          var get_byte = UTIF3.decode._get_byte;
+          var c;
+          var off = prm[0], bitbuf = prm[1], vbits = prm[2], reset = prm[3];
+          if (nbits == 0 || vbits < 0) return 0;
+          while (!reset && vbits < nbits && (c = data[off++]) != -1 && !(reset = zero_after_ff && c == 255 && data[off++])) {
+            bitbuf = (bitbuf << 8) + c;
+            vbits += 8;
+          }
+          c = bitbuf << 32 - vbits >>> 32 - nbits;
+          if (huff) {
+            vbits -= huff[c + 1] >>> 8;
+            c = huff[c + 1] & 255;
+          } else
+            vbits -= nbits;
+          if (vbits < 0) throw "e";
+          prm[0] = off;
+          prm[1] = bitbuf;
+          prm[2] = vbits;
+          prm[3] = reset;
+          return c;
+        };
+        UTIF3.decode._make_decoder = function(source) {
+          var max, len, h, i, j;
+          var huff = [];
+          for (max = 16; max != 0 && !source[max]; max--) ;
+          var si = 17;
+          huff[0] = max;
+          for (h = len = 1; len <= max; len++)
+            for (i = 0; i < source[len]; i++, ++si)
+              for (j = 0; j < 1 << max - len; j++)
+                if (h <= 1 << max)
+                  huff[h++] = len << 8 | source[si];
+          return huff;
+        };
+        UTIF3.decode._decodeNewJPEG = function(img, data, off, len, tgt, toff) {
+          var tables = img["t347"], tlen = tables ? tables.length : 0, buff = new Uint8Array(tlen + len);
+          if (tables) {
+            var SOI = 216, EOI2 = 217, boff = 0;
+            for (var i = 0; i < tlen - 1; i++) {
+              if (tables[i] == 255 && tables[i + 1] == EOI2) break;
+              buff[boff++] = tables[i];
+            }
+            var byte1 = data[off], byte2 = data[off + 1];
+            if (byte1 != 255 || byte2 != SOI) {
+              buff[boff++] = byte1;
+              buff[boff++] = byte2;
+            }
+            for (var i = 2; i < len; i++) buff[boff++] = data[off + i];
+          } else for (var i = 0; i < len; i++) buff[i] = data[off + i];
+          if (img["t262"][0] == 32803 || img["t262"][0] == 34892) {
+            var bps = img["t258"][0];
+            var out = UTIF3.LosslessJpegDecode(buff), olen = out.length;
+            if (false) {
+            } else if (bps == 16) {
+              if (img.isLE) for (var i = 0; i < olen; i++) {
+                tgt[toff + (i << 1)] = out[i] & 255;
+                tgt[toff + (i << 1) + 1] = out[i] >>> 8;
+              }
+              else for (var i = 0; i < olen; i++) {
+                tgt[toff + (i << 1)] = out[i] >>> 8;
+                tgt[toff + (i << 1) + 1] = out[i] & 255;
+              }
+            } else if (bps == 14 || bps == 12) {
+              var rst = 16 - bps;
+              for (var i = 0; i < olen; i++) UTIF3.decode._putsF(tgt, i * bps, out[i] << rst);
+            } else throw new Error("unsupported bit depth " + bps);
+          } else {
+            var parser = new UTIF3.JpegDecoder();
+            parser.parse(buff);
+            var decoded = parser.getData(parser.width, parser.height);
+            for (var i = 0; i < decoded.length; i++) tgt[toff + i] = decoded[i];
+          }
+          if (img["t262"][0] == 6) img["t262"][0] = 2;
+        };
+        UTIF3.decode._decodeOldJPEGInit = function(img, data, off, len) {
+          var SOI = 216, EOI2 = 217, DQT = 219, DHT = 196, DRI = 221, SOF0 = 192, SOS2 = 218;
+          var joff = 0, soff = 0, tables, sosMarker2, isTiled = false, i, j, k;
+          var jpgIchgFmt = img["t513"], jifoff = jpgIchgFmt ? jpgIchgFmt[0] : 0;
+          var jpgIchgFmtLen = img["t514"], jiflen = jpgIchgFmtLen ? jpgIchgFmtLen[0] : 0;
+          var soffTag = img["t324"] || img["t273"] || jpgIchgFmt;
+          var ycbcrss = img["t530"], ssx = 0, ssy = 0;
+          var spp = img["t277"] ? img["t277"][0] : 1;
+          var jpgresint = img["t515"];
+          if (soffTag) {
+            soff = soffTag[0];
+            isTiled = soffTag.length > 1;
+          }
+          if (!isTiled) {
+            if (data[off] == 255 && data[off + 1] == SOI) return { jpegOffset: off };
+            if (jpgIchgFmt != null) {
+              if (data[off + jifoff] == 255 && data[off + jifoff + 1] == SOI) joff = off + jifoff;
+              else log("JPEGInterchangeFormat does not point to SOI");
+              if (jpgIchgFmtLen == null) log("JPEGInterchangeFormatLength field is missing");
+              else if (jifoff >= soff || jifoff + jiflen <= soff) log("JPEGInterchangeFormatLength field value is invalid");
+              if (joff != null) return { jpegOffset: joff };
+            }
+          }
+          if (ycbcrss != null) {
+            ssx = ycbcrss[0];
+            ssy = ycbcrss[1];
+          }
+          if (jpgIchgFmt != null) {
+            if (jpgIchgFmtLen != null)
+              if (jiflen >= 2 && jifoff + jiflen <= soff) {
+                if (data[off + jifoff + jiflen - 2] == 255 && data[off + jifoff + jiflen - 1] == SOI) tables = new Uint8Array(jiflen - 2);
+                else tables = new Uint8Array(jiflen);
+                for (i = 0; i < tables.length; i++) tables[i] = data[off + jifoff + i];
+                log("Incorrect JPEG interchange format: using JPEGInterchangeFormat offset to derive tables");
+              } else log("JPEGInterchangeFormat+JPEGInterchangeFormatLength > offset to first strip or tile");
+          }
+          if (tables == null) {
+            var ooff = 0, out = [];
+            out[ooff++] = 255;
+            out[ooff++] = SOI;
+            var qtables = img["t519"];
+            if (qtables == null) throw new Error("JPEGQTables tag is missing");
+            for (i = 0; i < qtables.length; i++) {
+              out[ooff++] = 255;
+              out[ooff++] = DQT;
+              out[ooff++] = 0;
+              out[ooff++] = 67;
+              out[ooff++] = i;
+              for (j = 0; j < 64; j++) out[ooff++] = data[off + qtables[i] + j];
+            }
+            for (k = 0; k < 2; k++) {
+              var htables = img[k == 0 ? "t520" : "t521"];
+              if (htables == null) throw new Error((k == 0 ? "JPEGDCTables" : "JPEGACTables") + " tag is missing");
+              for (i = 0; i < htables.length; i++) {
+                out[ooff++] = 255;
+                out[ooff++] = DHT;
+                var nc = 19;
+                for (j = 0; j < 16; j++) nc += data[off + htables[i] + j];
+                out[ooff++] = nc >>> 8;
+                out[ooff++] = nc & 255;
+                out[ooff++] = i | k << 4;
+                for (j = 0; j < 16; j++) out[ooff++] = data[off + htables[i] + j];
+                for (j = 0; j < nc; j++) out[ooff++] = data[off + htables[i] + 16 + j];
+              }
+            }
+            out[ooff++] = 255;
+            out[ooff++] = SOF0;
+            out[ooff++] = 0;
+            out[ooff++] = 8 + 3 * spp;
+            out[ooff++] = 8;
+            out[ooff++] = img.height >>> 8 & 255;
+            out[ooff++] = img.height & 255;
+            out[ooff++] = img.width >>> 8 & 255;
+            out[ooff++] = img.width & 255;
+            out[ooff++] = spp;
+            if (spp == 1) {
+              out[ooff++] = 1;
+              out[ooff++] = 17;
+              out[ooff++] = 0;
+            } else for (i = 0; i < 3; i++) {
+              out[ooff++] = i + 1;
+              out[ooff++] = i != 0 ? 17 : (ssx & 15) << 4 | ssy & 15;
+              out[ooff++] = i;
+            }
+            if (jpgresint != null && jpgresint[0] != 0) {
+              out[ooff++] = 255;
+              out[ooff++] = DRI;
+              out[ooff++] = 0;
+              out[ooff++] = 4;
+              out[ooff++] = jpgresint[0] >>> 8 & 255;
+              out[ooff++] = jpgresint[0] & 255;
+            }
+            tables = new Uint8Array(out);
+          }
+          var sofpos = -1;
+          i = 0;
+          while (i < tables.length - 1) {
+            if (tables[i] == 255 && tables[i + 1] == SOF0) {
+              sofpos = i;
+              break;
+            }
+            i++;
+          }
+          if (sofpos == -1) {
+            var tmptab = new Uint8Array(tables.length + 10 + 3 * spp);
+            tmptab.set(tables);
+            var tmpoff = tables.length;
+            sofpos = tables.length;
+            tables = tmptab;
+            tables[tmpoff++] = 255;
+            tables[tmpoff++] = SOF0;
+            tables[tmpoff++] = 0;
+            tables[tmpoff++] = 8 + 3 * spp;
+            tables[tmpoff++] = 8;
+            tables[tmpoff++] = img.height >>> 8 & 255;
+            tables[tmpoff++] = img.height & 255;
+            tables[tmpoff++] = img.width >>> 8 & 255;
+            tables[tmpoff++] = img.width & 255;
+            tables[tmpoff++] = spp;
+            if (spp == 1) {
+              tables[tmpoff++] = 1;
+              tables[tmpoff++] = 17;
+              tables[tmpoff++] = 0;
+            } else for (i = 0; i < 3; i++) {
+              tables[tmpoff++] = i + 1;
+              tables[tmpoff++] = i != 0 ? 17 : (ssx & 15) << 4 | ssy & 15;
+              tables[tmpoff++] = i;
+            }
+          }
+          if (data[soff] == 255 && data[soff + 1] == SOS2) {
+            var soslen = data[soff + 2] << 8 | data[soff + 3];
+            sosMarker2 = new Uint8Array(soslen + 2);
+            sosMarker2[0] = data[soff];
+            sosMarker2[1] = data[soff + 1];
+            sosMarker2[2] = data[soff + 2];
+            sosMarker2[3] = data[soff + 3];
+            for (i = 0; i < soslen - 2; i++) sosMarker2[i + 4] = data[soff + i + 4];
+          } else {
+            sosMarker2 = new Uint8Array(2 + 6 + 2 * spp);
+            var sosoff = 0;
+            sosMarker2[sosoff++] = 255;
+            sosMarker2[sosoff++] = SOS2;
+            sosMarker2[sosoff++] = 0;
+            sosMarker2[sosoff++] = 6 + 2 * spp;
+            sosMarker2[sosoff++] = spp;
+            if (spp == 1) {
+              sosMarker2[sosoff++] = 1;
+              sosMarker2[sosoff++] = 0;
+            } else for (i = 0; i < 3; i++) {
+              sosMarker2[sosoff++] = i + 1;
+              sosMarker2[sosoff++] = i << 4 | i;
+            }
+            sosMarker2[sosoff++] = 0;
+            sosMarker2[sosoff++] = 63;
+            sosMarker2[sosoff++] = 0;
+          }
+          return { jpegOffset: off, tables, sosMarker: sosMarker2, sofPosition: sofpos };
+        };
+        UTIF3.decode._decodeOldJPEG = function(img, data, off, len, tgt, toff) {
+          var i, dlen, tlen, buff, buffoff;
+          var jpegData = UTIF3.decode._decodeOldJPEGInit(img, data, off, len);
+          if (jpegData.jpegOffset != null) {
+            dlen = off + len - jpegData.jpegOffset;
+            buff = new Uint8Array(dlen);
+            for (i = 0; i < dlen; i++) buff[i] = data[jpegData.jpegOffset + i];
+          } else {
+            tlen = jpegData.tables.length;
+            buff = new Uint8Array(tlen + jpegData.sosMarker.length + len + 2);
+            buff.set(jpegData.tables);
+            buffoff = tlen;
+            buff[jpegData.sofPosition + 5] = img.height >>> 8 & 255;
+            buff[jpegData.sofPosition + 6] = img.height & 255;
+            buff[jpegData.sofPosition + 7] = img.width >>> 8 & 255;
+            buff[jpegData.sofPosition + 8] = img.width & 255;
+            if (data[off] != 255 || data[off + 1] != SOS) {
+              buff.set(jpegData.sosMarker, buffoff);
+              buffoff += sosMarker.length;
+            }
+            for (i = 0; i < len; i++) buff[buffoff++] = data[off + i];
+            buff[buffoff++] = 255;
+            buff[buffoff++] = EOI;
+          }
+          var parser = new UTIF3.JpegDecoder();
+          parser.parse(buff);
+          var decoded = parser.getData(parser.width, parser.height);
+          for (var i = 0; i < decoded.length; i++) tgt[toff + i] = decoded[i];
+          if (img["t262"] && img["t262"][0] == 6) img["t262"][0] = 2;
+        };
+        UTIF3.decode._decodePackBits = function(data, off, len, tgt, toff) {
+          var sa = new Int8Array(data.buffer), ta = new Int8Array(tgt.buffer), lim = off + len;
+          while (off < lim) {
+            var n = sa[off];
+            off++;
+            if (n >= 0 && n < 128) for (var i = 0; i < n + 1; i++) {
+              ta[toff] = sa[off];
+              toff++;
+              off++;
+            }
+            if (n >= -127 && n < 0) {
+              for (var i = 0; i < -n + 1; i++) {
+                ta[toff] = sa[off];
+                toff++;
+              }
+              off++;
+            }
+          }
+        };
+        UTIF3.decode._decodeThunder = function(data, off, len, tgt, toff) {
+          var d2 = [0, 1, 0, -1], d3 = [0, 1, 2, 3, 0, -3, -2, -1];
+          var lim = off + len, qoff = toff * 2, px = 0;
+          while (off < lim) {
+            var b = data[off], msk = b >>> 6, n = b & 63;
+            off++;
+            if (msk == 3) {
+              px = n & 15;
+              tgt[qoff >>> 1] |= px << 4 * (1 - qoff & 1);
+              qoff++;
+            }
+            if (msk == 0) for (var i = 0; i < n; i++) {
+              tgt[qoff >>> 1] |= px << 4 * (1 - qoff & 1);
+              qoff++;
+            }
+            if (msk == 2) for (var i = 0; i < 2; i++) {
+              var d = n >>> 3 * (1 - i) & 7;
+              if (d != 4) {
+                px += d3[d];
+                tgt[qoff >>> 1] |= px << 4 * (1 - qoff & 1);
+                qoff++;
+              }
+            }
+            if (msk == 1) for (var i = 0; i < 3; i++) {
+              var d = n >>> 2 * (2 - i) & 3;
+              if (d != 2) {
+                px += d2[d];
+                tgt[qoff >>> 1] |= px << 4 * (1 - qoff & 1);
+                qoff++;
+              }
+            }
+          }
+        };
+        UTIF3.decode._dmap = { "1": 0, "011": 1, "000011": 2, "0000011": 3, "010": -1, "000010": -2, "0000010": -3 };
+        UTIF3.decode._lens = function() {
+          var addKeys = function(lens, arr, i0, inc) {
+            for (var i = 0; i < arr.length; i++) lens[arr[i]] = i0 + i * inc;
+          };
+          var termW = "00110101,000111,0111,1000,1011,1100,1110,1111,10011,10100,00111,01000,001000,000011,110100,110101,101010,101011,0100111,0001100,0001000,0010111,0000011,0000100,0101000,0101011,0010011,0100100,0011000,00000010,00000011,00011010,00011011,00010010,00010011,00010100,00010101,00010110,00010111,00101000,00101001,00101010,00101011,00101100,00101101,00000100,00000101,00001010,00001011,01010010,01010011,01010100,01010101,00100100,00100101,01011000,01011001,01011010,01011011,01001010,01001011,00110010,00110011,00110100";
+          var termB = "0000110111,010,11,10,011,0011,0010,00011,000101,000100,0000100,0000101,0000111,00000100,00000111,000011000,0000010111,0000011000,0000001000,00001100111,00001101000,00001101100,00000110111,00000101000,00000010111,00000011000,000011001010,000011001011,000011001100,000011001101,000001101000,000001101001,000001101010,000001101011,000011010010,000011010011,000011010100,000011010101,000011010110,000011010111,000001101100,000001101101,000011011010,000011011011,000001010100,000001010101,000001010110,000001010111,000001100100,000001100101,000001010010,000001010011,000000100100,000000110111,000000111000,000000100111,000000101000,000001011000,000001011001,000000101011,000000101100,000001011010,000001100110,000001100111";
+          var makeW = "11011,10010,010111,0110111,00110110,00110111,01100100,01100101,01101000,01100111,011001100,011001101,011010010,011010011,011010100,011010101,011010110,011010111,011011000,011011001,011011010,011011011,010011000,010011001,010011010,011000,010011011";
+          var makeB = "0000001111,000011001000,000011001001,000001011011,000000110011,000000110100,000000110101,0000001101100,0000001101101,0000001001010,0000001001011,0000001001100,0000001001101,0000001110010,0000001110011,0000001110100,0000001110101,0000001110110,0000001110111,0000001010010,0000001010011,0000001010100,0000001010101,0000001011010,0000001011011,0000001100100,0000001100101";
+          var makeA = "00000001000,00000001100,00000001101,000000010010,000000010011,000000010100,000000010101,000000010110,000000010111,000000011100,000000011101,000000011110,000000011111";
+          termW = termW.split(",");
+          termB = termB.split(",");
+          makeW = makeW.split(",");
+          makeB = makeB.split(",");
+          makeA = makeA.split(",");
+          var lensW = {}, lensB = {};
+          addKeys(lensW, termW, 0, 1);
+          addKeys(lensW, makeW, 64, 64);
+          addKeys(lensW, makeA, 1792, 64);
+          addKeys(lensB, termB, 0, 1);
+          addKeys(lensB, makeB, 64, 64);
+          addKeys(lensB, makeA, 1792, 64);
+          return [lensW, lensB];
+        }();
+        UTIF3.decode._decodeG4 = function(data, off, slen, tgt, toff, w, fo) {
+          var U = UTIF3.decode, boff = off << 3, len = 0, wrd = "";
+          var line = [], pline = [];
+          for (var i = 0; i < w; i++) pline.push(0);
+          pline = U._makeDiff(pline);
+          var a0 = 0, a1 = 0, a2 = 0, b1 = 0, b2 = 0, clr = 0;
+          var y = 0, mode = "", toRead = 0;
+          var bipl = Math.ceil(w / 8) * 8;
+          while (boff >>> 3 < off + slen) {
+            b1 = U._findDiff(pline, a0 + (a0 == 0 ? 0 : 1), 1 - clr), b2 = U._findDiff(pline, b1, clr);
+            var bit = 0;
+            if (fo == 1) bit = data[boff >>> 3] >>> 7 - (boff & 7) & 1;
+            if (fo == 2) bit = data[boff >>> 3] >>> (boff & 7) & 1;
+            boff++;
+            wrd += bit;
+            if (mode == "H") {
+              if (U._lens[clr][wrd] != null) {
+                var dl = U._lens[clr][wrd];
+                wrd = "";
+                len += dl;
+                if (dl < 64) {
+                  U._addNtimes(line, len, clr);
+                  a0 += len;
+                  clr = 1 - clr;
+                  len = 0;
+                  toRead--;
+                  if (toRead == 0) mode = "";
+                }
+              }
+            } else {
+              if (wrd == "0001") {
+                wrd = "";
+                U._addNtimes(line, b2 - a0, clr);
+                a0 = b2;
+              }
+              if (wrd == "001") {
+                wrd = "";
+                mode = "H";
+                toRead = 2;
+              }
+              if (U._dmap[wrd] != null) {
+                a1 = b1 + U._dmap[wrd];
+                U._addNtimes(line, a1 - a0, clr);
+                a0 = a1;
+                wrd = "";
+                clr = 1 - clr;
+              }
+            }
+            if (line.length == w && mode == "") {
+              U._writeBits(line, tgt, toff * 8 + y * bipl);
+              clr = 0;
+              y++;
+              a0 = 0;
+              pline = U._makeDiff(line);
+              line = [];
+            }
+          }
+        };
+        UTIF3.decode._findDiff = function(line, x, clr) {
+          for (var i = 0; i < line.length; i += 2) if (line[i] >= x && line[i + 1] == clr) return line[i];
+        };
+        UTIF3.decode._makeDiff = function(line) {
+          var out = [];
+          if (line[0] == 1) out.push(0, 1);
+          for (var i = 1; i < line.length; i++) if (line[i - 1] != line[i]) out.push(i, line[i]);
+          out.push(line.length, 0, line.length, 1);
+          return out;
+        };
+        UTIF3.decode._decodeG3 = function(data, off, slen, tgt, toff, w, fo) {
+          var U = UTIF3.decode, boff = off << 3, len = 0, wrd = "";
+          var line = [], pline = [];
+          for (var i = 0; i < w; i++) line.push(0);
+          var a0 = 0, a1 = 0, a2 = 0, b1 = 0, b2 = 0, clr = 0;
+          var y = -1, mode = "", toRead = 0, is1D = false;
+          var bipl = Math.ceil(w / 8) * 8;
+          while (boff >>> 3 < off + slen) {
+            b1 = U._findDiff(pline, a0 + (a0 == 0 ? 0 : 1), 1 - clr), b2 = U._findDiff(pline, b1, clr);
+            var bit = 0;
+            if (fo == 1) bit = data[boff >>> 3] >>> 7 - (boff & 7) & 1;
+            if (fo == 2) bit = data[boff >>> 3] >>> (boff & 7) & 1;
+            boff++;
+            wrd += bit;
+            if (is1D) {
+              if (U._lens[clr][wrd] != null) {
+                var dl = U._lens[clr][wrd];
+                wrd = "";
+                len += dl;
+                if (dl < 64) {
+                  U._addNtimes(line, len, clr);
+                  clr = 1 - clr;
+                  len = 0;
+                }
+              }
+            } else {
+              if (mode == "H") {
+                if (U._lens[clr][wrd] != null) {
+                  var dl = U._lens[clr][wrd];
+                  wrd = "";
+                  len += dl;
+                  if (dl < 64) {
+                    U._addNtimes(line, len, clr);
+                    a0 += len;
+                    clr = 1 - clr;
+                    len = 0;
+                    toRead--;
+                    if (toRead == 0) mode = "";
+                  }
+                }
+              } else {
+                if (wrd == "0001") {
+                  wrd = "";
+                  U._addNtimes(line, b2 - a0, clr);
+                  a0 = b2;
+                }
+                if (wrd == "001") {
+                  wrd = "";
+                  mode = "H";
+                  toRead = 2;
+                }
+                if (U._dmap[wrd] != null) {
+                  a1 = b1 + U._dmap[wrd];
+                  U._addNtimes(line, a1 - a0, clr);
+                  a0 = a1;
+                  wrd = "";
+                  clr = 1 - clr;
+                }
+              }
+            }
+            if (wrd.endsWith("000000000001")) {
+              if (y >= 0) U._writeBits(line, tgt, toff * 8 + y * bipl);
+              if (fo == 1) is1D = (data[boff >>> 3] >>> 7 - (boff & 7) & 1) == 1;
+              if (fo == 2) is1D = (data[boff >>> 3] >>> (boff & 7) & 1) == 1;
+              boff++;
+              if (U._decodeG3.allow2D == null) U._decodeG3.allow2D = is1D;
+              if (!U._decodeG3.allow2D) {
+                is1D = true;
+                boff--;
+              }
+              wrd = "";
+              clr = 0;
+              y++;
+              a0 = 0;
+              pline = U._makeDiff(line);
+              line = [];
+            }
+          }
+          if (line.length == w) U._writeBits(line, tgt, toff * 8 + y * bipl);
+        };
+        UTIF3.decode._addNtimes = function(arr, n, val) {
+          for (var i = 0; i < n; i++) arr.push(val);
+        };
+        UTIF3.decode._writeBits = function(bits, tgt, boff) {
+          for (var i = 0; i < bits.length; i++) tgt[boff + i >>> 3] |= bits[i] << 7 - (boff + i & 7);
+        };
+        UTIF3.decode._decodeLZW = function(data, off, tgt, toff) {
+          if (UTIF3.decode._lzwTab == null) {
+            var tb = new Uint32Array(65535), tn = new Uint16Array(65535), chr = new Uint8Array(2e6);
+            for (var i = 0; i < 256; i++) {
+              chr[i << 2] = i;
+              tb[i] = i << 2;
+              tn[i] = 1;
+            }
+            UTIF3.decode._lzwTab = [tb, tn, chr];
+          }
+          var copy = UTIF3.decode._copyData;
+          var tab = UTIF3.decode._lzwTab[0], tln = UTIF3.decode._lzwTab[1], chr = UTIF3.decode._lzwTab[2], totl = 258, chrl = 258 << 2;
+          var bits = 9, boff = off << 3;
+          var ClearCode = 256, EoiCode = 257;
+          var v = 0, Code = 0, OldCode = 0;
+          while (true) {
+            v = data[boff >>> 3] << 16 | data[boff + 8 >>> 3] << 8 | data[boff + 16 >>> 3];
+            Code = v >> 24 - (boff & 7) - bits & (1 << bits) - 1;
+            boff += bits;
+            if (Code == EoiCode) break;
+            if (Code == ClearCode) {
+              bits = 9;
+              totl = 258;
+              chrl = 258 << 2;
+              v = data[boff >>> 3] << 16 | data[boff + 8 >>> 3] << 8 | data[boff + 16 >>> 3];
+              Code = v >> 24 - (boff & 7) - bits & (1 << bits) - 1;
+              boff += bits;
+              if (Code == EoiCode) break;
+              tgt[toff] = Code;
+              toff++;
+            } else if (Code < totl) {
+              var cd = tab[Code], cl = tln[Code];
+              copy(chr, cd, tgt, toff, cl);
+              toff += cl;
+              if (OldCode >= totl) {
+                tab[totl] = chrl;
+                chr[tab[totl]] = cd[0];
+                tln[totl] = 1;
+                chrl = chrl + 1 + 3 & ~3;
+                totl++;
+              } else {
+                tab[totl] = chrl;
+                var nit = tab[OldCode], nil = tln[OldCode];
+                copy(chr, nit, chr, chrl, nil);
+                chr[chrl + nil] = chr[cd];
+                nil++;
+                tln[totl] = nil;
+                totl++;
+                chrl = chrl + nil + 3 & ~3;
+              }
+              if (totl + 1 == 1 << bits) bits++;
+            } else {
+              if (OldCode >= totl) {
+                tab[totl] = chrl;
+                tln[totl] = 0;
+                totl++;
+              } else {
+                tab[totl] = chrl;
+                var nit = tab[OldCode], nil = tln[OldCode];
+                copy(chr, nit, chr, chrl, nil);
+                chr[chrl + nil] = chr[chrl];
+                nil++;
+                tln[totl] = nil;
+                totl++;
+                copy(chr, chrl, tgt, toff, nil);
+                toff += nil;
+                chrl = chrl + nil + 3 & ~3;
+              }
+              if (totl + 1 == 1 << bits) bits++;
+            }
+            OldCode = Code;
+          }
+        };
+        UTIF3.decode._copyData = function(s, so, t2, to, l) {
+          for (var i = 0; i < l; i += 4) {
+            t2[to + i] = s[so + i];
+            t2[to + i + 1] = s[so + i + 1];
+            t2[to + i + 2] = s[so + i + 2];
+            t2[to + i + 3] = s[so + i + 3];
+          }
+        };
+        UTIF3.tags = {};
+        UTIF3.ttypes = { 256: 3, 257: 3, 258: 3, 259: 3, 262: 3, 273: 4, 274: 3, 277: 3, 278: 4, 279: 4, 282: 5, 283: 5, 284: 3, 286: 5, 287: 5, 296: 3, 305: 2, 306: 2, 338: 3, 513: 4, 514: 4, 34665: 4 };
+        UTIF3._readIFD = function(bin, data, offset, ifds, depth, debug) {
+          var cnt = bin.readUshort(data, offset);
+          offset += 2;
+          var ifd = {};
+          ifds.push(ifd);
+          if (debug) log("   ".repeat(depth), ifds.length - 1, ">>>----------------");
+          for (var i = 0; i < cnt; i++) {
+            var tag = bin.readUshort(data, offset);
+            offset += 2;
+            var type = bin.readUshort(data, offset);
+            offset += 2;
+            var num2 = bin.readUint(data, offset);
+            offset += 4;
+            var voff = bin.readUint(data, offset);
+            offset += 4;
+            var arr = [];
+            if (type == 1 || type == 7) {
+              arr = new Uint8Array(data.buffer, num2 < 5 ? offset - 4 : voff, num2);
+            }
+            if (type == 2) {
+              var o0 = num2 < 5 ? offset - 4 : voff, c = data[o0];
+              if (c < 128) arr.push(bin.readASCII(data, o0, num2 - 1));
+              else arr = new Uint8Array(data.buffer, o0, num2 - 1);
+            }
+            if (type == 3) {
+              for (var j = 0; j < num2; j++) arr.push(bin.readUshort(data, (num2 < 3 ? offset - 4 : voff) + 2 * j));
+            }
+            if (type == 4) {
+              for (var j = 0; j < num2; j++) arr.push(bin.readUint(data, (num2 < 2 ? offset - 4 : voff) + 4 * j));
+            }
+            if (type == 5) {
+              for (var j = 0; j < num2; j++) arr.push(bin.readUint(data, voff + j * 8) / bin.readUint(data, voff + j * 8 + 4));
+            }
+            if (type == 8) {
+              for (var j = 0; j < num2; j++) arr.push(bin.readShort(data, (num2 < 3 ? offset - 4 : voff) + 2 * j));
+            }
+            if (type == 9) {
+              for (var j = 0; j < num2; j++) arr.push(bin.readInt(data, (num2 < 2 ? offset - 4 : voff) + 4 * j));
+            }
+            if (type == 10) {
+              for (var j = 0; j < num2; j++) arr.push(bin.readInt(data, voff + j * 8) / bin.readInt(data, voff + j * 8 + 4));
+            }
+            if (type == 11) {
+              for (var j = 0; j < num2; j++) arr.push(bin.readFloat(data, voff + j * 4));
+            }
+            if (type == 12) {
+              for (var j = 0; j < num2; j++) arr.push(bin.readDouble(data, voff + j * 8));
+            }
+            ifd["t" + tag] = arr;
+            if (num2 != 0 && arr.length == 0) {
+              log("unknown TIFF tag type: ", type, "num:", num2);
+            }
+            if (debug) log("   ".repeat(depth), tag, type, UTIF3.tags[tag], arr);
+            if (tag == 330 && ifd["t272"] && ifd["t272"][0] == "DSLR-A100") {
+            } else if (tag == 330 || tag == 34665 || tag == 50740 && bin.readUshort(data, bin.readUint(arr, 0)) < 300) {
+              var oarr = tag == 50740 ? [bin.readUint(arr, 0)] : arr;
+              var subfd = [];
+              for (var j = 0; j < oarr.length; j++) UTIF3._readIFD(bin, data, oarr[j], subfd, depth + 1, debug);
+              if (tag == 330) ifd.subIFD = subfd;
+              if (tag == 34665) ifd.exifIFD = subfd[0];
+              if (tag == 50740) ifd.dngPrvt = subfd[0];
+            }
+            if (tag == 37500) {
+              var mn = arr;
+              if (bin.readASCII(mn, 0, 5) == "Nikon") ifd.makerNote = UTIF3["decode"](mn.slice(10).buffer)[0];
+              else if (bin.readUshort(data, voff) < 300) {
+                var subsub = [];
+                UTIF3._readIFD(bin, data, voff, subsub, depth + 1, debug);
+                ifd.makerNote = subsub[0];
+              }
+            }
+          }
+          if (debug) log("   ".repeat(depth), "<<<---------------");
+          return offset;
+        };
+        UTIF3._writeIFD = function(bin, data, offset, ifd) {
+          var keys = Object.keys(ifd);
+          bin.writeUshort(data, offset, keys.length);
+          offset += 2;
+          var eoff = offset + keys.length * 12 + 4;
+          for (var ki = 0; ki < keys.length; ki++) {
+            var key = keys[ki];
+            var tag = parseInt(key.slice(1)), type = UTIF3.ttypes[tag];
+            if (type == null) throw new Error("unknown type of tag: " + tag);
+            var val = ifd[key];
+            if (type == 2) val = val[0] + "\0";
+            var num2 = val.length;
+            bin.writeUshort(data, offset, tag);
+            offset += 2;
+            bin.writeUshort(data, offset, type);
+            offset += 2;
+            bin.writeUint(data, offset, num2);
+            offset += 4;
+            var dlen = [-1, 1, 1, 2, 4, 8, 0, 0, 0, 0, 0, 0, 8][type] * num2;
+            var toff = offset;
+            if (dlen > 4) {
+              bin.writeUint(data, offset, eoff);
+              toff = eoff;
+            }
+            if (type == 2) {
+              bin.writeASCII(data, toff, val);
+            }
+            if (type == 3) {
+              for (var i = 0; i < num2; i++) bin.writeUshort(data, toff + 2 * i, val[i]);
+            }
+            if (type == 4) {
+              for (var i = 0; i < num2; i++) bin.writeUint(data, toff + 4 * i, val[i]);
+            }
+            if (type == 5) {
+              for (var i = 0; i < num2; i++) {
+                bin.writeUint(data, toff + 8 * i, Math.round(val[i] * 1e4));
+                bin.writeUint(data, toff + 8 * i + 4, 1e4);
+              }
+            }
+            if (type == 12) {
+              for (var i = 0; i < num2; i++) bin.writeDouble(data, toff + 8 * i, val[i]);
+            }
+            if (dlen > 4) {
+              dlen += dlen & 1;
+              eoff += dlen;
+            }
+            offset += 4;
+          }
+          return [offset, eoff];
+        };
+        UTIF3.toRGBA8 = function(out) {
+          var w = out.width, h = out.height, area = w * h, qarea = area * 4, data = out.data;
+          var img = new Uint8Array(area * 4);
+          var intp = out["t262"] ? out["t262"][0] : 2, bps = out["t258"] ? Math.min(32, out["t258"][0]) : 1;
+          if (false) {
+          } else if (intp == 0) {
+            var bpl = Math.ceil(bps * w / 8);
+            for (var y = 0; y < h; y++) {
+              var off = y * bpl, io = y * w;
+              if (bps == 1) for (var i = 0; i < w; i++) {
+                var qi = io + i << 2, px = data[off + (i >> 3)] >> 7 - (i & 7) & 1;
+                img[qi] = img[qi + 1] = img[qi + 2] = (1 - px) * 255;
+                img[qi + 3] = 255;
+              }
+              if (bps == 4) for (var i = 0; i < w; i++) {
+                var qi = io + i << 2, px = data[off + (i >> 1)] >> 4 - 4 * (i & 1) & 15;
+                img[qi] = img[qi + 1] = img[qi + 2] = (15 - px) * 17;
+                img[qi + 3] = 255;
+              }
+              if (bps == 8) for (var i = 0; i < w; i++) {
+                var qi = io + i << 2, px = data[off + i];
+                img[qi] = img[qi + 1] = img[qi + 2] = 255 - px;
+                img[qi + 3] = 255;
+              }
+            }
+          } else if (intp == 1) {
+            var bpl = Math.ceil(bps * w / 8);
+            for (var y = 0; y < h; y++) {
+              var off = y * bpl, io = y * w;
+              if (bps == 1) for (var i = 0; i < w; i++) {
+                var qi = io + i << 2, px = data[off + (i >> 3)] >> 7 - (i & 7) & 1;
+                img[qi] = img[qi + 1] = img[qi + 2] = px * 255;
+                img[qi + 3] = 255;
+              }
+              if (bps == 2) for (var i = 0; i < w; i++) {
+                var qi = io + i << 2, px = data[off + (i >> 2)] >> 6 - 2 * (i & 3) & 3;
+                img[qi] = img[qi + 1] = img[qi + 2] = px * 85;
+                img[qi + 3] = 255;
+              }
+              if (bps == 8) for (var i = 0; i < w; i++) {
+                var qi = io + i << 2, px = data[off + i];
+                img[qi] = img[qi + 1] = img[qi + 2] = px;
+                img[qi + 3] = 255;
+              }
+              if (bps == 16) for (var i = 0; i < w; i++) {
+                var qi = io + i << 2, px = data[off + (2 * i + 1)];
+                img[qi] = img[qi + 1] = img[qi + 2] = Math.min(255, px);
+                img[qi + 3] = 255;
+              }
+            }
+          } else if (intp == 2) {
+            var smpls = out["t258"] ? out["t258"].length : 3;
+            if (bps == 8) {
+              if (smpls == 4) for (var i = 0; i < qarea; i++) img[i] = data[i];
+              if (smpls == 3) for (var i = 0; i < area; i++) {
+                var qi = i << 2, ti = i * 3;
+                img[qi] = data[ti];
+                img[qi + 1] = data[ti + 1];
+                img[qi + 2] = data[ti + 2];
+                img[qi + 3] = 255;
+              }
+            } else {
+              if (smpls == 4) for (var i = 0; i < area; i++) {
+                var qi = i << 2, ti = i * 8 + 1;
+                img[qi] = data[ti];
+                img[qi + 1] = data[ti + 2];
+                img[qi + 2] = data[ti + 4];
+                img[qi + 3] = data[ti + 6];
+              }
+              if (smpls == 3) for (var i = 0; i < area; i++) {
+                var qi = i << 2, ti = i * 6 + 1;
+                img[qi] = data[ti];
+                img[qi + 1] = data[ti + 2];
+                img[qi + 2] = data[ti + 4];
+                img[qi + 3] = 255;
+              }
+            }
+          } else if (intp == 3) {
+            var map = out["t320"];
+            for (var i = 0; i < area; i++) {
+              var qi = i << 2, mi = data[i];
+              img[qi] = map[mi] >> 8;
+              img[qi + 1] = map[256 + mi] >> 8;
+              img[qi + 2] = map[512 + mi] >> 8;
+              img[qi + 3] = 255;
+            }
+          } else if (intp == 5) {
+            var smpls = out["t258"] ? out["t258"].length : 4;
+            var gotAlpha = smpls > 4 ? 1 : 0;
+            for (var i = 0; i < area; i++) {
+              var qi = i << 2, si = i * smpls;
+              var C = 255 - data[si], M = 255 - data[si + 1], Y = 255 - data[si + 2], K2 = (255 - data[si + 3]) * (1 / 255);
+              img[qi] = ~~(C * K2 + 0.5);
+              img[qi + 1] = ~~(M * K2 + 0.5);
+              img[qi + 2] = ~~(Y * K2 + 0.5);
+              img[qi + 3] = 255 * (1 - gotAlpha) + data[si + 4] * gotAlpha;
+            }
+          } else log("Unknown Photometric interpretation: " + intp);
+          return img;
+        };
+        UTIF3.replaceIMG = function(imgs) {
+          if (imgs == null) imgs = document.getElementsByTagName("img");
+          var sufs = ["tif", "tiff", "dng", "cr2", "nef"];
+          for (var i = 0; i < imgs.length; i++) {
+            var img = imgs[i], src = img.getAttribute("src");
+            if (src == null) continue;
+            var suff = src.split(".").pop().toLowerCase();
+            if (sufs.indexOf(suff) == -1) continue;
+            var xhr = new XMLHttpRequest();
+            UTIF3._xhrs.push(xhr);
+            UTIF3._imgs.push(img);
+            xhr.open("GET", src);
+            xhr.responseType = "arraybuffer";
+            xhr.onload = UTIF3._imgLoaded;
+            xhr.send();
+          }
+        };
+        UTIF3._xhrs = [];
+        UTIF3._imgs = [];
+        UTIF3._imgLoaded = function(e) {
+          var buff = e.target.response;
+          var ifds = UTIF3.decode(buff);
+          var vsns = ifds, ma = 0, page = vsns[0];
+          if (ifds[0].subIFD) vsns = vsns.concat(ifds[0].subIFD);
+          for (var i = 0; i < vsns.length; i++) {
+            var img = vsns[i];
+            if (img["t258"] == null || img["t258"].length < 3) continue;
+            var ar = img["t256"] * img["t257"];
+            if (ar > ma) {
+              ma = ar;
+              page = img;
+            }
+          }
+          UTIF3.decodeImage(buff, page, ifds);
+          var rgba = UTIF3.toRGBA8(page), w = page.width, h = page.height;
+          var ind = UTIF3._xhrs.indexOf(e.target), img = UTIF3._imgs[ind];
+          UTIF3._xhrs.splice(ind, 1);
+          UTIF3._imgs.splice(ind, 1);
+          var cnv = document.createElement("canvas");
+          cnv.width = w;
+          cnv.height = h;
+          var ctx = cnv.getContext("2d"), imgd = ctx.createImageData(w, h);
+          for (var i = 0; i < rgba.length; i++) imgd.data[i] = rgba[i];
+          ctx.putImageData(imgd, 0, 0);
+          img.setAttribute("src", cnv.toDataURL());
+        };
+        UTIF3._binBE = {
+          nextZero: function(data, o) {
+            while (data[o] != 0) o++;
+            return o;
+          },
+          readUshort: function(buff, p) {
+            return buff[p] << 8 | buff[p + 1];
+          },
+          readShort: function(buff, p) {
+            var a = UTIF3._binBE.ui8;
+            a[0] = buff[p + 1];
+            a[1] = buff[p + 0];
+            return UTIF3._binBE.i16[0];
+          },
+          readInt: function(buff, p) {
+            var a = UTIF3._binBE.ui8;
+            a[0] = buff[p + 3];
+            a[1] = buff[p + 2];
+            a[2] = buff[p + 1];
+            a[3] = buff[p + 0];
+            return UTIF3._binBE.i32[0];
+          },
+          readUint: function(buff, p) {
+            var a = UTIF3._binBE.ui8;
+            a[0] = buff[p + 3];
+            a[1] = buff[p + 2];
+            a[2] = buff[p + 1];
+            a[3] = buff[p + 0];
+            return UTIF3._binBE.ui32[0];
+          },
+          readASCII: function(buff, p, l) {
+            var s = "";
+            for (var i = 0; i < l; i++) s += String.fromCharCode(buff[p + i]);
+            return s;
+          },
+          readFloat: function(buff, p) {
+            var a = UTIF3._binBE.ui8;
+            for (var i = 0; i < 4; i++) a[i] = buff[p + 3 - i];
+            return UTIF3._binBE.fl32[0];
+          },
+          readDouble: function(buff, p) {
+            var a = UTIF3._binBE.ui8;
+            for (var i = 0; i < 8; i++) a[i] = buff[p + 7 - i];
+            return UTIF3._binBE.fl64[0];
+          },
+          writeUshort: function(buff, p, n) {
+            buff[p] = n >> 8 & 255;
+            buff[p + 1] = n & 255;
+          },
+          writeUint: function(buff, p, n) {
+            buff[p] = n >> 24 & 255;
+            buff[p + 1] = n >> 16 & 255;
+            buff[p + 2] = n >> 8 & 255;
+            buff[p + 3] = n >> 0 & 255;
+          },
+          writeASCII: function(buff, p, s) {
+            for (var i = 0; i < s.length; i++) buff[p + i] = s.charCodeAt(i);
+          },
+          writeDouble: function(buff, p, n) {
+            UTIF3._binBE.fl64[0] = n;
+            for (var i = 0; i < 8; i++) buff[p + i] = UTIF3._binBE.ui8[7 - i];
+          }
+        };
+        UTIF3._binBE.ui8 = new Uint8Array(8);
+        UTIF3._binBE.i16 = new Int16Array(UTIF3._binBE.ui8.buffer);
+        UTIF3._binBE.i32 = new Int32Array(UTIF3._binBE.ui8.buffer);
+        UTIF3._binBE.ui32 = new Uint32Array(UTIF3._binBE.ui8.buffer);
+        UTIF3._binBE.fl32 = new Float32Array(UTIF3._binBE.ui8.buffer);
+        UTIF3._binBE.fl64 = new Float64Array(UTIF3._binBE.ui8.buffer);
+        UTIF3._binLE = {
+          nextZero: UTIF3._binBE.nextZero,
+          readUshort: function(buff, p) {
+            return buff[p + 1] << 8 | buff[p];
+          },
+          readShort: function(buff, p) {
+            var a = UTIF3._binBE.ui8;
+            a[0] = buff[p + 0];
+            a[1] = buff[p + 1];
+            return UTIF3._binBE.i16[0];
+          },
+          readInt: function(buff, p) {
+            var a = UTIF3._binBE.ui8;
+            a[0] = buff[p + 0];
+            a[1] = buff[p + 1];
+            a[2] = buff[p + 2];
+            a[3] = buff[p + 3];
+            return UTIF3._binBE.i32[0];
+          },
+          readUint: function(buff, p) {
+            var a = UTIF3._binBE.ui8;
+            a[0] = buff[p + 0];
+            a[1] = buff[p + 1];
+            a[2] = buff[p + 2];
+            a[3] = buff[p + 3];
+            return UTIF3._binBE.ui32[0];
+          },
+          readASCII: UTIF3._binBE.readASCII,
+          readFloat: function(buff, p) {
+            var a = UTIF3._binBE.ui8;
+            for (var i = 0; i < 4; i++) a[i] = buff[p + i];
+            return UTIF3._binBE.fl32[0];
+          },
+          readDouble: function(buff, p) {
+            var a = UTIF3._binBE.ui8;
+            for (var i = 0; i < 8; i++) a[i] = buff[p + i];
+            return UTIF3._binBE.fl64[0];
+          }
+        };
+        UTIF3._copyTile = function(tb, tw, th, b, w, h, xoff, yoff) {
+          var xlim = Math.min(tw, w - xoff);
+          var ylim = Math.min(th, h - yoff);
+          for (var y = 0; y < ylim; y++) {
+            var tof = (yoff + y) * w + xoff;
+            var sof = y * tw;
+            for (var x = 0; x < xlim; x++) b[tof + x] = tb[sof + x];
+          }
+        };
+        UTIF3.LosslessJpegDecode = function() {
+          function t2(Z) {
+            this.w = Z;
+            this.N = 0;
+            this._ = 0;
+            this.G = 0;
+          }
+          t2.prototype = { t: function(Z) {
+            this.N = Math.max(0, Math.min(this.w.length, Z));
+          }, i: function() {
+            return this.w[this.N++];
+          }, l: function() {
+            var Z = this.N;
+            this.N += 2;
+            return this.w[Z] << 8 | this.w[Z + 1];
+          }, J: function() {
+            if (this._ == 0) {
+              this.G = this.w[this.N];
+              this.N += 1 + (this.G + 1 >>> 8);
+              this._ = 8;
+            }
+            return this.G >>> --this._ & 1;
+          }, Z: function(Z) {
+            var X = this._, s = this.G, E = Math.min(X, Z);
+            Z -= E;
+            X -= E;
+            var Y = s >>> X & (1 << E) - 1;
+            while (Z > 0) {
+              s = this.w[this.N];
+              this.N += 1 + (s + 1 >>> 8);
+              E = Math.min(8, Z);
+              Z -= E;
+              X = 8 - E;
+              Y <<= E;
+              Y |= s >>> X & (1 << E) - 1;
+            }
+            this._ = X;
+            this.G = s;
+            return Y;
+          } };
+          var i = {};
+          i.X = function() {
+            return [0, 0, -1];
+          };
+          i.s = function(Z, X, s) {
+            Z[i.Y(Z, 0, s) + 2] = X;
+          };
+          i.Y = function(Z, X, s) {
+            if (Z[X + 2] != -1) return 0;
+            if (s == 0) return X;
+            for (var E = 0; E < 2; E++) {
+              if (Z[X + E] == 0) {
+                Z[X + E] = Z.length;
+                Z.push(0);
+                Z.push(0);
+                Z.push(-1);
+              }
+              var Y = i.Y(Z, Z[X + E], s - 1);
+              if (Y != 0) return Y;
+            }
+            return 0;
+          };
+          i.B = function(Z, X) {
+            var s = 0, E = 0, Y = 0, B = X._, $ = X.G, e = X.N;
+            while (true) {
+              if (B == 0) {
+                $ = X.w[e];
+                e += 1 + ($ + 1 >>> 8);
+                B = 8;
+              }
+              Y = $ >>> --B & 1;
+              s = Z[s + Y];
+              E = Z[s + 2];
+              if (E != -1) {
+                X._ = B;
+                X.G = $;
+                X.N = e;
+                return E;
+              }
+            }
+            return -1;
+          };
+          function l(Z) {
+            this.z = new t2(Z);
+            this.D(this.z);
+          }
+          l.prototype = { $: function(Z, X) {
+            this.Q = Z.i();
+            this.F = Z.l();
+            this.o = Z.l();
+            var s = this.O = Z.i();
+            this.L = [];
+            for (var E = 0; E < s; E++) {
+              var Y = Z.i(), B = Z.i();
+              Z.i();
+              this.L[Y] = E;
+            }
+            Z.t(Z.N + X - (6 + s * 3));
+          }, e: function() {
+            var Z = 0, X = this.z.i();
+            if (this.H == null) this.H = {};
+            var s = this.H[X] = i.X(), E = [];
+            for (var Y = 0; Y < 16; Y++) {
+              E[Y] = this.z.i();
+              Z += E[Y];
+            }
+            for (var Y = 0; Y < 16; Y++) for (var B = 0; B < E[Y]; B++) i.s(s, this.z.i(), Y + 1);
+            return Z + 17;
+          }, W: function(Z) {
+            while (Z > 0) Z -= this.e();
+          }, p: function(Z, X) {
+            var s = Z.i();
+            if (!this.U) {
+              this.U = [];
+            }
+            for (var E = 0; E < s; E++) {
+              var Y = Z.i(), B = Z.i();
+              this.U[this.L[Y]] = this.H[B >>> 4];
+            }
+            this.g = Z.i();
+            Z.t(Z.N + X - (2 + s * 2));
+          }, D: function(Z) {
+            var X = false, s = Z.l();
+            if (s !== l.q) return;
+            do {
+              var s = Z.l(), E = Z.l() - 2;
+              switch (s) {
+                case l.m:
+                  this.$(Z, E);
+                  break;
+                case l.K:
+                  this.W(E);
+                  break;
+                case l.V:
+                  this.p(Z, E);
+                  X = true;
+                  break;
+                default:
+                  Z.t(Z.N + E);
+                  break;
+              }
+            } while (!X);
+          }, I: function(Z, X) {
+            var s = i.B(X, Z);
+            if (s == 16) return -32768;
+            var E = Z.Z(s);
+            if ((E & 1 << s - 1) == 0) E -= (1 << s) - 1;
+            return E;
+          }, B: function(Z, X) {
+            var s = this.z, E = this.O, Y = this.F, B = this.I, $ = this.g, e = this.o * E, W = this.U;
+            for (var p = 0; p < E; p++) {
+              Z[p] = B(s, W[p]) + (1 << this.Q - 1);
+            }
+            for (var D = E; D < e; D += E) {
+              for (var p = 0; p < E; p++) Z[D + p] = B(s, W[p]) + Z[D + p - E];
+            }
+            var I = X;
+            for (var m = 1; m < Y; m++) {
+              for (var p = 0; p < E; p++) {
+                Z[I + p] = B(s, W[p]) + Z[I + p - X];
+              }
+              for (var D = E; D < e; D += E) {
+                for (var p = 0; p < E; p++) {
+                  var K2 = I + D + p, q = Z[K2 - E];
+                  if ($ == 6) q = Z[K2 - X] + (q - Z[K2 - E - X] >>> 1);
+                  Z[K2] = q + B(s, W[p]);
+                }
+              }
+              I += X;
+            }
+          } };
+          l.m = 65475;
+          l.K = 65476;
+          l.q = 65496;
+          l.V = 65498;
+          function J(Z) {
+            var X = new l(Z), s = X.Q > 8 ? Uint16Array : Uint8Array, E = new s(X.o * X.F * X.O), Y = X.o * X.O;
+            X.B(E, Y);
+            return E;
+          }
+          return J;
+        }();
+      })(UTIF2, pako);
+    })();
+  }
+});
 
 // src/main.ts
 var main_exports = {};
@@ -23,7 +6456,7 @@ __export(main_exports, {
   default: () => GogogaImage
 });
 module.exports = __toCommonJS(main_exports);
-var import_obsidian14 = require("obsidian");
+var import_obsidian23 = require("obsidian");
 
 // src/i18n.ts
 var import_obsidian = require("obsidian");
@@ -35,20 +6468,26 @@ var zh = {
   wrapRight: "\u6587\u5B57\u73AF\u7ED5\uFF1A\u56FE\u7247\u5728\u53F3",
   caption: "\u9898\u6CE8",
   captionPlaceholder: "\u5199\u9898\u6CE8\uFF0C\u56DE\u8F66\u4FDD\u5B58",
+  captionCell: "\u8FD9\u5F20\u56FE\u7684\u9898\u6CE8",
+  captionCellPlaceholder: (n) => `\u7B2C ${n} \u5F20\u7684\u9898\u6CE8\uFF0C\u56DE\u8F66\u4FDD\u5B58`,
+  captionRow: "\u6574\u884C\u9898\u6CE8",
   resetCols: "\u5217\u5BBD\u6062\u590D\u7B49\u9AD8",
   more: "\u66F4\u591A",
   copyImage: "\u590D\u5236\u56FE\u7247",
   copyMarkdown: "\u590D\u5236 Markdown",
-  openTab: "\u5728\u65B0\u6807\u7B7E\u9875\u6253\u5F00",
-  openDefault: "\u7528\u9ED8\u8BA4\u5E94\u7528\u6253\u5F00",
-  showInFolder: "\u5728\u6587\u4EF6\u5939\u4E2D\u663E\u793A",
   view: "\u770B\u5927\u56FE",
-  remove: "\u5220\u9664",
+  remove: "\u79FB\u9664\u56FE\u7247",
+  deleteImage: "\u5220\u9664\u56FE\u7247",
+  resetSize: "\u91CD\u7F6E\u5927\u5C0F",
+  swapImage: "\u66FF\u6362\u56FE\u7247\u2026",
+  swapPlaceholder: "\u9009\u4E00\u5F20\u56FE\u7247\u66FF\u6362",
+  unwrap: "\u53D6\u6D88\u73AF\u7ED5",
   splitOut: "\u4ECE\u5E76\u6392\u91CC\u62C6\u51FA\u6765",
   wrapParas: "\u73AF\u7ED5\u6BB5\u6570",
   wrapToHeading: "\u7ED5\u5230\u4E0B\u4E00\u4E2A\u6807\u9898",
   wrapN: (n) => `\u53EA\u7ED5 ${n} \u6BB5`,
   closeImage: "\u5173\u95ED",
+  listNoLayout: "\u5217\u8868\u91CC\u7684\u56FE\u7247\u4E0D\u80FD\u8BBE\u5BF9\u9F50\u3001\u73AF\u7ED5\u3001\u9898\u6CE8\uFF08\u8FD9\u4E9B\u8981\u5728\u56FE\u7247\u4E0B\u9762\u5199\u4E00\u884C\uFF0C\u4F1A\u628A\u5217\u8868\u65AD\u5F00\uFF09\u3002\u8981\u7528\u7684\u8BDD\u628A\u56FE\u7247\u79FB\u51FA\u5217\u8868",
   rowFull: "\u4E00\u884C\u6700\u591A 4 \u5F20",
   copied: "\u5DF2\u590D\u5236",
   copyFailed: "\u590D\u5236\u5931\u8D25",
@@ -87,7 +6526,7 @@ var zh = {
   annotOrigMissing: "\u627E\u4E0D\u5230\u6807\u6CE8\u524D\u7684\u539F\u56FE\uFF0C\u53EA\u80FD\u5728\u8FD9\u5F20\u56FE\u4E0A\u63A5\u7740\u753B",
   annotSuffix: "\u6807\u6CE8",
   settingsPaste: "\u7C98\u8D34\u3001\u62D6\u5165\u56FE\u7247\u65F6\u6309\u6A21\u677F\u547D\u540D",
-  settingsPasteDesc: "\u56FE\u7247\u5B58\u5230 Obsidian \u7684\u9644\u4EF6\u4F4D\u7F6E\uFF08\u8BBE\u7F6E \u2192 \u6587\u4EF6\u4E0E\u94FE\u63A5\uFF09\uFF0C\u5355\u72EC\u5360\u4E00\u884C\u3002",
+  settingsPasteDesc: "\u56FE\u7247\u5355\u72EC\u5360\u4E00\u884C\u3002\u5B58\u5230\u54EA\u91CC\u770B\u4E0B\u9762\u7684\u300C\u4FDD\u5B58\u4F4D\u7F6E\u300D\u3002",
   settingsTemplate: "\u6587\u4EF6\u540D\u6A21\u677F",
   settingsTemplateDesc: "\u53EF\u7528 {\u7B14\u8BB0\u540D} {\u65E5\u671F} {\u65F6\u95F4} {\u539F\u540D} {\u5E8F\u53F7} {md5:8}\u3002\u6709 {\u5E8F\u53F7} \u65F6\u4ECE 01 \u5F80\u4E0A\u627E\u7A7A\u4F4D\uFF0C\u6CA1\u6709\u65F6\u91CD\u540D\u52A0 -2\u3002",
   settingsConflict: "\u68C0\u6D4B\u4F1A\u51B2\u7A81\u7684\u56FE\u7247\u63D2\u4EF6",
@@ -110,7 +6549,6 @@ var zh = {
   cleanupScanning: "\u6B63\u5728\u67E5\u627E\u2026",
   cleanupNone: "\u6CA1\u6709\u672A\u5F15\u7528\u7684\u56FE\u7247\u3002",
   cleanupFound: (n, size) => `${n} \u5F20\u56FE\u7247\u6CA1\u6709\u88AB\u4EFB\u4F55\u7B14\u8BB0\u3001\u767D\u677F\u5F15\u7528\uFF0C\u5171 ${size}`,
-  cleanupAll: "\u5168\u9009",
   cleanupTrashHint: "\u6309 Obsidian \u7684\u5220\u9664\u8BBE\u7F6E\u79FB\u5230\u56DE\u6536\u7AD9\uFF0C\u9700\u8981\u65F6\u80FD\u627E\u56DE\u6765\u3002",
   cleanupPermanentHint: "\u4F60\u5728\u300C\u6587\u4EF6\u4E0E\u94FE\u63A5\u300D\u91CC\u8BBE\u7F6E\u7684\u662F\u6C38\u4E45\u5220\u9664\uFF1A\u5220\u4E86\u5C31\u627E\u4E0D\u56DE\u6765\u3002",
   cleanupTrash: (n) => `\u79FB\u5230\u56DE\u6536\u7AD9\uFF08${n}\uFF09`,
@@ -137,22 +6575,126 @@ var zh = {
   backupsCleared: (n) => `\u5DF2\u6E05\u6389 ${n} \u4EFD\u7F16\u8F91\u524D\u7684\u7248\u672C`,
   settingsLocalize: "\u7C98\u8D34\u65F6\u8F6C\u5B58\u7F51\u7EDC\u56FE\u7247",
   settingsLocalizeDesc: "\u7C98\u8D34\u7F51\u9875\u3001Word \u5185\u5BB9\u65F6\uFF0C\u628A\u91CC\u9762\u7684\u7F51\u7EDC\u56FE\u7247\u4E0B\u8F7D\u5230\u9644\u4EF6\u4F4D\u7F6E\u3001\u6309\u6A21\u677F\u547D\u540D\u3001\u6362\u6210\u672C\u5730\u94FE\u63A5\u3002\u4E0B\u8F7D\u5931\u8D25\u7684\u4FDD\u7559\u539F\u94FE\u63A5\u3002\u5DF2\u6709\u7B14\u8BB0\u7528\u547D\u4EE4\u300C\u8F6C\u5B58\u5F53\u524D\u7B14\u8BB0\u91CC\u7684\u7F51\u7EDC\u56FE\u7247\u300D\u3002",
-  settingsCompress: "\u7C98\u8D34\u65F6\u538B\u7F29",
-  settingsCompressDesc: "PNG \u622A\u56FE\u8F6C\u6210 JPEG \u6216 WebP\uFF0C\u4F53\u79EF\u4E00\u822C\u5C0F\u5F88\u591A\uFF1B\u8F6C\u5B8C\u66F4\u5927\u5C31\u4FDD\u7559 PNG\u3002JPEG \u6CA1\u6709\u900F\u660E\uFF0C\u900F\u660E\u5904\u57AB\u767D\u5E95\u3002",
-  compressOff: "\u4E0D\u538B\u7F29",
+  settingsCompress: "\u4FDD\u5B58\u65F6\u8F6C\u6362\u683C\u5F0F",
+  settingsCompressDesc: "\u7C98\u8D34\u3001\u62D6\u5165\u7684 PNG\u3001BMP \u622A\u56FE\u8F6C\u6210 JPEG\u3001WebP \u6216 PNG\uFF0C\u4F53\u79EF\u4E00\u822C\u5C0F\u5F88\u591A\uFF1B\u8F6C\u5B8C\u66F4\u5927\u5C31\u4FDD\u7559\u539F\u56FE\u3002HEIC\uFF08iPhone \u7167\u7247\uFF09\u3001TIFF \u4E00\u5F8B\u8F6C\u6210\u80FD\u663E\u793A\u7684\u683C\u5F0F\u3002JPEG \u6CA1\u6709\u900F\u660E\uFF0C\u900F\u660E\u5904\u57AB\u767D\u5E95\u3002",
+  compressOff: "\u4E0D\u8F6C\u6362",
   compressJpeg: "\u8F6C JPEG",
   compressWebp: "\u8F6C WebP",
-  settingsQuality: "\u538B\u7F29\u8D28\u91CF",
-  qualityHigh: "\u9AD8\uFF08\u51E0\u4E4E\u770B\u4E0D\u51FA\uFF09",
-  qualityMedium: "\u4E2D",
-  qualityLow: "\u4F4E\uFF08\u6700\u5C0F\uFF09",
+  settingsQuality: "\u8D28\u91CF",
   settingsThumbs: "\u5927\u56FE\u5148\u663E\u793A\u7F29\u7565\u56FE",
   settingsThumbsDesc: "\u5B9E\u65F6\u9884\u89C8\u91CC\u79BB\u5C4F\u5E55\u8FDC\u7684\u5927\u56FE\u5148\u7528\u7F29\u7565\u56FE\uFF0C\u6EDA\u5230\u9644\u8FD1\u518D\u6362\u539F\u56FE\uFF0C\u957F\u6587\u6863\u4E0D\u5361\u3002\u7F29\u7565\u56FE\u5B58\u5728\u63D2\u4EF6\u81EA\u5DF1\u7684\u7F13\u5B58\u76EE\u5F55\uFF0C\u4E0D\u8FDB\u7B14\u8BB0\u548C\u9644\u4EF6\u5939\u3002",
   thumbsClear: (n) => `\u6E05\u7A7A\u7F13\u5B58\uFF08${n}\uFF09`,
   thumbsCleared: (n) => `\u5DF2\u6E05\u6389 ${n} \u5F20\u7F29\u7565\u56FE`,
   settingsCleanup: "\u6E05\u7406\u672A\u5F15\u7528\u7684\u56FE\u7247",
-  settingsCleanupDesc: "\u5217\u51FA\u6CA1\u88AB\u4EFB\u4F55\u7B14\u8BB0\u3001\u767D\u677F\u5F15\u7528\u7684\u56FE\u7247\uFF0C\u52FE\u9009\u540E\u79FB\u5230\u56DE\u6536\u7AD9\u3002",
-  cleanupOpen: "\u67E5\u627E"
+  settingsCleanupDesc: "\u5728\u56FE\u7247\u5E93\u91CC\u5217\u51FA\u6CA1\u88AB\u4EFB\u4F55\u7B14\u8BB0\u3001\u767D\u677F\u5F15\u7528\u7684\u56FE\u7247\uFF0C\u6311\u597D\u4E86\u79FB\u5230\u56DE\u6536\u7AD9\u3002",
+  cleanupOpen: "\u67E5\u627E",
+  compressPng: "\u8F6C PNG",
+  settingsQualityDesc: "JPEG\u3001WebP \u7528\u300292 \u51E0\u4E4E\u770B\u4E0D\u51FA\u5DEE\u522B\uFF0C80 \u5DE6\u53F3\u66F4\u5C0F\u3002",
+  settingsLossy: "JPG\u3001WebP \u4E5F\u91CD\u65B0\u538B\u7F29",
+  settingsLossyDesc: "\u9ED8\u8BA4\u53EA\u8F6C\u622A\u56FE\u8FD9\u7C7B\u65E0\u635F\u56FE\uFF08\u7167\u7247\u518D\u538B\u4E00\u904D\u4F1A\u66F4\u7CCA\uFF09\u3002\u6253\u5F00\u540E\u7167\u7247\u4E5F\u6309\u4E0A\u9762\u7684\u683C\u5F0F\u548C\u8D28\u91CF\u91CD\u65B0\u538B\u7F29\u3002",
+  settingsPasteWidth: "\u7C98\u8D34\u540E\u7684\u663E\u793A\u5BBD\u5EA6",
+  settingsPasteWidthDesc: "\u7C98\u8D34\u3001\u62D6\u5165\u7684\u56FE\u5728\u7B14\u8BB0\u91CC\u663E\u793A\u6210\u591A\u5BBD\uFF08\u50CF\u7D20\uFF0C\u5199\u6210 |\u5BBD\u5EA6\uFF0C\u539F\u56FE\u4E0D\u53D8\uFF09\u3002\u7559\u7A7A\u6309\u539F\u5C3A\u5BF8\u663E\u793A\u3002",
+  settingsPasteWidthPlaceholder: "\u4E0D\u8BBE",
+  settingsPasteRow: "\u4E00\u6B21\u7C98\u8D34\u51E0\u5F20\u65F6\u6392\u6210\u5E76\u6392",
+  settingsPasteRowDesc: "\u4E00\u6B21\u7C98\u8D34\u3001\u62D6\u5165\u4E24\u5F20\u4EE5\u4E0A\u65F6\u5E76\u6392\u653E\uFF08\u4E00\u884C\u6700\u591A 4 \u5F20\uFF0C\u591A\u7684\u53E6\u8D77\u4E00\u884C\uFF09\uFF0C\u4E0D\u7528\u4E00\u5F20\u5F20\u62D6\u5230\u4E00\u8D77\u3002\u5173\u6389\u5C31\u6BCF\u5F20\u4E00\u884C\u3002",
+  settingsLimit: "\u7F29\u5C0F\u539F\u56FE",
+  settingsLimitDesc: "\u8D85\u8FC7\u8FD9\u4E2A\u5C3A\u5BF8\u7684\u56FE\u4FDD\u5B58\u65F6\u7F29\u5C0F\uFF08\u53EA\u7F29\u4E0D\u653E\uFF09\u3002\u624B\u673A\u7167\u7247\u30014K \u622A\u56FE\u5B58\u4E0B\u6765\u80FD\u5C0F\u5F88\u591A\u3002",
+  limitOff: "\u4E0D\u7F29\u5C0F",
+  limitLong: "\u957F\u8FB9\u4E0D\u8D85\u8FC7",
+  limitWidth: "\u5BBD\u4E0D\u8D85\u8FC7",
+  limitHeight: "\u9AD8\u4E0D\u8D85\u8FC7",
+  settingsLimitPx: "\u50CF\u7D20",
+  settingsFolder: "\u4FDD\u5B58\u4F4D\u7F6E",
+  settingsFolderDesc: "\u53EF\u7528 {\u7B14\u8BB0\u540D} {\u7B14\u8BB0\u6587\u4EF6\u5939} {\u65E5\u671F} {\u5E74} {\u6708} {\u65E5}\uFF1B\u4EE5 ./ \u5F00\u5934\u8868\u793A\u76F8\u5BF9\u7B14\u8BB0\u6240\u5728\u6587\u4EF6\u5939\uFF0C\u4F8B\u5982 ./assets/{\u7B14\u8BB0\u540D}\u3002\u7559\u7A7A\u5C31\u7528 Obsidian \u7684\u9644\u4EF6\u4F4D\u7F6E\uFF08\u8BBE\u7F6E \u2192 \u6587\u4EF6\u4E0E\u94FE\u63A5\uFF09\u3002",
+  settingsFolderPlaceholder: "\u7559\u7A7A\uFF1A\u8DDF\u7740 Obsidian \u7684\u9644\u4EF6\u4F4D\u7F6E",
+  heicUnsupported: "\u8FD9\u53F0\u8BBE\u5907\u8BFB\u4E0D\u51FA HEIC \u56FE\u7247",
+  loading: "\u6B63\u5728\u8BFB\u53D6\u2026",
+  processing: "\u5904\u7406\u4E2D\u2026",
+  ok: "\u786E\u5B9A",
+  copyBase64: "\u590D\u5236\u4E3A Base64",
+  invertDark: "\u6DF1\u8272\u4E3B\u9898\u4E0B\u53CD\u8272",
+  resizeTitle: "\u8C03\u6574\u539F\u56FE\u5C3A\u5BF8",
+  resizeSize: "\u65B0\u5C3A\u5BF8\uFF08\u50CF\u7D20\uFF09",
+  resizePercent: "\u6309\u6BD4\u4F8B",
+  resizeOriginal: (w, h) => `\u539F\u56FE ${w} \xD7 ${h}\u3002\u53EA\u80FD\u7F29\u5C0F\uFF1B\u7B14\u8BB0\u91CC\u7684\u663E\u793A\u5BBD\u5EA6\u4E0D\u53D8\uFF0C\u6587\u4EF6\u53D8\u5C0F\u3002`,
+  perspective: "\u900F\u89C6\u6821\u6B63",
+  perspectiveHint: "\u62D6\u56DB\u4E2A\u89D2\u5BF9\u51C6\u8981\u62C9\u6B63\u7684\u90A3\u5757\uFF08\u5E7B\u706F\u7247\u3001\u767D\u677F\u3001\u7EB8\uFF09\uFF0C\u4FDD\u5B58\u540E\u62C9\u6210\u6B63\u7684\u77E9\u5F62\u3002",
+  perspectiveInvalid: "\u56DB\u4E2A\u70B9\u8981\u56F4\u6210\u4E00\u4E2A\u51F8\u56DB\u8FB9\u5F62",
+  batchOpen: "\u6279\u91CF\u5904\u7406\u2026",
+  batchTitle: "\u6279\u91CF\u5904\u7406\u56FE\u7247",
+  batchScope: "\u5904\u7406\u54EA\u4E9B\u56FE",
+  batchScopeNote: (name) => `\u5F53\u524D\u7B14\u8BB0\u300C${name}\u300D\u91CC\u7684`,
+  batchScopeFolder: "\u67D0\u4E2A\u6587\u4EF6\u5939\u91CC\u7684",
+  batchScopeVault: "\u5168\u5E93",
+  batchScopeFiles: (n) => `\u56FE\u7247\u5E93\u91CC\u9009\u4E2D\u7684 ${n} \u5F20`,
+  batchFolder: "\u6587\u4EF6\u5939",
+  batchTarget: "\u8F6C\u6210",
+  batchKeepFormat: "\u4E0D\u6362\u683C\u5F0F",
+  batchHint: "\u6362\u4E86\u683C\u5F0F\u7684\u56FE\u6587\u4EF6\u540D\u540E\u7F00\u4F1A\u53D8\uFF0C\u7B14\u8BB0\u3001\u767D\u677F\u91CC\u7684\u94FE\u63A5\u8DDF\u7740\u6539\u3002\u539F\u56FE\u8FDB\u56DE\u6536\u7AD9\u3002\u6807\u6CE8\u56FE\uFF08\u80FD\u63A5\u7740\u6539\u6807\u6CE8\u7684\uFF09\u3001GIF\u3001SVG \u4E0D\u5904\u7406\u3002",
+  batchCount: (n) => `${n} \u5F20\u56FE`,
+  batchGo: "\u5F00\u59CB",
+  batchStop: "\u505C\u4E0B",
+  batchProgress: (i, n) => `\u6B63\u5728\u5904\u7406 ${i} / ${n}\u2026`,
+  batchNothing: "\u6CA1\u9009\u8981\u505A\u4EC0\u4E48\uFF1A\u6362\u683C\u5F0F\u6216\u7F29\u5C0F\u81F3\u5C11\u9009\u4E00\u4E2A",
+  batchDone: (n, size) => `\u5904\u7406\u4E86 ${n} \u5F20\uFF0C\u7701\u4E0B ${size}`,
+  batchSkipped: (n) => `${n} \u5F20\u4E0D\u7528\u5904\u7406\uFF08\u5DF2\u7ECF\u591F\u5C0F\uFF0C\u6216\u662F\u6807\u6CE8\u56FE\uFF09`,
+  batchFailed: (n) => `${n} \u5F20\u5904\u7406\u5931\u8D25\uFF1A`,
+  cmdLibrary: "\u6253\u5F00\u56FE\u7247\u5E93",
+  cmdNoteImages: "\u67E5\u770B\u672C\u7BC7\u7B14\u8BB0\u7684\u56FE\u7247",
+  cmdBatch: "\u6279\u91CF\u5904\u7406\u56FE\u7247",
+  cmdInsert: "\u4ECE\u56FE\u7247\u5E93\u63D2\u5165\u56FE\u7247",
+  libraryTitle: "\u56FE\u7247\u5E93",
+  libraryOpen: "\u6253\u5F00",
+  settingsLibraryDesc: "\u5168\u5E93\u7684\u56FE\u4E00\u9875\u770B\u5B8C\uFF1A\u641C\u7D22\u3001\u7B5B\u9009\u3001\u6392\u5E8F\u5206\u7EC4\uFF0C\u770B\u88AB\u54EA\u4E9B\u7B14\u8BB0\u5F15\u7528\uFF0C\u6539\u540D\u3001\u632A\u6587\u4EF6\u5939\uFF08\u94FE\u63A5\u8DDF\u7740\u6539\uFF09\u3001\u6279\u91CF\u5904\u7406\u3001\u63D2\u5165\u5230\u7B14\u8BB0\u3002",
+  librarySearch: "\u641C\u6587\u4EF6\u540D\u3001\u8DEF\u5F84",
+  libraryAllFolders: "\u5168\u90E8\u6587\u4EF6\u5939",
+  libraryThisNote: (name) => `\u672C\u7BC7\u7B14\u8BB0\uFF1A${name}`,
+  libraryAll: "\u5168\u90E8",
+  libraryUnused: "\u672A\u5F15\u7528",
+  libraryUsed: "\u6709\u5F15\u7528",
+  libraryUnusedMark: "\u672A\u5F15\u7528",
+  sortNew: "\u6700\u8FD1\u4FEE\u6539",
+  sortOld: "\u6700\u65E9\u4FEE\u6539",
+  sortBig: "\u6700\u5927",
+  sortSmall: "\u6700\u5C0F",
+  sortName: "\u6587\u4EF6\u540D",
+  sortRefs: "\u5F15\u7528\u6700\u591A",
+  groupNone: "\u4E0D\u5206\u7EC4",
+  groupFolder: "\u6309\u6587\u4EF6\u5939",
+  groupMonth: "\u6309\u6708\u4EFD",
+  groupType: "\u6309\u683C\u5F0F",
+  libraryCount: (n, size) => `${n} \u5F20 \xB7 ${size}`,
+  libraryPickHint: "\u70B9\u9009\u56FE\u7247\u770B\u8BE6\u60C5\uFF1B\u2318 / Ctrl \u70B9\u591A\u9009\uFF0CShift \u70B9\u8FDE\u9009\uFF0C\u2318A \u5168\u9009\u3002\u53CC\u51FB\u770B\u5927\u56FE\u3002",
+  libraryPickHintTouch: "\u70B9\u4E00\u4E0B\u770B\u8BE6\u60C5\uFF0C\u957F\u6309\u8FDB\u5165\u591A\u9009\uFF0C\u70B9\u4E24\u4E0B\u770B\u5927\u56FE\u3002",
+  librarySelected: (n, size) => `\u5DF2\u9009 ${n} \u5F20\uFF0C\u5171 ${size}`,
+  libraryClear: "\u53D6\u6D88\u9009\u62E9",
+  libraryInsert: "\u63D2\u5165\u5230\u7B14\u8BB0",
+  libraryRename: "\u6539\u540D",
+  libraryRenameMany: "\u6279\u91CF\u6539\u540D",
+  libraryRenameDesc: "\u53EF\u7528 {\u539F\u540D} {\u5E8F\u53F7} {\u65E5\u671F}\uFF08\u6587\u4EF6\u4FEE\u6539\u65E5\u671F\uFF09\u3002\u6309\u70B9\u9009\u7684\u5148\u540E\u7F16\u53F7\uFF0C\u94FE\u63A5\u8DDF\u7740\u6539\u3002",
+  libraryRenameDefault: "{\u539F\u540D}",
+  libraryRenamed: (n) => `\u5DF2\u6539\u540D ${n} \u5F20`,
+  libraryExists: "\u5DF2\u7ECF\u6709\u540C\u540D\u7684\u6587\u4EF6\u4E86",
+  libraryMove: "\u79FB\u5230\u6587\u4EF6\u5939",
+  libraryMoveDesc: "\u586B\u6587\u4EF6\u5939\u8DEF\u5F84\uFF0C\u6CA1\u6709\u5C31\u65B0\u5EFA\u3002\u7B14\u8BB0\u3001\u767D\u677F\u91CC\u7684\u94FE\u63A5\u8DDF\u7740\u6539\u3002",
+  libraryMoved: (n, dir) => `\u5DF2\u628A ${n} \u5F20\u79FB\u5230 ${dir}`,
+  libraryTrash: "\u79FB\u5230\u56DE\u6536\u7AD9",
+  libraryDelete: "\u6C38\u4E45\u5220\u9664",
+  libraryTrashConfirm: (n) => `\u628A ${n} \u5F20\u56FE\u79FB\u5230\u56DE\u6536\u7AD9\uFF1F`,
+  libraryDeleteConfirm: (n) => `\u6C38\u4E45\u5220\u9664 ${n} \u5F20\u56FE\uFF1F`,
+  libraryTrashUsed: (n) => `\u5176\u4E2D ${n} \u5F20\u8FD8\u88AB\u7B14\u8BB0\u5F15\u7528\uFF0C\u5220\u4E86\u90A3\u4E9B\u7B14\u8BB0\u91CC\u4F1A\u663E\u793A\u6210\u65AD\u6389\u7684\u94FE\u63A5\u3002`,
+  libraryRefs: (n) => `\u88AB ${n} \u7BC7\u7B14\u8BB0\u5F15\u7528`,
+  libraryNoRefs: "\u6CA1\u6709\u88AB\u5F15\u7528",
+  libraryMentioned: "\u6CA1\u6709\u94FE\u63A5\uFF0C\u4F46\u6709\u7B14\u8BB0\u3001\u767D\u677F\u7684\u539F\u6587\u63D0\u5230\u4E86\u5B83\uFF08\u6E05\u7406\u65F6\u4F1A\u7559\u7740\uFF09",
+  libraryLine: (n) => `\u7B2C ${n} \u884C`,
+  libraryNoNote: "\u5148\u6253\u5F00\u4E00\u7BC7\u7B14\u8BB0",
+  insertTitle: "\u63D2\u5165\u56FE\u7247",
+  insertAlign: "\u5BF9\u9F50",
+  insertWrap: "\u6587\u5B57\u73AF\u7ED5",
+  insertCapPlaceholder: "\u53EF\u4E0D\u5199",
+  insertHint: (n) => `\u70B9\u9009\u591A\u5F20\u4F1A\u5E76\u6392\uFF08\u4E00\u884C\u6700\u591A ${n} \u5F20\uFF09\uFF0C\u6309\u70B9\u7684\u5148\u540E\u6392\u3002`,
+  insertGo: "\u63D2\u5165",
+  insertGoN: (n) => `\u63D2\u5165 ${n} \u5F20`
 };
 var en = {
   alignLeft: "Align left",
@@ -162,20 +6704,26 @@ var en = {
   wrapRight: "Wrap text: image on the right",
   caption: "Caption",
   captionPlaceholder: "Type a caption, Enter to save",
+  captionCell: "Caption for this image",
+  captionCellPlaceholder: (n) => `Caption for image ${n}, Enter to save`,
+  captionRow: "Row caption",
   resetCols: "Reset column widths",
   more: "More",
   copyImage: "Copy image",
   copyMarkdown: "Copy Markdown",
-  openTab: "Open in new tab",
-  openDefault: "Open in default app",
-  showInFolder: "Show in folder",
   view: "View image",
-  remove: "Delete",
+  remove: "Remove image",
+  deleteImage: "Delete image",
+  resetSize: "Reset size",
+  swapImage: "Swap file...",
+  swapPlaceholder: "Choose an image to swap in",
+  unwrap: "Don't wrap text",
   splitOut: "Take out of the row",
   wrapParas: "Wrap length",
   wrapToHeading: "Until next heading",
   wrapN: (n) => `Only ${n} paragraph${n > 1 ? "s" : ""}`,
   closeImage: "Close",
+  listNoLayout: "Images inside a list can't be aligned, wrapped or captioned (that needs a line under the image, which would break the list). Move the image out of the list to use them",
   rowFull: "Up to 4 images per row",
   copied: "Copied",
   copyFailed: "Copy failed",
@@ -214,7 +6762,7 @@ var en = {
   annotOrigMissing: "The original before annotation is missing; you can only draw on top of this image",
   annotSuffix: "annotated",
   settingsPaste: "Name pasted and dropped images with a template",
-  settingsPasteDesc: "Images go to Obsidian's attachment location (Settings \u2192 Files and links), each on its own line.",
+  settingsPasteDesc: "Each image goes on its own line. Where it's saved is set under \u201CSave location\u201D below.",
   settingsTemplate: "File name template",
   settingsTemplateDesc: "Use {note} {date} {time} {name} {seq} {md5:8} (or the Chinese names). With {seq} the first free number from 01 is used; without it, -2 is added to duplicates.",
   settingsConflict: "Detect conflicting image plugins",
@@ -237,7 +6785,6 @@ var en = {
   cleanupScanning: "Looking\u2026",
   cleanupNone: "No unused images.",
   cleanupFound: (n, size) => `${n} image${n > 1 ? "s are" : " is"} not used by any note or canvas, ${size} in total`,
-  cleanupAll: "Select all",
   cleanupTrashHint: "Moved to the trash per Obsidian's deletion setting, so you can get them back.",
   cleanupPermanentHint: "Your Files and links setting deletes permanently: they can't be recovered.",
   cleanupTrash: (n) => `Move to trash (${n})`,
@@ -264,22 +6811,126 @@ var en = {
   backupsCleared: (n) => `Cleared ${n} version${n > 1 ? "s" : ""} before editing`,
   settingsLocalize: "Download web images when pasting",
   settingsLocalizeDesc: "When you paste from a web page or Word, web images are downloaded to the attachment location, named with the template and linked locally. Failed ones keep their links. For existing notes, use the command \u201CDownload web images in this note\u201D.",
-  settingsCompress: "Compress when pasting",
-  settingsCompressDesc: "Convert PNG screenshots to JPEG or WebP, usually much smaller; if the result is larger, the PNG is kept. JPEG has no transparency, so transparent areas become white.",
-  compressOff: "Don't compress",
+  settingsCompress: "Convert format when saving",
+  settingsCompressDesc: "Pasted and dropped PNG and BMP screenshots become JPEG, WebP or PNG, usually much smaller; if the result is larger, the original is kept. HEIC (iPhone photos) and TIFF are always converted to a format that displays. JPEG has no transparency, so transparent areas become white.",
+  compressOff: "Don't convert",
   compressJpeg: "To JPEG",
   compressWebp: "To WebP",
-  settingsQuality: "Compression quality",
-  qualityHigh: "High (barely visible)",
-  qualityMedium: "Medium",
-  qualityLow: "Low (smallest)",
+  settingsQuality: "Quality",
   settingsThumbs: "Show thumbnails for large images first",
   settingsThumbsDesc: "In Live Preview, large images far from the screen use a thumbnail and switch to the original as you scroll near, so long notes stay smooth. Thumbnails live in the plugin's own cache folder, never in your notes or attachments.",
   thumbsClear: (n) => `Clear cache (${n})`,
   thumbsCleared: (n) => `Cleared ${n} thumbnail${n > 1 ? "s" : ""}`,
   settingsCleanup: "Clean up unused images",
-  settingsCleanupDesc: "List images not used by any note or canvas, then move the ones you pick to the trash.",
-  cleanupOpen: "Find"
+  settingsCleanupDesc: "Show images not used by any note or canvas in the image library, then move the ones you pick to the trash.",
+  cleanupOpen: "Find",
+  compressPng: "To PNG",
+  settingsQualityDesc: "For JPEG and WebP. 92 is barely distinguishable; around 80 is smaller.",
+  settingsLossy: "Recompress JPG and WebP too",
+  settingsLossyDesc: "By default only lossless images like screenshots are converted (compressing photos again makes them blurrier). Turn on to recompress photos with the format and quality above too.",
+  settingsPasteWidth: "Display width of pasted images",
+  settingsPasteWidthDesc: "How wide pasted and dropped images show in the note (pixels, written as |width; the file is unchanged). Leave empty for full size.",
+  settingsPasteWidthPlaceholder: "Not set",
+  settingsPasteRow: "Put several pasted images side by side",
+  settingsPasteRowDesc: "When you paste or drop two or more images at once, they go side by side (up to 4 per row, the rest on new rows) instead of one per line.",
+  settingsLimit: "Shrink large images",
+  settingsLimitDesc: "Images larger than this are scaled down when saved (never up). Phone photos and 4K screenshots get much smaller.",
+  limitOff: "Don't shrink",
+  limitLong: "Long side at most",
+  limitWidth: "Width at most",
+  limitHeight: "Height at most",
+  settingsLimitPx: "Pixels",
+  settingsFolder: "Save location",
+  settingsFolderDesc: "Use {note} {notefolder} {date} {year} {month} {day} (or the Chinese names); start with ./ for a folder relative to the note, e.g. ./assets/{note}. Leave empty to use Obsidian's attachment location (Settings \u2192 Files and links).",
+  settingsFolderPlaceholder: "Empty: Obsidian's attachment location",
+  heicUnsupported: "HEIC images can't be read on this device",
+  loading: "Loading\u2026",
+  processing: "Working\u2026",
+  ok: "OK",
+  copyBase64: "Copy as Base64",
+  invertDark: "Invert colors in dark theme",
+  resizeTitle: "Resize original",
+  resizeSize: "New size (pixels)",
+  resizePercent: "Scale",
+  resizeOriginal: (w, h) => `Original ${w} \xD7 ${h}. Shrink only; the display width in your note stays, the file gets smaller.`,
+  perspective: "Straighten perspective",
+  perspectiveHint: "Drag the four corners onto the area to straighten (a slide, whiteboard, sheet of paper); saving turns it into an upright rectangle.",
+  perspectiveInvalid: "The four points must form a convex shape",
+  batchOpen: "Batch process\u2026",
+  batchTitle: "Batch process images",
+  batchScope: "Which images",
+  batchScopeNote: (name) => `In the current note \u201C${name}\u201D`,
+  batchScopeFolder: "In a folder",
+  batchScopeVault: "Whole vault",
+  batchScopeFiles: (n) => `${n} selected in the image library`,
+  batchFolder: "Folder",
+  batchTarget: "Convert to",
+  batchKeepFormat: "Keep format",
+  batchHint: "When the format changes, the file extension changes and links in notes and canvases are updated. Originals go to the trash. Annotated images (still editable), GIF and SVG are skipped.",
+  batchCount: (n) => `${n} image${n === 1 ? "" : "s"}`,
+  batchGo: "Start",
+  batchStop: "Stop",
+  batchProgress: (i, n) => `Processing ${i} / ${n}\u2026`,
+  batchNothing: "Nothing to do: choose a format or a size limit",
+  batchDone: (n, size) => `Processed ${n} image${n === 1 ? "" : "s"}, saved ${size}`,
+  batchSkipped: (n) => `${n} didn't need it (already small, or annotated)`,
+  batchFailed: (n) => `${n} failed:`,
+  cmdLibrary: "Open image library",
+  cmdNoteImages: "Show images in this note",
+  cmdBatch: "Batch process images",
+  cmdInsert: "Insert image from library",
+  libraryTitle: "Image library",
+  libraryOpen: "Open",
+  settingsLibraryDesc: "Every image in the vault on one page: search, filter, sort and group, see which notes use it, rename and move (links follow), batch process, insert into a note.",
+  librarySearch: "Search name or path",
+  libraryAllFolders: "All folders",
+  libraryThisNote: (name) => `This note: ${name}`,
+  libraryAll: "All",
+  libraryUnused: "Unused",
+  libraryUsed: "Used",
+  libraryUnusedMark: "Unused",
+  sortNew: "Recently modified",
+  sortOld: "Oldest modified",
+  sortBig: "Largest",
+  sortSmall: "Smallest",
+  sortName: "Name",
+  sortRefs: "Most used",
+  groupNone: "No groups",
+  groupFolder: "By folder",
+  groupMonth: "By month",
+  groupType: "By format",
+  libraryCount: (n, size) => `${n} \xB7 ${size}`,
+  libraryPickHint: "Click an image for details; \u2318/Ctrl-click to add, Shift-click for a range, \u2318A for all. Double-click to view.",
+  libraryPickHintTouch: "Tap for details, long-press to select several, double-tap to view.",
+  librarySelected: (n, size) => `${n} selected, ${size}`,
+  libraryClear: "Clear selection",
+  libraryInsert: "Insert into note",
+  libraryRename: "Rename",
+  libraryRenameMany: "Rename all",
+  libraryRenameDesc: "Use {name} {seq} {date} (date modified). Numbered in the order you picked them; links follow.",
+  libraryRenameDefault: "{name}",
+  libraryRenamed: (n) => `Renamed ${n}`,
+  libraryExists: "A file with that name already exists",
+  libraryMove: "Move to folder",
+  libraryMoveDesc: "Folder path; it's created if missing. Links in notes and canvases follow.",
+  libraryMoved: (n, dir) => `Moved ${n} to ${dir}`,
+  libraryTrash: "Move to trash",
+  libraryDelete: "Delete permanently",
+  libraryTrashConfirm: (n) => `Move ${n} image${n === 1 ? "" : "s"} to the trash?`,
+  libraryDeleteConfirm: (n) => `Permanently delete ${n} image${n === 1 ? "" : "s"}?`,
+  libraryTrashUsed: (n) => `${n} of them ${n === 1 ? "is" : "are"} still used in notes, which will show broken links.`,
+  libraryRefs: (n) => `Used in ${n} note${n === 1 ? "" : "s"}`,
+  libraryNoRefs: "Not used",
+  libraryMentioned: "No links, but a note or canvas mentions it in its text (cleanup keeps it)",
+  libraryLine: (n) => `line ${n}`,
+  libraryNoNote: "Open a note first",
+  insertTitle: "Insert images",
+  insertAlign: "Align",
+  insertWrap: "Wrap text",
+  insertCapPlaceholder: "Optional",
+  insertHint: (n) => `Pick several to place them side by side (up to ${n} per row), in the order you click.`,
+  insertGo: "Insert",
+  insertGoN: (n) => `Insert ${n}`
 };
 var t = (() => {
   try {
@@ -323,9 +6974,17 @@ function readParams(parts) {
 }
 var WIKI_RE = /^!\[\[([^\]|]+)((?:\|[^\]]*)?)\]\]$/;
 var MD_RE = /^!\[([^\]]*)\]\((<[^>]+>|[^\s)]+)(\s+"[^"]*")?\)$/;
+var LIST_RE = /^([ \t]*(?:[-*+]|\d{1,9}[.)])[ \t]+)/;
 function parseImgLine(text, line = 0) {
-  if (/^\s/.test(text)) return null;
-  const t2 = text.trimEnd();
+  const li = LIST_RE.exec(text);
+  if (!li && /^\s/.test(text)) return null;
+  const prefix = li ? li[1] : "";
+  const t2 = text.slice(prefix.length).trimEnd();
+  const img = parseLink(t2, text, line);
+  if (img && prefix) img.prefix = prefix;
+  return img;
+}
+function parseLink(t2, text, line) {
   const w = WIKI_RE.exec(t2);
   if (w) {
     const target = w[1].trim();
@@ -376,6 +7035,8 @@ function parseMeta(text) {
   if (row !== void 0) out.row = Math.round(row);
   if (Array.isArray(r.cols) && r.cols.length >= 2 && r.cols.every((c) => num(c, 0.01, 1e3) !== void 0)) out.cols = r.cols;
   if (typeof r.cap === "string" && r.cap.trim()) out.cap = r.cap;
+  if (Array.isArray(r.caps) && r.caps.length >= 2 && r.caps.every((c) => typeof c === "string") && r.caps.some((c) => c.trim())) out.caps = r.caps;
+  if (r.inv === true || r.inv === 1) out.inv = true;
   return out;
 }
 function writeMeta(meta) {
@@ -386,8 +7047,10 @@ function writeMeta(meta) {
   if (meta.row && meta.row >= 2) {
     o.row = meta.row;
     if (meta.cols && meta.cols.length === meta.row) o.cols = meta.cols.map((c) => Math.round(c * 100) / 100);
+    if (meta.caps && meta.caps.length === meta.row && meta.caps.some((c) => c.trim())) o.caps = meta.caps.map((c) => c.trim());
   }
   if (meta.cap?.trim()) o.cap = meta.cap.trim();
+  if (meta.inv) o.inv = 1;
   if (Object.keys(o).length === 0) return null;
   const json = JSON.stringify(o).replace(/--/g, "-\\u002d").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
   return `${META_PREFIX} ${json} -->`;
@@ -444,15 +7107,17 @@ function findBlocks(lines) {
     if (!meta) continue;
     const want = meta.row ?? 1;
     let s = i;
-    while (s > 0 && i - s < want && imgs[s - 1] && !owned[s - 1]) s--;
+    while (s > 0 && i - s < want && imgs[s - 1] && !imgs[s - 1].prefix && !owned[s - 1]) s--;
     if (s === i) continue;
     const got = i - s;
     if (got < 2) {
       delete meta.row;
       delete meta.cols;
+      delete meta.caps;
     } else {
       meta.row = got;
       if (meta.cols && meta.cols.length !== got) delete meta.cols;
+      if (meta.caps && meta.caps.length !== got) delete meta.caps;
     }
     if (meta.row) {
       delete meta.wrap;
@@ -464,23 +7129,95 @@ function findBlocks(lines) {
   for (let i = 0; i < lines.length; i++) {
     const img = imgs[i];
     if (!img || owned[i]) continue;
+    if (img.prefix) {
+      blocks.push({ start: i, end: i + 1, metaLine: null, imgs: [img], meta: {}, list: true });
+      continue;
+    }
     blocks.push({ start: i, end: i + 1, metaLine: null, imgs: [img], meta: img.align ? { a: img.align } : {} });
   }
   return blocks.sort((a, b) => a.start - b.start);
+}
+var WIKI_TOKEN = /^!\[\[[^\]\n]+\]\]/;
+var MD_TOKEN = /^!\[[^\]\n]*\]\((?:<[^>\n]+>|[^\s)]+)(?:\s+"[^"\n]*")?\)/;
+function splitInline(text) {
+  if (/^\s/.test(text)) return null;
+  const out = [];
+  let s = text.trimEnd();
+  while (s) {
+    const m = WIKI_TOKEN.exec(s) ?? MD_TOKEN.exec(s);
+    if (!m || !parseLink(m[0], m[0], 0)) return null;
+    out.push(m[0]);
+    s = s.slice(m[0].length).replace(/^[ \t]+/, "");
+    if (out.length > 4) return null;
+  }
+  return out.length >= 2 ? out : null;
+}
+function expandInline(lines) {
+  const skip = skipMask(lines);
+  const out = [];
+  const map = [];
+  lines.forEach((t2, i) => {
+    const parts = skip[i] ? null : splitInline(t2);
+    if (!parts) {
+      out.push(t2);
+      map.push(i);
+      return;
+    }
+    for (const p of [...parts, writeMeta({ row: parts.length })]) {
+      out.push(p);
+      map.push(i);
+    }
+  });
+  return { lines: out, map };
+}
+function toExpanded(ex, real) {
+  const k = ex.map.findIndex((r) => r >= real);
+  if (k >= 0) return k;
+  const last = ex.map.length ? ex.map[ex.map.length - 1] : -1;
+  return ex.lines.length + (real - last - 1);
+}
+function toReal(ex, k) {
+  if (k < ex.map.length) return ex.map[k];
+  const last = ex.map.length ? ex.map[ex.map.length - 1] : -1;
+  return last + 1 + (k - ex.map.length);
+}
+function collapseEdit(real, ex, after) {
+  const B = ex.lines;
+  const n = B.length;
+  const m = after.length;
+  let a = 0;
+  while (a < n && a < m && B[a] === after[a]) a++;
+  if (a === n && a === m) return real.slice();
+  let b = 0;
+  while (b < n - a && b < m - a && B[n - 1 - b] === after[m - 1 - b]) b++;
+  let ca = a;
+  let ce = n - b;
+  if (ca < n) while (ca > 0 && ex.map[ca - 1] === ex.map[ca]) ca--;
+  else ca = n;
+  if (ce < ca) ce = ca;
+  while (ce > ca && ce < n && ex.map[ce] === ex.map[ce - 1]) ce++;
+  const rs = ca < n ? ex.map[ca] : real.length;
+  const re = ce > ca ? ex.map[ce - 1] + 1 : rs;
+  return [...real.slice(0, rs), ...after.slice(ca, m - (n - ce)), ...real.slice(re)];
 }
 function lastLine(b) {
   return b.metaLine ?? b.end - 1;
 }
 function renderImg(img) {
+  const pre = img.prefix ?? "";
   const size = img.width !== void 0 ? String(img.width) + (img.height !== void 0 ? "x" + img.height : "") : "";
   if (img.kind === "wiki") {
     const parts = [img.alt, size].filter((x) => x);
-    return `![[${img.target}${parts.map((p) => "|" + p).join("")}]]`;
+    return `${pre}![[${img.target}${parts.map((p) => "|" + p).join("")}]]`;
   }
-  const m = MD_RE.exec(img.raw.trimEnd());
+  const m = MD_RE.exec(linkPart(img));
   const url = m ? m[2] : /[\s()]/.test(img.target) ? `<${img.target}>` : img.target;
   const title = m?.[3] ?? "";
-  return `![${[img.alt, size].filter((x) => x).join("|")}](${url}${title})`;
+  return `${pre}![${img.alt}${size ? "|" + size : ""}](${url}${title})`;
+}
+function linkPart(img) {
+  const raw = img.prefix && img.raw.startsWith(img.prefix) ? img.raw.slice(img.prefix.length) : img.raw;
+  return raw.trimEnd();
 }
 function setImgWidth(img, width) {
   return renderImg({ ...img, width: width === null ? void 0 : Math.max(16, Math.round(width)), height: void 0 });
@@ -541,7 +7278,7 @@ function retargetImg(img, newName) {
     const target = (i2 < 0 ? "" : path.slice(0, i2 + 1)) + newName + (sub !== void 0 ? "#" + sub : "");
     return renderImg({ ...img, target });
   }
-  const m = MD_RE.exec(img.raw.trimEnd());
+  const m = MD_RE.exec(linkPart(img));
   if (!m) return img.raw;
   const angle = m[2].startsWith("<");
   const url = angle ? m[2].slice(1, -1) : m[2];
@@ -549,8 +7286,8 @@ function retargetImg(img, newName) {
   const bare = cut < 0 ? url : url.slice(0, cut);
   const tail = cut < 0 ? "" : url.slice(cut);
   const i = bare.lastIndexOf("/");
-  const encode = !angle && (/%[0-9a-f]{2}/i.test(bare) || /[\s()<>]/.test(newName));
-  const seg = encode ? encodeURIComponent(newName).replace(/%2F/gi, "/") : newName;
+  const encode2 = !angle && (/%[0-9a-f]{2}/i.test(bare) || /[\s()<>]/.test(newName));
+  const seg = encode2 ? encodeURIComponent(newName).replace(/%2F/gi, "/") : newName;
   const nu = bare.slice(0, i + 1) + seg + tail;
   const start = img.raw.indexOf("(" + m[2]) + 1;
   return img.raw.slice(0, start) + (angle ? `<${nu}>` : nu) + img.raw.slice(start + m[2].length);
@@ -566,14 +7303,26 @@ function emit(imgLines, meta) {
   if (imgLines.length >= 2) {
     m.row = imgLines.length;
     if (m.cols && m.cols.length !== imgLines.length) delete m.cols;
+    if (m.caps && (m.caps.length !== imgLines.length || !m.caps.some((c) => c.trim()))) delete m.caps;
     delete m.wrap;
     delete m.n;
   } else {
+    const own = m.caps?.[0]?.trim();
+    if (own) m.cap = m.cap?.trim() ? `${own} \xB7 ${m.cap.trim()}` : own;
     delete m.row;
     delete m.cols;
+    delete m.caps;
   }
   const text = writeMeta(m);
   return text === null ? imgLines : [...imgLines, text];
+}
+function capsOf(b) {
+  if (b.imgs.length === 1) return [b.meta.cap ?? ""];
+  return b.meta.caps && b.meta.caps.length === b.imgs.length ? [...b.meta.caps] : b.imgs.map(() => "");
+}
+function single(raw, cap) {
+  const m = cap.trim() ? writeMeta({ cap: cap.trim() }) : null;
+  return m ? [raw, m] : [raw];
 }
 function find(lines, start) {
   const b = findBlocks(lines).find((x) => x.start === start);
@@ -596,6 +7345,7 @@ function removeImg(lines, start, idx) {
   imgLines.splice(idx, 1);
   const meta = { ...b.meta };
   if (meta.cols) meta.cols = meta.cols.filter((_c, i) => i !== idx);
+  if (meta.caps) meta.caps = meta.caps.filter((_c, i) => i !== idx);
   return replace(lines, b, emit(imgLines, meta));
 }
 function joinRow(lines, srcStart, srcIdx, dstStart, dstIdx, side) {
@@ -605,8 +7355,12 @@ function joinRow(lines, srcStart, srcIdx, dstStart, dstIdx, side) {
   if (src === dst || src.start === dst.start) return moveInRow(lines, srcStart, srcIdx, dstIdx, side);
   if (dst.imgs.length >= MAX_ROW) return null;
   const imgLines = dst.imgs.map((i) => i.raw);
-  imgLines.splice(side === "before" ? dstIdx : dstIdx + 1, 0, moving);
-  const meta = { ...dst.meta };
+  const at = side === "before" ? dstIdx : dstIdx + 1;
+  imgLines.splice(at, 0, moving);
+  const caps = capsOf(dst);
+  caps.splice(at, 0, capsOf(src)[srcIdx] ?? "");
+  const meta = { ...dst.meta, caps };
+  if (dst.imgs.length === 1) delete meta.cap;
   delete meta.cols;
   const dstNext = emit(imgLines, meta);
   if (src.start > dst.start) {
@@ -626,6 +7380,7 @@ function moveInRow(lines, start, from, to, side) {
   if (order.every((v, k) => v === k)) return null;
   const meta = { ...b.meta };
   if (meta.cols) meta.cols = order.map((k) => b.meta.cols[k]);
+  if (meta.caps) meta.caps = order.map((k) => b.meta.caps[k] ?? "");
   return replace(lines, b, emit(order.map((k) => b.imgs[k].raw), meta));
 }
 function splitOut(lines, start, idx) {
@@ -636,14 +7391,16 @@ function splitOut(lines, start, idx) {
   imgLines.splice(idx, 1);
   const meta = { ...b.meta };
   if (meta.cols) meta.cols = meta.cols.filter((_c, i) => i !== idx);
+  const own = capsOf(b)[idx];
+  if (meta.caps) meta.caps = meta.caps.filter((_c, i) => i !== idx);
   const next2 = emit(imgLines, meta);
-  return replace(lines, b, [...next2, moving]);
+  return replace(lines, b, [...next2, ...single(moving, own)]);
 }
 function moveTo(lines, srcStart, srcIdx, line) {
   const src = find(lines, srcStart);
   const whole = src.imgs.length === 1;
   if (line >= src.start && line <= lastLine(src) + 1) return null;
-  const moving = whole ? blockLines(lines, src) : [src.imgs[srcIdx].raw];
+  const moving = whole ? blockLines(lines, src) : single(src.imgs[srcIdx].raw, capsOf(src)[srcIdx]);
   const removed = removeImg(lines, src.start, srcIdx);
   const shift = line > src.start ? lines.length - removed.length : 0;
   const at = line - shift;
@@ -708,6 +7465,49 @@ function pickName(tpl, v, exists) {
   for (let i = 2; i < 1e4; i++) if (!exists(`${base}-${i}`)) return `${base}-${i}`;
   return `${base}-${Date.now()}`;
 }
+function renderFolder(tpl, v) {
+  const raw = tpl.trim();
+  if (!raw) return null;
+  const d = v.date;
+  const rel = raw.startsWith("./") || raw === ".";
+  const body = raw.replace(/^\.\/?/, "");
+  const parts = [];
+  for (const seg of body.split("/")) {
+    if (!seg.trim() || seg.trim() === "." || seg.trim() === "..") continue;
+    if (/^\{(笔记文件夹|notefolder)\}$/i.test(seg.trim())) {
+      parts.push(...v.noteFolder.split("/").filter((x) => x && x !== "." && x !== ".."));
+      continue;
+    }
+    const out = seg.replace(/\{([^{}]+)\}/g, (all, key) => {
+      switch (key.toLowerCase()) {
+        case "\u7B14\u8BB0\u540D":
+        case "note":
+          return v.note;
+        case "\u7B14\u8BB0\u6587\u4EF6\u5939":
+        case "notefolder":
+          return v.noteFolder.replace(/\//g, "-");
+        case "\u65E5\u671F":
+        case "date":
+          return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+        case "\u5E74":
+        case "year":
+          return String(d.getFullYear());
+        case "\u6708":
+        case "month":
+          return pad(d.getMonth() + 1);
+        case "\u65E5":
+        case "day":
+          return pad(d.getDate());
+        default:
+          return all;
+      }
+    });
+    const clean = sanitize(out);
+    if (clean) parts.push(clean);
+  }
+  if (rel) parts.unshift(...v.noteFolder.split("/").filter((x) => x && x !== "." && x !== ".."));
+  return parts.join("/");
+}
 function extOfMime(mime) {
   const m = {
     "image/png": "png",
@@ -717,7 +7517,10 @@ function extOfMime(mime) {
     "image/webp": "webp",
     "image/svg+xml": "svg",
     "image/bmp": "bmp",
-    "image/avif": "avif"
+    "image/avif": "avif",
+    "image/heic": "heic",
+    "image/heif": "heic",
+    "image/tiff": "tif"
   };
   return m[mime.toLowerCase()] ?? null;
 }
@@ -726,10 +7529,10 @@ var K = Array.from({ length: 64 }, (_, i) => Math.floor(Math.abs(Math.sin(i + 1)
 function md5(data) {
   const len = data.length;
   const total = (len + 8 >>> 6) + 1 << 6;
-  const buf = new Uint8Array(total);
-  buf.set(data);
-  buf[len] = 128;
-  const dv = new DataView(buf.buffer);
+  const buf2 = new Uint8Array(total);
+  buf2.set(data);
+  buf2[len] = 128;
+  const dv = new DataView(buf2.buffer);
   dv.setUint32(total - 8, len << 3 >>> 0, true);
   dv.setUint32(total - 4, Math.floor(len / 536870912), true);
   let a0 = 1732584193;
@@ -885,7 +7688,7 @@ function attachThumb(im, f, full) {
     observe(im);
     return;
   }
-  const make = () => {
+  const make2 = () => {
     const W = im.naturalWidth;
     const H = im.naturalHeight;
     if (!W) return;
@@ -895,8 +7698,8 @@ function attachThumb(im, f, full) {
     if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(run, { timeout: 3e3 });
     else window.setTimeout(run, 200);
   };
-  if (im.complete && im.naturalWidth) make();
-  else im.addEventListener("load", make, { once: true });
+  if (im.complete && im.naturalWidth) make2();
+  else im.addEventListener("load", make2, { once: true });
 }
 async function makeThumb(f, key, W, H) {
   const s = S2;
@@ -927,6 +7730,7 @@ async function makeThumb(f, key, W, H) {
 
 // src/obsidian/render.ts
 var ratios = /* @__PURE__ */ new Map();
+var widths = /* @__PURE__ */ new Map();
 var epoch = 0;
 function imageEpoch() {
   return epoch;
@@ -972,11 +7776,20 @@ function applyRow(row, block) {
   const sum = r.reduce((a, b) => a + b, 0);
   const cols = block.meta.cols && block.meta.cols.length === cells.length ? block.meta.cols : null;
   const cs = cols ? cols.reduce((a, b) => a + b, 0) : 0;
+  let cap = Infinity;
+  const capCells = Array.from(row.parentElement?.querySelectorAll(":scope > .ggi-caps > .ggi-cap") ?? []);
   cells.forEach((c, i) => {
     const grow = cols ? cols[i] / cs * sum : r[i];
     c.style.setProperty("--ggi-grow", String(grow));
+    capCells[i]?.style.setProperty("--ggi-grow", String(grow));
     c.style.setProperty("--ggi-ar", String(grow));
+    const nw = Number(c.dataset.nw) || 0;
+    cap = nw > 0 && grow > 0 ? Math.min(cap, nw * sum / Math.max(grow, r[i])) : NaN;
   });
+  const fig = row.parentElement;
+  if (!fig) return;
+  if (Number.isFinite(cap) && cap > 0) fig.style.setProperty("--ggi-row-max", `${Math.floor(cap) + (cells.length - 1) * 6}px`);
+  else fig.style.removeProperty("--ggi-row-max");
 }
 function renderBlock(root, block, opts) {
   root.empty();
@@ -987,6 +7800,7 @@ function renderBlock(root, block, opts) {
   for (const a of ["left", "center", "right"]) root.toggleClass(`ggi-a-${a}`, !meta.wrap && (meta.a ?? "left") === a);
   root.toggleClass("ggi-wrap-left", meta.wrap === "left");
   root.toggleClass("ggi-wrap-right", meta.wrap === "right");
+  root.toggleClass("ggi-inv", !!meta.inv);
   const fig = root.createDiv({ cls: "ggi-figure" });
   const imgs = fig.createDiv({ cls: "ggi-imgs" });
   block.imgs.forEach((img, i) => {
@@ -1028,14 +7842,16 @@ function renderBlock(root, block, opts) {
       const key = ratioKey(im.src);
       const known = ratios.get(key);
       if (known) cell.dataset.ratio = String(known);
+      const knownW = widths.get(key);
+      if (knownW) cell.dataset.nw = String(knownW);
       const onLoad = () => {
         if (!im.naturalWidth || !im.naturalHeight) return;
         const ratio = im.naturalWidth / im.naturalHeight;
         ratios.set(key, ratio);
-        if (cell.dataset.ratio !== String(ratio)) {
-          cell.dataset.ratio = String(ratio);
-          if (row) applyRow(imgs, block);
-        }
+        widths.set(key, im.naturalWidth);
+        cell.dataset.ratio = String(ratio);
+        cell.dataset.nw = String(im.naturalWidth);
+        if (row) applyRow(imgs, block);
         root.dispatchEvent(new CustomEvent("ggi-loaded", { bubbles: true }));
       };
       if (im.complete && im.naturalWidth) onLoad();
@@ -1053,6 +7869,10 @@ function renderBlock(root, block, opts) {
       mo.observe(native, { childList: true, subtree: true });
     }
   });
+  if (row && meta.caps?.some((c) => c.trim())) {
+    const caps = fig.createDiv({ cls: "ggi-caps" });
+    block.imgs.forEach((_img, i) => caps.createDiv({ cls: "ggi-cap ggi-cell-cap", text: meta.caps?.[i] ?? "", attr: { "data-i": String(i) } }));
+  }
   if (row) applyRow(imgs, block);
   const cap = meta.cap ?? (captionAlt && !row && block.imgs[0].alt ? block.imgs[0].alt : "");
   if (cap) fig.createDiv({ cls: "ggi-cap", text: cap });
@@ -1061,13 +7881,23 @@ function renderBlock(root, block, opts) {
 // src/obsidian/live-preview.ts
 var selectEffect = import_state.StateEffect.define();
 var keepSelected = import_state.StateEffect.define();
-function docLines(doc) {
+function realLines(doc) {
   const out = [];
   for (let i = 1; i <= doc.lines; i++) out.push(doc.line(i).text);
   return out;
 }
+function expanded(doc) {
+  return expandInline(realLines(doc));
+}
+function docLines(doc) {
+  return expanded(doc).lines;
+}
+function docLine(doc, k) {
+  return doc.line(Math.min(doc.lines, toReal(expanded(doc), k) + 1));
+}
 function positions(doc) {
-  return findBlocks(docLines(doc)).map((block) => ({ block, from: doc.line(block.start + 1).from, to: doc.line(lastLine(block) + 1).to }));
+  const ex = expanded(doc);
+  return findBlocks(ex.lines).map((block) => ({ block, from: doc.line(ex.map[block.start] + 1).from + (block.imgs[0].prefix?.length ?? 0), to: doc.line(ex.map[lastLine(block)] + 1).to }));
 }
 function makeBlocksField(enabled) {
   const compute = (state) => enabled() && state.field(import_obsidian4.editorLivePreviewField, false) ? positions(state.doc) : [];
@@ -1090,7 +7920,7 @@ function blockAt(blocks, pos) {
   return blocks.find((b) => pos >= b.from && pos <= b.to);
 }
 var BlockWidget = class extends import_view.WidgetType {
-  constructor(block, source, path, host, lastHeight, epoch2 = imageEpoch()) {
+  constructor(block, source, path, host, lastHeight, epoch2 = imageEpoch(), list = false) {
     super();
     this.block = block;
     this.source = source;
@@ -1098,13 +7928,14 @@ var BlockWidget = class extends import_view.WidgetType {
     this.host = host;
     this.lastHeight = lastHeight;
     this.epoch = epoch2;
+    this.list = list;
   }
   eq(o) {
     return o.source === this.source && o.path === this.path && o.epoch === this.epoch;
   }
   toDOM(view) {
     const root = createDiv();
-    root.className = "ggi-lp";
+    root.className = this.list ? "ggi-lp ggi-lp-list" : "ggi-lp";
     renderBlock(root, this.block, { app: this.host.app, sourcePath: this.path, thumbs: true });
     this.host.attach(view, root, this);
     return root;
@@ -1132,11 +7963,15 @@ function buildDeco(state, blocks, host, pads, prev) {
       }
       return void 0;
     });
+    if (b.block.list) {
+      items.push({ from: b.from, to: b.to, deco: import_view.Decoration.replace({ widget: new BlockWidget(b.block, state.sliceDoc(b.from, b.to), path, host, lastHeight, imageEpoch(), true) }) });
+      continue;
+    }
     items.push({ from: b.from, to: b.to, deco: import_view.Decoration.replace({ block: true, widget: new BlockWidget(b.block, state.sliceDoc(b.from, b.to), path, host, lastHeight) }) });
     if (b.block.meta.wrap) {
       const end = wrapEnd(lines, b.block);
       if (end >= 0) {
-        const line = doc.line(end + 1);
+        const line = docLine(doc, end);
         const pad2 = pads.get(line.from) ?? 0;
         items.push({ from: line.from, to: line.from, deco: import_view.Decoration.line({ class: "ggi-wrap-end", attributes: pad2 > 0 ? { style: `padding-top:${pad2}px` } : {} }) });
       }
@@ -1190,7 +8025,7 @@ function livePreviewImages(host, blocksField) {
   const keepCursorOut = import_state.Prec.highest(
     import_state.EditorState.transactionFilter.of((tr) => {
       if (!tr.selection && !tr.docChanged) return tr;
-      const blocks = tr.state.field(blocksField, false);
+      const blocks = tr.state.field(blocksField, false)?.filter((b) => !b.block.list);
       if (!blocks || blocks.length === 0) return tr;
       const doc = tr.state.doc;
       const prev = tr.startState.selection;
@@ -1238,7 +8073,7 @@ function livePreviewImages(host, blocksField) {
     if (!p) return false;
     const lines = docLines(view.state.doc);
     const next2 = removeImg(lines, p.block.start, sel.idx);
-    writeLines(view, lines, next2, { anchor: Math.min(p.from, Math.max(0, next2.join("\n").length)) });
+    writeLines(view, lines, next2, { anchor: Math.min(view.state.doc.lineAt(p.from).from, Math.max(0, next2.join("\n").length)) });
     return true;
   };
   const lineAfter = (view, text = "") => {
@@ -1246,7 +8081,8 @@ function livePreviewImages(host, blocksField) {
     if (!sel) return false;
     const p = view.state.field(blocksField).find((b) => b.from === sel.from);
     if (!p) return false;
-    view.dispatch({ changes: { from: p.to, insert: "\n" + text }, selection: { anchor: p.to + 1 + text.length }, effects: selectEffect.of(null), userEvent: "input.image", scrollIntoView: true });
+    const lead = p.block.list ? nextListPrefix(p.block.imgs[0].prefix ?? "") : "";
+    view.dispatch({ changes: { from: p.to, insert: "\n" + lead + text }, selection: { anchor: p.to + 1 + lead.length + text.length }, effects: selectEffect.of(null), userEvent: "input.image", scrollIntoView: true });
     return true;
   };
   const keys = import_state.Prec.highest(
@@ -1286,7 +8122,8 @@ function livePreviewImages(host, blocksField) {
     const p = view.state.field(blocksField).find((b) => b.from === sel.from);
     if (!p) return false;
     const doc = view.state.doc;
-    const anchor = dir === "up" ? p.from > 0 ? p.from - 1 : park(doc, p) : park(doc, p);
+    const start = doc.lineAt(p.from).from;
+    const anchor = dir === "up" ? start > 0 ? start - 1 : park(doc, p) : park(doc, p);
     view.dispatch({ selection: { anchor }, effects: selectEffect.of(null), scrollIntoView: true });
     return true;
   };
@@ -1361,7 +8198,7 @@ function livePreviewImages(host, blocksField) {
       if (!b.block.meta.wrap) continue;
       const end = wrapEnd(docLines(view.state.doc), b.block);
       if (end < 0) continue;
-      const line = view.state.doc.line(end + 1);
+      const line = docLine(view.state.doc, end);
       const fig = host.figureOf(view, b.from);
       if (!fig) {
         const keep = old.get(line.from);
@@ -1385,6 +8222,9 @@ function livePreviewImages(host, blocksField) {
   };
   host.bind({ select, selField, write: writeLines });
   return [blocksField, padsField, decoField, selField, keepCursorOut, keys, input, clip, viewPlugin, import_view.EditorView.editorAttributes.compute([selField], (s) => s.field(selField) ? { class: "ggi-has-selected" } : {})];
+}
+function nextListPrefix(prefix) {
+  return prefix.replace(/^([ \t]*)(\d{1,9})([.)])/, (_m, sp, n, d) => `${sp}${Number(n) + 1}${d}`);
 }
 function backspaceAfter(view, field, select) {
   const s = view.state.selection.main;
@@ -1415,6 +8255,12 @@ function deleteBefore(view, field, select) {
   return true;
 }
 function writeLines(view, before, after, selection, select) {
+  const real = realLines(view.state.doc);
+  if (before.length !== real.length || before.some((l, i) => l !== real[i])) {
+    const ex = expandInline(real);
+    after = collapseEdit(real, ex, after);
+    before = real;
+  }
   let a = 0;
   while (a < before.length && a < after.length && before[a] === after[a]) a++;
   let b = 0;
@@ -1463,23 +8309,34 @@ function writeLines(view, before, after, selection, select) {
 }
 
 // src/obsidian/reading.ts
+var import_obsidian5 = require("obsidian");
 function readingProcessor(host) {
   return (el, ctx) => {
     if (!host.enabled()) return;
     const info = ctx.getSectionInfo(el);
-    if (!info) return;
-    const lines = info.text.split("\n");
+    if (!info) {
+      if (!el.closest(".print")) return;
+      const p2 = exportBlocks(host, el, ctx);
+      ctx.promises?.push(p2);
+      return p2;
+    }
+    const ex = expandInline(info.text.split("\n"));
+    const lines = ex.lines;
     const blocks = findBlocks(lines);
     if (blocks.length === 0) return;
+    const ls = ex.map.findIndex((r) => r >= info.lineStart);
+    if (ls < 0) return;
+    let le = ls;
+    while (le + 1 < ex.map.length && ex.map[le + 1] <= info.lineEnd) le++;
     for (const b of blocks) {
-      if (b.meta.wrap && wrapEnd(lines, b) === info.lineStart) el.addClass("ggi-clear");
+      if (b.meta.wrap && wrapEnd(lines, b) === ls) el.addClass("ggi-clear");
     }
-    const mine = blocks.filter((b) => b.metaLine !== null && b.start >= info.lineStart && b.end - 1 <= info.lineEnd);
+    const mine = blocks.filter((b) => b.metaLine !== null && b.start >= ls && b.end - 1 <= le);
     if (mine.length === 0) return;
     const p = el.querySelector(":scope > p");
     if (!p) return;
     const embeds = Array.from(p.querySelectorAll(":scope > .internal-embed, :scope > img"));
-    const paraImgLines = lines.slice(info.lineStart, info.lineEnd + 1).map((t2, k) => ({ k: info.lineStart + k, t: t2 })).filter(({ k }) => blocks.some((b) => k >= b.start && k < b.end));
+    const paraImgLines = lines.slice(ls, le + 1).map((t2, k) => ({ k: ls + k, t: t2 })).filter(({ k }) => blocks.some((b) => k >= b.start && k < b.end));
     if (embeds.length < paraImgLines.length) return;
     const offset = embeds.length - paraImgLines.length;
     for (const b of mine) {
@@ -1489,23 +8346,147 @@ function readingProcessor(host) {
         if (idx >= 0) nodes.push(embeds[offset + idx]);
       }
       if (nodes.length !== b.imgs.length) continue;
-      for (const n of nodes) {
-        const prev = n.previousSibling;
-        if (prev?.instanceOf(HTMLBRElement)) prev.remove();
-        const next2 = n.nextSibling;
-        if (next2?.instanceOf(HTMLBRElement) && nodes.includes(next2.nextSibling)) next2.remove();
-        n.remove();
-      }
-      const box = createDiv();
-      renderBlock(box, b, { app: host.app, sourcePath: ctx.sourcePath, reuse: nodes });
-      p.after(box);
+      replaceIn(p, b, nodes, host.app, ctx.sourcePath);
     }
-    if (!p.textContent?.trim() && !p.querySelector("img, .internal-embed")) p.remove();
+    tidyParagraph(p);
   };
+}
+function replaceIn(p, b, nodes, app, sourcePath) {
+  for (const n of nodes) {
+    const prev = n.previousSibling;
+    if (prev?.instanceOf(HTMLBRElement)) prev.remove();
+    const next2 = n.nextSibling;
+    if (next2?.instanceOf(HTMLBRElement) && nodes.includes(next2.nextSibling)) next2.remove();
+    n.remove();
+  }
+  const box = createDiv();
+  renderBlock(box, b, { app, sourcePath, reuse: nodes });
+  let at = p;
+  while (at.nextElementSibling?.hasClass("ggi-placed")) at = at.nextElementSibling;
+  box.addClass("ggi-placed");
+  at.after(box);
+  return box;
+}
+function tidyParagraph(p) {
+  if (!p.textContent?.trim() && !p.querySelector("img, .internal-embed")) p.remove();
+}
+async function noteText(app, path) {
+  let found = null;
+  app.workspace.iterateAllLeaves((leaf) => {
+    if (found === null && leaf.view instanceof import_obsidian5.MarkdownView && leaf.view.file?.path === path) found = leaf.view.getViewData();
+  });
+  if (found !== null) return found;
+  const f = app.vault.getAbstractFileByPath(path);
+  return f instanceof import_obsidian5.TFile ? app.vault.cachedRead(f) : null;
+}
+function aloneInLine(n) {
+  const side = (dir) => {
+    let s = n[dir];
+    while (s && (s.nodeType === Node.TEXT_NODE && !s.textContent?.trim() || s.matches?.(".internal-embed, img"))) s = s[dir];
+    return !s || s.instanceOf?.(HTMLBRElement) === true;
+  };
+  return side("previousSibling") && side("nextSibling");
+}
+function stripQuery(s) {
+  return s.replace(/[?#].*$/, "");
+}
+function decodeSafe2(s) {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+}
+function sameImage(app, n, img, sourcePath) {
+  const want = imgFile(app, img, sourcePath);
+  const src = n.getAttribute("src") ?? "";
+  if (!want) return src === img.target;
+  if (n.hasClass("internal-embed")) {
+    const f = app.metadataCache.getFirstLinkpathDest(decodeSafe2(stripQuery(src)), sourcePath);
+    return f === want;
+  }
+  if (src === img.target || decodeSafe2(src) === decodeSafe2(img.target)) return true;
+  return stripQuery(src) === stripQuery(app.vault.getResourcePath(want));
+}
+function clearAfter(box, b, root) {
+  let cur = box;
+  while (!cur.nextElementSibling && cur.parentElement && cur.parentElement !== root) cur = cur.parentElement;
+  let seen = 0;
+  for (let s = cur.nextElementSibling; s; s = s.nextElementSibling) {
+    const first = s.matches("h1, h2, h3, h4, h5, h6, hr") ? s : s.firstElementChild;
+    const heading = !!first?.matches("h1, h2, h3, h4, h5, h6, hr");
+    if (!heading && !s.textContent?.trim() && !s.querySelector("img, .internal-embed, table, hr")) continue;
+    if (heading || b.meta.n && seen >= b.meta.n) {
+      s.addClass("ggi-clear");
+      return;
+    }
+    seen++;
+  }
+}
+async function exportBlocks(host, el, ctx) {
+  const text = await noteText(host.app, ctx.sourcePath);
+  if (!text) return;
+  const blocks = findBlocks(expandInline(text.split("\n")).lines);
+  if (!blocks.some((b) => b.metaLine !== null)) return;
+  const cands = Array.from(el.querySelectorAll("p > .internal-embed, p > img")).filter(
+    (n) => !n.parentElement.closest("blockquote, li, table, .callout") && aloneInLine(n)
+  );
+  const found = [];
+  let j = 0;
+  outer: for (const b of blocks) {
+    const nodes = [];
+    for (const im of b.imgs) {
+      let k = j;
+      while (k < cands.length && !sameImage(host.app, cands[k], im, ctx.sourcePath)) k++;
+      if (k >= cands.length) break outer;
+      nodes.push(cands[k]);
+      j = k + 1;
+    }
+    if (b.metaLine !== null && nodes.every((n) => n.parentElement === nodes[0].parentElement)) found.push({ b, nodes });
+  }
+  const paras = /* @__PURE__ */ new Set();
+  for (const { b, nodes } of found) {
+    const p = nodes[0].parentElement;
+    paras.add(p);
+    const box = replaceIn(p, b, nodes, host.app, ctx.sourcePath);
+    if (b.meta.wrap) clearAfter(box, b, el);
+  }
+  for (const p of paras) tidyParagraph(p);
 }
 
 // src/obsidian/paste.ts
-var import_obsidian7 = require("obsidian");
+var import_obsidian9 = require("obsidian");
+
+// src/core/insert.ts
+var ROW_MAX = 4;
+function buildInsert(links, o) {
+  if (links.length === 0) return [];
+  const cap = o.cap?.trim() || void 0;
+  if (links.length === 1) {
+    const meta = o.wrap ? { wrap: o.wrap, cap } : { a: o.a, cap };
+    const m = writeMeta(meta);
+    return m ? [links[0], m] : [links[0]];
+  }
+  const out = [];
+  for (let i = 0; i < links.length; i += ROW_MAX) {
+    const chunk = links.slice(i, i + ROW_MAX);
+    const last = i + ROW_MAX >= links.length;
+    if (out.length) out.push("");
+    out.push(...chunk);
+    const meta = chunk.length >= 2 ? { row: chunk.length, a: o.a } : { a: o.a };
+    if (last) meta.cap = cap;
+    const m = writeMeta(meta);
+    if (m) out.push(m);
+  }
+  return out;
+}
+function pastedLines(links, o) {
+  const sized = o.width > 0 ? links.map((l) => {
+    const img = parseImgLine(l);
+    return img ? renderImg({ ...img, width: o.width, height: void 0 }) : l;
+  }) : links;
+  return o.row && sized.length >= 2 ? buildInsert(sized, {}) : sized;
+}
 
 // src/core/remote.ts
 var MD_IMG = /!\[((?:\\.|[^\]\\\n])*)\]\(\s*(<[^>\n]+>|[^\s)]+)(?:\s+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?\s*\)/g;
@@ -1605,8 +8586,62 @@ function remoteLink(alt, size, url) {
   return `![${text}](${u})`;
 }
 
+// src/obsidian/convert.ts
+var import_obsidian7 = require("obsidian");
+var import_utif = __toESM(require_UTIF(), 1);
+
+// src/core/convert.ts
+var CONVERTIBLE = /* @__PURE__ */ new Set(["png", "bmp"]);
+var UNDISPLAYABLE = /* @__PURE__ */ new Set(["heic", "heif", "tif", "tiff"]);
+var NEVER = /* @__PURE__ */ new Set(["gif", "svg", "avif"]);
+function normExt(ext) {
+  const e = ext.toLowerCase().replace(/^\./, "");
+  return e === "jpeg" ? "jpg" : e === "tiff" ? "tif" : e === "heif" ? "heic" : e;
+}
+function extOfTarget(t2) {
+  return t2 === "jpeg" ? "jpg" : t2;
+}
+function mimeOfTarget(t2) {
+  return t2 === "jpeg" ? "image/jpeg" : t2 === "webp" ? "image/webp" : "image/png";
+}
+function isUndisplayable(ext) {
+  return UNDISPLAYABLE.has(normExt(ext));
+}
+function canProcess(ext) {
+  const e = normExt(ext);
+  return !NEVER.has(e) && (CONVERTIBLE.has(e) || UNDISPLAYABLE.has(e) || e === "jpg" || e === "webp");
+}
+function fitLimit(w, h, limit) {
+  const px = Math.floor(limit.px);
+  if (limit.mode === "off" || !(px > 0) || w <= 0 || h <= 0) return { w, h };
+  const side = limit.mode === "width" ? w : limit.mode === "height" ? h : Math.max(w, h);
+  if (side <= px) return { w, h };
+  const k = px / side;
+  return { w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(h * k)) };
+}
+function plan(ext, w, h, o) {
+  const e = normExt(ext);
+  if (!canProcess(e)) return { to: null, size: null };
+  const size = fitLimit(w, h, o.limit);
+  const resize = size.w !== w || size.h !== h ? size : null;
+  let to = null;
+  if (UNDISPLAYABLE.has(e)) to = o.target === "off" ? e === "heic" ? "jpg" : "png" : extOfTarget(o.target);
+  else if (o.target !== "off" && (CONVERTIBLE.has(e) || (e === "jpg" || e === "webp") && o.lossy)) {
+    const want = extOfTarget(o.target);
+    to = want === e ? null : want;
+  }
+  return { to, size: resize };
+}
+function legacyQuality(q) {
+  if (typeof q === "number" && q >= 1 && q <= 100) return Math.round(q);
+  return q === "low" ? 60 : q === "medium" ? 80 : 92;
+}
+function legacyTarget(v) {
+  return v === "jpeg" || v === "webp" || v === "png" ? v : "off";
+}
+
 // src/obsidian/files.ts
-var import_obsidian5 = require("obsidian");
+var import_obsidian6 = require("obsidian");
 var EDITABLE = /* @__PURE__ */ new Set(["png", "jpg", "jpeg", "webp"]);
 function canEdit(f) {
   return !!f && EDITABLE.has(f.extension.toLowerCase());
@@ -1651,11 +8686,11 @@ function folderOf(path) {
   return i < 0 ? "" : path.slice(0, i);
 }
 async function ensureFolder(app, folder) {
-  if (!folder || app.vault.getAbstractFileByPath(folder) instanceof import_obsidian5.TFolder) return;
+  if (!folder || app.vault.getAbstractFileByPath(folder) instanceof import_obsidian6.TFolder) return;
   await app.vault.createFolder(folder).catch(() => void 0);
 }
 function freePath(app, folder, base, ext) {
-  const at = (b) => (0, import_obsidian5.normalizePath)(folder ? `${folder}/${b}.${ext}` : `${b}.${ext}`);
+  const at = (b) => (0, import_obsidian6.normalizePath)(folder ? `${folder}/${b}.${ext}` : `${b}.${ext}`);
   if (!app.vault.getAbstractFileByPath(at(base))) return at(base);
   for (let i = 2; ; i++) if (!app.vault.getAbstractFileByPath(at(`${base}-${i}`))) return at(`${base}-${i}`);
 }
@@ -1669,36 +8704,125 @@ async function overwriteKeepingTrash(app, f, bytes, beforeWrite) {
 function toBuffer(b) {
   return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
 }
-
-// src/obsidian/compress.ts
-var QUALITY = { high: 0.92, medium: 0.8, low: 0.6 };
-var SOURCES = /* @__PURE__ */ new Set(["png", "bmp"]);
-async function maybeCompress(bytes, ext, fmt, q) {
-  if (fmt === "off" || !SOURCES.has(ext)) return { bytes, ext };
+var MIME = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", svg: "image/svg+xml", bmp: "image/bmp", avif: "image/avif" };
+async function copyBase64(app, f) {
   try {
-    const src = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-    const img = await loadBytes(src, ext === "bmp" ? "image/bmp" : "image/png");
-    const c = createEl("canvas");
-    c.width = img.naturalWidth;
-    c.height = img.naturalHeight;
-    const ctx = c.getContext("2d");
-    if (!ctx) return { bytes, ext };
-    if (fmt === "jpeg") {
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, c.width, c.height);
-    }
-    ctx.drawImage(img, 0, 0);
-    const mime = fmt === "jpeg" ? "image/jpeg" : "image/webp";
-    const out = await canvasBytesQ(c, mime, QUALITY[q]);
-    const ok = fmt === "jpeg" ? out[0] === 255 && out[1] === 216 : out[8] === 87 && out[9] === 69;
-    if (!ok || out.byteLength >= bytes.byteLength) return { bytes, ext };
-    return { bytes: out, ext: fmt === "jpeg" ? "jpg" : "webp" };
+    const bytes = new Uint8Array(await app.vault.readBinary(f));
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode(...bytes.subarray(i, i + 32768));
+    const mime = MIME[f.extension.toLowerCase()] ?? "application/octet-stream";
+    await navigator.clipboard.writeText(`data:${mime};base64,${btoa(bin)}`);
+    return true;
   } catch (err) {
-    console.warn("[gogoga-image] compress skipped", err);
-    return { bytes, ext };
+    console.error("[gogoga-image] copy base64 failed", err);
+    return false;
   }
 }
-function canvasBytesQ(c, mime, q) {
+
+// src/obsidian/convert.ts
+var MIME2 = { png: "image/png", jpg: "image/jpeg", webp: "image/webp", bmp: "image/bmp", gif: "image/gif", heic: "image/heic", tif: "image/tiff" };
+function buf(bytes) {
+  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+}
+async function decode(bytes, ext) {
+  const e = normExt(ext);
+  if (e === "tif") return decodeTiff(bytes);
+  if (e === "heic") return decodeHeic(bytes);
+  const img = await loadBytes(buf(bytes), MIME2[e] ?? "image/png");
+  return { src: img, w: img.naturalWidth, h: img.naturalHeight };
+}
+function decodeTiff(bytes) {
+  const ifds = import_utif.default.decode(buf(bytes));
+  let best = null;
+  for (const ifd of ifds) {
+    import_utif.default.decodeImage(buf(bytes), ifd);
+    if (!best || ifd.width * ifd.height > best.width * best.height) best = ifd;
+  }
+  if (!best || !best.width || !best.height) throw new Error("tiff decode failed");
+  const rgba = import_utif.default.toRGBA8(best);
+  const c = createEl("canvas");
+  c.width = best.width;
+  c.height = best.height;
+  const ctx = c.getContext("2d");
+  if (!ctx) throw new Error("no canvas");
+  ctx.putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, best.width * best.height * 4), best.width, best.height), 0, 0);
+  return { src: c, w: c.width, h: c.height };
+}
+async function decodeHeic(bytes) {
+  try {
+    const img = await loadBytes(buf(bytes), "image/heic");
+    if (img.naturalWidth) return { src: img, w: img.naturalWidth, h: img.naturalHeight };
+  } catch {
+  }
+  if (import_obsidian7.Platform.isDesktopApp) {
+    try {
+      const req = window.require;
+      const { nativeImage } = req("electron");
+      const fs = req("fs");
+      const os = req("os");
+      const path = req("path");
+      const tmp = path.join(os.tmpdir(), `gogoga-image-${Date.now()}-${Math.random().toString(36).slice(2)}.heic`);
+      fs.writeFileSync(tmp, bytes);
+      const out = tmp.replace(/\.heic$/, ".png");
+      try {
+        let png = null;
+        const ni = nativeImage.createFromPath(tmp);
+        if (!ni.isEmpty()) png = ni.toPNG();
+        else if (import_obsidian7.Platform.isMacOS) {
+          const cp = req("child_process");
+          await new Promise((ok, bad) => cp.execFile("/usr/bin/sips", ["-s", "format", "png", tmp, "--out", out], (err) => err ? bad(err) : ok()));
+          png = req("fs").readFileSync(out);
+        }
+        if (png) {
+          const img = await loadBytes(buf(png), "image/png");
+          return { src: img, w: img.naturalWidth, h: img.naturalHeight };
+        }
+      } finally {
+        for (const f of [tmp, out])
+          try {
+            fs.unlinkSync(f);
+          } catch {
+          }
+      }
+    } catch (err) {
+      console.warn("[gogoga-image] heic via nativeImage failed", err);
+    }
+  }
+  throw new Error(t.heicUnsupported);
+}
+function draw(d, w, h, whiteBg) {
+  const c = createEl("canvas");
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext("2d");
+  if (!ctx) throw new Error("no canvas");
+  if (whiteBg) {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, w, h);
+  }
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  let src = d.src;
+  let sw = d.w;
+  let sh = d.h;
+  while (sw / 2 > w && sh / 2 > h) {
+    const nw = Math.max(w, Math.round(sw / 2));
+    const nh = Math.max(h, Math.round(sh / 2));
+    const step = createEl("canvas");
+    step.width = nw;
+    step.height = nh;
+    const sc = step.getContext("2d");
+    if (!sc) break;
+    sc.imageSmoothingQuality = "high";
+    sc.drawImage(src, 0, 0, nw, nh);
+    src = step;
+    sw = nw;
+    sh = nh;
+  }
+  ctx.drawImage(src, 0, 0, w, h);
+  return c;
+}
+function encode(c, mime, quality) {
   return new Promise((resolve, reject) => {
     c.toBlob(
       (b) => {
@@ -1706,16 +8830,49 @@ function canvasBytesQ(c, mime, q) {
         void b.arrayBuffer().then((a) => resolve(new Uint8Array(a)), reject);
       },
       mime,
-      q
+      mime === "image/png" ? void 0 : Math.max(0.01, Math.min(1, quality / 100))
     );
   });
 }
+function isFormat(b, ext) {
+  if (ext === "jpg") return b[0] === 255 && b[1] === 216;
+  if (ext === "webp") return b[8] === 87 && b[9] === 69 && b[10] === 66 && b[11] === 80;
+  if (ext === "png") return b[0] === 137 && b[1] === 80;
+  return true;
+}
+async function convert(bytes, ext, o) {
+  const e = normExt(ext);
+  const same = { bytes, ext, changed: false };
+  const quick = plan(e, 1, 1, { ...o, limit: { mode: "off", px: 0 } });
+  if (!quick.to && o.limit.mode === "off") return same;
+  let d;
+  try {
+    d = await decode(bytes, e);
+  } catch (err) {
+    if (isUndisplayable(e)) throw err;
+    console.warn("[gogoga-image] decode failed, kept original", err);
+    return same;
+  }
+  const p = plan(e, d.w, d.h, o);
+  if (!p.to && !p.size) return same;
+  const outExt = p.to ?? (e === "bmp" ? "png" : e);
+  const target = outExt === "jpg" ? "jpeg" : outExt === "webp" ? "webp" : "png";
+  const size = p.size ?? { w: d.w, h: d.h };
+  const c = draw(d, size.w, size.h, target === "jpeg");
+  const out = await encode(c, mimeOfTarget(target), o.quality);
+  if (!isFormat(out, outExt)) {
+    if (isUndisplayable(e)) throw new Error("encode failed");
+    return same;
+  }
+  if (!p.size && !isUndisplayable(e) && out.byteLength >= bytes.byteLength) return same;
+  return { bytes: out, ext: outExt, w: size.w, h: size.h, changed: true };
+}
 
 // src/obsidian/origins.ts
-var import_obsidian6 = require("obsidian");
+var import_obsidian8 = require("obsidian");
 var S3 = null;
 async function initOrigins(app, pluginDir) {
-  const file = (0, import_obsidian6.normalizePath)(`${pluginDir}/origins.json`);
+  const file = (0, import_obsidian8.normalizePath)(`${pluginDir}/origins.json`);
   S3 = { app, file, map: {} };
   try {
     if (await app.vault.adapter.exists(file)) S3.map = JSON.parse(await app.vault.adapter.read(file));
@@ -1750,7 +8907,7 @@ async function pruneOrigins() {
   for (const links of Object.values(app.metadataCache.unresolvedLinks)) for (const l of Object.keys(links)) dangling.add(l);
   let n = 0;
   for (const path of Object.keys(map)) {
-    if (app.vault.getAbstractFileByPath(path) instanceof import_obsidian6.TFile) continue;
+    if (app.vault.getAbstractFileByPath(path) instanceof import_obsidian8.TFile) continue;
     const name = path.slice(path.lastIndexOf("/") + 1);
     const linked = [...dangling].some((l) => l === path || l === name || path.endsWith("/" + l));
     if (linked) continue;
@@ -1762,20 +8919,24 @@ async function pruneOrigins() {
 }
 
 // src/obsidian/paste.ts
-var IMG_NAME = /\.(png|jpe?g|gif|webp|svg|bmp|avif)$/i;
+var IMG_NAME = /\.(png|jpe?g|gif|webp|svg|bmp|avif|heic|heif|tiff?)$/i;
 var MAX_BYTES = 50 * 1024 * 1024;
 function extOf(f) {
   const byMime = extOfMime(f.type);
   if (byMime) return byMime;
   const m = IMG_NAME.exec(f.name);
-  return m ? m[1].toLowerCase().replace("jpeg", "jpg") : null;
+  return m ? m[1].toLowerCase().replace("jpeg", "jpg").replace("tiff", "tif").replace("heif", "heic") : null;
+}
+async function saveFolder(o, note, date, ext) {
+  const noteFolder = note.parent && note.parent.path !== "/" ? note.parent.path : "";
+  const custom = renderFolder(o.folder(), { note: note.basename, noteFolder, date });
+  if (custom !== null) return custom;
+  return folderOf(await o.app.fileManager.getAvailablePathForAttachment(`image.${ext}`, note.path));
 }
 async function saveImage(o, raw, rawExt, orig, note, date) {
   const { app } = o;
-  const c = o.compress();
-  const { bytes, ext } = await maybeCompress(raw, rawExt, c.fmt, c.q);
-  const probe = await app.fileManager.getAvailablePathForAttachment(`image.${ext}`, note.path);
-  const folder = folderOf(probe);
+  const { bytes, ext } = await convert(raw, rawExt, o.convert());
+  const folder = await saveFolder(o, note, date, ext);
   await ensureFolder(app, folder);
   const at = (b) => folder ? `${folder}/${b}.${ext}` : `${b}.${ext}`;
   const base = pickName(o.template(), { note: note.basename, date, orig: orig || "image", bytes }, (b) => !!app.vault.getAbstractFileByPath(at(b)));
@@ -1815,7 +8976,7 @@ async function saveAll(o, files, editor, note) {
       links.push("!" + app.fileManager.generateMarkdownLink(file, note.path));
     } catch (err) {
       console.error("[gogoga-image] paste failed", err);
-      new import_obsidian7.Notice(t.pasteFailed + String(err?.message ?? err));
+      new import_obsidian9.Notice(t.pasteFailed + String(err?.message ?? err));
     }
   }
   if (links.length === 0) return;
@@ -1823,7 +8984,8 @@ async function saveAll(o, files, editor, note) {
   const to = editor.getCursor("to");
   const before = editor.getLine(from.line).slice(0, from.ch);
   const after = editor.getLine(to.line).slice(to.ch);
-  const text = (before.trim() ? "\n" : "") + links.join("\n") + (after.trim() ? "\n" : "");
+  const lines = pastedLines(links, { width: o.width?.() ?? 0, row: o.row?.() ?? false });
+  const text = (before.trim() ? "\n" : "") + lines.join("\n") + (after.trim() ? "\n" : "");
   editor.replaceSelection(text);
 }
 function watchPastedText(o, dt, editor, note) {
@@ -1843,11 +9005,11 @@ function watchPastedText(o, dt, editor, note) {
 }
 async function localizeNote(o, note) {
   const text = await o.app.vault.cachedRead(note);
-  const view = o.app.workspace.getActiveViewOfType(import_obsidian7.MarkdownView);
+  const view = o.app.workspace.getActiveViewOfType(import_obsidian9.MarkdownView);
   const cur = view?.file === note ? view.editor.getValue() : text;
   const urls = [...new Set(findRemote(cur).map((r) => r.url))];
   if (urls.length === 0) {
-    new import_obsidian7.Notice(t.localizeNone);
+    new import_obsidian9.Notice(t.localizeNone);
     return;
   }
   await localize(o, note, urls);
@@ -1856,7 +9018,7 @@ async function download(url) {
   let bytes;
   if (/^data:/i.test(url)) bytes = decodeDataUrl(url);
   else {
-    const r = await (0, import_obsidian7.requestUrl)({ url, method: "GET", throw: false });
+    const r = await (0, import_obsidian9.requestUrl)({ url, method: "GET", throw: false });
     if (r.status < 200 || r.status >= 300) throw new Error(`HTTP ${r.status}`);
     bytes = new Uint8Array(r.arrayBuffer);
   }
@@ -1871,7 +9033,7 @@ async function localize(o, note, urls) {
   const date = /* @__PURE__ */ new Date();
   const done = /* @__PURE__ */ new Map();
   const failed = [];
-  const progress = urls.length > 2 ? new import_obsidian7.Notice(t.localizing(urls.length), 0) : null;
+  const progress = urls.length > 2 ? new import_obsidian9.Notice(t.localizing(urls.length), 0) : null;
   for (const url of urls) {
     try {
       const { bytes, ext } = await download(url);
@@ -1887,9 +9049,9 @@ async function localize(o, note, urls) {
   if (done.size) await replaceLinks(app, note, done);
   if (failed.length) {
     const short = failed.map((u) => u.startsWith("data:") ? "data:image\u2026" : u.length > 80 ? u.slice(0, 77) + "\u2026" : u);
-    new import_obsidian7.Notice(`${t.localizeFailed(failed.length)}
+    new import_obsidian9.Notice(`${t.localizeFailed(failed.length)}
 ${short.join("\n")}`, 12e3);
-  } else if (urls.length > 2) new import_obsidian7.Notice(t.localizeDone(done.size));
+  } else if (urls.length > 2) new import_obsidian9.Notice(t.localizeDone(done.size));
   return { ok: done.size, failed };
 }
 async function replaceLinks(app, note, done) {
@@ -1900,7 +9062,7 @@ async function replaceLinks(app, note, done) {
   };
   let editor = null;
   app.workspace.iterateAllLeaves((l) => {
-    if (!editor && l.view instanceof import_obsidian7.MarkdownView && l.view.file === note) editor = l.view.editor;
+    if (!editor && l.view instanceof import_obsidian9.MarkdownView && l.view.file === note) editor = l.view.editor;
   });
   if (editor) {
     const ed = editor;
@@ -1921,8 +9083,8 @@ async function replaceLinks(app, note, done) {
   });
 }
 
-// src/obsidian/cleanup.ts
-var import_obsidian8 = require("obsidian");
+// src/obsidian/batch.ts
+var import_obsidian12 = require("obsidian");
 
 // src/core/png-meta.ts
 var SIG = [137, 80, 78, 71, 13, 10, 26, 10];
@@ -2187,7 +9349,8 @@ function isLight(c) {
 var COLORS = ["#e5373b", "#f5a524", "#f5d90a", "#2fb45a", "#2f80ed", "#1f1f1f", "#ffffff"];
 
 // src/obsidian/cleanup.ts
-var IMAGE_EXT = /* @__PURE__ */ new Set(["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "avif"]);
+var import_obsidian10 = require("obsidian");
+var IMAGE_EXT = /* @__PURE__ */ new Set(["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "avif", "heic", "heif", "tif", "tiff"]);
 var TEXT_EXT = /* @__PURE__ */ new Set(["md", "canvas", "base", "excalidraw", "html", "txt"]);
 async function findUnused(app) {
   const files = app.vault.getFiles();
@@ -2220,108 +9383,1781 @@ function fmtSize(n) {
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(0)} KB`;
   return `${(n / 1024 / 1024).toFixed(1)} MB`;
 }
-var CleanupModal = class extends import_obsidian8.Modal {
-  constructor(app) {
+
+// src/obsidian/move.ts
+var import_obsidian11 = require("obsidian");
+
+// src/core/relink.ts
+function parseRef(original) {
+  const w = /^!?\[\[([^\]|#^]*)/.exec(original);
+  if (w && original.startsWith("[[", original.startsWith("!") ? 1 : 0)) {
+    const from = original.indexOf("[[") + 2;
+    return { kind: "wiki", from, to: from + w[1].length, raw: w[1], angle: false };
+  }
+  const open = original.indexOf("](");
+  if (open < 0 || !/^!?\[/.test(original)) return null;
+  let i = open + 2;
+  while (original[i] === " ") i++;
+  if (original[i] === "<") {
+    const end = original.indexOf(">", i + 1);
+    if (end < 0) return null;
+    return { kind: "md", from: i + 1, to: end, raw: original.slice(i + 1, end), angle: true };
+  }
+  let j = i;
+  let depth = 0;
+  while (j < original.length) {
+    const c = original[j];
+    if (c === "(") depth++;
+    else if (c === ")") {
+      if (depth === 0) break;
+      depth--;
+    } else if (c === " " && depth === 0) break;
+    j++;
+  }
+  return { kind: "md", from: i, to: j, raw: original.slice(i, j), angle: false };
+}
+function encodeMdPath(path) {
+  return path.replace(/%/g, "%25").replace(/ /g, "%20").replace(/\(/g, "%28").replace(/\)/g, "%29").replace(/#/g, "%23").replace(/\^/g, "%5E");
+}
+function decodeMdPath(raw) {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+function replaceTarget(original, ref, target) {
+  const next2 = ref.kind === "wiki" || ref.angle ? target : encodeMdPath(target);
+  return original.slice(0, ref.from) + next2 + original.slice(ref.to);
+}
+function relativePath(fromFolder, to) {
+  const a = fromFolder ? fromFolder.split("/") : [];
+  const b = to.split("/");
+  let i = 0;
+  while (i < a.length && i < b.length - 1 && a[i] === b[i]) i++;
+  return [...a.slice(i).map(() => ".."), ...b.slice(i)].join("/");
+}
+function pathFor(written, oldPath, newPath, noteFolder) {
+  const old = written.replace(/^\.\//, "");
+  if (old === oldPath || old === "/" + oldPath) return (old.startsWith("/") ? "/" : "") + newPath;
+  const rel = relativePath(noteFolder, oldPath);
+  if (old === rel) return relativePath(noteFolder, newPath);
+  const oldName = oldPath.split("/").pop() ?? oldPath;
+  const newName = newPath.split("/").pop() ?? newPath;
+  if (old === oldName) return newName;
+  if (oldPath.endsWith("/" + old)) {
+    const drop = oldPath.length - old.length;
+    const head = oldPath.slice(0, drop);
+    if (newPath.startsWith(head)) return newPath.slice(drop);
+  }
+  return newPath;
+}
+function newTarget(ref, oldPath, newPath, noteFolder) {
+  return pathFor(ref.kind === "md" ? decodeMdPath(ref.raw) : ref.raw, oldPath, newPath, noteFolder);
+}
+function relinkCanvas(json, oldPath, newPath) {
+  let data;
+  try {
+    data = JSON.parse(json);
+  } catch {
+    return null;
+  }
+  const nodes = data?.nodes;
+  if (!Array.isArray(nodes)) return null;
+  let n = 0;
+  for (const node of nodes) {
+    if (node?.type === "file" && node.file === oldPath) {
+      node.file = newPath;
+      n++;
+    }
+  }
+  if (n === 0) return null;
+  return JSON.stringify(data, null, "	");
+}
+
+// src/obsidian/move.ts
+function collectRefs(app, file) {
+  const out = /* @__PURE__ */ new Map();
+  for (const [src, targets] of Object.entries(app.metadataCache.resolvedLinks)) {
+    if (!targets[file.path]) continue;
+    const cache = app.metadataCache.getCache(src);
+    if (!cache) continue;
+    const refs = [];
+    for (const r of [...cache.embeds ?? [], ...cache.links ?? []]) {
+      const linkpath = r.link.replace(/[#^].*$/, "");
+      const dest = app.metadataCache.getFirstLinkpathDest(decodeMdPath(linkpath), src);
+      if (dest !== file) continue;
+      refs.push({ start: r.position.start.offset, end: r.position.end.offset, original: r.original });
+    }
+    if (refs.length) out.set(src, refs);
+  }
+  return out;
+}
+function resolvable(app, target, src, file) {
+  return app.metadataCache.getFirstLinkpathDest(target.replace(/[#^].*$/, ""), src) === file;
+}
+function rewrite(app, text, refs, src, oldPath, file) {
+  const folder = folderOf(src);
+  let out = text;
+  for (const r of [...refs].sort((a, b) => b.start - a.start)) {
+    let at = out.slice(r.start, r.end) === r.original ? r.start : out.indexOf(r.original, Math.max(0, r.start - 200));
+    if (at < 0) at = out.indexOf(r.original);
+    if (at < 0) continue;
+    const ref = parseRef(r.original);
+    if (!ref) continue;
+    let target = newTarget(ref, oldPath, file.path, folder);
+    const check = ref.kind === "md" ? decodeMdPath(target) : target;
+    if (!resolvable(app, check, src, file)) target = file.path;
+    out = out.slice(0, at) + replaceTarget(r.original, ref, target) + out.slice(at + r.original.length);
+  }
+  return out;
+}
+async function moveImage(app, file, newPath) {
+  const target = (0, import_obsidian11.normalizePath)(newPath);
+  if (target === file.path) return 0;
+  const oldPath = file.path;
+  const refs = collectRefs(app, file);
+  const canvases = [];
+  for (const f of app.vault.getFiles()) {
+    if (f.extension !== "canvas") continue;
+    if ((await app.vault.cachedRead(f)).includes(JSON.stringify(oldPath).slice(1, -1))) canvases.push(f);
+  }
+  await ensureFolder(app, folderOf(target));
+  await app.vault.rename(file, target);
+  let n = 0;
+  for (const [src, list] of refs) {
+    const note = app.vault.getAbstractFileByPath(src);
+    if (!(note instanceof import_obsidian11.TFile)) continue;
+    let done = false;
+    app.workspace.iterateAllLeaves((l) => {
+      if (done || !(l.view instanceof import_obsidian11.MarkdownView) || l.view.file !== note) return;
+      const ed = l.view.editor;
+      const before = ed.getValue();
+      const after = rewrite(app, before, list, src, oldPath, file);
+      if (after !== before) {
+        const changes = diffRange(before, after);
+        ed.transaction({ changes: [{ from: ed.offsetToPos(changes.from), to: ed.offsetToPos(changes.to), text: changes.text }] });
+      }
+      done = true;
+    });
+    if (!done) await app.vault.process(note, (text) => rewrite(app, text, list, src, oldPath, file));
+    n++;
+  }
+  for (const c of canvases) {
+    let changed = false;
+    await app.vault.process(c, (json) => {
+      const next2 = relinkCanvas(json, oldPath, file.path);
+      changed = next2 !== null;
+      return next2 ?? json;
+    });
+    if (changed) n++;
+  }
+  return n;
+}
+function diffRange(a, b) {
+  let s = 0;
+  while (s < a.length && s < b.length && a[s] === b[s]) s++;
+  let ea = a.length;
+  let eb = b.length;
+  while (ea > s && eb > s && a[ea - 1] === b[eb - 1]) {
+    ea--;
+    eb--;
+  }
+  return { from: s, to: ea, text: b.slice(s, eb) };
+}
+
+// src/obsidian/batch.ts
+function filesIn(app, scope) {
+  const ok = (f) => canProcess(f.extension);
+  if (scope.kind === "files") return scope.files.filter(ok);
+  if (scope.kind === "note") {
+    const targets = app.metadataCache.resolvedLinks[scope.note.path] ?? {};
+    return Object.keys(targets).map((p) => app.vault.getAbstractFileByPath(p)).filter((f) => f instanceof import_obsidian12.TFile && ok(f));
+  }
+  const all = app.vault.getFiles().filter(ok);
+  if (scope.kind === "vault") return all;
+  const pre = scope.folder.replace(/\/+$/, "");
+  return pre ? all.filter((f) => f.path.startsWith(pre + "/")) : all;
+}
+async function isAnnotated(app, f) {
+  if (f.extension.toLowerCase() !== "png") return false;
+  try {
+    return readPngText(new Uint8Array(await app.vault.readBinary(f)), META_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+async function processOne(app, f, o) {
+  if (await isAnnotated(app, f)) return null;
+  const raw = new Uint8Array(await app.vault.readBinary(f));
+  const c = await convert(raw, f.extension, o);
+  if (!c.changed) return null;
+  const sameExt = c.ext === f.extension.toLowerCase() || c.ext === "jpg" && f.extension.toLowerCase() === "jpeg";
+  await overwriteKeepingTrash(app, f, c.bytes);
+  if (!sameExt) await moveImage(app, f, freePath(app, folderOf(f.path), f.basename, c.ext));
+  return raw.byteLength - c.bytes.byteLength;
+}
+async function runBatch(app, files, o, progress) {
+  const r = { done: 0, skipped: 0, failed: [], saved: 0 };
+  for (let i = 0; i < files.length; i++) {
+    if (progress && !progress(i, files.length)) break;
+    const f = files[i];
+    try {
+      const saved = await processOne(app, f, o);
+      if (saved === null) r.skipped++;
+      else {
+        r.done++;
+        r.saved += saved;
+      }
+    } catch (err) {
+      console.error("[gogoga-image] batch failed", f.path, err);
+      r.failed.push(f.path);
+    }
+  }
+  return r;
+}
+var BatchModal = class extends import_obsidian12.Modal {
+  constructor(app, defaults, scope, activeNote) {
     super(app);
-    this.files = [];
-    this.picked = /* @__PURE__ */ new Set();
-    this.busy = false;
+    this.activeNote = activeNote;
+    this.running = false;
+    this.cancelled = false;
+    /** 测试用 */
+    this.result = null;
+    this.o = { ...defaults, limit: { ...defaults.limit } };
+    this.target = scope ?? (activeNote ? { kind: "note", note: activeNote } : { kind: "vault" });
   }
   onOpen() {
-    this.modalEl.addClass("ggi-cleanup");
-    this.titleEl.setText(t.cleanupTitle);
-    this.contentEl.createDiv({ cls: "ggi-cl-status", text: t.cleanupScanning });
-    void findUnused(this.app).then((fs) => {
-      this.files = fs;
-      this.picked = new Set(fs.map((f) => f.path));
-      this.render();
-    });
+    this.modalEl.addClass("ggi-batch");
+    this.titleEl.setText(t.batchTitle);
+    this.render();
   }
   onClose() {
+    this.cancelled = true;
     this.contentEl.empty();
-  }
-  /** 测试用 */
-  state() {
-    return { files: this.files.map((f) => f.path), picked: [...this.picked] };
-  }
-  permanent() {
-    return this.app.vault.getConfig("trashOption") === "none";
   }
   render() {
     const c = this.contentEl;
     c.empty();
-    if (this.files.length === 0) {
-      c.createDiv({ cls: "ggi-cl-status", text: t.cleanupNone });
-      new import_obsidian8.Setting(c).addButton((b) => b.setButtonText(t.close).onClick(() => this.close()));
-      return;
-    }
-    const total = this.files.reduce((s, f) => s + f.stat.size, 0);
-    const head = c.createDiv({ cls: "ggi-cl-head" });
-    head.createDiv({ cls: "ggi-cl-status", text: t.cleanupFound(this.files.length, fmtSize(total)) });
-    const all = head.createEl("label", { cls: "ggi-cl-all" });
-    const allBox = all.createEl("input", { attr: { type: "checkbox" } });
-    all.appendText(t.cleanupAll);
-    const list = c.createDiv({ cls: "ggi-cl-list" });
-    const boxes = [];
-    const go = c.createDiv({ cls: "ggi-cl-foot" });
-    go.createDiv({ cls: "ggi-cl-hint", text: this.permanent() ? t.cleanupPermanentHint : t.cleanupTrashHint });
-    const cancel = go.createEl("button", { text: t.cancel, attr: { type: "button" } });
-    cancel.addEventListener("click", () => this.close());
-    const btn = go.createEl("button", { cls: "mod-warning ggi-cl-go", attr: { type: "button" } });
+    const count = c.createDiv({ cls: "ggi-batch-count" });
     const sync = () => {
-      const n = this.picked.size;
-      btn.setText(this.permanent() ? t.cleanupDelete(n) : t.cleanupTrash(n));
-      btn.disabled = n === 0;
-      allBox.checked = n === this.files.length;
-      allBox.indeterminate = n > 0 && n < this.files.length;
+      const n = filesIn(this.app, this.target).length;
+      count.setText(t.batchCount(n));
+      go.disabled = n === 0 || this.running;
     };
-    allBox.addEventListener("change", () => {
-      this.picked = allBox.checked ? new Set(this.files.map((f) => f.path)) : /* @__PURE__ */ new Set();
-      boxes.forEach((b) => b.checked = allBox.checked);
-      sync();
-    });
-    for (const f of this.files) {
-      const row = list.createEl("label", { cls: "ggi-cl-row" });
-      const box = row.createEl("input", { attr: { type: "checkbox", "data-path": f.path } });
-      box.checked = this.picked.has(f.path);
-      boxes.push(box);
-      box.addEventListener("change", () => {
-        if (box.checked) this.picked.add(f.path);
-        else this.picked.delete(f.path);
-        sync();
+    if (this.target.kind === "files") {
+      new import_obsidian12.Setting(c).setName(t.batchScope).setDesc(t.batchScopeFiles(this.target.files.length));
+    } else {
+      const folderRow = new import_obsidian12.Setting(c).setName(t.batchFolder).setClass("ggi-batch-folder");
+      new import_obsidian12.Setting(c).setName(t.batchScope).addDropdown((d) => {
+        if (this.activeNote) d.addOption("note", t.batchScopeNote(this.activeNote.basename));
+        d.addOption("folder", t.batchScopeFolder);
+        d.addOption("vault", t.batchScopeVault);
+        d.setValue(this.target.kind).onChange((v) => {
+          this.target = v === "note" && this.activeNote ? { kind: "note", note: this.activeNote } : v === "folder" ? { kind: "folder", folder: "" } : { kind: "vault" };
+          folderRow.settingEl.toggle(v === "folder");
+          sync();
+        });
+      }).settingEl.after(folderRow.settingEl);
+      const folders = this.app.vault.getAllLoadedFiles().filter((f) => f instanceof import_obsidian12.TFolder && !f.isRoot()).map((f) => f.path).sort();
+      folderRow.addDropdown((d) => {
+        d.addOption("", "/");
+        for (const p of folders) d.addOption(p, p);
+        d.setValue(this.target.kind === "folder" ? this.target.folder : "").onChange((v) => {
+          this.target = { kind: "folder", folder: v };
+          sync();
+        });
       });
-      row.createEl("img", { cls: "ggi-cl-thumb", attr: { src: this.app.vault.getResourcePath(f), loading: "lazy", alt: "" } });
-      const info = row.createDiv({ cls: "ggi-cl-info" });
-      const name = info.createEl("a", { cls: "ggi-cl-name", text: f.name, attr: { href: "#" } });
-      name.addEventListener("click", (e) => {
-        e.preventDefault();
-        void this.app.workspace.getLeaf("tab").openFile(f);
-      });
-      info.createDiv({ cls: "ggi-cl-path", text: `${f.parent?.path && f.parent.path !== "/" ? f.parent.path + " \xB7 " : ""}${fmtSize(f.stat.size)}` });
+      folderRow.settingEl.toggle(this.target.kind === "folder");
     }
-    btn.addEventListener("click", () => void this.trash());
+    let quality = null;
+    let lossy = null;
+    new import_obsidian12.Setting(c).setName(t.batchTarget).addDropdown(
+      (d) => d.addOptions({ off: t.batchKeepFormat, jpeg: "JPEG", webp: "WebP", png: "PNG" }).setValue(this.o.target).onChange((v) => {
+        this.o.target = v;
+        quality?.settingEl.toggle(v === "jpeg" || v === "webp");
+        lossy?.settingEl.toggle(v !== "off");
+      })
+    );
+    quality = new import_obsidian12.Setting(c).setName(t.settingsQuality).addSlider(
+      (s) => s.setLimits(10, 100, 1).setValue(this.o.quality).setDynamicTooltip().onChange((v) => this.o.quality = v)
+    );
+    quality.settingEl.toggle(this.o.target === "jpeg" || this.o.target === "webp");
+    lossy = new import_obsidian12.Setting(c).setName(t.settingsLossy).addToggle((tg) => tg.setValue(this.o.lossy).onChange((v) => this.o.lossy = v));
+    lossy.settingEl.toggle(this.o.target !== "off");
+    let px = null;
+    new import_obsidian12.Setting(c).setName(t.settingsLimit).addDropdown(
+      (d) => d.addOptions({ off: t.limitOff, long: t.limitLong, width: t.limitWidth, height: t.limitHeight }).setValue(this.o.limit.mode).onChange((v) => {
+        this.o.limit.mode = v;
+        if (px) px.disabled = v === "off";
+      })
+    ).addText((tx) => {
+      px = tx.inputEl;
+      tx.inputEl.type = "number";
+      tx.inputEl.min = "16";
+      tx.inputEl.addClass("ggi-batch-px");
+      tx.inputEl.disabled = this.o.limit.mode === "off";
+      tx.setValue(String(this.o.limit.px)).onChange((v) => {
+        const n = Math.round(Number(v));
+        if (n >= 16) this.o.limit.px = n;
+      });
+    });
+    c.createDiv({ cls: "ggi-batch-hint", text: t.batchHint });
+    const bar = c.createDiv({ cls: "ggi-batch-progress" });
+    bar.hide();
+    const foot = c.createDiv({ cls: "ggi-batch-foot" });
+    const cancel = foot.createEl("button", { text: t.cancel, attr: { type: "button" } });
+    cancel.addEventListener("click", () => {
+      if (this.running) this.cancelled = true;
+      else this.close();
+    });
+    const go = foot.createEl("button", { cls: "mod-cta ggi-batch-go", text: t.batchGo, attr: { type: "button" } });
+    go.addEventListener("click", () => void this.run(bar, go, cancel));
     sync();
   }
-  async trash() {
-    if (this.busy) return;
-    this.busy = true;
-    let n = 0;
-    for (const f of this.files) {
-      if (!this.picked.has(f.path)) continue;
-      try {
-        await this.app.fileManager.trashFile(f);
-        n++;
-      } catch (err) {
-        console.error("[gogoga-image] trash failed", f.path, err);
-      }
+  async run(bar, go, cancel) {
+    if (this.running) return;
+    const files = filesIn(this.app, this.target);
+    if (files.length === 0) return;
+    if (this.o.target === "off" && this.o.limit.mode === "off" && !files.some((f) => /^(heic|heif|tiff?)$/i.test(f.extension))) {
+      new import_obsidian12.Notice(t.batchNothing);
+      return;
     }
-    new import_obsidian8.Notice(this.permanent() ? t.cleanupDeleted(n) : t.cleanupTrashed(n));
+    this.running = true;
+    this.cancelled = false;
+    go.disabled = true;
+    cancel.setText(t.batchStop);
+    bar.show();
+    const r = await runBatch(this.app, files, this.o, (i, n) => {
+      bar.setText(t.batchProgress(i + 1, n));
+      return !this.cancelled;
+    });
+    this.result = r;
+    this.running = false;
+    const msg = [t.batchDone(r.done, fmtSize(Math.max(0, r.saved))), r.skipped ? t.batchSkipped(r.skipped) : "", r.failed.length ? t.batchFailed(r.failed.length) : ""].filter(Boolean).join("\n");
+    new import_obsidian12.Notice(msg + (r.failed.length ? "\n" + r.failed.slice(0, 8).join("\n") : ""), r.failed.length ? 12e3 : 6e3);
     this.close();
   }
 };
 
+// src/obsidian/library.ts
+var import_obsidian15 = require("obsidian");
+
+// src/core/image-viewer.ts
+var FILL = 0.92;
+var LONG_RATIO = 2.5;
+var READABLE = 480;
+var OPEN_GUARD = 400;
+function fitScale(s) {
+  return Math.min(1, s.vw * FILL / s.iw, s.vh * FILL / s.ih);
+}
+function clampView(v, s) {
+  const axis = (pos, size, win) => {
+    const edge = win * (1 - FILL) / 2;
+    return size <= win * FILL ? (win - size) / 2 : Math.min(edge, Math.max(win - edge - size, pos));
+  };
+  return { k: v.k, x: axis(v.x, s.iw * v.k, s.vw), y: axis(v.y, s.ih * v.k, s.vh) };
+}
+function initialView(s) {
+  const fit = fitScale(s);
+  const tall = s.ih >= s.iw;
+  const short = tall ? s.iw : s.ih;
+  const long = tall ? s.ih : s.iw;
+  const room = (tall ? s.vw : s.vh) * FILL;
+  const readable = Math.min(short, READABLE, room);
+  if (long / short < LONG_RATIO || short * fit >= readable * 0.6) return clampView({ x: 0, y: 0, k: fit }, s);
+  return clampView({ x: s.vw, y: s.vh, k: Math.min(1, room / short) }, s);
+}
+function zoomView(v, s, factor, px, py) {
+  const fit = fitScale(s);
+  const k = Math.min(Math.max(4, fit * 8), Math.max(fit, v.k * factor));
+  const f = k / v.k;
+  return clampView({ k, x: px - (px - v.x) * f, y: py - (py - v.y) * f }, s);
+}
+function toggleView(v, s, px, py) {
+  const fit = fitScale(s);
+  const target = fit < 0.999 ? 1 : 2;
+  return zoomView(v, s, (Math.abs(v.k - target) < 1e-3 ? fit : target) / v.k, px, py);
+}
+function wheelFactor(deltaY, deltaMode, ctrl) {
+  const px = deltaMode === 1 ? deltaY * 33 : deltaMode === 2 ? deltaY * 100 : deltaY;
+  const pinch = ctrl && Math.abs(px) < 40;
+  return Math.exp(-Math.min(100, Math.max(-100, px)) * (pinch ? 0.01 : 18e-4));
+}
+function navKey(key) {
+  if (key === "ArrowLeft" || key === "ArrowUp" || key === "PageUp") return -1;
+  if (key === "ArrowRight" || key === "ArrowDown" || key === "PageDown") return 1;
+  return 0;
+}
+function swipeDir(dx, dy) {
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return 0;
+  return dx < 0 ? 1 : -1;
+}
+function openImageViewer(img, cls, closeLabel, onClose, gallery) {
+  const doc = img.ownerDocument;
+  const win = doc.defaultView;
+  const box = doc.body.appendChild(doc.createElement("div"));
+  box.className = cls;
+  box.dataset.ignoreSwipe = "true";
+  const big = box.appendChild(doc.createElement("img"));
+  big.alt = img.alt;
+  big.draggable = false;
+  const x = box.appendChild(doc.createElement("button"));
+  x.type = "button";
+  x.className = `${cls}-close`;
+  x.textContent = "\xD7";
+  x.setAttribute("aria-label", closeLabel);
+  const items = gallery && gallery.items.length > 1 ? gallery.items : null;
+  let index = items ? Math.min(items.length - 1, Math.max(0, gallery.index)) : 0;
+  const navBtn = (dir) => {
+    const b = box.appendChild(doc.createElement("button"));
+    b.type = "button";
+    b.className = `${cls}-nav ${cls}-${dir < 0 ? "prev" : "next"}`;
+    b.textContent = dir < 0 ? "\u2039" : "\u203A";
+    return b;
+  };
+  const prev = items ? navBtn(-1) : null;
+  const next2 = items ? navBtn(1) : null;
+  const count = items ? box.appendChild(doc.createElement("div")) : null;
+  if (count) count.className = `${cls}-count`;
+  const isButton = (t2) => [x, prev, next2].some((b) => b && b.contains(t2));
+  let view = null;
+  let closed = false;
+  const opened = win.performance.now();
+  const points = /* @__PURE__ */ new Map();
+  let moved = false;
+  let start = { x: 0, y: 0 };
+  let multi = false;
+  let lastTap = { t: -Infinity, x: 0, y: 0 };
+  const size = () => ({ iw: big.naturalWidth, ih: big.naturalHeight, vw: box.clientWidth || win.innerWidth, vh: box.clientHeight || win.innerHeight });
+  const show = (v) => {
+    view = v;
+    const s = size();
+    for (const [name, n] of [["--iv-x", v.x], ["--iv-y", v.y], ["--iv-w", s.iw * v.k], ["--iv-h", s.ih * v.k]]) box.style.setProperty(name, `${n}px`);
+    box.classList.toggle("is-pannable", s.iw * v.k > s.vw * FILL + 1 || s.ih * v.k > s.vh * FILL + 1);
+  };
+  const ready = () => {
+    if (closed || view || !big.naturalWidth || !big.naturalHeight) return;
+    box.classList.add("is-ready");
+    show(initialView(size()));
+  };
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    box.remove();
+    doc.removeEventListener("keydown", onKey, true);
+    win.removeEventListener("resize", onResize);
+    onClose?.();
+  };
+  const go = (dir) => {
+    if (!items) return;
+    const i = Math.min(items.length - 1, Math.max(0, index + dir));
+    if (i === index) return;
+    index = i;
+    view = null;
+    box.classList.remove("is-ready", "is-pannable", "is-dragging");
+    big.alt = items[i].alt;
+    big.src = items[i].src;
+    syncNav();
+    if (big.complete) ready();
+  };
+  const syncNav = () => {
+    if (!items) return;
+    prev.disabled = index === 0;
+    next2.disabled = index === items.length - 1;
+    count.textContent = `${index + 1} / ${items.length}`;
+  };
+  const onKey = (ev) => {
+    const dir = navKey(ev.key);
+    if (dir && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      go(dir);
+      return;
+    }
+    if (ev.key !== "Escape") return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    close();
+  };
+  const onResize = () => {
+    if (!view) return;
+    const s = size();
+    show(clampView({ ...view, k: Math.max(fitScale(s), view.k) }, s));
+  };
+  box.addEventListener(
+    "wheel",
+    (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (view) show(zoomView(view, size(), wheelFactor(ev.deltaY, ev.deltaMode, ev.ctrlKey), ev.clientX, ev.clientY));
+    },
+    { passive: false }
+  );
+  box.addEventListener("pointerdown", (ev) => {
+    ev.stopPropagation();
+    if (ev.button !== 0) return;
+    if (isButton(ev.target)) return;
+    if (ev.isPrimary) {
+      points.clear();
+      moved = false;
+      multi = false;
+      start = { x: ev.clientX, y: ev.clientY };
+    } else {
+      moved = true;
+      multi = true;
+    }
+    points.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    box.setPointerCapture(ev.pointerId);
+  });
+  box.addEventListener("pointermove", (ev) => {
+    ev.stopPropagation();
+    const p = points.get(ev.pointerId);
+    if (!p) return;
+    const before = [...points.values()].map((q) => ({ ...q }));
+    p.x = ev.clientX;
+    p.y = ev.clientY;
+    const after = [...points.values()];
+    if (after.length >= 2) {
+      const [a, b] = before;
+      const [c, d] = after;
+      const from = Math.hypot(a.x - b.x, a.y - b.y);
+      const to = Math.hypot(c.x - d.x, c.y - d.y);
+      if (!view || !from || !to) return;
+      const mx = (c.x + d.x) / 2;
+      const my = (c.y + d.y) / 2;
+      const s = size();
+      const z = zoomView(view, s, to / from, mx, my);
+      show(clampView({ ...z, x: z.x + mx - (a.x + b.x) / 2, y: z.y + my - (a.y + b.y) / 2 }, s));
+      return;
+    }
+    if (!moved) {
+      if (Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < (ev.pointerType === "mouse" ? 4 : 10)) {
+        p.x = before[0].x;
+        p.y = before[0].y;
+        return;
+      }
+      moved = true;
+      box.classList.add("is-dragging");
+    }
+    if (view) show(clampView({ ...view, x: view.x + p.x - before[0].x, y: view.y + p.y - before[0].y }, size()));
+  });
+  const up = (ev) => {
+    ev.stopPropagation();
+    points.delete(ev.pointerId);
+    if (!points.size) box.classList.remove("is-dragging");
+  };
+  box.addEventListener("pointerup", (ev) => {
+    const had = points.has(ev.pointerId);
+    up(ev);
+    if (!items || !had || points.size || multi || !moved || !view) return;
+    const s = size();
+    if (s.iw * view.k > s.vw * FILL + 1) return;
+    const dir = swipeDir(ev.clientX - start.x, ev.clientY - start.y);
+    if (dir) go(dir);
+  });
+  box.addEventListener("pointercancel", (ev) => {
+    moved = true;
+    up(ev);
+  });
+  box.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    const now = win.performance.now();
+    if (now - opened < OPEN_GUARD) return;
+    if (x.contains(ev.target)) {
+      close();
+      return;
+    }
+    if (prev?.contains(ev.target) || next2?.contains(ev.target)) {
+      go(prev.contains(ev.target) ? -1 : 1);
+      return;
+    }
+    if (moved) return;
+    const r = big.getBoundingClientRect();
+    if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) {
+      close();
+      return;
+    }
+    if (now - lastTap.t < 350 && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < 30) {
+      lastTap.t = -Infinity;
+      if (view) show(toggleView(view, size(), ev.clientX, ev.clientY));
+    } else lastTap = { t: now, x: ev.clientX, y: ev.clientY };
+  });
+  box.addEventListener("dblclick", (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+  });
+  doc.addEventListener("keydown", onKey, true);
+  win.addEventListener("resize", onResize);
+  big.addEventListener("load", ready);
+  big.src = img.dataset.full || img.currentSrc || img.src;
+  syncNav();
+  if (big.complete) ready();
+  return { el: box, close };
+}
+
+// src/obsidian/tiles.ts
+var import_obsidian13 = require("obsidian");
+var SIDE = 320;
+var PARALLEL = 3;
+var S4 = null;
+async function initTiles(app, pluginDir) {
+  const dir = (0, import_obsidian13.normalizePath)(`${pluginDir}/cache/tiles`);
+  S4 = { app, dir, have: /* @__PURE__ */ new Map(), queue: [], running: 0, waiting: /* @__PURE__ */ new Map() };
+  try {
+    const a = app.vault.adapter;
+    if (!await a.exists(dir)) await a.mkdir(dir);
+    for (const p of (await a.list(dir)).files) {
+      const m = /([^/]+)-(\d+)x(\d+)\.webp$/.exec(p);
+      if (m) S4.have.set(m[1], [Number(m[2]), Number(m[3])]);
+    }
+  } catch (err) {
+    console.warn("[gogoga-image] tile cache unavailable", err);
+  }
+}
+function stopTiles() {
+  S4 = null;
+}
+function tilePath(key, w, h) {
+  return `${S4.dir}/${key}-${w}x${h}.webp`;
+}
+function cachedTile(f) {
+  if (!S4) return null;
+  const key = cacheKey(f);
+  const d = S4.have.get(key);
+  return d ? { url: S4.app.vault.adapter.getResourcePath(tilePath(key, d[0], d[1])), w: d[0], h: d[1] } : null;
+}
+function knownSize(f) {
+  return S4?.have.get(cacheKey(f)) ?? null;
+}
+function tile(f) {
+  const c = cachedTile(f);
+  if (c || !S4) return Promise.resolve(c);
+  const s = S4;
+  const key = cacheKey(f);
+  const w = s.waiting.get(key);
+  if (w) return w;
+  const p = new Promise((done) => {
+    s.queue.push({ f, key, done });
+    pump();
+  });
+  s.waiting.set(key, p);
+  void p.finally(() => s.waiting.delete(key));
+  return p;
+}
+function cancelTile(f) {
+  if (!S4) return;
+  const key = cacheKey(f);
+  const i = S4.queue.findIndex((q) => q.key === key);
+  if (i >= 0) S4.queue.splice(i, 1)[0].done(null);
+}
+function pump() {
+  const s = S4;
+  if (!s) return;
+  while (s.running < PARALLEL && s.queue.length) {
+    const job = s.queue.shift();
+    s.running++;
+    void make(s, job.f, job.key).then(job.done, () => job.done(null)).finally(() => {
+      s.running--;
+      pump();
+    });
+  }
+}
+async function decodeAny(app, f) {
+  const bytes = await app.vault.readBinary(f);
+  const ext = f.extension.toLowerCase();
+  if (isUndisplayable(ext)) return decode(new Uint8Array(bytes), ext);
+  if (ext === "svg") {
+    const url = URL.createObjectURL(new Blob([bytes], { type: "image/svg+xml" }));
+    try {
+      const img = new Image();
+      await new Promise((ok, bad) => {
+        img.onload = () => ok();
+        img.onerror = () => bad(new Error("svg decode failed"));
+        img.src = url;
+      });
+      return { src: img, w: img.naturalWidth || 300, h: img.naturalHeight || 150 };
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+  const bmp = await createImageBitmap(new Blob([bytes]));
+  return { src: bmp, w: bmp.width, h: bmp.height, close: () => bmp.close() };
+}
+async function make(s, f, key) {
+  try {
+    const d = await decodeAny(s.app, f);
+    const k = Math.min(1, SIDE / Math.max(d.w, d.h));
+    const w = Math.max(1, Math.round(d.w * k));
+    const h = Math.max(1, Math.round(d.h * k));
+    const c = createEl("canvas");
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext("2d");
+    if (!ctx) return null;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(d.src, 0, 0, w, h);
+    d.close?.();
+    const blob = await new Promise((r) => c.toBlob(r, "image/webp", 0.8));
+    if (!blob || S4 !== s) return null;
+    await s.app.vault.adapter.writeBinary(tilePath(key, d.w, d.h), await blob.arrayBuffer());
+    s.have.set(key, [d.w, d.h]);
+    return { url: s.app.vault.adapter.getResourcePath(tilePath(key, d.w, d.h)), w: d.w, h: d.h };
+  } catch (err) {
+    console.warn("[gogoga-image] tile failed", f.path, err);
+    return null;
+  }
+}
+async function pruneTiles(all = false) {
+  const s = S4;
+  if (!s) return 0;
+  const live = /* @__PURE__ */ new Set();
+  if (!all) for (const f of s.app.vault.getFiles()) live.add(cacheKey(f));
+  let n = 0;
+  for (const [key, d] of [...s.have]) {
+    if (live.has(key)) continue;
+    try {
+      await s.app.vault.adapter.remove(tilePath(key, d[0], d[1]));
+      n++;
+    } catch {
+    }
+    s.have.delete(key);
+  }
+  return n;
+}
+function tileCount() {
+  return S4?.have.size ?? 0;
+}
+
+// src/obsidian/grid.ts
+var HOLD_MS = 450;
+var GAP = 10;
+var LABEL = 38;
+var HEAD = 34;
+var ImageGrid = class {
+  constructor(parent, opts) {
+    this.opts = opts;
+    this.entries = [];
+    this.rows = [];
+    this.cols = 1;
+    this.size = 0;
+    /** 这次按下已经算长按了：接下来的 click 不算 */
+    this.held = false;
+    /** 最近一次按下是不是触屏（长按后格子会重画，换了元素，所以记在这里） */
+    this.touch = false;
+    this.shown = /* @__PURE__ */ new Map();
+    this.raf = 0;
+    this.el = parent.createDiv({ cls: "ggi-grid" });
+    this.inner = this.el.createDiv({ cls: "ggi-grid-inner" });
+    this.el.addEventListener("scroll", () => this.schedule());
+    this.ro = new ResizeObserver(() => this.relayout());
+    this.ro.observe(this.el);
+  }
+  destroy() {
+    this.ro.disconnect();
+    if (this.raf) window.cancelAnimationFrame(this.raf);
+    this.el.remove();
+  }
+  setEntries(entries) {
+    this.entries = entries;
+    this.relayout(true);
+  }
+  /** 选中状态变了：重画看得见的格子 */
+  refresh() {
+    for (const [, el] of this.shown) el.remove();
+    this.shown.clear();
+    this.draw();
+  }
+  /** 现在列出的图（测试用） */
+  files() {
+    return this.entries.flatMap((e) => e.kind === "img" ? [e.file] : []);
+  }
+  scrollTo(f) {
+    const r = this.rows.find((x) => x.files?.includes(f));
+    if (!r) return;
+    if (r.top < this.el.scrollTop) this.el.scrollTop = r.top;
+    else if (r.top + r.h > this.el.scrollTop + this.el.clientHeight) this.el.scrollTop = r.top + r.h - this.el.clientHeight;
+  }
+  schedule() {
+    if (this.raf) return;
+    this.raf = window.requestAnimationFrame(() => {
+      this.raf = 0;
+      this.draw();
+    });
+  }
+  relayout(force = false) {
+    const w = this.el.clientWidth - 2 * GAP;
+    const cols = Math.max(1, Math.floor((w + GAP) / (this.opts.tile + GAP)));
+    const size = Math.max(this.opts.tile, Math.floor((w - (cols - 1) * GAP) / cols));
+    if (!force && cols === this.cols && size === this.size && this.rows.length) return this.schedule();
+    this.cols = cols;
+    this.size = size;
+    const rows = [];
+    let top = GAP;
+    let cur = [];
+    const flush = () => {
+      if (!cur.length) return;
+      rows.push({ top, h: size + LABEL, files: cur });
+      top += size + LABEL + GAP;
+      cur = [];
+    };
+    for (const e of this.entries) {
+      if (e.kind === "head") {
+        flush();
+        rows.push({ top, h: HEAD, head: { text: e.text, count: e.count } });
+        top += HEAD;
+      } else {
+        cur.push(e.file);
+        if (cur.length === cols) flush();
+      }
+    }
+    flush();
+    this.rows = rows;
+    this.inner.style.height = `${top}px`;
+    this.refresh();
+  }
+  draw() {
+    const top = this.el.scrollTop - this.el.clientHeight;
+    const bottom = this.el.scrollTop + this.el.clientHeight * 2;
+    let lo = 0;
+    let hi = this.rows.length;
+    while (lo < hi) {
+      const m = lo + hi >> 1;
+      if (this.rows[m].top + this.rows[m].h < top) lo = m + 1;
+      else hi = m;
+    }
+    const want = /* @__PURE__ */ new Set();
+    for (let i = lo; i < this.rows.length && this.rows[i].top <= bottom; i++) want.add(i);
+    for (const [i, el] of this.shown) {
+      if (want.has(i)) continue;
+      el.remove();
+      this.shown.delete(i);
+      for (const f of this.rows[i]?.files ?? []) cancelTile(f);
+    }
+    for (const i of want) if (!this.shown.has(i)) this.shown.set(i, this.makeRow(this.rows[i]));
+  }
+  makeRow(r) {
+    const row = this.inner.createDiv({ cls: r.head ? "ggi-grid-head" : "ggi-grid-row" });
+    row.style.top = `${r.top}px`;
+    row.style.height = `${r.h}px`;
+    if (r.head) {
+      row.createSpan({ text: r.head.text });
+      row.createSpan({ cls: "ggi-grid-head-n", text: String(r.head.count) });
+      return row;
+    }
+    row.style.gridTemplateColumns = `repeat(${this.cols}, ${this.size}px)`;
+    for (const f of r.files ?? []) this.makeTile(row, f);
+    return row;
+  }
+  makeTile(row, f) {
+    const o = this.opts;
+    const el = row.createDiv({ cls: "ggi-tile", attr: { "data-path": f.path, title: f.path } });
+    el.toggleClass("is-selected", o.selected(f));
+    const box = el.createDiv({ cls: "ggi-tile-img" });
+    box.style.height = `${this.size}px`;
+    const img = box.createEl("img", { attr: { alt: "", draggable: "false" } });
+    const c = cachedTile(f);
+    if (c) img.src = c.url;
+    else {
+      box.addClass("is-loading");
+      void tile(f).then((tl) => {
+        box.removeClass("is-loading");
+        if (tl && img.isConnected) img.src = tl.url;
+        else if (!tl) box.addClass("is-broken");
+        if (tl && o.sub && sub.isConnected) sub.setText(o.sub(f));
+      });
+    }
+    const n = o.order?.(f);
+    if (n) el.createDiv({ cls: "ggi-tile-n", text: String(n) });
+    const mark = o.mark?.(f);
+    if (mark) el.createDiv({ cls: "ggi-tile-mark", text: mark });
+    el.createDiv({ cls: "ggi-tile-name", text: f.name });
+    const sub = el.createDiv({ cls: "ggi-tile-sub", text: o.sub?.(f) ?? "" });
+    el.addEventListener("click", (e) => {
+      if (this.held) {
+        this.held = false;
+        return;
+      }
+      o.onClick(f, e);
+    });
+    if (o.onDblClick) el.addEventListener("dblclick", () => o.onDblClick(f));
+    let timer = 0;
+    let x0 = 0;
+    let y0 = 0;
+    const stop = () => {
+      window.clearTimeout(timer);
+      timer = 0;
+    };
+    const hold = () => {
+      stop();
+      if (this.held) return;
+      this.held = true;
+      o.onLongPress(f);
+    };
+    if (o.onLongPress) {
+      el.addEventListener("pointerdown", (e) => {
+        this.touch = e.pointerType === "touch" || e.pointerType === "pen";
+        this.held = false;
+        if (!this.touch) return;
+        x0 = e.clientX;
+        y0 = e.clientY;
+        timer = window.setTimeout(hold, HOLD_MS);
+      });
+      el.addEventListener("pointermove", (e) => {
+        if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop();
+      });
+      el.addEventListener("pointerup", stop);
+      el.addEventListener("pointercancel", stop);
+      el.addEventListener("touchend", (e) => {
+        if (this.held && e.cancelable) e.preventDefault();
+      });
+    }
+    if (o.onContext || o.onLongPress)
+      el.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        if (o.onLongPress && this.touch) {
+          if (!this.held) hold();
+          return;
+        }
+        o.onContext?.(f, e);
+      });
+  }
+};
+
+// src/obsidian/insert-modal.ts
+var import_obsidian14 = require("obsidian");
+var InsertModal = class extends import_obsidian14.Modal {
+  constructor(app, mv, preset = [], picked0 = false) {
+    super(app);
+    this.mv = mv;
+    this.picked0 = picked0;
+    this.a = "left";
+    this.wrap = null;
+    this.cap = "";
+    this.grid = null;
+    this.q = "";
+    this.segs = [];
+    this.picked = preset.slice();
+  }
+  /** 测试用 */
+  state() {
+    return { picked: this.picked.map((f) => f.path), a: this.a, wrap: this.wrap, cap: this.cap, shown: this.grid?.files().map((f) => f.path) ?? [] };
+  }
+  /** 测试用 */
+  set(o) {
+    if (o.picked) this.picked = o.picked.map((p) => this.app.vault.getFileByPath(p)).filter((f) => !!f);
+    if (o.a) this.a = o.a;
+    if (o.wrap !== void 0) this.wrap = o.wrap;
+    if (o.cap !== void 0) this.cap = o.cap;
+    this.sync();
+  }
+  onOpen() {
+    this.modalEl.addClass("ggi-insert");
+    if (this.picked0) this.modalEl.addClass("is-picked");
+    if (import_obsidian14.Platform.isPhone) this.modalEl.addClass("is-phone");
+    this.titleEl.setText(t.insertTitle);
+    const c = this.contentEl;
+    if (!this.picked0) {
+      const search = c.createEl("input", { cls: "ggi-insert-search", attr: { type: "search", placeholder: t.librarySearch, spellcheck: "false" } });
+      search.addEventListener("input", () => {
+        this.q = search.value;
+        this.fill();
+      });
+      this.grid = new ImageGrid(c, {
+        tile: import_obsidian14.Platform.isPhone ? 96 : 120,
+        selected: (f) => this.picked.includes(f),
+        order: (f) => {
+          const i = this.picked.indexOf(f);
+          return i >= 0 && this.picked.length > 1 ? i + 1 : null;
+        },
+        sub: (f) => {
+          const d = knownSize(f);
+          return (d ? `${d[0]}\xD7${d[1]} \xB7 ` : "") + fmtSize(f.stat.size);
+        },
+        onClick: (f) => {
+          const i = this.picked.indexOf(f);
+          if (i >= 0) this.picked.splice(i, 1);
+          else this.picked.push(f);
+          this.sync();
+        },
+        onDblClick: (f) => {
+          if (!this.picked.includes(f)) this.picked.push(f);
+          this.insert();
+        }
+      });
+      this.grid.el.addClass("ggi-insert-grid");
+      if (!import_obsidian14.Platform.isMobile) window.setTimeout(() => search.focus(), 0);
+    }
+    const opts = c.createDiv({ cls: "ggi-insert-opts" });
+    const seg = (label, items, get, set) => {
+      const row = opts.createDiv({ cls: "ggi-insert-row" });
+      row.createSpan({ cls: "ggi-insert-label", text: label });
+      const g = row.createDiv({ cls: "ggi-seg" });
+      for (const [v, text, icon] of items) {
+        const b = g.createEl("button", { cls: "ggi-seg-btn", attr: { type: "button", "data-v": v, "aria-label": text } });
+        if (icon) (0, import_obsidian14.setIcon)(b, icon);
+        else b.setText(text);
+        b.addEventListener("click", () => {
+          set(v);
+          this.sync();
+        });
+      }
+      this.segs.push({ row, get });
+      return row;
+    };
+    seg(
+      t.insertAlign,
+      [
+        ["left", t.alignLeft, "align-left"],
+        ["center", t.alignCenter, "align-center"],
+        ["right", t.alignRight, "align-right"]
+      ],
+      () => this.wrap ? "" : this.a,
+      (v) => {
+        this.a = v;
+        this.wrap = null;
+      }
+    ).addClass("ggi-insert-align");
+    this.wrapRow = seg(
+      t.insertWrap,
+      [
+        ["none", t.unwrap, ""],
+        ["left", t.wrapLeft, "panel-left"],
+        ["right", t.wrapRight, "panel-right"]
+      ],
+      () => this.wrap ?? "none",
+      (v) => this.wrap = v === "none" ? null : v
+    );
+    this.wrapRow.addClass("ggi-insert-wrap");
+    const capRow = opts.createDiv({ cls: "ggi-insert-row" });
+    capRow.createSpan({ cls: "ggi-insert-label", text: t.caption });
+    const cap = capRow.createEl("input", { cls: "ggi-insert-cap", attr: { type: "text", placeholder: t.insertCapPlaceholder } });
+    cap.value = this.cap;
+    cap.addEventListener("input", () => this.cap = cap.value);
+    const foot = c.createDiv({ cls: "ggi-insert-foot" });
+    foot.createDiv({ cls: "ggi-insert-hint", text: t.insertHint(ROW_MAX) });
+    foot.createEl("button", { text: t.cancel, attr: { type: "button" } }).addEventListener("click", () => this.close());
+    this.go = foot.createEl("button", { cls: "mod-cta ggi-insert-go", attr: { type: "button" } });
+    this.go.addEventListener("click", () => this.insert());
+    this.scope.register(["Mod"], "Enter", (e) => {
+      e.preventDefault();
+      this.insert();
+      return false;
+    });
+    if (this.picked0) {
+      this.scope.register([], "Enter", (e) => {
+        if (e.isComposing) return true;
+        e.preventDefault();
+        this.insert();
+        return false;
+      });
+      if (!import_obsidian14.Platform.isMobile) window.setTimeout(() => cap.focus(), 0);
+    }
+    this.fill();
+    this.sync();
+  }
+  onClose() {
+    this.grid?.destroy();
+    this.contentEl.empty();
+  }
+  fill() {
+    if (!this.grid) return;
+    const words = this.q.toLowerCase().split(/\s+/).filter(Boolean);
+    const fs = this.app.vault.getFiles().filter((f) => IMAGE_EXT.has(f.extension.toLowerCase()) && !/^(heic|heif|tiff?)$/i.test(f.extension)).filter((f) => words.every((w) => f.path.toLowerCase().includes(w))).sort((a, b) => b.stat.mtime - a.stat.mtime);
+    this.grid.setEntries(fs.map((file) => ({ kind: "img", file })));
+  }
+  sync() {
+    const n = this.picked.length;
+    this.go.setText(n > 1 ? t.insertGoN(n) : t.insertGo);
+    this.go.disabled = n === 0;
+    this.wrapRow.toggle(n <= 1);
+    if (n > 1) this.wrap = null;
+    for (const { row, get } of this.segs) {
+      const v = get();
+      for (const b of Array.from(row.querySelectorAll(".ggi-seg-btn"))) b.toggleClass("is-active", b.dataset.v === v);
+    }
+    this.grid?.refresh();
+  }
+  insert() {
+    if (!this.picked.length) return;
+    const note = this.mv.file;
+    if (!note) return void new import_obsidian14.Notice(t.libraryNoNote);
+    const links = this.picked.map((f) => "!" + this.app.fileManager.generateMarkdownLink(f, note.path));
+    const lines = buildInsert(links, { a: this.wrap ? void 0 : this.a, wrap: this.wrap ?? void 0, cap: this.cap });
+    insertLines(this.mv.editor, lines);
+    this.close();
+    void this.app.workspace.revealLeaf(this.mv.leaf).then(() => {
+      this.app.workspace.setActiveLeaf(this.mv.leaf, { focus: !import_obsidian14.Platform.isMobile });
+      if (!import_obsidian14.Platform.isMobile) this.mv.editor.focus();
+    });
+  }
+};
+function insertLines(editor, lines) {
+  const from = editor.getCursor("from");
+  const to = editor.getCursor("to");
+  const before = editor.getLine(from.line).slice(0, from.ch);
+  const after = editor.getLine(to.line).slice(to.ch);
+  editor.replaceSelection((before.trim() ? "\n" : "") + lines.join("\n") + (after.trim() ? "\n" : ""));
+}
+
+// src/obsidian/library.ts
+var LIBRARY_VIEW = "gogoga-image-library";
+var NOTE_OPT = "\0note";
+function noteImages(app, note) {
+  const cache = app.metadataCache.getFileCache(note);
+  const refs = [...cache?.embeds ?? [], ...cache?.links ?? []].sort((a, b) => a.position.start.offset - b.position.start.offset);
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const r of refs) {
+    const f = app.metadataCache.getFirstLinkpathDest(r.link.replace(/[#^].*$/, ""), note.path);
+    if (!f || seen.has(f.path) || !IMAGE_EXT.has(f.extension.toLowerCase())) continue;
+    seen.add(f.path);
+    out.push(f);
+  }
+  return out;
+}
+function allImages(app) {
+  return app.vault.getFiles().filter((f) => IMAGE_EXT.has(f.extension.toLowerCase()));
+}
+function refsOf(app, f) {
+  const out = [];
+  for (const [src, targets] of Object.entries(app.metadataCache.resolvedLinks)) {
+    if (!targets[f.path]) continue;
+    const note = app.vault.getAbstractFileByPath(src);
+    if (!(note instanceof import_obsidian15.TFile)) continue;
+    const cache = app.metadataCache.getFileCache(note);
+    const lines = /* @__PURE__ */ new Set();
+    for (const r of [...cache?.embeds ?? [], ...cache?.links ?? []]) {
+      const dest = app.metadataCache.getFirstLinkpathDest(r.link.replace(/[#^].*$/, ""), src);
+      if (dest === f) lines.add(r.position.start.line);
+    }
+    if (lines.size === 0) out.push({ note, line: 0 });
+    for (const line of [...lines].sort((a, b) => a - b)) out.push({ note, line });
+  }
+  return out.sort((a, b) => a.note.path.localeCompare(b.note.path) || a.line - b.line);
+}
+var LibraryView = class extends import_obsidian15.ItemView {
+  constructor(leaf, host) {
+    super(leaf);
+    this.host = host;
+    /** 主区域里的标签页：Esc 时 Obsidian 不会把前台切回最近的笔记 */
+    this.navigation = true;
+    this.q = "";
+    this.folder = "";
+    /** 只看这篇笔记里的图（路径）；空 = 全库。跟着切到的笔记走 */
+    this.note = "";
+    this.filter = "all";
+    this.sort = "new";
+    this.group = "none";
+    this.selected = /* @__PURE__ */ new Set();
+    this.order = [];
+    this.anchor = null;
+    this.focus = null;
+    /** 触屏多选：长按进入，之后点一下是加 / 减 */
+    this.picking = false;
+    this.list = [];
+    this.refs = /* @__PURE__ */ new Map();
+    this.unused = null;
+    this.scanning = null;
+    /** 排序、分组下拉：看本篇笔记时按笔记里的先后排，这两个用不上 */
+    this.ordered = [];
+    this.reload = (0, import_obsidian15.debounce)(() => this.rebuild(), 250, true);
+  }
+  getViewType() {
+    return LIBRARY_VIEW;
+  }
+  getDisplayText() {
+    return t.libraryTitle;
+  }
+  getIcon() {
+    return "images";
+  }
+  /** 测试用 */
+  state() {
+    return {
+      note: this.note,
+      picking: this.picking,
+      shown: this.list.map((f) => f.path),
+      selected: [...this.selected],
+      unused: this.unused ? [...this.unused].sort() : null,
+      focus: this.focus,
+      groups: [...this.contentEl.querySelectorAll(".ggi-grid-head > span:first-child")].map((e) => e.textContent ?? "")
+    };
+  }
+  async onOpen() {
+    const root = this.contentEl;
+    root.empty();
+    root.addClass("ggi-lib");
+    root.tabIndex = -1;
+    root.addEventListener("pointerdown", (e) => {
+      if (!e.target.closest("input, select, textarea, button, a")) root.focus({ preventScroll: true });
+    });
+    if (import_obsidian15.Platform.isPhone) {
+      root.addClass("is-phone");
+      const sync = () => {
+        const cs = getComputedStyle(this.containerEl);
+        root.style.setProperty("--ggi-top", cs.getPropertyValue("--view-top-spacing").trim() || "0px");
+        root.style.setProperty("--ggi-bottom", cs.getPropertyValue("--view-bottom-spacing").trim() || "0px");
+      };
+      sync();
+      this.registerEvent(this.app.workspace.on("css-change", sync));
+      this.registerEvent(this.app.workspace.on("resize", sync));
+    }
+    const bar = root.createDiv({ cls: "ggi-lib-bar" });
+    this.searchEl = bar.createEl("input", { cls: "ggi-lib-search", attr: { type: "search", placeholder: t.librarySearch, spellcheck: "false" } });
+    this.searchEl.addEventListener("input", () => {
+      this.q = this.searchEl.value;
+      this.rebuild();
+    });
+    const filters = bar.createDiv({ cls: "ggi-lib-filters" });
+    this.folderSel = filters.createEl("select", { cls: "dropdown ggi-lib-folder" });
+    this.folderSel.addEventListener("change", () => {
+      const v = this.folderSel.value;
+      if (v === NOTE_OPT) {
+        this.note = this.host.lastNote()?.path ?? "";
+        this.folder = "";
+      } else {
+        this.note = "";
+        this.folder = v;
+      }
+      this.rebuild();
+    });
+    const sel = (cls, opts, get, set) => {
+      const s = filters.createEl("select", { cls: `dropdown ${cls}` });
+      for (const [v, label] of Object.entries(opts)) s.createEl("option", { value: v, text: label });
+      s.value = get();
+      s.addEventListener("change", () => {
+        set(s.value);
+        this.rebuild();
+      });
+      return s;
+    };
+    sel("ggi-lib-filter", { all: t.libraryAll, unused: t.libraryUnused, used: t.libraryUsed }, () => this.filter, (v) => this.setFilter(v, false));
+    sel(
+      "ggi-lib-sort",
+      { new: t.sortNew, old: t.sortOld, big: t.sortBig, small: t.sortSmall, name: t.sortName, refs: t.sortRefs },
+      () => this.sort,
+      (v) => this.sort = v
+    );
+    this.ordered = [this.contentEl.querySelector(".ggi-lib-sort")];
+    sel("ggi-lib-group", { none: t.groupNone, folder: t.groupFolder, month: t.groupMonth, type: t.groupType }, () => this.group, (v) => this.group = v);
+    this.ordered.push(this.contentEl.querySelector(".ggi-lib-group"));
+    this.countEl = filters.createDiv({ cls: "ggi-lib-count" });
+    this.banner = root.createDiv({ cls: "ggi-lib-banner" });
+    this.banner.hide();
+    const body = root.createDiv({ cls: "ggi-lib-body" });
+    this.grid = new ImageGrid(body, {
+      tile: import_obsidian15.Platform.isPhone ? 104 : 140,
+      selected: (f) => this.selected.has(f.path),
+      sub: (f) => {
+        const d = knownSize(f);
+        return (d ? `${d[0]}\xD7${d[1]} \xB7 ` : "") + fmtSize(f.stat.size);
+      },
+      mark: (f) => this.unused?.has(f.path) ? t.libraryUnusedMark : null,
+      onClick: (f, e) => this.click(f, e),
+      onDblClick: (f) => {
+        if (!this.picking) this.view(f);
+      },
+      onLongPress: (f) => this.longPress(f),
+      onContext: (f, e) => {
+        if (!this.selected.has(f.path)) this.click(f, new MouseEvent("click"));
+        this.contextMenu(e);
+      }
+    });
+    this.detail = body.createDiv({ cls: "ggi-lib-detail" });
+    this.scope = new import_obsidian15.Scope(this.app.scope);
+    const viewing = () => !!activeDocument.querySelector(".ggi-lightbox");
+    this.scope.register(["Mod"], "a", (e) => {
+      if (viewing() || e.target?.instanceOf?.(HTMLInputElement)) return true;
+      this.selectPaths(this.list.map((f) => f.path));
+      return false;
+    });
+    this.scope.register([], "Escape", () => {
+      if (viewing() || !this.selected.size) return true;
+      this.selectPaths([]);
+      return false;
+    });
+    for (const key of ["Delete", "Backspace"])
+      this.scope.register([], key, (e) => {
+        if (viewing() || e.target?.instanceOf?.(HTMLInputElement) || !this.selected.size) return true;
+        this.trash(this.picked());
+        return false;
+      });
+    const changed = (f) => {
+      if (f instanceof import_obsidian15.TFile && IMAGE_EXT.has(f.extension.toLowerCase())) this.reload();
+    };
+    this.registerEvent(this.app.vault.on("create", changed));
+    this.registerEvent(this.app.vault.on("delete", changed));
+    this.registerEvent(
+      this.app.vault.on("rename", (f, old) => {
+        if (this.selected.delete(old)) this.selected.add(f.path);
+        if (this.focus === old) this.focus = f.path;
+        changed(f);
+      })
+    );
+    this.registerEvent(this.app.vault.on("modify", changed));
+    this.registerEvent(
+      this.app.workspace.on("active-leaf-change", (leaf) => {
+        const f = leaf?.view instanceof import_obsidian15.MarkdownView ? leaf.view.file : null;
+        if (!f) return;
+        if (this.note && f.path !== this.note) this.note = f.path;
+        this.reload();
+      })
+    );
+    this.registerEvent(
+      this.app.metadataCache.on("resolved", () => {
+        if (this.unused) void this.scan();
+        this.reload();
+      })
+    );
+    this.rebuild();
+  }
+  async onClose() {
+    this.grid?.destroy();
+  }
+  /** 只看这篇笔记里的图（命令「查看本篇笔记的图片」） */
+  showNote(note) {
+    this.note = note.path;
+    this.folder = "";
+    if (this.filter !== "all") this.setFilter("all", false);
+    this.rebuild();
+  }
+  /** 切到「未引用」：要先扫一遍全库（读笔记、白板原文） */
+  setFilter(f, rebuild = true) {
+    this.filter = f;
+    const s = this.contentEl.querySelector(".ggi-lib-filter");
+    if (s) s.value = f;
+    if (f === "unused" && !this.unused) void this.scan();
+    if (rebuild) this.rebuild();
+  }
+  /** 扫完了的 Promise（测试用） */
+  whenScanned() {
+    return this.scanning ?? Promise.resolve();
+  }
+  scan() {
+    if (this.scanning) return this.scanning;
+    this.banner.show();
+    this.banner.empty();
+    this.banner.createSpan({ text: t.cleanupScanning });
+    this.scanning = findUnused(this.app).then((fs) => {
+      this.unused = new Set(fs.map((f) => f.path));
+    }).finally(() => {
+      this.scanning = null;
+      this.rebuild();
+    });
+    return this.scanning;
+  }
+  rebuild() {
+    if (!this.grid) return;
+    const all = allImages(this.app);
+    this.refs = /* @__PURE__ */ new Map();
+    for (const targets of Object.values(this.app.metadataCache.resolvedLinks))
+      for (const p of Object.keys(targets)) this.refs.set(p, (this.refs.get(p) ?? 0) + 1);
+    const folders = /* @__PURE__ */ new Set();
+    for (const f of all) for (let p = folderOf(f.path); p; p = folderOf(p)) folders.add(p);
+    const want = [...folders].sort((a, b) => a.localeCompare(b));
+    const noteFile = this.note ? this.app.vault.getAbstractFileByPath(this.note) : null;
+    if (this.note && !(noteFile instanceof import_obsidian15.TFile)) this.note = "";
+    const cur = noteFile instanceof import_obsidian15.TFile ? noteFile : this.host.lastNote();
+    const opts = [["", t.libraryAllFolders], ...cur ? [[NOTE_OPT, t.libraryThisNote(cur.basename)]] : [], ...want.map((p) => [p, p])];
+    const have = Array.from(this.folderSel.options);
+    if (have.length !== opts.length || opts.some(([v, l], i) => have[i].value !== v || have[i].text !== l)) {
+      this.folderSel.empty();
+      for (const [v, l] of opts) this.folderSel.createEl("option", { value: v, text: l });
+    }
+    if (this.folder && !folders.has(this.folder)) this.folder = "";
+    this.folderSel.value = this.note ? NOTE_OPT : this.folder;
+    this.contentEl.toggleClass("is-note", !!this.note);
+    for (const s of this.ordered) s.disabled = !!this.note;
+    const words = this.q.toLowerCase().split(/\s+/).filter(Boolean);
+    const source = noteFile instanceof import_obsidian15.TFile ? noteImages(this.app, noteFile) : all;
+    let list = source.filter((f) => {
+      if (this.folder && !f.path.startsWith(this.folder + "/")) return false;
+      if (words.length && !words.every((w) => f.path.toLowerCase().includes(w))) return false;
+      if (this.filter === "unused") return !!this.unused?.has(f.path);
+      if (this.filter === "used") return (this.refs.get(f.path) ?? 0) > 0;
+      return true;
+    });
+    const by = {
+      new: (a, b) => b.stat.mtime - a.stat.mtime,
+      old: (a, b) => a.stat.mtime - b.stat.mtime,
+      big: (a, b) => b.stat.size - a.stat.size,
+      small: (a, b) => a.stat.size - b.stat.size,
+      name: (a, b) => a.name.localeCompare(b.name, void 0, { numeric: true }),
+      refs: (a, b) => (this.refs.get(b.path) ?? 0) - (this.refs.get(a.path) ?? 0)
+    };
+    const cmp = (a, b) => by[this.sort](a, b) || a.path.localeCompare(b.path);
+    const keyOf = (f) => {
+      if (this.group === "folder") return folderOf(f.path) || "/";
+      if (this.group === "type") return f.extension.toUpperCase();
+      const d = new Date(f.stat.mtime);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    };
+    const entries = [];
+    if (this.note) {
+      for (const f of list) entries.push({ kind: "img", file: f });
+    } else if (this.group === "none") {
+      list.sort(cmp);
+      for (const f of list) entries.push({ kind: "img", file: f });
+    } else {
+      const groups = /* @__PURE__ */ new Map();
+      for (const f of list) {
+        const k = keyOf(f);
+        if (!groups.has(k)) groups.set(k, []);
+        groups.get(k).push(f);
+      }
+      const keys = [...groups.keys()].sort((a, b) => this.group === "month" ? b.localeCompare(a) : a.localeCompare(b));
+      list = [];
+      for (const k of keys) {
+        const fs = groups.get(k).sort(cmp);
+        entries.push({ kind: "head", text: k, count: fs.length });
+        for (const f of fs) entries.push({ kind: "img", file: f });
+        list.push(...fs);
+      }
+    }
+    this.list = list;
+    const live = new Set(all.map((f) => f.path));
+    for (const p of [...this.selected]) if (!live.has(p)) this.selected.delete(p);
+    this.order = this.order.filter((p) => this.selected.has(p));
+    if (this.focus && !live.has(this.focus)) this.focus = null;
+    this.grid.setEntries(entries);
+    const total = list.reduce((s, f) => s + f.stat.size, 0);
+    this.countEl.setText(t.libraryCount(list.length, fmtSize(total)));
+    this.renderBanner(list, total);
+    this.renderDetail();
+  }
+  renderBanner(list, total) {
+    const b = this.banner;
+    if (this.scanning) return;
+    b.empty();
+    if (this.filter !== "unused") return void b.hide();
+    b.show();
+    if (!list.length) return void b.createSpan({ text: t.cleanupNone });
+    b.createSpan({ text: t.cleanupFound(list.length, fmtSize(total)) });
+    b.createSpan({ cls: "ggi-lib-banner-hint", text: this.permanent() ? t.cleanupPermanentHint : t.cleanupTrashHint });
+    b.createEl("button", { cls: "mod-warning ggi-lib-trash-all", text: this.permanent() ? t.cleanupDelete(list.length) : t.cleanupTrash(list.length) }).addEventListener(
+      "click",
+      () => this.trash(list.slice(), true)
+    );
+  }
+  picked() {
+    return this.list.filter((f) => this.selected.has(f.path));
+  }
+  /** 测试用：直接选中 */
+  selectPaths(paths) {
+    if (!paths.length) this.setPicking(false);
+    this.selected = new Set(paths);
+    this.order = paths.slice();
+    this.focus = paths.length ? paths[paths.length - 1] : null;
+    this.anchor = this.focus;
+    this.grid.refresh();
+    this.renderDetail();
+  }
+  setPicking(on) {
+    this.picking = on;
+    this.contentEl.toggleClass("is-picking", on);
+  }
+  /** 触屏长按：没在多选就进入多选、加上这张；已经在多选就弹菜单 */
+  longPress(f) {
+    if (this.picking) {
+      if (!this.selected.has(f.path)) this.click(f, new MouseEvent("click"));
+      const r = this.contentEl.querySelector(`.ggi-tile[data-path="${CSS.escape(f.path)}"]`)?.getBoundingClientRect();
+      this.contextMenu(new MouseEvent("contextmenu", { clientX: r ? r.left + r.width / 2 : 0, clientY: r ? r.top + r.height / 2 : 0 }));
+      return;
+    }
+    this.setPicking(true);
+    if (!this.selected.has(f.path)) {
+      this.selected.add(f.path);
+      this.order.push(f.path);
+    }
+    this.focus = this.anchor = f.path;
+    this.grid.refresh();
+    this.renderDetail();
+  }
+  click(f, e) {
+    const multi = e.metaKey || e.ctrlKey || this.picking;
+    if (e.shiftKey && this.anchor) {
+      const a = this.list.findIndex((x) => x.path === this.anchor);
+      const b = this.list.indexOf(f);
+      if (a >= 0 && b >= 0) {
+        const range = this.list.slice(Math.min(a, b), Math.max(a, b) + 1).map((x) => x.path);
+        if (!multi) this.selected.clear();
+        for (const p of range) this.selected.add(p);
+        this.order = [...this.selected];
+      }
+    } else if (multi) {
+      if (this.selected.delete(f.path)) this.order = this.order.filter((p) => p !== f.path);
+      else {
+        this.selected.add(f.path);
+        this.order.push(f.path);
+      }
+      this.anchor = f.path;
+    } else {
+      this.selected = /* @__PURE__ */ new Set([f.path]);
+      this.order = [f.path];
+      this.anchor = f.path;
+    }
+    this.focus = this.selected.has(f.path) ? f.path : this.order[this.order.length - 1] ?? null;
+    if (this.picking && !this.selected.size) this.setPicking(false);
+    this.grid.refresh();
+    this.renderDetail();
+  }
+  srcOf(f) {
+    if (/^(heic|heif|tiff?)$/i.test(f.extension)) return cachedTile(f)?.url ?? "";
+    return this.app.vault.getResourcePath(f);
+  }
+  view(f) {
+    const items = this.list.map((x) => ({ src: this.srcOf(x), alt: x.name }));
+    const img = createEl("img", { attr: { src: this.srcOf(f), alt: f.name } });
+    openImageViewer(img, "ggi-lightbox", t.closeImage, void 0, { items, index: Math.max(0, this.list.indexOf(f)) });
+  }
+  renderDetail() {
+    const d = this.detail;
+    d.empty();
+    const picked = this.picked();
+    if (picked.length === 0) {
+      d.addClass("is-empty");
+      d.createDiv({ cls: "ggi-lib-hint", text: import_obsidian15.Platform.isMobile ? t.libraryPickHintTouch : t.libraryPickHint });
+      return;
+    }
+    d.removeClass("is-empty");
+    const actions = (files) => {
+      const box = d.createDiv({ cls: "ggi-lib-actions" });
+      const btn = (text, cls, run) => {
+        box.createEl("button", { cls, text, attr: { type: "button" } }).addEventListener("click", run);
+      };
+      btn(t.libraryInsert, "mod-cta ggi-lib-insert", () => void this.insert(files));
+      btn(files.length > 1 ? t.libraryRenameMany : t.libraryRename, "ggi-lib-rename", () => this.rename(files));
+      btn(t.libraryMove, "ggi-lib-move", () => this.move(files));
+      btn(t.batchOpen, "ggi-lib-batch", () => new BatchModal(this.app, this.host.convertOpts(), { kind: "files", files }, null).open());
+      btn(this.permanent() ? t.libraryDelete : t.libraryTrash, "mod-warning ggi-lib-trash", () => this.trash(files));
+    };
+    if (picked.length > 1) {
+      const size = picked.reduce((s, f2) => s + f2.stat.size, 0);
+      d.createDiv({ cls: "ggi-lib-multi", text: t.librarySelected(picked.length, fmtSize(size)) });
+      const strip = d.createDiv({ cls: "ggi-lib-strip" });
+      for (const f2 of picked.slice(0, 12)) {
+        const src = cachedTile(f2)?.url;
+        if (src) strip.createEl("img", { attr: { src, alt: "" } });
+      }
+      actions(picked);
+      d.createEl("button", { cls: "ggi-lib-clear", text: t.libraryClear, attr: { type: "button" } }).addEventListener("click", () => this.selectPaths([]));
+      return;
+    }
+    const f = picked[0];
+    const pv = d.createDiv({ cls: "ggi-lib-preview" });
+    const im = pv.createEl("img", { attr: { src: this.srcOf(f), alt: "" } });
+    im.addEventListener("click", () => this.view(f));
+    d.createDiv({ cls: "ggi-lib-name", text: f.name });
+    const meta = d.createDiv({ cls: "ggi-lib-meta" });
+    const dim = knownSize(f);
+    const dimEl = meta.createDiv({ text: dim ? `${dim[0]} \xD7 ${dim[1]}` : "" });
+    if (!dim)
+      im.addEventListener("load", () => {
+        if (im.naturalWidth) dimEl.setText(`${im.naturalWidth} \xD7 ${im.naturalHeight}`);
+      });
+    meta.createDiv({ text: fmtSize(f.stat.size) });
+    meta.createDiv({ text: new Date(f.stat.mtime).toLocaleString() });
+    meta.createDiv({ cls: "ggi-lib-path", text: folderOf(f.path) || "/" });
+    actions([f]);
+    const refs = refsOf(this.app, f).sort((a, b) => Number(b.note.path === this.note) - Number(a.note.path === this.note));
+    const head = d.createDiv({ cls: "ggi-lib-refs-head", text: t.libraryRefs(new Set(refs.map((r) => r.note.path)).size) });
+    if (!refs.length) head.setText(this.unused?.has(f.path) || this.unused === null ? t.libraryNoRefs : t.libraryMentioned);
+    const ul = d.createDiv({ cls: "ggi-lib-refs" });
+    for (const r of refs) {
+      const a = ul.createEl("a", { cls: "ggi-lib-ref", attr: { href: "#", "data-path": r.note.path, "data-line": String(r.line) } });
+      a.createSpan({ cls: "ggi-lib-ref-name", text: r.note.basename });
+      a.createSpan({ cls: "ggi-lib-ref-line", text: t.libraryLine(r.line + 1) });
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        void this.jump(r);
+      });
+    }
+  }
+  /** 打开笔记并跳到那一行（笔记已经开着就切过去） */
+  async jump(r) {
+    let leaf = null;
+    this.app.workspace.iterateAllLeaves((l) => {
+      if (!leaf && l.view.getViewType() === "markdown" && l.view.file === r.note) leaf = l;
+    });
+    const target = leaf ?? this.app.workspace.getLeaf("tab");
+    await target.openFile(r.note, { active: true, eState: { line: r.line } });
+    const v = target.view;
+    if (v.getViewType() === "markdown" && v.getMode() === "source") {
+      v.editor.setCursor({ line: r.line, ch: 0 });
+      v.editor.scrollIntoView({ from: { line: r.line, ch: 0 }, to: { line: r.line, ch: 0 } }, true);
+    }
+  }
+  contextMenu(e) {
+    const files = this.picked();
+    if (!files.length) return;
+    const m = new import_obsidian15.Menu();
+    m.addItem((i) => i.setTitle(t.libraryInsert).setIcon("image-plus").onClick(() => void this.insert(files)));
+    if (files.length === 1) m.addItem((i) => i.setTitle(t.view).setIcon("maximize-2").onClick(() => this.view(files[0])));
+    m.addItem((i) => i.setTitle(files.length > 1 ? t.libraryRenameMany : t.libraryRename).setIcon("pencil").onClick(() => this.rename(files)));
+    m.addItem((i) => i.setTitle(t.libraryMove).setIcon("folder-input").onClick(() => this.move(files)));
+    m.addItem((i) => i.setTitle(t.batchOpen).setIcon("layers").onClick(() => new BatchModal(this.app, this.host.convertOpts(), { kind: "files", files }, null).open()));
+    if (files.length === 1) this.app.workspace.trigger("file-menu", m, files[0], "gogoga-image-library", this.leaf);
+    m.addItem(
+      (i) => i.setTitle(this.permanent() ? t.libraryDelete : t.libraryTrash).setIcon("trash-2").setWarning(true).onClick(() => this.trash(files))
+    );
+    m.showAtMouseEvent(e);
+  }
+  permanent() {
+    return this.app.vault.getConfig("trashOption") === "none";
+  }
+  /** 插入到最近用的笔记光标处 */
+  async insert(files) {
+    const mv = await this.host.lastMarkdown();
+    if (!mv?.file) return void new import_obsidian15.Notice(t.libraryNoNote);
+    const sorted = [...files].sort((a, b) => this.order.indexOf(a.path) - this.order.indexOf(b.path));
+    new InsertModal(this.app, mv, sorted, true).open();
+  }
+  /** 移到回收站（被引用的先确认） */
+  trash(files, fromCleanup = false) {
+    if (!files.length) return;
+    const used = files.filter((f) => (this.refs.get(f.path) ?? 0) > 0).length;
+    new ConfirmModal(this.app, this.permanent() ? t.libraryDeleteConfirm(files.length) : t.libraryTrashConfirm(files.length), used ? t.libraryTrashUsed(used) : this.permanent() ? t.cleanupPermanentHint : t.cleanupTrashHint, this.permanent() ? t.libraryDelete : t.libraryTrash, async () => {
+      let n = 0;
+      for (const f of files) {
+        try {
+          await this.app.fileManager.trashFile(f);
+          n++;
+        } catch (err) {
+          console.error("[gogoga-image] trash failed", f.path, err);
+        }
+      }
+      if (fromCleanup || this.unused) for (const f of files) this.unused?.delete(f.path);
+      new import_obsidian15.Notice(this.permanent() ? t.cleanupDeleted(n) : t.cleanupTrashed(n));
+    }).open();
+  }
+  rename(files) {
+    if (files.length === 1) {
+      const f = files[0];
+      new PromptModal(this.app, t.libraryRename, f.basename, null, async (v) => {
+        const base = sanitize(v);
+        if (!base || base === f.basename) return;
+        const to = (folderOf(f.path) ? folderOf(f.path) + "/" : "") + `${base}.${f.extension}`;
+        if (this.app.vault.getAbstractFileByPath(to)) return void new import_obsidian15.Notice(t.libraryExists);
+        await moveImage(this.app, f, to);
+      }).open();
+      return;
+    }
+    const sorted = [...files].sort((a, b) => this.order.indexOf(a.path) - this.order.indexOf(b.path));
+    new PromptModal(this.app, t.libraryRenameMany, t.libraryRenameDefault, t.libraryRenameDesc, async (tpl) => {
+      if (!tpl.trim()) return;
+      let i = 0;
+      let n = 0;
+      for (const f of sorted) {
+        i++;
+        const base = sanitize(renderName(tpl, { note: "", date: new Date(f.stat.mtime), orig: f.basename }, i));
+        if (!base || base === f.basename) continue;
+        const dir = folderOf(f.path);
+        let to = (dir ? dir + "/" : "") + `${base}.${f.extension}`;
+        for (let k = 2; this.app.vault.getAbstractFileByPath(to); k++) to = (dir ? dir + "/" : "") + `${base}-${k}.${f.extension}`;
+        await moveImage(this.app, f, to);
+        n++;
+      }
+      new import_obsidian15.Notice(t.libraryRenamed(n));
+    }).open();
+  }
+  move(files) {
+    const folders = this.app.vault.getAllLoadedFiles().filter((f) => f instanceof import_obsidian15.TFolder && !f.isRoot()).map((f) => f.path).sort();
+    const start = files.length === 1 ? folderOf(files[0].path) : "";
+    new PromptModal(this.app, t.libraryMove, start, t.libraryMoveDesc, async (v) => {
+      const dir = v.trim().replace(/^\/+|\/+$/g, "").split("/").filter((s) => s && s !== "." && s !== "..").join("/");
+      let n = 0;
+      for (const f of files) {
+        if (folderOf(f.path) === dir) continue;
+        let to = (dir ? dir + "/" : "") + f.name;
+        for (let k = 2; this.app.vault.getAbstractFileByPath(to); k++) to = (dir ? dir + "/" : "") + `${f.basename}-${k}.${f.extension}`;
+        await moveImage(this.app, f, to);
+        n++;
+      }
+      new import_obsidian15.Notice(t.libraryMoved(n, dir || "/"));
+    }, folders).open();
+  }
+};
+var PromptModal = class extends import_obsidian15.Modal {
+  constructor(app, title, value, desc, done, suggest = []) {
+    super(app);
+    this.title = title;
+    this.value = value;
+    this.desc = desc;
+    this.done = done;
+    this.suggest = suggest;
+  }
+  onOpen() {
+    this.modalEl.addClass("ggi-prompt");
+    this.titleEl.setText(this.title);
+    const c = this.contentEl;
+    if (this.desc) c.createDiv({ cls: "ggi-prompt-desc", text: this.desc });
+    const input = c.createEl("input", { cls: "ggi-prompt-input", attr: { type: "text", spellcheck: "false" } });
+    input.value = this.value;
+    if (this.suggest.length) {
+      const id = `ggi-dl-${Date.now()}`;
+      const dl = c.createEl("datalist", { attr: { id } });
+      for (const s of this.suggest) dl.createEl("option", { value: s });
+      input.setAttr("list", id);
+    }
+    let busy = false;
+    const ok = async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        await this.done(input.value);
+        this.close();
+      } catch (err) {
+        console.error("[gogoga-image]", err);
+        new import_obsidian15.Notice(String(err));
+        busy = false;
+      }
+    };
+    new import_obsidian15.Setting(c).addButton((b) => b.setButtonText(t.cancel).onClick(() => this.close())).addButton(
+      (b) => b.setButtonText(t.ok).setCta().onClick(() => void ok())
+    );
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.isComposing) {
+        e.preventDefault();
+        void ok();
+      }
+    });
+    window.setTimeout(() => {
+      input.focus();
+      input.select();
+    }, 0);
+  }
+  onClose() {
+    this.contentEl.empty();
+  }
+};
+var ConfirmModal = class extends import_obsidian15.Modal {
+  constructor(app, title, desc, okText, run) {
+    super(app);
+    this.title = title;
+    this.desc = desc;
+    this.okText = okText;
+    this.run = run;
+  }
+  onOpen() {
+    this.modalEl.addClass("ggi-confirm");
+    this.titleEl.setText(this.title);
+    this.contentEl.createDiv({ cls: "ggi-prompt-desc", text: this.desc });
+    new import_obsidian15.Setting(this.contentEl).addButton((b) => b.setButtonText(t.cancel).onClick(() => this.close())).addButton(
+      (b) => b.setButtonText(this.okText).setWarning().setClass("ggi-confirm-ok").onClick(async () => {
+        b.setDisabled(true);
+        await this.run();
+        this.close();
+      })
+    );
+  }
+  onClose() {
+    this.contentEl.empty();
+  }
+};
+
 // src/obsidian/backups.ts
-var import_obsidian9 = require("obsidian");
+var import_obsidian16 = require("obsidian");
 
 // src/core/backup-policy.ts
 var KEEP_DAYS = 30;
@@ -2339,31 +11175,31 @@ function expired(entries, now, alive, maxDays = KEEP_DAYS, maxBytes = KEEP_BYTES
 }
 
 // src/obsidian/backups.ts
-var S4 = null;
-var indexPath = () => `${S4.dir}/index.json`;
+var S5 = null;
+var indexPath = () => `${S5.dir}/index.json`;
 async function initBackups(app, pluginDir) {
-  const dir = (0, import_obsidian9.normalizePath)(`${pluginDir}/cache/backups`);
-  S4 = { app, dir, index: {} };
+  const dir = (0, import_obsidian16.normalizePath)(`${pluginDir}/cache/backups`);
+  S5 = { app, dir, index: {} };
   const a = app.vault.adapter;
   try {
     if (!await a.exists(dir)) await a.mkdir(dir);
-    if (await a.exists(`${dir}/index.json`)) S4.index = JSON.parse(await a.read(`${dir}/index.json`));
+    if (await a.exists(`${dir}/index.json`)) S5.index = JSON.parse(await a.read(`${dir}/index.json`));
   } catch (err) {
     console.warn("[gogoga-image] backups unavailable", err);
   }
 }
 function stopBackups() {
-  S4 = null;
+  S5 = null;
 }
 async function saveIndex() {
-  if (S4) await S4.app.vault.adapter.write(indexPath(), JSON.stringify(S4.index));
+  if (S5) await S5.app.vault.adapter.write(indexPath(), JSON.stringify(S5.index));
 }
 function hasBackup(f) {
-  return !!f && !!S4?.index[f.path];
+  return !!f && !!S5?.index[f.path];
 }
 async function putBackup(f, bytes) {
-  if (!S4) return;
-  const s = S4;
+  if (!S5) return;
+  const s = S5;
   const old = s.index[f.path];
   const file = `${md5(new TextEncoder().encode(f.path)).slice(0, 16)}-${Date.now()}.${f.extension}`;
   await s.app.vault.adapter.writeBinary(`${s.dir}/${file}`, bytes);
@@ -2372,9 +11208,9 @@ async function putBackup(f, bytes) {
   if (old) await s.app.vault.adapter.remove(`${s.dir}/${old.file}`).catch(() => void 0);
 }
 async function restoreBackup(f) {
-  const e = S4?.index[f.path];
-  if (!S4 || !e) return false;
-  const s = S4;
+  const e = S5?.index[f.path];
+  if (!S5 || !e) return false;
+  const s = S5;
   const prev = await s.app.vault.adapter.readBinary(`${s.dir}/${e.file}`);
   const cur = await s.app.vault.readBinary(f);
   await putBackup(f, cur);
@@ -2382,16 +11218,16 @@ async function restoreBackup(f) {
   return true;
 }
 async function renameBackup(oldPath, f) {
-  if (!S4?.index[oldPath]) return;
-  S4.index[f.path] = { ...S4.index[oldPath], path: f.path };
-  delete S4.index[oldPath];
+  if (!S5?.index[oldPath]) return;
+  S5.index[f.path] = { ...S5.index[oldPath], path: f.path };
+  delete S5.index[oldPath];
   await saveIndex();
 }
 async function pruneBackups(all = false) {
-  if (!S4) return 0;
-  const s = S4;
+  if (!S5) return 0;
+  const s = S5;
   const entries = Object.values(s.index);
-  const drop = all ? entries : expired(entries, Date.now(), (p) => s.app.vault.getAbstractFileByPath(p) instanceof import_obsidian9.TFile);
+  const drop = all ? entries : expired(entries, Date.now(), (p) => s.app.vault.getAbstractFileByPath(p) instanceof import_obsidian16.TFile);
   for (const e of drop) {
     await s.app.vault.adapter.remove(`${s.dir}/${e.file}`).catch(() => void 0);
     delete s.index[e.path];
@@ -2408,12 +11244,12 @@ async function pruneBackups(all = false) {
   return drop.length;
 }
 function backupUsage() {
-  const es = S4 ? Object.values(S4.index) : [];
+  const es = S5 ? Object.values(S5.index) : [];
   return { n: es.length, bytes: es.reduce((s, e) => s + e.size, 0) };
 }
 
 // src/obsidian/conflicts.ts
-var import_obsidian10 = require("obsidian");
+var import_obsidian17 = require("obsidian");
 var PASTE = [
   "obsidian-paste-image-rename",
   "paste-image-rename-convert",
@@ -2471,202 +11307,15 @@ function noticeConflicts(app, ignored, onIgnore) {
       notice.hide();
     });
   });
-  const notice = new import_obsidian10.Notice(frag, 0);
+  const notice = new import_obsidian17.Notice(frag, 0);
   return notice;
 }
 
 // src/obsidian/widget.ts
-var import_obsidian13 = require("obsidian");
-
-// src/core/image-viewer.ts
-var FILL = 0.92;
-var LONG_RATIO = 2.5;
-var READABLE = 480;
-var OPEN_GUARD = 400;
-function fitScale(s) {
-  return Math.min(1, s.vw * FILL / s.iw, s.vh * FILL / s.ih);
-}
-function clampView(v, s) {
-  const axis = (pos, size, win) => {
-    const edge = win * (1 - FILL) / 2;
-    return size <= win * FILL ? (win - size) / 2 : Math.min(edge, Math.max(win - edge - size, pos));
-  };
-  return { k: v.k, x: axis(v.x, s.iw * v.k, s.vw), y: axis(v.y, s.ih * v.k, s.vh) };
-}
-function initialView(s) {
-  const fit = fitScale(s);
-  const tall = s.ih >= s.iw;
-  const short = tall ? s.iw : s.ih;
-  const long = tall ? s.ih : s.iw;
-  const room = (tall ? s.vw : s.vh) * FILL;
-  const readable = Math.min(short, READABLE, room);
-  if (long / short < LONG_RATIO || short * fit >= readable * 0.6) return clampView({ x: 0, y: 0, k: fit }, s);
-  return clampView({ x: s.vw, y: s.vh, k: Math.min(1, room / short) }, s);
-}
-function zoomView(v, s, factor, px, py) {
-  const fit = fitScale(s);
-  const k = Math.min(Math.max(4, fit * 8), Math.max(fit, v.k * factor));
-  const f = k / v.k;
-  return clampView({ k, x: px - (px - v.x) * f, y: py - (py - v.y) * f }, s);
-}
-function toggleView(v, s, px, py) {
-  const fit = fitScale(s);
-  const target = fit < 0.999 ? 1 : 2;
-  return zoomView(v, s, (Math.abs(v.k - target) < 1e-3 ? fit : target) / v.k, px, py);
-}
-function wheelFactor(deltaY, deltaMode, ctrl) {
-  const px = deltaMode === 1 ? deltaY * 33 : deltaMode === 2 ? deltaY * 100 : deltaY;
-  const pinch = ctrl && Math.abs(px) < 40;
-  return Math.exp(-Math.min(100, Math.max(-100, px)) * (pinch ? 0.01 : 18e-4));
-}
-function openImageViewer(img, cls, closeLabel, onClose) {
-  const doc = img.ownerDocument;
-  const win = doc.defaultView;
-  const box = doc.body.appendChild(doc.createElement("div"));
-  box.className = cls;
-  box.dataset.ignoreSwipe = "true";
-  const big = box.appendChild(doc.createElement("img"));
-  big.alt = img.alt;
-  big.draggable = false;
-  const x = box.appendChild(doc.createElement("button"));
-  x.type = "button";
-  x.className = `${cls}-close`;
-  x.textContent = "\xD7";
-  x.setAttribute("aria-label", closeLabel);
-  let view = null;
-  let closed = false;
-  const opened = win.performance.now();
-  const points = /* @__PURE__ */ new Map();
-  let moved = false;
-  let start = { x: 0, y: 0 };
-  let lastTap = { t: -Infinity, x: 0, y: 0 };
-  const size = () => ({ iw: big.naturalWidth, ih: big.naturalHeight, vw: box.clientWidth || win.innerWidth, vh: box.clientHeight || win.innerHeight });
-  const show = (v) => {
-    view = v;
-    const s = size();
-    for (const [name, n] of [["--iv-x", v.x], ["--iv-y", v.y], ["--iv-w", s.iw * v.k], ["--iv-h", s.ih * v.k]]) box.style.setProperty(name, `${n}px`);
-    box.classList.toggle("is-pannable", s.iw * v.k > s.vw * FILL + 1 || s.ih * v.k > s.vh * FILL + 1);
-  };
-  const ready = () => {
-    if (closed || view || !big.naturalWidth || !big.naturalHeight) return;
-    box.classList.add("is-ready");
-    show(initialView(size()));
-  };
-  const close = () => {
-    if (closed) return;
-    closed = true;
-    box.remove();
-    doc.removeEventListener("keydown", onKey, true);
-    win.removeEventListener("resize", onResize);
-    onClose?.();
-  };
-  const onKey = (ev) => {
-    if (ev.key !== "Escape") return;
-    ev.preventDefault();
-    ev.stopPropagation();
-    close();
-  };
-  const onResize = () => {
-    if (!view) return;
-    const s = size();
-    show(clampView({ ...view, k: Math.max(fitScale(s), view.k) }, s));
-  };
-  box.addEventListener(
-    "wheel",
-    (ev) => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      if (view) show(zoomView(view, size(), wheelFactor(ev.deltaY, ev.deltaMode, ev.ctrlKey), ev.clientX, ev.clientY));
-    },
-    { passive: false }
-  );
-  box.addEventListener("pointerdown", (ev) => {
-    ev.stopPropagation();
-    if (ev.button !== 0) return;
-    if (x.contains(ev.target)) return;
-    if (ev.isPrimary) {
-      points.clear();
-      moved = false;
-      start = { x: ev.clientX, y: ev.clientY };
-    } else moved = true;
-    points.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-    box.setPointerCapture(ev.pointerId);
-  });
-  box.addEventListener("pointermove", (ev) => {
-    ev.stopPropagation();
-    const p = points.get(ev.pointerId);
-    if (!p) return;
-    const before = [...points.values()].map((q) => ({ ...q }));
-    p.x = ev.clientX;
-    p.y = ev.clientY;
-    const after = [...points.values()];
-    if (after.length >= 2) {
-      const [a, b] = before;
-      const [c, d] = after;
-      const from = Math.hypot(a.x - b.x, a.y - b.y);
-      const to = Math.hypot(c.x - d.x, c.y - d.y);
-      if (!view || !from || !to) return;
-      const mx = (c.x + d.x) / 2;
-      const my = (c.y + d.y) / 2;
-      const s = size();
-      const z = zoomView(view, s, to / from, mx, my);
-      show(clampView({ ...z, x: z.x + mx - (a.x + b.x) / 2, y: z.y + my - (a.y + b.y) / 2 }, s));
-      return;
-    }
-    if (!moved) {
-      if (Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < (ev.pointerType === "mouse" ? 4 : 10)) {
-        p.x = before[0].x;
-        p.y = before[0].y;
-        return;
-      }
-      moved = true;
-      box.classList.add("is-dragging");
-    }
-    if (view) show(clampView({ ...view, x: view.x + p.x - before[0].x, y: view.y + p.y - before[0].y }, size()));
-  });
-  const up = (ev) => {
-    ev.stopPropagation();
-    points.delete(ev.pointerId);
-    if (!points.size) box.classList.remove("is-dragging");
-  };
-  box.addEventListener("pointerup", up);
-  box.addEventListener("pointercancel", (ev) => {
-    moved = true;
-    up(ev);
-  });
-  box.addEventListener("click", (ev) => {
-    ev.stopPropagation();
-    const now = win.performance.now();
-    if (now - opened < OPEN_GUARD) return;
-    if (x.contains(ev.target)) {
-      close();
-      return;
-    }
-    if (moved) return;
-    const r = big.getBoundingClientRect();
-    if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) {
-      close();
-      return;
-    }
-    if (now - lastTap.t < 350 && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < 30) {
-      lastTap.t = -Infinity;
-      if (view) show(toggleView(view, size(), ev.clientX, ev.clientY));
-    } else lastTap = { t: now, x: ev.clientX, y: ev.clientY };
-  });
-  box.addEventListener("dblclick", (ev) => {
-    ev.preventDefault();
-    ev.stopPropagation();
-  });
-  doc.addEventListener("keydown", onKey, true);
-  win.addEventListener("resize", onResize);
-  big.addEventListener("load", ready);
-  big.src = img.dataset.full || img.currentSrc || img.src;
-  if (big.complete) ready();
-  return { el: box, close };
-}
+var import_obsidian22 = require("obsidian");
 
 // src/obsidian/annotate-modal.ts
-var import_obsidian11 = require("obsidian");
+var import_obsidian18 = require("obsidian");
 
 // src/obsidian/palette.ts
 var PALETTE_GRID = [
@@ -2761,7 +11410,7 @@ var TOOLS = [
   ["text", "type", () => t.toolText, "t"],
   ["mosaic", "grid-3x3|grid|layout-grid", () => t.toolMosaic, "m"]
 ];
-var AnnotateModal = class extends import_obsidian11.Modal {
+var AnnotateModal = class extends import_obsidian18.Modal {
   constructor(app, file, prefs, onSaved, savePrefs) {
     super(app);
     this.file = file;
@@ -2800,7 +11449,7 @@ var AnnotateModal = class extends import_obsidian11.Modal {
   }
   onOpen() {
     this.modalEl.addClass("ggi-editor", "ggi-annot");
-    if (import_obsidian11.Platform.isMobile) this.modalEl.addClass("is-phone");
+    if (import_obsidian18.Platform.isMobile) this.modalEl.addClass("is-phone");
     this.titleEl.setText(t.annotate);
     const c = this.contentEl;
     c.empty();
@@ -2808,10 +11457,10 @@ var AnnotateModal = class extends import_obsidian11.Modal {
     const btn = (parent, icon, label, run, cls = "") => {
       const b = parent.createEl("button", { cls: `clickable-icon ggi-ed-btn ${cls}`, attr: { type: "button", "aria-label": label } });
       for (const name of icon.split("|")) {
-        (0, import_obsidian11.setIcon)(b, name);
+        (0, import_obsidian18.setIcon)(b, name);
         if (b.querySelector("svg")) break;
       }
-      (0, import_obsidian11.setTooltip)(b, label);
+      (0, import_obsidian18.setTooltip)(b, label);
       b.addEventListener("click", run);
       return b;
     };
@@ -2827,14 +11476,14 @@ var AnnotateModal = class extends import_obsidian11.Modal {
       this.colorBtns.set(col, b);
     }
     this.customBtn = colors.createEl("button", { cls: "ggi-an-custom", attr: { type: "button", "aria-label": t.customColor } });
-    (0, import_obsidian11.setTooltip)(this.customBtn, t.customColor);
+    (0, import_obsidian18.setTooltip)(this.customBtn, t.customColor);
     this.customBtn.addEventListener("pointerdown", (e) => e.preventDefault());
     this.customBtn.addEventListener("click", () => this.togglePalette());
     bar.createDiv({ cls: "ggi-tb-sep" });
     [t.sizeS, t.sizeM, t.sizeL].forEach((label, i) => {
       const b = bar.createEl("button", { cls: "ggi-an-size", attr: { type: "button", "aria-label": label, "data-size": String(i) } });
       b.createDiv({ cls: "ggi-an-dot" }).style.setProperty("--d", `${4 + i * 4}px`);
-      (0, import_obsidian11.setTooltip)(b, label);
+      (0, import_obsidian18.setTooltip)(b, label);
       b.addEventListener("click", () => this.setSize(i));
       this.sizeBtns.push(b);
     });
@@ -2892,10 +11541,10 @@ var AnnotateModal = class extends import_obsidian11.Modal {
       let src = this.file;
       if (meta) {
         const orig = this.app.vault.getAbstractFileByPath(meta.src);
-        if (orig instanceof import_obsidian11.TFile) {
+        if (orig instanceof import_obsidian18.TFile) {
           src = orig;
           this.shapes = meta.shapes;
-        } else new import_obsidian11.Notice(t.annotOrigMissing);
+        } else new import_obsidian18.Notice(t.annotOrigMissing);
         this.target = this.file;
       }
       this.srcFile = src;
@@ -2908,7 +11557,7 @@ var AnnotateModal = class extends import_obsidian11.Modal {
       this.refreshBar();
     } catch (err) {
       console.error("[gogoga-image] annotate load failed", err);
-      new import_obsidian11.Notice(t.loadFailed);
+      new import_obsidian18.Notice(t.loadFailed);
       this.close();
     }
   }
@@ -3279,14 +11928,14 @@ var AnnotateModal = class extends import_obsidian11.Modal {
       this.onSaved(f, created);
     } catch (err) {
       console.error("[gogoga-image] annotate save failed", err);
-      new import_obsidian11.Notice(t.saveFailed);
+      new import_obsidian18.Notice(t.saveFailed);
       this.saving = false;
     }
   }
 };
 
 // src/obsidian/edit-modal.ts
-var import_obsidian12 = require("obsidian");
+var import_obsidian19 = require("obsidian");
 
 // src/core/crop.ts
 var MIN_CROP = 8;
@@ -3410,7 +12059,7 @@ function paintXform(ctx, img, W, H, xf) {
   ctx.rotate(xf.rot * Math.PI / 2);
   ctx.drawImage(img, -W / 2, -H / 2, W, H);
 }
-var EditModal = class extends import_obsidian12.Modal {
+var EditModal = class extends import_obsidian19.Modal {
   constructor(app, file, onDone) {
     super(app);
     this.file = file;
@@ -3429,7 +12078,7 @@ var EditModal = class extends import_obsidian12.Modal {
   }
   onOpen() {
     this.modalEl.addClass("ggi-editor");
-    if (import_obsidian12.Platform.isMobile) this.modalEl.addClass("is-phone");
+    if (import_obsidian19.Platform.isMobile) this.modalEl.addClass("is-phone");
     this.titleEl.setText(t.editImage);
     const c = this.contentEl;
     c.empty();
@@ -3451,8 +12100,8 @@ var EditModal = class extends import_obsidian12.Modal {
     bar.createDiv({ cls: "ggi-tb-sep" });
     const tool = (icon, label, run) => {
       const b = bar.createEl("button", { cls: "clickable-icon ggi-ed-btn", attr: { type: "button", "aria-label": label } });
-      (0, import_obsidian12.setIcon)(b, icon);
-      (0, import_obsidian12.setTooltip)(b, label);
+      (0, import_obsidian19.setIcon)(b, icon);
+      (0, import_obsidian19.setTooltip)(b, label);
       b.addEventListener("click", run);
       return b;
     };
@@ -3505,7 +12154,7 @@ var EditModal = class extends import_obsidian12.Modal {
         this.markHistory();
       },
       () => {
-        new import_obsidian12.Notice(t.loadFailed);
+        new import_obsidian19.Notice(t.loadFailed);
         this.close();
       }
     );
@@ -3697,7 +12346,7 @@ var EditModal = class extends import_obsidian12.Modal {
       savedNotice(this.file);
     } catch (err) {
       console.error("[gogoga-image] save failed", err);
-      new import_obsidian12.Notice(t.saveFailed);
+      new import_obsidian19.Notice(t.saveFailed);
       this.saving = false;
     }
   }
@@ -3707,21 +12356,409 @@ function savedNotice(f) {
   const box = frag.createDiv({ cls: "ggi-saved" });
   box.createSpan({ text: t.editSaved });
   const btn = box.createEl("button", { cls: "mod-cta ggi-saved-undo", text: t.undo, attr: { type: "button" } });
-  const n = new import_obsidian12.Notice(frag, 8e3);
+  const n = new import_obsidian19.Notice(frag, 8e3);
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
     n.hide();
-    void restoreByHand(f).then((ok) => new import_obsidian12.Notice(ok ? t.restored : t.restoreFailed));
+    void restoreByHand(f).then((ok) => new import_obsidian19.Notice(ok ? t.restored : t.restoreFailed));
   });
   return n;
 }
 
-// src/obsidian/widget.ts
-function docLines2(view) {
-  const out = [];
-  const doc = view.state.doc;
-  for (let i = 1; i <= doc.lines; i++) out.push(doc.line(i).text);
+// src/obsidian/resize-modal.ts
+var import_obsidian20 = require("obsidian");
+var ResizeModal = class extends import_obsidian20.Modal {
+  constructor(app, file, onDone) {
+    super(app);
+    this.file = file;
+    this.onDone = onDone;
+    this.W = 0;
+    this.H = 0;
+    this.w = 0;
+    this.h = 0;
+    this.img = null;
+    this.saving = false;
+  }
+  /** 测试用 */
+  state() {
+    return { W: this.W, H: this.H, w: this.w, h: this.h };
+  }
+  onOpen() {
+    this.modalEl.addClass("ggi-resize");
+    this.titleEl.setText(t.resizeTitle);
+    const c = this.contentEl;
+    this.info = c.createDiv({ cls: "ggi-resize-info", text: t.loading });
+    const row = new import_obsidian20.Setting(c).setName(t.resizeSize).setClass("ggi-resize-row");
+    row.addText((tx) => {
+      this.wIn = tx.inputEl;
+      tx.inputEl.type = "number";
+      tx.inputEl.addClass("ggi-resize-w");
+      tx.onChange((v) => this.setW(Number(v), false));
+    });
+    row.controlEl.createSpan({ cls: "ggi-resize-x", text: "\xD7" });
+    row.addText((tx) => {
+      this.hIn = tx.inputEl;
+      tx.inputEl.type = "number";
+      tx.inputEl.addClass("ggi-resize-h");
+      tx.onChange((v) => this.setH(Number(v)));
+    });
+    const pct = new import_obsidian20.Setting(c).setName(t.resizePercent);
+    for (const p of [25, 50, 75]) pct.addButton((b) => b.setButtonText(`${p}%`).onClick(() => this.setW(Math.round(this.W * p / 100), true)));
+    const foot = c.createDiv({ cls: "ggi-resize-foot" });
+    foot.createEl("button", { text: t.cancel, attr: { type: "button" } }).addEventListener("click", () => this.close());
+    foot.createEl("button", { cls: "mod-cta ggi-resize-save", text: t.save, attr: { type: "button" } }).addEventListener("click", () => void this.save());
+    this.scope.register([], "Enter", (e) => {
+      e.preventDefault();
+      void this.save();
+      return false;
+    });
+    loadImage(this.app, this.file).then(
+      (img) => {
+        this.img = img;
+        this.W = this.w = img.naturalWidth;
+        this.H = this.h = img.naturalHeight;
+        this.info.setText(t.resizeOriginal(this.W, this.H));
+        this.sync(true);
+      },
+      () => {
+        new import_obsidian20.Notice(t.loadFailed);
+        this.close();
+      }
+    );
+  }
+  onClose() {
+    this.contentEl.empty();
+  }
+  sync(both) {
+    if (both || activeDocument.activeElement !== this.wIn) this.wIn.value = String(this.w);
+    if (both || activeDocument.activeElement !== this.hIn) this.hIn.value = String(this.h);
+  }
+  setW(v, both) {
+    if (!this.W || !(v > 0)) return;
+    this.w = Math.min(this.W, Math.round(v));
+    this.h = Math.max(1, Math.round(this.w * this.H / this.W));
+    this.sync(both);
+  }
+  setH(v) {
+    if (!this.H || !(v > 0)) return;
+    this.h = Math.min(this.H, Math.round(v));
+    this.w = Math.max(1, Math.round(this.h * this.W / this.H));
+    this.sync(false);
+  }
+  async save() {
+    if (!this.img || this.saving) return;
+    if (this.w >= this.W && this.h >= this.H) return this.close();
+    this.saving = true;
+    try {
+      const c = draw({ src: this.img, w: this.W, h: this.H }, this.w, this.h, /^jpe?g$/i.test(this.file.extension));
+      const bytes = await encode(c, mimeOf(this.file.extension), 92);
+      await overwriteKeepingTrash(this.app, this.file, bytes, (old) => putBackup(this.file, old));
+      this.close();
+      this.onDone?.();
+      savedNotice(this.file);
+    } catch (err) {
+      console.error("[gogoga-image] resize failed", err);
+      new import_obsidian20.Notice(t.saveFailed);
+      this.saving = false;
+    }
+  }
+};
+
+// src/obsidian/perspective-modal.ts
+var import_obsidian21 = require("obsidian");
+
+// src/core/perspective.ts
+var dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function outputSize(q) {
+  const w = (dist(q[0], q[1]) + dist(q[3], q[2])) / 2;
+  const h = (dist(q[0], q[3]) + dist(q[1], q[2])) / 2;
+  return { w: Math.max(1, Math.round(w)), h: Math.max(1, Math.round(h)) };
+}
+function homography(w, h, q) {
+  const src = [
+    { x: 0, y: 0 },
+    { x: w, y: 0 },
+    { x: w, y: h },
+    { x: 0, y: h }
+  ];
+  const A = [];
+  const B = [];
+  for (let i = 0; i < 4; i++) {
+    const { x, y } = src[i];
+    const { x: u, y: v } = q[i];
+    A.push([x, y, 1, 0, 0, 0, -x * u, -y * u]);
+    B.push(u);
+    A.push([0, 0, 0, x, y, 1, -x * v, -y * v]);
+    B.push(v);
+  }
+  return solve(A, B);
+}
+function solve(A, B) {
+  const n = B.length;
+  const M = A.map((row, i) => [...row, B[i]]);
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    if (Math.abs(M[p][c]) < 1e-12) return null;
+    [M[c], M[p]] = [M[p], M[c]];
+    for (let r = 0; r < n; r++) {
+      if (r === c) continue;
+      const k = M[r][c] / M[c][c];
+      if (k === 0) continue;
+      for (let j = c; j <= n; j++) M[r][j] -= k * M[c][j];
+    }
+  }
+  return M.map((row, i) => row[n] / row[i]);
+}
+function mapPoint(H, x, y) {
+  const z = H[6] * x + H[7] * y + 1;
+  return { x: (H[0] * x + H[1] * y + H[2]) / z, y: (H[3] * x + H[4] * y + H[5]) / z };
+}
+function validQuad(q) {
+  let sign = 0;
+  for (let i = 0; i < 4; i++) {
+    const a = q[i];
+    const b = q[(i + 1) % 4];
+    const c = q[(i + 2) % 4];
+    const cross = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
+    if (Math.abs(cross) < 1e-6) return false;
+    const s = Math.sign(cross);
+    if (sign === 0) sign = s;
+    else if (s !== sign) return false;
+  }
+  if (sign < 0) return false;
+  const { w, h } = outputSize(q);
+  return w >= 8 && h >= 8;
+}
+function warp(src, sw, sh, q, w, h) {
+  const out = new Uint8ClampedArray(w * h * 4);
+  const H = homography(w, h, q);
+  if (!H) return out;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const p = mapPoint(H, x + 0.5, y + 0.5);
+      const fx = p.x - 0.5;
+      const fy = p.y - 0.5;
+      const o = (y * w + x) * 4;
+      if (fx < -0.5 || fy < -0.5 || fx > sw - 0.5 || fy > sh - 0.5) continue;
+      const x0 = Math.max(0, Math.min(sw - 1, Math.floor(fx)));
+      const y0 = Math.max(0, Math.min(sh - 1, Math.floor(fy)));
+      const x1 = Math.min(sw - 1, x0 + 1);
+      const y1 = Math.min(sh - 1, y0 + 1);
+      const ax = Math.max(0, Math.min(1, fx - x0));
+      const ay = Math.max(0, Math.min(1, fy - y0));
+      const i00 = (y0 * sw + x0) * 4;
+      const i10 = (y0 * sw + x1) * 4;
+      const i01 = (y1 * sw + x0) * 4;
+      const i11 = (y1 * sw + x1) * 4;
+      for (let k = 0; k < 4; k++) {
+        const top = src[i00 + k] * (1 - ax) + src[i10 + k] * ax;
+        const bot = src[i01 + k] * (1 - ax) + src[i11 + k] * ax;
+        out[o + k] = top * (1 - ay) + bot * ay;
+      }
+    }
+  }
   return out;
+}
+function defaultQuad(w, h) {
+  const ix = w * 0.08;
+  const iy = h * 0.08;
+  return [
+    { x: ix, y: iy },
+    { x: w - ix, y: iy },
+    { x: w - ix, y: h - iy },
+    { x: ix, y: h - iy }
+  ];
+}
+
+// src/obsidian/perspective-modal.ts
+var SVG = "http://www.w3.org/2000/svg";
+var PerspectiveModal = class extends import_obsidian21.Modal {
+  constructor(app, file, onDone) {
+    super(app);
+    this.file = file;
+    this.onDone = onDone;
+    this.img = null;
+    this.quad = defaultQuad(1, 1);
+    this.scale = 1;
+    this.handles = [];
+    this.saving = false;
+    this.onResize = () => this.layout();
+  }
+  /** 测试用 */
+  state() {
+    return { quad: this.quad.map((p) => ({ ...p })), scale: this.scale, out: outputSize(this.quad), valid: validQuad(this.quad) };
+  }
+  /** 测试用：直接设四个点（原图像素） */
+  setQuad(q) {
+    this.quad = q.map((p) => ({ ...p }));
+    this.place();
+  }
+  onOpen() {
+    this.modalEl.addClass("ggi-editor", "ggi-persp");
+    if (import_obsidian21.Platform.isMobile) this.modalEl.addClass("is-phone");
+    this.titleEl.setText(t.perspective);
+    const c = this.contentEl;
+    c.createDiv({ cls: "ggi-persp-hint", text: t.perspectiveHint });
+    this.stage = c.createDiv({ cls: "ggi-ed-stage" });
+    this.wrap = this.stage.createDiv({ cls: "ggi-ed-wrap" });
+    this.canvas = this.wrap.createEl("canvas", { cls: "ggi-ed-canvas" });
+    this.svg = activeDocument.createElementNS(SVG, "svg");
+    this.svg.addClass("ggi-persp-svg");
+    this.poly = activeDocument.createElementNS(SVG, "polygon");
+    this.svg.appendChild(this.poly);
+    this.wrap.appendChild(this.svg);
+    for (let i = 0; i < 4; i++) {
+      const h = this.wrap.createDiv({ cls: "ggi-persp-h", attr: { "data-i": String(i) } });
+      h.addEventListener("pointerdown", (e) => this.drag(e, i));
+      this.handles.push(h);
+    }
+    const foot = c.createDiv({ cls: "ggi-ed-foot" });
+    this.sizeEl = foot.createDiv({ cls: "ggi-ed-size" });
+    const reset = foot.createEl("button", { text: t.reset, attr: { type: "button" } });
+    reset.addEventListener("click", () => {
+      if (!this.img) return;
+      this.quad = defaultQuad(this.img.naturalWidth, this.img.naturalHeight);
+      this.place();
+    });
+    foot.createEl("button", { text: t.cancel, attr: { type: "button" } }).addEventListener("click", () => this.close());
+    this.saveBtn = foot.createEl("button", { cls: "mod-cta", text: t.save, attr: { type: "button" } });
+    this.saveBtn.addEventListener("click", () => void this.save());
+    this.scope.register([], "Enter", (e) => {
+      e.preventDefault();
+      void this.save();
+      return false;
+    });
+    window.addEventListener("resize", this.onResize);
+    loadImage(this.app, this.file).then(
+      (img) => {
+        this.img = img;
+        this.quad = defaultQuad(img.naturalWidth, img.naturalHeight);
+        this.layout();
+      },
+      () => {
+        new import_obsidian21.Notice(t.loadFailed);
+        this.close();
+      }
+    );
+  }
+  onClose() {
+    window.removeEventListener("resize", this.onResize);
+    this.contentEl.empty();
+  }
+  layout() {
+    if (!this.img) return;
+    const W = this.img.naturalWidth;
+    const H = this.img.naturalHeight;
+    const sw = Math.max(50, this.stage.clientWidth - 32);
+    const sh = Math.max(50, this.stage.clientHeight - 32);
+    this.scale = Math.min(sw / W, sh / H, 2);
+    const dw = Math.round(W * this.scale);
+    const dh = Math.round(H * this.scale);
+    const dpr = window.devicePixelRatio || 1;
+    this.canvas.width = Math.round(dw * dpr);
+    this.canvas.height = Math.round(dh * dpr);
+    this.canvas.style.width = `${dw}px`;
+    this.canvas.style.height = `${dh}px`;
+    this.wrap.style.width = `${dw}px`;
+    this.wrap.style.height = `${dh}px`;
+    this.svg.setAttribute("viewBox", `0 0 ${dw} ${dh}`);
+    this.svg.setAttribute("width", String(dw));
+    this.svg.setAttribute("height", String(dh));
+    const ctx = this.canvas.getContext("2d");
+    if (ctx) {
+      ctx.setTransform(this.scale * dpr, 0, 0, this.scale * dpr, 0, 0);
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(this.img, 0, 0);
+    }
+    this.place();
+  }
+  place() {
+    const s = this.scale;
+    this.poly.setAttribute("points", this.quad.map((p) => `${p.x * s},${p.y * s}`).join(" "));
+    this.quad.forEach((p, i) => {
+      this.handles[i].style.left = `${p.x * s}px`;
+      this.handles[i].style.top = `${p.y * s}px`;
+    });
+    const ok = validQuad(this.quad);
+    this.wrap.toggleClass("is-invalid", !ok);
+    if (this.saveBtn) this.saveBtn.disabled = !ok;
+    const o = outputSize(this.quad);
+    this.sizeEl?.setText(ok ? `${o.w} \xD7 ${o.h}` : t.perspectiveInvalid);
+  }
+  drag(e, i) {
+    if (!this.img || e.button !== 0) return;
+    e.preventDefault();
+    const h = this.handles[i];
+    h.setPointerCapture(e.pointerId);
+    const W = this.img.naturalWidth;
+    const H = this.img.naturalHeight;
+    const r0 = this.wrap.getBoundingClientRect();
+    const move = (ev) => {
+      const x = Math.max(0, Math.min(W, (ev.clientX - r0.left) / this.scale));
+      const y = Math.max(0, Math.min(H, (ev.clientY - r0.top) / this.scale));
+      this.quad[i] = { x, y };
+      this.place();
+    };
+    const up = () => {
+      h.removeEventListener("pointermove", move);
+      h.removeEventListener("pointerup", up);
+      h.removeEventListener("pointercancel", up);
+    };
+    h.addEventListener("pointermove", move);
+    h.addEventListener("pointerup", up);
+    h.addEventListener("pointercancel", up);
+  }
+  async save() {
+    if (!this.img || this.saving || !validQuad(this.quad)) return;
+    this.saving = true;
+    this.saveBtn.setText(t.processing);
+    await new Promise((r) => window.setTimeout(r, 30));
+    try {
+      const W = this.img.naturalWidth;
+      const H = this.img.naturalHeight;
+      const src = createEl("canvas");
+      src.width = W;
+      src.height = H;
+      const sctx = src.getContext("2d");
+      sctx.drawImage(this.img, 0, 0);
+      const data = sctx.getImageData(0, 0, W, H).data;
+      const { w, h } = outputSize(this.quad);
+      const px = warp(data, W, H, this.quad, w, h);
+      const out = createEl("canvas");
+      out.width = w;
+      out.height = h;
+      const octx = out.getContext("2d");
+      const jpg = /^jpe?g$/i.test(this.file.extension);
+      if (jpg) {
+        octx.fillStyle = "#ffffff";
+        octx.fillRect(0, 0, w, h);
+        const tmp = createEl("canvas");
+        tmp.width = w;
+        tmp.height = h;
+        tmp.getContext("2d").putImageData(new ImageData(px, w, h), 0, 0);
+        octx.drawImage(tmp, 0, 0);
+      } else octx.putImageData(new ImageData(px, w, h), 0, 0);
+      const bytes = await encode(out, mimeOf(this.file.extension), 92);
+      await overwriteKeepingTrash(this.app, this.file, bytes, (old) => putBackup(this.file, old));
+      this.close();
+      this.onDone?.();
+      savedNotice(this.file);
+    } catch (err) {
+      console.error("[gogoga-image] perspective failed", err);
+      new import_obsidian21.Notice(t.saveFailed);
+      this.saving = false;
+      this.saveBtn.setText(t.save);
+    }
+  }
+};
+
+// src/obsidian/widget.ts
+function roots(view) {
+  return Array.from(view.contentDOM.querySelectorAll(":scope > .ggi-lp, :scope > .cm-line .ggi-lp-list"));
+}
+function docLines2(view) {
+  return expanded(view.state.doc).lines;
 }
 var DRAG_START = 6;
 var WidgetHost = class {
@@ -3733,21 +12770,50 @@ var WidgetHost = class {
     /** 标注的颜色、粗细（记在设置里） */
     this.annotPrefs = () => ({ color: "#e5373b", size: 1 });
     this.saveAnnotPrefs = () => void 0;
+    this.wheelW = /* @__PURE__ */ new WeakMap();
     this.lastSource = null;
     this.blocksOf = blocksOf;
+  }
+  /** 看大图时能切换的一组：这篇笔记里我们接管的所有图，按文件里的顺序（屏幕外没画出来的也算） */
+  gallery(view, p, idx) {
+    const path = this.path(view);
+    const items = [];
+    let index = 0;
+    for (const b of findBlocks(docLines2(view)))
+      b.imgs.forEach((im, i) => {
+        const src = imgSrc(this.app, im, path);
+        if (!src) return;
+        if (b.start === p.block.start && i === idx) index = items.length;
+        items.push({ src, alt: im.alt });
+      });
+    return { items, index };
   }
   /** 裁剪、旋转、翻转这张图 */
   edit(view, p, idx) {
     const f = imgFile(this.app, p.block.imgs[idx], this.path(view));
-    if (!canEdit(f)) return void new import_obsidian13.Notice(t.notEditable);
+    if (!canEdit(f)) return void new import_obsidian22.Notice(t.notEditable);
     this.lastModal = new EditModal(this.app, f, () => recordEdit(view, f.path));
+    this.lastModal.open();
+  }
+  /** 改原图尺寸（文件变小，笔记里显示宽度不动） */
+  resizeOriginal(view, p, idx) {
+    const f = imgFile(this.app, p.block.imgs[idx], this.path(view));
+    if (!canEdit(f)) return void new import_obsidian22.Notice(t.notEditable);
+    this.lastModal = new ResizeModal(this.app, f, () => recordEdit(view, f.path));
+    this.lastModal.open();
+  }
+  /** 透视校正（拍斜的幻灯片、白板拉正） */
+  perspective(view, p, idx) {
+    const f = imgFile(this.app, p.block.imgs[idx], this.path(view));
+    if (!canEdit(f)) return void new import_obsidian22.Notice(t.notEditable);
+    this.lastModal = new PerspectiveModal(this.app, f, () => recordEdit(view, f.path));
     this.lastModal.open();
   }
   /** 标注这张图：另存的新图换掉这一行的链接（排版不动） */
   annotate(view, p, idx) {
     const img = p.block.imgs[idx];
     const f = imgFile(this.app, img, this.path(view));
-    if (!canEdit(f)) return void new import_obsidian13.Notice(t.notEditable);
+    if (!canEdit(f)) return void new import_obsidian22.Notice(t.notEditable);
     this.lastModal = new AnnotateModal(this.app, f, this.annotPrefs(), (nf, created) => {
       if (created) this.relink(view, img.line, img.raw, nf);
       else {
@@ -3765,7 +12831,7 @@ var WidgetHost = class {
     if (!img) return;
     const size = img.width !== void 0 ? String(img.width) + (img.height !== void 0 ? "x" + img.height : "") : "";
     const after = before.slice();
-    after[i] = remoteLink(img.alt, size, url);
+    after[i] = (img.prefix ?? "") + remoteLink(img.alt, size, url);
     this.b.write(view, before, after);
   }
   relink(view, line, raw, nf) {
@@ -3801,7 +12867,7 @@ var WidgetHost = class {
     return this.blocksOf(view).find((b) => b.from === pos);
   }
   rootOf(view, from) {
-    for (const el of Array.from(view.contentDOM.querySelectorAll(":scope > .ggi-lp"))) {
+    for (const el of roots(view)) {
       try {
         if (view.posAtDOM(el) === from) return el;
       } catch {
@@ -3813,10 +12879,11 @@ var WidgetHost = class {
     return this.rootOf(view, from)?.querySelector(".ggi-figure") ?? null;
   }
   path(view) {
-    return view.state.field(import_obsidian13.editorInfoField, false)?.file?.path ?? "";
+    return view.state.field(import_obsidian22.editorInfoField, false)?.file?.path ?? "";
   }
   /** 给新画出来的部件挂事件 */
   attach(view, root, widget) {
+    root.addEventListener("pointerdown", closeMenus, true);
     root.addEventListener("pointerdown", (e) => this.onDown(view, root, e));
     root.addEventListener("mousedown", (e) => {
       if (e.target.closest(".ggi-toolbar, .ggi-cap-input, .ggi-src")) return;
@@ -3831,14 +12898,15 @@ var WidgetHost = class {
       });
     root.addEventListener("dblclick", (e) => {
       if (e.target.closest(".ggi-gap")) {
-        const p = this.posOf(view, root);
-        if (p?.block.meta.cols) this.setMeta(view, p, { cols: void 0 });
+        const p2 = this.posOf(view, root);
+        if (p2?.block.meta.cols) this.setMeta(view, p2, { cols: void 0 });
         return;
       }
       const img = e.target.closest(".ggi-cell")?.querySelector("img");
       if (!img || e.target.closest(".ggi-toolbar, .ggi-handle, .ggi-gap, .ggi-cap-input, .ggi-src")) return;
       e.preventDefault();
-      openImageViewer(img, "ggi-lightbox", t.closeImage);
+      const p = this.posOf(view, root);
+      openImageViewer(img, "ggi-lightbox", t.closeImage, void 0, p ? this.gallery(view, p, this.cellIndex(e.target)) : void 0);
     });
     root.addEventListener("contextmenu", (e) => {
       const p = this.posOf(view, root);
@@ -3848,9 +12916,45 @@ var WidgetHost = class {
       this.b.select(view, p, idx);
       this.menu(view, p, idx).showAtMouseEvent(e);
     });
+    root.addEventListener("wheel", (e) => this.onWheel(view, root, e), { passive: false });
     new ResizeObserver(() => {
       if (root.isConnected) this.heights.set(widget, root.offsetHeight);
     }).observe(root);
+  }
+  onWheel(view, root, e) {
+    if (!(e.metaKey || e.ctrlKey) || e.deltaY === 0) return;
+    const p = this.posOf(view, root);
+    if (!p || p.block.imgs.length !== 1) return;
+    const cell = root.querySelector(".ggi-cell");
+    const img = cell?.querySelector("img");
+    if (!cell || !img) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const line = p.block.list ? root.closest(".cm-line") : null;
+    const max = line ? line.getBoundingClientRect().right - parseFloat(getComputedStyle(line).paddingRight || "0") - img.getBoundingClientRect().left : root.getBoundingClientRect().width;
+    let st = this.wheelW.get(root);
+    if (!st) {
+      const w0 = img.getBoundingClientRect().width;
+      st = { w: w0, w0, timer: 0 };
+      this.wheelW.set(root, st);
+    }
+    const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    st.w = Math.max(32, Math.min(max, st.w * Math.exp(-dy * 15e-4)));
+    cell.style.setProperty("--ggi-w", `${Math.round(st.w)}px`);
+    cell.style.removeProperty("--ggi-h");
+    window.clearTimeout(st.timer);
+    const s = st;
+    s.timer = window.setTimeout(() => {
+      this.wheelW.delete(root);
+      if (Math.abs(s.w - s.w0) < 2 || !view.dom.isConnected) return;
+      const now = this.posOf(view, root);
+      if (!now || now.block.imgs.length !== 1) return;
+      const before = docLines2(view);
+      const img0 = now.block.imgs[0];
+      const after = [...before];
+      after[img0.line] = setImgWidth(img0, s.w);
+      this.b.write(view, before, after, void 0, { from: now.from, idx: 0 });
+    }, 400);
   }
   cellIndex(el) {
     const c = el.closest(".ggi-cell");
@@ -3886,7 +12990,7 @@ var WidgetHost = class {
     e.stopPropagation();
     view.focus();
     this.b.select(view, p, idx);
-    if (target.closest(".ggi-cell")) this.maybeDrag(view, root, p, idx, e);
+    if (target.closest(".ggi-cell") && !p.block.list) this.maybeDrag(view, root, p, idx, e);
   }
   /** 按住图片拖：超过几像素才算拖，拖到别的图旁边并排、拖到两段之间挪位置 */
   maybeDrag(view, root, p, idx, e) {
@@ -3936,7 +13040,7 @@ var WidgetHost = class {
   /** 鼠标在 (x, y) 时放下去会怎样 */
   dropAt(view, src, srcIdx, x, y) {
     const hit = view.dom.ownerDocument.elementFromPoint(x, y);
-    const cell = hit?.closest(".ggi-lp .ggi-cell");
+    const cell = hit?.closest(".ggi-lp:not(.ggi-lp-list) .ggi-cell");
     if (cell) {
       const root = cell.closest(".ggi-lp");
       const dst = this.posOf(view, root);
@@ -3957,7 +13061,7 @@ var WidgetHost = class {
     if (coords && y > (coords.top + coords.bottom) / 2 && line.number < doc.lines) line = doc.line(line.number + 1);
     const inBlock = this.blocksOf(view).find((b) => line.from > b.from && line.from <= b.to);
     if (inBlock) line = doc.lineAt(inBlock.to < doc.length ? inBlock.to + 1 : inBlock.to);
-    const at = line.number - 1;
+    const at = toExpanded(expanded(doc), line.number - 1);
     const whole = src.block.imgs.length === 1;
     const last = src.block.metaLine ?? src.block.end - 1;
     if (whole && at >= src.block.start && at <= last + 1) return null;
@@ -3980,8 +13084,8 @@ var WidgetHost = class {
     for (const p of blocks) {
       p.block.imgs.forEach((img, i) => {
         if (img.raw !== raw) return;
-        const dist = Math.abs(img.line - near);
-        if (!best || dist < best.dist) best = { p, i, dist };
+        const dist2 = Math.abs(img.line - near);
+        if (!best || dist2 < best.dist) best = { p, i, dist: dist2 };
       });
     }
     if (best) this.b.select(view, best.p, best.i);
@@ -3994,15 +13098,22 @@ var WidgetHost = class {
     const img = cell?.querySelector("img");
     if (!cell || !img) return;
     const doc = root.ownerDocument;
-    const left = handle.hasClass("is-left");
+    const left = handle.hasClass("is-left") || handle.hasClass("is-tl") || handle.hasClass("is-bl");
+    const vy = handle.hasClass("is-tl") || handle.hasClass("is-tr") ? -1 : handle.hasClass("is-bl") || handle.hasClass("is-br") ? 1 : 0;
     const center = root.hasClass("ggi-a-center");
-    const w0 = img.getBoundingClientRect().width;
-    const max = root.getBoundingClientRect().width;
+    const box = img.getBoundingClientRect();
+    const w0 = box.width;
+    const ratio = box.height > 0 ? w0 / box.height : 1;
+    const line = p.block.list ? root.closest(".cm-line") : null;
+    const max = line ? line.getBoundingClientRect().right - parseFloat(getComputedStyle(line).paddingRight || "0") - img.getBoundingClientRect().left : root.getBoundingClientRect().width;
     const x0 = e.clientX;
+    const y0 = e.clientY;
     let w = w0;
     root.addClass("is-resizing");
     const move = (ev) => {
-      const dx = (ev.clientX - x0) * (left ? -1 : 1) * (center ? 2 : 1);
+      const byX = (ev.clientX - x0) * (left ? -1 : 1) * (center ? 2 : 1);
+      const byY = vy ? (ev.clientY - y0) * vy * ratio : 0;
+      const dx = Math.abs(byY) > Math.abs(byX) ? byY : byX;
       w = Math.max(32, Math.min(max, w0 + dx));
       cell.style.setProperty("--ggi-w", `${Math.round(w)}px`);
       cell.style.removeProperty("--ggi-h");
@@ -4029,17 +13140,17 @@ var WidgetHost = class {
     e.stopPropagation();
     const i = Number(gap.dataset.i);
     const cells = Array.from(root.querySelectorAll(".ggi-cell"));
-    const widths = cells.map((c) => c.getBoundingClientRect().width);
+    const widths2 = cells.map((c) => c.getBoundingClientRect().width);
     const ratios2 = cells.map((c) => Number(c.dataset.ratio) || 1.5);
     const sumR = ratios2.reduce((a, b) => a + b, 0);
     const doc = root.ownerDocument;
     const x0 = e.clientX;
-    let next2 = widths;
+    let next2 = widths2;
     root.addClass("is-resizing");
     const move = (ev) => {
-      const pair = widths[i] + widths[i + 1];
-      const a = Math.max(40, Math.min(pair - 40, widths[i] + ev.clientX - x0));
-      next2 = [...widths];
+      const pair = widths2[i] + widths2[i + 1];
+      const a = Math.max(40, Math.min(pair - 40, widths2[i] + ev.clientX - x0));
+      next2 = [...widths2];
       next2[i] = a;
       next2[i + 1] = pair - a;
       const total = next2.reduce((s, x) => s + x, 0);
@@ -4054,7 +13165,7 @@ var WidgetHost = class {
       doc.removeEventListener("pointerup", up, true);
       doc.removeEventListener("pointercancel", up, true);
       root.removeClass("is-resizing");
-      if (next2 === widths) return;
+      if (next2 === widths2) return;
       const total = next2.reduce((s, x) => s + x, 0);
       this.setMeta(view, p, { cols: next2.map((x) => Math.round(x / total * 1e3) / 10) });
     };
@@ -4070,64 +13181,125 @@ var WidgetHost = class {
     const sel = view.state.field(this.b.selField);
     this.b.write(view, before, applyEdits(before, [edit]), void 0, { from: p.from, idx: sel?.from === p.from ? sel.idx : 0 });
   }
+  /**
+   * 右键菜单：Obsidian 原生图片菜单的各项都保留（同样的文字、分组、顺序：复制图片、替换、移除、重置大小、
+   * 打开 / 重命名 / 别的插件挂在文件菜单上的项、删除图片），我们自己的项放在原生「图片」一组后面。
+   * 用的都是公开接口：handleLinkContextMenu（打开、重命名，并触发 file-menu）、promptForDeletion（按 Obsidian 的删除设置进回收站）
+   */
   menu(view, p, idx) {
-    const m = new import_obsidian13.Menu();
+    const m = new import_obsidian22.Menu();
+    m.addSections?.(["title", "image", "ggi-view", "ggi-edit", "ggi-layout"]);
     const img = p.block.imgs[idx];
-    const file = imgFile(this.app, img, this.path(view));
+    const sourcePath = this.path(view);
+    const file = imgFile(this.app, img, sourcePath);
     const el = this.rootOf(view, p.from)?.querySelectorAll(".ggi-cell")[idx]?.querySelector("img");
-    if (el) m.addItem((i) => i.setTitle(t.view).setIcon("maximize-2").onClick(() => openImageViewer(el, "ggi-lightbox", t.closeImage)));
-    if (el) m.addItem((i) => i.setTitle(t.copyImage).setIcon("copy").onClick(() => void copyImage(el)));
-    m.addItem((i) => i.setTitle(t.showSource).setIcon("code").onClick(() => this.showSource(view, p)));
-    m.addItem((i) => i.setTitle(t.copyMarkdown).setIcon("file-code").onClick(() => {
-      void navigator.clipboard.writeText(p.block.imgs.length > 1 ? img.raw : view.state.sliceDoc(p.from, p.to)).then(() => new import_obsidian13.Notice(t.copied));
-    }));
+    const lines = () => docLines2(view);
+    if (el) m.addItem((i) => i.setSection("image").setTitle(obsidianText("interface.menu.copy-image", t.copyImage)).setIcon("lucide-copy").onClick(() => void copyImage(el)));
+    if (file) m.addItem((i) => i.setSection("image").setTitle(obsidianText("plugins.canvas.action-swap-file", t.swapImage)).setIcon("lucide-arrow-left-right").onClick(() => this.swap(view, img, sourcePath)));
+    m.addItem(
+      (i) => i.setSection("image").setTitle(obsidianText("editor.menu.remove-image", t.remove)).setIcon("lucide-image-minus").onClick(() => this.removeAt(view, img))
+    );
+    if (p.block.imgs.length === 1) {
+      m.addItem(
+        (i) => i.setSection("image").setTitle(obsidianText("editor.menu.reset-size", t.resetSize)).setIcon("lucide-rotate-ccw").setDisabled(img.width === void 0).onClick(() => {
+          if (img.width === void 0) return;
+          const before = lines();
+          const i0 = findLine(before, img);
+          if (i0 < 0) return;
+          const after = before.slice();
+          after[i0] = setImgWidth(img, null);
+          this.b.write(view, before, after, void 0, { from: p.from, idx });
+        })
+      );
+    }
+    if (el) m.addItem((i) => i.setSection("ggi-view").setTitle(t.view).setIcon("maximize-2").onClick(() => openImageViewer(el, "ggi-lightbox", t.closeImage, void 0, this.gallery(view, p, idx))));
+    m.addItem((i) => i.setSection("ggi-view").setTitle(t.showSource).setIcon("code").onClick(() => this.showSource(view, p)));
+    if (file)
+      m.addItem(
+        (i) => i.setSection("ggi-view").setTitle(t.copyBase64).setIcon("binary").onClick(() => void copyBase64(this.app, file).then((ok) => new import_obsidian22.Notice(ok ? t.copied : t.copyFailed)))
+      );
+    m.addItem(
+      (i) => i.setSection("ggi-view").setTitle(t.copyMarkdown).setIcon("file-code").onClick(() => {
+        void navigator.clipboard.writeText(p.block.imgs.length > 1 ? img.raw : view.state.sliceDoc(p.from, p.to)).then(() => new import_obsidian22.Notice(t.copied));
+      })
+    );
     if (canEdit(file)) {
-      m.addSeparator();
-      m.addItem((i) => i.setTitle(t.editImage).setIcon("crop").onClick(() => this.edit(view, p, idx)));
-      m.addItem((i) => i.setTitle(t.annotate).setIcon("pencil-line").onClick(() => this.annotate(view, p, idx)));
+      m.addItem((i) => i.setSection("ggi-edit").setTitle(t.editImage).setIcon("crop").onClick(() => this.edit(view, p, idx)));
+      m.addItem((i) => i.setSection("ggi-edit").setTitle(t.annotate).setIcon("pencil-line").onClick(() => this.annotate(view, p, idx)));
+      m.addItem((i) => i.setSection("ggi-edit").setTitle(t.resizeTitle).setIcon("scaling").onClick(() => this.resizeOriginal(view, p, idx)));
+      m.addItem((i) => i.setSection("ggi-edit").setTitle(t.perspective).setIcon("scan").onClick(() => this.perspective(view, p, idx)));
       if (hasBackup(file))
         m.addItem(
-          (i) => i.setTitle(t.restoreBefore).setIcon("history").onClick(
+          (i) => i.setSection("ggi-edit").setTitle(t.restoreBefore).setIcon("history").onClick(
             () => void restoreBackup(file).then((ok) => {
               if (ok) recordEdit(view, file.path);
-              new import_obsidian13.Notice(ok ? t.restored : t.restoreFailed);
+              new import_obsidian22.Notice(ok ? t.restored : t.restoreFailed);
             })
           )
         );
     }
-    const origin = img.kind === "wiki" || !/^[a-z][a-z0-9+.-]*:/i.test(img.target) ? originOf(linkPath(img), file) : void 0;
-    if (origin) {
-      m.addSeparator();
-      m.addItem((i) => i.setTitle(t.backToRemote).setIcon("globe").onClick(() => this.toRemote(view, img.line, img.raw, origin)));
-    }
-    if (file) {
-      m.addSeparator();
-      m.addItem((i) => i.setTitle(t.openTab).setIcon("file-plus").onClick(() => void this.app.workspace.getLeaf("tab").openFile(file)));
-      if (import_obsidian13.Platform.isDesktopApp) {
-        const a = this.app;
-        if (a.openWithDefaultApp) m.addItem((i) => i.setTitle(t.openDefault).setIcon("external-link").onClick(() => a.openWithDefaultApp(file.path)));
-        if (a.showInFolder) m.addItem((i) => i.setTitle(t.showInFolder).setIcon("folder-open").onClick(() => a.showInFolder(file.path)));
-      }
-    }
+    if (!p.block.list)
+      m.addItem(
+        (i) => i.setSection("ggi-layout").setTitle(t.invertDark).setIcon("contrast").setChecked(!!p.block.meta.inv).onClick(() => this.setMeta(view, p, { inv: p.block.meta.inv ? void 0 : true }))
+      );
+    if (p.block.meta.wrap) m.addItem((i) => i.setSection("ggi-layout").setTitle(t.unwrap).setIcon("pilcrow").onClick(() => this.setMeta(view, p, { wrap: void 0, n: void 0 })));
     if (p.block.imgs.length > 1) {
-      m.addItem((i) => i.setTitle(t.splitOut).setIcon("ungroup").onClick(() => {
-        const before = docLines2(view);
-        const after = splitOut(before, p.block.start, idx);
-        if (after) this.b.write(view, before, after);
-      }));
+      m.addItem(
+        (i) => i.setSection("ggi-layout").setTitle(t.captionRow).setIcon("captions").onClick(() => {
+          const root = this.rootOf(view, p.from);
+          if (root) this.editCaption(view, root, p);
+        })
+      );
+      m.addItem(
+        (i) => i.setSection("ggi-layout").setTitle(t.splitOut).setIcon("ungroup").onClick(() => {
+          const before = lines();
+          const after = splitOut(before, p.block.start, idx);
+          if (after) this.b.write(view, before, after);
+        })
+      );
     }
-    m.addSeparator();
-    m.addItem((i) => i.setTitle(t.remove).setIcon("trash-2").setWarning(true).onClick(() => {
-      const before = docLines2(view);
-      this.b.write(view, before, removeImg(before, p.block.start, idx), { anchor: p.from });
-    }));
-    if (file) this.app.workspace.trigger("file-menu", m, file, "gogoga-image");
+    const origin = img.kind === "wiki" || !/^[a-z][a-z0-9+.-]*:/i.test(img.target) ? originOf(linkPath(img), file) : void 0;
+    if (origin) m.addItem((i) => i.setSection("ggi-layout").setTitle(t.backToRemote).setIcon("globe").onClick(() => this.toRemote(view, img.line, img.raw, origin)));
+    if (file) this.app.workspace.handleLinkContextMenu(m, file.path, sourcePath);
+    if (file) {
+      m.addItem(
+        (i) => i.setSection("danger").setTitle(obsidianText("editor.menu.delete-image", t.deleteImage)).setIcon("lucide-trash-2").setWarning(true).onClick(async () => {
+          if (await this.app.fileManager.promptForDeletion(file)) this.removeAt(view, img);
+        })
+      );
+    }
     return m;
+  }
+  /** 去掉这张图的引用（并排里只去掉这一张）；按原文找它现在在哪一行（菜单弹出后笔记可能改过） */
+  removeAt(view, img) {
+    if (!view.dom.isConnected) return;
+    const before = docLines2(view);
+    const i = findLine(before, img);
+    if (i < 0) return;
+    const b = findBlocks(before).find((x) => i >= x.start && i < x.end);
+    if (!b) return;
+    const from = docLine(view.state.doc, b.start).from;
+    this.b.write(view, before, removeImg(before, b.start, i - b.start), { anchor: from });
+  }
+  /** 原生「替换」：选库里的另一张图，换掉这一行的链接（宽度、替代文字不变；链接格式按 Obsidian 的设置） */
+  swap(view, img, sourcePath) {
+    new ImagePicker(this.app, (f) => {
+      if (!view.dom.isConnected) return;
+      const before = docLines2(view);
+      const i = findLine(before, img);
+      if (i < 0) return;
+      const link = "!" + this.app.fileManager.generateMarkdownLink(f, sourcePath);
+      const fresh = parseImgLine(link, i);
+      if (!fresh) return;
+      const after = before.slice();
+      after[i] = renderImg({ ...fresh, alt: img.alt, width: img.width, height: img.height, prefix: img.prefix });
+      this.b.write(view, before, after);
+    }).open();
   }
   /** 按选中状态给部件加 / 去掉工具条、手柄；框选范围盖住的块加高亮 */
   paint(view, sel, blocks) {
     const main = view.state.selection.main;
-    for (const root of Array.from(view.contentDOM.querySelectorAll(":scope > .ggi-lp"))) {
+    for (const root of roots(view)) {
       const p = this.posOf(view, root);
       const on = !!p && !!sel && sel.from === p.from;
       root.toggleClass("is-in-range", !!p && !main.empty && main.from <= p.from && main.to >= p.to);
@@ -4163,11 +13335,12 @@ var WidgetHost = class {
       if (!c || c.hasClass("is-missing")) return;
       c.createDiv({ cls: "ggi-handle is-left" });
       c.createDiv({ cls: "ggi-handle is-right" });
+      for (const k of ["tl", "tr", "bl", "br"]) c.createDiv({ cls: `ggi-handle is-corner is-${k}` });
       return;
     }
     cells.slice(0, -1).forEach((c, i) => {
       const g = c.createDiv({ cls: "ggi-gap", attr: { "data-i": String(i) } });
-      (0, import_obsidian13.setTooltip)(g, t.resetCols, { placement: "top" });
+      (0, import_obsidian22.setTooltip)(g, t.resetCols, { placement: "top" });
     });
   }
   toolbar(view, root, p) {
@@ -4180,23 +13353,46 @@ var WidgetHost = class {
     const row = p.block.imgs.length > 1;
     const btn = (icon, label, on, run) => {
       const b = bar.createEl("button", { cls: "ggi-tb-btn clickable-icon" + (on ? " is-active" : ""), attr: { "aria-label": label, type: "button" } });
-      (0, import_obsidian13.setIcon)(b, icon);
-      (0, import_obsidian13.setTooltip)(b, label, { placement: "top" });
+      (0, import_obsidian22.setIcon)(b, icon);
+      (0, import_obsidian22.setTooltip)(b, label, { placement: "top" });
       b.addEventListener("click", (ev) => {
         ev.preventDefault();
         run(ev);
       });
       return b;
     };
+    const off = (icon, label) => {
+      const b = bar.createEl("button", { cls: "ggi-tb-btn clickable-icon is-disabled", attr: { "aria-label": label, "aria-disabled": "true", type: "button" } });
+      (0, import_obsidian22.setIcon)(b, icon);
+      (0, import_obsidian22.setTooltip)(b, `${label}\uFF1A${t.listNoLayout}`, { placement: "top" });
+      b.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        new import_obsidian22.Notice(t.listNoLayout);
+      });
+    };
+    if (p.block.list) {
+      off("align-left", t.alignLeft);
+      off("align-center", t.alignCenter);
+      off("align-right", t.alignRight);
+      bar.createDiv({ cls: "ggi-tb-sep" });
+      off("pilcrow-left", t.wrapLeft);
+      off("pilcrow-right", t.wrapRight);
+      bar.createDiv({ cls: "ggi-tb-sep" });
+      off("captions", t.caption);
+    }
     const align = (a) => () => this.setMeta(view, p, { a: a === "left" ? void 0 : a, wrap: void 0 });
-    btn("align-left", t.alignLeft, !meta.wrap && (meta.a ?? "left") === "left", align("left"));
-    btn("align-center", t.alignCenter, !meta.wrap && meta.a === "center", align("center"));
-    btn("align-right", t.alignRight, !meta.wrap && meta.a === "right", align("right"));
-    if (!row) {
+    if (!p.block.list) {
+      btn("align-left", t.alignLeft, !meta.wrap && (meta.a ?? "left") === "left", align("left"));
+      btn("align-center", t.alignCenter, !meta.wrap && meta.a === "center", align("center"));
+      btn("align-right", t.alignRight, !meta.wrap && meta.a === "right", align("right"));
+    }
+    if (!row && !p.block.list) {
       bar.createDiv({ cls: "ggi-tb-sep" });
       const wrap = (w) => (ev) => {
         if (meta.wrap === w) {
-          const m = new import_obsidian13.Menu();
+          const m = new import_obsidian22.Menu();
+          m.addItem((i) => i.setTitle(t.unwrap).setIcon("pilcrow").onClick(() => this.setMeta(view, p, { wrap: void 0, n: void 0 })));
+          m.addSeparator();
           m.addItem((i) => i.setTitle(t.wrapToHeading).setChecked(!meta.n).onClick(() => this.setMeta(view, p, { n: void 0 })));
           for (const n of [1, 2, 3, 5]) m.addItem((i) => i.setTitle(t.wrapN(n)).setChecked(meta.n === n).onClick(() => this.setMeta(view, p, { n })));
           m.showAtMouseEvent(ev);
@@ -4207,9 +13403,12 @@ var WidgetHost = class {
       btn("pilcrow-left", t.wrapLeft, meta.wrap === "left", wrap("left"));
       btn("pilcrow-right", t.wrapRight, meta.wrap === "right", wrap("right"));
     }
-    bar.createDiv({ cls: "ggi-tb-sep" });
-    btn("captions", t.caption, !!meta.cap, () => this.editCaption(view, root, p));
     const cur = view.state.field(this.b.selField)?.idx ?? 0;
+    if (!p.block.list) {
+      bar.createDiv({ cls: "ggi-tb-sep" });
+      if (row) btn("captions", t.captionCell, !!meta.caps?.[cur]?.trim(), () => this.editCaption(view, root, p, cur));
+      else btn("captions", t.caption, !!meta.cap, () => this.editCaption(view, root, p));
+    }
     if (canEdit(imgFile(this.app, p.block.imgs[cur] ?? p.block.imgs[0], this.path(view)))) {
       btn("crop", t.editImage, false, () => this.edit(view, p, cur));
       btn("pencil-line", t.annotate, false, () => this.annotate(view, p, cur));
@@ -4276,14 +13475,22 @@ var WidgetHost = class {
     ta.setSelectionRange(orig.indexOf("\n") < 0 ? orig.length : orig.indexOf("\n"), orig.indexOf("\n") < 0 ? orig.length : orig.indexOf("\n"));
     this.lastSource = ta;
   }
-  /** 在题注的位置放一个输入框：回车保存，Esc 取消，点别处也保存 */
-  editCaption(view, root, p) {
+  /** 在题注的位置放一个输入框：回车保存，Esc 取消，点别处也保存。cell 给了是并排里第几张图自己的题注 */
+  editCaption(view, root, p, cell) {
     const fig = root.querySelector(".ggi-figure");
     if (!fig || fig.querySelector(".ggi-cap-input")) return;
-    const cap = fig.querySelector(".ggi-cap");
+    const n = p.block.imgs.length;
+    const own = cell !== void 0 && n > 1;
+    const caps = own ? p.block.meta.caps?.length === n ? [...p.block.meta.caps] : p.block.imgs.map(() => "") : [];
+    const cap = own ? fig.querySelector(`:scope > .ggi-caps > .ggi-cap[data-i="${cell}"]`) : fig.querySelector(":scope > .ggi-cap");
     cap?.addClass("is-hidden");
-    const input = fig.createEl("input", { cls: "ggi-cap-input", attr: { type: "text", placeholder: t.captionPlaceholder } });
-    input.value = p.block.meta.cap ?? "";
+    const input = fig.createEl("input", { cls: "ggi-cap-input", attr: { type: "text", placeholder: own ? t.captionCellPlaceholder(cell + 1) : t.captionPlaceholder } });
+    if (own && cap) {
+      cap.after(input);
+      input.style.setProperty("--ggi-grow", cap.style.getPropertyValue("--ggi-grow"));
+    }
+    const old = own ? caps[cell] : p.block.meta.cap ?? "";
+    input.value = old;
     let done = false;
     const finish = (save2) => {
       if (done) return;
@@ -4291,7 +13498,12 @@ var WidgetHost = class {
       const v = input.value.trim();
       input.remove();
       cap?.removeClass("is-hidden");
-      if (save2 && v !== (p.block.meta.cap ?? "")) this.setMeta(view, p, { cap: v || void 0 });
+      if (save2 && v !== old.trim()) {
+        if (own) {
+          caps[cell] = v;
+          this.setMeta(view, p, { caps: caps.some((c) => c.trim()) ? caps : void 0 });
+        } else this.setMeta(view, p, { cap: v || void 0 });
+      }
       view.focus();
     };
     input.addEventListener("keydown", (e) => {
@@ -4321,6 +13533,40 @@ function showDrop(mark, d) {
   mark.style.setProperty("--h", `${d.rect.h}px`);
   mark.setAttr("aria-label", d.ok ? "" : t.rowFull);
 }
+function obsidianText(key, fallback) {
+  try {
+    const i18 = window.i18next;
+    const s = i18?.t(key);
+    if (typeof s === "string" && s && s !== key) return s;
+  } catch {
+  }
+  return fallback;
+}
+function findLine(lines, img) {
+  return lines[img.line] === img.raw ? img.line : lines.indexOf(img.raw);
+}
+var PICK_EXT = /* @__PURE__ */ new Set(["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "avif"]);
+var ImagePicker = class extends import_obsidian22.FuzzySuggestModal {
+  constructor(app, pick) {
+    super(app);
+    this.pick = pick;
+    this.setPlaceholder(t.swapPlaceholder);
+  }
+  getItems() {
+    return this.app.vault.getFiles().filter((f) => PICK_EXT.has(f.extension.toLowerCase()));
+  }
+  getItemText(f) {
+    return f.path;
+  }
+  onChooseItem(f) {
+    this.pick(f);
+  }
+};
+function closeMenus(e) {
+  const doc = e.target?.ownerDocument;
+  if (!doc?.body.querySelector(".menu")) return;
+  doc.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, view: doc.defaultView, clientX: e.clientX, clientY: e.clientY, button: e.button }));
+}
 async function copyImage(shown) {
   try {
     const img = shown.dataset.full && shown.getAttribute("src") !== shown.dataset.full ? await loadSrc(shown.dataset.full) : shown;
@@ -4331,10 +13577,10 @@ async function copyImage(shown) {
     const blob = await new Promise((r) => c.toBlob(r, "image/png"));
     if (!blob) throw new Error("no blob");
     await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-    new import_obsidian13.Notice(t.copied);
+    new import_obsidian22.Notice(t.copied);
   } catch (e) {
     console.error("gogoga-image: copy image failed", e);
-    new import_obsidian13.Notice(t.copyFailed);
+    new import_obsidian22.Notice(t.copyFailed);
   }
 }
 function loadSrc(src) {
@@ -4369,12 +13615,18 @@ var DEFAULTS = {
   annotRecent: [],
   localize: true,
   compress: "webp",
-  quality: "high",
+  quality: 92,
+  lossy: false,
+  limitMode: "off",
+  limitPx: 1920,
+  folder: "",
+  pasteWidth: 0,
+  pasteRow: true,
   thumbs: true,
   lastSeenVersion: ""
 };
 var IMAGE_EXT2 = /* @__PURE__ */ new Set([...EDITABLE, "gif", "svg", "bmp", "avif"]);
-var GogogaImage = class extends import_obsidian14.Plugin {
+var GogogaImage = class extends import_obsidian23.Plugin {
   constructor() {
     super(...arguments);
     this.settings = { ...DEFAULTS };
@@ -4382,11 +13634,13 @@ var GogogaImage = class extends import_obsidian14.Plugin {
     this.host = null;
     this.conflictNotice = null;
     this.pasteOpts = null;
-    /** 测试用 */
-    this.lastCleanup = null;
+    /** 最近用过的笔记（图片库「插入到笔记」插到这里） */
+    this.lastMd = null;
   }
   async onload() {
     this.settings = { ...DEFAULTS, ...await this.loadData() };
+    this.settings.compress = legacyTarget(this.settings.compress);
+    this.settings.quality = legacyQuality(this.settings.quality);
     setCaptionAlt(this.settings.captionAlt);
     const blocksField = makeBlocksField(() => this.settings.live);
     const host = new WidgetHost(this.app, (view) => view.state.field(blocksField, false) ?? []);
@@ -4394,7 +13648,7 @@ var GogogaImage = class extends import_obsidian14.Plugin {
     this.registerEditorExtension(livePreviewImages(host, blocksField));
     this.registerEditorExtension(editHistory((p) => {
       const f = this.app.vault.getAbstractFileByPath(p);
-      return f instanceof import_obsidian14.TFile ? f : null;
+      return f instanceof import_obsidian23.TFile ? f : null;
     }));
     this.registerMarkdownPostProcessor(readingProcessor({ app: this.app, enabled: () => this.settings.reading }));
     this.addSettingTab(new ImageSettingTab(this.app, this));
@@ -4410,7 +13664,10 @@ var GogogaImage = class extends import_obsidian14.Plugin {
       enabled: () => this.settings.paste,
       template: () => this.settings.template,
       localize: () => this.settings.localize,
-      compress: () => ({ fmt: this.settings.compress, q: this.settings.quality })
+      convert: () => this.convertOpts(),
+      folder: () => this.settings.folder,
+      width: () => this.settings.pasteWidth,
+      row: () => this.settings.pasteRow
     };
     this.pasteOpts = po;
     this.registerEvent(this.app.workspace.on("editor-paste", (evt, editor, info) => onPasteOrDrop(po, evt, evt.clipboardData, editor, info)));
@@ -4424,23 +13681,52 @@ var GogogaImage = class extends import_obsidian14.Plugin {
         return true;
       }
     });
-    this.addCommand({ id: "cleanup-unused", name: t.cmdCleanup, callback: () => this.openCleanup() });
+    this.addCommand({ id: "cleanup-unused", name: t.cmdCleanup, callback: () => void this.openLibrary("unused") });
+    this.addCommand({ id: "open-library", name: t.cmdLibrary, callback: () => void this.openLibrary() });
+    this.addCommand({ id: "batch-process", name: t.cmdBatch, callback: () => this.openBatch() });
+    this.addCommand({
+      id: "note-images",
+      name: t.cmdNoteImages,
+      checkCallback: (checking) => {
+        const f = this.noteForLibrary();
+        if (!f) return false;
+        if (!checking) void this.openLibrary().then((v) => v?.showNote(f));
+        return true;
+      }
+    });
+    this.addCommand({
+      id: "insert-from-library",
+      name: t.cmdInsert,
+      editorCheckCallback: (checking, _editor, ctx) => {
+        if (!(ctx instanceof import_obsidian23.MarkdownView) || !ctx.file) return false;
+        if (!checking) new InsertModal(this.app, ctx).open();
+        return true;
+      }
+    });
+    this.registerView(LIBRARY_VIEW, (leaf) => new LibraryView(leaf, { convertOpts: () => this.convertOpts(), lastMarkdown: () => this.markdownForInsert(), lastNote: () => this.noteForLibrary() }));
+    this.addRibbonIcon("images", t.libraryTitle, () => void this.openLibrary());
+    this.registerEvent(
+      this.app.workspace.on("active-leaf-change", (leaf) => {
+        if (leaf?.view instanceof import_obsidian23.MarkdownView) this.lastMd = leaf.view;
+      })
+    );
     const pluginDir = this.manifest.dir ?? `${this.app.vault.configDir}/plugins/${this.manifest.id}`;
     await initThumbs(this.app, pluginDir, () => this.settings.thumbs && this.settings.live);
     await initBackups(this.app, pluginDir);
     await initOrigins(this.app, pluginDir);
+    await initTiles(this.app, pluginDir);
     this.registerEvent(this.app.vault.on("rename", (f, old) => {
-      if (!(f instanceof import_obsidian14.TFile)) return;
+      if (!(f instanceof import_obsidian23.TFile)) return;
       void renameBackup(old, f);
       void renameOrigin(old, f);
       renameEdits(old, f.path);
     }));
-    const changed = (0, import_obsidian14.debounce)(() => {
+    const changed = (0, import_obsidian23.debounce)(() => {
       bumpImageEpoch();
       this.refreshAll();
     }, 150, true);
     this.registerEvent(this.app.vault.on("modify", (f) => {
-      if (!(f instanceof import_obsidian14.TFile) || !IMAGE_EXT2.has(f.extension.toLowerCase())) return;
+      if (!(f instanceof import_obsidian23.TFile) || !IMAGE_EXT2.has(f.extension.toLowerCase())) return;
       markImageChanged(f.path);
       changed();
     }));
@@ -4448,6 +13734,7 @@ var GogogaImage = class extends import_obsidian14.Plugin {
       this.checkConflicts();
       window.setTimeout(() => {
         void pruneThumbs();
+        void pruneTiles();
         void pruneBackups();
       }, 5e3);
       let pruned = false;
@@ -4465,11 +13752,68 @@ var GogogaImage = class extends import_obsidian14.Plugin {
     stopThumbs();
     stopBackups();
     stopOrigins();
+    stopTiles();
   }
+  /** 保存图片时的转换设置（粘贴、拖入用；批量处理有自己的一份，默认值从这里来） */
+  convertOpts() {
+    const s = this.settings;
+    return { target: s.compress, quality: s.quality, lossy: s.lossy, limit: { mode: s.limitMode, px: s.limitPx } };
+  }
+  /** 「清理未引用的图片」并进了图片库：打开图片库、筛未引用 */
   openCleanup() {
-    const m = new CleanupModal(this.app);
-    this.lastCleanup = m;
+    void this.openLibrary("unused");
+  }
+  /** 打开图片库（已经开着就切过去）；返回视图（测试用） */
+  async openLibrary(filter) {
+    const ws = this.app.workspace;
+    let leaf = ws.getLeavesOfType(LIBRARY_VIEW)[0];
+    if (!leaf) {
+      leaf = ws.getLeaf("tab");
+      await leaf.setViewState({ type: LIBRARY_VIEW, active: true });
+    }
+    await ws.revealLeaf(leaf);
+    const v = leaf.view instanceof LibraryView ? leaf.view : null;
+    v?.contentEl.focus({ preventScroll: true });
+    if (v && filter) v.setFilter(filter);
+    return v;
+  }
+  /** 图片库「本篇笔记」用哪篇：前台的笔记，否则最近用过的（没加载的标签页从视图状态里读） */
+  noteForLibrary() {
+    const v = this.app.workspace.getActiveViewOfType(import_obsidian23.MarkdownView) ?? (this.lastMd?.leaf.view === this.lastMd ? this.lastMd : null);
+    if (v?.file) return v.file;
+    for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
+      const p = leaf.getViewState().state?.file;
+      const f = typeof p === "string" ? this.app.vault.getAbstractFileByPath(p) : null;
+      if (f instanceof import_obsidian23.TFile) return f;
+    }
+    return null;
+  }
+  /** 批量处理：有开着的笔记默认处理这篇的图 */
+  openBatch() {
+    const m = new BatchModal(this.app, this.convertOpts(), null, this.noteForBatch());
     m.open();
+    return m;
+  }
+  /** 插入用的笔记：最近用过、还开着的；重启后没点开过的标签页还没加载（手机上常见），先加载 */
+  async markdownForInsert() {
+    const v = this.lastMd;
+    if (v?.file && v.leaf.view === v && v.containerEl.isConnected) return v;
+    for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
+      if (leaf.isDeferred) await leaf.loadIfDeferred();
+      if (leaf.view instanceof import_obsidian23.MarkdownView && leaf.view.file) return leaf.view;
+    }
+    return null;
+  }
+  /** 批量处理默认的「当前笔记」：不用加载标签页，看它开着哪篇就行 */
+  noteForBatch() {
+    const v = this.app.workspace.getActiveViewOfType(import_obsidian23.MarkdownView) ?? (this.lastMd?.leaf.view === this.lastMd ? this.lastMd : null);
+    if (v?.file) return v.file;
+    for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
+      const p = leaf.getViewState().state?.file;
+      const f = typeof p === "string" ? this.app.vault.getAbstractFileByPath(p) : null;
+      if (f instanceof import_obsidian23.TFile) return f;
+    }
+    return null;
   }
   /** 有会冲突的图片插件就提示一次（不再提示的除外） */
   checkConflicts() {
@@ -4489,14 +13833,14 @@ var GogogaImage = class extends import_obsidian14.Plugin {
   refreshAll() {
     this.app.workspace.iterateAllLeaves((leaf) => {
       const v = leaf.view;
-      if (!(v instanceof import_obsidian14.MarkdownView)) return;
+      if (!(v instanceof import_obsidian23.MarkdownView)) return;
       const cm = v.editor.cm;
       cm?.dispatch({ effects: refreshEffect.of(null) });
       v.previewMode?.rerender(true);
     });
   }
 };
-var ImageSettingTab = class extends import_obsidian14.PluginSettingTab {
+var ImageSettingTab = class extends import_obsidian23.PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
     this.plugin = plugin;
@@ -4505,67 +13849,118 @@ var ImageSettingTab = class extends import_obsidian14.PluginSettingTab {
     const el = this.containerEl;
     el.empty();
     const s = this.plugin.settings;
-    const toggle = (name, desc, key) => new import_obsidian14.Setting(el).setName(name).setDesc(desc).addToggle(
+    const toggle = (name, desc, key) => new import_obsidian23.Setting(el).setName(name).setDesc(desc).addToggle(
       (tg) => tg.setValue(s[key]).onChange(async (v) => {
         s[key] = v;
         await this.plugin.saveSettings();
       })
     );
-    new import_obsidian14.Setting(el).setName(t.headLayout).setHeading();
+    new import_obsidian23.Setting(el).setName(t.headLayout).setHeading();
     toggle(t.settingsLive, t.settingsLiveDesc, "live");
     toggle(t.settingsReading, t.settingsReadingDesc, "reading");
     toggle(t.settingsCaptionAlt, t.settingsCaptionAltDesc, "captionAlt");
-    new import_obsidian14.Setting(el).setName(t.headPaste).setHeading();
+    new import_obsidian23.Setting(el).setName(t.headPaste).setHeading();
     toggle(t.settingsPaste, t.settingsPasteDesc, "paste");
-    new import_obsidian14.Setting(el).setName(t.settingsTemplate).setDesc(t.settingsTemplateDesc).addText(
+    new import_obsidian23.Setting(el).setName(t.settingsFolder).setDesc(t.settingsFolderDesc).addText(
+      (tx) => tx.setPlaceholder(t.settingsFolderPlaceholder).setValue(s.folder).onChange(async (v) => {
+        s.folder = v.trim();
+        await this.plugin.saveData(s);
+      })
+    );
+    new import_obsidian23.Setting(el).setName(t.settingsTemplate).setDesc(t.settingsTemplateDesc).addText(
       (tx) => tx.setPlaceholder(DEFAULT_TEMPLATE).setValue(s.template).onChange(async (v) => {
         s.template = v.trim() || DEFAULT_TEMPLATE;
         await this.plugin.saveData(s);
       })
     );
+    new import_obsidian23.Setting(el).setName(t.settingsPasteWidth).setDesc(t.settingsPasteWidthDesc).setClass("ggi-set-paste-width").addText((tx) => {
+      tx.inputEl.type = "number";
+      tx.inputEl.min = "0";
+      tx.setPlaceholder(t.settingsPasteWidthPlaceholder).setValue(s.pasteWidth > 0 ? String(s.pasteWidth) : "").onChange(async (v) => {
+        const n = Math.round(Number(v.trim() || 0));
+        if (!(n >= 0)) return;
+        s.pasteWidth = n >= 16 ? Math.min(n, 9999) : 0;
+        await this.plugin.saveData(s);
+      });
+    });
+    toggle(t.settingsPasteRow, t.settingsPasteRowDesc, "pasteRow");
     toggle(t.settingsLocalize, t.settingsLocalizeDesc, "localize");
-    const quality = () => new import_obsidian14.Setting(el).setName(t.settingsQuality).setClass("ggi-set-quality").addDropdown(
-      (d) => d.addOptions({ high: t.qualityHigh, medium: t.qualityMedium, low: t.qualityLow }).setValue(s.quality).onChange(async (v) => {
-        s.quality = v;
-        await this.plugin.saveData(s);
-      })
-    );
-    let q = null;
-    new import_obsidian14.Setting(el).setName(t.settingsCompress).setDesc(t.settingsCompressDesc).addDropdown(
-      (d) => d.addOptions({ off: t.compressOff, jpeg: t.compressJpeg, webp: t.compressWebp }).setValue(s.compress).onChange(async (v) => {
+    const save2 = () => this.plugin.saveData(s);
+    const lossyRow = new import_obsidian23.Setting(el);
+    const qualityRow = new import_obsidian23.Setting(el);
+    const syncRows = () => {
+      lossyRow.settingEl.toggle(s.compress !== "off");
+      qualityRow.settingEl.toggle(s.compress === "jpeg" || s.compress === "webp");
+    };
+    const fmt = new import_obsidian23.Setting(el).setName(t.settingsCompress).setDesc(t.settingsCompressDesc).addDropdown(
+      (d) => d.addOptions({ off: t.compressOff, jpeg: t.compressJpeg, webp: t.compressWebp, png: t.compressPng }).setValue(s.compress).onChange(async (v) => {
         s.compress = v;
-        await this.plugin.saveData(s);
-        q?.settingEl.toggle(s.compress !== "off");
+        await save2();
+        syncRows();
       })
     );
-    q = quality();
-    q.settingEl.toggle(s.compress !== "off");
-    new import_obsidian14.Setting(el).setName(t.headTidy).setHeading();
+    fmt.settingEl.after(qualityRow.settingEl);
+    qualityRow.settingEl.after(lossyRow.settingEl);
+    qualityRow.setName(t.settingsQuality).setDesc(t.settingsQualityDesc).setClass("ggi-set-quality").addSlider(
+      (sl) => sl.setLimits(10, 100, 1).setValue(s.quality).setDynamicTooltip().onChange(async (v) => {
+        s.quality = v;
+        await save2();
+      })
+    );
+    lossyRow.setName(t.settingsLossy).setDesc(t.settingsLossyDesc).addToggle(
+      (tg) => tg.setValue(s.lossy).onChange(async (v) => {
+        s.lossy = v;
+        await save2();
+      })
+    );
+    syncRows();
+    let px = null;
+    new import_obsidian23.Setting(el).setName(t.settingsLimit).setDesc(t.settingsLimitDesc).setClass("ggi-set-limit").addDropdown(
+      (d) => d.addOptions({ off: t.limitOff, long: t.limitLong, width: t.limitWidth, height: t.limitHeight }).setValue(s.limitMode).onChange(async (v) => {
+        s.limitMode = v;
+        await save2();
+        px?.settingEl.toggle(s.limitMode !== "off");
+      })
+    );
+    px = new import_obsidian23.Setting(el).setName(t.settingsLimitPx).setClass("ggi-set-limit-px").addText((tx) => {
+      tx.inputEl.type = "number";
+      tx.inputEl.min = "16";
+      tx.setValue(String(s.limitPx)).onChange(async (v) => {
+        const n = Math.round(Number(v));
+        if (!(n >= 16)) return;
+        s.limitPx = n;
+        await save2();
+      });
+    });
+    px.settingEl.toggle(s.limitMode !== "off");
+    new import_obsidian23.Setting(el).addButton((b) => b.setButtonText(t.batchOpen).onClick(() => this.plugin.openBatch()));
+    new import_obsidian23.Setting(el).setName(t.headTidy).setHeading();
     toggle(t.settingsThumbs, t.settingsThumbsDesc, "thumbs").addButton(
-      (b) => b.setButtonText(t.thumbsClear(thumbCount())).onClick(async () => {
-        const n = await pruneThumbs(true);
-        new import_obsidian14.Notice(t.thumbsCleared(n));
-        b.setButtonText(t.thumbsClear(thumbCount()));
+      (b) => b.setButtonText(t.thumbsClear(thumbCount() + tileCount())).onClick(async () => {
+        const n = await pruneThumbs(true) + await pruneTiles(true);
+        new import_obsidian23.Notice(t.thumbsCleared(n));
+        b.setButtonText(t.thumbsClear(thumbCount() + tileCount()));
       })
     );
     const bu = backupUsage();
-    new import_obsidian14.Setting(el).setName(t.settingsBackups).setDesc(t.settingsBackupsDesc).addButton(
+    new import_obsidian23.Setting(el).setName(t.settingsBackups).setDesc(t.settingsBackupsDesc).addButton(
       (b) => b.setButtonText(t.backupsClear(bu.n, fmtSize(bu.bytes))).onClick(async () => {
         const n = await pruneBackups(true);
-        new import_obsidian14.Notice(t.backupsCleared(n));
+        new import_obsidian23.Notice(t.backupsCleared(n));
         const u = backupUsage();
         b.setButtonText(t.backupsClear(u.n, fmtSize(u.bytes)));
       })
     );
-    new import_obsidian14.Setting(el).setName(t.settingsCleanup).setDesc(t.settingsCleanupDesc).addButton((b) => b.setButtonText(t.cleanupOpen).onClick(() => this.plugin.openCleanup()));
-    new import_obsidian14.Setting(el).setName(t.headOther).setHeading();
+    new import_obsidian23.Setting(el).setName(t.settingsCleanup).setDesc(t.settingsCleanupDesc).addButton((b) => b.setButtonText(t.cleanupOpen).onClick(() => this.plugin.openCleanup()));
+    new import_obsidian23.Setting(el).setName(t.libraryTitle).setDesc(t.settingsLibraryDesc).addButton((b) => b.setButtonText(t.libraryOpen).onClick(() => void this.plugin.openLibrary()));
+    new import_obsidian23.Setting(el).setName(t.headOther).setHeading();
     toggle(t.settingsConflict, t.settingsConflictDesc, "conflictCheck");
     const f = findConflicts(this.app);
     const box = el.createDiv({ cls: "ggi-conflict-setting" });
     if (f.paste.length + f.layout.length === 0) box.createEl("p", { text: t.conflictNone });
     else {
       describe(box, f);
-      new import_obsidian14.Setting(box).addButton((b) => b.setButtonText(t.conflictOpen).onClick(() => openCommunityPlugins(this.app)));
+      new import_obsidian23.Setting(box).addButton((b) => b.setButtonText(t.conflictOpen).onClick(() => openCommunityPlugins(this.app)));
     }
   }
 };

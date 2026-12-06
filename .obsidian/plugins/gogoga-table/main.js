@@ -96,6 +96,8 @@ var zh = {
   deleteCols: "\u5220\u9664 {n} \u5217",
   deleteTable: "\u5220\u9664\u8868\u683C",
   copyTable: "\u590D\u5236\u6574\u5F20\u8868\u683C",
+  cutTable: "\u526A\u5207\u6574\u5F20\u8868\u683C",
+  cutTableDone: "\u5DF2\u526A\u5207\u8868\u683C\uFF1A\u7C98\u5230\u522B\u5904\u4F1A\u4FDD\u7559\u989C\u8272\u3001\u5217\u5BBD\u3001\u5408\u5E76",
   copyMarkdown: "\u590D\u5236\u4E3A Markdown \u8868\u683C\uFF08\u4E0D\u5E26\u6837\u5F0F\uFF09",
   copyImage: "\u590D\u5236\u56FE\u7247",
   copiedImage: "\u5DF2\u590D\u5236\u56FE\u7247",
@@ -421,6 +423,8 @@ var en = {
   deleteCols: "Delete {n} columns",
   deleteTable: "Delete table",
   copyTable: "Copy whole table",
+  cutTable: "Cut whole table",
+  cutTableDone: "Table cut: pasting elsewhere keeps colors, widths and merges",
   copyMarkdown: "Copy as Markdown table (no styles)",
   copyImage: "Copy image",
   copiedImage: "Image copied",
@@ -714,6 +718,25 @@ var COLORED_HIGHLIGHT = new RegExp(`==(${EMOJI_ALT})(.+?)==`, "gu");
 var COLOR = String.raw`#[0-9a-fA-F]{3,8}|[a-zA-Z]+|rgba?\([\d\s.,%]+\)`;
 var COLOR_OPEN_SRC = String.raw`<span style="color:\s*(${COLOR})\s*;?\s*">`;
 var BG_OPEN_SRC = String.raw`<mark style="background(?:-color)?:\s*(${COLOR})\s*;?\s*">`;
+var STYLE_DECL = String.raw`\s*[a-zA-Z-]+\s*:\s*[\w#%(),.!/ -]+?\s*`;
+var STYLE_LIST = String.raw`((?:${STYLE_DECL};)*${STYLE_DECL};?\s*)`;
+var STYLED_SPAN_OPEN_SRC = String.raw`<span style="${STYLE_LIST}">`;
+var STYLED_MARK_OPEN_SRC = String.raw`<mark style="${STYLE_LIST}">`;
+var SAFE_COLOR = new RegExp(String.raw`^(?:${COLOR})$`);
+function safeStyle(css) {
+  const out = [];
+  for (const decl of css.split(";")) {
+    const i = decl.indexOf(":");
+    if (i < 0) continue;
+    const prop = decl.slice(0, i).trim().toLowerCase();
+    const val = decl.slice(i + 1).trim().replace(/\s*!important$/i, "");
+    if ((prop === "color" || prop === "background" || prop === "background-color") && SAFE_COLOR.test(val)) out.push(`${prop}: ${val}`);
+    else if (prop === "font-weight" && /^(?:normal|bold|bolder|lighter|[1-9]00)$/i.test(val)) out.push(`${prop}: ${val}`);
+    else if (prop === "font-style" && /^(?:normal|italic|oblique)$/i.test(val)) out.push(`${prop}: ${val}`);
+    else if ((prop === "text-decoration" || prop === "text-decoration-line") && /^(?:none|underline|line-through|underline line-through|line-through underline)$/i.test(val)) out.push(`${prop}: ${val}`);
+  }
+  return out.join("; ");
+}
 var TAG_RE = {
   color: new RegExp(`${COLOR_OPEN_SRC}|</span>`, "g"),
   bg: new RegExp(`${BG_OPEN_SRC}|</mark>`, "g")
@@ -861,7 +884,7 @@ function dropEmpty(text, kind) {
 var ANY_TAG = `${COLOR_OPEN_SRC}|${BG_OPEN_SRC}|</span>|</mark>`;
 var LEADING_TAG = new RegExp(`^(?:${ANY_TAG})`);
 var TRAILING_TAG = new RegExp(`(?:${ANY_TAG})$`);
-var WHOLE_TAG = new RegExp(`${ANY_TAG}|</?u>|<mark>|<br\\s*/?>`, "g");
+var WHOLE_TAG = new RegExp(`${ANY_TAG}|${STYLED_SPAN_OPEN_SRC}|${STYLED_MARK_OPEN_SRC}|</?u>|<mark>|<br\\s*/?>`, "g");
 function tagScraps(text) {
   let n = text.replace(WHOLE_TAG, "").match(/<\/?(?:span|mark)\b|style="|#[0-9a-fA-F]{3,8}\s*;?\s*">/g)?.length ?? 0;
   const open = {};
@@ -1668,6 +1691,14 @@ function writeShown(shown, f, places) {
   const [int, dec] = body.split(".");
   const num = (f.g ? group(int) : int) + (dec !== void 0 ? "." + dec : "");
   return (neg ? "-" : "") + (f.u ?? "") + num + (f.p ? "%" : "");
+}
+function trimZeros(text, keep) {
+  if (!readNumber(text)) return text;
+  return text.replace(/\.(\d+)(?!.*\d)/, (_all, dec) => {
+    let d = dec;
+    while (d.length > keep && d.endsWith("0")) d = d.slice(0, -1);
+    return d ? "." + d : "";
+  });
 }
 function reformatNumber(text, f) {
   const n = readNumber(text);
@@ -2684,6 +2715,9 @@ function setColType(t2, c, ty) {
   if (c < 0 || c >= colCount(t2)) return t2;
   const n = cloneTable(t2);
   const a = Array.from({ length: colCount(n) }, (_, i) => n.meta.ty?.[i] ?? null);
+  const old = a[c];
+  if (old?.t === "num" && ty?.t === "num" && old.d !== ty.d && !formulaOf(n, c))
+    for (const r of dataCells(n, c)) n.cells[r][c] = trimZeros(n.cells[r][c], ty.d ?? 0);
   a[c] = ty ? { ...ty } : null;
   if (a.some(Boolean)) n.meta.ty = a;
   else delete n.meta.ty;
@@ -3501,7 +3535,7 @@ var TOKEN_RE = new RegExp(
   String.raw`|\$\$?(?!\s)([^$\n]+?)(?<!\s)\$\$?(?!\d)` + String.raw`|\[\[([^\]|]+)(?:\|([^\]]+))?\]\]` + String.raw`|\[([^\]]+)\]\(([^)\s]+)\)` + String.raw`|\*\*(.+?)\*\*|__(.+?)__` + String.raw`|\x60([^\x60]+)\x60` + String.raw`|~~(.+?)~~|==(.+?)==` + String.raw`|(?<![\w*])\*([^*\s][^*]*?)\*(?![\w*])` + String.raw`|(?<![\w_])_([^_\s][^_]*?)_(?![\w_])` + String.raw`|(?<![\w#&])#([\p{L}\p{N}_\/-]*[\p{L}_\/-][\p{L}\p{N}_\/-]*)` + `|${BARE_URL}|${IFRAME}` + // 反斜杠转义：\<td\>、\*、\[ 之类只显示后面那个标点。反斜杠在被转义的符号前面，
   // 最左优先保证它先于以那个符号开头的标记被匹配到
   String.raw`|\\([!-/:-@[-\x60{-~])` + // 局部颜色：<span style="color:…">文字</span>、<mark style="background:…">文字</mark>，里面还能有别的格式
-  `|${COLOR_OPEN_SRC}${tagBody("span")}|${BG_OPEN_SRC}${tagBody("mark")}|<mark>${tagBody("mark")}|<u>${tagBody("u")}`,
+  `|${COLOR_OPEN_SRC}${tagBody("span")}|${BG_OPEN_SRC}${tagBody("mark")}|<mark>${tagBody("mark")}|<u>${tagBody("u")}|${STYLED_SPAN_OPEN_SRC}${tagBody("span")}|${STYLED_MARK_OPEN_SRC}${tagBody("mark")}`,
   "gu"
 );
 
@@ -3517,7 +3551,9 @@ var GROUPS = [
   { group: 22, kind: "color", close: "</span>".length, nested: true, colorGroup: 21, html: true },
   { group: 24, kind: "bg", close: "</mark>".length, nested: true, colorGroup: 23, html: true },
   { group: 25, kind: "mark", close: "</mark>".length, nested: true, html: true },
-  { group: 26, kind: "u", close: "</u>".length, nested: true, html: true }
+  { group: 26, kind: "u", close: "</u>".length, nested: true, html: true },
+  { group: 28, kind: "styled", close: "</span>".length, nested: true, styleGroup: 27, html: true },
+  { group: 30, kind: "styledMark", close: "</mark>".length, nested: true, styleGroup: 29, html: true }
 ];
 function formatSpans(text) {
   const out = [];
@@ -3545,7 +3581,7 @@ function scanAcross(flat, offset, out) {
     const to = from + m[0].length;
     const innerTo = to - g.close;
     const innerFrom = innerTo - m[g.group].length;
-    out.push({ kind: g.kind, from, to, innerFrom, innerTo, ...g.colorGroup ? { color: m[g.colorGroup] } : {}, html: true });
+    out.push({ kind: g.kind, from, to, innerFrom, innerTo, ...g.colorGroup ? { color: m[g.colorGroup] } : {}, ...g.styleGroup ? { style: safeStyle(m[g.styleGroup]) } : {}, html: true });
     scanAcross(m[g.group], innerFrom, out);
   }
 }
@@ -3566,6 +3602,7 @@ function scan(text, offset, out) {
       innerFrom,
       innerTo,
       ...g.colorGroup ? { color: m[g.colorGroup] } : {},
+      ...g.styleGroup ? { style: safeStyle(m[g.styleGroup]) } : {},
       ...hc ? { highlight: hc.color } : {},
       ...g.html ? { html: true } : {}
     });
@@ -3681,10 +3718,10 @@ function balancedSlice(text, from, to) {
 }
 function slotOf(s) {
   if (!s.html) return s.kind;
-  return s.kind === "color" ? "<span>" : s.kind === "u" ? "<u>" : "<mark>";
+  return s.kind === "color" || s.kind === "styled" ? "<span>" : s.kind === "u" ? "<u>" : "<mark>";
 }
 function sameLook(a, b) {
-  return a.kind === b.kind && (a.color ?? "").toLowerCase() === (b.color ?? "").toLowerCase();
+  return a.kind === b.kind && (a.color ?? "").toLowerCase() === (b.color ?? "").toLowerCase() && (a.style ?? "") === (b.style ?? "");
 }
 function mergePaste(text, pos, insert) {
   const outer = formatSpans(text).filter((s) => s.innerFrom <= pos && pos <= s.innerTo).sort((a, b) => a.from - b.from || b.to - a.to);
@@ -3956,6 +3993,7 @@ function contentMark(span, prefix) {
   if (span.kind === "color") return import_view.Decoration.mark({ attributes: { style: `color: ${span.color}` } });
   if (span.highlight) return import_view.Decoration.mark({ class: `${prefix}-mark`, attributes: { "data-highlight": span.highlight } });
   if (span.kind === "bg") return import_view.Decoration.mark({ class: `${prefix}-mark`, attributes: { style: `background: ${span.color}` } });
+  if (span.kind === "styled" || span.kind === "styledMark") return import_view.Decoration.mark({ class: span.kind === "styledMark" ? `${prefix}-mark` : void 0, attributes: { style: span.style ?? "" } });
   return marksFor(prefix).kinds[span.kind];
 }
 function linkRanges(text, caret, code = []) {
@@ -4619,6 +4657,13 @@ async function decryptData(key, e) {
   }
 }
 
+// src/editor/close-menus.ts
+function closeMenus(e) {
+  const doc = e.target?.ownerDocument;
+  if (!doc?.body.querySelector(".menu")) return;
+  doc.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, view: doc.defaultView, clientX: e.clientX, clientY: e.clientY, button: e.button }));
+}
+
 // src/editor/editor.ts
 var KIND_ICONS = { text: "type", status: "tag", multi: "tags", date: "calendar", num: "hash", bar: "percent", enc: "lock" };
 var ARROW_EDGE = {
@@ -4897,9 +4942,9 @@ var TableEditor = class _TableEditor {
     this.tableEl.className = "ggt-table";
     this.rangeBox = this.scroller.appendChild(doc.createElement("div"));
     this.rangeBox.className = "ggt-range-box";
-    this.crossBands = [0, 1, 2, 3].map(() => {
+    this.crossBands = [0, 1, 2, 3, 4].map((i) => {
       const band = this.scroller.appendChild(doc.createElement("div"));
-      band.className = "ggt-cross-band";
+      band.className = i === 4 ? "ggt-cross-band is-focus" : "ggt-cross-band";
       return band;
     });
     this.fillPreview = this.scroller.appendChild(doc.createElement("div"));
@@ -5022,6 +5067,7 @@ var TableEditor = class _TableEditor {
       ev.preventDefault();
       this.closeFullscreen();
     });
+    layer.addEventListener("pointerdown", closeMenus, true);
     for (const type of ["keydown", "keyup", "keypress", "pointerdown", "mousedown", "click", "dblclick", "contextmenu", "paste", "copy", "cut"]) {
       layer.addEventListener(type, (ev) => ev.stopPropagation());
     }
@@ -6035,10 +6081,10 @@ var TableEditor = class _TableEditor {
   }
   /**
    * 十字高亮（设置里开，data-cross = select / hover）：把那一格所在的整行、整列铺一层淡色，看大表不串行。
-   * 合并格按它占的范围算；那一格自己不铺（它有选中框）
+   * 合并格按它占的范围算；那一格自己铺得更深一点（选中框照旧）
    */
   markCross() {
-    for (const el of this.crossed) el.classList.remove("is-cross");
+    for (const el of this.crossed) el.classList.remove("is-cross", "is-cross-focus");
     this.crossed = [];
     const hide = () => {
       for (const b of this.crossBands) b.classList.remove("is-shown");
@@ -6081,12 +6127,18 @@ var TableEditor = class _TableEditor {
       };
       for (let r = r1; r <= r2; r++) add(this.grid[r]?.[0]);
       if (c1 === 0) for (let r = 0; r < this.grid.length; r++) add(this.grid[r]?.[0]);
+      if (own?.classList.contains("is-frozen")) {
+        own.classList.add("is-cross-focus");
+        this.crossed.push(own);
+      }
     }
+    const ownFrozen = frozen && !!this.grid[r1]?.[c1]?.classList.contains("is-frozen");
     const rects = [
       [tl, top, left - tl, bottom - top],
       [right, top, tr - right, bottom - top],
       [colLeft, tt, colRight - colLeft, top - tt],
-      [colLeft, bottom, colRight - colLeft, tbm - bottom]
+      [colLeft, bottom, colRight - colLeft, tbm - bottom],
+      ownFrozen ? [0, 0, 0, 0] : [left, top, right - left, bottom - top]
     ];
     rects.forEach(([bx, by, bw, bh], i) => {
       const band = this.crossBands[i];
@@ -7831,14 +7883,21 @@ var TableEditor = class _TableEditor {
     return serializeTable(subTable(this.table, rect));
   }
   /** 表格菜单里的复制：整张表带样式（粘到别的笔记原样还原），或者只要 Markdown 表格 */
-  copyWhole(markdownOnly) {
+  copyWhole(markdownOnly, cut = false) {
     if (this.editing) this.commit();
     const tb = this.table;
     const lines = markdownOnly ? serializeTable({ ...tb, meta: {} }) : serializeTable(tb);
     const text = lines.join("\n");
     const win = this.root.ownerDocument.defaultView ?? window;
     const clip = win.navigator.clipboard;
-    const done = () => this.host.notice?.(t(markdownOnly ? "copiedMarkdown" : "copiedTable"));
+    const done = () => {
+      if (cut) {
+        this.host.notice?.(t("cutTableDone"));
+        this.host.onDeleteTable?.();
+        return;
+      }
+      this.host.notice?.(t(markdownOnly ? "copiedMarkdown" : "copiedTable"));
+    };
     const html = this.styledHTML({ r1: 0, c1: 0, r2: rowCount(tb) - 1, c2: colCount(tb) - 1 }, lines, markdownOnly);
     const item = new win.ClipboardItem({
       "text/plain": new win.Blob([text], { type: "text/plain" }),
@@ -8667,6 +8726,8 @@ var TableEditor = class _TableEditor {
       ...Object.keys(tb.meta.bg ?? {}).length || Object.keys(tb.meta.fg ?? {}).length ? [{ title: t("clearAllBg"), icon: "paintbrush", run: () => keep(clearAllBg(this.table)) }] : [],
       { separator: true },
       { title: t("copyTable"), icon: "copy", run: () => this.copyWhole(false) },
+      // 移动表格用：复制整张表（带样式）再删掉。不能删表的地方（没有删除入口）不出现
+      ...this.host.onDeleteTable ? [{ title: t("cutTable"), icon: "scissors", run: () => this.copyWhole(false, true) }] : [],
       { title: t("copyMarkdown"), icon: "file-code", run: () => this.copyWhole(true) },
       ...this.host.indentTable ? [
         { separator: true },
@@ -11620,6 +11681,7 @@ var TableWidget = class extends import_view3.WidgetType {
     wrap.className = "ggt-lp";
     this.dom = wrap;
     this.place(wrap);
+    wrap.addEventListener("pointerdown", closeMenus, true);
     for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "click", "dblclick", "contextmenu", "keydown", "keyup", "keypress", "beforeinput", "input", "compositionstart", "compositionupdate", "compositionend", "focusin", "focusout", "paste", "copy", "cut", "dragstart", "drop"]) {
       wrap.addEventListener(type, (ev) => ev.stopPropagation());
     }
@@ -13375,6 +13437,18 @@ function showUpdateNotice(plugin, opts, version, notes) {
 // src/whatsnew-data.ts
 var WHATS_NEW = [
   {
+    "version": "0.39.1",
+    "date": "2026-12-06",
+    "zh": "### \u4FEE\u590D\n- \u6570\u5B57\u5217\u7684\u5C0F\u6570\u4F4D\u6539\u5C0F\uFF08\u6BD4\u5982\u4ECE 3 \u4F4D\u6539\u6210 1 \u4F4D\uFF09\u540E\u6CA1\u6709\u53D8\u5316\uFF1A\u4E4B\u524D\u8865\u4E0A\u7684 0 \u8FD8\u7559\u7740\u3002\u73B0\u5728\u591A\u8865\u7684 0 \u4F1A\u6309\u65B0\u7684\u4F4D\u6570\u53BB\u6389\uFF1B\u81EA\u5DF1\u8F93\u5165\u7684\u6570\u5B57\u4E0D\u4F1A\u88AB\u56DB\u820D\u4E94\u5165\u6389\u3002\n- \u7528 Cupertino \u8FD9\u7C7B\u628A\u8868\u683C\u5B57\u53F7\u5199\u6210\u76F8\u5BF9\u5927\u5C0F\u7684\u4E3B\u9898\u65F6\uFF0C\u9605\u8BFB\u89C6\u56FE\u91CC\u8868\u683C\u7684\u5B57\u6BD4\u5B9E\u65F6\u9884\u89C8\u5C0F\u4E00\u53F7\u3001\u8868\u683C\u7A84\u4E00\u622A\uFF0C\u5207\u6362\u89C6\u56FE\u65F6\u8868\u683C\u4F1A\u53D8\u5BBD\u53D8\u7A84\u3002\u73B0\u5728\u4E24\u4E2A\u89C6\u56FE\u5B57\u53F7\u4E00\u6837\u3002",
+    "en": "### Fixed\n- Lowering a number column's decimal places (say from 3 to 1) didn't change anything: numbers kept the zeros padded in by the higher setting. Padded trailing zeros are now dropped down to the new setting. Digits you typed yourself are never rounded away.\n- With themes that set the table text size as a relative value (such as Cupertino), tables in reading view had smaller text and came out narrower than in Live Preview, so they changed width when you switched views. Both views now use the same text size."
+  },
+  {
+    "version": "0.39.0",
+    "date": "2026-12-05",
+    "zh": "### \u65B0\u589E\n- \u6574\u8868\u83DC\u5355\u300C\u590D\u5236\u6574\u5F20\u8868\u683C\u300D\u4E0B\u9762\u52A0\u4E86\u300C\u526A\u5207\u6574\u5F20\u8868\u683C\u300D\uFF1A\u8FDE\u989C\u8272\u3001\u5217\u5BBD\u3001\u5408\u5E76\u4E00\u8D77\u590D\u5236\uFF0C\u5199\u8FDB\u526A\u8D34\u677F\u540E\u5220\u6389\u8FD9\u5F20\u8868\uFF0C\u2318Z \u80FD\u64A4\u56DE\u3002\u9605\u8BFB\u89C6\u56FE\u91CC\u80FD\u7F16\u8F91\u65F6\u4E5F\u6709\u3002\n\n### \u6539\u8FDB\n- \u5341\u5B57\u9AD8\u4EAE\u65F6\uFF0C\u9009\u4E2D\u7684\u90A3\u4E00\u683C\u4E5F\u4E0A\u8272\uFF0C\u6BD4\u6574\u884C\u6574\u5217\u6DF1\u4E00\u4E9B\uFF0C\u4E00\u773C\u770B\u51FA\u4EA4\u53C9\u70B9\u5728\u54EA\uFF08\u7FA4\u53CB\u53CD\u9988\u4EE5\u524D\u90A3\u4E00\u683C\u53CD\u800C\u6CA1\u989C\u8272\uFF09\u3002\u60AC\u505C\u6A21\u5F0F\u4E0B\u9F20\u6807\u4E0B\u7684\u90A3\u4E00\u683C\u4E5F\u4E00\u6837\uFF1B\u5728\u51BB\u7ED3\u5217\u91CC\u4E5F\u5BF9\u3002\n\n### \u4FEE\u590D\n- \u8868\u683C\u5916\u9762\u5F39\u51FA\u7684\u83DC\u5355\uFF08\u6B63\u6587\u53F3\u952E\u83DC\u5355\u3001\u522B\u7684\u63D2\u4EF6\u7684\u83DC\u5355\uFF09\u5F00\u7740\u65F6\u70B9\u8868\u683C\u7684\u683C\u5B50\uFF0C\u83DC\u5355\u4E0D\u5173\u3002\u73B0\u5728\u4F1A\u5173\uFF0C\u70B9\u7684\u683C\u5B50\u7167\u5E38\u9009\u4E2D\uFF1B\u5168\u5C4F\u8868\u683C\u91CC\u4E5F\u4E00\u6837\u3002",
+    "en": "### Added\n- **Cut whole table** right below **Copy whole table** in the table menu: copies the table with its colours, column widths and merged cells, then deletes it once the clipboard write succeeds; \u2318Z brings it back. Also available in reading view when the table is editable.\n\n### Improved\n- With the crosshair highlight on, the selected cell is now tinted too, a bit darker than its row and column, so the crossing point is easy to see (it used to be the only cell without colour). The same goes for the cell under the mouse in hover mode, and for cells in frozen columns.\n\n### Fixed\n- Clicking a table cell didn't close a menu opened outside the table (the editor's right-click menu or another plugin's menu). It closes now, and the cell is selected as usual; full-screen tables too."
+  },
+  {
     "version": "0.38.0",
     "date": "2026-12-04",
     "zh": "### \u65B0\u589E\n- \u53F3\u952E\u83DC\u5355\u91CC\u53EF\u4EE5\u63D2\u5165\u8D85\u94FE\u63A5\u4E86\uFF08\u7FA4\u53CB\u53CD\u9988\uFF1A\u2318K / Ctrl+K \u4E0D\u987A\u624B\uFF09\u3002\u53F3\u952E\u4E00\u4E2A\u683C\u5B50\u9009\u300C\u63D2\u5165\u8D85\u94FE\u63A5\u300D\uFF0C\u6574\u683C\u7684\u5B57\u53D8\u6210\u94FE\u63A5\u6587\u5B57\uFF0C\u5149\u6807\u505C\u5728\u7F51\u5740\u7684\u4F4D\u7F6E\uFF0C\u76F4\u63A5\u7C98\u8D34\u6216\u8F93\u5165\u7F51\u5740\uFF1B\u683C\u5B50\u672C\u6765\u5C31\u662F\u4E00\u4E2A\u94FE\u63A5\u65F6\uFF0C\u9009\u4E2D\u539F\u6765\u7684\u7F51\u5740\uFF0C\u7C98\u8D34\u65B0\u7684\u5C31\u6362\u6389\u3002\u7F16\u8F91\u683C\u5B50\u65F6\u9009\u4E2D\u4E00\u6BB5\u5B57\u518D\u53F3\u952E\uFF0C\u4E5F\u6709\u300C\u63D2\u5165\u8D85\u94FE\u63A5\u300D\uFF0C\u53EA\u628A\u9009\u4E2D\u7684\u5B57\u53D8\u6210\u94FE\u63A5\uFF1B\u8FD9\u4E2A\u83DC\u5355\u91CC\u8FD8\u6709\u526A\u5207\u3001\u590D\u5236\u3001\u7C98\u8D34\u3001\u5168\u9009\u3002\u624B\u673A\u3001\u5E73\u677F\u4E0A\u957F\u6309\u683C\u5B50\u51FA\u6765\u7684\u83DC\u5355\u91CC\u4E5F\u6709\u3002\n- \u72B6\u6001\u5217\u3001\u591A\u9009\u5217\u7684\u9009\u9879\u53EF\u4EE5\u7F16\u8F91\u4E86\uFF08#31\uFF09\u3002\u5217\u83DC\u5355\u91CC\u70B9\u300C\u7F16\u8F91\u9009\u9879\u2026\u300D\uFF0C\u5F39\u51FA\u8FD9\u4E00\u5217\u7684\u9009\u9879\uFF1A\u5728\u4E0B\u9762\u8F93\u5165\u65B0\u9009\u9879\u56DE\u8F66\u5C31\u52A0\u4E0A\uFF1B\u76F4\u63A5\u6539\u540D\u5B57\uFF0C\u6574\u5217\u5199\u7740\u5B83\u7684\u683C\u5B50\u4E00\u8D77\u6539\uFF08\u591A\u9009\u683C\u5B50\u53EA\u6362\u5BF9\u5E94\u7684\u90A3\u4E2A\u6807\u7B7E\uFF09\uFF0C\u6539\u6210\u5DF2\u6709\u7684\u540D\u5B57\u5C31\u5E76\u8FDB\u53BB\uFF1B\u70B9\u8272\u5757\u6362\u989C\u8272\uFF1B\u62D6\u5DE6\u8FB9\u7684\u628A\u624B\u6392\u987A\u5E8F\uFF0C\u4E0B\u62C9\u91CC\u5C31\u6309\u8FD9\u4E2A\u987A\u5E8F\u5217\u3002\u5220\u9664\u53EA\u53BB\u6389\u9009\u9879\uFF0C\u4E0D\u6539\u683C\u5B50\u91CC\u7684\u5B57\uFF0C\u6240\u4EE5\u8FD8\u6709\u683C\u5B50\u5728\u7528\u7684\u9009\u9879\u4E0D\u80FD\u5220\uFF0C\u6BCF\u4E2A\u9009\u9879\u540E\u9762\u6807\u7740\u7528\u4E86\u51E0\u683C\u2014\u2014\u60F3\u5220\u5C31\u5148\u6539\u6389\u8FD9\u4E9B\u683C\u5B50\uFF0C\u6216\u8005\u628A\u5B83\u6539\u540D\u5E76\u8FDB\u522B\u7684\u9009\u9879\u3002\n- \u72B6\u6001\u5217\u9884\u8BBE\uFF08#31\uFF09\u3002\u8BBE\u7F6E\u91CC\u7684\u300C\u72B6\u6001\u5217\u9884\u8BBE\u300D\u53EF\u4EE5\u63D0\u524D\u5B9A\u597D\u5E38\u7528\u7684\u9009\u9879\u548C\u989C\u8272\uFF0C\u6BCF\u4E2A\u9884\u8BBE\u5199\u4E00\u4E2A\u5217\u6807\u9898\u6761\u4EF6\uFF08\u7B49\u4E8E\u6216\u5305\u542B\uFF0C\u53EF\u4EE5\u7528\u9017\u53F7\u5199\u51E0\u4E2A\uFF09\u3002\u628A\u4E00\u5217\u8BBE\u6210\u72B6\u6001\u5217\u6216\u591A\u9009\u5217\u65F6\uFF0C\u6807\u9898\u5BF9\u4E0A\u4E86\u5C31\u81EA\u52A8\u5957\u7528\uFF1A\u9884\u8BBE\u7684\u9009\u9879\u6309\u987A\u5E8F\u548C\u989C\u8272\u6392\u5728\u524D\u9762\uFF0C\u683C\u5B50\u91CC\u5DF2\u6709\u7684\u503C\u63A5\u5728\u540E\u9762\u3002\u4E5F\u53EF\u4EE5\u5728\u5217\u83DC\u5355\u91CC\u300C\u5957\u7528\u9884\u8BBE\u2026\u300D\uFF0C\u6216\u5728\u300C\u7F16\u8F91\u9009\u9879\u300D\u91CC\u70B9\u300C\u5B58\u4E3A\u9884\u8BBE\u300D\u628A\u73B0\u6210\u7684\u4E00\u5217\u5B58\u4E0B\u6765\u3002\u6807\u9898\u5BF9\u4E0A\u4E86\u4E5F\u4E0D\u4F1A\u628A\u666E\u901A\u5217\u81EA\u52A8\u6539\u6210\u72B6\u6001\u5217\uFF0C\u6253\u5F00\u65E7\u7B14\u8BB0\u4E0D\u4F1A\u6539\u52A8\u8868\u683C\u3002\n- \u53EF\u4EE5\u5728\u8868\u683C\u91CC\u641C\u7D22\uFF0C\u53EA\u663E\u793A\u5BF9\u4E0A\u7684\u884C\uFF08#24\uFF09\u3002\u9009\u4E2D\u683C\u5B50\u6309 \u2318F / Ctrl+F\uFF0C\u6216\u5728\u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u91CC\u70B9\u300C\u5728\u8868\u683C\u91CC\u641C\u7D22\u300D\uFF0C\u8868\u683C\u4E0A\u9762\u4F1A\u51FA\u6765\u4E00\u6761\u641C\u7D22\u680F\u3002\u54EA\u4E00\u5217\u5305\u542B\u6253\u7684\u5B57\uFF0C\u8FD9\u4E00\u884C\u5C31\u7559\u7740\uFF08\u4E0D\u5206\u5927\u5C0F\u5199\uFF1B\u683C\u5F0F\u6807\u8BB0\u4E0D\u7B97\uFF0C\u94FE\u63A5\u6587\u5B57\u548C\u7F51\u5740\u7B97\uFF09\uFF1B\u8868\u5934\u3001\u5408\u8BA1\u884C\u4E00\u76F4\u5728\uFF0C\u4E0A\u4E0B\u5408\u5E76\u7684\u51E0\u884C\u4E00\u8D77\u663E\u793A\u6216\u9690\u85CF\u3002\u641C\u7D22\u680F\u91CC\u663E\u793A\u5BF9\u4E0A\u4E86\u51E0\u884C\uFF0C\u5408\u8BA1\u4ECD\u6309\u5168\u90E8\u884C\u7B97\u3002\u6309\u56DE\u8F66\u8DF3\u5230\u7B2C\u4E00\u884C\u5BF9\u4E0A\u7684\u683C\u5B50\uFF0C\u65B9\u5411\u952E\u4F1A\u8DF3\u8FC7\u85CF\u8D77\u6765\u7684\u884C\u3002\u641C\u7D22\u65F6\u53EF\u4EE5\u6539\u5355\u4E2A\u683C\u5B50\u3001\u590D\u5236\uFF0C\u4F46\u63D2\u5165\u3001\u5220\u9664\u3001\u79FB\u52A8\u3001\u590D\u5236\u884C\u5217\uFF0C\u6392\u5E8F\uFF0C\u5408\u5E76\uFF0C\u62D6\u52A8\u586B\u5145\uFF0C\u591A\u683C\u7C98\u8D34\u8FD9\u4E9B\u4F1A\u6539\u5230\u85CF\u8D77\u6765\u7684\u884C\uFF0C\u90FD\u4F1A\u7070\u6389\u5E76\u8BF4\u660E\u539F\u56E0\u3002\u6309 Esc \u6216\u70B9 \xD7 \u5173\u6389\uFF0C\u6240\u6709\u884C\u5C31\u56DE\u6765\u4E86\u3002\u641C\u7D22\u53EA\u6539\u53D8\u663E\u793A\uFF0C\u4E0D\u4F1A\u5199\u8FDB\u7B14\u8BB0\u3002\u60F3\u7528 Obsidian \u81EA\u5DF1\u7684\u67E5\u627E\uFF0C\u5148\u70B9\u5230\u8868\u683C\u5916\u9762\u518D\u6309 \u2318F\u3002\n\n### \u4FEE\u590D\n- \u9009\u4E2D\u4E00\u7247\u683C\u5B50\uFF08\u5355\u51FB\u4E00\u683C\u518D Shift \u70B9\u53E6\u4E00\u683C\uFF09\u65F6\uFF0C\u9009\u533A\u6240\u5728\u5217\u7684\u8868\u5934\u7070\u5E95\u53D8\u6210\u4E86\u767D\u8272\uFF0C\u548C\u522B\u7684\u8868\u5934\u4E0D\u4E00\u6837\u3002\u73B0\u5728\u9009\u4E86\u4E00\u7247\u65F6\u8868\u5934\u4FDD\u6301\u539F\u6765\u7684\u989C\u8272\uFF1B\u53EA\u9009\u4E00\u4E2A\u683C\u5B50\u65F6\uFF0C\u90A3\u4E00\u5217\u8868\u5934\u7167\u65E7\u6DE1\u8272\u9AD8\u4EAE\u3002",
@@ -13421,18 +13495,6 @@ var WHATS_NEW = [
     "date": "2026-12-03",
     "zh": "### \u65B0\u589E\n- \u8BBE\u7F6E\u91CC\u53EF\u4EE5\u7ED9\u6240\u6709\u8868\u683C\u5B9A\u9ED8\u8BA4\u7684\u6587\u5B57\u5927\u5C0F\u548C\u5BF9\u9F50\u65B9\u5F0F\u4E86\uFF08#27\uFF09\uFF0C\u5728\u300C\u884C\u8DDD\u300D\u4E0B\u9762\uFF1A\u300C\u6587\u5B57\u5927\u5C0F\u300D\u6709\u5F88\u5C0F\u3001\u5C0F\u3001\u6B63\u5E38\u3001\u5927\u3001\u5F88\u5927\u4E94\u6863\uFF0C\u300C\u5BF9\u9F50\u65B9\u5F0F\u300D\u6709\u5DE6\u5BF9\u9F50\u3001\u5C45\u4E2D\u3001\u53F3\u5BF9\u9F50\u3002\u6CA1\u5355\u72EC\u8BBE\u8FC7\u6574\u8868\u6587\u5B57\u5927\u5C0F\u7684\u8868\u683C\u3001\u6CA1\u8BBE\u8FC7\u5BF9\u9F50\u7684\u5217\uFF0C\u90FD\u6309\u8FD9\u91CC\u663E\u793A\uFF1B\u5355\u72EC\u8BBE\u8FC7\u7684\u4E0D\u53D7\u5F71\u54CD\u3002\u8FD9\u4E24\u9879\u53EA\u6539\u663E\u793A\uFF0C\u4E0D\u5F80\u7B14\u8BB0\u91CC\u5199\uFF0C\u6240\u4EE5\u6CA1\u88C5\u63D2\u4EF6\u65F6\u8FD9\u4E9B\u5217\u8FD8\u662F\u5DE6\u5BF9\u9F50\u3002\u9ED8\u8BA4\u6587\u5B57\u5927\u5C0F\u4E0D\u662F\u300C\u6B63\u5E38\u300D\u65F6\uFF0C\u53EF\u4EE5\u5728\u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u91CC\u628A\u5355\u5F20\u8868\u8BBE\u56DE\u300C\u6B63\u5E38\u300D\uFF1B\u9009\u548C\u9ED8\u8BA4\u4E00\u6837\u7684\u90A3\u6863\uFF0C\u8FD9\u5F20\u8868\u5C31\u91CD\u65B0\u8DDF\u7740\u8BBE\u7F6E\u8D70\u3002",
     "en": "### Added\n- Default text size and alignment for all tables (#27), in settings below Row spacing. Text size has five steps from Smallest to Largest; Alignment can be Left, Center or Right. Tables without their own Table text size, and columns without their own alignment, use these settings; tables and columns you've set yourself keep their settings. Display only \u2014 nothing is written to your notes, so without the plugin these columns are left-aligned. When the default text size isn't Normal, you can set a single table back to Normal from its table menu; picking the same size as the default makes the table follow the setting again."
-  },
-  {
-    "version": "0.33.2",
-    "date": "2026-12-02",
-    "zh": "### \u4FEE\u590D\n- \u683C\u5B50\u91CC\u7684\u811A\u6CE8\u663E\u793A\u4E0D\u51FA\u6765\uFF08#27\uFF09\uFF1A`[^1]` \u53EA\u663E\u793A\u6210\u4E00\u4E2A\u666E\u901A\u7684\u300C1\u300D\uFF1B\u884C\u5185\u811A\u6CE8 `^[\u2026]` \u7F16\u53F7\u603B\u4ECE 1 \u7B97\u8D77\uFF0C\u683C\u5B50\u91CC\u8FD8\u591A\u51FA\u4E00\u4E2A\u811A\u6CE8\u5217\u8868\u3002\u73B0\u5728\u4E24\u79CD\u90FD\u663E\u793A\u6210\u4E0A\u6807\uFF0C\u7F16\u53F7\u548C\u9605\u8BFB\u89C6\u56FE\u4E00\u6837\u6309\u6574\u7BC7\u7B14\u8BB0\u7684\u987A\u5E8F\u6392\u3002\u9F20\u6807\u505C\u5728\u4E0A\u6807\u4E0A\u80FD\u770B\u5230\u811A\u6CE8\u5185\u5BB9\uFF1B\u70B9\u4E00\u4E0B\uFF0C\u7F16\u8F91\u6A21\u5F0F\u91CC\u8DF3\u5230\u811A\u6CE8\u5B9A\u4E49\u90A3\u4E00\u884C\uFF0C\u9605\u8BFB\u6A21\u5F0F\u91CC\u6EDA\u5230\u7B14\u8BB0\u5E95\u90E8\u5BF9\u5E94\u7684\u90A3\u6761\u811A\u6CE8\u3002\n- \u5728\u6BD4\u7A97\u53E3\u8FD8\u9AD8\u7684\u5927\u8868\u683C\u91CC\u7F16\u8F91\uFF0C\u753B\u9762\u6709\u65F6\u4F1A\u7A81\u7136\u8DF3\u5230\u8868\u683C\u5E95\u90E8\uFF08B \u7AD9\u53CD\u9988\uFF09\u3002\u73B0\u5728\u5149\u6807\u88AB\u79FB\u51FA\u8868\u683C\u65F6\uFF0C\u753B\u9762\u505C\u5728\u539F\u5904\uFF1B\u8981\u6EDA\u7684\u8BDD\uFF0C\u53EA\u6EDA\u5230\u4F60\u8981\u770B\u7684\u90A3\u4E00\u884C\u3002",
-    "en": '### Fixed\n- Footnotes in cells didn\'t work (#27): `[^1]` showed as a plain "1", and inline footnotes (`^[\u2026]`) were always numbered from 1 and added their own footnote list inside the cell. Both now show as superscripts, numbered in note order like reading view. Hover over one to see the footnote; click it to jump to the footnote definition in Live Preview, or to the matching footnote at the bottom of the note in reading view.\n- Editing a table taller than the window could make the view jump to the bottom of the table (user feedback). The view now stays where it is when the cursor is moved out of the table, and only scrolls to the row you were going to.'
-  },
-  {
-    "version": "0.33.1",
-    "date": "2026-12-01",
-    "zh": "### \u4FEE\u590D\n- \u628A\u5E26\u989C\u8272\u7684\u6587\u5B57\u7C98\u5230\u53E6\u4E00\u6BB5\u5E26\u989C\u8272\u7684\u6587\u5B57\u91CC\uFF0C\u4F1A\u9732\u51FA `<span \u2026>`\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u8367\u5149\u7B14\u3001\u4E0B\u5212\u7EBF\u4E5F\u4F1A\u8FD9\u6837\uFF1B\u52A0\u7C97\u3001\u659C\u4F53\u3001\u9AD8\u4EAE\u548C\u5220\u9664\u7EBF\u7C98\u5230\u540C\u7C7B\u683C\u5F0F\u91CC\uFF0C\u7C98\u8FDB\u53BB\u7684\u6587\u5B57\u53CD\u800C\u6CA1\u6709\u683C\u5F0F\u3002\u73B0\u5728\u683C\u5F0F\u4E00\u6837\u5C31\u5408\u5E76\u6210\u4E00\u6BB5\uFF0C\u989C\u8272\u4E0D\u540C\u5C31\u5404\u81EA\u4FDD\u7559\uFF1B\u9AD8\u4EAE\u91CC\u9762\u518D\u7C98\u9AD8\u4EAE\uFF0C\u989C\u8272\u4EE5\u5916\u9762\u7684\u4E3A\u51C6\u3002\n- \u4EE5\u524D\u5DF2\u7ECF\u5957\u4E86\u4E24\u5C42\u7684\u6587\u5B57\uFF0C\u73B0\u5728\u4E5F\u80FD\u6B63\u5E38\u663E\u793A\uFF0C\u4E0D\u7528\u624B\u52A8\u6539\u3002\u4ECE\u91CC\u9762\u590D\u5236\u65F6\uFF0C\u4E0D\u4F1A\u518D\u8D8A\u5957\u8D8A\u591A\u3002\n- \u9009\u533A\u4ECE\u5E26\u683C\u5F0F\u7684\u6587\u5B57\u672B\u5C3E\u5F00\u59CB\u3001\u9009\u5230\u540E\u9762\u7684\u666E\u901A\u6587\u5B57\u65F6\uFF0C\u4E0D\u518D\u591A\u590D\u5236\u4E00\u4E2A\u6536\u5C3E\u6807\u7B7E\u3002\n- \u683C\u5B50\u91CC\u7684\u5F85\u529E\u5217\u8868\uFF08`- [ ]`\uFF09\uFF0C\u590D\u9009\u6846\u4F1A\u5F80\u5DE6\u504F\uFF0C\u79BB\u8FB9\u6846\u592A\u8FD1\uFF0C\u751A\u81F3\u8D34\u5728\u8FB9\u6846\u4E0A\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u73B0\u5728\u548C\u683C\u5B50\u5F00\u5934\u76F4\u63A5\u5199\u7684 `[ ]` \u5DE6\u5BF9\u9F50\uFF0C\u548C\u6587\u5B57\u7684\u95F4\u8DDD\u4E5F\u4E00\u6837\uFF1B\u6587\u5B57\u6362\u884C\u540E\u548C\u7B2C\u4E00\u884C\u5BF9\u9F50\u3002\n- \u683C\u5B50\u5F00\u5934\u7684 `[x]` \u73B0\u5728\u53EA\u5212\u6389\u590D\u9009\u6846\u65C1\u8FB9\u7684\u90A3\u4E00\u884C\uFF0C\u4E0D\u518D\u8FDE\u540E\u9762\u51E0\u884C\u548C\u4E0B\u9762\u7684\u5217\u8868\u4E00\u8D77\u5212\u6389\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u7B2C\u4E00\u884C\u7684\u52A0\u7C97\u3001\u989C\u8272\u7B49\u683C\u5F0F\u5EF6\u7EED\u5230\u4E0B\u4E00\u884C\u65F6\uFF0C\u4E5F\u4E0D\u4F1A\u53D7\u5F71\u54CD\u3002",
-    "en": "### Fixed\n- Pasting colored text into other colored text showed `<span \u2026>` (user feedback). Highlighter colors and underlines had the same problem, and bold, italic, highlighted or struck-through text lost its formatting when pasted into text with the same formatting. Text with the same formatting is now merged, and text in different colors keeps its own color. A highlight pasted inside another highlight takes the outer color.\n- Text that already had these extra tags now displays correctly, so you don't need to fix it by hand. Copying from it no longer adds more tags.\n- Copying from the very end of formatted text into the plain text after it no longer copies an extra closing tag.\n- Checkboxes in task lists (`- [ ]`) inside cells sat too far left and could touch the cell border (user feedback). They now line up with a `[ ]` typed directly at the start of a cell, with the same space before the text, and wrapped lines align with the first line.\n- A checked `[x]` at the start of a cell now crosses out only the line next to the checkbox, not the lines or lists below it (user feedback). Bold, color and other formatting that continues onto the next line isn't affected."
   }
 ];
 
@@ -13573,6 +13635,10 @@ var TablePlugin = class extends import_obsidian11.Plugin {
   /** 加密列的主密码会话：gogoga Mind Map 的节点表格也用这一个（两边共用主密码、一起锁定） */
   get secrets() {
     return this.factory?.secrets ?? null;
+  }
+  /** 按设置里的默认值（文字大小、对齐、样式……）给一张表格套样式：gogoga Mind Map 查看备注时画的表格也调这个，和编辑备注时（这里画的）一样 */
+  styleTable(root) {
+    this.factory?.style(root);
   }
   /** 状态列、多选列的选项预设（#31）：gogoga Mind Map 的节点表格也读这里 */
   get optionPresets() {

@@ -23,16 +23,6 @@
             }
           },
           {
-            "id": "5d4e0a2e9624edd9",
-            "type": "leaf",
-            "state": {
-              "type": "hicard-view",
-              "state": {},
-              "icon": "book-heart",
-              "title": "HiCard"
-            }
-          },
-          {
             "id": "723febb2c752067e",
             "type": "leaf",
             "state": {
@@ -45,6 +35,18 @@
               },
               "icon": "lucide-file",
               "title": "Ein Unternehmen verändert seine Arbeitszeiten"
+            }
+          },
+          {
+            "id": "39976a72ff45cc57",
+            "type": "leaf",
+            "state": {
+              "type": "excalidraw",
+              "state": {
+                "file": "思想思维心理哲学/爱情/摄影/DW_摄影.md"
+              },
+              "icon": "excalidraw-icon",
+              "title": "DW_摄影"
             }
           }
         ],
@@ -310,6 +312,7 @@
   },
   "left-ribbon": {
     "hiddenItems": {
+      "gogoga-image:图片库": false,
       "notebook-navigator:Notebook Navigator": false,
       "url-webview-opener:Create .url file": false,
       "templates:插入模板": false,
@@ -319,7 +322,6 @@
       "hi-note:HiCard": false,
       "hi-note:HiNote": false,
       "gogoga-mindmap:新建思维导图": false,
-      "smart-composer:Open smart composer": false,
       "ostracon-ob:获取MN数据": false,
       "media-extended:打开媒体库": true,
       "media-extended:打开媒体快速切换器": true,
@@ -338,12 +340,12 @@
       "daily-notes:打开/创建今天的日记": false,
       "obsidian-excalidraw-plugin:新建绘图文件": false,
       "realclaudian:Open Claudian": false,
-      "weave-epub-reader:织文阅者": false,
       "periodic-notes:Open today": false
     }
   },
-  "active": "723febb2c752067e",
+  "active": "39976a72ff45cc57",
   "lastOpenFiles": [
+    "语言学习/德语/学习记录日记-技巧/leseaufgabe/Ein Unternehmen verändert seine Arbeitszeiten.md",
     "语言学习/德语/学习记录日记-技巧/leseaufgabe/《Erinnern an den Holocaust》.md",
     "assets/野兽绅士 (巫家民(Tango)) (z-library.sk, 1lib.sk, z-lib.sk).epub",
     "assets/野兽绅士 (巫家民(Tango)) (z-library.sk, 1lib.sk, z-lib.sk).md",
@@ -356,7 +358,6 @@
     "语言学习/德语/AI学习记录/2026-12-06 训练摘要.md",
     "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/als和疑问代词作关系代词.md",
     "电脑、软件、系统/obsidian plugin/obsidian样式技巧.md",
-    "语言学习/德语/学习记录日记-技巧/leseaufgabe/Ein Unternehmen verändert seine Arbeitszeiten.md",
     "语言学习/德语/公共知识语法/2动词/系动词.md",
     "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/各种关系代词区别对比.md",
     "语言学习/德语/公共知识语法/10句型/代词/冠词类限定词（Artikelwörter）及其形容词词尾变化.md",

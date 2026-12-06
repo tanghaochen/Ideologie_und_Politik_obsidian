@@ -91,7 +91,7 @@ c) Sie hatten den Eindruck, auch außerhalb ihrer Arbeitszeit verfügbar sein zu
 
 a) Die Zusammenarbeit wurde schwieriger, weil Mitarbeiter nicht immer gleichzeitig verfügbar waren.
 
-b) Die Mitarbeiter konnten ihre täglichen Arbeitsstunden nicht mehr vollständig leisten.
+b) Die Mitarbeiter konnten ihre täglichen Arbeitsstunden nicht mehr vollständig ==leisten==.
 
 c) Die Geschäftsleitung musste auf wichtige Besprechungen vollständig verzichten.
 

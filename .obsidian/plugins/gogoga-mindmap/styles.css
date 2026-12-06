@@ -117,7 +117,8 @@ body { --gg-mm-styles-loaded: 1; }
   left: 0;
   top: 0;
   transform-origin: 0 0;
-  /* 不常驻 will-change：会让放大后的文字糊。手机上平移时由 canvas.ts holdLayer 临时加；电脑上不加（大图加了反而卡，t_benchpan） */
+  /* 不加 will-change：常驻会让放大后的文字糊；电脑上大图加了反而卡（t_benchpan）；
+     iPhone 上打开时临时提层，按 1 倍比例栅格化整张图，内存顶满 Obsidian 被杀（2026-12-05） */
 }
 
 .mm-edges {
@@ -1126,6 +1127,10 @@ body { --gg-mm-styles-loaded: 1; }
 .mm-popover.is-live .mm-note-live .cm-line { line-height: inherit; }
 /* 备注里有表格：左边留出表格的行手柄、「在左边加列」按钮的位置（gogoga Table 把它们画在表格外面，编辑区自己滚动会裁掉） */
 .mm-popover.is-live.has-table .mm-note-live .cm-content { padding-left: 30px; }
+/* 查看时和编辑时留一样的边：有表格时左边留手柄的位置；Obsidian 给编辑器设了 scrollbar-gutter: stable，右边总留着滚动条的位置，
+   查看时也留。不然编辑时表格窄一截、换行位置变了，看着像字变大（群友 zhiqiang）。canvas.ts 只在能所见即所得编辑时加 is-live-twin */
+.mm-popover.is-view.is-live-twin { scrollbar-gutter: stable; }
+.mm-popover.is-view.is-live-twin.has-table { padding-left: 30px; }
 .mm-popover.is-live .mm-note-live .cm-sizer { max-width: none; margin: 0; padding: 0; }
 /* 分栏预览：左边写、右边实时渲染；弹窗窄于 460px 时改成上下排 */
 .mm-popover.has-preview { container-type: inline-size; overflow: hidden; }
@@ -1152,6 +1157,15 @@ body { --gg-mm-styles-loaded: 1; }
   cursor: pointer;
 }
 .mm-popover-edit:hover { text-decoration: underline; }
+.mm-popover-actions { display: flex; gap: 14px; align-items: baseline; margin-top: 8px; }
+.mm-popover-actions .mm-popover-edit { margin-top: 0; }
+.mm-popover-delete {
+  all: unset;
+  font-size: 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.mm-popover-delete:hover { color: var(--text-error); text-decoration: underline; }
 
 /* .xmind 只读视图的工作表切换 */
 /* .xmind 里有插件不支持的内容时的提示条 */
@@ -1270,6 +1284,18 @@ body { --gg-mm-styles-loaded: 1; }
   border-color: var(--mm-selection);
   color: var(--mm-selection);
 }
+.gg-mm-root .mm-popover-actions button.mm-popover-edit { margin: 0; }
+.gg-mm-root button.mm-popover-delete {
+  height: auto;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.gg-mm-root button.mm-popover-delete:hover { color: var(--text-error); }
 .gg-mm-root button.mm-popover-edit {
   height: auto;
   padding: 0;
@@ -2640,7 +2666,12 @@ body.mm-strike-done .gg-mm-root:not(.is-recite) .mm-label.has-done-task { text-d
 /* 样式表加载了的标记：插件启动时检查它，没有就提示 styles.css 没加载 */
 body { --ggt-styles-loaded: 1; }
 
+/* 表格文字大小在最外层换算成一次固定像素（注册成 <length>，em 在 .ggt 这里就算好）：
+   有的主题（Cupertino）把 --table-text-size 写成 .933em 这种相对值，阅读视图里 Obsidian 给 table、td 各套一次，
+   字号就乘了两遍，比实时预览小一号、表格窄一截。换算一次以后，表格、格子都用同一个值 */
+@property --ggt-tsize { syntax: "<length>"; inherits: true; initial-value: 14px; }
 .ggt {
+  --ggt-tsize: var(--table-text-size, 0.93em);
   --ggt-line: var(--table-border-color, var(--background-modifier-border));
   --ggt-head-bg: rgba(var(--mono-rgb-100), 0.035);
   --ggt-zebra: rgba(var(--mono-rgb-100), 0.025);
@@ -2649,7 +2680,7 @@ body { --ggt-styles-loaded: 1; }
   --ggt-sel-soft: rgba(var(--interactive-accent-rgb, 72, 54, 153), 0.08);
   --ggt-pad-y: 7px;
   --ggt-pad-x: var(--ggt-pad-user, 10px);
-  --ggt-font-size: var(--table-text-size, 0.93em);
+  --ggt-font-size: var(--ggt-tsize);
   position: relative;
   margin: 0.4em 0 0.8em;
   padding: 10px 26px calc(26px + var(--ggt-sb, 0px)) 14px;
@@ -2687,7 +2718,9 @@ body { --ggt-styles-loaded: 1; }
 /* 文字大小（整表 fs × 格子 fz）：设在格子上。阅读视图里 Obsidian 给 table、th、td 各自定了字号，设在表上传不到格子；
    两个视图都按「表格文字大小 × 倍数」算，大小一样。没设过的表不受影响 */
 .ggt[style*="--ggt-fs"] .ggt-table .ggt-cell,
-.ggt .ggt-table .ggt-cell[style*="--ggt-fz"] { font-size: calc(var(--table-text-size, 1em) * var(--ggt-fs, 1) * var(--ggt-fz, 1)); }
+.ggt .ggt-table .ggt-cell[style*="--ggt-fz"] { font-size: calc(var(--ggt-tsize) * var(--ggt-fs, 1) * var(--ggt-fz, 1)); }
+/* 没设过大小的格子也写死成表格字号：阅读视图里 Obsidian 给 th、td 另外定了字号（主题写成 em 时又乘一遍） */
+.ggt .ggt-table .ggt-cell { font-size: var(--ggt-font-size); }
 .ggt-table col { min-width: 40px; }
 /* 设置「表格默认撑满页面宽度」：没设过列宽的表铺满，各列按内容比例分；内容更宽时照样横向滚动。
    表格右边和正文右边对齐（差 4px，和表格菜单里的「撑满页面宽度」一样）：.ggt 左边往外挪了 14px、右边留了 26px 放加号，所以外层比父元素宽 36px。
@@ -3360,11 +3393,15 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .theme-dark .ggt.is-freeze.can-left .ggt-cell.is-frozen:not(.is-selected) { box-shadow: 6px 0 6px -6px rgba(0, 0, 0, 0.5); }
 
 /* 十字高亮（设置里开）：选中格子所在的整行、整列铺一层淡色 */
-.ggt { --ggt-cross: color-mix(in srgb, var(--interactive-accent) 9%, transparent); }
+.ggt { --ggt-cross: color-mix(in srgb, var(--interactive-accent) 9%, transparent); --ggt-cross-focus: color-mix(in srgb, var(--interactive-accent) 20%, transparent); }
 /* 盖在表格上的四条色带（在格子文字上面，颜色很淡）；冻结列的格子在色带上面，它们自己加 is-cross */
 .ggt-cross-band { position: absolute; display: none; z-index: 1; background: var(--ggt-cross); pointer-events: none; }
 .ggt-cross-band.is-shown { display: block; }
 .ggt .ggt-cell.is-cross { box-shadow: inset 0 0 0 999px var(--ggt-cross); }
+/* 交叉的那一格：比整行整列深一点 */
+.ggt-cross-band.is-focus { background: var(--ggt-cross-focus); }
+.ggt .ggt-cell.is-cross-focus { box-shadow: inset 0 0 0 999px var(--ggt-cross-focus); }
+.ggt .ggt-cell.is-selected.is-cross-focus { box-shadow: inset 0 0 0 2px var(--ggt-sel), inset 0 0 0 999px var(--ggt-cross-focus) !important; }
 
 /* 编辑格子时选中文字浮出的格式栏（设置「编辑格子时选中文字显示格式栏」）：挂在 body 上，按视口定位 */
 .ggt-format-bar {
@@ -3929,12 +3966,11 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .mm-map-preview-bar button:hover { color: var(--text-normal); background: var(--background-modifier-hover); }
 
 /* ---------- 禅模式（#43）：只留脑图本身 ---------- */
+/* 格式栏不藏：选中文字才出来，平时看不见；藏了禅模式下就没法加粗、上色（B 站反馈 2026-12-05） */
 .gg-mm-root.is-zen .gg-mm-toolbar,
 .gg-mm-root.is-zen .mm-nodebar,
 .gg-mm-root.is-zen .mm-wheel-hint,
-.gg-mm-zen .mm-outline,
-.gg-mm-zen .mm-format-bar,
-body.gg-mm-has-zen > .mm-format-bar { display: none !important; }
+.gg-mm-zen .mm-outline { display: none !important; }
 /* 面包屑平时看不见，鼠标移上去才出来（聚焦时还要用 ‹ ›） */
 .gg-mm-root.is-zen .mm-crumbs { opacity: 0; transition: opacity 0.2s; }
 .gg-mm-root.is-zen .mm-crumbs:hover, .gg-mm-root.is-zen .mm-crumbs:focus-within, .gg-mm-root.is-zen.has-crumb-menu .mm-crumbs { opacity: 1; }

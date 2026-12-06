@@ -60,7 +60,6 @@
   "local-html-embed",
   "ostracon-ob",
   "obsidian-custom-attachment-location",
-  "smart-composer",
   "gogoga-table",
   "advanced-multi-column",
   "gogoga-mindmap",
@@ -68,9 +67,9 @@
   "video-player-ai",
   "obsidian-hover-editor",
   "gogoga-outline",
-  "icap-agent",
   "url-webview-opener",
   "obsidian-excalidraw-plugin",
   "gogoga-image",
-  "hi-note"
+  "hi-note",
+  "excalidraw-mindmap"
 ]

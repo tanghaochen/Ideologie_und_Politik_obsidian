@@ -46,6 +46,8 @@
   "openView": "fit",
   "syncSplit": true,
   "splitMapSide": "right",
+  "markdownSideButton": true,
+  "canvasCardAs": "mindmap",
   "followExpand": false,
   "foldFollow": false,
   "review": {
@@ -123,5 +125,5 @@
   "embedZoom": {
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/eine neue Wohnung Einladung.md|语言学习/德语/学习记录日记-技巧/Lerntagbuch/eine neue Wohnung Einladung.md#": 0.2
   },
-  "lastSeenVersion": "1.11.0"
+  "lastSeenVersion": "1.12.1"
 }
