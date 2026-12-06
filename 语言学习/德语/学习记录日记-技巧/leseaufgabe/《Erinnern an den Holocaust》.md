@@ -608,7 +608,7 @@ Für meiner Vater ist er am funktierenden Internet weit weg.
 | 次日回译题数量 | 6 题 |
 | 第四天复测重点 | ① 关系从句中情态动词位置 ② `damit` 倒装与语义 ③ `für + Akk.` 与倒装 ④ 被动 + 情态动词从句语序 |
 | 本次成绩 | **待批改**（你尚未提交答案与造句） |
-
+的爱，我会为你戴 [野兽绅士 · CHAPTER 03 出手抓她的时候“用力一点”](obsidian://weave-epub-reader?file=assets%2F%E9%87%8E%E5%85%BD%E7%BB%85%E5%A3%AB+%28%E5%B7%AB%E5%AE%B6%E6%B0%91%28Tango%29%29+%28z-library.sk%2C+1lib.sk%2C+z-lib.sk%29.epub&cfi=epubcfi%28%2F6%2F28%21%2F4%5BCCNA0-5fe58a526b064c219ec19fbdd5b5669d%5D%2F4%2C%2F1%3A8%2C%2F1%3A16%29&chapter=13&sid=epubsrc-c690edded5bd4955f976706d)
 ### 6.3 高频错误记录（本次待你作答后填写）
 
 | 错误类别 | 本次记录 | 复测安排 |

@@ -21,8 +21,23 @@
               "icon": "lucide-file",
               "title": "《Erinnern an den Holocaust》"
             }
+          },
+          {
+            "id": "c884c9d00c85135b",
+            "type": "leaf",
+            "state": {
+              "type": "webviewer",
+              "state": {
+                "url": "https://obsidian-weave.xyz/#tutorials-reader",
+                "title": "Weave · 教程",
+                "mode": "webview"
+              },
+              "icon": "globe-2",
+              "title": "Weave · 教程"
+            }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -74,19 +89,8 @@
               "icon": "clock",
               "title": "Recent files"
             }
-          },
-          {
-            "id": "5962dcef85933e57",
-            "type": "leaf",
-            "state": {
-              "type": "notebook-navigator",
-              "state": {},
-              "icon": "notebook-navigator",
-              "title": "Notebook Navigator"
-            }
           }
-        ],
-        "currentTab": 1
+        ]
       }
     ],
     "direction": "horizontal",
@@ -223,16 +227,6 @@
             }
           },
           {
-            "id": "08ce01e8a7ad0ad6",
-            "type": "leaf",
-            "state": {
-              "type": "annotator-sidebar",
-              "state": {},
-              "icon": "highlighter",
-              "title": "Annotations"
-            }
-          },
-          {
             "id": "0091b6c18deca507",
             "type": "leaf",
             "state": {
@@ -294,7 +288,6 @@
   },
   "left-ribbon": {
     "hiddenItems": {
-      "obsidian-annotator:Annotated sources": false,
       "url-webview-opener:Create .url file": false,
       "templates:插入模板": false,
       "video-player-ai:Open video player": false,
@@ -323,17 +316,22 @@
       "obsidian-excalidraw-plugin:新建绘图文件": false,
       "realclaudian:Open Claudian": false,
       "notebook-navigator:Notebook Navigator": false,
+      "weave-epub-reader:织文阅者": false,
       "periodic-notes:Open today": false
     }
   },
-  "active": "2bdbb354e1190468",
+  "active": "abbd6433f71b711a",
   "lastOpenFiles": [
+    "assets/野兽绅士 (巫家民(Tango)) (z-library.sk, 1lib.sk, z-lib.sk).epub",
+    "assets/野兽绅士 (巫家民(Tango)) (z-library.sk, 1lib.sk, z-lib.sk).md",
+    "语言学习/德语/学习记录日记-技巧/leseaufgabe/《Erinnern an den Holocaust》.md",
+    "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf",
+    "语言学习/德语/学习记录日记-技巧/leseaufgabe/PDF材料/Proteinprodukte! ein gefährlicher Trend.pdf",
     "思想思维心理哲学/阅读/《认知天性》/Drawing 2026-12-04 14.34.22.excalidraw.md",
     "思想思维心理哲学/阅读/《认知天性》/元认知.md",
     "Diary/2026/20261206.md",
     "Diary/_backup/20261125-0023-v6/20261124.md",
     "语言学习/德语/AI学习记录/2026-12-06 训练摘要.md",
-    "语言学习/德语/学习记录日记-技巧/leseaufgabe/《Erinnern an den Holocaust》.md",
     "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/als和疑问代词作关系代词.md",
     "电脑、软件、系统/obsidian plugin/obsidian样式技巧.md",
     "语言学习/德语/学习记录日记-技巧/leseaufgabe/待做-Ein Unternehmen verändert seine Arbeitszeiten.md",
@@ -362,12 +360,9 @@
     "assets/file-20261205012555167.png",
     "assets/file-20261205012036905.png",
     "思想思维心理哲学/阅读/《认知天性》/未命名思维导图.md",
-    "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf",
     "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf.annotations.md",
     "assets/file-20261205011915587.png",
     "assets/Gemini_Generated_Image_ccetaccetaccetac (1).jpg",
-    "语言学习/德语/AI学习记录/2026-12-05 训练摘要.md",
-    "未命名 2.md",
     "assets/Pasted image 20261204154016.png"
   ]
 }

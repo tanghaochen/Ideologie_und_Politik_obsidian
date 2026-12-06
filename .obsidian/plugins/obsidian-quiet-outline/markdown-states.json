@@ -19666,15 +19666,15 @@
     }
   },
   "语言学习/德语/学习记录日记-技巧/leseaufgabe/《Erinnern an den Holocaust》.md": {
-    "scroll": 615.3254992721037,
+    "scroll": 604.6737678203426,
     "cursor": {
       "from": {
-        "line": 636,
-        "ch": 0
+        "line": 611,
+        "ch": 25
       },
       "to": {
-        "line": 636,
-        "ch": 0
+        "line": 611,
+        "ch": 25
       }
     }
   },
@@ -21032,6 +21032,18 @@
       "to": {
         "line": 2,
         "ch": 2
+      }
+    }
+  },
+  "assets/野兽绅士 (巫家民(Tango)) (z-library.sk, 1lib.sk, z-lib.sk).md": {
+    "cursor": {
+      "from": {
+        "line": 9,
+        "ch": 0
+      },
+      "to": {
+        "line": 9,
+        "ch": 0
       }
     }
   }
