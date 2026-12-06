@@ -9734,6 +9734,18 @@
   ],
   "logs": [
     {
+      "id": "log-mxc45cmb-5bbf011ac23f",
+      "level": "info",
+      "message": "plugin loaded",
+      "at": "2026-12-06T17:26:29.411Z"
+    },
+    {
+      "id": "log-mxc45cly-47bc5599498a",
+      "level": "info",
+      "message": "ws listening on ws://[::1]:27123",
+      "at": "2026-12-06T17:26:29.398Z"
+    },
+    {
       "id": "log-mxbu0wxc-d9adafbf61cb",
       "level": "info",
       "message": "plugin loaded",
@@ -10320,18 +10332,6 @@
       "level": "warn",
       "message": "rejected additional MarginNote connection",
       "at": "2026-10-19T16:45:50.730Z"
-    },
-    {
-      "id": "log-mvfhjjq1-7746ca982ba4",
-      "level": "warn",
-      "message": "rejected additional MarginNote connection",
-      "at": "2026-10-19T16:45:20.665Z"
-    },
-    {
-      "id": "log-mvfhiwip-f3e2d45cbf74",
-      "level": "warn",
-      "message": "rejected additional MarginNote connection",
-      "at": "2026-10-19T16:44:50.593Z"
     }
   ]
 }
