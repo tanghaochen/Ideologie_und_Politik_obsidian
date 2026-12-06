@@ -34,14 +34,14 @@ Ein weiteres Problem ==betraf== die Zusammenarbeit zwischen den Abteilungen.¹²
 > 13. 由于不再所有人都在同一时间工作，有时很难在短时间内找到一个共同的时间约定。
 > 14. 尤其是新员工，当有经验的同事恰好联系不上时，他们去寻求帮助会有困难。
 
-Die Geschäftsleitung reagierte darauf mit einer zusätzlichen Regelung: Zwischen zehn und vierzehn Uhr müssen künftig alle Mitarbeiter erreichbar sein.¹⁵ Außerhalb dieser Kernzeit können sie ihre Arbeitszeit weiterhin selbst bestimmen.¹⁶ Außerdem sollen wichtige Informationen in einem gemeinsamen digitalen System festgehalten werden, damit niemand auf persönliche Nachrichten angewiesen ist.¹⁷
+Die Geschäftsleitung reagierte darauf mit einer zusätzlichen Regelung: Zwischen zehn und vierzehn Uhr müssen künftig alle Mitarbeiter erreichbar sein.¹⁵ Außerhalb dieser Kernzeit können sie ihre Arbeitszeit weiterhin selbst bestimmen.¹⁶ Außerdem sollen wichtige Informationen in einem gemeinsamen digitalen System ==festgehalten== werden, damit niemand auf persönliche Nachrichten ==angewiesen== ist.¹⁷
 
 > [!quote]- 译文
 > 15. 管理层对此以一项补充规定作出回应：今后所有员工在十点到十四点之间必须保持可联系。
 > 16. 在这一核心时间之外，他们仍然可以自行决定自己的工作时间。
 > 17. 此外，重要信息应当被记录在一个共同的数字系统里，这样就没有人必须依赖私人的消息。
 
-Nicht alle sind mit dieser Lösung zufrieden.¹⁸ Einige Beschäftigte empfinden die feste Erreichbarkeitszeit als Einschränkung der ursprünglichen Idee.¹⁹ Andere halten sie für notwendig, weil Freiheit bei der Arbeitszeit nur dann sinnvoll sei, wenn die Zusammenarbeit nicht darunter leide.²⁰
+Nicht alle sind mit dieser Lösung zufrieden.¹⁸ Einige Beschäftigte ==empfinden== die feste Erreichbarkeitszeit als Einschränkung der ==ursprünglichen== Idee.¹⁹ Andere halten sie für notwendig, weil Freiheit bei der Arbeitszeit nur dann sinnvoll sei, wenn die Zusammenarbeit nicht darunter leide.²⁰
 
 > [!quote]- 译文
 > 18. 并非所有人都对这一解决方案满意。
