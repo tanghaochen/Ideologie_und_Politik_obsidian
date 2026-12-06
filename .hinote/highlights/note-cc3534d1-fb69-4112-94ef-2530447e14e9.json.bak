@@ -1,6 +1,6 @@
 {
   "version": "2.0",
-  "lastModified": 1796486399933,
+  "lastModified": 1796486511379,
   "highlights": {
     "highlight-577f63b4-459f-4f95-9794-eba2ecc41952": {
       "text": "andere stärker unter Druck als",
@@ -10,7 +10,7 @@
       "backgroundColor": "var(--text-highlight-bg, #ffeb3b)",
       "syntax": "markdown",
       "contextBefore": "ährend viele Mitarbeiter die neue Freiheit positiv bewerteten, ==fühlten== sich",
-      "contextAfter": "zuvor.⁹ Einige berichteten, dass sie nun häufiger spätabends Nachrichten von Ko",
+      "contextAfter": "zuvor.⁹ Einige berichteten, dass sie nun häufiger ==spätabends== Nachrichten vo",
       "textFingerprint": "andere stärker unter Druck als",
       "comments": [
         {

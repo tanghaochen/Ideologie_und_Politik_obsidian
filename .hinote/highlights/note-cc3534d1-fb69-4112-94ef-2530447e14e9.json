@@ -1,6 +1,6 @@
 {
   "version": "2.0",
-  "lastModified": 1796486511379,
+  "lastModified": 1796555247515,
   "highlights": {
     "highlight-577f63b4-459f-4f95-9794-eba2ecc41952": {
       "text": "andere stärker unter Druck als",
@@ -18,6 +18,25 @@
           "content": "这种表达倒是没学过，只学过比较级直接加als, 中间还能夹东西吗？",
           "created": 1796486399933,
           "updated": 1796486399933
+        }
+      ]
+    },
+    "highlight-d5f1cb11-763f-4b48-b5ea-43435c2e268d": {
+      "text": "das Experiment trotzdem als Erfolg",
+      "position": 3531,
+      "created": 1796555247515,
+      "updated": 1796555247515,
+      "backgroundColor": "var(--text-highlight-bg, #ffeb3b)",
+      "syntax": "markdown",
+      "contextBefore": "20. 另一些人则认为它是必要的，因为只有当合作不因此受损时，工作时间的自由才是有意义的。 Die Geschäftsführerin betrachtet",
+      "contextAfter": ", allerdings nicht aus den ursprünglich erwarteten Gründen.²¹ Ihrer Meinung nach",
+      "textFingerprint": "das Experiment trotzdem als Erfolg",
+      "comments": [
+        {
+          "id": "comment-1796555247514-vgsuhl4hp",
+          "content": "这里是什么用法？",
+          "created": 1796555247514,
+          "updated": 1796555247514
         }
       ]
     }
