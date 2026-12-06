@@ -401,21 +401,21 @@
   },
   "思想思维心理哲学/学习本身/《认知天性》.md": {
     "scrollState": {
-      "top": 0,
+      "top": 51.60000228881836,
       "left": 0,
-      "clientHeight": 1516,
-      "clientWidth": 963,
-      "height": 1516,
-      "width": 975
+      "clientHeight": 1522,
+      "clientWidth": 2083,
+      "height": 1522,
+      "width": 2095
     },
     "cursor": {
       "from": {
-        "ch": 6,
-        "line": 0
+        "ch": 0,
+        "line": 19
       },
       "to": {
         "ch": 0,
-        "line": 0
+        "line": 19
       }
     }
   },
@@ -5959,26 +5959,6 @@
       }
     }
   },
-  "思想思维心理哲学/阅读/《认知天性》/Drawing 2026-12-04 14.34.22.excalidraw.md": {
-    "scrollState": {
-      "top": 0,
-      "left": 0,
-      "clientHeight": 1331,
-      "clientWidth": 1977,
-      "height": 1331,
-      "width": 1988
-    },
-    "cursor": {
-      "from": {
-        "ch": 0,
-        "line": 6
-      },
-      "to": {
-        "ch": 0,
-        "line": 6
-      }
-    }
-  },
   "Diary/2026/20261205.md": {
     "scrollState": {
       "top": 0,
@@ -6156,6 +6136,26 @@
       "to": {
         "ch": 17,
         "line": 106
+      }
+    }
+  },
+  "思想思维心理哲学/阅读/《认知天性》/DW_EB_认知天性.md": {
+    "scrollState": {
+      "top": 0,
+      "left": 0,
+      "clientHeight": 1331,
+      "clientWidth": 1977,
+      "height": 1331,
+      "width": 1988
+    },
+    "cursor": {
+      "from": {
+        "ch": 0,
+        "line": 6
+      },
+      "to": {
+        "ch": 0,
+        "line": 6
       }
     }
   }
