@@ -48,7 +48,7 @@ Nicht alle sind mit dieser Lösung zufrieden.¹⁸ Einige Beschäftigte ==empfin
 > 19. 一些员工觉得固定的可联系时间是对最初构想的限制。
 > 20. 另一些人则认为它是必要的，因为只有当合作不因此受损时，工作时间的自由才是有意义的。
 
-Die Geschäftsführerin betrachtet ==das Experiment trotzdem als Erfolg==, allerdings nicht aus den ursprünglich erwarteten Gründen.²¹ Ihrer Meinung nach habe das Unternehmen vor allem gelernt, dass flexible Arbeitszeiten allein noch keine bessere Arbeitskultur schaffen.²² Entscheidend sei vielmehr, dass klare Absprachen getroffen werden und die Beschäftigten Rücksicht aufeinander nehmen.²³
+Die Geschäftsführerin betrachtet ==das Experiment trotzdem als Erfolg==, allerdings nicht aus den ursprünglich erwarteten Gründen.²¹ Ihrer Meinung nach habe das Unternehmen vor allem gelernt, dass flexible Arbeitszeiten allein noch keine bessere Arbeitskultur schaffen.²² ==Entscheidend== sei vielmehr, dass klare Absprachen getroffen werden und die Beschäftigten ==Rücksicht== aufeinander nehmen.²³
 
 > [!quote]- 译文
 > 21. 尽管如此，女总经理仍把这一试验视为成功——不过并不是出于最初所预期的原因。
