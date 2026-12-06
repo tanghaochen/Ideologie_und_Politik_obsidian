@@ -38,19 +38,22 @@
             }
           },
           {
-            "id": "39976a72ff45cc57",
+            "id": "c52ee72e4f0dd4ad",
             "type": "leaf",
             "state": {
-              "type": "excalidraw",
+              "type": "markdown",
               "state": {
-                "file": "思想思维心理哲学/爱情/摄影/DW_摄影.md"
+                "file": "Ein Unternehmen verändert seine Arbeitszeiten - HiNote 20261206210817.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
               },
-              "icon": "excalidraw-icon",
-              "title": "DW_摄影"
+              "icon": "lucide-file",
+              "title": "Ein Unternehmen verändert seine Arbeitszeiten - HiNote 20261206210817"
             }
           }
         ],
-        "currentTab": 2
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -140,6 +143,30 @@
             }
           },
           {
+            "id": "bb4a5eca95208790",
+            "type": "leaf",
+            "state": {
+              "type": "claudian-view",
+              "state": {
+                "tabWorkspace": {
+                  "version": 1,
+                  "openTabs": [
+                    {
+                      "tabId": "tab-1796562107618-ehixq8u",
+                      "conversationId": "conv-1796562156270-ly4v1vxza"
+                    }
+                  ],
+                  "activeTabId": "tab-1796562107618-ehixq8u",
+                  "expandedTitleTabIds": [
+                    "tab-1796562107618-ehixq8u"
+                  ]
+                }
+              },
+              "icon": "bot",
+              "title": "Claudian"
+            }
+          },
+          {
             "id": "36c96029ae4dd065",
             "type": "leaf",
             "state": {
@@ -160,97 +187,6 @@
             }
           },
           {
-            "id": "2cc3d386c974b5b6",
-            "type": "leaf",
-            "state": {
-              "type": "git-history-view",
-              "state": {},
-              "icon": "history",
-              "title": "History"
-            }
-          },
-          {
-            "id": "d3ec81ed4c00a968",
-            "type": "leaf",
-            "state": {
-              "type": "advanced-tables-toolbar",
-              "state": {},
-              "icon": "lucide-ghost",
-              "title": "advanced-tables-toolbar"
-            }
-          },
-          {
-            "id": "cf2b910cbf6b6677",
-            "type": "leaf",
-            "state": {
-              "type": "file-properties",
-              "state": {
-                "file": "Diary/2026/20261121.md"
-              },
-              "icon": "lucide-info",
-              "title": "笔记属性"
-            }
-          },
-          {
-            "id": "7492b847e238b9e1",
-            "type": "leaf",
-            "state": {
-              "type": "calendar",
-              "state": {},
-              "icon": "calendar-with-checkmark",
-              "title": "Calendar"
-            }
-          },
-          {
-            "id": "7bcc90c64e14a360",
-            "type": "leaf",
-            "state": {
-              "type": "mxmind-view",
-              "state": {},
-              "icon": "lucide-ghost",
-              "title": "mxmind-view"
-            }
-          },
-          {
-            "id": "0f758d49a646ce9e",
-            "type": "leaf",
-            "state": {
-              "type": "tag",
-              "state": {
-                "sortOrder": "frequency",
-                "useHierarchy": true,
-                "showSearch": false,
-                "searchQuery": ""
-              },
-              "icon": "lucide-tags",
-              "title": "标签"
-            }
-          },
-          {
-            "id": "2166e25004a3aa52",
-            "type": "leaf",
-            "state": {
-              "type": "all-properties",
-              "state": {
-                "sortOrder": "frequency",
-                "showSearch": false,
-                "searchQuery": ""
-              },
-              "icon": "lucide-archive",
-              "title": "添加笔记属性"
-            }
-          },
-          {
-            "id": "02b4c98c9d3789ee",
-            "type": "leaf",
-            "state": {
-              "type": "ostracon-inbox-view",
-              "state": {},
-              "icon": "inbox",
-              "title": "MN 卡片"
-            }
-          },
-          {
             "id": "0091b6c18deca507",
             "type": "leaf",
             "state": {
@@ -259,8 +195,19 @@
               "icon": "excalidraw-icon",
               "title": "Excalidraw 侧边面板"
             }
+          },
+          {
+            "id": "d56ea3f35b6a1c34",
+            "type": "leaf",
+            "state": {
+              "type": "hinote-view",
+              "state": {},
+              "icon": "highlighter",
+              "title": "HiNote"
+            }
           }
-        ]
+        ],
+        "currentTab": 5
       },
       {
         "id": "28e75bfc7e894da7",
@@ -343,9 +290,11 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "39976a72ff45cc57",
+  "active": "723febb2c752067e",
   "lastOpenFiles": [
+    "Ein Unternehmen verändert seine Arbeitszeiten - HiNote 20261206210817.md",
     "语言学习/德语/学习记录日记-技巧/leseaufgabe/Ein Unternehmen verändert seine Arbeitszeiten.md",
+    "思想思维心理哲学/爱情/摄影/DW_摄影.md",
     "语言学习/德语/学习记录日记-技巧/leseaufgabe/《Erinnern an den Holocaust》.md",
     "assets/野兽绅士 (巫家民(Tango)) (z-library.sk, 1lib.sk, z-lib.sk).epub",
     "assets/野兽绅士 (巫家民(Tango)) (z-library.sk, 1lib.sk, z-lib.sk).md",
@@ -383,7 +332,6 @@
     "assets/file-20261205012555167.png",
     "assets/file-20261205012036905.png",
     "思想思维心理哲学/阅读/《认知天性》/未命名思维导图.md",
-    "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf.annotations.md",
     "assets/file-20261205011915587.png",
     "assets/Gemini_Generated_Image_ccetaccetaccetac (1).jpg",
     "assets/Pasted image 20261204154016.png"

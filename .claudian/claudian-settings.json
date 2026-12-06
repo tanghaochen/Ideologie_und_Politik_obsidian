@@ -124,7 +124,7 @@
       ],
       "modelAliases": {},
       "preferredReasoningByModel": {
-        "deepseek:deepseek-official/deepseek-flash": "low"
+        "deepseek:deepseek-official/deepseek-flash": "high"
       },
       "selectedModels": [
         {
@@ -183,7 +183,7 @@
   },
   "savedProviderEffort": {
     "claude": "high",
-    "deepseek": "low"
+    "deepseek": "high"
   },
   "savedProviderServiceTier": {},
   "savedProviderPermissionMode": {

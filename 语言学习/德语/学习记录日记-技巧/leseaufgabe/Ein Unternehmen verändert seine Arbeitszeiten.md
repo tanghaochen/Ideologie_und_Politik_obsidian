@@ -149,7 +149,7 @@ a) Alle sind der Meinung, dass die Kernarbeitszeit die ursprüngliche Idee unter
 
 b) Einige begrüßen die Regelung, weil sie mehr Freizeit ermöglicht, während andere sie ablehnen, weil sie mehr Arbeit verursacht.
 
-c) Einige sehen sie als notwendige Einschränkung, während andere sie als Verlust persönlicher Freiheit betrachten.
+c) Einige sehen sie als notwendige ==Einschränkung==, während andere sie als ==Verlust== persönlicher Freiheit betrachten.
 
 > [!quote]- 译文
 > 7. 员工对新的规定有什么不同的看法？
@@ -157,13 +157,13 @@ c) Einige sehen sie als notwendige Einschränkung, während andere sie als Verlu
 > b) 一些人欢迎这一规定，因为它带来更多闲暇时间；而另一些人反对它，因为它造成更多工作。
 > c) 一些人把它视为必要的限制，而另一些人把它视为个人自由的丧失。
 
-### **8. Was hat die Geschäftsführerin durch das Experiment hauptsächlich gelernt?**b
+### **8. Was hat die Geschäftsführerin durch das ==Experiment== hauptsächlich gelernt?**b
 
 a) Flexible Arbeitszeiten funktionieren nur, wenn alle Mitarbeiter von zu Hause aus arbeiten.
 
-b) Eine bessere Arbeitskultur entsteht nicht automatisch durch mehr Freiheit, sondern benötigt auch klare Vereinbarungen und gegenseitige Rücksichtnahme.
+b) Eine bessere Arbeitskultur entsteht nicht automatisch durch mehr Freiheit, sondern benötigt auch klare ==Vereinbarungen== und ==gegenseitige== ==Rücksichtnahme==.
 
-c) Feste Arbeitszeiten sind langfristig grundsätzlich besser als flexible Arbeitszeiten.
+c) ==Feste== Arbeitszeiten sind langfristig ==grundsätzlich== besser als flexible Arbeitszeiten.
 
 > [!quote]- 译文
 > 8. 女总经理通过这个试验主要学到了什么？
@@ -171,33 +171,96 @@ c) Feste Arbeitszeiten sind langfristig grundsätzlich besser als flexible Arbei
 > b) 更好的工作文化不会因更多自由而自动产生，而是还需要明确的约定和相互体谅。
 > c) 从长远看，固定的工作时间原则上比弹性工作时间更好。
 
-## **3. 答题要求**
 
-这次我希望你额外注意一件事：不要因为某个选项与自己的生活经验相符，就认为它正确。必须以文章提供的信息为判断依据。
+---
 
-建议：
+fühlten sich andere stärker unter Druck als zuvor
+原句（第 22 行）：Während viele Mitarbeiter die neue Freiheit positiv bewerteten, fühlten sich andere ==stärker unter Druck als== zuvor.
 
-- 限时 15 分钟。
-- 不查词典。
-- 不翻译全文。
-- 每题只选择一个答案。
-- 对不确定的题目标记问号。
+1. 可以，中间能夹东西，而且这是常态
+比较结构并不是一条必须紧贴在一起的式子 比较级 + als；实际结构是：
 
-直接按这个格式提交：
+比较级（stärker）+ 被比较的内容整体 + als [...] [ 1 | 2 ] + 比较基准（zuvor）
 
-```mermaid
-1. b
-2. c
-3. a
-4. ?
-5. a
-6. b
-7. c
-8. b
+这里的“被比较的内容”不是一个形容词，而是 动词 fühlen 的补足语 unter Druck（感到有压力）。既然 unter Druck 本来就是 fühlen 的一部分，它就必须紧跟在 fühlen 旁边，als 只能退到这一部分之后：
 
-用时：____分钟
-```
+成分	fühlten	sich	andere	stärker	unter Druck	als [...] [ 1 | 2 ] zuvor
+功能	变位动词	反身代词	主语	比较级（程度）	状态补足语	比较基准
+再举几个同类例子，你会更有感觉：
 
-我会给你统计正确率，并重点分析三个方面：**词汇理解、复杂句理解、逻辑推理**。
+Er verdient deutlich **mehr Geld als** seine Frau.（mehr 和 als [...] [ 1 | 2 ] 之间夹了 Geld，必须夹，因为 Geld 是 verdienen 的宾语）
+Sie reagiert viel **empfindlicher auf Kritik als** früher.（夹了 auf Kritik）
+Das Projekt ist wesentlich **teurer geworden als** geplant.（夹了 geworden）
+规则一句话：als 总要放在“比较级所修饰的那个成分”的后面；该成分越长，als 就越靠后。
 
-另外，我会特别区分你是读懂了文章才答对，还是通过选项排除和猜测答对。这样才能更准确地判断你是否真正具备 B1 阅读能力。
+2. 另一种语序同样合法
+stärker als zuvor unter Druck fühlen 也成立：当 als + 基准 很短、很轻时，可以直接插在比较级后面：
+
+Sie fühlt sich **stärker als zuvor** unter Druck. ✅（书面、简洁）
+Sie fühlt sich **stärker unter Druck als zuvor.** ✅（本句写法，更口语，als zuvor 收尾有强调感）
+语序上两可，不是错误；只有把 als zuvor 拆得离 stärker 太远，且中间塞进新成分时，才会难读。
+
+3. 三个易错点
+要点	说明
+比较对象是 stärker，不是 unter Druck	不能说成“unter Druck als [...] [ 1 | 2 ] zuvor”是一个单位；als 在逻辑上挂 stärker（压力更大，比以前）。
+andere 是代词	= 另一些人（复数不定代词），不是形容词；因为 Während [...] [ 1 | 2 ]-从句占了句首位置，主句才倒装成 fühlten sich andere …。
+别混同级比较	比较级 + als [...] [ 1 | 2 ]；同级用 (genau)so … wie。❌ stärker wie zuvor。
+4. 顺手补的搭配（这段话的高频词）
+unter Druck stehen（处于压力下，Dativ）；jdn. unter Druck setzen（对…施压，Akk）
+Druck auf jdn. ausüben（施加压力）
+sich unter Druck gesetzt fühlen（感到被施压，本句的升级版）
+zuvor / vorher / früher 都可作比较基准；“als [...] [ 1 | 2 ] zuvor”最书面。
+二、betrachtet das Experiment trotzdem als Erfolg
+原句（第 51 行）：Die Geschäftsführerin betrachtet das Experiment trotzdem als Erfolg, allerdings nicht aus den ursprünglich erwarteten Gründen.
+
+这句里塞了三个语法点，逐个拆开即可。
+
+1. etw. als etw. betrachten，把…看作…
+这是“认为、评价”类动词的固定框架，als 后面的名词与宾语同格（Gleichsetzungsakkusativ）：
+
+betrachten + Akk（das Experiment）+ als + Akk（Erfolg）
+
+因为 Erfolg 没有冠词，格的变化看不出来；一旦有冠词、形容词 [...] [ 1 | 2 ]，就必须跟着宾语走：
+
+Ich betrachte das **als einen großen Erfolg**.（Akk.，不是 als [...] [ 1 | 2 ] ein großer Erfolg）
+Sie betrachtet ihn **als ihren Nachfolger**.
+同义家族（写作、口语替换用）：
+
+结构	例句	语感
+etw. als etw. betrachten	Ich betrachte das als [...] [ 1 | 2 ] Problem.	中性、偏书面
+etw. für etw. halten	Ich halte das für ein Problem.	最常用、口语
+etw. als etw. ansehen	Ich sehe das als [...] [ 1 | 2 ] Problem an.	可分动词，ansehen … als [...] [ 1 | 2 ]
+etw. gilt als …	Das gilt als [...] [ 1 | 2 ] Problem.	被动义“被认为是”，主语是“被评价者”
+❌ 不能说 betrachten … wie …；wie 只用于同级比较，不用于“身份认定”。
+
+2. trotzdem 的位置与词性
+trotzdem 是副词 [...] [ 1 | 2 ]，位于句中（Mittelfeld）时跟在变位动词后面。本句的框架是：
+
+Die Geschäftsführerin（Vorfeld）| betrachtet（V2）| das Experiment | trotzdem | als Erfolg | …
+
+如果要把它移到句首，就必须倒装：
+
+**Trotzdem** betrachtet die Geschäftsführerin das Experiment als Erfolg. ✅
+Die Geschäftsführerin betrachtet **trotzdem** das Experiment als Erfolg. ✅（也可，位置更靠前）
+trotzdem 与 obwohl 的区别（这一带最常见的考点）：
+
+词性	结构	例句
+trotzdem	副词 [...] [ 1 | 2 ]	连接两个独立句；置于句首时倒装	Es regnete. **Trotzdem** ging er spazieren.
+obwohl	从句连词	引导 Nebensatz，动词末位	**Obwohl** es regnete, ging er spazieren.
+❌ Trotzdem es regnete, ging er spazieren.（把副词当连词用，典型错误）
+
+本句的 trotzdem 回指上一段 Nicht alle sind mit dieser Lösung zufrieden——尽管有人不满，总经理仍视为成功。
+
+3. allerdings nicht aus den ursprünglich erwarteten Gründen
+这是对前半句的追加限定，是一个完整的“让步 + 修正”结构：
+
+allerdings = 不过、诚然（限制性副词，比 aber 书面，可置句中或句首：Allerdings nicht aus diesen Gründen.）
+aus + Dativ 表动机性原因：aus diesem Grund、aus politischen Gründen、aus den genannten Gründen。与 wegen + Gen. 的区别：wegen 偏“由于（客观缘由）”，aus 强调“出于（内在动机/理由）”。
+den ursprünglich erwarteten Gründen：ursprünglich 是副词，修饰分词 erwartet 构成的定语；整体是 Dativ Plural（aus den … Gründen），所以词尾 -en。
+意思：成功是成功，但不是当初预期的那种成功——总经理原本期待“更满意的员工 + 更好的业绩”（第 15 行），实际收获的是“学会了光有弹性工时不够”（第 51 行）。
+4. 整句的语序框架（背诵模板）
+[主语] + betrachtet + [宾语] + trotzdem + als + [评价名词], + allerdings nicht + aus + [Dativ-Grund].
+
+即“X 仍把 Y 视为 Z，但不是出于 W 原因”。这个“先肯定结论、再抽掉理由”的句式在 B2 阅读、写作里都非常好用，也常是出题点：题干问“为什么说它是成功”，答案就必须落在“并非原本预期的原因”上。
+
+要不要我把这两段解释以 HiNote 回复的形式写回备注（或者写成正文脚注）？另外上一轮发现的 3 处答案键错误（第 4、5、7 题）还没改，可以一起处理。

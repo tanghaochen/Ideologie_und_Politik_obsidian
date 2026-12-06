@@ -6121,7 +6121,7 @@
   },
   "语言学习/德语/学习记录日记-技巧/leseaufgabe/Ein Unternehmen verändert seine Arbeitszeiten.md": {
     "scrollState": {
-      "top": 440.4000244140625,
+      "top": 4963.2001953125,
       "left": 0,
       "clientHeight": 1522,
       "clientWidth": 2083,
@@ -6130,12 +6130,32 @@
     },
     "cursor": {
       "from": {
-        "ch": 62,
-        "line": 36
+        "ch": 33,
+        "line": 180
       },
       "to": {
-        "ch": 62,
-        "line": 36
+        "ch": 33,
+        "line": 180
+      }
+    }
+  },
+  "Ein Unternehmen verändert seine Arbeitszeiten - HiNote 20261206210817.md": {
+    "scrollState": {
+      "top": 4308,
+      "left": 0,
+      "clientHeight": 1522,
+      "clientWidth": 2083,
+      "height": 1522,
+      "width": 2095
+    },
+    "cursor": {
+      "from": {
+        "ch": 17,
+        "line": 106
+      },
+      "to": {
+        "ch": 17,
+        "line": 106
       }
     }
   }
