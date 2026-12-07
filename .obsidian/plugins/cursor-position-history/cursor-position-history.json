@@ -5964,18 +5964,18 @@
       "top": 0,
       "left": 0,
       "clientHeight": 1522,
-      "clientWidth": 962,
+      "clientWidth": 2083,
       "height": 1522,
-      "width": 974
+      "width": 2095
     },
     "cursor": {
       "from": {
-        "ch": 0,
-        "line": 0
+        "ch": 56,
+        "line": 35
       },
       "to": {
-        "ch": 47,
-        "line": 28
+        "ch": 56,
+        "line": 35
       }
     }
   },
