@@ -6456,7 +6456,7 @@ __export(main_exports, {
   default: () => GogogaImage
 });
 module.exports = __toCommonJS(main_exports);
-var import_obsidian23 = require("obsidian");
+var import_obsidian24 = require("obsidian");
 
 // src/i18n.ts
 var import_obsidian = require("obsidian");
@@ -6483,6 +6483,11 @@ var zh = {
   swapPlaceholder: "\u9009\u4E00\u5F20\u56FE\u7247\u66FF\u6362",
   unwrap: "\u53D6\u6D88\u73AF\u7ED5",
   splitOut: "\u4ECE\u5E76\u6392\u91CC\u62C6\u51FA\u6765",
+  gridPer: (n) => `\u6392\u6210\u62FC\u56FE\uFF1A\u6BCF\u884C ${n} \u5F20`,
+  gridOneRow: "\u6392\u6210\u4E00\u884C",
+  mergeBelow: "\u548C\u4E0B\u9762\u7684\u56FE\u7247\u5408\u6210\u62FC\u56FE",
+  mergeBelowRow: "\u548C\u4E0B\u9762\u7684\u56FE\u7247\u5E76\u6392",
+  gridFull: "\u62FC\u56FE\u6700\u591A 40 \u5F20",
   wrapParas: "\u73AF\u7ED5\u6BB5\u6570",
   wrapToHeading: "\u7ED5\u5230\u4E0B\u4E00\u4E2A\u6807\u9898",
   wrapN: (n) => `\u53EA\u7ED5 ${n} \u6BB5`,
@@ -6497,6 +6502,8 @@ var zh = {
   settingsReadingDesc: "\u5173\u6389\u540E\u9605\u8BFB\u89C6\u56FE\u91CC\u7684\u56FE\u7247\u6062\u590D Obsidian \u539F\u6837\u3002",
   settingsCaptionAlt: "\u628A\u66FF\u4EE3\u6587\u5B57\u5F53\u9898\u6CE8",
   settingsCaptionAltDesc: "\u517C\u5BB9 Image Captions\uFF1A![[\u56FE.png|\u8FD9\u662F\u9898\u6CE8]] \u91CC\u7684\u6587\u5B57\u663E\u793A\u6210\u9898\u6CE8\u3002",
+  settingsCaptionItalic: "\u9898\u6CE8\u7528\u659C\u4F53",
+  settingsCaptionItalicDesc: "\u56FE\u7247\u4E0B\u9762\u7684\u9898\u6CE8\u6587\u5B57\u663E\u793A\u6210\u659C\u4F53\u3002",
   editImage: "\u7F16\u8F91\u56FE\u7247\uFF08\u88C1\u526A\u3001\u65CB\u8F6C\u3001\u7FFB\u8F6C\uFF09",
   annotate: "\u6807\u6CE8",
   ratioFree: "\u81EA\u7531",
@@ -6522,13 +6529,16 @@ var zh = {
   sizeL: "\u7C97",
   undo: "\u64A4\u9500",
   redo: "\u91CD\u505A",
-  annotHint: "\u6807\u6CE8\u53E6\u5B58\u4E3A\u65B0\u56FE\u7247\uFF0C\u539F\u56FE\u4E0D\u52A8\uFF1B\u4EE5\u540E\u70B9\u8FD9\u5F20\u56FE\u7684\u300C\u6807\u6CE8\u300D\u8FD8\u80FD\u63A5\u7740\u6539\u3002",
+  annotHint: "\u6807\u6CE8\u53E6\u5B58\u4E3A\u65B0\u56FE\u7247\uFF0C\u539F\u56FE\u4E0D\u52A8\uFF1B\u4EE5\u540E\u70B9\u8FD9\u5F20\u56FE\u7684\u300C\u6807\u6CE8\u300D\u8FD8\u80FD\u63A5\u7740\u6539\u3002\u2318 / Ctrl + \u6EDA\u8F6E\u6216\u53CC\u6307\u634F\u5408\u653E\u5927\uFF0C\u6309\u4F4F\u7A7A\u683C\u62D6\u52A8\u753B\u9762\u3002",
+  zoomIn: "\u653E\u5927",
+  zoomOut: "\u7F29\u5C0F",
+  zoomFit: "\u9002\u5408\u7A97\u53E3",
   annotOrigMissing: "\u627E\u4E0D\u5230\u6807\u6CE8\u524D\u7684\u539F\u56FE\uFF0C\u53EA\u80FD\u5728\u8FD9\u5F20\u56FE\u4E0A\u63A5\u7740\u753B",
   annotSuffix: "\u6807\u6CE8",
   settingsPaste: "\u7C98\u8D34\u3001\u62D6\u5165\u56FE\u7247\u65F6\u6309\u6A21\u677F\u547D\u540D",
   settingsPasteDesc: "\u56FE\u7247\u5355\u72EC\u5360\u4E00\u884C\u3002\u5B58\u5230\u54EA\u91CC\u770B\u4E0B\u9762\u7684\u300C\u4FDD\u5B58\u4F4D\u7F6E\u300D\u3002",
   settingsTemplate: "\u6587\u4EF6\u540D\u6A21\u677F",
-  settingsTemplateDesc: "\u53EF\u7528 {\u7B14\u8BB0\u540D} {\u65E5\u671F} {\u65F6\u95F4} {\u539F\u540D} {\u5E8F\u53F7} {md5:8}\u3002\u6709 {\u5E8F\u53F7} \u65F6\u4ECE 01 \u5F80\u4E0A\u627E\u7A7A\u4F4D\uFF0C\u6CA1\u6709\u65F6\u91CD\u540D\u52A0 -2\u3002",
+  settingsTemplateDesc: "\u53EF\u7528 {\u7B14\u8BB0\u540D} {\u65E5\u671F} {\u65F6\u95F4} {\u539F\u540D} {\u5E8F\u53F7} {\u968F\u673A\u6570} {md5:8}\u3002\u6709 {\u5E8F\u53F7} \u65F6\u4ECE 01 \u5F80\u4E0A\u627E\u7A7A\u4F4D\uFF0C\u6CA1\u6709\u65F6\u91CD\u540D\u52A0 -2\uFF1B{\u968F\u673A\u6570} \u662F 6 \u4F4D\u5B57\u6BCD\u6570\u5B57\uFF0C{\u968F\u673A\u6570:8} \u6307\u5B9A\u4F4D\u6570\u3002\u7528\u4E86 {md5} \u65F6\uFF0C\u5185\u5BB9\u5B8C\u5168\u76F8\u540C\u7684\u56FE\u7247\u53EA\u5B58\u4E00\u4EFD\uFF1A\u649E\u540D\u7684\u90A3\u5F20\u4E00\u6837\u5C31\u76F4\u63A5\u7528\u5B83\u3002",
   settingsConflict: "\u68C0\u6D4B\u4F1A\u51B2\u7A81\u7684\u56FE\u7247\u63D2\u4EF6",
   settingsConflictDesc: "\u542F\u52A8\u65F6\u53D1\u73B0\u4E5F\u5728\u5904\u7406\u7C98\u8D34\u56FE\u7247\u3001\u56FE\u7247\u6392\u7248\u7684\u63D2\u4EF6\uFF0C\u63D0\u793A\u4F60\u505C\u7528\u5B83\u4EEC\u3002",
   conflictTitle: "gogoga Image\uFF1A\u53D1\u73B0\u4F1A\u51B2\u7A81\u7684\u56FE\u7247\u63D2\u4EF6",
@@ -6544,6 +6554,8 @@ var zh = {
   localizeDone: (n) => `\u5DF2\u8F6C\u5B58 ${n} \u5F20\u7F51\u7EDC\u56FE\u7247`,
   localizeFailed: (n) => `${n} \u5F20\u7F51\u7EDC\u56FE\u7247\u6CA1\u4E0B\u8F7D\u4E0B\u6765\uFF0C\u4FDD\u7559\u4E86\u539F\u94FE\u63A5\uFF1A`,
   cmdLocalize: "\u8F6C\u5B58\u5F53\u524D\u7B14\u8BB0\u91CC\u7684\u7F51\u7EDC\u56FE\u7247",
+  menuLocalize: "\u8F6C\u5B58\u7F51\u7EDC\u56FE\u7247\u5230\u672C\u5730",
+  menuBatchNote: "\u6279\u91CF\u5904\u7406\u672C\u7BC7\u56FE\u7247\uFF08\u6539\u540D\u3001\u8F6C\u683C\u5F0F\uFF09",
   cmdCleanup: "\u6E05\u7406\u672A\u5F15\u7528\u7684\u56FE\u7247",
   cleanupTitle: "\u6E05\u7406\u672A\u5F15\u7528\u7684\u56FE\u7247",
   cleanupScanning: "\u6B63\u5728\u67E5\u627E\u2026",
@@ -6596,7 +6608,7 @@ var zh = {
   settingsPasteWidthDesc: "\u7C98\u8D34\u3001\u62D6\u5165\u7684\u56FE\u5728\u7B14\u8BB0\u91CC\u663E\u793A\u6210\u591A\u5BBD\uFF08\u50CF\u7D20\uFF0C\u5199\u6210 |\u5BBD\u5EA6\uFF0C\u539F\u56FE\u4E0D\u53D8\uFF09\u3002\u7559\u7A7A\u6309\u539F\u5C3A\u5BF8\u663E\u793A\u3002",
   settingsPasteWidthPlaceholder: "\u4E0D\u8BBE",
   settingsPasteRow: "\u4E00\u6B21\u7C98\u8D34\u51E0\u5F20\u65F6\u6392\u6210\u5E76\u6392",
-  settingsPasteRowDesc: "\u4E00\u6B21\u7C98\u8D34\u3001\u62D6\u5165\u4E24\u5F20\u4EE5\u4E0A\u65F6\u5E76\u6392\u653E\uFF08\u4E00\u884C\u6700\u591A 4 \u5F20\uFF0C\u591A\u7684\u53E6\u8D77\u4E00\u884C\uFF09\uFF0C\u4E0D\u7528\u4E00\u5F20\u5F20\u62D6\u5230\u4E00\u8D77\u3002\u5173\u6389\u5C31\u6BCF\u5F20\u4E00\u884C\u3002",
+  settingsPasteRowDesc: "\u4E00\u6B21\u7C98\u8D34\u3001\u62D6\u5165\u4E24\u5F20\u4EE5\u4E0A\u65F6\u5E76\u6392\u653E\uFF08\u8D85\u8FC7 4 \u5F20\u6392\u6210\u4E00\u5757\u591A\u884C\u62FC\u56FE\uFF09\uFF0C\u4E0D\u7528\u4E00\u5F20\u5F20\u62D6\u5230\u4E00\u8D77\uFF1B\u521A\u7C98\u5B8C\u4E00\u5F20\u3001\u5149\u6807\u8FD8\u5728\u56FE\u7247\u4E0B\u9762\u65F6\uFF0C\u63A5\u7740\u7C98\u7684\u4E5F\u5E76\u8FDB\u53BB\u3002\u5173\u6389\u5C31\u6BCF\u5F20\u4E00\u884C\u3002",
   settingsLimit: "\u7F29\u5C0F\u539F\u56FE",
   settingsLimitDesc: "\u8D85\u8FC7\u8FD9\u4E2A\u5C3A\u5BF8\u7684\u56FE\u4FDD\u5B58\u65F6\u7F29\u5C0F\uFF08\u53EA\u7F29\u4E0D\u653E\uFF09\u3002\u624B\u673A\u7167\u7247\u30014K \u622A\u56FE\u5B58\u4E0B\u6765\u80FD\u5C0F\u5F88\u591A\u3002",
   limitOff: "\u4E0D\u7F29\u5C0F",
@@ -6612,6 +6624,9 @@ var zh = {
   processing: "\u5904\u7406\u4E2D\u2026",
   ok: "\u786E\u5B9A",
   copyBase64: "\u590D\u5236\u4E3A Base64",
+  copyImageLink: "\u590D\u5236\u56FE\u7247\u94FE\u63A5",
+  downloadImage: "\u4E0B\u8F7D\u5230\u672C\u5730",
+  downloaded: "\u5DF2\u4E0B\u8F7D\u5230\u5E93\u91CC\uFF0C\u94FE\u63A5\u6362\u6210\u4E86\u672C\u5730\u56FE\u7247",
   invertDark: "\u6DF1\u8272\u4E3B\u9898\u4E0B\u53CD\u8272",
   resizeTitle: "\u8C03\u6574\u539F\u56FE\u5C3A\u5BF8",
   resizeSize: "\u65B0\u5C3A\u5BF8\uFF08\u50CF\u7D20\uFF09",
@@ -6635,7 +6650,16 @@ var zh = {
   batchGo: "\u5F00\u59CB",
   batchStop: "\u505C\u4E0B",
   batchProgress: (i, n) => `\u6B63\u5728\u5904\u7406 ${i} / ${n}\u2026`,
-  batchNothing: "\u6CA1\u9009\u8981\u505A\u4EC0\u4E48\uFF1A\u6362\u683C\u5F0F\u6216\u7F29\u5C0F\u81F3\u5C11\u9009\u4E00\u4E2A",
+  batchNothing: "\u6CA1\u9009\u8981\u505A\u4EC0\u4E48\uFF1A\u6362\u683C\u5F0F\u3001\u7F29\u5C0F\u3001\u6539\u540D\u81F3\u5C11\u9009\u4E00\u4E2A",
+  batchRename: "\u6539\u540D",
+  batchRenameDesc: "\u6309\u6587\u4EF6\u540D\u6A21\u677F\u7ED9\u56FE\u6539\u540D\uFF0C\u7B14\u8BB0\u3001\u767D\u677F\u91CC\u7684\u94FE\u63A5\u8DDF\u7740\u6539\u3002{\u7B14\u8BB0\u540D} \u7528\u5F15\u7528\u8FD9\u5F20\u56FE\u7684\u7B14\u8BB0\uFF0C{\u65E5\u671F} {\u65F6\u95F4} \u7528\u56FE\u7247\u7684\u521B\u5EFA\u65F6\u95F4\u3002\u540D\u5B57\u5DF2\u7ECF\u7B26\u5408\u6A21\u677F\u7684\u4E0D\u6539\uFF1B\u6A21\u677F\u91CC\u6709 {\u7B14\u8BB0\u540D}\u3001\u4F46\u6CA1\u6709\u7B14\u8BB0\u7528\u5230\u7684\u56FE\u4E5F\u4E0D\u6539\u3002",
+  batchRenamed: (n) => `\u6539\u540D ${n} \u5F20`,
+  batchNameKept: (n) => `${n} \u5F20\u540D\u5B57\u5DF2\u7B26\u5408\u6A21\u677F\uFF08\u6216\u6CA1\u6709\u7B14\u8BB0\u7528\u5230\uFF09\uFF0C\u6CA1\u6539`,
+  batchDupsFound: (n) => `${n} \u5F20\u548C\u540C\u6587\u4EF6\u5939\u91CC\u5DF2\u6709\u7684\u56FE\u7247\u5185\u5BB9\u5B8C\u5168\u76F8\u540C\uFF0C\u6CA1\u6539\u540D`,
+  batchDupsTitle: "\u5408\u5E76\u91CD\u590D\u7684\u56FE\u7247",
+  batchDupsDesc: (n) => `\u6709 ${n} \u5F20\u56FE\u7247\u548C\u540C\u4E00\u6587\u4EF6\u5939\u91CC\u5DF2\u6709\u7684\u56FE\u7247\u5185\u5BB9\u5B8C\u5168\u76F8\u540C\uFF08\u6309 md5 \u547D\u540D\u4F1A\u649E\u540D\uFF09\u3002\u5408\u5E76\u540E\uFF0C\u7B14\u8BB0\u548C\u767D\u677F\u91CC\u6307\u5411\u5B83\u4EEC\u7684\u94FE\u63A5\u6539\u6210\u6307\u5411\u5DF2\u6709\u7684\u90A3\u5F20\uFF0C\u91CD\u590D\u7684\u79FB\u8FDB\u56DE\u6536\u7AD9\uFF08\u6309 Obsidian \u7684\u5220\u9664\u8BBE\u7F6E\uFF0C\u53EF\u4EE5\u627E\u56DE\uFF09\u3002`,
+  batchDupsOk: (n) => `\u5408\u5E76 ${n} \u5F20`,
+  batchDupsMerged: (n, notes) => `\u5408\u5E76\u4E86 ${n} \u5F20\u91CD\u590D\u7684\u56FE\u7247\uFF0C\u6539\u4E86 ${notes} \u7BC7\u7B14\u8BB0\u6216\u767D\u677F\u91CC\u7684\u94FE\u63A5`,
   batchDone: (n, size) => `\u5904\u7406\u4E86 ${n} \u5F20\uFF0C\u7701\u4E0B ${size}`,
   batchSkipped: (n) => `${n} \u5F20\u4E0D\u7528\u5904\u7406\uFF08\u5DF2\u7ECF\u591F\u5C0F\uFF0C\u6216\u662F\u6807\u6CE8\u56FE\uFF09`,
   batchFailed: (n) => `${n} \u5F20\u5904\u7406\u5931\u8D25\uFF1A`,
@@ -6692,7 +6716,7 @@ var zh = {
   insertAlign: "\u5BF9\u9F50",
   insertWrap: "\u6587\u5B57\u73AF\u7ED5",
   insertCapPlaceholder: "\u53EF\u4E0D\u5199",
-  insertHint: (n) => `\u70B9\u9009\u591A\u5F20\u4F1A\u5E76\u6392\uFF08\u4E00\u884C\u6700\u591A ${n} \u5F20\uFF09\uFF0C\u6309\u70B9\u7684\u5148\u540E\u6392\u3002`,
+  insertHint: (n) => `\u70B9\u9009\u591A\u5F20\u4F1A\u5E76\u6392\uFF08\u4E00\u884C\u6700\u591A ${n} \u5F20\uFF0C\u66F4\u591A\u7684\u6392\u6210\u591A\u884C\u62FC\u56FE\uFF09\uFF0C\u6309\u70B9\u7684\u5148\u540E\u6392\u3002`,
   insertGo: "\u63D2\u5165",
   insertGoN: (n) => `\u63D2\u5165 ${n} \u5F20`
 };
@@ -6719,6 +6743,11 @@ var en = {
   swapPlaceholder: "Choose an image to swap in",
   unwrap: "Don't wrap text",
   splitOut: "Take out of the row",
+  gridPer: (n) => `Arrange as grid: ${n} per row`,
+  gridOneRow: "Put in one row",
+  mergeBelow: "Join with images below",
+  mergeBelowRow: "Put side by side with images below",
+  gridFull: "Up to 40 images in a grid",
   wrapParas: "Wrap length",
   wrapToHeading: "Until next heading",
   wrapN: (n) => `Only ${n} paragraph${n > 1 ? "s" : ""}`,
@@ -6733,6 +6762,8 @@ var en = {
   settingsReadingDesc: "Turn off to show images the Obsidian way in Reading view.",
   settingsCaptionAlt: "Use alt text as caption",
   settingsCaptionAltDesc: "Image Captions compatible: the text in ![[img.png|a caption]] shows as a caption.",
+  settingsCaptionItalic: "Italic captions",
+  settingsCaptionItalicDesc: "Show the caption text under images in italics.",
   editImage: "Edit image (crop, rotate, flip)",
   annotate: "Annotate",
   ratioFree: "Free",
@@ -6758,13 +6789,16 @@ var en = {
   sizeL: "Thick",
   undo: "Undo",
   redo: "Redo",
-  annotHint: "Annotations are saved as a new image and the original stays as it is; click Annotate on that image later to keep editing.",
+  annotHint: "Annotations are saved as a new image and the original stays as it is; click Annotate on that image later to keep editing. Zoom with \u2318 / Ctrl + scroll or a pinch, hold Space and drag to move around.",
+  zoomIn: "Zoom in",
+  zoomOut: "Zoom out",
+  zoomFit: "Fit to window",
   annotOrigMissing: "The original before annotation is missing; you can only draw on top of this image",
   annotSuffix: "annotated",
   settingsPaste: "Name pasted and dropped images with a template",
   settingsPasteDesc: "Each image goes on its own line. Where it's saved is set under \u201CSave location\u201D below.",
   settingsTemplate: "File name template",
-  settingsTemplateDesc: "Use {note} {date} {time} {name} {seq} {md5:8} (or the Chinese names). With {seq} the first free number from 01 is used; without it, -2 is added to duplicates.",
+  settingsTemplateDesc: "Use {note} {date} {time} {name} {seq} {random} {md5:8} (or the Chinese names). With {seq} the first free number from 01 is used; without it, -2 is added to duplicates. {random} is 6 random letters and digits; {random:8} sets the length. With {md5}, identical images are stored once: if the image with that name has the same content, it's reused.",
   settingsConflict: "Detect conflicting image plugins",
   settingsConflictDesc: "At startup, list plugins that also handle pasted images or image layout, and suggest turning them off.",
   conflictTitle: "gogoga Image: conflicting image plugins found",
@@ -6780,6 +6814,8 @@ var en = {
   localizeDone: (n) => `Saved ${n} web images locally`,
   localizeFailed: (n) => `${n} web image${n > 1 ? "s" : ""} couldn't be downloaded; the original links are kept:`,
   cmdLocalize: "Download web images in this note",
+  menuLocalize: "Download web images",
+  menuBatchNote: "Batch process images in this note (rename, convert)",
   cmdCleanup: "Clean up unused images",
   cleanupTitle: "Clean up unused images",
   cleanupScanning: "Looking\u2026",
@@ -6832,7 +6868,7 @@ var en = {
   settingsPasteWidthDesc: "How wide pasted and dropped images show in the note (pixels, written as |width; the file is unchanged). Leave empty for full size.",
   settingsPasteWidthPlaceholder: "Not set",
   settingsPasteRow: "Put several pasted images side by side",
-  settingsPasteRowDesc: "When you paste or drop two or more images at once, they go side by side (up to 4 per row, the rest on new rows) instead of one per line.",
+  settingsPasteRowDesc: "When you paste or drop two or more images at once, they go side by side (more than 4 become one multi-row grid) instead of one per line. Images pasted right after an image, with the cursor still below it, join it too.",
   settingsLimit: "Shrink large images",
   settingsLimitDesc: "Images larger than this are scaled down when saved (never up). Phone photos and 4K screenshots get much smaller.",
   limitOff: "Don't shrink",
@@ -6848,6 +6884,9 @@ var en = {
   processing: "Working\u2026",
   ok: "OK",
   copyBase64: "Copy as Base64",
+  copyImageLink: "Copy image link",
+  downloadImage: "Download to vault",
+  downloaded: "Downloaded to the vault; the link now points to the local image",
   invertDark: "Invert colors in dark theme",
   resizeTitle: "Resize original",
   resizeSize: "New size (pixels)",
@@ -6871,7 +6910,16 @@ var en = {
   batchGo: "Start",
   batchStop: "Stop",
   batchProgress: (i, n) => `Processing ${i} / ${n}\u2026`,
-  batchNothing: "Nothing to do: choose a format or a size limit",
+  batchNothing: "Nothing to do: choose a format, a size limit or renaming",
+  batchRename: "Rename",
+  batchRenameDesc: "Rename images with the file name template; links in notes and canvases are updated. {note} is the note that uses the image, {date} {time} are when the image was created. Names that already fit the template are kept, and so are images no note uses when the template has {note}.",
+  batchRenamed: (n) => `Renamed ${n}`,
+  batchNameKept: (n) => `${n} kept their names (already fit the template, or no note uses them)`,
+  batchDupsFound: (n) => `${n} ${n === 1 ? "is" : "are"} identical to an image already in the same folder, not renamed`,
+  batchDupsTitle: "Merge duplicate images",
+  batchDupsDesc: (n) => `${n} image${n === 1 ? " is" : "s are"} byte-for-byte identical to an image already in the same folder (with md5 naming they'd get the same name). Merging points links in notes and canvases to the existing image and moves the duplicates to the trash (per Obsidian's deletion setting, so you can get them back).`,
+  batchDupsOk: (n) => `Merge ${n}`,
+  batchDupsMerged: (n, notes) => `Merged ${n} duplicate image${n === 1 ? "" : "s"}, updated links in ${notes} note${notes === 1 ? "" : "s"} or canvas${notes === 1 ? "" : "es"}`,
   batchDone: (n, size) => `Processed ${n} image${n === 1 ? "" : "s"}, saved ${size}`,
   batchSkipped: (n) => `${n} didn't need it (already small, or annotated)`,
   batchFailed: (n) => `${n} failed:`,
@@ -6928,7 +6976,7 @@ var en = {
   insertAlign: "Align",
   insertWrap: "Wrap text",
   insertCapPlaceholder: "Optional",
-  insertHint: (n) => `Pick several to place them side by side (up to ${n} per row), in the order you click.`,
+  insertHint: (n) => `Pick several to place them side by side (up to ${n} per row; more become a multi-row grid), in the order you click.`,
   insertGo: "Insert",
   insertGoN: (n) => `Insert ${n}`
 };
@@ -6948,6 +6996,33 @@ var import_obsidian4 = require("obsidian");
 
 // src/core/blocks.ts
 var META_PREFIX = "<!-- gogoga-image:";
+var ROW_MAX = 4;
+var MAX_GRID = 40;
+function validRows(rows, n) {
+  return Array.isArray(rows) && rows.length >= 2 && rows.every((r) => Number.isInteger(r) && r >= 1 && r <= ROW_MAX) && rows.reduce((a, b) => a + b, 0) === n;
+}
+function chunkRows(n, per) {
+  if (per) {
+    const out = [];
+    for (let left = n; left > 0; left -= per) out.push(Math.min(per, left));
+    return out;
+  }
+  const k = Math.ceil(n / ROW_MAX);
+  const base = Math.floor(n / k);
+  return Array.from({ length: k }, (_v, i) => base + (i < n % k ? 1 : 0));
+}
+function rowsOf(meta, n) {
+  if (validRows(meta.rows, n)) return [...meta.rows];
+  return n > ROW_MAX ? chunkRows(n) : [n];
+}
+function rowOfImg(rows, i) {
+  let first = 0;
+  for (let r = 0; r < rows.length; r++) {
+    if (i < first + rows[r]) return { r, first };
+    first += rows[r];
+  }
+  return { r: rows.length - 1, first: first - rows[rows.length - 1] };
+}
 var META_RE = /^<!-- gogoga-image:\s*(\{.*\})\s*-->\s*$/;
 var IMG_EXT = /\.(png|jpe?g|gif|webp|svg|bmp|avif|tiff?)$/i;
 var SIZE_RE = /^\s*(\d{1,5})(?:\s*x\s*(\d{1,5}))?\s*$/;
@@ -7031,8 +7106,9 @@ function parseMeta(text) {
   if (r.wrap === "left" || r.wrap === "right") out.wrap = r.wrap;
   const n = num(r.n, 1, 99);
   if (n !== void 0) out.n = Math.round(n);
-  const row = num(r.row, 2, 4);
+  const row = num(r.row, 2, MAX_GRID);
   if (row !== void 0) out.row = Math.round(row);
+  if (out.row && validRows(r.rows, out.row)) out.rows = r.rows;
   if (Array.isArray(r.cols) && r.cols.length >= 2 && r.cols.every((c) => num(c, 0.01, 1e3) !== void 0)) out.cols = r.cols;
   if (typeof r.cap === "string" && r.cap.trim()) out.cap = r.cap;
   if (Array.isArray(r.caps) && r.caps.length >= 2 && r.caps.every((c) => typeof c === "string") && r.caps.some((c) => c.trim())) out.caps = r.caps;
@@ -7041,11 +7117,12 @@ function parseMeta(text) {
 }
 function writeMeta(meta) {
   const o = {};
-  if (meta.a && meta.a !== "left") o.a = meta.a;
+  if (meta.a) o.a = meta.a;
   if (meta.wrap) o.wrap = meta.wrap;
   if (meta.wrap && meta.n) o.n = meta.n;
   if (meta.row && meta.row >= 2) {
     o.row = meta.row;
+    if (validRows(meta.rows, meta.row)) o.rows = meta.rows;
     if (meta.cols && meta.cols.length === meta.row) o.cols = meta.cols.map((c) => Math.round(c * 100) / 100);
     if (meta.caps && meta.caps.length === meta.row && meta.caps.some((c) => c.trim())) o.caps = meta.caps.map((c) => c.trim());
   }
@@ -7112,12 +7189,17 @@ function findBlocks(lines) {
     const got = i - s;
     if (got < 2) {
       delete meta.row;
+      delete meta.rows;
       delete meta.cols;
       delete meta.caps;
     } else {
       meta.row = got;
       if (meta.cols && meta.cols.length !== got) delete meta.cols;
       if (meta.caps && meta.caps.length !== got) delete meta.caps;
+      if (!validRows(meta.rows, got)) {
+        delete meta.rows;
+        if (got > ROW_MAX) meta.rows = chunkRows(got);
+      }
     }
     if (meta.row) {
       delete meta.wrap;
@@ -7152,11 +7234,38 @@ function splitInline(text) {
   }
   return out.length >= 2 ? out : null;
 }
+function looseBlanks(lines, skip) {
+  const drop = /* @__PURE__ */ new Set();
+  for (let i = 0; i < lines.length; i++) {
+    if (skip[i] || !lines[i].startsWith(META_PREFIX)) continue;
+    const meta = parseMeta(lines[i]);
+    if (!meta) continue;
+    const want = meta.row ?? 1;
+    const blanks = [];
+    let got = 0;
+    let keep = 0;
+    for (let j = i - 1; j >= 0 && got < want; j--) {
+      if (skip[j]) break;
+      if (lines[j].trim() === "") {
+        blanks.push(j);
+        continue;
+      }
+      const img = parseImgLine(lines[j], j);
+      if (!img || img.prefix) break;
+      got++;
+      keep = blanks.length;
+    }
+    for (const b of blanks.slice(0, keep)) drop.add(b);
+  }
+  return drop;
+}
 function expandInline(lines) {
   const skip = skipMask(lines);
+  const drop = looseBlanks(lines, skip);
   const out = [];
   const map = [];
   lines.forEach((t2, i) => {
+    if (drop.has(i)) return;
     const parts = skip[i] ? null : splitInline(t2);
     if (!parts) {
       out.push(t2);
@@ -7228,6 +7337,7 @@ function editMeta(b, patch) {
     if (v === void 0 || v === null) delete next2[k];
     else next2[k] = v;
   }
+  if (next2.row && next2.rows && !validRows(next2.rows, next2.row)) delete next2.rows;
   if (next2.row) {
     delete next2.wrap;
     delete next2.n;
@@ -7252,7 +7362,7 @@ function applyEdits(lines, edits2) {
   for (const e of sorted) out.splice(e.from, e.to - e.from, ...e.lines);
   return out;
 }
-function wrapEnd(lines, b) {
+function wrapEnd(lines, b, tail = false) {
   let i = lastLine(b) + 1;
   let paras = 0;
   let inPara = false;
@@ -7269,7 +7379,27 @@ function wrapEnd(lines, b) {
       inPara = true;
     }
   }
+  const k = lines.length - 1;
+  if (tail && b.meta.n && paras >= b.meta.n && k > lastLine(b) + 1 && lines[k].trim() === "" && lines[k - 1].trim() === "") return k;
   return -1;
+}
+function belowWrap(lines, b) {
+  if (!b.meta.wrap || wrapEnd(lines, b) >= 0) return null;
+  let paras = 0;
+  let inPara = false;
+  for (let i = lastLine(b) + 1; i < lines.length; i++) {
+    if (lines[i].trim() === "") inPara = false;
+    else if (!inPara) {
+      paras++;
+      inPara = true;
+    }
+  }
+  if (paras === 0) return null;
+  const edit = editMeta(b, { n: paras });
+  const out = edit ? applyEdits(lines, [edit]) : [...lines];
+  while (out.length > 0 && out[out.length - 1].trim() === "") out.pop();
+  out.push("", "");
+  return { lines: out, line: out.length - 1 };
 }
 function retargetImg(img, newName) {
   if (img.kind === "wiki") {
@@ -7294,7 +7424,7 @@ function retargetImg(img, newName) {
 }
 
 // src/core/ops.ts
-var MAX_ROW = 4;
+var MAX_ROW = ROW_MAX;
 function blockLines(lines, b) {
   return lines.slice(b.start, lastLine(b) + 1);
 }
@@ -7302,6 +7432,11 @@ function emit(imgLines, meta) {
   const m = { ...meta };
   if (imgLines.length >= 2) {
     m.row = imgLines.length;
+    if (m.rows) m.rows = m.rows.filter((r) => r > 0);
+    if (!validRows(m.rows, imgLines.length)) {
+      delete m.rows;
+      if (imgLines.length > ROW_MAX) m.rows = chunkRows(imgLines.length);
+    }
     if (m.cols && m.cols.length !== imgLines.length) delete m.cols;
     if (m.caps && (m.caps.length !== imgLines.length || !m.caps.some((c) => c.trim()))) delete m.caps;
     delete m.wrap;
@@ -7310,6 +7445,7 @@ function emit(imgLines, meta) {
     const own = m.caps?.[0]?.trim();
     if (own) m.cap = m.cap?.trim() ? `${own} \xB7 ${m.cap.trim()}` : own;
     delete m.row;
+    delete m.rows;
     delete m.cols;
     delete m.caps;
   }
@@ -7343,23 +7479,31 @@ function removeImg(lines, start, idx) {
   }
   const imgLines = b.imgs.map((i) => i.raw);
   imgLines.splice(idx, 1);
-  const meta = { ...b.meta };
+  const meta = { ...b.meta, rows: rowsLess(b, idx) };
   if (meta.cols) meta.cols = meta.cols.filter((_c, i) => i !== idx);
   if (meta.caps) meta.caps = meta.caps.filter((_c, i) => i !== idx);
   return replace(lines, b, emit(imgLines, meta));
+}
+function rowsLess(b, idx) {
+  const rows = rowsOf(b.meta, b.imgs.length);
+  rows[rowOfImg(rows, idx).r]--;
+  return rows.filter((r) => r > 0);
 }
 function joinRow(lines, srcStart, srcIdx, dstStart, dstIdx, side) {
   const src = find(lines, srcStart);
   const dst = find(lines, dstStart);
   const moving = src.imgs[srcIdx].raw;
   if (src === dst || src.start === dst.start) return moveInRow(lines, srcStart, srcIdx, dstIdx, side);
-  if (dst.imgs.length >= MAX_ROW) return null;
+  const rows = rowsOf(dst.meta, dst.imgs.length);
+  const { r } = rowOfImg(rows, dstIdx);
+  if (rows[r] >= MAX_ROW || dst.imgs.length >= MAX_GRID) return null;
+  rows[r]++;
   const imgLines = dst.imgs.map((i) => i.raw);
   const at = side === "before" ? dstIdx : dstIdx + 1;
   imgLines.splice(at, 0, moving);
   const caps = capsOf(dst);
   caps.splice(at, 0, capsOf(src)[srcIdx] ?? "");
-  const meta = { ...dst.meta, caps };
+  const meta = { ...dst.meta, caps, rows };
   if (dst.imgs.length === 1) delete meta.cap;
   delete meta.cols;
   const dstNext = emit(imgLines, meta);
@@ -7372,14 +7516,22 @@ function joinRow(lines, srcStart, srcIdx, dstStart, dstIdx, side) {
 }
 function moveInRow(lines, start, from, to, side) {
   const b = find(lines, start);
+  const rows = rowsOf(b.meta, b.imgs.length);
+  const rf = rowOfImg(rows, from).r;
+  const rt = rowOfImg(rows, to).r;
+  if (rf !== rt) {
+    if (rows[rt] >= MAX_ROW) return null;
+    rows[rf]--;
+    rows[rt]++;
+  }
   const order = b.imgs.map((_i, k) => k);
   const [moved] = order.splice(from, 1);
   let at = order.indexOf(to);
   if (at < 0) at = order.length;
   order.splice(side === "before" ? at : at + 1, 0, moved);
-  if (order.every((v, k) => v === k)) return null;
-  const meta = { ...b.meta };
-  if (meta.cols) meta.cols = order.map((k) => b.meta.cols[k]);
+  if (rf === rt && order.every((v, k) => v === k)) return null;
+  const meta = { ...b.meta, rows };
+  if (meta.cols) meta.cols = rf === rt ? order.map((k) => b.meta.cols[k]) : void 0;
   if (meta.caps) meta.caps = order.map((k) => b.meta.caps[k] ?? "");
   return replace(lines, b, emit(order.map((k) => b.imgs[k].raw), meta));
 }
@@ -7389,12 +7541,80 @@ function splitOut(lines, start, idx) {
   const moving = b.imgs[idx].raw;
   const imgLines = b.imgs.map((i) => i.raw);
   imgLines.splice(idx, 1);
-  const meta = { ...b.meta };
+  const meta = { ...b.meta, rows: rowsLess(b, idx) };
   if (meta.cols) meta.cols = meta.cols.filter((_c, i) => i !== idx);
   const own = capsOf(b)[idx];
   if (meta.caps) meta.caps = meta.caps.filter((_c, i) => i !== idx);
   const next2 = emit(imgLines, meta);
   return replace(lines, b, [...next2, ...single(moving, own)]);
+}
+function newRow(lines, srcStart, srcIdx, dstStart, r, where) {
+  const src = find(lines, srcStart);
+  const dst = find(lines, dstStart);
+  const caps = capsOf(dst);
+  const items = dst.imgs.map((im, k) => ({ raw: im.raw, cap: caps[k] ?? "" }));
+  const rows = rowsOf(dst.meta, dst.imgs.length);
+  const groups = rows.map((n, k) => items.slice(rows.slice(0, k).reduce((a, x) => a + x, 0), rows.slice(0, k).reduce((a, x) => a + x, 0) + n));
+  let at = where === "above" ? r : r + 1;
+  const same = src.start === dst.start;
+  let moving;
+  if (same) {
+    const { r: rf, first } = rowOfImg(rows, srcIdx);
+    if (groups[rf].length === 1 && (at === rf || at === rf + 1)) return null;
+    [moving] = groups[rf].splice(srcIdx - first, 1);
+    if (groups[rf].length === 0) {
+      groups.splice(rf, 1);
+      if (rf < at) at--;
+    }
+  } else {
+    if (dst.imgs.length >= MAX_GRID) return null;
+    moving = { raw: src.imgs[srcIdx].raw, cap: capsOf(src)[srcIdx] ?? "" };
+  }
+  groups.splice(at, 0, [moving]);
+  const flat = groups.flat();
+  const meta = { ...dst.meta, rows: groups.map((g) => g.length), caps: flat.map((x) => x.cap), cols: void 0 };
+  if (dst.imgs.length === 1) delete meta.cap;
+  const dstNext = emit(flat.map((x) => x.raw), meta);
+  if (same) return replace(lines, dst, dstNext);
+  if (src.start > dst.start) return replace(removeImg(lines, src.start, srcIdx), dst, dstNext);
+  return removeImg(replace(lines, dst, dstNext), src.start, srcIdx);
+}
+function arrange(lines, start, per) {
+  const b = find(lines, start);
+  const n = b.imgs.length;
+  if (n < 2) return null;
+  const rows = per >= n ? [n] : chunkRows(n, per);
+  const now = rowsOf(b.meta, n);
+  if (rows.length === now.length && rows.every((x, k) => x === now[k])) return null;
+  return replace(lines, b, emit(b.imgs.map((i) => i.raw), { ...b.meta, rows, cols: void 0 }));
+}
+function nextMergeable(lines, start) {
+  const blocks = findBlocks(lines);
+  const k = blocks.findIndex((x) => x.start === start);
+  const a = blocks[k];
+  const b = blocks[k + 1];
+  if (!a || !b || a.list || b.list || a.meta.wrap || b.meta.wrap) return null;
+  for (let i = lastLine(a) + 1; i < b.start; i++) if (lines[i].trim() !== "") return null;
+  if (a.imgs.length + b.imgs.length > MAX_GRID) return null;
+  return b;
+}
+function mergeIsRow(a, b) {
+  return rowsOf(a.meta, a.imgs.length).length === 1 && rowsOf(b.meta, b.imgs.length).length === 1 && a.imgs.length + b.imgs.length <= MAX_ROW;
+}
+function mergeNextIsRow(lines, start) {
+  const b = nextMergeable(lines, start);
+  return !!b && mergeIsRow(find(lines, start), b);
+}
+function mergeNext(lines, start) {
+  const a = find(lines, start);
+  const b = nextMergeable(lines, start);
+  if (!b) return null;
+  const whole = (x) => x.imgs.length > 1 ? x.meta.cap?.trim() ?? "" : "";
+  const cap = [whole(a), whole(b)].filter((c) => c).join(" \xB7 ");
+  const rows = mergeIsRow(a, b) ? void 0 : [...rowsOf(a.meta, a.imgs.length), ...rowsOf(b.meta, b.imgs.length)];
+  const meta = { ...a.meta, rows, caps: [...capsOf(a), ...capsOf(b)], cols: void 0, cap: cap || void 0 };
+  const next2 = emit([...a.imgs, ...b.imgs].map((i) => i.raw), meta);
+  return [...lines.slice(0, a.start), ...next2, ...lines.slice(lastLine(b) + 1)];
 }
 function moveTo(lines, srcStart, srcIdx, line) {
   const src = find(lines, srcStart);
@@ -7442,6 +7662,10 @@ function renderName(tpl, v, seq) {
       case "\u5E8F\u53F7":
       case "seq":
         return pad(seq);
+      case "\u968F\u673A\u6570":
+      case "\u968F\u673A":
+      case "random":
+        return randomId(arg ? Math.max(1, Math.min(32, Number(arg))) : 6);
       case "md5": {
         hash ?? (hash = md5(v.bytes ?? new Uint8Array()));
         const n = arg ? Math.max(1, Math.min(32, Number(arg))) : 32;
@@ -7452,6 +7676,21 @@ function renderName(tpl, v, seq) {
     }
   });
   return sanitize(out) || "image";
+}
+async function findSame(tpl, v, fileAt, same) {
+  if (!/\{md5/i.test(tpl)) return null;
+  const seq = hasSeq(tpl);
+  const base = renderName(tpl, v, 1);
+  for (let i = 1; i < 1e4; i++) {
+    const name = seq ? renderName(tpl, v, i) : i === 1 ? base : `${base}-${i}`;
+    const f = fileAt(name);
+    if (f === null) {
+      if (seq || i > 1) return null;
+      continue;
+    }
+    if (await same(f)) return f;
+  }
+  return null;
 }
 function pickName(tpl, v, exists) {
   if (hasSeq(tpl)) {
@@ -7464,6 +7703,61 @@ function pickName(tpl, v, exists) {
   if (!exists(base)) return base;
   for (let i = 2; i < 1e4; i++) if (!exists(`${base}-${i}`)) return `${base}-${i}`;
   return `${base}-${Date.now()}`;
+}
+function matchesTemplate(tpl, base, note) {
+  const src = tpl.trim() || DEFAULT_TEMPLATE;
+  const frags = [];
+  const marked = src.replace(/\{([^{}:]+)(?::(\d+))?\}/g, (all, key, arg) => {
+    let f;
+    switch (key.toLowerCase()) {
+      case "\u7B14\u8BB0\u540D":
+      case "note":
+        f = escapeRe(note.replace(/[\\/:*?"<>|#^[\]\n\r\t]/g, "-").replace(/-{2,}/g, "-"));
+        break;
+      case "\u65E5\u671F":
+      case "date":
+        f = "\\d{8}";
+        break;
+      case "\u65F6\u95F4":
+      case "time":
+        f = "\\d{6}";
+        break;
+      case "\u539F\u540D":
+      case "name":
+        f = ".+";
+        break;
+      case "\u5E8F\u53F7":
+      case "seq":
+        f = "\\d{2,}";
+        break;
+      case "\u968F\u673A\u6570":
+      case "\u968F\u673A":
+      case "random":
+        f = `[0-9a-z]{${arg ? Math.max(1, Math.min(32, Number(arg))) : 6}}`;
+        break;
+      case "md5":
+        f = `[0-9a-f]{${arg ? Math.max(1, Math.min(32, Number(arg))) : 32}}`;
+        break;
+      default:
+        f = null;
+    }
+    if (f === null) return all;
+    frags.push(f);
+    return `\uE000${frags.length - 1}\uE000`;
+  });
+  const clean = sanitize(marked);
+  const re = escapeRe(clean).replace(/\uE000(\d+)\uE000/g, (_a, i) => `(?:${frags[Number(i)]})`);
+  const dup = hasSeq(src) ? "" : "(?:-\\d+)?";
+  return new RegExp(`^${re}${dup}$`, "u").test(base);
+}
+function randomId(n) {
+  const abc = "0123456789abcdefghijklmnopqrstuvwxyz";
+  const b = new Uint8Array(n);
+  crypto.getRandomValues(b);
+  return Array.from(b, (x) => abc[x % 36]).join("");
+}
+function escapeRe(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 function renderFolder(tpl, v) {
   const raw = tpl.trim();
@@ -7750,6 +8044,9 @@ var captionAlt = false;
 function setCaptionAlt(on) {
   captionAlt = on;
 }
+function defaultAlign(el) {
+  return getComputedStyle(el).getPropertyValue("--ggi-default-align").trim() === "center" ? "center" : "left";
+}
 function imgFile(app, img, sourcePath) {
   if (img.kind === "md" && /^[a-z][a-z0-9+.-]*:/i.test(img.target)) return null;
   let path = img.target.split("#")[0];
@@ -7774,21 +8071,24 @@ function applyRow(row, block) {
   const cells = Array.from(row.querySelectorAll(":scope > .ggi-cell"));
   const r = cells.map((c) => Number(c.dataset.ratio) || 1.5);
   const sum = r.reduce((a, b) => a + b, 0);
-  const cols = block.meta.cols && block.meta.cols.length === cells.length ? block.meta.cols : null;
+  const all = block.meta.cols && block.meta.cols.length === block.imgs.length ? block.meta.cols : null;
+  const cols = all ? cells.map((c) => all[Number(c.dataset.i) || 0]) : null;
   const cs = cols ? cols.reduce((a, b) => a + b, 0) : 0;
   let cap = Infinity;
-  const capCells = Array.from(row.parentElement?.querySelectorAll(":scope > .ggi-caps > .ggi-cap") ?? []);
+  row.toggleClass("has-cols", !!cols);
+  const fig = row.parentElement;
   cells.forEach((c, i) => {
     const grow = cols ? cols[i] / cs * sum : r[i];
     c.style.setProperty("--ggi-grow", String(grow));
-    capCells[i]?.style.setProperty("--ggi-grow", String(grow));
-    c.style.setProperty("--ggi-ar", String(grow));
+    fig?.querySelector(`:scope > .ggi-caps > .ggi-cap[data-i="${c.dataset.i}"]`)?.style.setProperty("--ggi-grow", String(grow));
+    c.style.setProperty("--ggi-ar", String(cols ? r[i] : grow));
     const nw = Number(c.dataset.nw) || 0;
     cap = nw > 0 && grow > 0 ? Math.min(cap, nw * sum / Math.max(grow, r[i])) : NaN;
   });
-  const fig = row.parentElement;
   if (!fig) return;
-  if (Number.isFinite(cap) && cap > 0) fig.style.setProperty("--ggi-row-max", `${Math.floor(cap) + (cells.length - 1) * 6}px`);
+  row.dataset.max = Number.isFinite(cap) && cap > 0 ? String(Math.floor(cap) + (cells.length - 1) * 6) : "";
+  const maxes = Array.from(fig.querySelectorAll(":scope > .ggi-imgs")).map((x) => Number(x.dataset.max) || 0);
+  if (maxes.every((m) => m > 0)) fig.style.setProperty("--ggi-row-max", `${Math.min(...maxes)}px`);
   else fig.style.removeProperty("--ggi-row-max");
 }
 function renderBlock(root, block, opts) {
@@ -7798,12 +8098,35 @@ function renderBlock(root, block, opts) {
   const row = block.imgs.length >= 2;
   root.toggleClass("ggi-row", row);
   for (const a of ["left", "center", "right"]) root.toggleClass(`ggi-a-${a}`, !meta.wrap && (meta.a ?? "left") === a);
+  root.toggleClass("ggi-a-auto", !meta.wrap && !meta.a);
   root.toggleClass("ggi-wrap-left", meta.wrap === "left");
   root.toggleClass("ggi-wrap-right", meta.wrap === "right");
   root.toggleClass("ggi-inv", !!meta.inv);
   const fig = root.createDiv({ cls: "ggi-figure" });
-  const imgs = fig.createDiv({ cls: "ggi-imgs" });
+  const rows = row ? rowsOf(meta, block.imgs.length) : [1];
+  root.toggleClass("ggi-grid", rows.length > 1);
+  const hasCaps = row && !!meta.caps?.some((c) => c.trim());
+  const rowEls = [];
+  let k = 0;
+  rows.forEach((n, r) => {
+    const el = fig.createDiv({ cls: "ggi-imgs", attr: { "data-r": String(r) } });
+    rowEls.push(el);
+    if (hasCaps) {
+      const caps = fig.createDiv({ cls: "ggi-caps" });
+      for (let i = k; i < k + n; i++) caps.createDiv({ cls: "ggi-cap ggi-cell-cap", text: meta.caps?.[i] ?? "", attr: { "data-i": String(i) } });
+    }
+    k += n;
+  });
+  const rowOf = (i) => {
+    let first = 0;
+    for (let r = 0; r < rows.length; r++) {
+      if (i < first + rows[r]) return rowEls[r];
+      first += rows[r];
+    }
+    return rowEls[rowEls.length - 1];
+  };
   block.imgs.forEach((img, i) => {
+    const imgs = rowOf(i);
     const cell = imgs.createDiv({ cls: "ggi-cell", attr: { "data-i": String(i) } });
     if (!row && img.width) {
       cell.addClass("has-w");
@@ -7869,11 +8192,7 @@ function renderBlock(root, block, opts) {
       mo.observe(native, { childList: true, subtree: true });
     }
   });
-  if (row && meta.caps?.some((c) => c.trim())) {
-    const caps = fig.createDiv({ cls: "ggi-caps" });
-    block.imgs.forEach((_img, i) => caps.createDiv({ cls: "ggi-cap ggi-cell-cap", text: meta.caps?.[i] ?? "", attr: { "data-i": String(i) } }));
-  }
-  if (row) applyRow(imgs, block);
+  if (row) rowEls.forEach((el) => applyRow(el, block));
   const cap = meta.cap ?? (captionAlt && !row && block.imgs[0].alt ? block.imgs[0].alt : "");
   if (cap) fig.createDiv({ cls: "ggi-cap", text: cap });
 }
@@ -7937,6 +8256,7 @@ var BlockWidget = class extends import_view.WidgetType {
     const root = createDiv();
     root.className = this.list ? "ggi-lp ggi-lp-list" : "ggi-lp";
     renderBlock(root, this.block, { app: this.host.app, sourcePath: this.path, thumbs: true });
+    if (!this.list) root.createDiv({ cls: "ggi-insert" });
     this.host.attach(view, root, this);
     return root;
   }
@@ -7947,7 +8267,7 @@ var BlockWidget = class extends import_view.WidgetType {
     return this.lastHeight > 0 ? this.lastHeight : this.block.meta.wrap ? 0 : 200;
   }
 };
-function buildDeco(state, blocks, host, pads, prev) {
+function buildDeco(state, blocks, host, pads, prev, lis) {
   if (blocks.length === 0) return import_view.Decoration.none;
   const path = state.field(import_obsidian4.editorInfoField, false)?.file?.path ?? "";
   const doc = state.doc;
@@ -7969,13 +8289,33 @@ function buildDeco(state, blocks, host, pads, prev) {
     }
     items.push({ from: b.from, to: b.to, deco: import_view.Decoration.replace({ block: true, widget: new BlockWidget(b.block, state.sliceDoc(b.from, b.to), path, host, lastHeight) }) });
     if (b.block.meta.wrap) {
-      const end = wrapEnd(lines, b.block);
+      const end = wrapEnd(lines, b.block, true);
       if (end >= 0) {
         const line = docLine(doc, end);
         const pad2 = pads.get(line.from) ?? 0;
         items.push({ from: line.from, to: line.from, deco: import_view.Decoration.line({ class: "ggi-wrap-end", attributes: pad2 > 0 ? { style: `padding-top:${pad2}px` } : {} }) });
       }
+      const stop = end >= 0 ? docLine(doc, end).number - 1 : doc.lines;
+      for (let n = doc.lineAt(b.to).number + 1, k = 0; n <= stop && k < 300; n++, k++) {
+        const l = doc.line(n);
+        if (/^\s*([-*+]|\d{1,9}[.)])\s/.test(l.text)) items.push({ from: l.from, to: l.from, deco: import_view.Decoration.line({ class: "ggi-wrap-li" }) });
+      }
+      const next2 = [];
+      for (let n = doc.lineAt(b.to).number + 1; n <= doc.lines; n++) {
+        const l = doc.line(n);
+        if (l.text.trim() !== "") {
+          for (const from of next2) items.push({ from, to: from, deco: import_view.Decoration.line({ class: "ggi-wrap-gap" }) });
+          break;
+        }
+        next2.push(l.from);
+      }
     }
+  }
+  for (const [from, px] of lis ?? []) {
+    if (from > state.doc.length) continue;
+    const line = state.doc.lineAt(from);
+    if (line.from !== from) continue;
+    items.push({ from, to: from, deco: import_view.Decoration.line({ class: "ggi-li-fix", attributes: { style: `--ggi-li:${px}px` } }) });
   }
   items.sort((a, b) => a.from - b.from || (a.deco.startSide ?? 0) - (b.deco.startSide ?? 0));
   const builder = new import_state.RangeSetBuilder();
@@ -7983,6 +8323,7 @@ function buildDeco(state, blocks, host, pads, prev) {
   return builder.finish();
 }
 var padEffect = import_state.StateEffect.define();
+var liEffect = import_state.StateEffect.define();
 function livePreviewImages(host, blocksField) {
   const padsField = import_state.StateField.define({
     create: () => /* @__PURE__ */ new Map(),
@@ -7994,12 +8335,22 @@ function livePreviewImages(host, blocksField) {
       return m;
     }
   });
+  const lisField = import_state.StateField.define({
+    create: () => /* @__PURE__ */ new Map(),
+    update(v, tr) {
+      for (const e of tr.effects) if (e.is(liEffect)) return e.value;
+      if (!tr.docChanged) return v;
+      const m = /* @__PURE__ */ new Map();
+      for (const [k, px] of v) m.set(tr.changes.mapPos(k), px);
+      return m;
+    }
+  });
   const decoField = import_state.StateField.define({
-    create: (state) => buildDeco(state, state.field(blocksField), host, state.field(padsField)),
+    create: (state) => buildDeco(state, state.field(blocksField), host, state.field(padsField), void 0, state.field(lisField)),
     update(deco, tr) {
       const blocks = tr.state.field(blocksField);
-      if (blocks !== tr.startState.field(blocksField, false) || tr.effects.some((e) => e.is(padEffect))) {
-        return buildDeco(tr.state, blocks, host, tr.state.field(padsField), tr.docChanged ? deco.map(tr.changes) : deco);
+      if (blocks !== tr.startState.field(blocksField, false) || tr.effects.some((e) => e.is(padEffect) || e.is(liEffect))) {
+        return buildDeco(tr.state, blocks, host, tr.state.field(padsField), tr.docChanged ? deco.map(tr.changes) : deco, tr.state.field(lisField));
       }
       return deco;
     },
@@ -8032,11 +8383,12 @@ function livePreviewImages(host, blocksField) {
       let moved = false;
       let append = false;
       const pointer = tr.isUserEvent("select.pointer");
-      const out = (pos, was) => {
+      const out = (pos, was, other) => {
         let res = pos;
         for (let guard = 0; guard < 8; guard++) {
           const b = blockAt(blocks, res);
           if (!b) break;
+          if (other !== void 0 && (res === b.from && other >= b.to || res === b.to && other <= b.from)) break;
           moved = true;
           const up = was > b.to || was >= b.from && was <= b.to && pos < was;
           if (up && b.from > 0) res = b.from - 1;
@@ -8052,8 +8404,8 @@ function livePreviewImages(host, blocksField) {
       const ranges = tr.state.selection.ranges.map((r, i) => {
         const p = prev.ranges[Math.min(i, prev.ranges.length - 1)];
         const wasHead = tr.docChanged ? tr.changes.mapPos(p.head) : p.head;
-        const head = out(r.head, wasHead);
-        const anchor = r.empty ? head : out(r.anchor, tr.docChanged ? tr.changes.mapPos(p.anchor) : p.anchor);
+        const head = out(r.head, wasHead, r.empty ? void 0 : r.anchor);
+        const anchor = r.empty ? head : out(r.anchor, tr.docChanged ? tr.changes.mapPos(p.anchor) : p.anchor, head);
         return import_state.EditorSelection.range(anchor, head);
       });
       if (!moved) return tr;
@@ -8146,6 +8498,36 @@ function livePreviewImages(host, blocksField) {
       return lineAfter(view, text);
     }
   });
+  const below = import_view.EditorView.domEventHandlers({
+    mousedown: (e, view) => {
+      if (e.button !== 0 || e.shiftKey || e.metaKey || e.ctrlKey || e.altKey || e.detail > 1) return false;
+      if (!view.state.field(import_obsidian4.editorLivePreviewField, false)) return false;
+      const t2 = e.target;
+      if (t2?.closest?.(".ggi-lp, .cm-widgetBuffer, .cm-embed-block")) return false;
+      const doc = view.state.doc;
+      const end = view.coordsAtPos(doc.length);
+      if (!end || e.clientY <= end.bottom) return false;
+      const box = view.contentDOM.getBoundingClientRect();
+      if (e.clientX < box.left || e.clientX > box.right) return false;
+      const lines = docLines(doc);
+      const blocks = view.state.field(blocksField);
+      for (let i = blocks.length - 1; i >= 0; i--) {
+        const b = blocks[i];
+        if (!b.block.meta.wrap || b.block.list) continue;
+        const fig = host.figureOf(view, b.from);
+        if (!fig) continue;
+        const r = fig.getBoundingClientRect();
+        if (e.clientY <= r.bottom || r.bottom <= end.top) return false;
+        const res = belowWrap(lines, b.block);
+        if (!res) return false;
+        e.preventDefault();
+        view.focus();
+        writeLines(view, lines, res.lines, { anchor: Number.MAX_SAFE_INTEGER });
+        return true;
+      }
+      return false;
+    }
+  });
   const copySelected = (e, view, cut) => {
     const sel = view.state.field(selField);
     if (!sel || !e.clipboardData) return false;
@@ -8177,15 +8559,16 @@ function livePreviewImages(host, blocksField) {
       schedule() {
         this.view.requestMeasure({
           key: this,
-          read: (view) => measurePads(view),
-          write: (pads, view) => {
+          read: (view) => ({ pads: measurePads(view), lis: measureLists(view) }),
+          write: ({ pads, lis }, view) => {
             host.paint(view, view.state.field(selField), view.state.field(blocksField));
-            const cur = view.state.field(padsField);
-            let same = cur.size === pads.size;
-            if (same) {
-              for (const [k, px] of pads) if (Math.abs((cur.get(k) ?? -99) - px) > 1) same = false;
-            }
-            if (!same) view.dom.win.setTimeout(() => view.dispatch({ effects: padEffect.of(pads) }), 0);
+            const differs = (cur, next2) => {
+              if (cur.size !== next2.size) return true;
+              for (const [k, px] of next2) if (Math.abs((cur.get(k) ?? -99) - px) > 1) return true;
+              return false;
+            };
+            const effects = [...differs(view.state.field(padsField), pads) ? [padEffect.of(pads)] : [], ...differs(view.state.field(lisField), lis) ? [liEffect.of(lis)] : []];
+            if (effects.length) view.dom.win.setTimeout(() => view.dispatch({ effects }), 0);
           }
         });
       }
@@ -8196,7 +8579,7 @@ function livePreviewImages(host, blocksField) {
     const old = view.state.field(padsField);
     for (const b of view.state.field(blocksField)) {
       if (!b.block.meta.wrap) continue;
-      const end = wrapEnd(docLines(view.state.doc), b.block);
+      const end = wrapEnd(docLines(view.state.doc), b.block, true);
       if (end < 0) continue;
       const line = docLine(view.state.doc, end);
       const fig = host.figureOf(view, b.from);
@@ -8220,8 +8603,47 @@ function livePreviewImages(host, blocksField) {
     }
     return pads;
   };
+  const measureLists = (view) => {
+    const out = /* @__PURE__ */ new Map();
+    const old = view.state.field(lisField);
+    const doc = view.state.doc;
+    const seen = /* @__PURE__ */ new Set();
+    for (const b of view.state.field(blocksField)) {
+      if (b.block.list) continue;
+      const first = doc.lineAt(b.to).number + 1;
+      for (let n = first; n <= doc.lines && n < first + 300; n++) {
+        const line = doc.line(n);
+        if (/^\s{0,3}#{1,6}(\s|$)/.test(line.text)) break;
+        if (seen.has(line.from) || !/^\s*([-*+]|\d{1,9}[.)])\s/.test(line.text)) continue;
+        seen.add(line.from);
+        if (line.to < view.viewport.from || line.from > view.viewport.to) {
+          const keep = old.get(line.from);
+          if (keep) out.set(line.from, keep);
+          continue;
+        }
+        let el = null;
+        try {
+          const node = view.domAtPos(line.from).node;
+          el = (node.instanceOf(HTMLElement) ? node : node.parentElement)?.closest(".cm-line") ?? null;
+        } catch {
+          el = null;
+        }
+        if (!el) continue;
+        let w = 0;
+        for (const c of Array.from(el.children)) {
+          if (/(^|\s)(cm-fold-indicator|cm-widgetBuffer)(\s|$)/.test(c.className)) continue;
+          if (!/(^|\s)(cm-formatting-list|cm-hmd-list-indent)(\s|$)/.test(c.className)) break;
+          w += c.getBoundingClientRect().width;
+        }
+        const theirs = parseFloat(el.style.paddingInlineStart);
+        if (!(w > 0) || !Number.isFinite(theirs)) continue;
+        if (Math.abs(theirs - w) > 2) out.set(line.from, Math.round(w * 100) / 100);
+      }
+    }
+    return out;
+  };
   host.bind({ select, selField, write: writeLines });
-  return [blocksField, padsField, decoField, selField, keepCursorOut, keys, input, clip, viewPlugin, import_view.EditorView.editorAttributes.compute([selField], (s) => s.field(selField) ? { class: "ggi-has-selected" } : {})];
+  return [blocksField, padsField, lisField, decoField, selField, keepCursorOut, keys, input, clip, below, viewPlugin, import_view.EditorView.editorAttributes.compute([selField], (s) => s.field(selField) ? { class: "ggi-has-selected" } : {})];
 }
 function nextListPrefix(prefix) {
   return prefix.replace(/^([ \t]*)(\d{1,9})([.)])/, (_m, sp, n, d) => `${sp}${Number(n) + 1}${d}`);
@@ -8310,9 +8732,14 @@ function writeLines(view, before, after, selection, select) {
 
 // src/obsidian/reading.ts
 var import_obsidian5 = require("obsidian");
+function layoutSig(text) {
+  const ex = expandInline(text.split("\n"));
+  return findBlocks(ex.lines).filter((b) => b.metaLine !== null).map((b) => b.imgs.map((i) => i.raw).join("") + "" + (b.metaLine !== null ? ex.lines[b.metaLine] : "")).join("");
+}
 function readingProcessor(host) {
   return (el, ctx) => {
     if (!host.enabled()) return;
+    host.drawn?.();
     const info = ctx.getSectionInfo(el);
     if (!info) {
       if (!el.closest(".print")) return;
@@ -8331,7 +8758,7 @@ function readingProcessor(host) {
     for (const b of blocks) {
       if (b.meta.wrap && wrapEnd(lines, b) === ls) el.addClass("ggi-clear");
     }
-    const mine = blocks.filter((b) => b.metaLine !== null && b.start >= ls && b.end - 1 <= le);
+    const mine = blocks.filter((b) => b.metaLine !== null && b.start <= le && b.end - 1 >= ls);
     if (mine.length === 0) return;
     const p = el.querySelector(":scope > p");
     if (!p) return;
@@ -8341,24 +8768,23 @@ function readingProcessor(host) {
     const offset = embeds.length - paraImgLines.length;
     for (const b of mine) {
       const nodes = [];
+      let here = 0;
       for (let line = b.start; line < b.end; line++) {
         const idx = paraImgLines.findIndex((x) => x.k === line);
-        if (idx >= 0) nodes.push(embeds[offset + idx]);
+        if (idx >= 0) {
+          nodes[line - b.start] = embeds[offset + idx];
+          here++;
+        }
       }
-      if (nodes.length !== b.imgs.length) continue;
-      replaceIn(p, b, nodes, host.app, ctx.sourcePath);
+      if (here !== Math.min(b.end - 1, le) - Math.max(b.start, ls) + 1) continue;
+      if (b.start >= ls) replaceIn(p, b, nodes, host.app, ctx.sourcePath);
+      else detach(nodes);
     }
     tidyParagraph(p);
   };
 }
 function replaceIn(p, b, nodes, app, sourcePath) {
-  for (const n of nodes) {
-    const prev = n.previousSibling;
-    if (prev?.instanceOf(HTMLBRElement)) prev.remove();
-    const next2 = n.nextSibling;
-    if (next2?.instanceOf(HTMLBRElement) && nodes.includes(next2.nextSibling)) next2.remove();
-    n.remove();
-  }
+  detach(nodes);
   const box = createDiv();
   renderBlock(box, b, { app, sourcePath, reuse: nodes });
   let at = p;
@@ -8366,6 +8792,16 @@ function replaceIn(p, b, nodes, app, sourcePath) {
   box.addClass("ggi-placed");
   at.after(box);
   return box;
+}
+function detach(nodes) {
+  for (const n of nodes) {
+    if (!n) continue;
+    const prev = n.previousSibling;
+    if (prev?.instanceOf(HTMLBRElement)) prev.remove();
+    const next2 = n.nextSibling;
+    if (next2?.instanceOf(HTMLBRElement) && nodes.includes(next2.nextSibling)) next2.remove();
+    n.remove();
+  }
 }
 function tidyParagraph(p) {
   if (!p.textContent?.trim() && !p.querySelector("img, .internal-embed")) p.remove();
@@ -8442,649 +8878,276 @@ async function exportBlocks(host, el, ctx) {
       nodes.push(cands[k]);
       j = k + 1;
     }
-    if (b.metaLine !== null && nodes.every((n) => n.parentElement === nodes[0].parentElement)) found.push({ b, nodes });
+    if (b.metaLine !== null) found.push({ b, nodes });
   }
   const paras = /* @__PURE__ */ new Set();
   for (const { b, nodes } of found) {
     const p = nodes[0].parentElement;
-    paras.add(p);
+    for (const n of nodes) paras.add(n.parentElement);
     const box = replaceIn(p, b, nodes, host.app, ctx.sourcePath);
     if (b.meta.wrap) clearAfter(box, b, el);
   }
   for (const p of paras) tidyParagraph(p);
 }
 
-// src/obsidian/paste.ts
-var import_obsidian9 = require("obsidian");
+// src/obsidian/reading-menu.ts
+var import_obsidian15 = require("obsidian");
 
-// src/core/insert.ts
-var ROW_MAX = 4;
-function buildInsert(links, o) {
-  if (links.length === 0) return [];
-  const cap = o.cap?.trim() || void 0;
-  if (links.length === 1) {
-    const meta = o.wrap ? { wrap: o.wrap, cap } : { a: o.a, cap };
-    const m = writeMeta(meta);
-    return m ? [links[0], m] : [links[0]];
-  }
-  const out = [];
-  for (let i = 0; i < links.length; i += ROW_MAX) {
-    const chunk = links.slice(i, i + ROW_MAX);
-    const last = i + ROW_MAX >= links.length;
-    if (out.length) out.push("");
-    out.push(...chunk);
-    const meta = chunk.length >= 2 ? { row: chunk.length, a: o.a } : { a: o.a };
-    if (last) meta.cap = cap;
-    const m = writeMeta(meta);
-    if (m) out.push(m);
-  }
-  return out;
+// src/core/image-viewer.ts
+var FILL = 0.92;
+var LONG_RATIO = 2.5;
+var READABLE = 480;
+var OPEN_GUARD = 400;
+function fitScale(s) {
+  return Math.min(1, s.vw * FILL / s.iw, s.vh * FILL / s.ih);
 }
-function pastedLines(links, o) {
-  const sized = o.width > 0 ? links.map((l) => {
-    const img = parseImgLine(l);
-    return img ? renderImg({ ...img, width: o.width, height: void 0 }) : l;
-  }) : links;
-  return o.row && sized.length >= 2 ? buildInsert(sized, {}) : sized;
+function clampView(v, s) {
+  const axis = (pos, size, win) => {
+    const edge = win * (1 - FILL) / 2;
+    return size <= win * FILL ? (win - size) / 2 : Math.min(edge, Math.max(win - edge - size, pos));
+  };
+  return { k: v.k, x: axis(v.x, s.iw * v.k, s.vw), y: axis(v.y, s.ih * v.k, s.vh) };
 }
-
-// src/core/remote.ts
-var MD_IMG = /!\[((?:\\.|[^\]\\\n])*)\]\(\s*(<[^>\n]+>|[^\s)]+)(?:\s+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?\s*\)/g;
-function codeRanges(text) {
-  const out = [];
-  const fence = /^( {0,3})(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^\1?\2[ \t]*$|$(?![\s\S]))/gm;
-  for (let m; m = fence.exec(text); ) out.push([m.index, m.index + m[0].length]);
-  const inline = /(`+)[^`\n][\s\S]*?\1/g;
-  for (let m; m = inline.exec(text); ) {
-    const at = m.index;
-    if (!out.some(([a, b]) => at >= a && at < b)) out.push([at, at + m[0].length]);
-  }
-  return out;
+function initialView(s) {
+  const fit = fitScale(s);
+  const tall = s.ih >= s.iw;
+  const short = tall ? s.iw : s.ih;
+  const long = tall ? s.ih : s.iw;
+  const room = (tall ? s.vw : s.vh) * FILL;
+  const readable = Math.min(short, READABLE, room);
+  if (long / short < LONG_RATIO || short * fit >= readable * 0.6) return clampView({ x: 0, y: 0, k: fit }, s);
+  return clampView({ x: s.vw, y: s.vh, k: Math.min(1, room / short) }, s);
 }
-function isRemote(url) {
-  return /^https?:\/\//i.test(url) || /^data:image\//i.test(url);
+function zoomView(v, s, factor, px, py) {
+  const fit = fitScale(s);
+  const k = Math.min(Math.max(4, fit * 8), Math.max(fit, v.k * factor));
+  const f = k / v.k;
+  return clampView({ k, x: px - (px - v.x) * f, y: py - (py - v.y) * f }, s);
 }
-function findRemote(text, from = 0, to = text.length) {
-  const code = codeRanges(text);
-  const out = [];
-  MD_IMG.lastIndex = 0;
-  for (let m; m = MD_IMG.exec(text); ) {
-    const a = m.index;
-    const b = a + m[0].length;
-    if (a < from || b > to) continue;
-    if (code.some(([x, y]) => a >= x && a < y)) continue;
-    let url = m[2];
-    if (url.startsWith("<")) url = url.slice(1, -1);
-    if (!isRemote(url)) continue;
-    out.push({ from: a, to: b, alt: m[1].replace(/\\(.)/g, "$1"), url });
-  }
-  return out;
+function toggleView(v, s, px, py) {
+  const fit = fitScale(s);
+  const target = fit < 0.999 ? 1 : 2;
+  return zoomView(v, s, (Math.abs(v.k - target) < 1e-3 ? fit : target) / v.k, px, py);
 }
-function sniffExt(b) {
-  const at = (i, ...xs) => xs.every((x, k) => b[i + k] === x);
-  if (b.length < 12) return null;
-  if (at(0, 137, 80, 78, 71)) return "png";
-  if (at(0, 255, 216, 255)) return "jpg";
-  if (at(0, 71, 73, 70, 56)) return "gif";
-  if (at(0, 82, 73, 70, 70) && at(8, 87, 69, 66, 80)) return "webp";
-  if (at(0, 66, 77)) return "bmp";
-  if (at(4, 102, 116, 121, 112) && (at(8, 97, 118, 105, 102) || at(8, 97, 118, 105, 115))) return "avif";
-  const head = new TextDecoder().decode(b.subarray(0, Math.min(b.length, 1024))).trimStart().toLowerCase();
-  if (head.startsWith("<svg") || head.startsWith("<?xml") && head.includes("<svg")) return "svg";
-  return null;
+function wheelFactor(deltaY, deltaMode, ctrl) {
+  const px = deltaMode === 1 ? deltaY * 33 : deltaMode === 2 ? deltaY * 100 : deltaY;
+  const pinch = ctrl && Math.abs(px) < 40;
+  return Math.exp(-Math.min(100, Math.max(-100, px)) * (pinch ? 0.01 : 18e-4));
 }
-function nameFromUrl(url) {
-  if (/^data:/i.test(url)) return "image";
-  let p = url.replace(/[?#].*$/, "");
-  p = p.slice(p.lastIndexOf("/") + 1);
-  try {
-    p = decodeURIComponent(p);
-  } catch {
-  }
-  p = p.replace(/\.[a-z0-9]{2,5}$/i, "");
-  return p || "image";
+function navKey(key) {
+  if (key === "ArrowLeft" || key === "ArrowUp" || key === "PageUp") return -1;
+  if (key === "ArrowRight" || key === "ArrowDown" || key === "PageDown") return 1;
+  return 0;
 }
-function decodeDataUrl(url) {
-  const m = /^data:image\/[a-z0-9.+-]+(;[^,]*)?,(.*)$/is.exec(url);
-  if (!m) return null;
-  try {
-    if (m[1]?.includes("base64")) {
-      const s = atob(m[2].replace(/\s+/g, ""));
-      const out = new Uint8Array(s.length);
-      for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
-      return out;
+function swipeDir(dx, dy) {
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return 0;
+  return dx < 0 ? 1 : -1;
+}
+function openImageViewer(img, cls, closeLabel, onClose, gallery) {
+  const doc = img.ownerDocument;
+  const win = doc.defaultView;
+  const box = doc.body.appendChild(doc.createElement("div"));
+  box.className = cls;
+  box.dataset.ignoreSwipe = "true";
+  const big = box.appendChild(doc.createElement("img"));
+  big.alt = img.alt;
+  big.draggable = false;
+  const x = box.appendChild(doc.createElement("button"));
+  x.type = "button";
+  x.className = `${cls}-close`;
+  x.textContent = "\xD7";
+  x.setAttribute("aria-label", closeLabel);
+  const items = gallery && gallery.items.length > 1 ? gallery.items : null;
+  let index = items ? Math.min(items.length - 1, Math.max(0, gallery.index)) : 0;
+  const navBtn = (dir) => {
+    const b = box.appendChild(doc.createElement("button"));
+    b.type = "button";
+    b.className = `${cls}-nav ${cls}-${dir < 0 ? "prev" : "next"}`;
+    b.textContent = dir < 0 ? "\u2039" : "\u203A";
+    return b;
+  };
+  const prev = items ? navBtn(-1) : null;
+  const next2 = items ? navBtn(1) : null;
+  const count = items ? box.appendChild(doc.createElement("div")) : null;
+  if (count) count.className = `${cls}-count`;
+  const isButton = (t2) => [x, prev, next2].some((b) => b && b.contains(t2));
+  let view = null;
+  let closed = false;
+  const opened = win.performance.now();
+  const points = /* @__PURE__ */ new Map();
+  let moved = false;
+  let start = { x: 0, y: 0 };
+  let multi = false;
+  let lastTap = { t: -Infinity, x: 0, y: 0 };
+  const size = () => ({ iw: big.naturalWidth, ih: big.naturalHeight, vw: box.clientWidth || win.innerWidth, vh: box.clientHeight || win.innerHeight });
+  const show = (v) => {
+    view = v;
+    const s = size();
+    for (const [name, n] of [["--iv-x", v.x], ["--iv-y", v.y], ["--iv-w", s.iw * v.k], ["--iv-h", s.ih * v.k]]) box.style.setProperty(name, `${n}px`);
+    box.classList.toggle("is-pannable", s.iw * v.k > s.vw * FILL + 1 || s.ih * v.k > s.vh * FILL + 1);
+  };
+  const ready = () => {
+    if (closed || view || !big.naturalWidth || !big.naturalHeight) return;
+    box.classList.add("is-ready");
+    show(initialView(size()));
+  };
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    box.remove();
+    doc.removeEventListener("keydown", onKey, true);
+    win.removeEventListener("resize", onResize);
+    onClose?.();
+  };
+  const go = (dir) => {
+    if (!items) return;
+    const i = Math.min(items.length - 1, Math.max(0, index + dir));
+    if (i === index) return;
+    index = i;
+    view = null;
+    box.classList.remove("is-ready", "is-pannable", "is-dragging");
+    big.alt = items[i].alt;
+    big.src = items[i].src;
+    syncNav();
+    if (big.complete) ready();
+  };
+  const syncNav = () => {
+    if (!items) return;
+    prev.disabled = index === 0;
+    next2.disabled = index === items.length - 1;
+    count.textContent = `${index + 1} / ${items.length}`;
+  };
+  const onKey = (ev) => {
+    const dir = navKey(ev.key);
+    if (dir && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      go(dir);
+      return;
     }
-    return new TextEncoder().encode(decodeURIComponent(m[2]));
-  } catch {
-    return null;
-  }
-}
-function mentions(text, path) {
-  const name = path.slice(path.lastIndexOf("/") + 1);
-  const cands = /* @__PURE__ */ new Set([name, encodeURI(name), name.replace(/ /g, "%20"), path, encodeURI(path)]);
-  for (const c of cands) if (c && text.includes(c)) return true;
-  return false;
-}
-function localAlias(alt) {
-  const m = /^(.*?)\|?\s*(\d+(?:x\d+)?)\s*$/.exec(alt);
-  const width = m && (m[1] === "" || /\|\s*\d+(?:x\d+)?\s*$/.test(alt)) ? m[2] : null;
-  const rest = (width ? m[1] : alt).replace(/[[\]|]/g, " ").replace(/\s+/g, " ").trim();
-  if (rest && width) return `${rest}|${width}`;
-  return width ?? (rest || void 0);
-}
-function findOrigin(origins, linkPath2, filePath) {
-  if (filePath) return origins[filePath];
-  const want = linkPath2.replace(/^\/+/, "");
-  if (!want) return void 0;
-  if (origins[want]) return origins[want];
-  const hits = Object.keys(origins).filter((p) => p.endsWith("/" + want));
-  return hits.length === 1 ? origins[hits[0]] : void 0;
-}
-function remoteLink(alt, size, url) {
-  const text = [alt.replace(/[[\]]/g, " ").trim(), size].filter((x) => x).join("|");
-  const u = /[\s()<>]/.test(url) ? `<${url}>` : url;
-  return `![${text}](${u})`;
-}
-
-// src/obsidian/convert.ts
-var import_obsidian7 = require("obsidian");
-var import_utif = __toESM(require_UTIF(), 1);
-
-// src/core/convert.ts
-var CONVERTIBLE = /* @__PURE__ */ new Set(["png", "bmp"]);
-var UNDISPLAYABLE = /* @__PURE__ */ new Set(["heic", "heif", "tif", "tiff"]);
-var NEVER = /* @__PURE__ */ new Set(["gif", "svg", "avif"]);
-function normExt(ext) {
-  const e = ext.toLowerCase().replace(/^\./, "");
-  return e === "jpeg" ? "jpg" : e === "tiff" ? "tif" : e === "heif" ? "heic" : e;
-}
-function extOfTarget(t2) {
-  return t2 === "jpeg" ? "jpg" : t2;
-}
-function mimeOfTarget(t2) {
-  return t2 === "jpeg" ? "image/jpeg" : t2 === "webp" ? "image/webp" : "image/png";
-}
-function isUndisplayable(ext) {
-  return UNDISPLAYABLE.has(normExt(ext));
-}
-function canProcess(ext) {
-  const e = normExt(ext);
-  return !NEVER.has(e) && (CONVERTIBLE.has(e) || UNDISPLAYABLE.has(e) || e === "jpg" || e === "webp");
-}
-function fitLimit(w, h, limit) {
-  const px = Math.floor(limit.px);
-  if (limit.mode === "off" || !(px > 0) || w <= 0 || h <= 0) return { w, h };
-  const side = limit.mode === "width" ? w : limit.mode === "height" ? h : Math.max(w, h);
-  if (side <= px) return { w, h };
-  const k = px / side;
-  return { w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(h * k)) };
-}
-function plan(ext, w, h, o) {
-  const e = normExt(ext);
-  if (!canProcess(e)) return { to: null, size: null };
-  const size = fitLimit(w, h, o.limit);
-  const resize = size.w !== w || size.h !== h ? size : null;
-  let to = null;
-  if (UNDISPLAYABLE.has(e)) to = o.target === "off" ? e === "heic" ? "jpg" : "png" : extOfTarget(o.target);
-  else if (o.target !== "off" && (CONVERTIBLE.has(e) || (e === "jpg" || e === "webp") && o.lossy)) {
-    const want = extOfTarget(o.target);
-    to = want === e ? null : want;
-  }
-  return { to, size: resize };
-}
-function legacyQuality(q) {
-  if (typeof q === "number" && q >= 1 && q <= 100) return Math.round(q);
-  return q === "low" ? 60 : q === "medium" ? 80 : 92;
-}
-function legacyTarget(v) {
-  return v === "jpeg" || v === "webp" || v === "png" ? v : "off";
-}
-
-// src/obsidian/files.ts
-var import_obsidian6 = require("obsidian");
-var EDITABLE = /* @__PURE__ */ new Set(["png", "jpg", "jpeg", "webp"]);
-function canEdit(f) {
-  return !!f && EDITABLE.has(f.extension.toLowerCase());
-}
-function mimeOf(ext) {
-  const e = ext.toLowerCase();
-  return e === "jpg" || e === "jpeg" ? "image/jpeg" : e === "webp" ? "image/webp" : "image/png";
-}
-async function loadImage(app, f) {
-  const bytes = await app.vault.readBinary(f);
-  return loadBytes(bytes, mimeOf(f.extension));
-}
-function loadBytes(bytes, mime) {
-  const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      resolve(img);
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error("image decode failed"));
-    };
-    img.src = url;
+    if (ev.key !== "Escape") return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    close();
+  };
+  const onResize = () => {
+    if (!view) return;
+    const s = size();
+    show(clampView({ ...view, k: Math.max(fitScale(s), view.k) }, s));
+  };
+  box.addEventListener(
+    "wheel",
+    (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (view) show(zoomView(view, size(), wheelFactor(ev.deltaY, ev.deltaMode, ev.ctrlKey), ev.clientX, ev.clientY));
+    },
+    { passive: false }
+  );
+  box.addEventListener("pointerdown", (ev) => {
+    ev.stopPropagation();
+    if (ev.button !== 0) return;
+    if (isButton(ev.target)) return;
+    if (ev.isPrimary) {
+      points.clear();
+      moved = false;
+      multi = false;
+      start = { x: ev.clientX, y: ev.clientY };
+    } else {
+      moved = true;
+      multi = true;
+    }
+    points.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    box.setPointerCapture(ev.pointerId);
   });
-}
-function canvasBytes(c, mime) {
-  return new Promise((resolve, reject) => {
-    c.toBlob(
-      (b) => {
-        if (!b) return reject(new Error("encode failed"));
-        void b.arrayBuffer().then((a) => resolve(new Uint8Array(a)), reject);
-      },
-      mime,
-      mime === "image/png" ? void 0 : 0.92
-    );
-  });
-}
-function folderOf(path) {
-  const i = path.lastIndexOf("/");
-  return i < 0 ? "" : path.slice(0, i);
-}
-async function ensureFolder(app, folder) {
-  if (!folder || app.vault.getAbstractFileByPath(folder) instanceof import_obsidian6.TFolder) return;
-  await app.vault.createFolder(folder).catch(() => void 0);
-}
-function freePath(app, folder, base, ext) {
-  const at = (b) => (0, import_obsidian6.normalizePath)(folder ? `${folder}/${b}.${ext}` : `${b}.${ext}`);
-  if (!app.vault.getAbstractFileByPath(at(base))) return at(base);
-  for (let i = 2; ; i++) if (!app.vault.getAbstractFileByPath(at(`${base}-${i}`))) return at(`${base}-${i}`);
-}
-async function overwriteKeepingTrash(app, f, bytes, beforeWrite) {
-  const old = await app.vault.readBinary(f);
-  await beforeWrite?.(old);
-  const copy = await app.vault.createBinary(freePath(app, folderOf(f.path), `${f.basename}-original`, f.extension), old);
-  await app.fileManager.trashFile(copy);
-  await app.vault.modifyBinary(f, toBuffer(bytes));
-}
-function toBuffer(b) {
-  return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
-}
-var MIME = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", svg: "image/svg+xml", bmp: "image/bmp", avif: "image/avif" };
-async function copyBase64(app, f) {
-  try {
-    const bytes = new Uint8Array(await app.vault.readBinary(f));
-    let bin = "";
-    for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode(...bytes.subarray(i, i + 32768));
-    const mime = MIME[f.extension.toLowerCase()] ?? "application/octet-stream";
-    await navigator.clipboard.writeText(`data:${mime};base64,${btoa(bin)}`);
-    return true;
-  } catch (err) {
-    console.error("[gogoga-image] copy base64 failed", err);
-    return false;
-  }
-}
-
-// src/obsidian/convert.ts
-var MIME2 = { png: "image/png", jpg: "image/jpeg", webp: "image/webp", bmp: "image/bmp", gif: "image/gif", heic: "image/heic", tif: "image/tiff" };
-function buf(bytes) {
-  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-}
-async function decode(bytes, ext) {
-  const e = normExt(ext);
-  if (e === "tif") return decodeTiff(bytes);
-  if (e === "heic") return decodeHeic(bytes);
-  const img = await loadBytes(buf(bytes), MIME2[e] ?? "image/png");
-  return { src: img, w: img.naturalWidth, h: img.naturalHeight };
-}
-function decodeTiff(bytes) {
-  const ifds = import_utif.default.decode(buf(bytes));
-  let best = null;
-  for (const ifd of ifds) {
-    import_utif.default.decodeImage(buf(bytes), ifd);
-    if (!best || ifd.width * ifd.height > best.width * best.height) best = ifd;
-  }
-  if (!best || !best.width || !best.height) throw new Error("tiff decode failed");
-  const rgba = import_utif.default.toRGBA8(best);
-  const c = createEl("canvas");
-  c.width = best.width;
-  c.height = best.height;
-  const ctx = c.getContext("2d");
-  if (!ctx) throw new Error("no canvas");
-  ctx.putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, best.width * best.height * 4), best.width, best.height), 0, 0);
-  return { src: c, w: c.width, h: c.height };
-}
-async function decodeHeic(bytes) {
-  try {
-    const img = await loadBytes(buf(bytes), "image/heic");
-    if (img.naturalWidth) return { src: img, w: img.naturalWidth, h: img.naturalHeight };
-  } catch {
-  }
-  if (import_obsidian7.Platform.isDesktopApp) {
-    try {
-      const req = window.require;
-      const { nativeImage } = req("electron");
-      const fs = req("fs");
-      const os = req("os");
-      const path = req("path");
-      const tmp = path.join(os.tmpdir(), `gogoga-image-${Date.now()}-${Math.random().toString(36).slice(2)}.heic`);
-      fs.writeFileSync(tmp, bytes);
-      const out = tmp.replace(/\.heic$/, ".png");
-      try {
-        let png = null;
-        const ni = nativeImage.createFromPath(tmp);
-        if (!ni.isEmpty()) png = ni.toPNG();
-        else if (import_obsidian7.Platform.isMacOS) {
-          const cp = req("child_process");
-          await new Promise((ok, bad) => cp.execFile("/usr/bin/sips", ["-s", "format", "png", tmp, "--out", out], (err) => err ? bad(err) : ok()));
-          png = req("fs").readFileSync(out);
-        }
-        if (png) {
-          const img = await loadBytes(buf(png), "image/png");
-          return { src: img, w: img.naturalWidth, h: img.naturalHeight };
-        }
-      } finally {
-        for (const f of [tmp, out])
-          try {
-            fs.unlinkSync(f);
-          } catch {
-          }
+  box.addEventListener("pointermove", (ev) => {
+    ev.stopPropagation();
+    const p = points.get(ev.pointerId);
+    if (!p) return;
+    const before = [...points.values()].map((q) => ({ ...q }));
+    p.x = ev.clientX;
+    p.y = ev.clientY;
+    const after = [...points.values()];
+    if (after.length >= 2) {
+      const [a, b] = before;
+      const [c, d] = after;
+      const from = Math.hypot(a.x - b.x, a.y - b.y);
+      const to = Math.hypot(c.x - d.x, c.y - d.y);
+      if (!view || !from || !to) return;
+      const mx = (c.x + d.x) / 2;
+      const my = (c.y + d.y) / 2;
+      const s = size();
+      const z = zoomView(view, s, to / from, mx, my);
+      show(clampView({ ...z, x: z.x + mx - (a.x + b.x) / 2, y: z.y + my - (a.y + b.y) / 2 }, s));
+      return;
+    }
+    if (!moved) {
+      if (Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < (ev.pointerType === "mouse" ? 4 : 10)) {
+        p.x = before[0].x;
+        p.y = before[0].y;
+        return;
       }
-    } catch (err) {
-      console.warn("[gogoga-image] heic via nativeImage failed", err);
+      moved = true;
+      box.classList.add("is-dragging");
     }
-  }
-  throw new Error(t.heicUnsupported);
-}
-function draw(d, w, h, whiteBg) {
-  const c = createEl("canvas");
-  c.width = w;
-  c.height = h;
-  const ctx = c.getContext("2d");
-  if (!ctx) throw new Error("no canvas");
-  if (whiteBg) {
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, w, h);
-  }
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
-  let src = d.src;
-  let sw = d.w;
-  let sh = d.h;
-  while (sw / 2 > w && sh / 2 > h) {
-    const nw = Math.max(w, Math.round(sw / 2));
-    const nh = Math.max(h, Math.round(sh / 2));
-    const step = createEl("canvas");
-    step.width = nw;
-    step.height = nh;
-    const sc = step.getContext("2d");
-    if (!sc) break;
-    sc.imageSmoothingQuality = "high";
-    sc.drawImage(src, 0, 0, nw, nh);
-    src = step;
-    sw = nw;
-    sh = nh;
-  }
-  ctx.drawImage(src, 0, 0, w, h);
-  return c;
-}
-function encode(c, mime, quality) {
-  return new Promise((resolve, reject) => {
-    c.toBlob(
-      (b) => {
-        if (!b) return reject(new Error("encode failed"));
-        void b.arrayBuffer().then((a) => resolve(new Uint8Array(a)), reject);
-      },
-      mime,
-      mime === "image/png" ? void 0 : Math.max(0.01, Math.min(1, quality / 100))
-    );
+    if (view) show(clampView({ ...view, x: view.x + p.x - before[0].x, y: view.y + p.y - before[0].y }, size()));
   });
-}
-function isFormat(b, ext) {
-  if (ext === "jpg") return b[0] === 255 && b[1] === 216;
-  if (ext === "webp") return b[8] === 87 && b[9] === 69 && b[10] === 66 && b[11] === 80;
-  if (ext === "png") return b[0] === 137 && b[1] === 80;
-  return true;
-}
-async function convert(bytes, ext, o) {
-  const e = normExt(ext);
-  const same = { bytes, ext, changed: false };
-  const quick = plan(e, 1, 1, { ...o, limit: { mode: "off", px: 0 } });
-  if (!quick.to && o.limit.mode === "off") return same;
-  let d;
-  try {
-    d = await decode(bytes, e);
-  } catch (err) {
-    if (isUndisplayable(e)) throw err;
-    console.warn("[gogoga-image] decode failed, kept original", err);
-    return same;
-  }
-  const p = plan(e, d.w, d.h, o);
-  if (!p.to && !p.size) return same;
-  const outExt = p.to ?? (e === "bmp" ? "png" : e);
-  const target = outExt === "jpg" ? "jpeg" : outExt === "webp" ? "webp" : "png";
-  const size = p.size ?? { w: d.w, h: d.h };
-  const c = draw(d, size.w, size.h, target === "jpeg");
-  const out = await encode(c, mimeOfTarget(target), o.quality);
-  if (!isFormat(out, outExt)) {
-    if (isUndisplayable(e)) throw new Error("encode failed");
-    return same;
-  }
-  if (!p.size && !isUndisplayable(e) && out.byteLength >= bytes.byteLength) return same;
-  return { bytes: out, ext: outExt, w: size.w, h: size.h, changed: true };
+  const up = (ev) => {
+    ev.stopPropagation();
+    points.delete(ev.pointerId);
+    if (!points.size) box.classList.remove("is-dragging");
+  };
+  box.addEventListener("pointerup", (ev) => {
+    const had = points.has(ev.pointerId);
+    up(ev);
+    if (!items || !had || points.size || multi || !moved || !view) return;
+    const s = size();
+    if (s.iw * view.k > s.vw * FILL + 1) return;
+    const dir = swipeDir(ev.clientX - start.x, ev.clientY - start.y);
+    if (dir) go(dir);
+  });
+  box.addEventListener("pointercancel", (ev) => {
+    moved = true;
+    up(ev);
+  });
+  box.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    const now = win.performance.now();
+    if (now - opened < OPEN_GUARD) return;
+    if (x.contains(ev.target)) {
+      close();
+      return;
+    }
+    if (prev?.contains(ev.target) || next2?.contains(ev.target)) {
+      go(prev.contains(ev.target) ? -1 : 1);
+      return;
+    }
+    if (moved) return;
+    const r = big.getBoundingClientRect();
+    if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) {
+      close();
+      return;
+    }
+    if (now - lastTap.t < 350 && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < 30) {
+      lastTap.t = -Infinity;
+      if (view) show(toggleView(view, size(), ev.clientX, ev.clientY));
+    } else lastTap = { t: now, x: ev.clientX, y: ev.clientY };
+  });
+  box.addEventListener("dblclick", (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+  });
+  doc.addEventListener("keydown", onKey, true);
+  win.addEventListener("resize", onResize);
+  big.addEventListener("load", ready);
+  big.src = img.dataset.full || img.currentSrc || img.src;
+  syncNav();
+  if (big.complete) ready();
+  return { el: box, close };
 }
 
-// src/obsidian/origins.ts
+// src/obsidian/annotate-modal.ts
 var import_obsidian8 = require("obsidian");
-var S3 = null;
-async function initOrigins(app, pluginDir) {
-  const file = (0, import_obsidian8.normalizePath)(`${pluginDir}/origins.json`);
-  S3 = { app, file, map: {} };
-  try {
-    if (await app.vault.adapter.exists(file)) S3.map = JSON.parse(await app.vault.adapter.read(file));
-  } catch (err) {
-    console.warn("[gogoga-image] origins unavailable", err);
-  }
-}
-function stopOrigins() {
-  S3 = null;
-}
-async function save() {
-  if (S3) await S3.app.vault.adapter.write(S3.file, JSON.stringify(S3.map));
-}
-async function recordOrigin(path, url) {
-  if (!S3 || !/^https?:\/\//i.test(url)) return;
-  S3.map[path] = url;
-  await save();
-}
-function originOf(linkPath2, file) {
-  return S3 ? findOrigin(S3.map, linkPath2, file?.path ?? null) : void 0;
-}
-async function renameOrigin(old, f) {
-  if (!S3 || !(old in S3.map)) return;
-  S3.map[f.path] = S3.map[old];
-  delete S3.map[old];
-  await save();
-}
-async function pruneOrigins() {
-  if (!S3) return 0;
-  const { app, map } = S3;
-  const dangling = /* @__PURE__ */ new Set();
-  for (const links of Object.values(app.metadataCache.unresolvedLinks)) for (const l of Object.keys(links)) dangling.add(l);
-  let n = 0;
-  for (const path of Object.keys(map)) {
-    if (app.vault.getAbstractFileByPath(path) instanceof import_obsidian8.TFile) continue;
-    const name = path.slice(path.lastIndexOf("/") + 1);
-    const linked = [...dangling].some((l) => l === path || l === name || path.endsWith("/" + l));
-    if (linked) continue;
-    delete map[path];
-    n++;
-  }
-  if (n) await save();
-  return n;
-}
-
-// src/obsidian/paste.ts
-var IMG_NAME = /\.(png|jpe?g|gif|webp|svg|bmp|avif|heic|heif|tiff?)$/i;
-var MAX_BYTES = 50 * 1024 * 1024;
-function extOf(f) {
-  const byMime = extOfMime(f.type);
-  if (byMime) return byMime;
-  const m = IMG_NAME.exec(f.name);
-  return m ? m[1].toLowerCase().replace("jpeg", "jpg").replace("tiff", "tif").replace("heif", "heic") : null;
-}
-async function saveFolder(o, note, date, ext) {
-  const noteFolder = note.parent && note.parent.path !== "/" ? note.parent.path : "";
-  const custom = renderFolder(o.folder(), { note: note.basename, noteFolder, date });
-  if (custom !== null) return custom;
-  return folderOf(await o.app.fileManager.getAvailablePathForAttachment(`image.${ext}`, note.path));
-}
-async function saveImage(o, raw, rawExt, orig, note, date) {
-  const { app } = o;
-  const { bytes, ext } = await convert(raw, rawExt, o.convert());
-  const folder = await saveFolder(o, note, date, ext);
-  await ensureFolder(app, folder);
-  const at = (b) => folder ? `${folder}/${b}.${ext}` : `${b}.${ext}`;
-  const base = pickName(o.template(), { note: note.basename, date, orig: orig || "image", bytes }, (b) => !!app.vault.getAbstractFileByPath(at(b)));
-  return app.vault.createBinary(at(base), toBuffer(bytes));
-}
-function onPasteOrDrop(o, evt, dt, editor, info) {
-  if (handleFiles(o, evt, dt, editor, info)) return;
-  if (evt instanceof ClipboardEvent && !evt.defaultPrevented && dt && info.file && o.localize()) watchPastedText(o, dt, editor, info.file);
-}
-function handleFiles(o, evt, dt, editor, info) {
-  if (!o.enabled() || evt.defaultPrevented || !dt) return false;
-  const note = info.file;
-  if (!note) return false;
-  const files = Array.from(dt.files);
-  if (files.length === 0 || files.some((f) => !extOf(f))) return false;
-  evt.preventDefault();
-  if (evt instanceof DragEvent) {
-    const cm = editor.cm;
-    const pos = cm?.posAtCoords({ x: evt.clientX, y: evt.clientY });
-    if (cm && pos !== null && pos !== void 0) {
-      const line = cm.state.doc.lineAt(pos);
-      const box = cm.coordsAtPos(line.from);
-      const upper = box ? evt.clientY < (box.top + box.bottom) / 2 && line.text.trim() !== "" : false;
-      editor.setCursor(editor.offsetToPos(upper ? line.from : line.to));
-    }
-  }
-  void saveAll(o, files, editor, note);
-  return true;
-}
-async function saveAll(o, files, editor, note) {
-  const { app } = o;
-  const links = [];
-  const date = /* @__PURE__ */ new Date();
-  for (const f of files) {
-    try {
-      const file = await saveImage(o, new Uint8Array(await f.arrayBuffer()), extOf(f), f.name.replace(/\.[^.]+$/, ""), note, date);
-      links.push("!" + app.fileManager.generateMarkdownLink(file, note.path));
-    } catch (err) {
-      console.error("[gogoga-image] paste failed", err);
-      new import_obsidian9.Notice(t.pasteFailed + String(err?.message ?? err));
-    }
-  }
-  if (links.length === 0) return;
-  const from = editor.getCursor("from");
-  const to = editor.getCursor("to");
-  const before = editor.getLine(from.line).slice(0, from.ch);
-  const after = editor.getLine(to.line).slice(to.ch);
-  const lines = pastedLines(links, { width: o.width?.() ?? 0, row: o.row?.() ?? false });
-  const text = (before.trim() ? "\n" : "") + lines.join("\n") + (after.trim() ? "\n" : "");
-  editor.replaceSelection(text);
-}
-function watchPastedText(o, dt, editor, note) {
-  const html = dt.getData("text/html");
-  const plain = dt.getData("text/plain");
-  if (!/<img\b/i.test(html) && !/!\[[^\]\n]*\]\(\s*<?(https?:|data:image\/)/i.test(plain)) return;
-  const start = editor.posToOffset(editor.getCursor("from"));
-  const tail = editor.getValue().length - editor.posToOffset(editor.getCursor("to"));
-  let tries = 0;
-  const look = () => {
-    const end = editor.getValue().length - tail;
-    const found = end > start ? findRemote(editor.getValue(), start, end) : [];
-    if (found.length) void localize(o, note, found.map((r) => r.url));
-    else if (++tries < 10) window.setTimeout(look, 100);
-  };
-  window.setTimeout(look, 50);
-}
-async function localizeNote(o, note) {
-  const text = await o.app.vault.cachedRead(note);
-  const view = o.app.workspace.getActiveViewOfType(import_obsidian9.MarkdownView);
-  const cur = view?.file === note ? view.editor.getValue() : text;
-  const urls = [...new Set(findRemote(cur).map((r) => r.url))];
-  if (urls.length === 0) {
-    new import_obsidian9.Notice(t.localizeNone);
-    return;
-  }
-  await localize(o, note, urls);
-}
-async function download(url) {
-  let bytes;
-  if (/^data:/i.test(url)) bytes = decodeDataUrl(url);
-  else {
-    const r = await (0, import_obsidian9.requestUrl)({ url, method: "GET", throw: false });
-    if (r.status < 200 || r.status >= 300) throw new Error(`HTTP ${r.status}`);
-    bytes = new Uint8Array(r.arrayBuffer);
-  }
-  if (!bytes || bytes.byteLength === 0) throw new Error("empty");
-  if (bytes.byteLength > MAX_BYTES) throw new Error("too large");
-  const ext = sniffExt(bytes);
-  if (!ext) throw new Error("not an image");
-  return { bytes, ext };
-}
-async function localize(o, note, urls) {
-  const { app } = o;
-  const date = /* @__PURE__ */ new Date();
-  const done = /* @__PURE__ */ new Map();
-  const failed = [];
-  const progress = urls.length > 2 ? new import_obsidian9.Notice(t.localizing(urls.length), 0) : null;
-  for (const url of urls) {
-    try {
-      const { bytes, ext } = await download(url);
-      const f = await saveImage(o, bytes, ext, nameFromUrl(url), note, date);
-      done.set(url, f);
-      await recordOrigin(f.path, url);
-    } catch (err) {
-      console.warn("[gogoga-image] localize failed", url, err);
-      failed.push(url);
-    }
-  }
-  progress?.hide();
-  if (done.size) await replaceLinks(app, note, done);
-  if (failed.length) {
-    const short = failed.map((u) => u.startsWith("data:") ? "data:image\u2026" : u.length > 80 ? u.slice(0, 77) + "\u2026" : u);
-    new import_obsidian9.Notice(`${t.localizeFailed(failed.length)}
-${short.join("\n")}`, 12e3);
-  } else if (urls.length > 2) new import_obsidian9.Notice(t.localizeDone(done.size));
-  return { ok: done.size, failed };
-}
-async function replaceLinks(app, note, done) {
-  const link = (r) => {
-    const f = done.get(r.url);
-    if (!f) return null;
-    return "!" + app.fileManager.generateMarkdownLink(f, note.path, void 0, localAlias(r.alt));
-  };
-  let editor = null;
-  app.workspace.iterateAllLeaves((l) => {
-    if (!editor && l.view instanceof import_obsidian9.MarkdownView && l.view.file === note) editor = l.view.editor;
-  });
-  if (editor) {
-    const ed = editor;
-    const changes = findRemote(ed.getValue()).map((r) => ({ r, text: link(r) })).filter((x) => x.text !== null).map(({ r, text }) => ({ from: ed.offsetToPos(r.from), to: ed.offsetToPos(r.to), text }));
-    if (changes.length) ed.transaction({ changes });
-    return;
-  }
-  await app.vault.process(note, (text) => {
-    let out = "";
-    let at = 0;
-    for (const r of findRemote(text)) {
-      const s = link(r);
-      if (s === null) continue;
-      out += text.slice(at, r.from) + s;
-      at = r.to;
-    }
-    return out + text.slice(at);
-  });
-}
-
-// src/obsidian/batch.ts
-var import_obsidian12 = require("obsidian");
 
 // src/core/png-meta.ts
 var SIG = [137, 80, 78, 71, 13, 10, 26, 10];
@@ -9348,15 +9411,3739 @@ function isLight(c) {
 }
 var COLORS = ["#e5373b", "#f5a524", "#f5d90a", "#2fb45a", "#2f80ed", "#1f1f1f", "#ffffff"];
 
-// src/obsidian/cleanup.ts
+// src/obsidian/palette.ts
+var PALETTE_GRID = [
+  ["#fde2e2", "#f9b4b4", "#f07070", "#e03e3e", "#b42b2b", "#7a1d1d"],
+  ["#ffe8cc", "#ffc78a", "#ff9f43", "#f08c00", "#c06a00", "#7f4700"],
+  ["#fff3bf", "#ffe066", "#ffd43b", "#fab005", "#c99400", "#806000"],
+  ["#d3f9d8", "#8ce99a", "#51cf66", "#27ae60", "#1e7d45", "#12502c"],
+  ["#c3fae8", "#63e6be", "#20c997", "#0ca678", "#087f5b", "#054c37"],
+  ["#d0ebff", "#74c0fc", "#339af0", "#2f80ed", "#1864ab", "#0b3d6e"],
+  ["#e5dbff", "#b197fc", "#845ef7", "#7048e8", "#5235b5", "#33206f"],
+  ["#ffdeeb", "#faa2c1", "#f06595", "#d6336c", "#a61e4d", "#6b1132"],
+  ["#f1f3f5", "#ced4da", "#adb5bd", "#868e96", "#495057", "#212529"],
+  ["#ffffff", "#e9ecef", "#9aa0a6", "#5f6368", "#3c4043", "#000000"]
+];
+var RECENT_MAX = 8;
+function pushRecent(list, color) {
+  const c = color.toLowerCase();
+  return [c, ...list.filter((x) => x.toLowerCase() !== c)].slice(0, RECENT_MAX);
+}
+function openPalette(host, anchor, o) {
+  const doc = host.ownerDocument;
+  const root = host.createDiv({ cls: "ggi-palette" });
+  root.addEventListener("pointerdown", (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+  });
+  root.addEventListener("mousedown", (ev) => ev.preventDefault());
+  const preview = createSpan({ cls: "ggi-palette-preview" });
+  const hex = createSpan({ cls: "ggi-palette-hex" });
+  const show = (c) => {
+    preview.style.background = c;
+    hex.setText(c);
+  };
+  const swatch = (parent, c) => {
+    const b = parent.createEl("button", { cls: "ggi-palette-swatch", attr: { type: "button", "aria-label": c, "data-color": c } });
+    b.style.background = c;
+    if (c.toLowerCase() === o.current.toLowerCase()) b.addClass("is-current");
+    b.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      o.onPick(c);
+    });
+    b.addEventListener("pointerenter", () => show(c));
+  };
+  const grid = root.createDiv({ cls: "ggi-palette-grid" });
+  for (let r = 0; r < PALETTE_GRID[0].length; r++) for (const col of PALETTE_GRID) swatch(grid, col[r]);
+  if (o.recent.length) {
+    root.createDiv({ cls: "ggi-palette-title", text: o.text.recent });
+    const row = root.createDiv({ cls: "ggi-palette-row" });
+    for (const c of o.recent) swatch(row, c);
+  }
+  const foot = root.createDiv({ cls: "ggi-palette-foot" });
+  const cur = foot.createSpan({ cls: "ggi-palette-current" });
+  cur.append(preview, hex);
+  const custom = foot.createEl("button", { cls: "ggi-palette-custom", text: o.text.custom, attr: { type: "button" } });
+  custom.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    const input = doc.body.createEl("input", { cls: "ggi-palette-native", attr: { type: "color" } });
+    input.value = /^#[0-9a-f]{6}$/i.test(o.current) ? o.current : "#e5373b";
+    const done = () => input.remove();
+    input.addEventListener("change", () => {
+      o.onPick(input.value);
+      done();
+    });
+    input.addEventListener("blur", () => window.setTimeout(done, 1e3));
+    input.click();
+  });
+  show(o.current);
+  const hr = host.getBoundingClientRect();
+  const ar = anchor.getBoundingClientRect();
+  const w = root.offsetWidth;
+  const left = Math.max(8, Math.min(ar.left - hr.left, hr.width - w - 8));
+  root.setCssProps({ "--ggi-pl-x": `${left}px`, "--ggi-pl-y": `${ar.bottom - hr.top + 6}px` });
+  const outside = (ev) => {
+    if (root.contains(ev.target) || anchor.contains(ev.target)) return;
+    close();
+    o.onClose?.();
+  };
+  doc.addEventListener("pointerdown", outside, true);
+  const close = () => {
+    doc.removeEventListener("pointerdown", outside, true);
+    root.remove();
+  };
+  return { el: root, close };
+}
+
+// src/obsidian/files.ts
+var import_obsidian6 = require("obsidian");
+var EDITABLE = /* @__PURE__ */ new Set(["png", "jpg", "jpeg", "webp"]);
+function canEdit(f) {
+  return !!f && EDITABLE.has(f.extension.toLowerCase());
+}
+function mimeOf(ext) {
+  const e = ext.toLowerCase();
+  return e === "jpg" || e === "jpeg" ? "image/jpeg" : e === "webp" ? "image/webp" : "image/png";
+}
+async function loadImage(app, f) {
+  const bytes = await app.vault.readBinary(f);
+  return loadBytes(bytes, mimeOf(f.extension));
+}
+function loadBytes(bytes, mime) {
+  const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve(img);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("image decode failed"));
+    };
+    img.src = url;
+  });
+}
+function canvasBytes(c, mime) {
+  return new Promise((resolve, reject) => {
+    c.toBlob(
+      (b) => {
+        if (!b) return reject(new Error("encode failed"));
+        void b.arrayBuffer().then((a) => resolve(new Uint8Array(a)), reject);
+      },
+      mime,
+      mime === "image/png" ? void 0 : 0.92
+    );
+  });
+}
+function folderOf(path) {
+  const i = path.lastIndexOf("/");
+  return i < 0 ? "" : path.slice(0, i);
+}
+async function ensureFolder(app, folder) {
+  if (!folder || app.vault.getAbstractFileByPath(folder) instanceof import_obsidian6.TFolder) return;
+  await app.vault.createFolder(folder).catch(() => void 0);
+}
+function freePath(app, folder, base, ext) {
+  const at = (b) => (0, import_obsidian6.normalizePath)(folder ? `${folder}/${b}.${ext}` : `${b}.${ext}`);
+  if (!app.vault.getAbstractFileByPath(at(base))) return at(base);
+  for (let i = 2; ; i++) if (!app.vault.getAbstractFileByPath(at(`${base}-${i}`))) return at(`${base}-${i}`);
+}
+async function overwriteKeepingTrash(app, f, bytes, beforeWrite) {
+  const old = await app.vault.readBinary(f);
+  await beforeWrite?.(old);
+  const copy = await app.vault.createBinary(freePath(app, folderOf(f.path), `${f.basename}-original`, f.extension), old);
+  await app.fileManager.trashFile(copy);
+  await app.vault.modifyBinary(f, toBuffer(bytes));
+}
+function toBuffer(b) {
+  return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
+}
+var MIME = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", svg: "image/svg+xml", bmp: "image/bmp", avif: "image/avif" };
+async function copyBase64(app, f) {
+  try {
+    const bytes = new Uint8Array(await app.vault.readBinary(f));
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode(...bytes.subarray(i, i + 32768));
+    const mime = MIME[f.extension.toLowerCase()] ?? "application/octet-stream";
+    await navigator.clipboard.writeText(`data:${mime};base64,${btoa(bin)}`);
+    return true;
+  } catch (err) {
+    console.error("[gogoga-image] copy base64 failed", err);
+    return false;
+  }
+}
+async function sameBytes(app, f, bytes) {
+  if (f.stat.size !== bytes.length) return false;
+  const a = new Uint8Array(await app.vault.readBinary(f));
+  if (a.length !== bytes.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== bytes[i]) return false;
+  return true;
+}
+
+// src/obsidian/backups.ts
+var import_obsidian7 = require("obsidian");
+
+// src/core/backup-policy.ts
+var KEEP_DAYS = 30;
+var KEEP_BYTES = 200 * 1024 * 1024;
+function expired(entries, now, alive, maxDays = KEEP_DAYS, maxBytes = KEEP_BYTES) {
+  const drop = /* @__PURE__ */ new Set();
+  for (const e of entries) if (now - e.at > maxDays * 864e5 || !alive(e.path)) drop.add(e);
+  let total = entries.filter((e) => !drop.has(e)).reduce((s, e) => s + e.size, 0);
+  for (const e of [...entries].filter((x) => !drop.has(x)).sort((a, b) => a.at - b.at)) {
+    if (total <= maxBytes) break;
+    drop.add(e);
+    total -= e.size;
+  }
+  return entries.filter((e) => drop.has(e));
+}
+
+// src/obsidian/backups.ts
+var S3 = null;
+var indexPath = () => `${S3.dir}/index.json`;
+async function initBackups(app, pluginDir) {
+  const dir = (0, import_obsidian7.normalizePath)(`${pluginDir}/cache/backups`);
+  S3 = { app, dir, index: {} };
+  const a = app.vault.adapter;
+  try {
+    if (!await a.exists(dir)) await a.mkdir(dir);
+    if (await a.exists(`${dir}/index.json`)) S3.index = JSON.parse(await a.read(`${dir}/index.json`));
+  } catch (err) {
+    console.warn("[gogoga-image] backups unavailable", err);
+  }
+}
+function stopBackups() {
+  S3 = null;
+}
+async function saveIndex() {
+  if (S3) await S3.app.vault.adapter.write(indexPath(), JSON.stringify(S3.index));
+}
+function hasBackup(f) {
+  return !!f && !!S3?.index[f.path];
+}
+async function putBackup(f, bytes) {
+  if (!S3) return;
+  const s = S3;
+  const old = s.index[f.path];
+  const file = `${md5(new TextEncoder().encode(f.path)).slice(0, 16)}-${Date.now()}.${f.extension}`;
+  await s.app.vault.adapter.writeBinary(`${s.dir}/${file}`, bytes);
+  s.index[f.path] = { path: f.path, file, at: Date.now(), size: bytes.byteLength };
+  await saveIndex();
+  if (old) await s.app.vault.adapter.remove(`${s.dir}/${old.file}`).catch(() => void 0);
+}
+async function restoreBackup(f) {
+  const e = S3?.index[f.path];
+  if (!S3 || !e) return false;
+  const s = S3;
+  const prev = await s.app.vault.adapter.readBinary(`${s.dir}/${e.file}`);
+  const cur = await s.app.vault.readBinary(f);
+  await putBackup(f, cur);
+  await s.app.vault.modifyBinary(f, prev);
+  return true;
+}
+async function renameBackup(oldPath, f) {
+  if (!S3?.index[oldPath]) return;
+  S3.index[f.path] = { ...S3.index[oldPath], path: f.path };
+  delete S3.index[oldPath];
+  await saveIndex();
+}
+async function pruneBackups(all = false) {
+  if (!S3) return 0;
+  const s = S3;
+  const entries = Object.values(s.index);
+  const drop = all ? entries : expired(entries, Date.now(), (p) => s.app.vault.getAbstractFileByPath(p) instanceof import_obsidian7.TFile);
+  for (const e of drop) {
+    await s.app.vault.adapter.remove(`${s.dir}/${e.file}`).catch(() => void 0);
+    delete s.index[e.path];
+  }
+  if (drop.length) await saveIndex();
+  try {
+    const known = new Set(Object.values(s.index).map((e) => e.file));
+    for (const p of (await s.app.vault.adapter.list(s.dir)).files) {
+      const name = p.slice(p.lastIndexOf("/") + 1);
+      if (name !== "index.json" && !known.has(name)) await s.app.vault.adapter.remove(p);
+    }
+  } catch {
+  }
+  return drop.length;
+}
+function backupUsage() {
+  const es = S3 ? Object.values(S3.index) : [];
+  return { n: es.length, bytes: es.reduce((s, e) => s + e.size, 0) };
+}
+
+// src/obsidian/annotate-modal.ts
+var TOOLS = [
+  ["select", "mouse-pointer-2", () => t.toolSelect, "v"],
+  ["rect", "square", () => t.toolRect, "r"],
+  ["arrow", "move-up-right", () => t.toolArrow, "a"],
+  ["pen", "pen-line", () => t.toolPen, "p"],
+  ["text", "type", () => t.toolText, "t"],
+  ["mosaic", "grid-3x3|grid|layout-grid", () => t.toolMosaic, "m"]
+];
+var AnnotateModal = class extends import_obsidian8.Modal {
+  constructor(app, file, prefs, onSaved, savePrefs) {
+    super(app);
+    this.file = file;
+    this.prefs = prefs;
+    this.onSaved = onSaved;
+    this.savePrefs = savePrefs;
+    this.base = null;
+    this.W = 1;
+    this.H = 1;
+    this.shapes = [];
+    this.history = ["[]"];
+    this.hi = 0;
+    this.tool = "rect";
+    this.sel = -1;
+    this.draft = null;
+    /** 显示比例：一个图片像素占几个屏幕像素 */
+    this.scale = 1;
+    /** 放大后图片左上角相对画布的位置（屏幕像素，≤ 0）；没放大时是 0 */
+    this.ox = 0;
+    this.oy = 0;
+    /** 刚好装进窗口的比例；scale 等于它时窗口变大小跟着重算 */
+    this.fitScale = 1;
+    this.fitted = true;
+    /** 按住空格：拖动是挪画面 */
+    this.spaceDown = false;
+    /** 正在进行的单指 / 鼠标操作：第二根手指放上来时取消它 */
+    this.gesture = null;
+    this.touches = /* @__PURE__ */ new Map();
+    this.pinch = null;
+    this.srcFile = null;
+    /** 改的是已经标注过的图：保存时覆盖它 */
+    this.target = null;
+    this.textBox = null;
+    this.toolBtns = /* @__PURE__ */ new Map();
+    this.colorBtns = /* @__PURE__ */ new Map();
+    this.palette = null;
+    this.sizeBtns = [];
+    this.saving = false;
+    this.onResize = () => this.layout();
+    this.measure = (s) => {
+      const ctx = this.canvas.getContext("2d");
+      ctx.save();
+      ctx.font = TEXT_FONT(s.fs);
+      const lines = s.s.split("\n");
+      const w = Math.max(...lines.map((l) => ctx.measureText(l).width));
+      ctx.restore();
+      return { w, h: lines.length * s.fs * 1.3 };
+    };
+    this.fitText = null;
+  }
+  onOpen() {
+    this.modalEl.addClass("ggi-editor", "ggi-annot");
+    if (import_obsidian8.Platform.isMobile) this.modalEl.addClass("is-phone");
+    this.titleEl.setText(t.annotate);
+    const c = this.contentEl;
+    c.empty();
+    const bar = c.createDiv({ cls: "ggi-ed-bar" });
+    const btn = (parent, icon, label, run, cls = "") => {
+      const b = parent.createEl("button", { cls: `clickable-icon ggi-ed-btn ${cls}`, attr: { type: "button", "aria-label": label } });
+      for (const name of icon.split("|")) {
+        (0, import_obsidian8.setIcon)(b, name);
+        if (b.querySelector("svg")) break;
+      }
+      (0, import_obsidian8.setTooltip)(b, label);
+      b.addEventListener("click", run);
+      return b;
+    };
+    for (const [tool, icon, label, key] of TOOLS) {
+      this.toolBtns.set(tool, btn(bar, icon, `${label()} (${key.toUpperCase()})`, () => this.setTool(tool), "ggi-an-tool"));
+    }
+    bar.createDiv({ cls: "ggi-tb-sep" });
+    const colors = bar.createDiv({ cls: "ggi-an-colors" });
+    for (const col of COLORS) {
+      const b = colors.createEl("button", { cls: "ggi-an-color", attr: { type: "button", "aria-label": col, "data-color": col } });
+      b.style.setProperty("--c", col);
+      b.addEventListener("click", () => this.setColor(col));
+      this.colorBtns.set(col, b);
+    }
+    this.customBtn = colors.createEl("button", { cls: "ggi-an-custom", attr: { type: "button", "aria-label": t.customColor } });
+    (0, import_obsidian8.setTooltip)(this.customBtn, t.customColor);
+    this.customBtn.addEventListener("pointerdown", (e) => e.preventDefault());
+    this.customBtn.addEventListener("click", () => this.togglePalette());
+    bar.createDiv({ cls: "ggi-tb-sep" });
+    [t.sizeS, t.sizeM, t.sizeL].forEach((label, i) => {
+      const b = bar.createEl("button", { cls: "ggi-an-size", attr: { type: "button", "aria-label": label, "data-size": String(i) } });
+      b.createDiv({ cls: "ggi-an-dot" }).style.setProperty("--d", `${4 + i * 4}px`);
+      (0, import_obsidian8.setTooltip)(b, label);
+      b.addEventListener("click", () => this.setSize(i));
+      this.sizeBtns.push(b);
+    });
+    bar.createDiv({ cls: "ggi-tb-sep" });
+    this.undoBtn = btn(bar, "undo-2", t.undo, () => this.undo());
+    this.redoBtn = btn(bar, "redo-2", t.redo, () => this.redo());
+    this.delBtn = btn(bar, "trash-2", t.remove, () => this.deleteSel());
+    bar.createDiv({ cls: "ggi-tb-sep" });
+    btn(bar, "zoom-out", `${t.zoomOut} (${import_obsidian8.Platform.isMacOS ? "\u2318" : "Ctrl+"}-)`, () => this.zoomBy(1 / 1.5), "ggi-an-zoom-out");
+    this.zoomLabel = bar.createEl("button", { cls: "ggi-an-zoom-pct", attr: { type: "button", "aria-label": t.zoomFit } });
+    (0, import_obsidian8.setTooltip)(this.zoomLabel, `${t.zoomFit} (${import_obsidian8.Platform.isMacOS ? "\u2318" : "Ctrl+"}0)`);
+    this.zoomLabel.addEventListener("click", () => this.zoomFit());
+    btn(bar, "zoom-in", `${t.zoomIn} (${import_obsidian8.Platform.isMacOS ? "\u2318" : "Ctrl+"}+)`, () => this.zoomBy(1.5), "ggi-an-zoom-in");
+    const stage = c.createDiv({ cls: "ggi-ed-stage" });
+    this.wrap = stage.createDiv({ cls: "ggi-ed-wrap" });
+    this.canvas = this.wrap.createEl("canvas", { cls: "ggi-ed-canvas ggi-an-canvas" });
+    this.canvas.addEventListener("pointerdown", (e) => this.onDown(e));
+    this.canvas.addEventListener("dblclick", (e) => this.onDbl(e));
+    stage.addEventListener("wheel", (e) => this.onWheel(e), { passive: false });
+    const foot = c.createDiv({ cls: "ggi-ed-foot" });
+    foot.createDiv({ cls: "ggi-ed-size", text: t.annotHint });
+    const cancel = foot.createEl("button", { text: t.cancel, attr: { type: "button" } });
+    cancel.addEventListener("click", () => this.close());
+    const save2 = foot.createEl("button", { cls: "mod-cta", text: t.save, attr: { type: "button" } });
+    save2.addEventListener("click", () => void this.save());
+    this.modalEl.addEventListener("keydown", (e) => this.onKey(e), true);
+    this.modalEl.addEventListener("keyup", (e) => {
+      if (e.key === " ") {
+        this.spaceDown = false;
+        this.canvas.removeClass("is-panning");
+      }
+    }, true);
+    window.addEventListener("resize", this.onResize);
+    this.refreshBar();
+    void this.load();
+  }
+  /** Esc：先收起文字框、再取消选中，都没有才关窗 */
+  onEscapeKey() {
+    if (this.palette) {
+      this.closePalette();
+      return;
+    }
+    if (this.textBox) {
+      this.commitText(true);
+      return;
+    }
+    if (this.sel >= 0) {
+      this.sel = -1;
+      this.refreshBar();
+      this.render();
+      return;
+    }
+    this.close();
+  }
+  onClose() {
+    this.closePalette();
+    window.removeEventListener("resize", this.onResize);
+    this.contentEl.empty();
+  }
+  /** 测试用 */
+  state() {
+    return { shapes: this.shapes, tool: this.tool, sel: this.sel, scale: this.scale, ox: this.ox, oy: this.oy, fit: this.fitScale, target: this.target?.path ?? null, src: this.srcFile?.path ?? null, hi: this.hi, n: this.history.length };
+  }
+  async load() {
+    try {
+      const bytes = new Uint8Array(await this.app.vault.readBinary(this.file));
+      const meta = parseAnnot(readPngText(bytes, META_KEY));
+      let src = this.file;
+      if (meta) {
+        const orig = this.app.vault.getAbstractFileByPath(meta.src);
+        if (orig instanceof import_obsidian8.TFile) {
+          src = orig;
+          this.shapes = meta.shapes;
+        } else new import_obsidian8.Notice(t.annotOrigMissing);
+        this.target = this.file;
+      }
+      this.srcFile = src;
+      this.base = await loadImage(this.app, src);
+      this.W = this.base.naturalWidth;
+      this.H = this.base.naturalHeight;
+      this.history = [JSON.stringify(this.shapes)];
+      this.hi = 0;
+      this.layout();
+      this.refreshBar();
+    } catch (err) {
+      console.error("[gogoga-image] annotate load failed", err);
+      new import_obsidian8.Notice(t.loadFailed);
+      this.close();
+    }
+  }
+  /* ---------- 工具条 ---------- */
+  setTool(tool) {
+    this.commitText();
+    this.tool = tool;
+    if (tool !== "select") this.sel = -1;
+    this.refreshBar();
+    this.render();
+  }
+  togglePalette() {
+    if (this.palette) return this.closePalette();
+    this.palette = openPalette(this.modalEl, this.customBtn, {
+      current: this.prefs.color,
+      recent: this.prefs.recent ?? [],
+      text: { recent: t.paletteRecent, custom: t.paletteCustom },
+      onPick: (c) => {
+        this.closePalette();
+        this.prefs.recent = pushRecent(this.prefs.recent ?? [], c);
+        this.setColor(c.toLowerCase());
+      },
+      onClose: () => {
+        this.palette = null;
+        this.customBtn.removeClass("is-open");
+      }
+    });
+    this.customBtn.addClass("is-open");
+  }
+  closePalette() {
+    this.palette?.close();
+    this.palette = null;
+    this.customBtn?.removeClass("is-open");
+  }
+  setColor(c) {
+    this.prefs.color = c;
+    this.savePrefs(this.prefs);
+    const s = this.shapes[this.sel];
+    if (s && s.t !== "mosaic") {
+      this.shapes[this.sel] = { ...s, c };
+      this.push();
+    }
+    if (this.textBox) this.textBox.style.color = c;
+    this.refreshBar();
+    this.render();
+  }
+  setSize(i) {
+    this.prefs.size = i;
+    this.savePrefs(this.prefs);
+    const s = this.shapes[this.sel];
+    if (s && s.t !== "mosaic") {
+      this.shapes[this.sel] = s.t === "text" ? { ...s, fs: this.fontSize() } : { ...s, lw: this.lineWidth() };
+      this.push();
+    }
+    this.refreshBar();
+    this.render();
+  }
+  refreshBar() {
+    for (const [k, b] of this.toolBtns) b.toggleClass("is-active", k === this.tool);
+    for (const [k, b] of this.colorBtns) b.toggleClass("is-active", k === this.prefs.color);
+    const custom = !this.colorBtns.has(this.prefs.color);
+    this.customBtn.toggleClass("is-active", custom);
+    this.customBtn.toggleClass("has-color", custom);
+    if (custom) this.customBtn.style.setProperty("--c", this.prefs.color);
+    else this.customBtn.style.removeProperty("--c");
+    this.sizeBtns.forEach((b, i) => b.toggleClass("is-active", i === this.prefs.size));
+    this.delBtn?.toggleClass("is-disabled", this.sel < 0);
+    this.undoBtn?.toggleClass("is-disabled", this.hi <= 0);
+    this.redoBtn?.toggleClass("is-disabled", this.hi >= this.history.length - 1);
+    this.canvas?.setAttr("data-tool", this.tool);
+  }
+  lineWidth() {
+    return lineWidths(this.W, this.H)[this.prefs.size] ?? 4;
+  }
+  fontSize() {
+    return lineWidths(this.W, this.H)[0] * [7, 10, 14][this.prefs.size];
+  }
+  /* ---------- 历史 ---------- */
+  push() {
+    const s = JSON.stringify(this.shapes);
+    if (s === this.history[this.hi]) return;
+    this.history = this.history.slice(0, this.hi + 1);
+    this.history.push(s);
+    this.hi = this.history.length - 1;
+    this.refreshBar();
+  }
+  undo() {
+    this.commitText();
+    if (this.hi <= 0) return;
+    this.hi--;
+    this.shapes = JSON.parse(this.history[this.hi]);
+    this.sel = -1;
+    this.refreshBar();
+    this.render();
+  }
+  redo() {
+    if (this.hi >= this.history.length - 1) return;
+    this.hi++;
+    this.shapes = JSON.parse(this.history[this.hi]);
+    this.sel = -1;
+    this.refreshBar();
+    this.render();
+  }
+  deleteSel() {
+    if (this.sel < 0) return;
+    this.shapes.splice(this.sel, 1);
+    this.sel = -1;
+    this.push();
+    this.render();
+  }
+  /* ---------- 画 ---------- */
+  /** 画布能占的地方（舞台四周留 12px） */
+  room() {
+    const stage = this.wrap.parentElement;
+    return { w: Math.max(50, stage.clientWidth - 24), h: Math.max(50, stage.clientHeight - 24) };
+  }
+  /** 最大放大：一个图片像素 8 个屏幕像素；图片本来就放得很大时不小于刚好装进窗口 */
+  maxScale() {
+    return Math.max(8, this.fitScale);
+  }
+  /**
+   * 窗口大小变了、或者刚打开：重算刚好装进窗口的比例。没放大过就跟着它；放大过的保持比例，
+   * 只是比新的「装进窗口」还小时回到装进窗口
+   */
+  layout() {
+    if (!this.base) return;
+    const { w, h } = this.room();
+    this.fitScale = Math.min(w / this.W, h / this.H, 2);
+    if (this.fitted || this.scale < this.fitScale) {
+      this.scale = this.fitScale;
+      this.fitted = true;
+    }
+    this.applyView();
+  }
+  /**
+   * 画布大小 = 图片显示大小，但不超过窗口；放大后超出的部分靠 ox / oy 挪着看（只画看得见的这一块，大图放大也不会建超大的画布）
+   */
+  applyView() {
+    if (!this.base) return;
+    const room = this.room();
+    const iw = this.W * this.scale;
+    const ih = this.H * this.scale;
+    const dw = Math.round(Math.min(iw, room.w));
+    const dh = Math.round(Math.min(ih, room.h));
+    this.ox = Math.min(0, Math.max(dw - iw, this.ox));
+    this.oy = Math.min(0, Math.max(dh - ih, this.oy));
+    const dpr = window.devicePixelRatio || 1;
+    this.canvas.width = Math.round(dw * dpr);
+    this.canvas.height = Math.round(dh * dpr);
+    this.canvas.style.width = `${dw}px`;
+    this.canvas.style.height = `${dh}px`;
+    this.wrap.style.width = `${dw}px`;
+    this.wrap.style.height = `${dh}px`;
+    this.wrap.toggleClass("is-zoomed", !this.fitted);
+    if (this.zoomLabel) this.zoomLabel.setText(`${Math.round(this.scale * 100)}%`);
+    this.placeTextBox();
+    this.render();
+  }
+  /* ---------- 放大缩小、挪画面 ---------- */
+  /** 按比例放大缩小，(cx, cy) 是屏幕上不动的那一点；不给就是画布中间 */
+  zoomTo(next2, cx, cy) {
+    if (!this.base) return;
+    const s = Math.min(this.maxScale(), Math.max(this.fitScale, next2));
+    const r = this.canvas.getBoundingClientRect();
+    const ax = cx ?? r.left + r.width / 2;
+    const ay = cy ?? r.top + r.height / 2;
+    const p = { x: (ax - r.left - this.ox) / this.scale, y: (ay - r.top - this.oy) / this.scale };
+    this.placeAt(p, ax, ay, s);
+  }
+  /** 让图片上的 p 点落在屏幕的 (ax, ay)，比例换成 s */
+  placeAt(p, ax, ay, s) {
+    this.scale = s;
+    this.fitted = Math.abs(s - this.fitScale) < 1e-6;
+    const stage = this.wrap.parentElement.getBoundingClientRect();
+    const room = this.room();
+    const dw = Math.round(Math.min(this.W * s, room.w));
+    const dh = Math.round(Math.min(this.H * s, room.h));
+    const left = stage.left + (stage.width - dw) / 2;
+    const top = stage.top + (stage.height - dh) / 2;
+    this.ox = ax - left - p.x * s;
+    this.oy = ay - top - p.y * s;
+    this.applyView();
+  }
+  zoomBy(f, cx, cy) {
+    this.zoomTo(this.scale * f, cx, cy);
+  }
+  zoomFit() {
+    this.fitted = true;
+    this.scale = this.fitScale;
+    this.ox = 0;
+    this.oy = 0;
+    this.applyView();
+  }
+  panBy(dx, dy) {
+    this.ox += dx;
+    this.oy += dy;
+    this.applyView();
+  }
+  onWheel(e) {
+    if (!this.base) return;
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+      const d = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+      this.zoomBy(Math.exp(-Math.max(-100, Math.min(100, d)) * 18e-4), e.clientX, e.clientY);
+      return;
+    }
+    if (this.fitted) return;
+    e.preventDefault();
+    const k = e.deltaMode === 1 ? 33 : 1;
+    if (e.shiftKey && !e.deltaX) this.panBy(-e.deltaY * k, 0);
+    else this.panBy(-e.deltaX * k, -e.deltaY * k);
+  }
+  /** 按住空格、按中键拖：挪画面 */
+  startPan(e) {
+    const c = this.canvas;
+    let x = e.clientX;
+    let y = e.clientY;
+    c.setPointerCapture(e.pointerId);
+    c.addClass("is-grabbing");
+    const move = (ev) => {
+      this.panBy(ev.clientX - x, ev.clientY - y);
+      x = ev.clientX;
+      y = ev.clientY;
+    };
+    const up = () => {
+      c.removeEventListener("pointermove", move);
+      c.removeEventListener("pointerup", up);
+      c.removeEventListener("pointercancel", up);
+      c.removeClass("is-grabbing");
+    };
+    c.addEventListener("pointermove", move);
+    c.addEventListener("pointerup", up);
+    c.addEventListener("pointercancel", up);
+  }
+  /** 手指：一根是画，第二根放上来就取消正在画的，改成两指缩放、挪画面 */
+  touchDown(e) {
+    this.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const c = this.canvas;
+    if (this.touches.size === 1) {
+      const end = (ev) => {
+        if (!this.touches.has(ev.pointerId)) return;
+        this.touches.delete(ev.pointerId);
+        if (this.touches.size < 2) this.pinch = null;
+        if (this.touches.size === 0) {
+          c.removeEventListener("pointermove", mv);
+          c.removeEventListener("pointerup", end);
+          c.removeEventListener("pointercancel", end);
+        }
+      };
+      const mv = (ev) => {
+        if (!this.touches.has(ev.pointerId)) return;
+        this.touches.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+        if (this.pinch && this.touches.size >= 2) this.pinchMove();
+      };
+      c.addEventListener("pointermove", mv);
+      c.addEventListener("pointerup", end);
+      c.addEventListener("pointercancel", end);
+      return false;
+    }
+    this.gesture?.cancel();
+    this.gesture = null;
+    c.setPointerCapture(e.pointerId);
+    const [a, b] = [...this.touches.values()];
+    const r = this.canvas.getBoundingClientRect();
+    const mx = (a.x + b.x) / 2;
+    const my = (a.y + b.y) / 2;
+    this.pinch = { d0: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), s0: this.scale, p: { x: (mx - r.left - this.ox) / this.scale, y: (my - r.top - this.oy) / this.scale } };
+    return true;
+  }
+  pinchMove() {
+    const pin = this.pinch;
+    if (!pin) return;
+    const [a, b] = [...this.touches.values()];
+    const d = Math.max(10, Math.hypot(a.x - b.x, a.y - b.y));
+    const s = Math.min(this.maxScale(), Math.max(this.fitScale, pin.s0 * d / pin.d0));
+    this.placeAt(pin.p, (a.x + b.x) / 2, (a.y + b.y) / 2, s);
+  }
+  render() {
+    if (!this.base) return;
+    const ctx = this.canvas.getContext("2d");
+    if (!ctx) return;
+    const dpr = window.devicePixelRatio || 1;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    ctx.setTransform(this.scale * dpr, 0, 0, this.scale * dpr, this.ox * dpr, this.oy * dpr);
+    const editing = this.textBox ? Number(this.textBox.dataset.idx ?? -1) : -1;
+    const list = this.shapes.filter((_, i) => i !== editing);
+    drawAll(ctx, this.draft ? [...list, this.draft] : list, this.base, this.W, this.H);
+    const s = this.shapes[this.sel];
+    if (s && editing !== this.sel) {
+      const b = bbox(s, this.measure);
+      const pad2 = 6 / this.scale;
+      ctx.save();
+      ctx.setLineDash([5 / this.scale, 4 / this.scale]);
+      ctx.lineWidth = 1.5 / this.scale;
+      ctx.strokeStyle = "#2f80ed";
+      ctx.strokeRect(b.x - pad2, b.y - pad2, b.w + pad2 * 2, b.h + pad2 * 2);
+      ctx.restore();
+    }
+  }
+  toImg(e) {
+    const r = this.canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left - this.ox) / this.scale, y: (e.clientY - r.top - this.oy) / this.scale };
+  }
+  onDown(e) {
+    if (!this.base) return;
+    if (e.pointerType === "touch" && this.touchDown(e)) {
+      e.preventDefault();
+      return;
+    }
+    if (this.pinch) return;
+    if (e.button === 1 || e.button === 0 && this.spaceDown) {
+      e.preventDefault();
+      if (!this.fitted) this.startPan(e);
+      return;
+    }
+    if (e.button !== 0) return;
+    e.preventDefault();
+    if (this.textBox) {
+      this.commitText();
+      if (this.tool === "text") return;
+    }
+    const p = this.toImg(e);
+    const tol = 8 / this.scale;
+    const c = this.canvas;
+    c.setPointerCapture(e.pointerId);
+    let move = () => void 0;
+    let up = () => void 0;
+    if (this.tool === "select") {
+      const hit2 = hitTest(this.shapes, p, tol, this.measure);
+      this.sel = hit2;
+      this.refreshBar();
+      this.render();
+      if (hit2 < 0) return;
+      const orig = this.shapes[hit2];
+      let moved = false;
+      move = (q) => {
+        moved = true;
+        this.shapes[hit2] = translate(orig, q.x - p.x, q.y - p.y);
+        this.render();
+      };
+      up = () => {
+        if (moved) this.push();
+      };
+    } else if (this.tool === "text") {
+      const hit2 = hitTest(this.shapes, p, tol, this.measure);
+      if (hit2 >= 0 && this.shapes[hit2].t === "text") this.editText(hit2);
+      else this.newText(p);
+      return;
+    } else if (this.tool === "rect" || this.tool === "mosaic") {
+      const kind = this.tool;
+      move = (q) => {
+        this.draft = kind === "rect" ? { t: "rect", x: p.x, y: p.y, w: q.x - p.x, h: q.y - p.y, c: this.prefs.color, lw: this.lineWidth() } : { t: "mosaic", x: p.x, y: p.y, w: q.x - p.x, h: q.y - p.y, cell: mosaicCell(this.W, this.H) };
+        this.render();
+      };
+      up = () => {
+        const d = this.draft;
+        if (d && Math.abs(d.w) * this.scale > 3 && Math.abs(d.h) * this.scale > 3) this.add(normRect(d));
+      };
+    } else if (this.tool === "arrow") {
+      move = (q) => {
+        this.draft = { t: "arrow", a: p, b: q, c: this.prefs.color, lw: this.lineWidth() };
+        this.render();
+      };
+      up = () => {
+        const d = this.draft;
+        if (d && Math.hypot(d.b.x - d.a.x, d.b.y - d.a.y) * this.scale > 4) this.add(d);
+      };
+    } else if (this.tool === "pen") {
+      let pts = [p];
+      this.draft = { t: "pen", pts, c: this.prefs.color, lw: this.lineWidth() };
+      this.render();
+      move = (q) => {
+        pts = addPoint(pts, q, 1.5 / this.scale);
+        this.draft = { t: "pen", pts, c: this.prefs.color, lw: this.lineWidth() };
+        this.render();
+      };
+      up = () => {
+        if (this.draft) this.add(this.draft);
+      };
+    }
+    const id = e.pointerId;
+    const onMove = (ev) => {
+      if (ev.pointerId === id) move(this.toImg(ev));
+    };
+    const off = () => {
+      c.removeEventListener("pointermove", onMove);
+      c.removeEventListener("pointerup", onUp);
+      c.removeEventListener("pointercancel", onUp);
+      if (this.gesture === g) this.gesture = null;
+    };
+    const onUp = (ev) => {
+      if (ev.pointerId !== id) return;
+      off();
+      up();
+      this.draft = null;
+      this.render();
+    };
+    const g = {
+      cancel: () => {
+        off();
+        this.draft = null;
+        this.shapes = JSON.parse(this.history[this.hi]);
+        this.render();
+      }
+    };
+    this.gesture = g;
+    c.addEventListener("pointermove", onMove);
+    c.addEventListener("pointerup", onUp);
+    c.addEventListener("pointercancel", onUp);
+  }
+  add(s) {
+    this.shapes.push(s);
+    this.sel = this.shapes.length - 1;
+    this.draft = null;
+    this.push();
+    this.render();
+  }
+  onDbl(e) {
+    if (this.tool !== "select") return;
+    const hit2 = hitTest(this.shapes, this.toImg(e), 8 / this.scale, this.measure);
+    if (hit2 >= 0 && this.shapes[hit2].t === "text") this.editText(hit2);
+  }
+  /* ---------- 文字 ---------- */
+  newText(p) {
+    this.openTextBox({ t: "text", x: p.x, y: p.y, s: "", c: this.prefs.color, fs: this.fontSize() }, -1);
+  }
+  editText(i) {
+    this.sel = i;
+    this.openTextBox(this.shapes[i], i);
+  }
+  openTextBox(s, idx) {
+    this.commitText();
+    const ta = this.wrap.createEl("textarea", { cls: "ggi-an-text", attr: { rows: "1", "data-idx": String(idx) } });
+    ta.value = s.s;
+    ta.style.color = s.c;
+    ta.dataset.x = String(s.x);
+    ta.dataset.y = String(s.y);
+    ta.dataset.fs = String(s.fs);
+    this.textBox = ta;
+    this.placeTextBox();
+    const fit = () => {
+      ta.addClass("is-measuring");
+      const h = ta.scrollHeight;
+      const w = ta.scrollWidth;
+      ta.removeClass("is-measuring");
+      ta.setCssProps({ height: `${h}px`, width: `${Math.max(40, w + 8)}px` });
+    };
+    this.fitText = fit;
+    ta.addEventListener("input", fit);
+    ta.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.isComposing) return;
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        this.commitText();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        this.commitText(true);
+      }
+    });
+    ta.addEventListener("blur", () => window.setTimeout(() => this.commitText(), 0));
+    this.render();
+    fit();
+    window.setTimeout(() => ta.focus(), 0);
+  }
+  /** 文字框跟着放大缩小、挪画面走 */
+  placeTextBox() {
+    const ta = this.textBox;
+    if (!ta) return;
+    ta.style.left = `${this.ox + Number(ta.dataset.x) * this.scale}px`;
+    ta.style.top = `${this.oy + Number(ta.dataset.y) * this.scale}px`;
+    ta.style.fontSize = `${Number(ta.dataset.fs) * this.scale}px`;
+    this.fitText?.();
+  }
+  /** 收起文字输入框：写进标注（空的删掉）；cancel 时不改 */
+  commitText(cancel = false) {
+    const ta = this.textBox;
+    if (!ta) return;
+    this.textBox = null;
+    this.fitText = null;
+    const idx = Number(ta.dataset.idx);
+    const v = ta.value.replace(/\s+$/, "");
+    ta.remove();
+    if (!cancel) {
+      if (idx >= 0) {
+        const old = this.shapes[idx];
+        if (!v) {
+          this.shapes.splice(idx, 1);
+          this.sel = -1;
+        } else this.shapes[idx] = { ...old, s: v };
+        this.push();
+      } else if (v) {
+        this.add({ t: "text", x: Number(ta.dataset.x), y: Number(ta.dataset.y), s: v, c: this.prefs.color, fs: Number(ta.dataset.fs) });
+        return;
+      }
+    }
+    this.render();
+  }
+  /* ---------- 键盘 ---------- */
+  onKey(e) {
+    if (e.target.closest("textarea, input")) return;
+    const mod = e.metaKey || e.ctrlKey;
+    const k = e.key.toLowerCase();
+    if (e.key === " ") {
+      e.preventDefault();
+      if (!this.spaceDown) {
+        this.spaceDown = true;
+        if (!this.fitted) this.canvas.addClass("is-panning");
+      }
+      return;
+    }
+    if (!e.altKey && (k === "=" || k === "+" || e.code === "NumpadAdd")) {
+      e.preventDefault();
+      e.stopPropagation();
+      this.zoomBy(1.5);
+      return;
+    }
+    if (!e.altKey && (k === "-" || k === "_" || e.code === "NumpadSubtract")) {
+      e.preventDefault();
+      e.stopPropagation();
+      this.zoomBy(1 / 1.5);
+      return;
+    }
+    if (!e.altKey && k === "0") {
+      e.preventDefault();
+      e.stopPropagation();
+      this.zoomFit();
+      return;
+    }
+    if (mod && k === "z") {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.shiftKey) this.redo();
+      else this.undo();
+    } else if (mod && k === "y") {
+      e.preventDefault();
+      e.stopPropagation();
+      this.redo();
+    } else if ((e.key === "Delete" || e.key === "Backspace") && this.sel >= 0) {
+      e.preventDefault();
+      e.stopPropagation();
+      this.deleteSel();
+    } else if (e.key === "Enter" && mod) {
+      e.preventDefault();
+      void this.save();
+    } else if (!mod && !e.altKey) {
+      const tool = TOOLS.find((x) => x[3] === k);
+      if (tool) {
+        e.preventDefault();
+        this.setTool(tool[0]);
+      }
+    }
+  }
+  /* ---------- 保存 ---------- */
+  async save() {
+    this.commitText();
+    if (!this.base || !this.srcFile || this.saving) return;
+    if (!this.target && this.shapes.length === 0) return this.close();
+    this.saving = true;
+    try {
+      const out = createEl("canvas");
+      out.width = this.W;
+      out.height = this.H;
+      const ctx = out.getContext("2d");
+      drawAll(ctx, this.shapes, this.base, this.W, this.H);
+      const meta = { v: 1, src: this.srcFile.path, w: this.W, h: this.H, shapes: this.shapes };
+      const bytes = writePngText(await canvasBytes(out, "image/png"), META_KEY, JSON.stringify(meta));
+      let f;
+      const created = !this.target;
+      if (this.target) {
+        f = this.target;
+        const tf = f;
+        await overwriteKeepingTrash(this.app, tf, bytes, (old) => putBackup(tf, old));
+      } else {
+        const path = freePath(this.app, folderOf(this.srcFile.path), `${this.srcFile.basename}-${t.annotSuffix}`, "png");
+        f = await this.app.vault.createBinary(path, toBuffer(bytes));
+      }
+      this.close();
+      this.onSaved(f, created);
+    } catch (err) {
+      console.error("[gogoga-image] annotate save failed", err);
+      new import_obsidian8.Notice(t.saveFailed);
+      this.saving = false;
+    }
+  }
+};
+
+// src/obsidian/edit-modal.ts
+var import_obsidian9 = require("obsidian");
+
+// src/core/crop.ts
+var MIN_CROP = 8;
+function turnedSize(w, h, rot) {
+  return rot % 2 ? { w: h, h: w } : { w, h };
+}
+function rotateRectCW(r, _W, H) {
+  return { x: H - (r.y + r.h), y: r.x, w: r.h, h: r.w };
+}
+function rotateRectCCW(r, W, _H) {
+  return { x: r.y, y: W - (r.x + r.w), w: r.h, h: r.w };
+}
+function flipRectH(r, W) {
+  return { ...r, x: W - (r.x + r.w) };
+}
+function flipRectV(r, H) {
+  return { ...r, y: H - (r.y + r.h) };
+}
+function fitRatio(W, H, ratio) {
+  let w = W;
+  let h = w / ratio;
+  if (h > H) {
+    h = H;
+    w = h * ratio;
+  }
+  return round({ x: (W - w) / 2, y: (H - h) / 2, w, h });
+}
+function round(r) {
+  const x = Math.round(r.x);
+  const y = Math.round(r.y);
+  return { x, y, w: Math.round(r.x + r.w) - x, h: Math.round(r.y + r.h) - y };
+}
+function moveRect(r, dx, dy, W, H) {
+  return { ...r, x: clamp(r.x + dx, 0, W - r.w), y: clamp(r.y + dy, 0, H - r.h) };
+}
+function resizeRect(r, hd, dx, dy, W, H, ratio) {
+  let x0 = r.x;
+  let y0 = r.y;
+  let x1 = r.x + r.w;
+  let y1 = r.y + r.h;
+  if (hd.includes("w")) x0 = clamp(x0 + dx, 0, x1 - MIN_CROP);
+  if (hd.includes("e")) x1 = clamp(x1 + dx, x0 + MIN_CROP, W);
+  if (hd.includes("n")) y0 = clamp(y0 + dy, 0, y1 - MIN_CROP);
+  if (hd.includes("s")) y1 = clamp(y1 + dy, y0 + MIN_CROP, H);
+  if (!ratio) return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  let w = x1 - x0;
+  let h = y1 - y0;
+  const corner = hd.length === 2;
+  if (corner) {
+    if (Math.abs(dx) * r.h >= Math.abs(dy) * r.w) h = w / ratio;
+    else w = h * ratio;
+  } else if (hd === "e" || hd === "w") h = w / ratio;
+  else w = h * ratio;
+  const ax = hd.includes("w") ? r.x + r.w : hd.includes("e") ? r.x : r.x + r.w / 2;
+  const ay = hd.includes("n") ? r.y + r.h : hd.includes("s") ? r.y : r.y + r.h / 2;
+  const maxW = hd.includes("w") ? ax : hd.includes("e") ? W - ax : 2 * Math.min(ax, W - ax);
+  const maxH = hd.includes("n") ? ay : hd.includes("s") ? H - ay : 2 * Math.min(ay, H - ay);
+  const k = Math.min(1, maxW / w, maxH / h);
+  w = Math.max(MIN_CROP, w * k);
+  h = Math.max(MIN_CROP, h * k);
+  const x = hd.includes("w") ? ax - w : hd.includes("e") ? ax : ax - w / 2;
+  const y = hd.includes("n") ? ay - h : hd.includes("s") ? ay : ay - h / 2;
+  return { x, y, w, h };
+}
+function clamp(v, lo, hi) {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+// src/obsidian/edit-history.ts
+var import_commands2 = require("@codemirror/commands");
+var import_state2 = require("@codemirror/state");
+var import_view2 = require("@codemirror/view");
+var imageEdited = import_state2.StateEffect.define();
+var edits = /* @__PURE__ */ new Map();
+var next = 1;
+function recordEdit(view, path) {
+  for (const e of edits.values()) if (e.path === path) e.dead = true;
+  const token = next++;
+  edits.set(token, { path, edited: true, dead: false });
+  if (!view.dom.isConnected) return;
+  view.dispatch({ effects: imageEdited.of({ path, token }), annotations: import_commands2.isolateHistory.of("full") });
+}
+async function restoreByHand(f) {
+  const ok = await restoreBackup(f);
+  if (ok) {
+    for (const e of edits.values()) if (e.path === f.path && !e.dead) e.edited = !e.edited;
+  }
+  return ok;
+}
+function editHistory(fileOf) {
+  return [
+    // 撤销、重做时把这个效果原样带上（换图是互换，两个方向一样）
+    import_commands2.invertedEffects.of((tr) => tr.effects.filter((e) => e.is(imageEdited)).map((e) => imageEdited.of(e.value))),
+    import_view2.EditorView.updateListener.of((u) => {
+      for (const tr of u.transactions) {
+        const undo = tr.isUserEvent("undo");
+        const redo = tr.isUserEvent("redo");
+        if (!undo && !redo) continue;
+        for (const e of tr.effects) {
+          if (!e.is(imageEdited)) continue;
+          const s = edits.get(e.value.token);
+          const f = fileOf(s?.path ?? e.value.path);
+          if (!s || s.dead || !f || s.edited === redo) continue;
+          s.edited = redo;
+          void restoreBackup(f);
+        }
+      }
+    })
+  ];
+}
+function renameEdits(oldPath, newPath) {
+  for (const e of edits.values()) if (e.path === oldPath) e.path = newPath;
+}
+
+// src/obsidian/edit-modal.ts
+var HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
+function paintXform(ctx, img, W, H, xf) {
+  const T = turnedSize(W, H, xf.rot);
+  ctx.translate(T.w / 2, T.h / 2);
+  ctx.scale(xf.flipH ? -1 : 1, xf.flipV ? -1 : 1);
+  ctx.rotate(xf.rot * Math.PI / 2);
+  ctx.drawImage(img, -W / 2, -H / 2, W, H);
+}
+var EditModal = class extends import_obsidian9.Modal {
+  constructor(app, file, onDone) {
+    super(app);
+    this.file = file;
+    this.onDone = onDone;
+    this.img = null;
+    this.xf = { rot: 0, flipH: false, flipV: false };
+    this.crop = { x: 0, y: 0, w: 0, h: 0 };
+    this.ratio = null;
+    this.ratioKey = "free";
+    this.scale = 1;
+    this.ratioBtns = /* @__PURE__ */ new Map();
+    this.saving = false;
+    this.past = [];
+    this.future = [];
+    this.onResize = () => this.layout();
+  }
+  onOpen() {
+    this.modalEl.addClass("ggi-editor");
+    if (import_obsidian9.Platform.isMobile) this.modalEl.addClass("is-phone");
+    this.titleEl.setText(t.editImage);
+    const c = this.contentEl;
+    c.empty();
+    const bar = c.createDiv({ cls: "ggi-ed-bar" });
+    const ratios2 = [
+      ["free", t.ratioFree, null],
+      ["orig", t.ratioOrig, "orig"],
+      ["1:1", "1:1", 1],
+      ["4:3", "4:3", 4 / 3],
+      ["3:4", "3:4", 3 / 4],
+      ["16:9", "16:9", 16 / 9]
+    ];
+    const group = bar.createDiv({ cls: "ggi-ed-group" });
+    for (const [key2, label, r] of ratios2) {
+      const b = group.createEl("button", { cls: "ggi-ed-ratio", text: label, attr: { type: "button", "data-ratio": key2 } });
+      b.addEventListener("click", () => this.setRatio(key2, r));
+      this.ratioBtns.set(key2, b);
+    }
+    bar.createDiv({ cls: "ggi-tb-sep" });
+    const tool = (icon, label, run) => {
+      const b = bar.createEl("button", { cls: "clickable-icon ggi-ed-btn", attr: { type: "button", "aria-label": label } });
+      (0, import_obsidian9.setIcon)(b, icon);
+      (0, import_obsidian9.setTooltip)(b, label);
+      b.addEventListener("click", run);
+      return b;
+    };
+    tool("rotate-ccw", t.rotateLeft, () => this.rotate(-1));
+    tool("rotate-cw", t.rotateRight, () => this.rotate(1));
+    tool("flip-horizontal-2", t.flipH, () => this.flip("h"));
+    tool("flip-vertical-2", t.flipV, () => this.flip("v"));
+    bar.createDiv({ cls: "ggi-tb-sep" });
+    this.undoBtn = tool("undo-2", t.undo, () => this.undo());
+    this.redoBtn = tool("redo-2", t.redo, () => this.redo());
+    tool("refresh-ccw", t.reset, () => {
+      this.commit();
+      this.reset();
+    });
+    const stage = c.createDiv({ cls: "ggi-ed-stage" });
+    this.wrap = stage.createDiv({ cls: "ggi-ed-wrap" });
+    this.canvas = this.wrap.createEl("canvas", { cls: "ggi-ed-canvas" });
+    this.box = this.wrap.createDiv({ cls: "ggi-crop" });
+    for (const h of HANDLES) this.box.createDiv({ cls: `ggi-crop-h is-${h}`, attr: { "data-h": h } });
+    this.box.addEventListener("pointerdown", (e) => this.onDown(e));
+    const foot = c.createDiv({ cls: "ggi-ed-foot" });
+    this.sizeEl = foot.createDiv({ cls: "ggi-ed-size" });
+    const cancel = foot.createEl("button", { text: t.cancel, attr: { type: "button" } });
+    cancel.addEventListener("click", () => this.close());
+    const save2 = foot.createEl("button", { cls: "mod-cta", text: t.save, attr: { type: "button" } });
+    save2.addEventListener("click", () => void this.save());
+    const key = (mods, k, run) => {
+      this.scope.register(mods, k, (e) => {
+        e.preventDefault();
+        run();
+        return false;
+      });
+    };
+    key(["Mod"], "z", () => this.undo());
+    key(["Mod", "Shift"], "z", () => this.redo());
+    key(["Mod"], "y", () => this.redo());
+    this.scope.register([], "Enter", (e) => {
+      e.preventDefault();
+      void this.save();
+      return false;
+    });
+    this.markRatio();
+    window.addEventListener("resize", this.onResize);
+    loadImage(this.app, this.file).then(
+      (img) => {
+        this.img = img;
+        this.reset();
+        this.past = [];
+        this.future = [];
+        this.markHistory();
+      },
+      () => {
+        new import_obsidian9.Notice(t.loadFailed);
+        this.close();
+      }
+    );
+  }
+  onClose() {
+    window.removeEventListener("resize", this.onResize);
+    this.contentEl.empty();
+  }
+  /** 测试用：当前状态 */
+  state() {
+    return { xf: { ...this.xf }, crop: { ...this.crop }, ratio: this.ratioKey, scale: this.scale, undo: this.past.length, redo: this.future.length };
+  }
+  snap() {
+    return { xf: { ...this.xf }, crop: { ...this.crop }, ratio: this.ratio, ratioKey: this.ratioKey };
+  }
+  same(a, b) {
+    return JSON.stringify(a) === JSON.stringify(b);
+  }
+  /** 改动之前调用：记一步 */
+  commit() {
+    if (!this.img) return;
+    this.past.push(this.snap());
+    if (this.past.length > 200) this.past.shift();
+    this.future = [];
+    this.markHistory();
+  }
+  apply(s) {
+    this.xf = { ...s.xf };
+    this.crop = { ...s.crop };
+    this.ratio = s.ratio;
+    this.ratioKey = s.ratioKey;
+    this.markRatio();
+    this.layout();
+    this.markHistory();
+  }
+  undo() {
+    const s = this.past.pop();
+    if (!s) return;
+    this.future.push(this.snap());
+    this.apply(s);
+  }
+  redo() {
+    const s = this.future.pop();
+    if (!s) return;
+    this.past.push(this.snap());
+    this.apply(s);
+  }
+  markHistory() {
+    if (!this.undoBtn) return;
+    this.undoBtn.disabled = this.past.length === 0;
+    this.redoBtn.disabled = this.future.length === 0;
+  }
+  dims() {
+    const W = this.img?.naturalWidth ?? 1;
+    const H = this.img?.naturalHeight ?? 1;
+    return { W, H, T: turnedSize(W, H, this.xf.rot) };
+  }
+  reset() {
+    if (!this.img) return;
+    this.xf = { rot: 0, flipH: false, flipV: false };
+    const { T } = this.dims();
+    this.crop = { x: 0, y: 0, w: T.w, h: T.h };
+    this.ratio = null;
+    this.ratioKey = "free";
+    this.markRatio();
+    this.layout();
+  }
+  setRatio(key, r) {
+    if (!this.img) return;
+    this.commit();
+    const { W, H, T } = this.dims();
+    this.ratioKey = key;
+    this.ratio = r === "orig" ? this.xf.rot % 2 ? H / W : W / H : r;
+    if (this.ratio) this.crop = fitRatio(T.w, T.h, this.ratio);
+    this.markRatio();
+    this.layout();
+  }
+  markRatio() {
+    for (const [k, b] of this.ratioBtns) b.toggleClass("is-active", k === this.ratioKey);
+  }
+  rotate(dir) {
+    if (!this.img) return;
+    this.commit();
+    const { T } = this.dims();
+    this.crop = dir > 0 ? rotateRectCW(this.crop, T.w, T.h) : rotateRectCCW(this.crop, T.w, T.h);
+    const step = this.xf.flipH !== this.xf.flipV ? -dir : dir;
+    this.xf.rot = ((this.xf.rot + step) % 4 + 4) % 4;
+    if (this.ratio) this.ratio = 1 / this.ratio;
+    this.layout();
+  }
+  flip(axis) {
+    if (!this.img) return;
+    this.commit();
+    const { T } = this.dims();
+    if (axis === "h") {
+      this.xf.flipH = !this.xf.flipH;
+      this.crop = flipRectH(this.crop, T.w);
+    } else {
+      this.xf.flipV = !this.xf.flipV;
+      this.crop = flipRectV(this.crop, T.h);
+    }
+    this.layout();
+  }
+  /** 按舞台大小重画预览、放裁剪框 */
+  layout() {
+    if (!this.img) return;
+    const stage = this.wrap.parentElement;
+    const { W, H, T } = this.dims();
+    const sw = Math.max(50, stage.clientWidth - 32);
+    const sh = Math.max(50, stage.clientHeight - 32);
+    this.scale = Math.min(sw / T.w, sh / T.h, 2);
+    const dw = Math.round(T.w * this.scale);
+    const dh = Math.round(T.h * this.scale);
+    const dpr = window.devicePixelRatio || 1;
+    this.canvas.width = Math.round(dw * dpr);
+    this.canvas.height = Math.round(dh * dpr);
+    this.canvas.style.width = `${dw}px`;
+    this.canvas.style.height = `${dh}px`;
+    this.wrap.style.width = `${dw}px`;
+    this.wrap.style.height = `${dh}px`;
+    const ctx = this.canvas.getContext("2d");
+    if (ctx) {
+      ctx.setTransform(this.scale * dpr, 0, 0, this.scale * dpr, 0, 0);
+      ctx.imageSmoothingQuality = "high";
+      paintXform(ctx, this.img, W, H, this.xf);
+    }
+    this.placeBox();
+  }
+  placeBox() {
+    const s = this.scale;
+    const r = this.crop;
+    this.box.style.left = `${r.x * s}px`;
+    this.box.style.top = `${r.y * s}px`;
+    this.box.style.width = `${r.w * s}px`;
+    this.box.style.height = `${r.h * s}px`;
+    const c = round(r);
+    this.sizeEl.setText(`${c.w} \xD7 ${c.h}`);
+  }
+  onDown(e) {
+    if (!this.img || e.button !== 0) return;
+    e.preventDefault();
+    const target = e.target;
+    const hd = target.dataset.h;
+    const start = { ...this.crop };
+    const before = this.snap();
+    const x0 = e.clientX;
+    const y0 = e.clientY;
+    const { T } = this.dims();
+    target.setPointerCapture(e.pointerId);
+    const move = (ev) => {
+      const dx = (ev.clientX - x0) / this.scale;
+      const dy = (ev.clientY - y0) / this.scale;
+      this.crop = hd ? resizeRect(start, hd, dx, dy, T.w, T.h, this.ratio) : moveRect(start, dx, dy, T.w, T.h);
+      this.placeBox();
+    };
+    const up = () => {
+      if (!this.same(before, this.snap())) {
+        this.past.push(before);
+        this.future = [];
+        this.markHistory();
+      }
+      target.removeEventListener("pointermove", move);
+      target.removeEventListener("pointerup", up);
+      target.removeEventListener("pointercancel", up);
+    };
+    target.addEventListener("pointermove", move);
+    target.addEventListener("pointerup", up);
+    target.addEventListener("pointercancel", up);
+  }
+  async save() {
+    if (!this.img || this.saving) return;
+    const { W, H, T } = this.dims();
+    const c = round(this.crop);
+    const same = this.xf.rot === 0 && !this.xf.flipH && !this.xf.flipV && c.x <= 0 && c.y <= 0 && c.w >= T.w && c.h >= T.h;
+    if (same) return this.close();
+    this.saving = true;
+    try {
+      const out = createEl("canvas");
+      out.width = Math.max(1, c.w);
+      out.height = Math.max(1, c.h);
+      const ctx = out.getContext("2d");
+      ctx.imageSmoothingQuality = "high";
+      ctx.translate(-c.x, -c.y);
+      paintXform(ctx, this.img, W, H, this.xf);
+      const bytes = await canvasBytes(out, mimeOf(this.file.extension));
+      await overwriteKeepingTrash(this.app, this.file, bytes, (old) => putBackup(this.file, old));
+      this.close();
+      this.onDone?.();
+      savedNotice(this.file);
+    } catch (err) {
+      console.error("[gogoga-image] save failed", err);
+      new import_obsidian9.Notice(t.saveFailed);
+      this.saving = false;
+    }
+  }
+};
+async function quickRotate(app, f, dir) {
+  try {
+    const img = await loadImage(app, f);
+    const W = img.naturalWidth;
+    const H = img.naturalHeight;
+    const xf = { rot: dir > 0 ? 1 : 3, flipH: false, flipV: false };
+    const T = turnedSize(W, H, xf.rot);
+    const out = createEl("canvas");
+    out.width = T.w;
+    out.height = T.h;
+    const ctx = out.getContext("2d");
+    ctx.imageSmoothingQuality = "high";
+    paintXform(ctx, img, W, H, xf);
+    const bytes = await canvasBytes(out, mimeOf(f.extension));
+    await overwriteKeepingTrash(app, f, bytes, (old) => putBackup(f, old));
+    return true;
+  } catch (err) {
+    console.error("[gogoga-image] rotate failed", err);
+    new import_obsidian9.Notice(t.saveFailed);
+    return false;
+  }
+}
+function savedNotice(f) {
+  const frag = createFragment();
+  const box = frag.createDiv({ cls: "ggi-saved" });
+  box.createSpan({ text: t.editSaved });
+  const btn = box.createEl("button", { cls: "mod-cta ggi-saved-undo", text: t.undo, attr: { type: "button" } });
+  const n = new import_obsidian9.Notice(frag, 8e3);
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    n.hide();
+    void restoreByHand(f).then((ok) => new import_obsidian9.Notice(ok ? t.restored : t.restoreFailed));
+  });
+  return n;
+}
+
+// src/obsidian/perspective-modal.ts
+var import_obsidian11 = require("obsidian");
+
+// src/core/perspective.ts
+var dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function outputSize(q) {
+  const w = (dist(q[0], q[1]) + dist(q[3], q[2])) / 2;
+  const h = (dist(q[0], q[3]) + dist(q[1], q[2])) / 2;
+  return { w: Math.max(1, Math.round(w)), h: Math.max(1, Math.round(h)) };
+}
+function homography(w, h, q) {
+  const src = [
+    { x: 0, y: 0 },
+    { x: w, y: 0 },
+    { x: w, y: h },
+    { x: 0, y: h }
+  ];
+  const A = [];
+  const B = [];
+  for (let i = 0; i < 4; i++) {
+    const { x, y } = src[i];
+    const { x: u, y: v } = q[i];
+    A.push([x, y, 1, 0, 0, 0, -x * u, -y * u]);
+    B.push(u);
+    A.push([0, 0, 0, x, y, 1, -x * v, -y * v]);
+    B.push(v);
+  }
+  return solve(A, B);
+}
+function solve(A, B) {
+  const n = B.length;
+  const M = A.map((row, i) => [...row, B[i]]);
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    if (Math.abs(M[p][c]) < 1e-12) return null;
+    [M[c], M[p]] = [M[p], M[c]];
+    for (let r = 0; r < n; r++) {
+      if (r === c) continue;
+      const k = M[r][c] / M[c][c];
+      if (k === 0) continue;
+      for (let j = c; j <= n; j++) M[r][j] -= k * M[c][j];
+    }
+  }
+  return M.map((row, i) => row[n] / row[i]);
+}
+function mapPoint(H, x, y) {
+  const z = H[6] * x + H[7] * y + 1;
+  return { x: (H[0] * x + H[1] * y + H[2]) / z, y: (H[3] * x + H[4] * y + H[5]) / z };
+}
+function validQuad(q) {
+  let sign = 0;
+  for (let i = 0; i < 4; i++) {
+    const a = q[i];
+    const b = q[(i + 1) % 4];
+    const c = q[(i + 2) % 4];
+    const cross = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
+    if (Math.abs(cross) < 1e-6) return false;
+    const s = Math.sign(cross);
+    if (sign === 0) sign = s;
+    else if (s !== sign) return false;
+  }
+  if (sign < 0) return false;
+  const { w, h } = outputSize(q);
+  return w >= 8 && h >= 8;
+}
+function warp(src, sw, sh, q, w, h) {
+  const out = new Uint8ClampedArray(w * h * 4);
+  const H = homography(w, h, q);
+  if (!H) return out;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const p = mapPoint(H, x + 0.5, y + 0.5);
+      const fx = p.x - 0.5;
+      const fy = p.y - 0.5;
+      const o = (y * w + x) * 4;
+      if (fx < -0.5 || fy < -0.5 || fx > sw - 0.5 || fy > sh - 0.5) continue;
+      const x0 = Math.max(0, Math.min(sw - 1, Math.floor(fx)));
+      const y0 = Math.max(0, Math.min(sh - 1, Math.floor(fy)));
+      const x1 = Math.min(sw - 1, x0 + 1);
+      const y1 = Math.min(sh - 1, y0 + 1);
+      const ax = Math.max(0, Math.min(1, fx - x0));
+      const ay = Math.max(0, Math.min(1, fy - y0));
+      const i00 = (y0 * sw + x0) * 4;
+      const i10 = (y0 * sw + x1) * 4;
+      const i01 = (y1 * sw + x0) * 4;
+      const i11 = (y1 * sw + x1) * 4;
+      for (let k = 0; k < 4; k++) {
+        const top = src[i00 + k] * (1 - ax) + src[i10 + k] * ax;
+        const bot = src[i01 + k] * (1 - ax) + src[i11 + k] * ax;
+        out[o + k] = top * (1 - ay) + bot * ay;
+      }
+    }
+  }
+  return out;
+}
+function defaultQuad(w, h) {
+  const ix = w * 0.08;
+  const iy = h * 0.08;
+  return [
+    { x: ix, y: iy },
+    { x: w - ix, y: iy },
+    { x: w - ix, y: h - iy },
+    { x: ix, y: h - iy }
+  ];
+}
+
+// src/obsidian/convert.ts
 var import_obsidian10 = require("obsidian");
-var IMAGE_EXT = /* @__PURE__ */ new Set(["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "avif", "heic", "heif", "tif", "tiff"]);
+var import_utif = __toESM(require_UTIF(), 1);
+
+// src/core/convert.ts
+var CONVERTIBLE = /* @__PURE__ */ new Set(["png", "bmp"]);
+var UNDISPLAYABLE = /* @__PURE__ */ new Set(["heic", "heif", "tif", "tiff"]);
+var NEVER = /* @__PURE__ */ new Set(["gif", "svg", "avif"]);
+function normExt(ext) {
+  const e = ext.toLowerCase().replace(/^\./, "");
+  return e === "jpeg" ? "jpg" : e === "tiff" ? "tif" : e === "heif" ? "heic" : e;
+}
+function extOfTarget(t2) {
+  return t2 === "jpeg" ? "jpg" : t2;
+}
+function mimeOfTarget(t2) {
+  return t2 === "jpeg" ? "image/jpeg" : t2 === "webp" ? "image/webp" : "image/png";
+}
+function isUndisplayable(ext) {
+  return UNDISPLAYABLE.has(normExt(ext));
+}
+function canProcess(ext) {
+  const e = normExt(ext);
+  return !NEVER.has(e) && (CONVERTIBLE.has(e) || UNDISPLAYABLE.has(e) || e === "jpg" || e === "webp");
+}
+function fitLimit(w, h, limit) {
+  const px = Math.floor(limit.px);
+  if (limit.mode === "off" || !(px > 0) || w <= 0 || h <= 0) return { w, h };
+  const side = limit.mode === "width" ? w : limit.mode === "height" ? h : Math.max(w, h);
+  if (side <= px) return { w, h };
+  const k = px / side;
+  return { w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(h * k)) };
+}
+function plan(ext, w, h, o) {
+  const e = normExt(ext);
+  if (!canProcess(e)) return { to: null, size: null };
+  const size = fitLimit(w, h, o.limit);
+  const resize = size.w !== w || size.h !== h ? size : null;
+  let to = null;
+  if (UNDISPLAYABLE.has(e)) to = o.target === "off" ? e === "heic" ? "jpg" : "png" : extOfTarget(o.target);
+  else if (o.target !== "off" && (CONVERTIBLE.has(e) || (e === "jpg" || e === "webp") && o.lossy)) {
+    const want = extOfTarget(o.target);
+    to = want === e ? null : want;
+  }
+  return { to, size: resize };
+}
+function legacyQuality(q) {
+  if (typeof q === "number" && q >= 1 && q <= 100) return Math.round(q);
+  return q === "low" ? 60 : q === "medium" ? 80 : 92;
+}
+function legacyTarget(v) {
+  return v === "jpeg" || v === "webp" || v === "png" ? v : "off";
+}
+
+// src/obsidian/convert.ts
+var MIME2 = { png: "image/png", jpg: "image/jpeg", webp: "image/webp", bmp: "image/bmp", gif: "image/gif", heic: "image/heic", tif: "image/tiff" };
+function buf(bytes) {
+  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+}
+async function decode(bytes, ext) {
+  const e = normExt(ext);
+  if (e === "tif") return decodeTiff(bytes);
+  if (e === "heic") return decodeHeic(bytes);
+  const img = await loadBytes(buf(bytes), MIME2[e] ?? "image/png");
+  return { src: img, w: img.naturalWidth, h: img.naturalHeight };
+}
+function decodeTiff(bytes) {
+  const ifds = import_utif.default.decode(buf(bytes));
+  let best = null;
+  for (const ifd of ifds) {
+    import_utif.default.decodeImage(buf(bytes), ifd);
+    if (!best || ifd.width * ifd.height > best.width * best.height) best = ifd;
+  }
+  if (!best || !best.width || !best.height) throw new Error("tiff decode failed");
+  const rgba = import_utif.default.toRGBA8(best);
+  const c = createEl("canvas");
+  c.width = best.width;
+  c.height = best.height;
+  const ctx = c.getContext("2d");
+  if (!ctx) throw new Error("no canvas");
+  ctx.putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, best.width * best.height * 4), best.width, best.height), 0, 0);
+  return { src: c, w: c.width, h: c.height };
+}
+async function decodeHeic(bytes) {
+  try {
+    const img = await loadBytes(buf(bytes), "image/heic");
+    if (img.naturalWidth) return { src: img, w: img.naturalWidth, h: img.naturalHeight };
+  } catch {
+  }
+  if (import_obsidian10.Platform.isDesktopApp) {
+    try {
+      const req = window.require;
+      const { nativeImage } = req("electron");
+      const fs = req("fs");
+      const os = req("os");
+      const path = req("path");
+      const tmp = path.join(os.tmpdir(), `gogoga-image-${Date.now()}-${Math.random().toString(36).slice(2)}.heic`);
+      fs.writeFileSync(tmp, bytes);
+      const out = tmp.replace(/\.heic$/, ".png");
+      try {
+        let png = null;
+        const ni = nativeImage.createFromPath(tmp);
+        if (!ni.isEmpty()) png = ni.toPNG();
+        else if (import_obsidian10.Platform.isMacOS) {
+          const cp = req("child_process");
+          await new Promise((ok, bad) => cp.execFile("/usr/bin/sips", ["-s", "format", "png", tmp, "--out", out], (err) => err ? bad(err) : ok()));
+          png = req("fs").readFileSync(out);
+        }
+        if (png) {
+          const img = await loadBytes(buf(png), "image/png");
+          return { src: img, w: img.naturalWidth, h: img.naturalHeight };
+        }
+      } finally {
+        for (const f of [tmp, out])
+          try {
+            fs.unlinkSync(f);
+          } catch {
+          }
+      }
+    } catch (err) {
+      console.warn("[gogoga-image] heic via nativeImage failed", err);
+    }
+  }
+  throw new Error(t.heicUnsupported);
+}
+function draw(d, w, h, whiteBg) {
+  const c = createEl("canvas");
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext("2d");
+  if (!ctx) throw new Error("no canvas");
+  if (whiteBg) {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, w, h);
+  }
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  let src = d.src;
+  let sw = d.w;
+  let sh = d.h;
+  while (sw / 2 > w && sh / 2 > h) {
+    const nw = Math.max(w, Math.round(sw / 2));
+    const nh = Math.max(h, Math.round(sh / 2));
+    const step = createEl("canvas");
+    step.width = nw;
+    step.height = nh;
+    const sc = step.getContext("2d");
+    if (!sc) break;
+    sc.imageSmoothingQuality = "high";
+    sc.drawImage(src, 0, 0, nw, nh);
+    src = step;
+    sw = nw;
+    sh = nh;
+  }
+  ctx.drawImage(src, 0, 0, w, h);
+  return c;
+}
+function encode(c, mime, quality) {
+  return new Promise((resolve, reject) => {
+    c.toBlob(
+      (b) => {
+        if (!b) return reject(new Error("encode failed"));
+        void b.arrayBuffer().then((a) => resolve(new Uint8Array(a)), reject);
+      },
+      mime,
+      mime === "image/png" ? void 0 : Math.max(0.01, Math.min(1, quality / 100))
+    );
+  });
+}
+function isFormat(b, ext) {
+  if (ext === "jpg") return b[0] === 255 && b[1] === 216;
+  if (ext === "webp") return b[8] === 87 && b[9] === 69 && b[10] === 66 && b[11] === 80;
+  if (ext === "png") return b[0] === 137 && b[1] === 80;
+  return true;
+}
+async function convert(bytes, ext, o) {
+  const e = normExt(ext);
+  const same = { bytes, ext, changed: false };
+  const quick = plan(e, 1, 1, { ...o, limit: { mode: "off", px: 0 } });
+  if (!quick.to && o.limit.mode === "off") return same;
+  let d;
+  try {
+    d = await decode(bytes, e);
+  } catch (err) {
+    if (isUndisplayable(e)) throw err;
+    console.warn("[gogoga-image] decode failed, kept original", err);
+    return same;
+  }
+  const p = plan(e, d.w, d.h, o);
+  if (!p.to && !p.size) return same;
+  const outExt = p.to ?? (e === "bmp" ? "png" : e);
+  const target = outExt === "jpg" ? "jpeg" : outExt === "webp" ? "webp" : "png";
+  const size = p.size ?? { w: d.w, h: d.h };
+  const c = draw(d, size.w, size.h, target === "jpeg");
+  const out = await encode(c, mimeOfTarget(target), o.quality);
+  if (!isFormat(out, outExt)) {
+    if (isUndisplayable(e)) throw new Error("encode failed");
+    return same;
+  }
+  if (!p.size && !isUndisplayable(e) && out.byteLength >= bytes.byteLength) return same;
+  return { bytes: out, ext: outExt, w: size.w, h: size.h, changed: true };
+}
+
+// src/obsidian/perspective-modal.ts
+var SVG = "http://www.w3.org/2000/svg";
+var PerspectiveModal = class extends import_obsidian11.Modal {
+  constructor(app, file, onDone) {
+    super(app);
+    this.file = file;
+    this.onDone = onDone;
+    this.img = null;
+    this.quad = defaultQuad(1, 1);
+    this.scale = 1;
+    this.handles = [];
+    this.saving = false;
+    this.onResize = () => this.layout();
+  }
+  /** 测试用 */
+  state() {
+    return { quad: this.quad.map((p) => ({ ...p })), scale: this.scale, out: outputSize(this.quad), valid: validQuad(this.quad) };
+  }
+  /** 测试用：直接设四个点（原图像素） */
+  setQuad(q) {
+    this.quad = q.map((p) => ({ ...p }));
+    this.place();
+  }
+  onOpen() {
+    this.modalEl.addClass("ggi-editor", "ggi-persp");
+    if (import_obsidian11.Platform.isMobile) this.modalEl.addClass("is-phone");
+    this.titleEl.setText(t.perspective);
+    const c = this.contentEl;
+    c.createDiv({ cls: "ggi-persp-hint", text: t.perspectiveHint });
+    this.stage = c.createDiv({ cls: "ggi-ed-stage" });
+    this.wrap = this.stage.createDiv({ cls: "ggi-ed-wrap" });
+    this.canvas = this.wrap.createEl("canvas", { cls: "ggi-ed-canvas" });
+    this.svg = activeDocument.createElementNS(SVG, "svg");
+    this.svg.addClass("ggi-persp-svg");
+    this.poly = activeDocument.createElementNS(SVG, "polygon");
+    this.svg.appendChild(this.poly);
+    this.wrap.appendChild(this.svg);
+    for (let i = 0; i < 4; i++) {
+      const h = this.wrap.createDiv({ cls: "ggi-persp-h", attr: { "data-i": String(i) } });
+      h.addEventListener("pointerdown", (e) => this.drag(e, i));
+      this.handles.push(h);
+    }
+    const foot = c.createDiv({ cls: "ggi-ed-foot" });
+    this.sizeEl = foot.createDiv({ cls: "ggi-ed-size" });
+    const reset = foot.createEl("button", { text: t.reset, attr: { type: "button" } });
+    reset.addEventListener("click", () => {
+      if (!this.img) return;
+      this.quad = defaultQuad(this.img.naturalWidth, this.img.naturalHeight);
+      this.place();
+    });
+    foot.createEl("button", { text: t.cancel, attr: { type: "button" } }).addEventListener("click", () => this.close());
+    this.saveBtn = foot.createEl("button", { cls: "mod-cta", text: t.save, attr: { type: "button" } });
+    this.saveBtn.addEventListener("click", () => void this.save());
+    this.scope.register([], "Enter", (e) => {
+      e.preventDefault();
+      void this.save();
+      return false;
+    });
+    window.addEventListener("resize", this.onResize);
+    loadImage(this.app, this.file).then(
+      (img) => {
+        this.img = img;
+        this.quad = defaultQuad(img.naturalWidth, img.naturalHeight);
+        this.layout();
+      },
+      () => {
+        new import_obsidian11.Notice(t.loadFailed);
+        this.close();
+      }
+    );
+  }
+  onClose() {
+    window.removeEventListener("resize", this.onResize);
+    this.contentEl.empty();
+  }
+  layout() {
+    if (!this.img) return;
+    const W = this.img.naturalWidth;
+    const H = this.img.naturalHeight;
+    const sw = Math.max(50, this.stage.clientWidth - 32);
+    const sh = Math.max(50, this.stage.clientHeight - 32);
+    this.scale = Math.min(sw / W, sh / H, 2);
+    const dw = Math.round(W * this.scale);
+    const dh = Math.round(H * this.scale);
+    const dpr = window.devicePixelRatio || 1;
+    this.canvas.width = Math.round(dw * dpr);
+    this.canvas.height = Math.round(dh * dpr);
+    this.canvas.style.width = `${dw}px`;
+    this.canvas.style.height = `${dh}px`;
+    this.wrap.style.width = `${dw}px`;
+    this.wrap.style.height = `${dh}px`;
+    this.svg.setAttribute("viewBox", `0 0 ${dw} ${dh}`);
+    this.svg.setAttribute("width", String(dw));
+    this.svg.setAttribute("height", String(dh));
+    const ctx = this.canvas.getContext("2d");
+    if (ctx) {
+      ctx.setTransform(this.scale * dpr, 0, 0, this.scale * dpr, 0, 0);
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(this.img, 0, 0);
+    }
+    this.place();
+  }
+  place() {
+    const s = this.scale;
+    this.poly.setAttribute("points", this.quad.map((p) => `${p.x * s},${p.y * s}`).join(" "));
+    this.quad.forEach((p, i) => {
+      this.handles[i].style.left = `${p.x * s}px`;
+      this.handles[i].style.top = `${p.y * s}px`;
+    });
+    const ok = validQuad(this.quad);
+    this.wrap.toggleClass("is-invalid", !ok);
+    if (this.saveBtn) this.saveBtn.disabled = !ok;
+    const o = outputSize(this.quad);
+    this.sizeEl?.setText(ok ? `${o.w} \xD7 ${o.h}` : t.perspectiveInvalid);
+  }
+  drag(e, i) {
+    if (!this.img || e.button !== 0) return;
+    e.preventDefault();
+    const h = this.handles[i];
+    h.setPointerCapture(e.pointerId);
+    const W = this.img.naturalWidth;
+    const H = this.img.naturalHeight;
+    const r0 = this.wrap.getBoundingClientRect();
+    const move = (ev) => {
+      const x = Math.max(0, Math.min(W, (ev.clientX - r0.left) / this.scale));
+      const y = Math.max(0, Math.min(H, (ev.clientY - r0.top) / this.scale));
+      this.quad[i] = { x, y };
+      this.place();
+    };
+    const up = () => {
+      h.removeEventListener("pointermove", move);
+      h.removeEventListener("pointerup", up);
+      h.removeEventListener("pointercancel", up);
+    };
+    h.addEventListener("pointermove", move);
+    h.addEventListener("pointerup", up);
+    h.addEventListener("pointercancel", up);
+  }
+  async save() {
+    if (!this.img || this.saving || !validQuad(this.quad)) return;
+    this.saving = true;
+    this.saveBtn.setText(t.processing);
+    await new Promise((r) => window.setTimeout(r, 30));
+    try {
+      const W = this.img.naturalWidth;
+      const H = this.img.naturalHeight;
+      const src = createEl("canvas");
+      src.width = W;
+      src.height = H;
+      const sctx = src.getContext("2d");
+      sctx.drawImage(this.img, 0, 0);
+      const data = sctx.getImageData(0, 0, W, H).data;
+      const { w, h } = outputSize(this.quad);
+      const px = warp(data, W, H, this.quad, w, h);
+      const out = createEl("canvas");
+      out.width = w;
+      out.height = h;
+      const octx = out.getContext("2d");
+      const jpg = /^jpe?g$/i.test(this.file.extension);
+      if (jpg) {
+        octx.fillStyle = "#ffffff";
+        octx.fillRect(0, 0, w, h);
+        const tmp = createEl("canvas");
+        tmp.width = w;
+        tmp.height = h;
+        tmp.getContext("2d").putImageData(new ImageData(px, w, h), 0, 0);
+        octx.drawImage(tmp, 0, 0);
+      } else octx.putImageData(new ImageData(px, w, h), 0, 0);
+      const bytes = await encode(out, mimeOf(this.file.extension), 92);
+      await overwriteKeepingTrash(this.app, this.file, bytes, (old) => putBackup(this.file, old));
+      this.close();
+      this.onDone?.();
+      savedNotice(this.file);
+    } catch (err) {
+      console.error("[gogoga-image] perspective failed", err);
+      new import_obsidian11.Notice(t.saveFailed);
+      this.saving = false;
+      this.saveBtn.setText(t.save);
+    }
+  }
+};
+
+// src/obsidian/resize-modal.ts
+var import_obsidian12 = require("obsidian");
+var ResizeModal = class extends import_obsidian12.Modal {
+  constructor(app, file, onDone) {
+    super(app);
+    this.file = file;
+    this.onDone = onDone;
+    this.W = 0;
+    this.H = 0;
+    this.w = 0;
+    this.h = 0;
+    this.img = null;
+    this.saving = false;
+  }
+  /** 测试用 */
+  state() {
+    return { W: this.W, H: this.H, w: this.w, h: this.h };
+  }
+  onOpen() {
+    this.modalEl.addClass("ggi-resize");
+    this.titleEl.setText(t.resizeTitle);
+    const c = this.contentEl;
+    this.info = c.createDiv({ cls: "ggi-resize-info", text: t.loading });
+    const row = new import_obsidian12.Setting(c).setName(t.resizeSize).setClass("ggi-resize-row");
+    row.addText((tx) => {
+      this.wIn = tx.inputEl;
+      tx.inputEl.type = "number";
+      tx.inputEl.addClass("ggi-resize-w");
+      tx.onChange((v) => this.setW(Number(v), false));
+    });
+    row.controlEl.createSpan({ cls: "ggi-resize-x", text: "\xD7" });
+    row.addText((tx) => {
+      this.hIn = tx.inputEl;
+      tx.inputEl.type = "number";
+      tx.inputEl.addClass("ggi-resize-h");
+      tx.onChange((v) => this.setH(Number(v)));
+    });
+    const pct = new import_obsidian12.Setting(c).setName(t.resizePercent);
+    for (const p of [25, 50, 75]) pct.addButton((b) => b.setButtonText(`${p}%`).onClick(() => this.setW(Math.round(this.W * p / 100), true)));
+    const foot = c.createDiv({ cls: "ggi-resize-foot" });
+    foot.createEl("button", { text: t.cancel, attr: { type: "button" } }).addEventListener("click", () => this.close());
+    foot.createEl("button", { cls: "mod-cta ggi-resize-save", text: t.save, attr: { type: "button" } }).addEventListener("click", () => void this.save());
+    this.scope.register([], "Enter", (e) => {
+      e.preventDefault();
+      void this.save();
+      return false;
+    });
+    loadImage(this.app, this.file).then(
+      (img) => {
+        this.img = img;
+        this.W = this.w = img.naturalWidth;
+        this.H = this.h = img.naturalHeight;
+        this.info.setText(t.resizeOriginal(this.W, this.H));
+        this.sync(true);
+      },
+      () => {
+        new import_obsidian12.Notice(t.loadFailed);
+        this.close();
+      }
+    );
+  }
+  onClose() {
+    this.contentEl.empty();
+  }
+  sync(both) {
+    if (both || activeDocument.activeElement !== this.wIn) this.wIn.value = String(this.w);
+    if (both || activeDocument.activeElement !== this.hIn) this.hIn.value = String(this.h);
+  }
+  setW(v, both) {
+    if (!this.W || !(v > 0)) return;
+    this.w = Math.min(this.W, Math.round(v));
+    this.h = Math.max(1, Math.round(this.w * this.H / this.W));
+    this.sync(both);
+  }
+  setH(v) {
+    if (!this.H || !(v > 0)) return;
+    this.h = Math.min(this.H, Math.round(v));
+    this.w = Math.max(1, Math.round(this.h * this.W / this.H));
+    this.sync(false);
+  }
+  async save() {
+    if (!this.img || this.saving) return;
+    if (this.w >= this.W && this.h >= this.H) return this.close();
+    this.saving = true;
+    try {
+      const c = draw({ src: this.img, w: this.W, h: this.H }, this.w, this.h, /^jpe?g$/i.test(this.file.extension));
+      const bytes = await encode(c, mimeOf(this.file.extension), 92);
+      await overwriteKeepingTrash(this.app, this.file, bytes, (old) => putBackup(this.file, old));
+      this.close();
+      this.onDone?.();
+      savedNotice(this.file);
+    } catch (err) {
+      console.error("[gogoga-image] resize failed", err);
+      new import_obsidian12.Notice(t.saveFailed);
+      this.saving = false;
+    }
+  }
+};
+
+// src/obsidian/widget.ts
+var import_obsidian14 = require("obsidian");
+
+// src/obsidian/origins.ts
+var import_obsidian13 = require("obsidian");
+
+// src/core/remote.ts
+var MD_IMG = /!\[((?:\\.|[^\]\\\n])*)\]\(\s*(<[^>\n]+>|[^\s)]+)(?:\s+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?\s*\)/g;
+function codeRanges(text) {
+  const out = [];
+  const fence = /^( {0,3})(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^\1?\2[ \t]*$|$(?![\s\S]))/gm;
+  for (let m; m = fence.exec(text); ) out.push([m.index, m.index + m[0].length]);
+  const inline = /(`+)[^`\n][\s\S]*?\1/g;
+  for (let m; m = inline.exec(text); ) {
+    const at = m.index;
+    if (!out.some(([a, b]) => at >= a && at < b)) out.push([at, at + m[0].length]);
+  }
+  return out;
+}
+function isRemote(url) {
+  return /^https?:\/\//i.test(url) || /^data:image\//i.test(url);
+}
+function findRemote(text, from = 0, to = text.length) {
+  const code = codeRanges(text);
+  const out = [];
+  MD_IMG.lastIndex = 0;
+  for (let m; m = MD_IMG.exec(text); ) {
+    const a = m.index;
+    const b = a + m[0].length;
+    if (a < from || b > to) continue;
+    if (code.some(([x, y]) => a >= x && a < y)) continue;
+    let url = m[2];
+    if (url.startsWith("<")) url = url.slice(1, -1);
+    if (!isRemote(url)) continue;
+    out.push({ from: a, to: b, alt: m[1].replace(/\\(.)/g, "$1"), url });
+  }
+  return out;
+}
+function sniffExt(b) {
+  const at = (i, ...xs) => xs.every((x, k) => b[i + k] === x);
+  if (b.length < 12) return null;
+  if (at(0, 137, 80, 78, 71)) return "png";
+  if (at(0, 255, 216, 255)) return "jpg";
+  if (at(0, 71, 73, 70, 56)) return "gif";
+  if (at(0, 82, 73, 70, 70) && at(8, 87, 69, 66, 80)) return "webp";
+  if (at(0, 66, 77)) return "bmp";
+  if (at(4, 102, 116, 121, 112) && (at(8, 97, 118, 105, 102) || at(8, 97, 118, 105, 115))) return "avif";
+  const head = new TextDecoder().decode(b.subarray(0, Math.min(b.length, 1024))).trimStart().toLowerCase();
+  if (head.startsWith("<svg") || head.startsWith("<?xml") && head.includes("<svg")) return "svg";
+  return null;
+}
+function nameFromUrl(url) {
+  if (/^data:/i.test(url)) return "image";
+  let p = url.replace(/[?#].*$/, "");
+  p = p.slice(p.lastIndexOf("/") + 1);
+  try {
+    p = decodeURIComponent(p);
+  } catch {
+  }
+  p = p.replace(/\.[a-z0-9]{2,5}$/i, "");
+  return p || "image";
+}
+function decodeDataUrl(url) {
+  const m = /^data:image\/[a-z0-9.+-]+(;[^,]*)?,(.*)$/is.exec(url);
+  if (!m) return null;
+  try {
+    if (m[1]?.includes("base64")) {
+      const s = atob(m[2].replace(/\s+/g, ""));
+      const out = new Uint8Array(s.length);
+      for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+      return out;
+    }
+    return new TextEncoder().encode(decodeURIComponent(m[2]));
+  } catch {
+    return null;
+  }
+}
+function mentions(text, path) {
+  const name = path.slice(path.lastIndexOf("/") + 1);
+  const cands = /* @__PURE__ */ new Set([name, encodeURI(name), name.replace(/ /g, "%20"), path, encodeURI(path)]);
+  for (const c of cands) if (c && text.includes(c)) return true;
+  return false;
+}
+function localAlias(alt) {
+  const m = /^(.*?)\|?\s*(\d+(?:x\d+)?)\s*$/.exec(alt);
+  const width = m && (m[1] === "" || /\|\s*\d+(?:x\d+)?\s*$/.test(alt)) ? m[2] : null;
+  const rest = (width ? m[1] : alt).replace(/[[\]|]/g, " ").replace(/\s+/g, " ").trim();
+  if (rest && width) return `${rest}|${width}`;
+  return width ?? (rest || void 0);
+}
+function findOrigin(origins, linkPath2, filePath) {
+  if (filePath) return origins[filePath];
+  const want = linkPath2.replace(/^\/+/, "");
+  if (!want) return void 0;
+  if (origins[want]) return origins[want];
+  const hits = Object.keys(origins).filter((p) => p.endsWith("/" + want));
+  return hits.length === 1 ? origins[hits[0]] : void 0;
+}
+function remoteLink(alt, size, url) {
+  const text = [alt.replace(/[[\]]/g, " ").trim(), size].filter((x) => x).join("|");
+  const u = /[\s()<>]/.test(url) ? `<${url}>` : url;
+  return `![${text}](${u})`;
+}
+
+// src/obsidian/origins.ts
+var S4 = null;
+async function initOrigins(app, pluginDir) {
+  const file = (0, import_obsidian13.normalizePath)(`${pluginDir}/origins.json`);
+  S4 = { app, file, map: {} };
+  try {
+    if (await app.vault.adapter.exists(file)) S4.map = JSON.parse(await app.vault.adapter.read(file));
+  } catch (err) {
+    console.warn("[gogoga-image] origins unavailable", err);
+  }
+}
+function stopOrigins() {
+  S4 = null;
+}
+async function save() {
+  if (S4) await S4.app.vault.adapter.write(S4.file, JSON.stringify(S4.map));
+}
+async function recordOrigin(path, url) {
+  if (!S4 || !/^https?:\/\//i.test(url)) return;
+  S4.map[path] = url;
+  await save();
+}
+function originOf(linkPath2, file) {
+  return S4 ? findOrigin(S4.map, linkPath2, file?.path ?? null) : void 0;
+}
+async function renameOrigin(old, f) {
+  if (!S4 || !(old in S4.map)) return;
+  S4.map[f.path] = S4.map[old];
+  delete S4.map[old];
+  await save();
+}
+async function pruneOrigins() {
+  if (!S4) return 0;
+  const { app, map } = S4;
+  const dangling = /* @__PURE__ */ new Set();
+  for (const links of Object.values(app.metadataCache.unresolvedLinks)) for (const l of Object.keys(links)) dangling.add(l);
+  let n = 0;
+  for (const path of Object.keys(map)) {
+    if (app.vault.getAbstractFileByPath(path) instanceof import_obsidian13.TFile) continue;
+    const name = path.slice(path.lastIndexOf("/") + 1);
+    const linked = [...dangling].some((l) => l === path || l === name || path.endsWith("/" + l));
+    if (linked) continue;
+    delete map[path];
+    n++;
+  }
+  if (n) await save();
+  return n;
+}
+
+// src/obsidian/widget.ts
+function roots(view) {
+  return Array.from(view.contentDOM.querySelectorAll(":scope > .ggi-lp, :scope > .cm-line .ggi-lp-list"));
+}
+function docLines2(view) {
+  return expanded(view.state.doc).lines;
+}
+var DRAG_START = 6;
+var WidgetHost = class {
+  constructor(app, blocksOf) {
+    this.app = app;
+    this.heights = /* @__PURE__ */ new WeakMap();
+    /** 测试用：最近打开的编辑、标注弹窗 */
+    this.lastModal = null;
+    /** 标注的颜色、粗细（记在设置里） */
+    this.annotPrefs = () => ({ color: "#e5373b", size: 1 });
+    this.saveAnnotPrefs = () => void 0;
+    /** 下载一张网络图片存进库，把这篇笔记里指向它的链接换成本地图片（main 接上粘贴转存那套） */
+    this.localizeOne = () => Promise.resolve(false);
+    this.wheelW = /* @__PURE__ */ new WeakMap();
+    this.lastSource = null;
+    this.blocksOf = blocksOf;
+  }
+  /** 看大图时能切换的一组：这篇笔记里我们接管的所有图，按文件里的顺序（屏幕外没画出来的也算） */
+  gallery(view, p, idx) {
+    const path = this.path(view);
+    const items = [];
+    let index = 0;
+    for (const b of findBlocks(docLines2(view)))
+      b.imgs.forEach((im, i) => {
+        const src = imgSrc(this.app, im, path);
+        if (!src) return;
+        if (b.start === p.block.start && i === idx) index = items.length;
+        items.push({ src, alt: im.alt });
+      });
+    return { items, index };
+  }
+  /** 裁剪、旋转、翻转这张图 */
+  edit(view, p, idx) {
+    const f = imgFile(this.app, p.block.imgs[idx], this.path(view));
+    if (!canEdit(f)) return void new import_obsidian14.Notice(t.notEditable);
+    this.lastModal = new EditModal(this.app, f, () => recordEdit(view, f.path));
+    this.lastModal.open();
+  }
+  /** 改原图尺寸（文件变小，笔记里显示宽度不动） */
+  resizeOriginal(view, p, idx) {
+    const f = imgFile(this.app, p.block.imgs[idx], this.path(view));
+    if (!canEdit(f)) return void new import_obsidian14.Notice(t.notEditable);
+    this.lastModal = new ResizeModal(this.app, f, () => recordEdit(view, f.path));
+    this.lastModal.open();
+  }
+  /** 透视校正（拍斜的幻灯片、白板拉正） */
+  perspective(view, p, idx) {
+    const f = imgFile(this.app, p.block.imgs[idx], this.path(view));
+    if (!canEdit(f)) return void new import_obsidian14.Notice(t.notEditable);
+    this.lastModal = new PerspectiveModal(this.app, f, () => recordEdit(view, f.path));
+    this.lastModal.open();
+  }
+  /** 标注这张图：另存的新图换掉这一行的链接（排版不动） */
+  annotate(view, p, idx) {
+    const img = p.block.imgs[idx];
+    const f = imgFile(this.app, img, this.path(view));
+    if (!canEdit(f)) return void new import_obsidian14.Notice(t.notEditable);
+    this.lastModal = new AnnotateModal(this.app, f, this.annotPrefs(), (nf, created) => {
+      if (created) this.relink(view, img.line, img.raw, nf);
+      else {
+        recordEdit(view, nf.path);
+        savedNotice(nf);
+      }
+    }, (pr) => this.saveAnnotPrefs(pr));
+    this.lastModal.open();
+  }
+  /** 转存过的图换回原来的网络图片（本地文件不动；⌘Z 撤回） */
+  toRemote(view, line, raw, url) {
+    const before = docLines2(view);
+    const i = before[line] === raw ? line : before.indexOf(raw);
+    const img = i < 0 ? null : parseImgLine(raw, i);
+    if (!img) return;
+    const size = img.width !== void 0 ? String(img.width) + (img.height !== void 0 ? "x" + img.height : "") : "";
+    const after = before.slice();
+    after[i] = (img.prefix ?? "") + remoteLink(img.alt, size, url);
+    this.b.write(view, before, after);
+  }
+  relink(view, line, raw, nf) {
+    if (!view.dom.isConnected) return;
+    const before = docLines2(view);
+    let i = before[line] === raw ? line : before.indexOf(raw);
+    if (i < 0) return;
+    const img = parseImgLine(raw, i);
+    if (!img) return;
+    const after = before.slice();
+    after[i] = retargetImg(img, nf.name);
+    this.b.write(view, before, after);
+  }
+  bind(b) {
+    this.b = b;
+  }
+  /** 测试用：读编辑器里的选中状态 */
+  selectedOf(view) {
+    return view.state.field(this.b.selField, false) ?? null;
+  }
+  /** 测试用：最近几次点击走到了哪一步 */
+  heightOf(w) {
+    return this.heights.get(w) ?? -1;
+  }
+  /** 部件根元素在文档里对应哪块 */
+  posOf(view, root) {
+    let pos;
+    try {
+      pos = view.posAtDOM(root);
+    } catch {
+      return void 0;
+    }
+    return this.blocksOf(view).find((b) => b.from === pos);
+  }
+  rootOf(view, from) {
+    for (const el of roots(view)) {
+      try {
+        if (view.posAtDOM(el) === from) return el;
+      } catch {
+      }
+    }
+    return null;
+  }
+  figureOf(view, from) {
+    return this.rootOf(view, from)?.querySelector(".ggi-figure") ?? null;
+  }
+  path(view) {
+    return view.state.field(import_obsidian14.editorInfoField, false)?.file?.path ?? "";
+  }
+  /** 给新画出来的部件挂事件 */
+  attach(view, root, widget) {
+    root.addEventListener("pointerdown", closeMenus, true);
+    root.addEventListener("pointerdown", (e) => this.onDown(view, root, e));
+    root.addEventListener("mousedown", (e) => {
+      if (e.target.closest(".ggi-toolbar, .ggi-cap-input, .ggi-src")) return;
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    root.addEventListener("touchstart", (e) => e.stopPropagation(), { passive: true });
+    for (const type of ["mouseup", "click"])
+      root.addEventListener(type, (e) => {
+        if (e.target.closest(".ggi-cap-input, .ggi-src")) return;
+        e.stopPropagation();
+      });
+    root.addEventListener("dblclick", (e) => {
+      if (e.target.closest(".ggi-gap")) {
+        const p2 = this.posOf(view, root);
+        if (p2?.block.meta.cols) this.setMeta(view, p2, { cols: void 0 });
+        return;
+      }
+      const img = e.target.closest(".ggi-cell")?.querySelector("img");
+      if (!img || e.target.closest(".ggi-toolbar, .ggi-handle, .ggi-gap, .ggi-cap-input, .ggi-src")) return;
+      e.preventDefault();
+      const p = this.posOf(view, root);
+      openImageViewer(img, "ggi-lightbox", t.closeImage, void 0, p ? this.gallery(view, p, this.cellIndex(e.target)) : void 0);
+    });
+    root.addEventListener("contextmenu", (e) => {
+      const p = this.posOf(view, root);
+      if (!p) return;
+      e.preventDefault();
+      const idx = this.cellIndex(e.target);
+      this.b.select(view, p, idx);
+      this.menu(view, p, idx).showAtMouseEvent(e);
+    });
+    root.addEventListener("wheel", (e) => this.onWheel(view, root, e), { passive: false });
+    new ResizeObserver(() => {
+      if (root.isConnected) this.heights.set(widget, root.offsetHeight);
+    }).observe(root);
+  }
+  onWheel(view, root, e) {
+    if (!(e.metaKey || e.ctrlKey) || e.deltaY === 0) return;
+    const p = this.posOf(view, root);
+    if (!p || p.block.imgs.length !== 1) return;
+    const cell = root.querySelector(".ggi-cell");
+    const img = cell?.querySelector("img");
+    if (!cell || !img) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const line = p.block.list ? root.closest(".cm-line") : null;
+    const max = line ? line.getBoundingClientRect().right - parseFloat(getComputedStyle(line).paddingRight || "0") - img.getBoundingClientRect().left : root.getBoundingClientRect().width;
+    let st = this.wheelW.get(root);
+    if (!st) {
+      const w0 = img.getBoundingClientRect().width;
+      st = { w: w0, w0, timer: 0 };
+      this.wheelW.set(root, st);
+    }
+    const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    st.w = Math.max(32, Math.min(max, st.w * Math.exp(-dy * 15e-4)));
+    cell.style.setProperty("--ggi-w", `${Math.round(st.w)}px`);
+    cell.style.removeProperty("--ggi-h");
+    window.clearTimeout(st.timer);
+    const s = st;
+    s.timer = window.setTimeout(() => {
+      this.wheelW.delete(root);
+      if (Math.abs(s.w - s.w0) < 2 || !view.dom.isConnected) return;
+      const now = this.posOf(view, root);
+      if (!now || now.block.imgs.length !== 1) return;
+      const before = docLines2(view);
+      const img0 = now.block.imgs[0];
+      const after = [...before];
+      after[img0.line] = setImgWidth(img0, s.w);
+      this.b.write(view, before, after, void 0, { from: now.from, idx: 0 });
+    }, 400);
+  }
+  cellIndex(el) {
+    const c = el.closest(".ggi-cell");
+    return c ? Number(c.dataset.i) || 0 : 0;
+  }
+  /**
+   * 两块图片挨着（中间没有空行）时，点它们之间的缝：在下面这块前面插入一个空行，光标放进去（B 站反馈，像飞书）。
+   * 图片在笔记第一行时，点它上沿也一样。缝只在这两种时候显示（styles.css），这里再按原文确认一次
+   */
+  insertAbove(view, root, p, e) {
+    e.preventDefault();
+    const doc = view.state.doc;
+    const line = doc.lineAt(p.from);
+    if (line.from !== p.from) return;
+    const above = line.number > 1 ? doc.line(line.number - 1) : null;
+    if (above && (!root.previousElementSibling?.classList.contains("ggi-block") || above.text.trim() === "")) return;
+    view.dispatch({ changes: { from: p.from, insert: "\n" }, selection: { anchor: p.from }, userEvent: "input.image", scrollIntoView: false });
+    view.focus();
+  }
+  /** 按在图片块的空白处：左边空白放到前一行末尾、右边放到后一行开头；拖动时选文字 */
+  blankDown(view, root, p, e) {
+    if (e.pointerType === "touch") return;
+    e.preventDefault();
+    e.stopPropagation();
+    const fig = root.querySelector(".ggi-figure")?.getBoundingClientRect();
+    const len = view.state.doc.length;
+    const anchor = fig && e.clientX < fig.left ? p.block.list || p.from === 0 ? p.from : p.from - 1 : p.block.list || p.to >= len ? p.to : p.to + 1;
+    view.focus();
+    view.dispatch({ selection: { anchor }, userEvent: "select.pointer", scrollIntoView: false });
+    const doc = root.ownerDocument;
+    const x0 = e.clientX;
+    const y0 = e.clientY;
+    let dragging = false;
+    const move = (ev) => {
+      if (!dragging && Math.hypot(ev.clientX - x0, ev.clientY - y0) < DRAG_START) return;
+      dragging = true;
+      const head = view.posAtCoords({ x: ev.clientX, y: ev.clientY }, false);
+      view.dispatch({ selection: { anchor, head }, userEvent: "select.pointer", scrollIntoView: false });
+    };
+    const up = () => {
+      doc.removeEventListener("pointermove", move, true);
+      doc.removeEventListener("pointerup", up, true);
+      doc.removeEventListener("pointercancel", up, true);
+    };
+    doc.addEventListener("pointermove", move, true);
+    doc.addEventListener("pointerup", up, true);
+    doc.addEventListener("pointercancel", up, true);
+  }
+  onDown(view, root, e) {
+    const target = e.target;
+    if (target.closest(".ggi-toolbar, .ggi-cap-input, .ggi-src")) return;
+    if (e.button !== 0) return;
+    const p = this.posOf(view, root);
+    if (!p) return;
+    if (target.closest(".ggi-handle")) return this.resize(view, root, p, target.closest(".ggi-handle"), e);
+    if (target.closest(".ggi-gap")) return this.dragGap(view, root, p, target.closest(".ggi-gap"), e);
+    if (target.closest(".ggi-insert")) return this.insertAbove(view, root, p, e);
+    if (isBlank(target)) return this.blankDown(view, root, p, e);
+    const idx = this.cellIndex(target);
+    if (e.pointerType === "touch") {
+      const x0 = e.clientX;
+      const y0 = e.clientY;
+      const doc = root.ownerDocument;
+      const end = (ev) => {
+        doc.removeEventListener("pointerup", end, true);
+        doc.removeEventListener("pointercancel", end, true);
+        if (ev.type !== "pointerup" || Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) return;
+        const again = this.posOf(view, root);
+        if (!again) return;
+        view.focus();
+        this.b.select(view, again, idx);
+      };
+      doc.addEventListener("pointerup", end, true);
+      doc.addEventListener("pointercancel", end, true);
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    view.focus();
+    this.b.select(view, p, idx);
+    if (target.closest(".ggi-cell") && !p.block.list) this.maybeDrag(view, root, p, idx, e);
+  }
+  /** 按住图片拖：超过几像素才算拖，拖到别的图旁边并排、拖到两段之间挪位置 */
+  maybeDrag(view, root, p, idx, e) {
+    const doc = root.ownerDocument;
+    const x0 = e.clientX;
+    const y0 = e.clientY;
+    let ghost = null;
+    let mark = null;
+    let drop = null;
+    const img = root.querySelectorAll(".ggi-cell")[idx]?.querySelector("img");
+    const move = (ev) => {
+      if (!ghost) {
+        if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < DRAG_START) return;
+        ghost = doc.body.createDiv({ cls: "ggi-ghost" });
+        if (img) ghost.appendChild(img.cloneNode());
+        mark = doc.body.createDiv({ cls: "ggi-drop-mark" });
+        root.addClass("is-dragging");
+      }
+      ghost.style.setProperty("--x", `${ev.clientX}px`);
+      ghost.style.setProperty("--y", `${ev.clientY}px`);
+      drop = this.dropAt(view, p, idx, ev.clientX, ev.clientY);
+      showDrop(mark, drop);
+    };
+    const up = () => {
+      doc.removeEventListener("pointermove", move, true);
+      doc.removeEventListener("pointerup", up, true);
+      doc.removeEventListener("pointercancel", up, true);
+      doc.removeEventListener("keydown", key, true);
+      if (!ghost) return;
+      ghost.remove();
+      mark?.remove();
+      root.removeClass("is-dragging");
+      if (drop && drop.ok) this.applyDrop(view, p, idx, drop);
+    };
+    const key = (ev) => {
+      if (ev.key !== "Escape") return;
+      drop = null;
+      ev.preventDefault();
+      ev.stopPropagation();
+      up();
+    };
+    doc.addEventListener("pointermove", move, true);
+    doc.addEventListener("pointerup", up, true);
+    doc.addEventListener("pointercancel", up, true);
+    doc.addEventListener("keydown", key, true);
+  }
+  /** 鼠标在 (x, y) 时放下去会怎样 */
+  dropAt(view, src, srcIdx, x, y) {
+    const hit2 = view.dom.ownerDocument.elementFromPoint(x, y);
+    let cell = hit2?.closest(".ggi-lp:not(.ggi-lp-list) .ggi-cell") ?? null;
+    let beside = null;
+    if (!cell) {
+      const b = besideRow(view, x, y);
+      if (b) ({ cell, side: beside } = b);
+    }
+    if (cell) {
+      const root = cell.closest(".ggi-lp");
+      const dst = this.posOf(view, root);
+      if (!dst) return null;
+      const i = Number(cell.dataset.i) || 0;
+      const r = cell.getBoundingClientRect();
+      const side = beside ?? (x < r.left + r.width / 2 ? "before" : "after");
+      const same = dst.from === src.from;
+      const rowEl = cell.parentElement;
+      if (dst.block.imgs.length >= 2 && rowEl) {
+        const rr = rowEl.getBoundingClientRect();
+        const band = Math.min(28, rr.height / 4);
+        const where = y < rr.top + band ? "above" : y > rr.bottom - band ? "below" : null;
+        if (where) {
+          const rows = rowsOf(dst.block.meta, dst.block.imgs.length);
+          const row = rowOfImg(rows, i).r;
+          if (same) {
+            const rf = rowOfImg(rows, srcIdx).r;
+            const at2 = where === "above" ? row : row + 1;
+            if (rows[rf] === 1 && (at2 === rf || at2 === rf + 1)) return null;
+          }
+          const ok2 = same || dst.block.imgs.length < MAX_GRID;
+          const fig = rowEl.parentElement.getBoundingClientRect();
+          return { kind: "newrow", dst, r: row, where, ok: ok2, rect: { x: fig.left, y: where === "above" ? rr.top - 3 : rr.bottom + 1, w: fig.width, h: 3 } };
+        }
+      }
+      if (same && src.block.imgs.length === 1) return null;
+      if (same && (i === srcIdx || side === "after" && i === srcIdx - 1 || side === "before" && i === srcIdx + 1)) return null;
+      const ok = same || dst.block.imgs.length < MAX_ROW;
+      return { kind: "row", dst, i, side, ok, rect: { x: side === "before" ? r.left - 3 : r.right + 1, y: r.top, w: 3, h: r.height } };
+    }
+    const pos = view.posAtCoords({ x, y }, false);
+    const doc = view.state.doc;
+    let line = doc.lineAt(pos);
+    const coords = view.coordsAtPos(line.from);
+    if (coords && y > (coords.top + coords.bottom) / 2 && line.number < doc.lines) line = doc.line(line.number + 1);
+    const inBlock = this.blocksOf(view).find((b) => line.from > b.from && line.from <= b.to);
+    if (inBlock) line = doc.lineAt(inBlock.to < doc.length ? inBlock.to + 1 : inBlock.to);
+    const at = toExpanded(expanded(doc), line.number - 1);
+    const whole = src.block.imgs.length === 1;
+    const last = src.block.metaLine ?? src.block.end - 1;
+    if (whole && at >= src.block.start && at <= last + 1) return null;
+    const c = view.coordsAtPos(line.from);
+    const box = view.contentDOM.getBoundingClientRect();
+    if (!c) return null;
+    return { kind: "line", line: at, ok: true, rect: { x: box.left, y: c.top - 2, w: box.width, h: 3 } };
+  }
+  applyDrop(view, src, srcIdx, d) {
+    const before = docLines2(view);
+    let after;
+    if (d.kind === "row") after = joinRow(before, src.block.start, srcIdx, d.dst.block.start, d.i, d.side);
+    else if (d.kind === "newrow") after = newRow(before, src.block.start, srcIdx, d.dst.block.start, d.r, d.where);
+    else after = moveTo(before, src.block.start, srcIdx, d.line);
+    if (!after) return;
+    this.b.write(view, before, after);
+    const raw = src.block.imgs[srcIdx].raw;
+    const near = d.kind === "line" ? d.line : d.dst.block.start;
+    const blocks = this.blocksOf(view);
+    let best = null;
+    for (const p of blocks) {
+      p.block.imgs.forEach((img, i) => {
+        if (img.raw !== raw) return;
+        const dist2 = Math.abs(img.line - near);
+        if (!best || dist2 < best.dist) best = { p, i, dist: dist2 };
+      });
+    }
+    if (best) this.b.select(view, best.p, best.i);
+  }
+  /** 拖单图左右边改宽度；居中时两边一起变 */
+  resize(view, root, p, handle, e) {
+    e.preventDefault();
+    e.stopPropagation();
+    const cell = root.querySelector(".ggi-cell");
+    const img = cell?.querySelector("img");
+    if (!cell || !img) return;
+    const doc = root.ownerDocument;
+    const left = handle.hasClass("is-left") || handle.hasClass("is-tl") || handle.hasClass("is-bl");
+    const vy = handle.hasClass("is-tl") || handle.hasClass("is-tr") ? -1 : handle.hasClass("is-bl") || handle.hasClass("is-br") ? 1 : 0;
+    const center = root.hasClass("ggi-a-center") || root.hasClass("ggi-a-auto") && defaultAlign(root) === "center";
+    const box = img.getBoundingClientRect();
+    const w0 = box.width;
+    const ratio = box.height > 0 ? w0 / box.height : 1;
+    const line = p.block.list ? root.closest(".cm-line") : null;
+    const max = line ? line.getBoundingClientRect().right - parseFloat(getComputedStyle(line).paddingRight || "0") - img.getBoundingClientRect().left : root.getBoundingClientRect().width;
+    const x0 = e.clientX;
+    const y0 = e.clientY;
+    let w = w0;
+    root.addClass("is-resizing");
+    const move = (ev) => {
+      const byX = (ev.clientX - x0) * (left ? -1 : 1) * (center ? 2 : 1);
+      const byY = vy ? (ev.clientY - y0) * vy * ratio : 0;
+      const dx = Math.abs(byY) > Math.abs(byX) ? byY : byX;
+      w = Math.max(32, Math.min(max, w0 + dx));
+      cell.style.setProperty("--ggi-w", `${Math.round(w)}px`);
+      cell.style.removeProperty("--ggi-h");
+    };
+    const up = () => {
+      doc.removeEventListener("pointermove", move, true);
+      doc.removeEventListener("pointerup", up, true);
+      doc.removeEventListener("pointercancel", up, true);
+      root.removeClass("is-resizing");
+      if (Math.abs(w - w0) < 2) return;
+      const before = docLines2(view);
+      const img0 = p.block.imgs[0];
+      const after = [...before];
+      after[img0.line] = setImgWidth(img0, w);
+      this.b.write(view, before, after, void 0, { from: p.from, idx: 0 });
+    };
+    doc.addEventListener("pointermove", move, true);
+    doc.addEventListener("pointerup", up, true);
+    doc.addEventListener("pointercancel", up, true);
+  }
+  /** 拖并排两张图之间的缝：左右两张一大一小，各自整张按比例缩放（不裁切）；双击恢复等高排满 */
+  dragGap(view, root, p, gap, e) {
+    e.preventDefault();
+    e.stopPropagation();
+    const i = Number(gap.dataset.i);
+    const cells = Array.from(root.querySelectorAll(".ggi-cell"));
+    const widths2 = cells.map((c) => c.getBoundingClientRect().width);
+    const ratios2 = cells.map((c) => Number(c.dataset.ratio) || 1.5);
+    const rowEl = cells[i]?.parentElement;
+    const mine = cells.map((c) => c.parentElement === rowEl);
+    const sumR = ratios2.reduce((a, b, k) => a + (mine[k] ? b : 0), 0);
+    const rowOf = (k) => cells[k]?.parentElement;
+    const rowTotal = (arr, k) => arr.reduce((a, b, j) => a + (rowOf(j) === rowOf(k) ? b : 0), 0);
+    const doc = root.ownerDocument;
+    const x0 = e.clientX;
+    let next2 = widths2;
+    root.addClass("is-resizing");
+    rowEl?.addClass("has-cols");
+    const move = (ev) => {
+      const pair = widths2[i] + widths2[i + 1];
+      const a = Math.max(40, Math.min(pair - 40, widths2[i] + ev.clientX - x0));
+      next2 = [...widths2];
+      next2[i] = a;
+      next2[i + 1] = pair - a;
+      const total = next2.reduce((s, x, k) => s + (mine[k] ? x : 0), 0);
+      cells.forEach((c, k) => {
+        if (!mine[k]) return;
+        const grow = next2[k] / total * sumR;
+        c.style.setProperty("--ggi-grow", String(grow));
+        c.style.setProperty("--ggi-ar", String(ratios2[k]));
+      });
+    };
+    const up = () => {
+      doc.removeEventListener("pointermove", move, true);
+      doc.removeEventListener("pointerup", up, true);
+      doc.removeEventListener("pointercancel", up, true);
+      root.removeClass("is-resizing");
+      if (next2 === widths2) return;
+      this.setMeta(view, p, { cols: next2.map((x, k) => Math.round(x / rowTotal(next2, k) * 1e3) / 10) });
+    };
+    doc.addEventListener("pointermove", move, true);
+    doc.addEventListener("pointerup", up, true);
+    doc.addEventListener("pointercancel", up, true);
+  }
+  /** 整块重排（排成拼图、合并）：写回后选中这一块的第一张 */
+  restructure(view, fn) {
+    const before = docLines2(view);
+    const after = fn(before);
+    if (!after) return;
+    this.b.write(view, before, after);
+  }
+  /** 改注释字段（选中状态留着） */
+  setMeta(view, p, patch) {
+    const edit = editMeta(p.block, patch);
+    if (!edit) return;
+    const before = docLines2(view);
+    const sel = view.state.field(this.b.selField);
+    this.b.write(view, before, applyEdits(before, [edit]), void 0, { from: p.from, idx: sel?.from === p.from ? sel.idx : 0 });
+  }
+  /**
+   * 右键菜单：Obsidian 原生图片菜单的各项都保留（同样的文字、分组、顺序：复制图片、替换、移除、重置大小、
+   * 打开 / 重命名 / 别的插件挂在文件菜单上的项、删除图片），我们自己的项放在原生「图片」一组后面。
+   * 用的都是公开接口：handleLinkContextMenu（打开、重命名，并触发 file-menu）、promptForDeletion（按 Obsidian 的删除设置进回收站）
+   */
+  menu(view, p, idx) {
+    const m = new import_obsidian14.Menu();
+    m.addSections?.(["title", "image", "ggi-view", "ggi-edit", "ggi-layout"]);
+    const img = p.block.imgs[idx];
+    const sourcePath = this.path(view);
+    const file = imgFile(this.app, img, sourcePath);
+    const el = this.rootOf(view, p.from)?.querySelectorAll(".ggi-cell")[idx]?.querySelector("img");
+    const lines = () => docLines2(view);
+    if (el) m.addItem((i) => i.setSection("image").setTitle(obsidianText("interface.menu.copy-image", t.copyImage)).setIcon("lucide-copy").onClick(() => void copyImage(this.app, file, el)));
+    if (file) m.addItem((i) => i.setSection("image").setTitle(obsidianText("plugins.canvas.action-swap-file", t.swapImage)).setIcon("lucide-arrow-left-right").onClick(() => this.swap(view, img, sourcePath)));
+    m.addItem(
+      (i) => i.setSection("image").setTitle(obsidianText("editor.menu.remove-image", t.remove)).setIcon("lucide-image-minus").onClick(() => this.removeAt(view, img))
+    );
+    if (p.block.imgs.length === 1) {
+      m.addItem(
+        (i) => i.setSection("image").setTitle(obsidianText("editor.menu.reset-size", t.resetSize)).setIcon("lucide-rotate-ccw").setDisabled(img.width === void 0).onClick(() => {
+          if (img.width === void 0) return;
+          const before = lines();
+          const i0 = findLine(before, img);
+          if (i0 < 0) return;
+          const after = before.slice();
+          after[i0] = setImgWidth(img, null);
+          this.b.write(view, before, after, void 0, { from: p.from, idx });
+        })
+      );
+    }
+    if (el) m.addItem((i) => i.setSection("ggi-view").setTitle(t.view).setIcon("maximize-2").onClick(() => openImageViewer(el, "ggi-lightbox", t.closeImage, void 0, this.gallery(view, p, idx))));
+    m.addItem((i) => i.setSection("ggi-view").setTitle(t.showSource).setIcon("code").onClick(() => this.showSource(view, p)));
+    if (file)
+      m.addItem(
+        (i) => i.setSection("ggi-view").setTitle(t.copyBase64).setIcon("binary").onClick(() => void copyBase64(this.app, file).then((ok) => new import_obsidian14.Notice(ok ? t.copied : t.copyFailed)))
+      );
+    const web = !file && img.kind === "md" && /^https?:\/\//i.test(img.target) ? img.target : null;
+    if (web) {
+      m.addItem((i) => i.setSection("ggi-view").setTitle(t.copyImageLink).setIcon("link").onClick(() => void navigator.clipboard.writeText(web).then(() => new import_obsidian14.Notice(t.copied))));
+      const note = this.app.vault.getFileByPath(sourcePath);
+      if (note) m.addItem((i) => i.setSection("ggi-edit").setTitle(t.downloadImage).setIcon("download").onClick(() => void this.localizeOne(note, web)));
+    }
+    m.addItem(
+      (i) => i.setSection("ggi-view").setTitle(t.copyMarkdown).setIcon("file-code").onClick(() => {
+        void navigator.clipboard.writeText(p.block.imgs.length > 1 ? img.raw : view.state.sliceDoc(p.from, p.to)).then(() => new import_obsidian14.Notice(t.copied));
+      })
+    );
+    if (canEdit(file)) {
+      m.addItem((i) => i.setSection("ggi-edit").setTitle(t.editImage).setIcon("crop").onClick(() => this.edit(view, p, idx)));
+      for (const [dir, title, icon] of [[-1, t.rotateLeft, "rotate-ccw"], [1, t.rotateRight, "rotate-cw"]])
+        m.addItem(
+          (i) => i.setSection("ggi-edit").setTitle(title).setIcon(icon).onClick(() => void quickRotate(this.app, file, dir).then((ok) => ok && recordEdit(view, file.path)))
+        );
+      m.addItem((i) => i.setSection("ggi-edit").setTitle(t.annotate).setIcon("pencil-line").onClick(() => this.annotate(view, p, idx)));
+      m.addItem((i) => i.setSection("ggi-edit").setTitle(t.resizeTitle).setIcon("scaling").onClick(() => this.resizeOriginal(view, p, idx)));
+      m.addItem((i) => i.setSection("ggi-edit").setTitle(t.perspective).setIcon("scan").onClick(() => this.perspective(view, p, idx)));
+      if (hasBackup(file))
+        m.addItem(
+          (i) => i.setSection("ggi-edit").setTitle(t.restoreBefore).setIcon("history").onClick(
+            () => void restoreBackup(file).then((ok) => {
+              if (ok) recordEdit(view, file.path);
+              new import_obsidian14.Notice(ok ? t.restored : t.restoreFailed);
+            })
+          )
+        );
+    }
+    if (!p.block.list)
+      m.addItem(
+        (i) => i.setSection("ggi-layout").setTitle(t.invertDark).setIcon("contrast").setChecked(!!p.block.meta.inv).onClick(() => this.setMeta(view, p, { inv: p.block.meta.inv ? void 0 : true }))
+      );
+    if (p.block.meta.wrap) m.addItem((i) => i.setSection("ggi-layout").setTitle(t.unwrap).setIcon("pilcrow").onClick(() => this.setMeta(view, p, { wrap: void 0, n: void 0 })));
+    if (p.block.imgs.length > 1) {
+      m.addItem(
+        (i) => i.setSection("ggi-layout").setTitle(t.captionRow).setIcon("captions").onClick(() => {
+          const root = this.rootOf(view, p.from);
+          if (root) this.editCaption(view, root, p);
+        })
+      );
+      m.addItem(
+        (i) => i.setSection("ggi-layout").setTitle(t.splitOut).setIcon("ungroup").onClick(() => {
+          const before = lines();
+          const after = splitOut(before, p.block.start, idx);
+          if (after) this.b.write(view, before, after);
+        })
+      );
+    }
+    const n = p.block.imgs.length;
+    if (n >= 3) {
+      const now = rowsOf(p.block.meta, n);
+      for (const per of [2, 3, 4]) {
+        if (per >= n) continue;
+        const want = Array.from({ length: Math.ceil(n / per) }, (_v, k) => Math.min(per, n - k * per));
+        if (want.length === now.length && want.every((x, k) => x === now[k])) continue;
+        m.addItem((i) => i.setSection("ggi-layout").setTitle(t.gridPer(per)).setIcon("layout-grid").onClick(() => this.restructure(view, (ls) => arrange(ls, p.block.start, per))));
+      }
+    }
+    if (n >= 2 && n <= MAX_ROW && rowsOf(p.block.meta, n).length > 1)
+      m.addItem((i) => i.setSection("ggi-layout").setTitle(t.gridOneRow).setIcon("columns-3").onClick(() => this.restructure(view, (ls) => arrange(ls, p.block.start, MAX_ROW))));
+    if (!p.block.list && nextMergeable(lines(), p.block.start))
+      m.addItem((i) => i.setSection("ggi-layout").setTitle(mergeNextIsRow(lines(), p.block.start) ? t.mergeBelowRow : t.mergeBelow).setIcon(mergeNextIsRow(lines(), p.block.start) ? "columns-3" : "layout-grid").onClick(() => this.restructure(view, (ls) => mergeNext(ls, p.block.start))));
+    const origin = img.kind === "wiki" || !/^[a-z][a-z0-9+.-]*:/i.test(img.target) ? originOf(linkPath(img), file) : void 0;
+    if (origin) m.addItem((i) => i.setSection("ggi-layout").setTitle(t.backToRemote).setIcon("globe").onClick(() => this.toRemote(view, img.line, img.raw, origin)));
+    if (file) this.app.workspace.handleLinkContextMenu(m, file.path, sourcePath);
+    if (file) {
+      m.addItem(
+        (i) => i.setSection("danger").setTitle(obsidianText("editor.menu.delete-image", t.deleteImage)).setIcon("lucide-trash-2").setWarning(true).onClick(async () => {
+          if (await this.app.fileManager.promptForDeletion(file)) this.removeAt(view, img);
+        })
+      );
+    }
+    return m;
+  }
+  /** 去掉这张图的引用（并排里只去掉这一张）；按原文找它现在在哪一行（菜单弹出后笔记可能改过） */
+  removeAt(view, img) {
+    if (!view.dom.isConnected) return;
+    const before = docLines2(view);
+    const i = findLine(before, img);
+    if (i < 0) return;
+    const b = findBlocks(before).find((x) => i >= x.start && i < x.end);
+    if (!b) return;
+    const from = docLine(view.state.doc, b.start).from;
+    this.b.write(view, before, removeImg(before, b.start, i - b.start), { anchor: from });
+  }
+  /** 原生「替换」：选库里的另一张图，换掉这一行的链接（宽度、替代文字不变；链接格式按 Obsidian 的设置） */
+  swap(view, img, sourcePath) {
+    new ImagePicker(this.app, (f) => {
+      if (!view.dom.isConnected) return;
+      const before = docLines2(view);
+      const i = findLine(before, img);
+      if (i < 0) return;
+      const link = "!" + this.app.fileManager.generateMarkdownLink(f, sourcePath);
+      const fresh = parseImgLine(link, i);
+      if (!fresh) return;
+      const after = before.slice();
+      after[i] = renderImg({ ...fresh, alt: img.alt, width: img.width, height: img.height, prefix: img.prefix });
+      this.b.write(view, before, after);
+    }).open();
+  }
+  /** 按选中状态给部件加 / 去掉工具条、手柄；框选范围盖住的块加高亮 */
+  paint(view, sel, blocks) {
+    const main = view.state.selection.main;
+    for (const root of roots(view)) {
+      const p = this.posOf(view, root);
+      const on = !!p && !!sel && sel.from === p.from;
+      root.toggleClass("is-in-range", !!p && !main.empty && main.from <= p.from && main.to >= p.to);
+      const had = root.hasClass("is-selected");
+      const hadIdx = root.dataset.sel;
+      root.toggleClass("is-selected", on);
+      root.querySelectorAll(".ggi-cell").forEach((c, i) => c.toggleClass("is-selected", on && sel.idx === i));
+      if (on === had && (!on || hadIdx === String(sel.idx)) && (!on || root.querySelector(".ggi-toolbar"))) {
+        if (on) this.placeToolbar(view, root);
+        continue;
+      }
+      root.querySelectorAll(".ggi-toolbar, .ggi-handle, .ggi-gap").forEach((x) => x.remove());
+      delete root.dataset.sel;
+      if (!on || !p) continue;
+      root.dataset.sel = String(sel.idx);
+      this.toolbar(view, root, p);
+      this.handles(root, p);
+      this.placeToolbar(view, root);
+    }
+  }
+  /** 图片顶到编辑区上沿、上面放不下工具条：放到图片下面 */
+  placeToolbar(view, root) {
+    const bar = root.querySelector(".ggi-toolbar");
+    const fig = root.querySelector(".ggi-figure");
+    if (!bar || !fig) return;
+    const cells = root.querySelectorAll(".ggi-cell");
+    const cell = cells.length > 1 ? cells[Number(root.dataset.sel ?? 0)] : void 0;
+    if (!cell) {
+      bar.removeClass("is-at-cell");
+      const top = fig.getBoundingClientRect().top - bar.offsetHeight - 12;
+      bar.toggleClass("is-below", top < view.scrollDOM.getBoundingClientRect().top);
+      return;
+    }
+    const f = fig.getBoundingClientRect();
+    const c = cell.getBoundingClientRect();
+    const w = bar.offsetWidth;
+    const h = bar.offsetHeight;
+    const left = Math.max(0, Math.min(c.left + c.width / 2 - w / 2 - f.left, f.width - w));
+    const below = c.top - h - 12 < view.scrollDOM.getBoundingClientRect().top;
+    bar.addClass("is-at-cell");
+    bar.removeClass("is-below");
+    bar.style.left = `${left}px`;
+    bar.style.top = `${below ? c.bottom - f.top + 8 : c.top - f.top - h - 8}px`;
+  }
+  handles(root, p) {
+    const cells = Array.from(root.querySelectorAll(".ggi-cell"));
+    if (p.block.imgs.length === 1) {
+      const c = cells[0];
+      if (!c || c.hasClass("is-missing")) return;
+      c.createDiv({ cls: "ggi-handle is-left" });
+      c.createDiv({ cls: "ggi-handle is-right" });
+      for (const k of ["tl", "tr", "bl", "br"]) c.createDiv({ cls: `ggi-handle is-corner is-${k}` });
+      return;
+    }
+    cells.forEach((c, i) => {
+      if (c.nextElementSibling?.hasClass("ggi-cell") !== true) return;
+      const g = c.createDiv({ cls: "ggi-gap", attr: { "data-i": String(i) } });
+      (0, import_obsidian14.setTooltip)(g, t.resetCols, { placement: "top" });
+    });
+  }
+  toolbar(view, root, p) {
+    const bar = root.querySelector(".ggi-figure").createDiv({ cls: "ggi-toolbar" });
+    bar.addEventListener("mousedown", (e) => {
+      if (!e.target.closest("input")) e.preventDefault();
+      e.stopPropagation();
+    });
+    const meta = p.block.meta;
+    const row = p.block.imgs.length > 1;
+    const btn = (icon, label, on, run) => {
+      const b = bar.createEl("button", { cls: "ggi-tb-btn clickable-icon" + (on ? " is-active" : ""), attr: { "aria-label": label, type: "button" } });
+      (0, import_obsidian14.setIcon)(b, icon);
+      (0, import_obsidian14.setTooltip)(b, label, { placement: "top" });
+      b.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        run(ev);
+      });
+      return b;
+    };
+    const off = (icon, label) => {
+      const b = bar.createEl("button", { cls: "ggi-tb-btn clickable-icon is-disabled", attr: { "aria-label": label, "aria-disabled": "true", type: "button" } });
+      (0, import_obsidian14.setIcon)(b, icon);
+      (0, import_obsidian14.setTooltip)(b, `${label}\uFF1A${t.listNoLayout}`, { placement: "top" });
+      b.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        new import_obsidian14.Notice(t.listNoLayout);
+      });
+    };
+    if (p.block.list) {
+      off("align-left", t.alignLeft);
+      off("align-center", t.alignCenter);
+      off("align-right", t.alignRight);
+      bar.createDiv({ cls: "ggi-tb-sep" });
+      off("pilcrow-left", t.wrapLeft);
+      off("pilcrow-right", t.wrapRight);
+      bar.createDiv({ cls: "ggi-tb-sep" });
+      off("captions", t.caption);
+    }
+    const def = defaultAlign(root);
+    const curA = meta.a ?? def;
+    const align = (a) => () => {
+      if (!meta.wrap && a === curA) return;
+      this.setMeta(view, p, { a: a === def ? void 0 : a, wrap: void 0 });
+    };
+    if (!p.block.list) {
+      btn("align-left", t.alignLeft, !meta.wrap && curA === "left", align("left"));
+      btn("align-center", t.alignCenter, !meta.wrap && curA === "center", align("center"));
+      btn("align-right", t.alignRight, !meta.wrap && curA === "right", align("right"));
+    }
+    if (!row && !p.block.list) {
+      bar.createDiv({ cls: "ggi-tb-sep" });
+      const wrap = (w) => (ev) => {
+        if (meta.wrap === w) {
+          const m = new import_obsidian14.Menu();
+          m.addItem((i) => i.setTitle(t.unwrap).setIcon("pilcrow").onClick(() => this.setMeta(view, p, { wrap: void 0, n: void 0 })));
+          m.addSeparator();
+          m.addItem((i) => i.setTitle(t.wrapToHeading).setChecked(!meta.n).onClick(() => this.setMeta(view, p, { n: void 0 })));
+          for (const n of [1, 2, 3, 5]) m.addItem((i) => i.setTitle(t.wrapN(n)).setChecked(meta.n === n).onClick(() => this.setMeta(view, p, { n })));
+          m.showAtMouseEvent(ev);
+          return;
+        }
+        this.setMeta(view, p, { wrap: w, a: void 0 });
+      };
+      btn("pilcrow-left", t.wrapLeft, meta.wrap === "left", wrap("left"));
+      btn("pilcrow-right", t.wrapRight, meta.wrap === "right", wrap("right"));
+    }
+    const cur = view.state.field(this.b.selField)?.idx ?? 0;
+    if (!p.block.list) {
+      bar.createDiv({ cls: "ggi-tb-sep" });
+      if (row) btn("captions", t.captionCell, !!meta.caps?.[cur]?.trim(), () => this.editCaption(view, root, p, cur));
+      else btn("captions", t.caption, !!meta.cap, () => this.editCaption(view, root, p));
+    }
+    if (canEdit(imgFile(this.app, p.block.imgs[cur] ?? p.block.imgs[0], this.path(view)))) {
+      btn("crop", t.editImage, false, () => this.edit(view, p, cur));
+      btn("pencil-line", t.annotate, false, () => this.annotate(view, p, cur));
+    }
+    if (row && meta.cols) btn("columns-2", t.resetCols, false, () => this.setMeta(view, p, { cols: void 0 }));
+    btn("code", t.showSource, false, () => this.showSource(view, p));
+    btn("more-horizontal", t.more, false, (ev) => {
+      const sel = view.state.field(this.b.selField);
+      this.menu(view, p, sel?.from === p.from ? sel.idx : 0).showAtMouseEvent(ev);
+    });
+  }
+  /**
+   * 显示源码：这一块原地换成一个文字框（图片行 + 注释行原文），可以直接改。
+   * Esc、点别处都收起（⌘↩ 被 Obsidian 占了，只认 Ctrl+↩）：改过就写回（一步撤销），然后选中这张图；没改就直接变回图片。
+   */
+  showSource(view, p) {
+    const root = this.rootOf(view, p.from);
+    if (!root || root.querySelector(".ggi-src")) return;
+    const orig = view.state.sliceDoc(p.from, p.to);
+    root.addClass("is-source");
+    const ta = root.createEl("textarea", { cls: "ggi-src", attr: { spellcheck: "false", "aria-label": t.showSource } });
+    ta.value = orig;
+    const fit = () => {
+      ta.addClass("is-measuring");
+      const h = ta.scrollHeight;
+      ta.removeClass("is-measuring");
+      ta.setCssProps({ height: `${h + 2}px` });
+    };
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      const text = ta.value.replace(/\r\n?/g, "\n");
+      ta.remove();
+      root.removeClass("is-source");
+      if (!view.dom.isConnected) return;
+      const doc = view.state.doc.toString();
+      let from = view.state.sliceDoc(p.from, p.from + orig.length) === orig ? p.from : -1;
+      if (from < 0) {
+        const all = [];
+        for (let i = doc.indexOf(orig); i >= 0; i = doc.indexOf(orig, i + 1)) all.push(i);
+        from = all.length ? all.reduce((a, b2) => Math.abs(b2 - p.from) < Math.abs(a - p.from) ? b2 : a) : -1;
+      }
+      if (from < 0) return;
+      if (text !== orig) view.dispatch({ changes: { from, to: from + orig.length, insert: text }, userEvent: "input.image" });
+      const b = this.blocksOf(view).find((x) => x.from === from);
+      if (b) this.b.select(view, b, 0);
+      else view.dispatch({ selection: { anchor: Math.min(from + text.length, view.state.doc.length) } });
+      view.focus();
+    };
+    ta.addEventListener("input", fit);
+    ta.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.isComposing) return;
+      if (e.key === "Escape" || e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        finish();
+      }
+    });
+    for (const ev of ["pointerdown", "mousedown", "click", "dblclick", "contextmenu", "copy", "cut", "paste"]) ta.addEventListener(ev, (e) => e.stopPropagation());
+    ta.addEventListener("blur", () => window.setTimeout(finish, 0));
+    fit();
+    ta.focus();
+    ta.setSelectionRange(orig.indexOf("\n") < 0 ? orig.length : orig.indexOf("\n"), orig.indexOf("\n") < 0 ? orig.length : orig.indexOf("\n"));
+    this.lastSource = ta;
+  }
+  /** 在题注的位置放一个输入框：回车保存，Esc 取消，点别处也保存。cell 给了是并排里第几张图自己的题注 */
+  editCaption(view, root, p, cell) {
+    const fig = root.querySelector(".ggi-figure");
+    if (!fig || fig.querySelector(".ggi-cap-input")) return;
+    const n = p.block.imgs.length;
+    const own = cell !== void 0 && n > 1;
+    const caps = own ? p.block.meta.caps?.length === n ? [...p.block.meta.caps] : p.block.imgs.map(() => "") : [];
+    const cap = own ? fig.querySelector(`:scope > .ggi-caps > .ggi-cap[data-i="${cell}"]`) : fig.querySelector(":scope > .ggi-cap");
+    cap?.addClass("is-hidden");
+    const input = fig.createEl("input", { cls: "ggi-cap-input", attr: { type: "text", placeholder: own ? t.captionCellPlaceholder(cell + 1) : t.captionPlaceholder } });
+    if (own && cap) {
+      cap.after(input);
+      input.style.setProperty("--ggi-grow", cap.style.getPropertyValue("--ggi-grow"));
+    } else if (own && root.hasClass("ggi-grid")) {
+      const row = fig.querySelector(`:scope > .ggi-imgs > .ggi-cell[data-i="${cell}"]`)?.parentElement;
+      row?.after(input);
+    }
+    const old = own ? caps[cell] : p.block.meta.cap ?? "";
+    input.value = old;
+    let done = false;
+    const finish = (save2) => {
+      if (done) return;
+      done = true;
+      const v = input.value.trim();
+      input.remove();
+      cap?.removeClass("is-hidden");
+      if (save2 && v !== old.trim()) {
+        if (own) {
+          caps[cell] = v;
+          this.setMeta(view, p, { caps: caps.some((c) => c.trim()) ? caps : void 0 });
+        } else this.setMeta(view, p, { cap: v || void 0 });
+      }
+      view.focus();
+    };
+    input.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.isComposing) return;
+      if (e.key === "Enter") {
+        e.preventDefault();
+        finish(true);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        finish(false);
+      }
+    });
+    input.addEventListener("blur", () => finish(true));
+    input.addEventListener("mousedown", (e) => e.stopPropagation());
+    input.focus();
+    input.select();
+  }
+};
+function besideRow(view, x, y) {
+  const box = view.contentDOM.getBoundingClientRect();
+  if (x < box.left || x > box.right) return null;
+  for (const row of Array.from(view.dom.querySelectorAll(".ggi-lp:not(.ggi-lp-list) .ggi-imgs"))) {
+    const rr = row.getBoundingClientRect();
+    if (y < rr.top || y > rr.bottom) continue;
+    const cells = Array.from(row.querySelectorAll(":scope > .ggi-cell"));
+    if (!cells.length) continue;
+    const first = cells[0];
+    const last = cells[cells.length - 1];
+    if (x < first.getBoundingClientRect().left) return { cell: first, side: "before" };
+    if (x > last.getBoundingClientRect().right) return { cell: last, side: "after" };
+  }
+  return null;
+}
+function showDrop(mark, d) {
+  mark.toggleClass("is-hidden", !d);
+  if (!d) return;
+  mark.toggleClass("is-bad", !d.ok);
+  mark.style.setProperty("--x", `${d.rect.x}px`);
+  mark.style.setProperty("--y", `${d.rect.y}px`);
+  mark.style.setProperty("--w", `${d.rect.w}px`);
+  mark.style.setProperty("--h", `${d.rect.h}px`);
+  mark.setAttr("aria-label", d.ok ? "" : d.kind === "newrow" ? t.gridFull : t.rowFull);
+}
+function obsidianText(key, fallback) {
+  try {
+    const i18 = window.i18next;
+    const s = i18?.t(key);
+    if (typeof s === "string" && s && s !== key) return s;
+  } catch {
+  }
+  return fallback;
+}
+function findLine(lines, img) {
+  return lines[img.line] === img.raw ? img.line : lines.indexOf(img.raw);
+}
+var PICK_EXT = /* @__PURE__ */ new Set(["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "avif"]);
+var ImagePicker = class extends import_obsidian14.FuzzySuggestModal {
+  constructor(app, pick) {
+    super(app);
+    this.pick = pick;
+    this.setPlaceholder(t.swapPlaceholder);
+  }
+  getItems() {
+    return this.app.vault.getFiles().filter((f) => PICK_EXT.has(f.extension.toLowerCase()));
+  }
+  getItemText(f) {
+    return f.path;
+  }
+  onChooseItem(f) {
+    this.pick(f);
+  }
+};
+function closeMenus(e) {
+  const doc = e.target?.ownerDocument;
+  if (!doc?.body.querySelector(".menu")) return;
+  doc.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, view: doc.defaultView, clientX: e.clientX, clientY: e.clientY, button: e.button }));
+}
+async function copyImage(app, file, shown) {
+  try {
+    let blob = null;
+    if (file) {
+      const type = MIME3[file.extension.toLowerCase()] ?? "image/png";
+      const raw = new Blob([await app.vault.readBinary(file)], { type });
+      blob = type === "image/png" ? raw : await toPng(raw);
+    } else {
+      const img = shown.dataset.full && shown.getAttribute("src") !== shown.dataset.full ? await loadSrc(shown.dataset.full) : shown;
+      blob = await drawPng(img, img.naturalWidth, img.naturalHeight);
+    }
+    if (!blob) throw new Error("no blob");
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+    new import_obsidian14.Notice(t.copied);
+  } catch (e) {
+    console.error("gogoga-image: copy image failed", e);
+    new import_obsidian14.Notice(t.copyFailed);
+  }
+}
+var MIME3 = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", bmp: "image/bmp", svg: "image/svg+xml", avif: "image/avif" };
+async function toPng(blob) {
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = await loadSrc(url);
+    return await drawPng(img, img.naturalWidth || 1, img.naturalHeight || 1);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+async function drawPng(img, w, h) {
+  const c = createEl("canvas");
+  c.width = w;
+  c.height = h;
+  c.getContext("2d").drawImage(img, 0, 0, w, h);
+  return await new Promise((r) => c.toBlob(r, "image/png"));
+}
+function loadSrc(src) {
+  return new Promise((resolve, reject) => {
+    const im = new Image();
+    im.onload = () => resolve(im);
+    im.onerror = reject;
+    im.src = src;
+  });
+}
+function linkPath(img) {
+  let p = img.target.split("#")[0];
+  if (img.kind === "md")
+    try {
+      p = decodeURIComponent(p);
+    } catch {
+    }
+  return p;
+}
+function isBlank(el) {
+  return !!el.closest(".ggi-lp") && !el.closest(".ggi-figure, .ggi-insert, .ggi-toolbar, .ggi-handle, .ggi-gap, .ggi-src, .ggi-cap-input");
+}
+
+// src/obsidian/reading-menu.ts
+var IMAGE_EXT = /* @__PURE__ */ new Set(["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "avif", "heic", "tif", "tiff"]);
+function hit(app, e) {
+  const img = e.target?.closest?.("img");
+  if (!img?.instanceOf(HTMLImageElement)) return null;
+  const preview = img.closest(".markdown-reading-view .markdown-preview-view");
+  if (!preview) return null;
+  let found = null;
+  app.workspace.iterateAllLeaves((l) => {
+    if (!found && l.view instanceof import_obsidian15.MarkdownView && l.view.getMode() === "preview" && l.view.containerEl.contains(img)) found = l.view;
+  });
+  return found ? { img, view: found } : null;
+}
+function fileOfImg(app, img, sourcePath) {
+  const embed = img.closest(".internal-embed")?.getAttribute("src");
+  if (embed) {
+    const f = app.metadataCache.getFirstLinkpathDest(embed.split("#")[0], sourcePath);
+    if (f instanceof import_obsidian15.TFile) return f;
+  }
+  const src = (img.dataset.full || img.getAttribute("src") || "").split("?")[0];
+  if (!/^app:\/\//i.test(src)) return null;
+  for (const f of app.vault.getFiles()) {
+    if (!IMAGE_EXT.has(f.extension.toLowerCase())) continue;
+    if (app.vault.getResourcePath(f).split("?")[0] === src) return f;
+  }
+  return null;
+}
+function webUrl(img) {
+  const src = img.dataset.full || img.getAttribute("src") || "";
+  return /^https?:\/\//i.test(src) ? src : null;
+}
+function galleryOf(view, img) {
+  const all = Array.from(view.containerEl.querySelectorAll(".markdown-reading-view .markdown-preview-view img")).filter(
+    (x) => !x.closest(".callout-icon, .ggi-toolbar") && (x.getAttribute("src") || "") !== ""
+  );
+  const items = all.map((x) => ({ src: x.dataset.full || x.currentSrc || x.src, alt: x.alt }));
+  return { items, index: Math.max(0, all.indexOf(img)) };
+}
+function rerender(view) {
+  view.previewMode.rerender?.(true);
+}
+async function relinkAnnotated(app, note, old, nf, nth) {
+  let done = false;
+  await app.vault.process(note, (text) => {
+    const lines = text.split("\n");
+    let k = 0;
+    for (let i = 0; i < lines.length; i++) {
+      const img = parseImgLine(lines[i], i);
+      if (!img || imgFile(app, img, note.path) !== old) continue;
+      if (k++ !== nth) continue;
+      lines[i] = retargetImg(img, nf.name);
+      done = true;
+      break;
+    }
+    return done ? lines.join("\n") : text;
+  });
+  return done;
+}
+function buildMenu(host, img, view) {
+  const { app } = host;
+  const m = new import_obsidian15.Menu();
+  m.addSections?.(["title", "image", "ggi-view", "ggi-edit", "open", "action", "view", "info", "system", "", "danger"]);
+  const note = view.file;
+  const sourcePath = note?.path ?? "";
+  const file = fileOfImg(app, img, sourcePath);
+  const web = file ? null : webUrl(img);
+  m.addItem((i) => i.setSection("image").setTitle(obsidianText("interface.menu.copy-image", t.copyImage)).setIcon("lucide-copy").onClick(() => void copyImage(app, file, img)));
+  m.addItem((i) => i.setSection("ggi-view").setTitle(t.view).setIcon("maximize-2").onClick(() => openImageViewer(img, "ggi-lightbox", t.closeImage, void 0, galleryOf(view, img))));
+  if (file)
+    m.addItem(
+      (i) => i.setSection("ggi-view").setTitle(t.copyBase64).setIcon("binary").onClick(() => void copyBase64(app, file).then((ok) => new import_obsidian15.Notice(ok ? t.copied : t.copyFailed)))
+    );
+  if (web) {
+    m.addItem((i) => i.setSection("ggi-view").setTitle(t.copyImageLink).setIcon("link").onClick(() => void navigator.clipboard.writeText(web).then(() => new import_obsidian15.Notice(t.copied))));
+    if (note) m.addItem((i) => i.setSection("ggi-edit").setTitle(t.downloadImage).setIcon("download").onClick(() => void host.widgets.localizeOne(note, web)));
+  }
+  if (canEdit(file)) {
+    const after = () => rerender(view);
+    m.addItem((i) => i.setSection("ggi-edit").setTitle(t.editImage).setIcon("crop").onClick(() => new EditModal(app, file, after).open()));
+    for (const [dir, title, icon] of [[-1, t.rotateLeft, "rotate-ccw"], [1, t.rotateRight, "rotate-cw"]])
+      m.addItem(
+        (i) => i.setSection("ggi-edit").setTitle(title).setIcon(icon).onClick(() => void quickRotate(app, file, dir).then((ok) => ok && after()))
+      );
+    m.addItem(
+      (i) => i.setSection("ggi-edit").setTitle(t.annotate).setIcon("pencil-line").onClick(() => {
+        const same = Array.from(view.containerEl.querySelectorAll(".markdown-reading-view .markdown-preview-view img")).filter(
+          (x) => x === img || fileOfImg(app, x, sourcePath) === file
+        );
+        const nth = Math.max(0, same.indexOf(img));
+        new AnnotateModal(
+          app,
+          file,
+          host.widgets.annotPrefs(),
+          (nf, created) => {
+            if (created && note) void relinkAnnotated(app, note, file, nf, nth).then((ok) => ok ? void 0 : savedNotice(nf));
+            else {
+              savedNotice(nf);
+              after();
+            }
+          },
+          (pr) => host.widgets.saveAnnotPrefs(pr)
+        ).open();
+      })
+    );
+    m.addItem((i) => i.setSection("ggi-edit").setTitle(t.resizeTitle).setIcon("scaling").onClick(() => new ResizeModal(app, file, after).open()));
+    m.addItem((i) => i.setSection("ggi-edit").setTitle(t.perspective).setIcon("scan").onClick(() => new PerspectiveModal(app, file, after).open()));
+    if (hasBackup(file))
+      m.addItem(
+        (i) => i.setSection("ggi-edit").setTitle(t.restoreBefore).setIcon("history").onClick(
+          () => void restoreBackup(file).then((ok) => {
+            if (ok) after();
+            new import_obsidian15.Notice(ok ? t.restored : t.restoreFailed);
+          })
+        )
+      );
+  }
+  if (file) app.workspace.handleLinkContextMenu(m, file.path, sourcePath);
+  return m;
+}
+function readingMenuHandler(host) {
+  return (e) => {
+    if (!host.enabled()) return;
+    const h = hit(host.app, e);
+    if (!h) return;
+    e.preventDefault();
+    e.stopPropagation();
+    buildMenu(host, h.img, h.view).showAtMouseEvent(e);
+  };
+}
+
+// src/obsidian/click-view.ts
+var IMAGE_TAB = '.workspace-leaf-content[data-type="image"]';
+function clickViewHandler() {
+  return (e) => {
+    if (e.button !== 0 || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const el = e.target;
+    if (!el || el.tagName !== "IMG") return;
+    const img = el;
+    if (!img.currentSrc && !img.src) return;
+    const inPopover = !!img.closest(".hover-popover, .popover") && !img.closest(".cm-editor");
+    const inTab = !!img.closest(IMAGE_TAB);
+    if (!inPopover && !inTab) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openImageViewer(img, "ggi-lightbox", t.closeImage);
+  };
+}
+
+// src/obsidian/paste.ts
+var import_obsidian16 = require("obsidian");
+
+// src/core/insert.ts
+var ROW_MAX2 = 4;
+function buildInsert(links, o) {
+  if (links.length === 0) return [];
+  const cap = o.cap?.trim() || void 0;
+  if (links.length === 1) {
+    const meta = o.wrap ? { wrap: o.wrap, cap } : { a: o.a, cap };
+    const m = writeMeta(meta);
+    return m ? [links[0], m] : [links[0]];
+  }
+  const out = [];
+  for (let i = 0; i < links.length; i += MAX_GRID) {
+    const chunk = links.slice(i, i + MAX_GRID);
+    if (out.length) out.push("");
+    out.push(...chunk);
+    const n = chunk.length;
+    const meta = n >= 2 ? { row: n, a: o.a } : { a: o.a };
+    if (n > ROW_MAX2) meta.rows = chunkRows(n);
+    if (i + MAX_GRID >= links.length) meta.cap = cap;
+    const m = writeMeta(meta);
+    if (m) out.push(m);
+  }
+  return out;
+}
+function pastedLines(links, o) {
+  const sized = o.width > 0 ? links.map((l) => {
+    const img = parseImgLine(l);
+    return img ? renderImg({ ...img, width: o.width, height: void 0 }) : l;
+  }) : links;
+  return o.row && sized.length >= 2 ? buildInsert(sized, {}) : sized;
+}
+function joinPasted(real, line, ch, links, last) {
+  if (links.length === 0 || line < 0 || line >= real.length) return null;
+  const cur = real[line];
+  let target;
+  if (last !== void 0) target = last;
+  else if (cur.trim() === "") target = line - 1;
+  else if (ch >= cur.length) target = line;
+  else return null;
+  if (target < 0 || target >= real.length) return null;
+  const ex = expandInline(real);
+  const b = findBlocks(ex.lines).find((x) => ex.map[lastLine(x)] === target);
+  if (!b || b.list || b.meta.wrap) return null;
+  const start = ex.map[b.start];
+  for (let k = b.start + 1; k <= lastLine(b); k++) if (ex.map[k] === ex.map[k - 1]) return null;
+  const n0 = b.imgs.length;
+  const n = n0 + links.length;
+  if (n > MAX_GRID) return null;
+  const meta = { ...b.meta };
+  const rows = meta.rows ? [...meta.rows] : [n0];
+  for (let i = 0; i < links.length; i++) {
+    if (rows[rows.length - 1] < ROW_MAX2) rows[rows.length - 1]++;
+    else rows.push(1);
+  }
+  if (n0 === 1 && meta.cap) {
+    meta.caps = [meta.cap];
+    delete meta.cap;
+  }
+  if (meta.caps) meta.caps = [...meta.caps, ...links.map(() => "")];
+  meta.row = n;
+  if (rows.length > 1) meta.rows = rows;
+  else delete meta.rows;
+  delete meta.cols;
+  const text = writeMeta(meta);
+  if (text === null) return null;
+  return { from: start, to: target, lines: [...b.imgs.map((i) => i.raw), ...links, text] };
+}
+
+// src/obsidian/paste.ts
+var IMG_NAME = /\.(png|jpe?g|gif|webp|svg|bmp|avif|heic|heif|tiff?)$/i;
+var MAX_BYTES = 50 * 1024 * 1024;
+function extOf(f) {
+  const byMime = extOfMime(f.type);
+  if (byMime) return byMime;
+  const m = IMG_NAME.exec(f.name);
+  return m ? m[1].toLowerCase().replace("jpeg", "jpg").replace("tiff", "tif").replace("heif", "heic") : null;
+}
+async function saveFolder(o, note, date, ext) {
+  const noteFolder = note.parent && note.parent.path !== "/" ? note.parent.path : "";
+  const custom = renderFolder(o.folder(), { note: note.basename, noteFolder, date });
+  if (custom !== null) return custom;
+  return folderOf(await o.app.fileManager.getAvailablePathForAttachment(`image.${ext}`, note.path));
+}
+async function saveImage(o, raw, rawExt, orig, note, date) {
+  const { app } = o;
+  const { bytes, ext } = await convert(raw, rawExt, o.convert());
+  const folder = await saveFolder(o, note, date, ext);
+  await ensureFolder(app, folder);
+  const at = (b) => folder ? `${folder}/${b}.${ext}` : `${b}.${ext}`;
+  const vars = { note: note.basename, date, orig: orig || "image", bytes };
+  const fileAt = (b) => {
+    const f = app.vault.getAbstractFileByPath(at(b));
+    return f instanceof import_obsidian16.TFile ? f : null;
+  };
+  const same = await findSame(o.template(), vars, fileAt, (f) => sameBytes(app, f, bytes));
+  if (same) return same;
+  const base = pickName(o.template(), vars, (b) => !!app.vault.getAbstractFileByPath(at(b)));
+  return app.vault.createBinary(at(base), toBuffer(bytes));
+}
+async function savePastedFor(o, file, sourcePath) {
+  if (!o.enabled()) return null;
+  const ext = extOf(file);
+  const note = o.app.vault.getAbstractFileByPath(sourcePath);
+  if (!ext || !(note instanceof import_obsidian16.TFile)) return null;
+  try {
+    const saved = await saveImage(o, new Uint8Array(await file.arrayBuffer()), ext, file.name.replace(/\.[^.]+$/, ""), note, /* @__PURE__ */ new Date());
+    return "!" + o.app.fileManager.generateMarkdownLink(saved, note.path);
+  } catch (err) {
+    console.error("[gogoga-image] paste failed", err);
+    return null;
+  }
+}
+function onPasteOrDrop(o, evt, dt, editor, info) {
+  if (handleFiles(o, evt, dt, editor, info)) return;
+  if (evt instanceof ClipboardEvent && !evt.defaultPrevented && dt && info.file && o.localize()) watchPastedText(o, dt, editor, info.file);
+}
+function handleFiles(o, evt, dt, editor, info) {
+  if (!o.enabled() || evt.defaultPrevented || !dt) return false;
+  const note = info.file;
+  if (!note) return false;
+  const files = Array.from(dt.files);
+  if (files.length === 0 || files.some((f) => !extOf(f))) return false;
+  evt.preventDefault();
+  if (evt instanceof DragEvent) {
+    const cm = editor.cm;
+    const pos = cm?.posAtCoords({ x: evt.clientX, y: evt.clientY });
+    if (cm && pos !== null && pos !== void 0) {
+      const line = cm.state.doc.lineAt(pos);
+      const box = cm.coordsAtPos(line.from);
+      const upper = box ? evt.clientY < (box.top + box.bottom) / 2 && line.text.trim() !== "" : false;
+      editor.setCursor(editor.offsetToPos(upper ? line.from : line.to));
+    }
+  }
+  void saveAll(o, files, editor, note, evt instanceof ClipboardEvent);
+  return true;
+}
+async function saveAll(o, files, editor, note, paste = false) {
+  const { app } = o;
+  const links = [];
+  const date = /* @__PURE__ */ new Date();
+  for (const f of files) {
+    try {
+      const file = await saveImage(o, new Uint8Array(await f.arrayBuffer()), extOf(f), f.name.replace(/\.[^.]+$/, ""), note, date);
+      links.push("!" + app.fileManager.generateMarkdownLink(file, note.path));
+    } catch (err) {
+      console.error("[gogoga-image] paste failed", err);
+      new import_obsidian16.Notice(t.pasteFailed + String(err?.message ?? err));
+    }
+  }
+  if (links.length === 0) return;
+  const tbl = inTable(editor);
+  if (tbl === "cell" || tbl === "row" && paste) {
+    editor.replaceSelection(links.join(" "));
+    return;
+  }
+  if (paste && (o.row?.() ?? false) && !editor.somethingSelected()) {
+    const at = editor.getCursor();
+    const text2 = editor.getValue();
+    const rec = lastPaste.get(editor);
+    const still = rec && rec.text === text2 && rec.line === at.line && rec.ch === at.ch ? rec.last : void 0;
+    const j = joinPasted(text2.split("\n"), at.line, at.ch, links, still);
+    if (j) {
+      const last = j.lines[j.lines.length - 1];
+      editor.transaction({
+        changes: [{ from: { line: j.from, ch: 0 }, to: { line: j.to, ch: editor.getLine(j.to).length }, text: j.lines.join("\n") }],
+        selection: { from: { line: j.from + j.lines.length - 1, ch: last.length } }
+      });
+      remember(editor, j.from + j.lines.length - 1);
+      return;
+    }
+  }
+  const from = editor.getCursor("from");
+  const to = editor.getCursor("to");
+  const before = editor.getLine(from.line).slice(0, from.ch);
+  const after = editor.getLine(to.line).slice(to.ch);
+  const lines = pastedLines(links, { width: o.width?.() ?? 0, row: o.row?.() ?? false });
+  const text = (before.trim() ? "\n" : "") + lines.join("\n") + (after.trim() ? "\n" : "");
+  editor.replaceSelection(text);
+  remember(editor, from.line + (before.trim() ? 1 : 0) + lines.length - 1);
+}
+function inTable(editor) {
+  const cm = editor.cm;
+  if (cm?.dom.closest(".cm-table-widget, .table-cell-wrapper")) return "cell";
+  const at = editor.getCursor("from");
+  const isRow = (n) => n >= 0 && n < editor.lineCount() && /^\s*\|.*\|\s*$/.test(editor.getLine(n));
+  return isRow(at.line) && (isRow(at.line - 1) || isRow(at.line + 1)) ? "row" : null;
+}
+var lastPaste = /* @__PURE__ */ new WeakMap();
+function remember(editor, last) {
+  const at = editor.getCursor();
+  lastPaste.set(editor, { text: editor.getValue(), line: at.line, ch: at.ch, last });
+}
+function watchPastedText(o, dt, editor, note) {
+  const html = dt.getData("text/html");
+  const plain = dt.getData("text/plain");
+  if (!/<img\b/i.test(html) && !/!\[[^\]\n]*\]\(\s*<?(https?:|data:image\/)/i.test(plain)) return;
+  const start = editor.posToOffset(editor.getCursor("from"));
+  const tail = editor.getValue().length - editor.posToOffset(editor.getCursor("to"));
+  let tries = 0;
+  const look = () => {
+    const end = editor.getValue().length - tail;
+    const found = end > start ? findRemote(editor.getValue(), start, end) : [];
+    if (found.length) void localize(o, note, found.map((r) => r.url));
+    else if (++tries < 10) window.setTimeout(look, 100);
+  };
+  window.setTimeout(look, 50);
+}
+async function localizeNote(o, note) {
+  const text = await o.app.vault.cachedRead(note);
+  const view = o.app.workspace.getActiveViewOfType(import_obsidian16.MarkdownView);
+  const cur = view?.file === note ? view.editor.getValue() : text;
+  const urls = [...new Set(findRemote(cur).map((r) => r.url))];
+  if (urls.length === 0) {
+    new import_obsidian16.Notice(t.localizeNone);
+    return;
+  }
+  await localize(o, note, urls);
+}
+async function download(url) {
+  let bytes;
+  if (/^data:/i.test(url)) bytes = decodeDataUrl(url);
+  else {
+    const r = await (0, import_obsidian16.requestUrl)({ url, method: "GET", throw: false });
+    if (r.status < 200 || r.status >= 300) throw new Error(`HTTP ${r.status}`);
+    bytes = new Uint8Array(r.arrayBuffer);
+  }
+  if (!bytes || bytes.byteLength === 0) throw new Error("empty");
+  if (bytes.byteLength > MAX_BYTES) throw new Error("too large");
+  const ext = sniffExt(bytes);
+  if (!ext) throw new Error("not an image");
+  return { bytes, ext };
+}
+async function localize(o, note, urls) {
+  const { app } = o;
+  const date = /* @__PURE__ */ new Date();
+  const done = /* @__PURE__ */ new Map();
+  const failed = [];
+  const progress = urls.length > 2 ? new import_obsidian16.Notice(t.localizing(urls.length), 0) : null;
+  for (const url of urls) {
+    try {
+      const { bytes, ext } = await download(url);
+      const f = await saveImage(o, bytes, ext, nameFromUrl(url), note, date);
+      done.set(url, f);
+      await recordOrigin(f.path, url);
+    } catch (err) {
+      console.warn("[gogoga-image] localize failed", url, err);
+      failed.push(url);
+    }
+  }
+  progress?.hide();
+  if (done.size) await replaceLinks(app, note, done);
+  if (failed.length) {
+    const short = failed.map((u) => u.startsWith("data:") ? "data:image\u2026" : u.length > 80 ? u.slice(0, 77) + "\u2026" : u);
+    new import_obsidian16.Notice(`${t.localizeFailed(failed.length)}
+${short.join("\n")}`, 12e3);
+  } else if (urls.length > 2) new import_obsidian16.Notice(t.localizeDone(done.size));
+  return { ok: done.size, failed };
+}
+async function replaceLinks(app, note, done) {
+  const link = (r) => {
+    const f = done.get(r.url);
+    if (!f) return null;
+    return "!" + app.fileManager.generateMarkdownLink(f, note.path, void 0, localAlias(r.alt));
+  };
+  let editor = null;
+  app.workspace.iterateAllLeaves((l) => {
+    if (!editor && l.view instanceof import_obsidian16.MarkdownView && l.view.file === note) editor = l.view.editor;
+  });
+  if (editor) {
+    const ed = editor;
+    const changes = findRemote(ed.getValue()).map((r) => ({ r, text: link(r) })).filter((x) => x.text !== null).map(({ r, text }) => ({ from: ed.offsetToPos(r.from), to: ed.offsetToPos(r.to), text }));
+    if (changes.length) ed.transaction({ changes });
+    return;
+  }
+  await app.vault.process(note, (text) => {
+    let out = "";
+    let at = 0;
+    for (const r of findRemote(text)) {
+      const s = link(r);
+      if (s === null) continue;
+      out += text.slice(at, r.from) + s;
+      at = r.to;
+    }
+    return out + text.slice(at);
+  });
+}
+var ATTACH_WINDOW = 10 * 60 * 1e3;
+function hookAttachCommand(o) {
+  const app = o.app;
+  const cmd = app.commands?.commands?.["editor:attach-file"];
+  const origCb = cmd?.editorCallback;
+  const origSave = app.saveAttachment;
+  if (!cmd || !origCb || typeof origSave !== "function") return () => {
+  };
+  let until = 0;
+  const cb = function(...args) {
+    until = Date.now() + ATTACH_WINDOW;
+    return origCb.apply(this, args);
+  };
+  const save2 = async function(name, ext, data) {
+    const note = app.workspace.getActiveFile();
+    const m = IMG_NAME.exec(`x.${ext}`);
+    if (Date.now() < until && o.enabled() && note && note.extension === "md" && m) {
+      const raw = m[1].toLowerCase().replace("jpeg", "jpg").replace("tiff", "tif").replace("heif", "heic");
+      try {
+        return await saveImage(o, new Uint8Array(data), raw, name, note, /* @__PURE__ */ new Date());
+      } catch (err) {
+        console.error("[gogoga-image] attach failed", err);
+        new import_obsidian16.Notice(t.pasteFailed + String(err?.message ?? err));
+      }
+    }
+    return origSave.call(this, name, ext, data);
+  };
+  cmd.editorCallback = cb;
+  app.saveAttachment = save2;
+  return () => {
+    if (cmd.editorCallback === cb) cmd.editorCallback = origCb;
+    if (app.saveAttachment === save2) app.saveAttachment = origSave;
+  };
+}
+
+// src/obsidian/batch.ts
+var import_obsidian22 = require("obsidian");
+
+// src/obsidian/cleanup.ts
+var import_obsidian17 = require("obsidian");
+var IMAGE_EXT2 = /* @__PURE__ */ new Set(["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "avif", "heic", "heif", "tif", "tiff"]);
 var TEXT_EXT = /* @__PURE__ */ new Set(["md", "canvas", "base", "excalidraw", "html", "txt"]);
 async function findUnused(app) {
   const files = app.vault.getFiles();
   const used = /* @__PURE__ */ new Set();
   for (const targets of Object.values(app.metadataCache.resolvedLinks)) for (const p of Object.keys(targets)) used.add(p);
-  let cand = files.filter((f) => IMAGE_EXT.has(f.extension.toLowerCase()) && !used.has(f.path));
+  let cand = files.filter((f) => IMAGE_EXT2.has(f.extension.toLowerCase()) && !used.has(f.path));
   if (cand.length === 0) return [];
   for (const f of files) {
     if (!TEXT_EXT.has(f.extension.toLowerCase())) continue;
@@ -9384,656 +13171,47 @@ function fmtSize(n) {
   return `${(n / 1024 / 1024).toFixed(1)} MB`;
 }
 
-// src/obsidian/move.ts
-var import_obsidian11 = require("obsidian");
-
-// src/core/relink.ts
-function parseRef(original) {
-  const w = /^!?\[\[([^\]|#^]*)/.exec(original);
-  if (w && original.startsWith("[[", original.startsWith("!") ? 1 : 0)) {
-    const from = original.indexOf("[[") + 2;
-    return { kind: "wiki", from, to: from + w[1].length, raw: w[1], angle: false };
-  }
-  const open = original.indexOf("](");
-  if (open < 0 || !/^!?\[/.test(original)) return null;
-  let i = open + 2;
-  while (original[i] === " ") i++;
-  if (original[i] === "<") {
-    const end = original.indexOf(">", i + 1);
-    if (end < 0) return null;
-    return { kind: "md", from: i + 1, to: end, raw: original.slice(i + 1, end), angle: true };
-  }
-  let j = i;
-  let depth = 0;
-  while (j < original.length) {
-    const c = original[j];
-    if (c === "(") depth++;
-    else if (c === ")") {
-      if (depth === 0) break;
-      depth--;
-    } else if (c === " " && depth === 0) break;
-    j++;
-  }
-  return { kind: "md", from: i, to: j, raw: original.slice(i, j), angle: false };
-}
-function encodeMdPath(path) {
-  return path.replace(/%/g, "%25").replace(/ /g, "%20").replace(/\(/g, "%28").replace(/\)/g, "%29").replace(/#/g, "%23").replace(/\^/g, "%5E");
-}
-function decodeMdPath(raw) {
-  try {
-    return decodeURIComponent(raw);
-  } catch {
-    return raw;
-  }
-}
-function replaceTarget(original, ref, target) {
-  const next2 = ref.kind === "wiki" || ref.angle ? target : encodeMdPath(target);
-  return original.slice(0, ref.from) + next2 + original.slice(ref.to);
-}
-function relativePath(fromFolder, to) {
-  const a = fromFolder ? fromFolder.split("/") : [];
-  const b = to.split("/");
-  let i = 0;
-  while (i < a.length && i < b.length - 1 && a[i] === b[i]) i++;
-  return [...a.slice(i).map(() => ".."), ...b.slice(i)].join("/");
-}
-function pathFor(written, oldPath, newPath, noteFolder) {
-  const old = written.replace(/^\.\//, "");
-  if (old === oldPath || old === "/" + oldPath) return (old.startsWith("/") ? "/" : "") + newPath;
-  const rel = relativePath(noteFolder, oldPath);
-  if (old === rel) return relativePath(noteFolder, newPath);
-  const oldName = oldPath.split("/").pop() ?? oldPath;
-  const newName = newPath.split("/").pop() ?? newPath;
-  if (old === oldName) return newName;
-  if (oldPath.endsWith("/" + old)) {
-    const drop = oldPath.length - old.length;
-    const head = oldPath.slice(0, drop);
-    if (newPath.startsWith(head)) return newPath.slice(drop);
-  }
-  return newPath;
-}
-function newTarget(ref, oldPath, newPath, noteFolder) {
-  return pathFor(ref.kind === "md" ? decodeMdPath(ref.raw) : ref.raw, oldPath, newPath, noteFolder);
-}
-function relinkCanvas(json, oldPath, newPath) {
-  let data;
-  try {
-    data = JSON.parse(json);
-  } catch {
-    return null;
-  }
-  const nodes = data?.nodes;
-  if (!Array.isArray(nodes)) return null;
-  let n = 0;
-  for (const node of nodes) {
-    if (node?.type === "file" && node.file === oldPath) {
-      node.file = newPath;
-      n++;
-    }
-  }
-  if (n === 0) return null;
-  return JSON.stringify(data, null, "	");
-}
-
-// src/obsidian/move.ts
-function collectRefs(app, file) {
-  const out = /* @__PURE__ */ new Map();
-  for (const [src, targets] of Object.entries(app.metadataCache.resolvedLinks)) {
-    if (!targets[file.path]) continue;
-    const cache = app.metadataCache.getCache(src);
-    if (!cache) continue;
-    const refs = [];
-    for (const r of [...cache.embeds ?? [], ...cache.links ?? []]) {
-      const linkpath = r.link.replace(/[#^].*$/, "");
-      const dest = app.metadataCache.getFirstLinkpathDest(decodeMdPath(linkpath), src);
-      if (dest !== file) continue;
-      refs.push({ start: r.position.start.offset, end: r.position.end.offset, original: r.original });
-    }
-    if (refs.length) out.set(src, refs);
-  }
-  return out;
-}
-function resolvable(app, target, src, file) {
-  return app.metadataCache.getFirstLinkpathDest(target.replace(/[#^].*$/, ""), src) === file;
-}
-function rewrite(app, text, refs, src, oldPath, file) {
-  const folder = folderOf(src);
-  let out = text;
-  for (const r of [...refs].sort((a, b) => b.start - a.start)) {
-    let at = out.slice(r.start, r.end) === r.original ? r.start : out.indexOf(r.original, Math.max(0, r.start - 200));
-    if (at < 0) at = out.indexOf(r.original);
-    if (at < 0) continue;
-    const ref = parseRef(r.original);
-    if (!ref) continue;
-    let target = newTarget(ref, oldPath, file.path, folder);
-    const check = ref.kind === "md" ? decodeMdPath(target) : target;
-    if (!resolvable(app, check, src, file)) target = file.path;
-    out = out.slice(0, at) + replaceTarget(r.original, ref, target) + out.slice(at + r.original.length);
-  }
-  return out;
-}
-async function moveImage(app, file, newPath) {
-  const target = (0, import_obsidian11.normalizePath)(newPath);
-  if (target === file.path) return 0;
-  const oldPath = file.path;
-  const refs = collectRefs(app, file);
-  const canvases = [];
-  for (const f of app.vault.getFiles()) {
-    if (f.extension !== "canvas") continue;
-    if ((await app.vault.cachedRead(f)).includes(JSON.stringify(oldPath).slice(1, -1))) canvases.push(f);
-  }
-  await ensureFolder(app, folderOf(target));
-  await app.vault.rename(file, target);
-  let n = 0;
-  for (const [src, list] of refs) {
-    const note = app.vault.getAbstractFileByPath(src);
-    if (!(note instanceof import_obsidian11.TFile)) continue;
-    let done = false;
-    app.workspace.iterateAllLeaves((l) => {
-      if (done || !(l.view instanceof import_obsidian11.MarkdownView) || l.view.file !== note) return;
-      const ed = l.view.editor;
-      const before = ed.getValue();
-      const after = rewrite(app, before, list, src, oldPath, file);
-      if (after !== before) {
-        const changes = diffRange(before, after);
-        ed.transaction({ changes: [{ from: ed.offsetToPos(changes.from), to: ed.offsetToPos(changes.to), text: changes.text }] });
-      }
-      done = true;
-    });
-    if (!done) await app.vault.process(note, (text) => rewrite(app, text, list, src, oldPath, file));
-    n++;
-  }
-  for (const c of canvases) {
-    let changed = false;
-    await app.vault.process(c, (json) => {
-      const next2 = relinkCanvas(json, oldPath, file.path);
-      changed = next2 !== null;
-      return next2 ?? json;
-    });
-    if (changed) n++;
-  }
-  return n;
-}
-function diffRange(a, b) {
-  let s = 0;
-  while (s < a.length && s < b.length && a[s] === b[s]) s++;
-  let ea = a.length;
-  let eb = b.length;
-  while (ea > s && eb > s && a[ea - 1] === b[eb - 1]) {
-    ea--;
-    eb--;
-  }
-  return { from: s, to: ea, text: b.slice(s, eb) };
-}
-
-// src/obsidian/batch.ts
-function filesIn(app, scope) {
-  const ok = (f) => canProcess(f.extension);
-  if (scope.kind === "files") return scope.files.filter(ok);
-  if (scope.kind === "note") {
-    const targets = app.metadataCache.resolvedLinks[scope.note.path] ?? {};
-    return Object.keys(targets).map((p) => app.vault.getAbstractFileByPath(p)).filter((f) => f instanceof import_obsidian12.TFile && ok(f));
-  }
-  const all = app.vault.getFiles().filter(ok);
-  if (scope.kind === "vault") return all;
-  const pre = scope.folder.replace(/\/+$/, "");
-  return pre ? all.filter((f) => f.path.startsWith(pre + "/")) : all;
-}
-async function isAnnotated(app, f) {
-  if (f.extension.toLowerCase() !== "png") return false;
-  try {
-    return readPngText(new Uint8Array(await app.vault.readBinary(f)), META_KEY) !== null;
-  } catch {
-    return false;
-  }
-}
-async function processOne(app, f, o) {
-  if (await isAnnotated(app, f)) return null;
-  const raw = new Uint8Array(await app.vault.readBinary(f));
-  const c = await convert(raw, f.extension, o);
-  if (!c.changed) return null;
-  const sameExt = c.ext === f.extension.toLowerCase() || c.ext === "jpg" && f.extension.toLowerCase() === "jpeg";
-  await overwriteKeepingTrash(app, f, c.bytes);
-  if (!sameExt) await moveImage(app, f, freePath(app, folderOf(f.path), f.basename, c.ext));
-  return raw.byteLength - c.bytes.byteLength;
-}
-async function runBatch(app, files, o, progress) {
-  const r = { done: 0, skipped: 0, failed: [], saved: 0 };
-  for (let i = 0; i < files.length; i++) {
-    if (progress && !progress(i, files.length)) break;
-    const f = files[i];
-    try {
-      const saved = await processOne(app, f, o);
-      if (saved === null) r.skipped++;
-      else {
-        r.done++;
-        r.saved += saved;
-      }
-    } catch (err) {
-      console.error("[gogoga-image] batch failed", f.path, err);
-      r.failed.push(f.path);
-    }
-  }
-  return r;
-}
-var BatchModal = class extends import_obsidian12.Modal {
-  constructor(app, defaults, scope, activeNote) {
-    super(app);
-    this.activeNote = activeNote;
-    this.running = false;
-    this.cancelled = false;
-    /** 测试用 */
-    this.result = null;
-    this.o = { ...defaults, limit: { ...defaults.limit } };
-    this.target = scope ?? (activeNote ? { kind: "note", note: activeNote } : { kind: "vault" });
-  }
-  onOpen() {
-    this.modalEl.addClass("ggi-batch");
-    this.titleEl.setText(t.batchTitle);
-    this.render();
-  }
-  onClose() {
-    this.cancelled = true;
-    this.contentEl.empty();
-  }
-  render() {
-    const c = this.contentEl;
-    c.empty();
-    const count = c.createDiv({ cls: "ggi-batch-count" });
-    const sync = () => {
-      const n = filesIn(this.app, this.target).length;
-      count.setText(t.batchCount(n));
-      go.disabled = n === 0 || this.running;
-    };
-    if (this.target.kind === "files") {
-      new import_obsidian12.Setting(c).setName(t.batchScope).setDesc(t.batchScopeFiles(this.target.files.length));
-    } else {
-      const folderRow = new import_obsidian12.Setting(c).setName(t.batchFolder).setClass("ggi-batch-folder");
-      new import_obsidian12.Setting(c).setName(t.batchScope).addDropdown((d) => {
-        if (this.activeNote) d.addOption("note", t.batchScopeNote(this.activeNote.basename));
-        d.addOption("folder", t.batchScopeFolder);
-        d.addOption("vault", t.batchScopeVault);
-        d.setValue(this.target.kind).onChange((v) => {
-          this.target = v === "note" && this.activeNote ? { kind: "note", note: this.activeNote } : v === "folder" ? { kind: "folder", folder: "" } : { kind: "vault" };
-          folderRow.settingEl.toggle(v === "folder");
-          sync();
-        });
-      }).settingEl.after(folderRow.settingEl);
-      const folders = this.app.vault.getAllLoadedFiles().filter((f) => f instanceof import_obsidian12.TFolder && !f.isRoot()).map((f) => f.path).sort();
-      folderRow.addDropdown((d) => {
-        d.addOption("", "/");
-        for (const p of folders) d.addOption(p, p);
-        d.setValue(this.target.kind === "folder" ? this.target.folder : "").onChange((v) => {
-          this.target = { kind: "folder", folder: v };
-          sync();
-        });
-      });
-      folderRow.settingEl.toggle(this.target.kind === "folder");
-    }
-    let quality = null;
-    let lossy = null;
-    new import_obsidian12.Setting(c).setName(t.batchTarget).addDropdown(
-      (d) => d.addOptions({ off: t.batchKeepFormat, jpeg: "JPEG", webp: "WebP", png: "PNG" }).setValue(this.o.target).onChange((v) => {
-        this.o.target = v;
-        quality?.settingEl.toggle(v === "jpeg" || v === "webp");
-        lossy?.settingEl.toggle(v !== "off");
-      })
-    );
-    quality = new import_obsidian12.Setting(c).setName(t.settingsQuality).addSlider(
-      (s) => s.setLimits(10, 100, 1).setValue(this.o.quality).setDynamicTooltip().onChange((v) => this.o.quality = v)
-    );
-    quality.settingEl.toggle(this.o.target === "jpeg" || this.o.target === "webp");
-    lossy = new import_obsidian12.Setting(c).setName(t.settingsLossy).addToggle((tg) => tg.setValue(this.o.lossy).onChange((v) => this.o.lossy = v));
-    lossy.settingEl.toggle(this.o.target !== "off");
-    let px = null;
-    new import_obsidian12.Setting(c).setName(t.settingsLimit).addDropdown(
-      (d) => d.addOptions({ off: t.limitOff, long: t.limitLong, width: t.limitWidth, height: t.limitHeight }).setValue(this.o.limit.mode).onChange((v) => {
-        this.o.limit.mode = v;
-        if (px) px.disabled = v === "off";
-      })
-    ).addText((tx) => {
-      px = tx.inputEl;
-      tx.inputEl.type = "number";
-      tx.inputEl.min = "16";
-      tx.inputEl.addClass("ggi-batch-px");
-      tx.inputEl.disabled = this.o.limit.mode === "off";
-      tx.setValue(String(this.o.limit.px)).onChange((v) => {
-        const n = Math.round(Number(v));
-        if (n >= 16) this.o.limit.px = n;
-      });
-    });
-    c.createDiv({ cls: "ggi-batch-hint", text: t.batchHint });
-    const bar = c.createDiv({ cls: "ggi-batch-progress" });
-    bar.hide();
-    const foot = c.createDiv({ cls: "ggi-batch-foot" });
-    const cancel = foot.createEl("button", { text: t.cancel, attr: { type: "button" } });
-    cancel.addEventListener("click", () => {
-      if (this.running) this.cancelled = true;
-      else this.close();
-    });
-    const go = foot.createEl("button", { cls: "mod-cta ggi-batch-go", text: t.batchGo, attr: { type: "button" } });
-    go.addEventListener("click", () => void this.run(bar, go, cancel));
-    sync();
-  }
-  async run(bar, go, cancel) {
-    if (this.running) return;
-    const files = filesIn(this.app, this.target);
-    if (files.length === 0) return;
-    if (this.o.target === "off" && this.o.limit.mode === "off" && !files.some((f) => /^(heic|heif|tiff?)$/i.test(f.extension))) {
-      new import_obsidian12.Notice(t.batchNothing);
-      return;
-    }
-    this.running = true;
-    this.cancelled = false;
-    go.disabled = true;
-    cancel.setText(t.batchStop);
-    bar.show();
-    const r = await runBatch(this.app, files, this.o, (i, n) => {
-      bar.setText(t.batchProgress(i + 1, n));
-      return !this.cancelled;
-    });
-    this.result = r;
-    this.running = false;
-    const msg = [t.batchDone(r.done, fmtSize(Math.max(0, r.saved))), r.skipped ? t.batchSkipped(r.skipped) : "", r.failed.length ? t.batchFailed(r.failed.length) : ""].filter(Boolean).join("\n");
-    new import_obsidian12.Notice(msg + (r.failed.length ? "\n" + r.failed.slice(0, 8).join("\n") : ""), r.failed.length ? 12e3 : 6e3);
-    this.close();
-  }
-};
-
 // src/obsidian/library.ts
-var import_obsidian15 = require("obsidian");
-
-// src/core/image-viewer.ts
-var FILL = 0.92;
-var LONG_RATIO = 2.5;
-var READABLE = 480;
-var OPEN_GUARD = 400;
-function fitScale(s) {
-  return Math.min(1, s.vw * FILL / s.iw, s.vh * FILL / s.ih);
-}
-function clampView(v, s) {
-  const axis = (pos, size, win) => {
-    const edge = win * (1 - FILL) / 2;
-    return size <= win * FILL ? (win - size) / 2 : Math.min(edge, Math.max(win - edge - size, pos));
-  };
-  return { k: v.k, x: axis(v.x, s.iw * v.k, s.vw), y: axis(v.y, s.ih * v.k, s.vh) };
-}
-function initialView(s) {
-  const fit = fitScale(s);
-  const tall = s.ih >= s.iw;
-  const short = tall ? s.iw : s.ih;
-  const long = tall ? s.ih : s.iw;
-  const room = (tall ? s.vw : s.vh) * FILL;
-  const readable = Math.min(short, READABLE, room);
-  if (long / short < LONG_RATIO || short * fit >= readable * 0.6) return clampView({ x: 0, y: 0, k: fit }, s);
-  return clampView({ x: s.vw, y: s.vh, k: Math.min(1, room / short) }, s);
-}
-function zoomView(v, s, factor, px, py) {
-  const fit = fitScale(s);
-  const k = Math.min(Math.max(4, fit * 8), Math.max(fit, v.k * factor));
-  const f = k / v.k;
-  return clampView({ k, x: px - (px - v.x) * f, y: py - (py - v.y) * f }, s);
-}
-function toggleView(v, s, px, py) {
-  const fit = fitScale(s);
-  const target = fit < 0.999 ? 1 : 2;
-  return zoomView(v, s, (Math.abs(v.k - target) < 1e-3 ? fit : target) / v.k, px, py);
-}
-function wheelFactor(deltaY, deltaMode, ctrl) {
-  const px = deltaMode === 1 ? deltaY * 33 : deltaMode === 2 ? deltaY * 100 : deltaY;
-  const pinch = ctrl && Math.abs(px) < 40;
-  return Math.exp(-Math.min(100, Math.max(-100, px)) * (pinch ? 0.01 : 18e-4));
-}
-function navKey(key) {
-  if (key === "ArrowLeft" || key === "ArrowUp" || key === "PageUp") return -1;
-  if (key === "ArrowRight" || key === "ArrowDown" || key === "PageDown") return 1;
-  return 0;
-}
-function swipeDir(dx, dy) {
-  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return 0;
-  return dx < 0 ? 1 : -1;
-}
-function openImageViewer(img, cls, closeLabel, onClose, gallery) {
-  const doc = img.ownerDocument;
-  const win = doc.defaultView;
-  const box = doc.body.appendChild(doc.createElement("div"));
-  box.className = cls;
-  box.dataset.ignoreSwipe = "true";
-  const big = box.appendChild(doc.createElement("img"));
-  big.alt = img.alt;
-  big.draggable = false;
-  const x = box.appendChild(doc.createElement("button"));
-  x.type = "button";
-  x.className = `${cls}-close`;
-  x.textContent = "\xD7";
-  x.setAttribute("aria-label", closeLabel);
-  const items = gallery && gallery.items.length > 1 ? gallery.items : null;
-  let index = items ? Math.min(items.length - 1, Math.max(0, gallery.index)) : 0;
-  const navBtn = (dir) => {
-    const b = box.appendChild(doc.createElement("button"));
-    b.type = "button";
-    b.className = `${cls}-nav ${cls}-${dir < 0 ? "prev" : "next"}`;
-    b.textContent = dir < 0 ? "\u2039" : "\u203A";
-    return b;
-  };
-  const prev = items ? navBtn(-1) : null;
-  const next2 = items ? navBtn(1) : null;
-  const count = items ? box.appendChild(doc.createElement("div")) : null;
-  if (count) count.className = `${cls}-count`;
-  const isButton = (t2) => [x, prev, next2].some((b) => b && b.contains(t2));
-  let view = null;
-  let closed = false;
-  const opened = win.performance.now();
-  const points = /* @__PURE__ */ new Map();
-  let moved = false;
-  let start = { x: 0, y: 0 };
-  let multi = false;
-  let lastTap = { t: -Infinity, x: 0, y: 0 };
-  const size = () => ({ iw: big.naturalWidth, ih: big.naturalHeight, vw: box.clientWidth || win.innerWidth, vh: box.clientHeight || win.innerHeight });
-  const show = (v) => {
-    view = v;
-    const s = size();
-    for (const [name, n] of [["--iv-x", v.x], ["--iv-y", v.y], ["--iv-w", s.iw * v.k], ["--iv-h", s.ih * v.k]]) box.style.setProperty(name, `${n}px`);
-    box.classList.toggle("is-pannable", s.iw * v.k > s.vw * FILL + 1 || s.ih * v.k > s.vh * FILL + 1);
-  };
-  const ready = () => {
-    if (closed || view || !big.naturalWidth || !big.naturalHeight) return;
-    box.classList.add("is-ready");
-    show(initialView(size()));
-  };
-  const close = () => {
-    if (closed) return;
-    closed = true;
-    box.remove();
-    doc.removeEventListener("keydown", onKey, true);
-    win.removeEventListener("resize", onResize);
-    onClose?.();
-  };
-  const go = (dir) => {
-    if (!items) return;
-    const i = Math.min(items.length - 1, Math.max(0, index + dir));
-    if (i === index) return;
-    index = i;
-    view = null;
-    box.classList.remove("is-ready", "is-pannable", "is-dragging");
-    big.alt = items[i].alt;
-    big.src = items[i].src;
-    syncNav();
-    if (big.complete) ready();
-  };
-  const syncNav = () => {
-    if (!items) return;
-    prev.disabled = index === 0;
-    next2.disabled = index === items.length - 1;
-    count.textContent = `${index + 1} / ${items.length}`;
-  };
-  const onKey = (ev) => {
-    const dir = navKey(ev.key);
-    if (dir && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      go(dir);
-      return;
-    }
-    if (ev.key !== "Escape") return;
-    ev.preventDefault();
-    ev.stopPropagation();
-    close();
-  };
-  const onResize = () => {
-    if (!view) return;
-    const s = size();
-    show(clampView({ ...view, k: Math.max(fitScale(s), view.k) }, s));
-  };
-  box.addEventListener(
-    "wheel",
-    (ev) => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      if (view) show(zoomView(view, size(), wheelFactor(ev.deltaY, ev.deltaMode, ev.ctrlKey), ev.clientX, ev.clientY));
-    },
-    { passive: false }
-  );
-  box.addEventListener("pointerdown", (ev) => {
-    ev.stopPropagation();
-    if (ev.button !== 0) return;
-    if (isButton(ev.target)) return;
-    if (ev.isPrimary) {
-      points.clear();
-      moved = false;
-      multi = false;
-      start = { x: ev.clientX, y: ev.clientY };
-    } else {
-      moved = true;
-      multi = true;
-    }
-    points.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-    box.setPointerCapture(ev.pointerId);
-  });
-  box.addEventListener("pointermove", (ev) => {
-    ev.stopPropagation();
-    const p = points.get(ev.pointerId);
-    if (!p) return;
-    const before = [...points.values()].map((q) => ({ ...q }));
-    p.x = ev.clientX;
-    p.y = ev.clientY;
-    const after = [...points.values()];
-    if (after.length >= 2) {
-      const [a, b] = before;
-      const [c, d] = after;
-      const from = Math.hypot(a.x - b.x, a.y - b.y);
-      const to = Math.hypot(c.x - d.x, c.y - d.y);
-      if (!view || !from || !to) return;
-      const mx = (c.x + d.x) / 2;
-      const my = (c.y + d.y) / 2;
-      const s = size();
-      const z = zoomView(view, s, to / from, mx, my);
-      show(clampView({ ...z, x: z.x + mx - (a.x + b.x) / 2, y: z.y + my - (a.y + b.y) / 2 }, s));
-      return;
-    }
-    if (!moved) {
-      if (Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < (ev.pointerType === "mouse" ? 4 : 10)) {
-        p.x = before[0].x;
-        p.y = before[0].y;
-        return;
-      }
-      moved = true;
-      box.classList.add("is-dragging");
-    }
-    if (view) show(clampView({ ...view, x: view.x + p.x - before[0].x, y: view.y + p.y - before[0].y }, size()));
-  });
-  const up = (ev) => {
-    ev.stopPropagation();
-    points.delete(ev.pointerId);
-    if (!points.size) box.classList.remove("is-dragging");
-  };
-  box.addEventListener("pointerup", (ev) => {
-    const had = points.has(ev.pointerId);
-    up(ev);
-    if (!items || !had || points.size || multi || !moved || !view) return;
-    const s = size();
-    if (s.iw * view.k > s.vw * FILL + 1) return;
-    const dir = swipeDir(ev.clientX - start.x, ev.clientY - start.y);
-    if (dir) go(dir);
-  });
-  box.addEventListener("pointercancel", (ev) => {
-    moved = true;
-    up(ev);
-  });
-  box.addEventListener("click", (ev) => {
-    ev.stopPropagation();
-    const now = win.performance.now();
-    if (now - opened < OPEN_GUARD) return;
-    if (x.contains(ev.target)) {
-      close();
-      return;
-    }
-    if (prev?.contains(ev.target) || next2?.contains(ev.target)) {
-      go(prev.contains(ev.target) ? -1 : 1);
-      return;
-    }
-    if (moved) return;
-    const r = big.getBoundingClientRect();
-    if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) {
-      close();
-      return;
-    }
-    if (now - lastTap.t < 350 && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < 30) {
-      lastTap.t = -Infinity;
-      if (view) show(toggleView(view, size(), ev.clientX, ev.clientY));
-    } else lastTap = { t: now, x: ev.clientX, y: ev.clientY };
-  });
-  box.addEventListener("dblclick", (ev) => {
-    ev.preventDefault();
-    ev.stopPropagation();
-  });
-  doc.addEventListener("keydown", onKey, true);
-  win.addEventListener("resize", onResize);
-  big.addEventListener("load", ready);
-  big.src = img.dataset.full || img.currentSrc || img.src;
-  syncNav();
-  if (big.complete) ready();
-  return { el: box, close };
-}
+var import_obsidian21 = require("obsidian");
 
 // src/obsidian/tiles.ts
-var import_obsidian13 = require("obsidian");
+var import_obsidian18 = require("obsidian");
 var SIDE = 320;
 var PARALLEL = 3;
-var S4 = null;
+var S5 = null;
 async function initTiles(app, pluginDir) {
-  const dir = (0, import_obsidian13.normalizePath)(`${pluginDir}/cache/tiles`);
-  S4 = { app, dir, have: /* @__PURE__ */ new Map(), queue: [], running: 0, waiting: /* @__PURE__ */ new Map() };
+  const dir = (0, import_obsidian18.normalizePath)(`${pluginDir}/cache/tiles`);
+  S5 = { app, dir, have: /* @__PURE__ */ new Map(), queue: [], running: 0, waiting: /* @__PURE__ */ new Map() };
   try {
     const a = app.vault.adapter;
     if (!await a.exists(dir)) await a.mkdir(dir);
     for (const p of (await a.list(dir)).files) {
       const m = /([^/]+)-(\d+)x(\d+)\.webp$/.exec(p);
-      if (m) S4.have.set(m[1], [Number(m[2]), Number(m[3])]);
+      if (m) S5.have.set(m[1], [Number(m[2]), Number(m[3])]);
     }
   } catch (err) {
     console.warn("[gogoga-image] tile cache unavailable", err);
   }
 }
 function stopTiles() {
-  S4 = null;
+  S5 = null;
 }
 function tilePath(key, w, h) {
-  return `${S4.dir}/${key}-${w}x${h}.webp`;
+  return `${S5.dir}/${key}-${w}x${h}.webp`;
 }
 function cachedTile(f) {
-  if (!S4) return null;
+  if (!S5) return null;
   const key = cacheKey(f);
-  const d = S4.have.get(key);
-  return d ? { url: S4.app.vault.adapter.getResourcePath(tilePath(key, d[0], d[1])), w: d[0], h: d[1] } : null;
+  const d = S5.have.get(key);
+  return d ? { url: S5.app.vault.adapter.getResourcePath(tilePath(key, d[0], d[1])), w: d[0], h: d[1] } : null;
 }
 function knownSize(f) {
-  return S4?.have.get(cacheKey(f)) ?? null;
+  return S5?.have.get(cacheKey(f)) ?? null;
 }
 function tile(f) {
   const c = cachedTile(f);
-  if (c || !S4) return Promise.resolve(c);
-  const s = S4;
+  if (c || !S5) return Promise.resolve(c);
+  const s = S5;
   const key = cacheKey(f);
   const w = s.waiting.get(key);
   if (w) return w;
@@ -10046,13 +13224,13 @@ function tile(f) {
   return p;
 }
 function cancelTile(f) {
-  if (!S4) return;
+  if (!S5) return;
   const key = cacheKey(f);
-  const i = S4.queue.findIndex((q) => q.key === key);
-  if (i >= 0) S4.queue.splice(i, 1)[0].done(null);
+  const i = S5.queue.findIndex((q) => q.key === key);
+  if (i >= 0) S5.queue.splice(i, 1)[0].done(null);
 }
 function pump() {
-  const s = S4;
+  const s = S5;
   if (!s) return;
   while (s.running < PARALLEL && s.queue.length) {
     const job = s.queue.shift();
@@ -10099,7 +13277,7 @@ async function make(s, f, key) {
     ctx.drawImage(d.src, 0, 0, w, h);
     d.close?.();
     const blob = await new Promise((r) => c.toBlob(r, "image/webp", 0.8));
-    if (!blob || S4 !== s) return null;
+    if (!blob || S5 !== s) return null;
     await s.app.vault.adapter.writeBinary(tilePath(key, d.w, d.h), await blob.arrayBuffer());
     s.have.set(key, [d.w, d.h]);
     return { url: s.app.vault.adapter.getResourcePath(tilePath(key, d.w, d.h)), w: d.w, h: d.h };
@@ -10109,7 +13287,7 @@ async function make(s, f, key) {
   }
 }
 async function pruneTiles(all = false) {
-  const s = S4;
+  const s = S5;
   if (!s) return 0;
   const live = /* @__PURE__ */ new Set();
   if (!all) for (const f of s.app.vault.getFiles()) live.add(cacheKey(f));
@@ -10126,7 +13304,7 @@ async function pruneTiles(all = false) {
   return n;
 }
 function tileCount() {
-  return S4?.have.size ?? 0;
+  return S5?.have.size ?? 0;
 }
 
 // src/obsidian/grid.ts
@@ -10325,13 +13503,14 @@ var ImageGrid = class {
 };
 
 // src/obsidian/insert-modal.ts
-var import_obsidian14 = require("obsidian");
-var InsertModal = class extends import_obsidian14.Modal {
+var import_obsidian19 = require("obsidian");
+var InsertModal = class extends import_obsidian19.Modal {
   constructor(app, mv, preset = [], picked0 = false) {
     super(app);
     this.mv = mv;
     this.picked0 = picked0;
-    this.a = "left";
+    // 打开时按默认对齐（主题可以把默认改成居中）
+    this.a = defaultAlign(activeDocument.body);
     this.wrap = null;
     this.cap = "";
     this.grid = null;
@@ -10354,7 +13533,7 @@ var InsertModal = class extends import_obsidian14.Modal {
   onOpen() {
     this.modalEl.addClass("ggi-insert");
     if (this.picked0) this.modalEl.addClass("is-picked");
-    if (import_obsidian14.Platform.isPhone) this.modalEl.addClass("is-phone");
+    if (import_obsidian19.Platform.isPhone) this.modalEl.addClass("is-phone");
     this.titleEl.setText(t.insertTitle);
     const c = this.contentEl;
     if (!this.picked0) {
@@ -10364,7 +13543,7 @@ var InsertModal = class extends import_obsidian14.Modal {
         this.fill();
       });
       this.grid = new ImageGrid(c, {
-        tile: import_obsidian14.Platform.isPhone ? 96 : 120,
+        tile: import_obsidian19.Platform.isPhone ? 96 : 120,
         selected: (f) => this.picked.includes(f),
         order: (f) => {
           const i = this.picked.indexOf(f);
@@ -10386,7 +13565,7 @@ var InsertModal = class extends import_obsidian14.Modal {
         }
       });
       this.grid.el.addClass("ggi-insert-grid");
-      if (!import_obsidian14.Platform.isMobile) window.setTimeout(() => search.focus(), 0);
+      if (!import_obsidian19.Platform.isMobile) window.setTimeout(() => search.focus(), 0);
     }
     const opts = c.createDiv({ cls: "ggi-insert-opts" });
     const seg = (label, items, get, set) => {
@@ -10395,7 +13574,7 @@ var InsertModal = class extends import_obsidian14.Modal {
       const g = row.createDiv({ cls: "ggi-seg" });
       for (const [v, text, icon] of items) {
         const b = g.createEl("button", { cls: "ggi-seg-btn", attr: { type: "button", "data-v": v, "aria-label": text } });
-        if (icon) (0, import_obsidian14.setIcon)(b, icon);
+        if (icon) (0, import_obsidian19.setIcon)(b, icon);
         else b.setText(text);
         b.addEventListener("click", () => {
           set(v);
@@ -10435,7 +13614,7 @@ var InsertModal = class extends import_obsidian14.Modal {
     cap.value = this.cap;
     cap.addEventListener("input", () => this.cap = cap.value);
     const foot = c.createDiv({ cls: "ggi-insert-foot" });
-    foot.createDiv({ cls: "ggi-insert-hint", text: t.insertHint(ROW_MAX) });
+    foot.createDiv({ cls: "ggi-insert-hint", text: t.insertHint(ROW_MAX2) });
     foot.createEl("button", { text: t.cancel, attr: { type: "button" } }).addEventListener("click", () => this.close());
     this.go = foot.createEl("button", { cls: "mod-cta ggi-insert-go", attr: { type: "button" } });
     this.go.addEventListener("click", () => this.insert());
@@ -10451,7 +13630,7 @@ var InsertModal = class extends import_obsidian14.Modal {
         this.insert();
         return false;
       });
-      if (!import_obsidian14.Platform.isMobile) window.setTimeout(() => cap.focus(), 0);
+      if (!import_obsidian19.Platform.isMobile) window.setTimeout(() => cap.focus(), 0);
     }
     this.fill();
     this.sync();
@@ -10463,7 +13642,7 @@ var InsertModal = class extends import_obsidian14.Modal {
   fill() {
     if (!this.grid) return;
     const words = this.q.toLowerCase().split(/\s+/).filter(Boolean);
-    const fs = this.app.vault.getFiles().filter((f) => IMAGE_EXT.has(f.extension.toLowerCase()) && !/^(heic|heif|tiff?)$/i.test(f.extension)).filter((f) => words.every((w) => f.path.toLowerCase().includes(w))).sort((a, b) => b.stat.mtime - a.stat.mtime);
+    const fs = this.app.vault.getFiles().filter((f) => IMAGE_EXT2.has(f.extension.toLowerCase()) && !/^(heic|heif|tiff?)$/i.test(f.extension)).filter((f) => words.every((w) => f.path.toLowerCase().includes(w))).sort((a, b) => b.stat.mtime - a.stat.mtime);
     this.grid.setEntries(fs.map((file) => ({ kind: "img", file })));
   }
   sync() {
@@ -10481,14 +13660,15 @@ var InsertModal = class extends import_obsidian14.Modal {
   insert() {
     if (!this.picked.length) return;
     const note = this.mv.file;
-    if (!note) return void new import_obsidian14.Notice(t.libraryNoNote);
+    if (!note) return void new import_obsidian19.Notice(t.libraryNoNote);
     const links = this.picked.map((f) => "!" + this.app.fileManager.generateMarkdownLink(f, note.path));
-    const lines = buildInsert(links, { a: this.wrap ? void 0 : this.a, wrap: this.wrap ?? void 0, cap: this.cap });
+    const a = this.wrap || this.a === defaultAlign(activeDocument.body) ? void 0 : this.a;
+    const lines = buildInsert(links, { a, wrap: this.wrap ?? void 0, cap: this.cap });
     insertLines(this.mv.editor, lines);
     this.close();
     void this.app.workspace.revealLeaf(this.mv.leaf).then(() => {
-      this.app.workspace.setActiveLeaf(this.mv.leaf, { focus: !import_obsidian14.Platform.isMobile });
-      if (!import_obsidian14.Platform.isMobile) this.mv.editor.focus();
+      this.app.workspace.setActiveLeaf(this.mv.leaf, { focus: !import_obsidian19.Platform.isMobile });
+      if (!import_obsidian19.Platform.isMobile) this.mv.editor.focus();
     });
   }
 };
@@ -10498,6 +13678,204 @@ function insertLines(editor, lines) {
   const before = editor.getLine(from.line).slice(0, from.ch);
   const after = editor.getLine(to.line).slice(to.ch);
   editor.replaceSelection((before.trim() ? "\n" : "") + lines.join("\n") + (after.trim() ? "\n" : ""));
+}
+
+// src/obsidian/move.ts
+var import_obsidian20 = require("obsidian");
+
+// src/core/relink.ts
+function parseRef(original) {
+  const w = /^!?\[\[([^\]|#^]*)/.exec(original);
+  if (w && original.startsWith("[[", original.startsWith("!") ? 1 : 0)) {
+    const from = original.indexOf("[[") + 2;
+    return { kind: "wiki", from, to: from + w[1].length, raw: w[1], angle: false };
+  }
+  const open = original.indexOf("](");
+  if (open < 0 || !/^!?\[/.test(original)) return null;
+  let i = open + 2;
+  while (original[i] === " ") i++;
+  if (original[i] === "<") {
+    const end = original.indexOf(">", i + 1);
+    if (end < 0) return null;
+    return { kind: "md", from: i + 1, to: end, raw: original.slice(i + 1, end), angle: true };
+  }
+  let j = i;
+  let depth = 0;
+  while (j < original.length) {
+    const c = original[j];
+    if (c === "(") depth++;
+    else if (c === ")") {
+      if (depth === 0) break;
+      depth--;
+    } else if (c === " " && depth === 0) break;
+    j++;
+  }
+  return { kind: "md", from: i, to: j, raw: original.slice(i, j), angle: false };
+}
+function encodeMdPath(path) {
+  return path.replace(/%/g, "%25").replace(/ /g, "%20").replace(/\(/g, "%28").replace(/\)/g, "%29").replace(/#/g, "%23").replace(/\^/g, "%5E");
+}
+function decodeMdPath(raw) {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+function replaceTarget(original, ref, target) {
+  const next2 = ref.kind === "wiki" || ref.angle ? target : encodeMdPath(target);
+  return original.slice(0, ref.from) + next2 + original.slice(ref.to);
+}
+function relativePath(fromFolder, to) {
+  const a = fromFolder ? fromFolder.split("/") : [];
+  const b = to.split("/");
+  let i = 0;
+  while (i < a.length && i < b.length - 1 && a[i] === b[i]) i++;
+  return [...a.slice(i).map(() => ".."), ...b.slice(i)].join("/");
+}
+function pathFor(written, oldPath, newPath, noteFolder) {
+  const old = written.replace(/^\.\//, "");
+  if (old === oldPath || old === "/" + oldPath) return (old.startsWith("/") ? "/" : "") + newPath;
+  const rel = relativePath(noteFolder, oldPath);
+  if (old === rel) return relativePath(noteFolder, newPath);
+  const oldName = oldPath.split("/").pop() ?? oldPath;
+  const newName = newPath.split("/").pop() ?? newPath;
+  if (old === oldName) return newName;
+  if (oldPath.endsWith("/" + old)) {
+    const drop = oldPath.length - old.length;
+    const head = oldPath.slice(0, drop);
+    if (newPath.startsWith(head)) return newPath.slice(drop);
+  }
+  return newPath;
+}
+function newTarget(ref, oldPath, newPath, noteFolder) {
+  return pathFor(ref.kind === "md" ? decodeMdPath(ref.raw) : ref.raw, oldPath, newPath, noteFolder);
+}
+function relinkCanvas(json, oldPath, newPath) {
+  let data;
+  try {
+    data = JSON.parse(json);
+  } catch {
+    return null;
+  }
+  const nodes = data?.nodes;
+  if (!Array.isArray(nodes)) return null;
+  let n = 0;
+  for (const node of nodes) {
+    if (node?.type === "file" && node.file === oldPath) {
+      node.file = newPath;
+      n++;
+    }
+  }
+  if (n === 0) return null;
+  return JSON.stringify(data, null, "	");
+}
+
+// src/obsidian/move.ts
+function collectRefs(app, file) {
+  const out = /* @__PURE__ */ new Map();
+  for (const [src, targets] of Object.entries(app.metadataCache.resolvedLinks)) {
+    if (!targets[file.path]) continue;
+    const cache = app.metadataCache.getCache(src);
+    if (!cache) continue;
+    const refs = [];
+    for (const r of [...cache.embeds ?? [], ...cache.links ?? []]) {
+      const linkpath = r.link.replace(/[#^].*$/, "");
+      const dest = app.metadataCache.getFirstLinkpathDest(decodeMdPath(linkpath), src);
+      if (dest !== file) continue;
+      refs.push({ start: r.position.start.offset, end: r.position.end.offset, original: r.original });
+    }
+    if (refs.length) out.set(src, refs);
+  }
+  return out;
+}
+function resolvable(app, target, src, file) {
+  return app.metadataCache.getFirstLinkpathDest(target.replace(/[#^].*$/, ""), src) === file;
+}
+function rewrite(app, text, refs, src, oldPath, file) {
+  const folder = folderOf(src);
+  let out = text;
+  for (const r of [...refs].sort((a, b) => b.start - a.start)) {
+    let at = out.slice(r.start, r.end) === r.original ? r.start : out.indexOf(r.original, Math.max(0, r.start - 200));
+    if (at < 0) at = out.indexOf(r.original);
+    if (at < 0) continue;
+    const ref = parseRef(r.original);
+    if (!ref) continue;
+    let target = newTarget(ref, oldPath, file.path, folder);
+    const check = ref.kind === "md" ? decodeMdPath(target) : target;
+    if (!resolvable(app, check, src, file)) target = file.path;
+    out = out.slice(0, at) + replaceTarget(r.original, ref, target) + out.slice(at + r.original.length);
+  }
+  return out;
+}
+async function moveImage(app, file, newPath) {
+  const target = (0, import_obsidian20.normalizePath)(newPath);
+  if (target === file.path) return 0;
+  const oldPath = file.path;
+  const refs = collectRefs(app, file);
+  const canvases = [];
+  for (const f of app.vault.getFiles()) {
+    if (f.extension !== "canvas") continue;
+    if ((await app.vault.cachedRead(f)).includes(JSON.stringify(oldPath).slice(1, -1))) canvases.push(f);
+  }
+  await ensureFolder(app, folderOf(target));
+  await app.vault.rename(file, target);
+  return relinkAll(app, refs, canvases, oldPath, file);
+}
+async function mergeImage(app, dup, keep) {
+  if (dup === keep) return 0;
+  const oldPath = dup.path;
+  const refs = collectRefs(app, dup);
+  const canvases = [];
+  for (const f of app.vault.getFiles()) {
+    if (f.extension !== "canvas") continue;
+    if ((await app.vault.cachedRead(f)).includes(JSON.stringify(oldPath).slice(1, -1))) canvases.push(f);
+  }
+  const n = await relinkAll(app, refs, canvases, oldPath, keep);
+  await app.fileManager.trashFile(dup);
+  return n;
+}
+async function relinkAll(app, refs, canvases, oldPath, file) {
+  let n = 0;
+  for (const [src, list] of refs) {
+    const note = app.vault.getAbstractFileByPath(src);
+    if (!(note instanceof import_obsidian20.TFile)) continue;
+    let done = false;
+    app.workspace.iterateAllLeaves((l) => {
+      if (done || !(l.view instanceof import_obsidian20.MarkdownView) || l.view.file !== note) return;
+      const ed = l.view.editor;
+      const before = ed.getValue();
+      const after = rewrite(app, before, list, src, oldPath, file);
+      if (after !== before) {
+        const changes = diffRange(before, after);
+        ed.transaction({ changes: [{ from: ed.offsetToPos(changes.from), to: ed.offsetToPos(changes.to), text: changes.text }] });
+      }
+      done = true;
+    });
+    if (!done) await app.vault.process(note, (text) => rewrite(app, text, list, src, oldPath, file));
+    n++;
+  }
+  for (const c of canvases) {
+    let changed = false;
+    await app.vault.process(c, (json) => {
+      const next2 = relinkCanvas(json, oldPath, file.path);
+      changed = next2 !== null;
+      return next2 ?? json;
+    });
+    if (changed) n++;
+  }
+  return n;
+}
+function diffRange(a, b) {
+  let s = 0;
+  while (s < a.length && s < b.length && a[s] === b[s]) s++;
+  let ea = a.length;
+  let eb = b.length;
+  while (ea > s && eb > s && a[ea - 1] === b[eb - 1]) {
+    ea--;
+    eb--;
+  }
+  return { from: s, to: ea, text: b.slice(s, eb) };
 }
 
 // src/obsidian/library.ts
@@ -10510,21 +13888,21 @@ function noteImages(app, note) {
   const seen = /* @__PURE__ */ new Set();
   for (const r of refs) {
     const f = app.metadataCache.getFirstLinkpathDest(r.link.replace(/[#^].*$/, ""), note.path);
-    if (!f || seen.has(f.path) || !IMAGE_EXT.has(f.extension.toLowerCase())) continue;
+    if (!f || seen.has(f.path) || !IMAGE_EXT2.has(f.extension.toLowerCase())) continue;
     seen.add(f.path);
     out.push(f);
   }
   return out;
 }
 function allImages(app) {
-  return app.vault.getFiles().filter((f) => IMAGE_EXT.has(f.extension.toLowerCase()));
+  return app.vault.getFiles().filter((f) => IMAGE_EXT2.has(f.extension.toLowerCase()));
 }
 function refsOf(app, f) {
   const out = [];
   for (const [src, targets] of Object.entries(app.metadataCache.resolvedLinks)) {
     if (!targets[f.path]) continue;
     const note = app.vault.getAbstractFileByPath(src);
-    if (!(note instanceof import_obsidian15.TFile)) continue;
+    if (!(note instanceof import_obsidian21.TFile)) continue;
     const cache = app.metadataCache.getFileCache(note);
     const lines = /* @__PURE__ */ new Set();
     for (const r of [...cache?.embeds ?? [], ...cache?.links ?? []]) {
@@ -10536,7 +13914,7 @@ function refsOf(app, f) {
   }
   return out.sort((a, b) => a.note.path.localeCompare(b.note.path) || a.line - b.line);
 }
-var LibraryView = class extends import_obsidian15.ItemView {
+var LibraryView = class extends import_obsidian21.ItemView {
   constructor(leaf, host) {
     super(leaf);
     this.host = host;
@@ -10561,7 +13939,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
     this.scanning = null;
     /** 排序、分组下拉：看本篇笔记时按笔记里的先后排，这两个用不上 */
     this.ordered = [];
-    this.reload = (0, import_obsidian15.debounce)(() => this.rebuild(), 250, true);
+    this.reload = (0, import_obsidian21.debounce)(() => this.rebuild(), 250, true);
   }
   getViewType() {
     return LIBRARY_VIEW;
@@ -10592,7 +13970,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
     root.addEventListener("pointerdown", (e) => {
       if (!e.target.closest("input, select, textarea, button, a")) root.focus({ preventScroll: true });
     });
-    if (import_obsidian15.Platform.isPhone) {
+    if (import_obsidian21.Platform.isPhone) {
       root.addClass("is-phone");
       const sync = () => {
         const cs = getComputedStyle(this.containerEl);
@@ -10647,7 +14025,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
     this.banner.hide();
     const body = root.createDiv({ cls: "ggi-lib-body" });
     this.grid = new ImageGrid(body, {
-      tile: import_obsidian15.Platform.isPhone ? 104 : 140,
+      tile: import_obsidian21.Platform.isPhone ? 104 : 140,
       selected: (f) => this.selected.has(f.path),
       sub: (f) => {
         const d = knownSize(f);
@@ -10665,7 +14043,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
       }
     });
     this.detail = body.createDiv({ cls: "ggi-lib-detail" });
-    this.scope = new import_obsidian15.Scope(this.app.scope);
+    this.scope = new import_obsidian21.Scope(this.app.scope);
     const viewing = () => !!activeDocument.querySelector(".ggi-lightbox");
     this.scope.register(["Mod"], "a", (e) => {
       if (viewing() || e.target?.instanceOf?.(HTMLInputElement)) return true;
@@ -10684,7 +14062,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
         return false;
       });
     const changed = (f) => {
-      if (f instanceof import_obsidian15.TFile && IMAGE_EXT.has(f.extension.toLowerCase())) this.reload();
+      if (f instanceof import_obsidian21.TFile && IMAGE_EXT2.has(f.extension.toLowerCase())) this.reload();
     };
     this.registerEvent(this.app.vault.on("create", changed));
     this.registerEvent(this.app.vault.on("delete", changed));
@@ -10698,7 +14076,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
     this.registerEvent(this.app.vault.on("modify", changed));
     this.registerEvent(
       this.app.workspace.on("active-leaf-change", (leaf) => {
-        const f = leaf?.view instanceof import_obsidian15.MarkdownView ? leaf.view.file : null;
+        const f = leaf?.view instanceof import_obsidian21.MarkdownView ? leaf.view.file : null;
         if (!f) return;
         if (this.note && f.path !== this.note) this.note = f.path;
         this.reload();
@@ -10757,8 +14135,8 @@ var LibraryView = class extends import_obsidian15.ItemView {
     for (const f of all) for (let p = folderOf(f.path); p; p = folderOf(p)) folders.add(p);
     const want = [...folders].sort((a, b) => a.localeCompare(b));
     const noteFile = this.note ? this.app.vault.getAbstractFileByPath(this.note) : null;
-    if (this.note && !(noteFile instanceof import_obsidian15.TFile)) this.note = "";
-    const cur = noteFile instanceof import_obsidian15.TFile ? noteFile : this.host.lastNote();
+    if (this.note && !(noteFile instanceof import_obsidian21.TFile)) this.note = "";
+    const cur = noteFile instanceof import_obsidian21.TFile ? noteFile : this.host.lastNote();
     const opts = [["", t.libraryAllFolders], ...cur ? [[NOTE_OPT, t.libraryThisNote(cur.basename)]] : [], ...want.map((p) => [p, p])];
     const have = Array.from(this.folderSel.options);
     if (have.length !== opts.length || opts.some(([v, l], i) => have[i].value !== v || have[i].text !== l)) {
@@ -10770,7 +14148,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
     this.contentEl.toggleClass("is-note", !!this.note);
     for (const s of this.ordered) s.disabled = !!this.note;
     const words = this.q.toLowerCase().split(/\s+/).filter(Boolean);
-    const source = noteFile instanceof import_obsidian15.TFile ? noteImages(this.app, noteFile) : all;
+    const source = noteFile instanceof import_obsidian21.TFile ? noteImages(this.app, noteFile) : all;
     let list = source.filter((f) => {
       if (this.folder && !f.path.startsWith(this.folder + "/")) return false;
       if (words.length && !words.every((w) => f.path.toLowerCase().includes(w))) return false;
@@ -10917,7 +14295,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
     const picked = this.picked();
     if (picked.length === 0) {
       d.addClass("is-empty");
-      d.createDiv({ cls: "ggi-lib-hint", text: import_obsidian15.Platform.isMobile ? t.libraryPickHintTouch : t.libraryPickHint });
+      d.createDiv({ cls: "ggi-lib-hint", text: import_obsidian21.Platform.isMobile ? t.libraryPickHintTouch : t.libraryPickHint });
       return;
     }
     d.removeClass("is-empty");
@@ -10929,7 +14307,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
       btn(t.libraryInsert, "mod-cta ggi-lib-insert", () => void this.insert(files));
       btn(files.length > 1 ? t.libraryRenameMany : t.libraryRename, "ggi-lib-rename", () => this.rename(files));
       btn(t.libraryMove, "ggi-lib-move", () => this.move(files));
-      btn(t.batchOpen, "ggi-lib-batch", () => new BatchModal(this.app, this.host.convertOpts(), { kind: "files", files }, null).open());
+      btn(t.batchOpen, "ggi-lib-batch", () => new BatchModal(this.app, this.host.convertOpts(), { kind: "files", files }, null, this.host.nameTemplate()).open());
       btn(this.permanent() ? t.libraryDelete : t.libraryTrash, "mod-warning ggi-lib-trash", () => this.trash(files));
     };
     if (picked.length > 1) {
@@ -10991,12 +14369,12 @@ var LibraryView = class extends import_obsidian15.ItemView {
   contextMenu(e) {
     const files = this.picked();
     if (!files.length) return;
-    const m = new import_obsidian15.Menu();
+    const m = new import_obsidian21.Menu();
     m.addItem((i) => i.setTitle(t.libraryInsert).setIcon("image-plus").onClick(() => void this.insert(files)));
     if (files.length === 1) m.addItem((i) => i.setTitle(t.view).setIcon("maximize-2").onClick(() => this.view(files[0])));
     m.addItem((i) => i.setTitle(files.length > 1 ? t.libraryRenameMany : t.libraryRename).setIcon("pencil").onClick(() => this.rename(files)));
     m.addItem((i) => i.setTitle(t.libraryMove).setIcon("folder-input").onClick(() => this.move(files)));
-    m.addItem((i) => i.setTitle(t.batchOpen).setIcon("layers").onClick(() => new BatchModal(this.app, this.host.convertOpts(), { kind: "files", files }, null).open()));
+    m.addItem((i) => i.setTitle(t.batchOpen).setIcon("layers").onClick(() => new BatchModal(this.app, this.host.convertOpts(), { kind: "files", files }, null, this.host.nameTemplate()).open()));
     if (files.length === 1) this.app.workspace.trigger("file-menu", m, files[0], "gogoga-image-library", this.leaf);
     m.addItem(
       (i) => i.setTitle(this.permanent() ? t.libraryDelete : t.libraryTrash).setIcon("trash-2").setWarning(true).onClick(() => this.trash(files))
@@ -11009,7 +14387,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
   /** 插入到最近用的笔记光标处 */
   async insert(files) {
     const mv = await this.host.lastMarkdown();
-    if (!mv?.file) return void new import_obsidian15.Notice(t.libraryNoNote);
+    if (!mv?.file) return void new import_obsidian21.Notice(t.libraryNoNote);
     const sorted = [...files].sort((a, b) => this.order.indexOf(a.path) - this.order.indexOf(b.path));
     new InsertModal(this.app, mv, sorted, true).open();
   }
@@ -11028,7 +14406,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
         }
       }
       if (fromCleanup || this.unused) for (const f of files) this.unused?.delete(f.path);
-      new import_obsidian15.Notice(this.permanent() ? t.cleanupDeleted(n) : t.cleanupTrashed(n));
+      new import_obsidian21.Notice(this.permanent() ? t.cleanupDeleted(n) : t.cleanupTrashed(n));
     }).open();
   }
   rename(files) {
@@ -11038,7 +14416,7 @@ var LibraryView = class extends import_obsidian15.ItemView {
         const base = sanitize(v);
         if (!base || base === f.basename) return;
         const to = (folderOf(f.path) ? folderOf(f.path) + "/" : "") + `${base}.${f.extension}`;
-        if (this.app.vault.getAbstractFileByPath(to)) return void new import_obsidian15.Notice(t.libraryExists);
+        if (this.app.vault.getAbstractFileByPath(to)) return void new import_obsidian21.Notice(t.libraryExists);
         await moveImage(this.app, f, to);
       }).open();
       return;
@@ -11058,11 +14436,11 @@ var LibraryView = class extends import_obsidian15.ItemView {
         await moveImage(this.app, f, to);
         n++;
       }
-      new import_obsidian15.Notice(t.libraryRenamed(n));
+      new import_obsidian21.Notice(t.libraryRenamed(n));
     }).open();
   }
   move(files) {
-    const folders = this.app.vault.getAllLoadedFiles().filter((f) => f instanceof import_obsidian15.TFolder && !f.isRoot()).map((f) => f.path).sort();
+    const folders = this.app.vault.getAllLoadedFiles().filter((f) => f instanceof import_obsidian21.TFolder && !f.isRoot()).map((f) => f.path).sort();
     const start = files.length === 1 ? folderOf(files[0].path) : "";
     new PromptModal(this.app, t.libraryMove, start, t.libraryMoveDesc, async (v) => {
       const dir = v.trim().replace(/^\/+|\/+$/g, "").split("/").filter((s) => s && s !== "." && s !== "..").join("/");
@@ -11074,11 +14452,11 @@ var LibraryView = class extends import_obsidian15.ItemView {
         await moveImage(this.app, f, to);
         n++;
       }
-      new import_obsidian15.Notice(t.libraryMoved(n, dir || "/"));
+      new import_obsidian21.Notice(t.libraryMoved(n, dir || "/"));
     }, folders).open();
   }
 };
-var PromptModal = class extends import_obsidian15.Modal {
+var PromptModal = class extends import_obsidian21.Modal {
   constructor(app, title, value, desc, done, suggest = []) {
     super(app);
     this.title = title;
@@ -11109,11 +14487,11 @@ var PromptModal = class extends import_obsidian15.Modal {
         this.close();
       } catch (err) {
         console.error("[gogoga-image]", err);
-        new import_obsidian15.Notice(String(err));
+        new import_obsidian21.Notice(String(err));
         busy = false;
       }
     };
-    new import_obsidian15.Setting(c).addButton((b) => b.setButtonText(t.cancel).onClick(() => this.close())).addButton(
+    new import_obsidian21.Setting(c).addButton((b) => b.setButtonText(t.cancel).onClick(() => this.close())).addButton(
       (b) => b.setButtonText(t.ok).setCta().onClick(() => void ok())
     );
     input.addEventListener("keydown", (e) => {
@@ -11131,7 +14509,7 @@ var PromptModal = class extends import_obsidian15.Modal {
     this.contentEl.empty();
   }
 };
-var ConfirmModal = class extends import_obsidian15.Modal {
+var ConfirmModal = class extends import_obsidian21.Modal {
   constructor(app, title, desc, okText, run) {
     super(app);
     this.title = title;
@@ -11143,7 +14521,7 @@ var ConfirmModal = class extends import_obsidian15.Modal {
     this.modalEl.addClass("ggi-confirm");
     this.titleEl.setText(this.title);
     this.contentEl.createDiv({ cls: "ggi-prompt-desc", text: this.desc });
-    new import_obsidian15.Setting(this.contentEl).addButton((b) => b.setButtonText(t.cancel).onClick(() => this.close())).addButton(
+    new import_obsidian21.Setting(this.contentEl).addButton((b) => b.setButtonText(t.cancel).onClick(() => this.close())).addButton(
       (b) => b.setButtonText(this.okText).setWarning().setClass("ggi-confirm-ok").onClick(async () => {
         b.setDisabled(true);
         await this.run();
@@ -11156,100 +14534,287 @@ var ConfirmModal = class extends import_obsidian15.Modal {
   }
 };
 
-// src/obsidian/backups.ts
-var import_obsidian16 = require("obsidian");
-
-// src/core/backup-policy.ts
-var KEEP_DAYS = 30;
-var KEEP_BYTES = 200 * 1024 * 1024;
-function expired(entries, now, alive, maxDays = KEEP_DAYS, maxBytes = KEEP_BYTES) {
-  const drop = /* @__PURE__ */ new Set();
-  for (const e of entries) if (now - e.at > maxDays * 864e5 || !alive(e.path)) drop.add(e);
-  let total = entries.filter((e) => !drop.has(e)).reduce((s, e) => s + e.size, 0);
-  for (const e of [...entries].filter((x) => !drop.has(x)).sort((a, b) => a.at - b.at)) {
-    if (total <= maxBytes) break;
-    drop.add(e);
-    total -= e.size;
+// src/obsidian/batch.ts
+function filesIn(app, scope, anyImage = false) {
+  const ok = (f) => canProcess(f.extension) || anyImage && IMAGE_EXT2.has(f.extension.toLowerCase());
+  if (scope.kind === "files") return scope.files.filter(ok);
+  if (scope.kind === "note") {
+    const targets = app.metadataCache.resolvedLinks[scope.note.path] ?? {};
+    return Object.keys(targets).map((p) => app.vault.getAbstractFileByPath(p)).filter((f) => f instanceof import_obsidian22.TFile && ok(f));
   }
-  return entries.filter((e) => drop.has(e));
+  const all = app.vault.getFiles().filter(ok);
+  if (scope.kind === "vault") return all;
+  const pre = scope.folder.replace(/\/+$/, "");
+  return pre ? all.filter((f) => f.path.startsWith(pre + "/")) : all;
 }
-
-// src/obsidian/backups.ts
-var S5 = null;
-var indexPath = () => `${S5.dir}/index.json`;
-async function initBackups(app, pluginDir) {
-  const dir = (0, import_obsidian16.normalizePath)(`${pluginDir}/cache/backups`);
-  S5 = { app, dir, index: {} };
-  const a = app.vault.adapter;
+async function isAnnotated(app, f) {
+  if (f.extension.toLowerCase() !== "png") return false;
   try {
-    if (!await a.exists(dir)) await a.mkdir(dir);
-    if (await a.exists(`${dir}/index.json`)) S5.index = JSON.parse(await a.read(`${dir}/index.json`));
-  } catch (err) {
-    console.warn("[gogoga-image] backups unavailable", err);
+    return readPngText(new Uint8Array(await app.vault.readBinary(f)), META_KEY) !== null;
+  } catch {
+    return false;
   }
 }
-function stopBackups() {
-  S5 = null;
+async function processOne(app, f, o) {
+  if (await isAnnotated(app, f)) return null;
+  const raw = new Uint8Array(await app.vault.readBinary(f));
+  const c = await convert(raw, f.extension, o);
+  if (!c.changed) return null;
+  const sameExt = c.ext === f.extension.toLowerCase() || c.ext === "jpg" && f.extension.toLowerCase() === "jpeg";
+  await overwriteKeepingTrash(app, f, c.bytes);
+  if (!sameExt) await moveImage(app, f, freePath(app, folderOf(f.path), f.basename, c.ext));
+  return raw.byteLength - c.bytes.byteLength;
 }
-async function saveIndex() {
-  if (S5) await S5.app.vault.adapter.write(indexPath(), JSON.stringify(S5.index));
+function ownerNote(app, f, prefer) {
+  const links = app.metadataCache.resolvedLinks;
+  if (prefer && links[prefer.path]?.[f.path]) return prefer;
+  for (const src of Object.keys(links).sort()) {
+    if (!links[src][f.path]) continue;
+    const n = app.vault.getAbstractFileByPath(src);
+    if (n instanceof import_obsidian22.TFile && n.extension === "md") return n;
+  }
+  return null;
 }
-function hasBackup(f) {
-  return !!f && !!S5?.index[f.path];
-}
-async function putBackup(f, bytes) {
-  if (!S5) return;
-  const s = S5;
-  const old = s.index[f.path];
-  const file = `${md5(new TextEncoder().encode(f.path)).slice(0, 16)}-${Date.now()}.${f.extension}`;
-  await s.app.vault.adapter.writeBinary(`${s.dir}/${file}`, bytes);
-  s.index[f.path] = { path: f.path, file, at: Date.now(), size: bytes.byteLength };
-  await saveIndex();
-  if (old) await s.app.vault.adapter.remove(`${s.dir}/${old.file}`).catch(() => void 0);
-}
-async function restoreBackup(f) {
-  const e = S5?.index[f.path];
-  if (!S5 || !e) return false;
-  const s = S5;
-  const prev = await s.app.vault.adapter.readBinary(`${s.dir}/${e.file}`);
-  const cur = await s.app.vault.readBinary(f);
-  await putBackup(f, cur);
-  await s.app.vault.modifyBinary(f, prev);
+async function renameOne(app, f, template, prefer, dups) {
+  const tpl = template.trim() || DEFAULT_TEMPLATE;
+  const note = ownerNote(app, f, prefer);
+  if (!note && /\{(笔记名|note)\}/i.test(tpl)) return false;
+  const noteName = note?.basename ?? "";
+  const folder = folderOf(f.path);
+  const at = (b) => (0, import_obsidian22.normalizePath)(folder ? `${folder}/${b}.${f.extension}` : `${b}.${f.extension}`);
+  const bytes = /\{md5/i.test(tpl) ? new Uint8Array(await app.vault.readBinary(f)) : void 0;
+  const vars = { note: noteName, date: new Date(f.stat.ctime), orig: f.basename, bytes };
+  const dir = folder ? app.vault.getAbstractFileByPath(folder) : app.vault.getRoot();
+  const siblings = (dir instanceof import_obsidian22.TFolder ? dir.children : []).filter((x) => x instanceof import_obsidian22.TFile && x !== f);
+  if (bytes && dups) {
+    const same = [f, ...siblings].filter((x) => x.extension === f.extension);
+    const keep = await findSame(tpl, vars, (b) => same.find((x) => x.basename === b) ?? null, async (x) => x === f || await sameBytes(app, x, bytes));
+    if (keep && keep !== f) {
+      dups.push({ dup: f, keep });
+      return false;
+    }
+  }
+  if (matchesTemplate(tpl, f.basename, noteName)) return false;
+  const taken = new Set(siblings.map((x) => x.basename));
+  const base = pickName(tpl, vars, (b) => taken.has(b));
+  if (base === f.basename) return false;
+  await moveImage(app, f, at(base));
   return true;
 }
-async function renameBackup(oldPath, f) {
-  if (!S5?.index[oldPath]) return;
-  S5.index[f.path] = { ...S5.index[oldPath], path: f.path };
-  delete S5.index[oldPath];
-  await saveIndex();
+function wantsConvert(o, f) {
+  return canProcess(f.extension) && (o.target !== "off" || o.limit.mode !== "off" || /^(heic|heif|tiff?)$/i.test(f.extension));
 }
-async function pruneBackups(all = false) {
-  if (!S5) return 0;
-  const s = S5;
-  const entries = Object.values(s.index);
-  const drop = all ? entries : expired(entries, Date.now(), (p) => s.app.vault.getAbstractFileByPath(p) instanceof import_obsidian16.TFile);
-  for (const e of drop) {
-    await s.app.vault.adapter.remove(`${s.dir}/${e.file}`).catch(() => void 0);
-    delete s.index[e.path];
-  }
-  if (drop.length) await saveIndex();
-  try {
-    const known = new Set(Object.values(s.index).map((e) => e.file));
-    for (const p of (await s.app.vault.adapter.list(s.dir)).files) {
-      const name = p.slice(p.lastIndexOf("/") + 1);
-      if (name !== "index.json" && !known.has(name)) await s.app.vault.adapter.remove(p);
+async function runBatch(app, files, o, progress, rename) {
+  const r = { done: 0, skipped: 0, failed: [], saved: 0, renamed: 0, nameKept: 0, dups: [] };
+  for (let i = 0; i < files.length; i++) {
+    if (progress && !progress(i, files.length)) break;
+    const f = files[i];
+    try {
+      if (wantsConvert(o, f)) {
+        const saved = await processOne(app, f, o);
+        if (saved === null) r.skipped++;
+        else {
+          r.done++;
+          r.saved += saved;
+        }
+      }
+      if (rename) {
+        const before = r.dups.length;
+        if (await renameOne(app, f, rename.template, rename.prefer, r.dups)) r.renamed++;
+        else if (r.dups.length === before) r.nameKept++;
+      }
+    } catch (err) {
+      console.error("[gogoga-image] batch failed", f.path, err);
+      r.failed.push(f.path);
     }
-  } catch {
   }
-  return drop.length;
+  return r;
 }
-function backupUsage() {
-  const es = S5 ? Object.values(S5.index) : [];
-  return { n: es.length, bytes: es.reduce((s, e) => s + e.size, 0) };
+var BatchModal = class extends import_obsidian22.Modal {
+  constructor(app, defaults, scope, activeNote, nameTemplate = DEFAULT_TEMPLATE) {
+    super(app);
+    this.activeNote = activeNote;
+    this.nameTemplate = nameTemplate;
+    /** 改名：null 是不改 */
+    this.rename = null;
+    this.running = false;
+    this.cancelled = false;
+    /** 测试用 */
+    this.result = null;
+    this.o = { ...defaults, limit: { ...defaults.limit } };
+    this.target = scope ?? (activeNote ? { kind: "note", note: activeNote } : { kind: "vault" });
+  }
+  onOpen() {
+    this.modalEl.addClass("ggi-batch");
+    this.titleEl.setText(t.batchTitle);
+    this.render();
+  }
+  onClose() {
+    this.cancelled = true;
+    this.contentEl.empty();
+  }
+  render() {
+    const c = this.contentEl;
+    c.empty();
+    const count = c.createDiv({ cls: "ggi-batch-count" });
+    const sync = () => {
+      const n = filesIn(this.app, this.target, !!this.rename).length;
+      count.setText(t.batchCount(n));
+      go.disabled = n === 0 || this.running;
+    };
+    if (this.target.kind === "files") {
+      new import_obsidian22.Setting(c).setName(t.batchScope).setDesc(t.batchScopeFiles(this.target.files.length));
+    } else {
+      const folderRow = new import_obsidian22.Setting(c).setName(t.batchFolder).setClass("ggi-batch-folder");
+      new import_obsidian22.Setting(c).setName(t.batchScope).addDropdown((d) => {
+        if (this.activeNote) d.addOption("note", t.batchScopeNote(this.activeNote.basename));
+        d.addOption("folder", t.batchScopeFolder);
+        d.addOption("vault", t.batchScopeVault);
+        d.setValue(this.target.kind).onChange((v) => {
+          this.target = v === "note" && this.activeNote ? { kind: "note", note: this.activeNote } : v === "folder" ? { kind: "folder", folder: "" } : { kind: "vault" };
+          folderRow.settingEl.toggle(v === "folder");
+          sync();
+        });
+      }).settingEl.after(folderRow.settingEl);
+      const folders = this.app.vault.getAllLoadedFiles().filter((f) => f instanceof import_obsidian22.TFolder && !f.isRoot()).map((f) => f.path).sort();
+      folderRow.addDropdown((d) => {
+        d.addOption("", "/");
+        for (const p of folders) d.addOption(p, p);
+        d.setValue(this.target.kind === "folder" ? this.target.folder : "").onChange((v) => {
+          this.target = { kind: "folder", folder: v };
+          sync();
+        });
+      });
+      folderRow.settingEl.toggle(this.target.kind === "folder");
+    }
+    let quality = null;
+    let lossy = null;
+    new import_obsidian22.Setting(c).setName(t.batchTarget).addDropdown(
+      (d) => d.addOptions({ off: t.batchKeepFormat, jpeg: "JPEG", webp: "WebP", png: "PNG" }).setValue(this.o.target).onChange((v) => {
+        this.o.target = v;
+        quality?.settingEl.toggle(v === "jpeg" || v === "webp");
+        lossy?.settingEl.toggle(v !== "off");
+      })
+    );
+    quality = new import_obsidian22.Setting(c).setName(t.settingsQuality).addSlider(
+      (s) => s.setLimits(10, 100, 1).setValue(this.o.quality).setDynamicTooltip().onChange((v) => this.o.quality = v)
+    );
+    quality.settingEl.toggle(this.o.target === "jpeg" || this.o.target === "webp");
+    lossy = new import_obsidian22.Setting(c).setName(t.settingsLossy).addToggle((tg) => tg.setValue(this.o.lossy).onChange((v) => this.o.lossy = v));
+    lossy.settingEl.toggle(this.o.target !== "off");
+    let px = null;
+    new import_obsidian22.Setting(c).setName(t.settingsLimit).addDropdown(
+      (d) => d.addOptions({ off: t.limitOff, long: t.limitLong, width: t.limitWidth, height: t.limitHeight }).setValue(this.o.limit.mode).onChange((v) => {
+        this.o.limit.mode = v;
+        if (px) px.disabled = v === "off";
+      })
+    ).addText((tx) => {
+      px = tx.inputEl;
+      tx.inputEl.type = "number";
+      tx.inputEl.min = "16";
+      tx.inputEl.addClass("ggi-batch-px");
+      tx.inputEl.disabled = this.o.limit.mode === "off";
+      tx.setValue(String(this.o.limit.px)).onChange((v) => {
+        const n = Math.round(Number(v));
+        if (n >= 16) this.o.limit.px = n;
+      });
+    });
+    let tplRow = null;
+    new import_obsidian22.Setting(c).setName(t.batchRename).setDesc(t.batchRenameDesc).setClass("ggi-batch-rename").addToggle(
+      (tg) => tg.setValue(!!this.rename).onChange((v) => {
+        this.rename = v ? { template: this.nameTemplate } : null;
+        tplRow?.settingEl.toggle(v);
+        sync();
+      })
+    );
+    tplRow = new import_obsidian22.Setting(c).setName(t.settingsTemplate).setClass("ggi-batch-template").addText(
+      (tx) => tx.setPlaceholder(DEFAULT_TEMPLATE).setValue(this.nameTemplate).onChange((v) => {
+        if (this.rename) this.rename.template = v;
+      })
+    );
+    tplRow.settingEl.toggle(!!this.rename);
+    c.createDiv({ cls: "ggi-batch-hint", text: t.batchHint });
+    const bar = c.createDiv({ cls: "ggi-batch-progress" });
+    bar.hide();
+    const foot = c.createDiv({ cls: "ggi-batch-foot" });
+    const cancel = foot.createEl("button", { text: t.cancel, attr: { type: "button" } });
+    cancel.addEventListener("click", () => {
+      if (this.running) this.cancelled = true;
+      else this.close();
+    });
+    const go = foot.createEl("button", { cls: "mod-cta ggi-batch-go", text: t.batchGo, attr: { type: "button" } });
+    go.addEventListener("click", () => void this.run(bar, go, cancel));
+    sync();
+  }
+  async run(bar, go, cancel) {
+    if (this.running) return;
+    let files = filesIn(this.app, this.target, !!this.rename);
+    if (files.length === 0) return;
+    if (!this.rename && this.o.target === "off" && this.o.limit.mode === "off" && !files.some((f) => /^(heic|heif|tiff?)$/i.test(f.extension))) {
+      new import_obsidian22.Notice(t.batchNothing);
+      return;
+    }
+    this.running = true;
+    this.cancelled = false;
+    go.disabled = true;
+    cancel.setText(t.batchStop);
+    bar.show();
+    const prefer = this.target.kind === "note" ? this.target.note : null;
+    if (this.rename) files = prefer ? orderInNote(this.app, prefer, files) : [...files].sort((a, b) => a.stat.ctime - b.stat.ctime);
+    const converting = this.o.target !== "off" || this.o.limit.mode !== "off" || files.some((f) => /^(heic|heif|tiff?)$/i.test(f.extension));
+    const r = await runBatch(
+      this.app,
+      files,
+      this.o,
+      (i, n) => {
+        bar.setText(t.batchProgress(i + 1, n));
+        return !this.cancelled;
+      },
+      this.rename ? { ...this.rename, prefer } : void 0
+    );
+    this.result = r;
+    this.running = false;
+    const msg = [
+      converting ? t.batchDone(r.done, fmtSize(Math.max(0, r.saved))) : "",
+      converting && r.skipped ? t.batchSkipped(r.skipped) : "",
+      this.rename ? t.batchRenamed(r.renamed) : "",
+      this.rename && r.nameKept ? t.batchNameKept(r.nameKept) : "",
+      r.dups.length ? t.batchDupsFound(r.dups.length) : "",
+      r.failed.length ? t.batchFailed(r.failed.length) : ""
+    ].filter(Boolean).join("\n");
+    new import_obsidian22.Notice(msg + (r.failed.length ? "\n" + r.failed.slice(0, 8).join("\n") : ""), r.failed.length ? 12e3 : 6e3);
+    this.close();
+    if (r.dups.length) confirmMerge(this.app, r.dups);
+  }
+};
+function orderInNote(app, note, files) {
+  const cache = app.metadataCache.getFileCache(note);
+  const refs = [...cache?.embeds ?? [], ...cache?.links ?? []].sort((a, b) => a.position.start.offset - b.position.start.offset);
+  const pos = /* @__PURE__ */ new Map();
+  for (const r of refs) {
+    const f = app.metadataCache.getFirstLinkpathDest(r.link.replace(/[#^].*$/, ""), note.path);
+    if (f && !pos.has(f.path)) pos.set(f.path, pos.size);
+  }
+  return [...files].sort((a, b) => (pos.get(a.path) ?? 1e9) - (pos.get(b.path) ?? 1e9));
+}
+function confirmMerge(app, dups) {
+  new ConfirmModal(app, t.batchDupsTitle, t.batchDupsDesc(dups.length), t.batchDupsOk(dups.length), async () => {
+    let n = 0;
+    let notes = 0;
+    for (const { dup, keep } of dups) {
+      try {
+        notes += await mergeImage(app, dup, keep);
+        n++;
+      } catch (err) {
+        console.error("[gogoga-image] merge failed", dup.path, err);
+      }
+    }
+    new import_obsidian22.Notice(t.batchDupsMerged(n, notes));
+  }).open();
 }
 
 // src/obsidian/conflicts.ts
-var import_obsidian17 = require("obsidian");
+var import_obsidian23 = require("obsidian");
 var PASTE = [
   "obsidian-paste-image-rename",
   "paste-image-rename-convert",
@@ -11307,2298 +14872,8 @@ function noticeConflicts(app, ignored, onIgnore) {
       notice.hide();
     });
   });
-  const notice = new import_obsidian17.Notice(frag, 0);
+  const notice = new import_obsidian23.Notice(frag, 0);
   return notice;
-}
-
-// src/obsidian/widget.ts
-var import_obsidian22 = require("obsidian");
-
-// src/obsidian/annotate-modal.ts
-var import_obsidian18 = require("obsidian");
-
-// src/obsidian/palette.ts
-var PALETTE_GRID = [
-  ["#fde2e2", "#f9b4b4", "#f07070", "#e03e3e", "#b42b2b", "#7a1d1d"],
-  ["#ffe8cc", "#ffc78a", "#ff9f43", "#f08c00", "#c06a00", "#7f4700"],
-  ["#fff3bf", "#ffe066", "#ffd43b", "#fab005", "#c99400", "#806000"],
-  ["#d3f9d8", "#8ce99a", "#51cf66", "#27ae60", "#1e7d45", "#12502c"],
-  ["#c3fae8", "#63e6be", "#20c997", "#0ca678", "#087f5b", "#054c37"],
-  ["#d0ebff", "#74c0fc", "#339af0", "#2f80ed", "#1864ab", "#0b3d6e"],
-  ["#e5dbff", "#b197fc", "#845ef7", "#7048e8", "#5235b5", "#33206f"],
-  ["#ffdeeb", "#faa2c1", "#f06595", "#d6336c", "#a61e4d", "#6b1132"],
-  ["#f1f3f5", "#ced4da", "#adb5bd", "#868e96", "#495057", "#212529"],
-  ["#ffffff", "#e9ecef", "#9aa0a6", "#5f6368", "#3c4043", "#000000"]
-];
-var RECENT_MAX = 8;
-function pushRecent(list, color) {
-  const c = color.toLowerCase();
-  return [c, ...list.filter((x) => x.toLowerCase() !== c)].slice(0, RECENT_MAX);
-}
-function openPalette(host, anchor, o) {
-  const doc = host.ownerDocument;
-  const root = host.createDiv({ cls: "ggi-palette" });
-  root.addEventListener("pointerdown", (ev) => {
-    ev.preventDefault();
-    ev.stopPropagation();
-  });
-  root.addEventListener("mousedown", (ev) => ev.preventDefault());
-  const preview = createSpan({ cls: "ggi-palette-preview" });
-  const hex = createSpan({ cls: "ggi-palette-hex" });
-  const show = (c) => {
-    preview.style.background = c;
-    hex.setText(c);
-  };
-  const swatch = (parent, c) => {
-    const b = parent.createEl("button", { cls: "ggi-palette-swatch", attr: { type: "button", "aria-label": c, "data-color": c } });
-    b.style.background = c;
-    if (c.toLowerCase() === o.current.toLowerCase()) b.addClass("is-current");
-    b.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      o.onPick(c);
-    });
-    b.addEventListener("pointerenter", () => show(c));
-  };
-  const grid = root.createDiv({ cls: "ggi-palette-grid" });
-  for (let r = 0; r < PALETTE_GRID[0].length; r++) for (const col of PALETTE_GRID) swatch(grid, col[r]);
-  if (o.recent.length) {
-    root.createDiv({ cls: "ggi-palette-title", text: o.text.recent });
-    const row = root.createDiv({ cls: "ggi-palette-row" });
-    for (const c of o.recent) swatch(row, c);
-  }
-  const foot = root.createDiv({ cls: "ggi-palette-foot" });
-  const cur = foot.createSpan({ cls: "ggi-palette-current" });
-  cur.append(preview, hex);
-  const custom = foot.createEl("button", { cls: "ggi-palette-custom", text: o.text.custom, attr: { type: "button" } });
-  custom.addEventListener("click", (ev) => {
-    ev.stopPropagation();
-    const input = doc.body.createEl("input", { cls: "ggi-palette-native", attr: { type: "color" } });
-    input.value = /^#[0-9a-f]{6}$/i.test(o.current) ? o.current : "#e5373b";
-    const done = () => input.remove();
-    input.addEventListener("change", () => {
-      o.onPick(input.value);
-      done();
-    });
-    input.addEventListener("blur", () => window.setTimeout(done, 1e3));
-    input.click();
-  });
-  show(o.current);
-  const hr = host.getBoundingClientRect();
-  const ar = anchor.getBoundingClientRect();
-  const w = root.offsetWidth;
-  const left = Math.max(8, Math.min(ar.left - hr.left, hr.width - w - 8));
-  root.setCssProps({ "--ggi-pl-x": `${left}px`, "--ggi-pl-y": `${ar.bottom - hr.top + 6}px` });
-  const outside = (ev) => {
-    if (root.contains(ev.target) || anchor.contains(ev.target)) return;
-    close();
-    o.onClose?.();
-  };
-  doc.addEventListener("pointerdown", outside, true);
-  const close = () => {
-    doc.removeEventListener("pointerdown", outside, true);
-    root.remove();
-  };
-  return { el: root, close };
-}
-
-// src/obsidian/annotate-modal.ts
-var TOOLS = [
-  ["select", "mouse-pointer-2", () => t.toolSelect, "v"],
-  ["rect", "square", () => t.toolRect, "r"],
-  ["arrow", "move-up-right", () => t.toolArrow, "a"],
-  ["pen", "pen-line", () => t.toolPen, "p"],
-  ["text", "type", () => t.toolText, "t"],
-  ["mosaic", "grid-3x3|grid|layout-grid", () => t.toolMosaic, "m"]
-];
-var AnnotateModal = class extends import_obsidian18.Modal {
-  constructor(app, file, prefs, onSaved, savePrefs) {
-    super(app);
-    this.file = file;
-    this.prefs = prefs;
-    this.onSaved = onSaved;
-    this.savePrefs = savePrefs;
-    this.base = null;
-    this.W = 1;
-    this.H = 1;
-    this.shapes = [];
-    this.history = ["[]"];
-    this.hi = 0;
-    this.tool = "rect";
-    this.sel = -1;
-    this.draft = null;
-    this.scale = 1;
-    this.srcFile = null;
-    /** 改的是已经标注过的图：保存时覆盖它 */
-    this.target = null;
-    this.textBox = null;
-    this.toolBtns = /* @__PURE__ */ new Map();
-    this.colorBtns = /* @__PURE__ */ new Map();
-    this.palette = null;
-    this.sizeBtns = [];
-    this.saving = false;
-    this.onResize = () => this.layout();
-    this.measure = (s) => {
-      const ctx = this.canvas.getContext("2d");
-      ctx.save();
-      ctx.font = TEXT_FONT(s.fs);
-      const lines = s.s.split("\n");
-      const w = Math.max(...lines.map((l) => ctx.measureText(l).width));
-      ctx.restore();
-      return { w, h: lines.length * s.fs * 1.3 };
-    };
-  }
-  onOpen() {
-    this.modalEl.addClass("ggi-editor", "ggi-annot");
-    if (import_obsidian18.Platform.isMobile) this.modalEl.addClass("is-phone");
-    this.titleEl.setText(t.annotate);
-    const c = this.contentEl;
-    c.empty();
-    const bar = c.createDiv({ cls: "ggi-ed-bar" });
-    const btn = (parent, icon, label, run, cls = "") => {
-      const b = parent.createEl("button", { cls: `clickable-icon ggi-ed-btn ${cls}`, attr: { type: "button", "aria-label": label } });
-      for (const name of icon.split("|")) {
-        (0, import_obsidian18.setIcon)(b, name);
-        if (b.querySelector("svg")) break;
-      }
-      (0, import_obsidian18.setTooltip)(b, label);
-      b.addEventListener("click", run);
-      return b;
-    };
-    for (const [tool, icon, label, key] of TOOLS) {
-      this.toolBtns.set(tool, btn(bar, icon, `${label()} (${key.toUpperCase()})`, () => this.setTool(tool), "ggi-an-tool"));
-    }
-    bar.createDiv({ cls: "ggi-tb-sep" });
-    const colors = bar.createDiv({ cls: "ggi-an-colors" });
-    for (const col of COLORS) {
-      const b = colors.createEl("button", { cls: "ggi-an-color", attr: { type: "button", "aria-label": col, "data-color": col } });
-      b.style.setProperty("--c", col);
-      b.addEventListener("click", () => this.setColor(col));
-      this.colorBtns.set(col, b);
-    }
-    this.customBtn = colors.createEl("button", { cls: "ggi-an-custom", attr: { type: "button", "aria-label": t.customColor } });
-    (0, import_obsidian18.setTooltip)(this.customBtn, t.customColor);
-    this.customBtn.addEventListener("pointerdown", (e) => e.preventDefault());
-    this.customBtn.addEventListener("click", () => this.togglePalette());
-    bar.createDiv({ cls: "ggi-tb-sep" });
-    [t.sizeS, t.sizeM, t.sizeL].forEach((label, i) => {
-      const b = bar.createEl("button", { cls: "ggi-an-size", attr: { type: "button", "aria-label": label, "data-size": String(i) } });
-      b.createDiv({ cls: "ggi-an-dot" }).style.setProperty("--d", `${4 + i * 4}px`);
-      (0, import_obsidian18.setTooltip)(b, label);
-      b.addEventListener("click", () => this.setSize(i));
-      this.sizeBtns.push(b);
-    });
-    bar.createDiv({ cls: "ggi-tb-sep" });
-    this.undoBtn = btn(bar, "undo-2", t.undo, () => this.undo());
-    this.redoBtn = btn(bar, "redo-2", t.redo, () => this.redo());
-    this.delBtn = btn(bar, "trash-2", t.remove, () => this.deleteSel());
-    const stage = c.createDiv({ cls: "ggi-ed-stage" });
-    this.wrap = stage.createDiv({ cls: "ggi-ed-wrap" });
-    this.canvas = this.wrap.createEl("canvas", { cls: "ggi-ed-canvas ggi-an-canvas" });
-    this.canvas.addEventListener("pointerdown", (e) => this.onDown(e));
-    this.canvas.addEventListener("dblclick", (e) => this.onDbl(e));
-    const foot = c.createDiv({ cls: "ggi-ed-foot" });
-    foot.createDiv({ cls: "ggi-ed-size", text: t.annotHint });
-    const cancel = foot.createEl("button", { text: t.cancel, attr: { type: "button" } });
-    cancel.addEventListener("click", () => this.close());
-    const save2 = foot.createEl("button", { cls: "mod-cta", text: t.save, attr: { type: "button" } });
-    save2.addEventListener("click", () => void this.save());
-    this.modalEl.addEventListener("keydown", (e) => this.onKey(e), true);
-    window.addEventListener("resize", this.onResize);
-    this.refreshBar();
-    void this.load();
-  }
-  /** Esc：先收起文字框、再取消选中，都没有才关窗 */
-  onEscapeKey() {
-    if (this.palette) {
-      this.closePalette();
-      return;
-    }
-    if (this.textBox) {
-      this.commitText(true);
-      return;
-    }
-    if (this.sel >= 0) {
-      this.sel = -1;
-      this.refreshBar();
-      this.render();
-      return;
-    }
-    this.close();
-  }
-  onClose() {
-    this.closePalette();
-    window.removeEventListener("resize", this.onResize);
-    this.contentEl.empty();
-  }
-  /** 测试用 */
-  state() {
-    return { shapes: this.shapes, tool: this.tool, sel: this.sel, scale: this.scale, target: this.target?.path ?? null, src: this.srcFile?.path ?? null, hi: this.hi, n: this.history.length };
-  }
-  async load() {
-    try {
-      const bytes = new Uint8Array(await this.app.vault.readBinary(this.file));
-      const meta = parseAnnot(readPngText(bytes, META_KEY));
-      let src = this.file;
-      if (meta) {
-        const orig = this.app.vault.getAbstractFileByPath(meta.src);
-        if (orig instanceof import_obsidian18.TFile) {
-          src = orig;
-          this.shapes = meta.shapes;
-        } else new import_obsidian18.Notice(t.annotOrigMissing);
-        this.target = this.file;
-      }
-      this.srcFile = src;
-      this.base = await loadImage(this.app, src);
-      this.W = this.base.naturalWidth;
-      this.H = this.base.naturalHeight;
-      this.history = [JSON.stringify(this.shapes)];
-      this.hi = 0;
-      this.layout();
-      this.refreshBar();
-    } catch (err) {
-      console.error("[gogoga-image] annotate load failed", err);
-      new import_obsidian18.Notice(t.loadFailed);
-      this.close();
-    }
-  }
-  /* ---------- 工具条 ---------- */
-  setTool(tool) {
-    this.commitText();
-    this.tool = tool;
-    if (tool !== "select") this.sel = -1;
-    this.refreshBar();
-    this.render();
-  }
-  togglePalette() {
-    if (this.palette) return this.closePalette();
-    this.palette = openPalette(this.modalEl, this.customBtn, {
-      current: this.prefs.color,
-      recent: this.prefs.recent ?? [],
-      text: { recent: t.paletteRecent, custom: t.paletteCustom },
-      onPick: (c) => {
-        this.closePalette();
-        this.prefs.recent = pushRecent(this.prefs.recent ?? [], c);
-        this.setColor(c.toLowerCase());
-      },
-      onClose: () => {
-        this.palette = null;
-        this.customBtn.removeClass("is-open");
-      }
-    });
-    this.customBtn.addClass("is-open");
-  }
-  closePalette() {
-    this.palette?.close();
-    this.palette = null;
-    this.customBtn?.removeClass("is-open");
-  }
-  setColor(c) {
-    this.prefs.color = c;
-    this.savePrefs(this.prefs);
-    const s = this.shapes[this.sel];
-    if (s && s.t !== "mosaic") {
-      this.shapes[this.sel] = { ...s, c };
-      this.push();
-    }
-    if (this.textBox) this.textBox.style.color = c;
-    this.refreshBar();
-    this.render();
-  }
-  setSize(i) {
-    this.prefs.size = i;
-    this.savePrefs(this.prefs);
-    const s = this.shapes[this.sel];
-    if (s && s.t !== "mosaic") {
-      this.shapes[this.sel] = s.t === "text" ? { ...s, fs: this.fontSize() } : { ...s, lw: this.lineWidth() };
-      this.push();
-    }
-    this.refreshBar();
-    this.render();
-  }
-  refreshBar() {
-    for (const [k, b] of this.toolBtns) b.toggleClass("is-active", k === this.tool);
-    for (const [k, b] of this.colorBtns) b.toggleClass("is-active", k === this.prefs.color);
-    const custom = !this.colorBtns.has(this.prefs.color);
-    this.customBtn.toggleClass("is-active", custom);
-    this.customBtn.toggleClass("has-color", custom);
-    if (custom) this.customBtn.style.setProperty("--c", this.prefs.color);
-    else this.customBtn.style.removeProperty("--c");
-    this.sizeBtns.forEach((b, i) => b.toggleClass("is-active", i === this.prefs.size));
-    this.delBtn?.toggleClass("is-disabled", this.sel < 0);
-    this.undoBtn?.toggleClass("is-disabled", this.hi <= 0);
-    this.redoBtn?.toggleClass("is-disabled", this.hi >= this.history.length - 1);
-    this.canvas?.setAttr("data-tool", this.tool);
-  }
-  lineWidth() {
-    return lineWidths(this.W, this.H)[this.prefs.size] ?? 4;
-  }
-  fontSize() {
-    return lineWidths(this.W, this.H)[0] * [7, 10, 14][this.prefs.size];
-  }
-  /* ---------- 历史 ---------- */
-  push() {
-    const s = JSON.stringify(this.shapes);
-    if (s === this.history[this.hi]) return;
-    this.history = this.history.slice(0, this.hi + 1);
-    this.history.push(s);
-    this.hi = this.history.length - 1;
-    this.refreshBar();
-  }
-  undo() {
-    this.commitText();
-    if (this.hi <= 0) return;
-    this.hi--;
-    this.shapes = JSON.parse(this.history[this.hi]);
-    this.sel = -1;
-    this.refreshBar();
-    this.render();
-  }
-  redo() {
-    if (this.hi >= this.history.length - 1) return;
-    this.hi++;
-    this.shapes = JSON.parse(this.history[this.hi]);
-    this.sel = -1;
-    this.refreshBar();
-    this.render();
-  }
-  deleteSel() {
-    if (this.sel < 0) return;
-    this.shapes.splice(this.sel, 1);
-    this.sel = -1;
-    this.push();
-    this.render();
-  }
-  /* ---------- 画 ---------- */
-  layout() {
-    if (!this.base) return;
-    const stage = this.wrap.parentElement;
-    const sw = Math.max(50, stage.clientWidth - 24);
-    const sh = Math.max(50, stage.clientHeight - 24);
-    this.scale = Math.min(sw / this.W, sh / this.H, 2);
-    const dw = Math.round(this.W * this.scale);
-    const dh = Math.round(this.H * this.scale);
-    const dpr = window.devicePixelRatio || 1;
-    this.canvas.width = Math.round(dw * dpr);
-    this.canvas.height = Math.round(dh * dpr);
-    this.canvas.style.width = `${dw}px`;
-    this.canvas.style.height = `${dh}px`;
-    this.wrap.style.width = `${dw}px`;
-    this.wrap.style.height = `${dh}px`;
-    this.render();
-  }
-  render() {
-    if (!this.base) return;
-    const ctx = this.canvas.getContext("2d");
-    if (!ctx) return;
-    const dpr = window.devicePixelRatio || 1;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    ctx.setTransform(this.scale * dpr, 0, 0, this.scale * dpr, 0, 0);
-    const editing = this.textBox ? Number(this.textBox.dataset.idx ?? -1) : -1;
-    const list = this.shapes.filter((_, i) => i !== editing);
-    drawAll(ctx, this.draft ? [...list, this.draft] : list, this.base, this.W, this.H);
-    const s = this.shapes[this.sel];
-    if (s && editing !== this.sel) {
-      const b = bbox(s, this.measure);
-      const pad2 = 6 / this.scale;
-      ctx.save();
-      ctx.setLineDash([5 / this.scale, 4 / this.scale]);
-      ctx.lineWidth = 1.5 / this.scale;
-      ctx.strokeStyle = "#2f80ed";
-      ctx.strokeRect(b.x - pad2, b.y - pad2, b.w + pad2 * 2, b.h + pad2 * 2);
-      ctx.restore();
-    }
-  }
-  toImg(e) {
-    const r = this.canvas.getBoundingClientRect();
-    return { x: (e.clientX - r.left) / this.scale, y: (e.clientY - r.top) / this.scale };
-  }
-  onDown(e) {
-    if (!this.base || e.button !== 0) return;
-    e.preventDefault();
-    if (this.textBox) {
-      this.commitText();
-      if (this.tool === "text") return;
-    }
-    const p = this.toImg(e);
-    const tol = 8 / this.scale;
-    const c = this.canvas;
-    c.setPointerCapture(e.pointerId);
-    let move = () => void 0;
-    let up = () => void 0;
-    if (this.tool === "select") {
-      const hit = hitTest(this.shapes, p, tol, this.measure);
-      this.sel = hit;
-      this.refreshBar();
-      this.render();
-      if (hit < 0) return;
-      const orig = this.shapes[hit];
-      let moved = false;
-      move = (q) => {
-        moved = true;
-        this.shapes[hit] = translate(orig, q.x - p.x, q.y - p.y);
-        this.render();
-      };
-      up = () => {
-        if (moved) this.push();
-      };
-    } else if (this.tool === "text") {
-      const hit = hitTest(this.shapes, p, tol, this.measure);
-      if (hit >= 0 && this.shapes[hit].t === "text") this.editText(hit);
-      else this.newText(p);
-      return;
-    } else if (this.tool === "rect" || this.tool === "mosaic") {
-      const kind = this.tool;
-      move = (q) => {
-        this.draft = kind === "rect" ? { t: "rect", x: p.x, y: p.y, w: q.x - p.x, h: q.y - p.y, c: this.prefs.color, lw: this.lineWidth() } : { t: "mosaic", x: p.x, y: p.y, w: q.x - p.x, h: q.y - p.y, cell: mosaicCell(this.W, this.H) };
-        this.render();
-      };
-      up = () => {
-        const d = this.draft;
-        if (d && Math.abs(d.w) * this.scale > 3 && Math.abs(d.h) * this.scale > 3) this.add(normRect(d));
-      };
-    } else if (this.tool === "arrow") {
-      move = (q) => {
-        this.draft = { t: "arrow", a: p, b: q, c: this.prefs.color, lw: this.lineWidth() };
-        this.render();
-      };
-      up = () => {
-        const d = this.draft;
-        if (d && Math.hypot(d.b.x - d.a.x, d.b.y - d.a.y) * this.scale > 4) this.add(d);
-      };
-    } else if (this.tool === "pen") {
-      let pts = [p];
-      this.draft = { t: "pen", pts, c: this.prefs.color, lw: this.lineWidth() };
-      this.render();
-      move = (q) => {
-        pts = addPoint(pts, q, 1.5 / this.scale);
-        this.draft = { t: "pen", pts, c: this.prefs.color, lw: this.lineWidth() };
-        this.render();
-      };
-      up = () => {
-        if (this.draft) this.add(this.draft);
-      };
-    }
-    const onMove = (ev) => move(this.toImg(ev));
-    const onUp = () => {
-      c.removeEventListener("pointermove", onMove);
-      c.removeEventListener("pointerup", onUp);
-      c.removeEventListener("pointercancel", onUp);
-      up();
-      this.draft = null;
-      this.render();
-    };
-    c.addEventListener("pointermove", onMove);
-    c.addEventListener("pointerup", onUp);
-    c.addEventListener("pointercancel", onUp);
-  }
-  add(s) {
-    this.shapes.push(s);
-    this.sel = this.shapes.length - 1;
-    this.draft = null;
-    this.push();
-    this.render();
-  }
-  onDbl(e) {
-    if (this.tool !== "select") return;
-    const hit = hitTest(this.shapes, this.toImg(e), 8 / this.scale, this.measure);
-    if (hit >= 0 && this.shapes[hit].t === "text") this.editText(hit);
-  }
-  /* ---------- 文字 ---------- */
-  newText(p) {
-    this.openTextBox({ t: "text", x: p.x, y: p.y, s: "", c: this.prefs.color, fs: this.fontSize() }, -1);
-  }
-  editText(i) {
-    this.sel = i;
-    this.openTextBox(this.shapes[i], i);
-  }
-  openTextBox(s, idx) {
-    this.commitText();
-    const ta = this.wrap.createEl("textarea", { cls: "ggi-an-text", attr: { rows: "1", "data-idx": String(idx) } });
-    ta.value = s.s;
-    ta.style.left = `${s.x * this.scale}px`;
-    ta.style.top = `${s.y * this.scale}px`;
-    ta.style.fontSize = `${s.fs * this.scale}px`;
-    ta.style.color = s.c;
-    ta.dataset.x = String(s.x);
-    ta.dataset.y = String(s.y);
-    ta.dataset.fs = String(s.fs);
-    const fit = () => {
-      ta.addClass("is-measuring");
-      const h = ta.scrollHeight;
-      const w = ta.scrollWidth;
-      ta.removeClass("is-measuring");
-      ta.setCssProps({ height: `${h}px`, width: `${Math.max(40, w + 8)}px` });
-    };
-    ta.addEventListener("input", fit);
-    ta.addEventListener("keydown", (e) => {
-      e.stopPropagation();
-      if (e.isComposing) return;
-      if (e.key === "Enter" && !e.shiftKey) {
-        e.preventDefault();
-        this.commitText();
-      } else if (e.key === "Escape") {
-        e.preventDefault();
-        this.commitText(true);
-      }
-    });
-    ta.addEventListener("blur", () => window.setTimeout(() => this.commitText(), 0));
-    this.textBox = ta;
-    this.render();
-    fit();
-    window.setTimeout(() => ta.focus(), 0);
-  }
-  /** 收起文字输入框：写进标注（空的删掉）；cancel 时不改 */
-  commitText(cancel = false) {
-    const ta = this.textBox;
-    if (!ta) return;
-    this.textBox = null;
-    const idx = Number(ta.dataset.idx);
-    const v = ta.value.replace(/\s+$/, "");
-    ta.remove();
-    if (!cancel) {
-      if (idx >= 0) {
-        const old = this.shapes[idx];
-        if (!v) {
-          this.shapes.splice(idx, 1);
-          this.sel = -1;
-        } else this.shapes[idx] = { ...old, s: v };
-        this.push();
-      } else if (v) {
-        this.add({ t: "text", x: Number(ta.dataset.x), y: Number(ta.dataset.y), s: v, c: this.prefs.color, fs: Number(ta.dataset.fs) });
-        return;
-      }
-    }
-    this.render();
-  }
-  /* ---------- 键盘 ---------- */
-  onKey(e) {
-    if (e.target.closest("textarea, input")) return;
-    const mod = e.metaKey || e.ctrlKey;
-    const k = e.key.toLowerCase();
-    if (mod && k === "z") {
-      e.preventDefault();
-      e.stopPropagation();
-      if (e.shiftKey) this.redo();
-      else this.undo();
-    } else if (mod && k === "y") {
-      e.preventDefault();
-      e.stopPropagation();
-      this.redo();
-    } else if ((e.key === "Delete" || e.key === "Backspace") && this.sel >= 0) {
-      e.preventDefault();
-      e.stopPropagation();
-      this.deleteSel();
-    } else if (e.key === "Enter" && mod) {
-      e.preventDefault();
-      void this.save();
-    } else if (!mod && !e.altKey) {
-      const tool = TOOLS.find((x) => x[3] === k);
-      if (tool) {
-        e.preventDefault();
-        this.setTool(tool[0]);
-      }
-    }
-  }
-  /* ---------- 保存 ---------- */
-  async save() {
-    this.commitText();
-    if (!this.base || !this.srcFile || this.saving) return;
-    if (!this.target && this.shapes.length === 0) return this.close();
-    this.saving = true;
-    try {
-      const out = createEl("canvas");
-      out.width = this.W;
-      out.height = this.H;
-      const ctx = out.getContext("2d");
-      drawAll(ctx, this.shapes, this.base, this.W, this.H);
-      const meta = { v: 1, src: this.srcFile.path, w: this.W, h: this.H, shapes: this.shapes };
-      const bytes = writePngText(await canvasBytes(out, "image/png"), META_KEY, JSON.stringify(meta));
-      let f;
-      const created = !this.target;
-      if (this.target) {
-        f = this.target;
-        const tf = f;
-        await overwriteKeepingTrash(this.app, tf, bytes, (old) => putBackup(tf, old));
-      } else {
-        const path = freePath(this.app, folderOf(this.srcFile.path), `${this.srcFile.basename}-${t.annotSuffix}`, "png");
-        f = await this.app.vault.createBinary(path, toBuffer(bytes));
-      }
-      this.close();
-      this.onSaved(f, created);
-    } catch (err) {
-      console.error("[gogoga-image] annotate save failed", err);
-      new import_obsidian18.Notice(t.saveFailed);
-      this.saving = false;
-    }
-  }
-};
-
-// src/obsidian/edit-modal.ts
-var import_obsidian19 = require("obsidian");
-
-// src/core/crop.ts
-var MIN_CROP = 8;
-function turnedSize(w, h, rot) {
-  return rot % 2 ? { w: h, h: w } : { w, h };
-}
-function rotateRectCW(r, _W, H) {
-  return { x: H - (r.y + r.h), y: r.x, w: r.h, h: r.w };
-}
-function rotateRectCCW(r, W, _H) {
-  return { x: r.y, y: W - (r.x + r.w), w: r.h, h: r.w };
-}
-function flipRectH(r, W) {
-  return { ...r, x: W - (r.x + r.w) };
-}
-function flipRectV(r, H) {
-  return { ...r, y: H - (r.y + r.h) };
-}
-function fitRatio(W, H, ratio) {
-  let w = W;
-  let h = w / ratio;
-  if (h > H) {
-    h = H;
-    w = h * ratio;
-  }
-  return round({ x: (W - w) / 2, y: (H - h) / 2, w, h });
-}
-function round(r) {
-  const x = Math.round(r.x);
-  const y = Math.round(r.y);
-  return { x, y, w: Math.round(r.x + r.w) - x, h: Math.round(r.y + r.h) - y };
-}
-function moveRect(r, dx, dy, W, H) {
-  return { ...r, x: clamp(r.x + dx, 0, W - r.w), y: clamp(r.y + dy, 0, H - r.h) };
-}
-function resizeRect(r, hd, dx, dy, W, H, ratio) {
-  let x0 = r.x;
-  let y0 = r.y;
-  let x1 = r.x + r.w;
-  let y1 = r.y + r.h;
-  if (hd.includes("w")) x0 = clamp(x0 + dx, 0, x1 - MIN_CROP);
-  if (hd.includes("e")) x1 = clamp(x1 + dx, x0 + MIN_CROP, W);
-  if (hd.includes("n")) y0 = clamp(y0 + dy, 0, y1 - MIN_CROP);
-  if (hd.includes("s")) y1 = clamp(y1 + dy, y0 + MIN_CROP, H);
-  if (!ratio) return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
-  let w = x1 - x0;
-  let h = y1 - y0;
-  const corner = hd.length === 2;
-  if (corner) {
-    if (Math.abs(dx) * r.h >= Math.abs(dy) * r.w) h = w / ratio;
-    else w = h * ratio;
-  } else if (hd === "e" || hd === "w") h = w / ratio;
-  else w = h * ratio;
-  const ax = hd.includes("w") ? r.x + r.w : hd.includes("e") ? r.x : r.x + r.w / 2;
-  const ay = hd.includes("n") ? r.y + r.h : hd.includes("s") ? r.y : r.y + r.h / 2;
-  const maxW = hd.includes("w") ? ax : hd.includes("e") ? W - ax : 2 * Math.min(ax, W - ax);
-  const maxH = hd.includes("n") ? ay : hd.includes("s") ? H - ay : 2 * Math.min(ay, H - ay);
-  const k = Math.min(1, maxW / w, maxH / h);
-  w = Math.max(MIN_CROP, w * k);
-  h = Math.max(MIN_CROP, h * k);
-  const x = hd.includes("w") ? ax - w : hd.includes("e") ? ax : ax - w / 2;
-  const y = hd.includes("n") ? ay - h : hd.includes("s") ? ay : ay - h / 2;
-  return { x, y, w, h };
-}
-function clamp(v, lo, hi) {
-  return Math.max(lo, Math.min(hi, v));
-}
-
-// src/obsidian/edit-history.ts
-var import_commands2 = require("@codemirror/commands");
-var import_state2 = require("@codemirror/state");
-var import_view2 = require("@codemirror/view");
-var imageEdited = import_state2.StateEffect.define();
-var edits = /* @__PURE__ */ new Map();
-var next = 1;
-function recordEdit(view, path) {
-  for (const e of edits.values()) if (e.path === path) e.dead = true;
-  const token = next++;
-  edits.set(token, { path, edited: true, dead: false });
-  if (!view.dom.isConnected) return;
-  view.dispatch({ effects: imageEdited.of({ path, token }), annotations: import_commands2.isolateHistory.of("full") });
-}
-async function restoreByHand(f) {
-  const ok = await restoreBackup(f);
-  if (ok) {
-    for (const e of edits.values()) if (e.path === f.path && !e.dead) e.edited = !e.edited;
-  }
-  return ok;
-}
-function editHistory(fileOf) {
-  return [
-    // 撤销、重做时把这个效果原样带上（换图是互换，两个方向一样）
-    import_commands2.invertedEffects.of((tr) => tr.effects.filter((e) => e.is(imageEdited)).map((e) => imageEdited.of(e.value))),
-    import_view2.EditorView.updateListener.of((u) => {
-      for (const tr of u.transactions) {
-        const undo = tr.isUserEvent("undo");
-        const redo = tr.isUserEvent("redo");
-        if (!undo && !redo) continue;
-        for (const e of tr.effects) {
-          if (!e.is(imageEdited)) continue;
-          const s = edits.get(e.value.token);
-          const f = fileOf(s?.path ?? e.value.path);
-          if (!s || s.dead || !f || s.edited === redo) continue;
-          s.edited = redo;
-          void restoreBackup(f);
-        }
-      }
-    })
-  ];
-}
-function renameEdits(oldPath, newPath) {
-  for (const e of edits.values()) if (e.path === oldPath) e.path = newPath;
-}
-
-// src/obsidian/edit-modal.ts
-var HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
-function paintXform(ctx, img, W, H, xf) {
-  const T = turnedSize(W, H, xf.rot);
-  ctx.translate(T.w / 2, T.h / 2);
-  ctx.scale(xf.flipH ? -1 : 1, xf.flipV ? -1 : 1);
-  ctx.rotate(xf.rot * Math.PI / 2);
-  ctx.drawImage(img, -W / 2, -H / 2, W, H);
-}
-var EditModal = class extends import_obsidian19.Modal {
-  constructor(app, file, onDone) {
-    super(app);
-    this.file = file;
-    this.onDone = onDone;
-    this.img = null;
-    this.xf = { rot: 0, flipH: false, flipV: false };
-    this.crop = { x: 0, y: 0, w: 0, h: 0 };
-    this.ratio = null;
-    this.ratioKey = "free";
-    this.scale = 1;
-    this.ratioBtns = /* @__PURE__ */ new Map();
-    this.saving = false;
-    this.past = [];
-    this.future = [];
-    this.onResize = () => this.layout();
-  }
-  onOpen() {
-    this.modalEl.addClass("ggi-editor");
-    if (import_obsidian19.Platform.isMobile) this.modalEl.addClass("is-phone");
-    this.titleEl.setText(t.editImage);
-    const c = this.contentEl;
-    c.empty();
-    const bar = c.createDiv({ cls: "ggi-ed-bar" });
-    const ratios2 = [
-      ["free", t.ratioFree, null],
-      ["orig", t.ratioOrig, "orig"],
-      ["1:1", "1:1", 1],
-      ["4:3", "4:3", 4 / 3],
-      ["3:4", "3:4", 3 / 4],
-      ["16:9", "16:9", 16 / 9]
-    ];
-    const group = bar.createDiv({ cls: "ggi-ed-group" });
-    for (const [key2, label, r] of ratios2) {
-      const b = group.createEl("button", { cls: "ggi-ed-ratio", text: label, attr: { type: "button", "data-ratio": key2 } });
-      b.addEventListener("click", () => this.setRatio(key2, r));
-      this.ratioBtns.set(key2, b);
-    }
-    bar.createDiv({ cls: "ggi-tb-sep" });
-    const tool = (icon, label, run) => {
-      const b = bar.createEl("button", { cls: "clickable-icon ggi-ed-btn", attr: { type: "button", "aria-label": label } });
-      (0, import_obsidian19.setIcon)(b, icon);
-      (0, import_obsidian19.setTooltip)(b, label);
-      b.addEventListener("click", run);
-      return b;
-    };
-    tool("rotate-ccw", t.rotateLeft, () => this.rotate(-1));
-    tool("rotate-cw", t.rotateRight, () => this.rotate(1));
-    tool("flip-horizontal-2", t.flipH, () => this.flip("h"));
-    tool("flip-vertical-2", t.flipV, () => this.flip("v"));
-    bar.createDiv({ cls: "ggi-tb-sep" });
-    this.undoBtn = tool("undo-2", t.undo, () => this.undo());
-    this.redoBtn = tool("redo-2", t.redo, () => this.redo());
-    tool("refresh-ccw", t.reset, () => {
-      this.commit();
-      this.reset();
-    });
-    const stage = c.createDiv({ cls: "ggi-ed-stage" });
-    this.wrap = stage.createDiv({ cls: "ggi-ed-wrap" });
-    this.canvas = this.wrap.createEl("canvas", { cls: "ggi-ed-canvas" });
-    this.box = this.wrap.createDiv({ cls: "ggi-crop" });
-    for (const h of HANDLES) this.box.createDiv({ cls: `ggi-crop-h is-${h}`, attr: { "data-h": h } });
-    this.box.addEventListener("pointerdown", (e) => this.onDown(e));
-    const foot = c.createDiv({ cls: "ggi-ed-foot" });
-    this.sizeEl = foot.createDiv({ cls: "ggi-ed-size" });
-    const cancel = foot.createEl("button", { text: t.cancel, attr: { type: "button" } });
-    cancel.addEventListener("click", () => this.close());
-    const save2 = foot.createEl("button", { cls: "mod-cta", text: t.save, attr: { type: "button" } });
-    save2.addEventListener("click", () => void this.save());
-    const key = (mods, k, run) => {
-      this.scope.register(mods, k, (e) => {
-        e.preventDefault();
-        run();
-        return false;
-      });
-    };
-    key(["Mod"], "z", () => this.undo());
-    key(["Mod", "Shift"], "z", () => this.redo());
-    key(["Mod"], "y", () => this.redo());
-    this.scope.register([], "Enter", (e) => {
-      e.preventDefault();
-      void this.save();
-      return false;
-    });
-    this.markRatio();
-    window.addEventListener("resize", this.onResize);
-    loadImage(this.app, this.file).then(
-      (img) => {
-        this.img = img;
-        this.reset();
-        this.past = [];
-        this.future = [];
-        this.markHistory();
-      },
-      () => {
-        new import_obsidian19.Notice(t.loadFailed);
-        this.close();
-      }
-    );
-  }
-  onClose() {
-    window.removeEventListener("resize", this.onResize);
-    this.contentEl.empty();
-  }
-  /** 测试用：当前状态 */
-  state() {
-    return { xf: { ...this.xf }, crop: { ...this.crop }, ratio: this.ratioKey, scale: this.scale, undo: this.past.length, redo: this.future.length };
-  }
-  snap() {
-    return { xf: { ...this.xf }, crop: { ...this.crop }, ratio: this.ratio, ratioKey: this.ratioKey };
-  }
-  same(a, b) {
-    return JSON.stringify(a) === JSON.stringify(b);
-  }
-  /** 改动之前调用：记一步 */
-  commit() {
-    if (!this.img) return;
-    this.past.push(this.snap());
-    if (this.past.length > 200) this.past.shift();
-    this.future = [];
-    this.markHistory();
-  }
-  apply(s) {
-    this.xf = { ...s.xf };
-    this.crop = { ...s.crop };
-    this.ratio = s.ratio;
-    this.ratioKey = s.ratioKey;
-    this.markRatio();
-    this.layout();
-    this.markHistory();
-  }
-  undo() {
-    const s = this.past.pop();
-    if (!s) return;
-    this.future.push(this.snap());
-    this.apply(s);
-  }
-  redo() {
-    const s = this.future.pop();
-    if (!s) return;
-    this.past.push(this.snap());
-    this.apply(s);
-  }
-  markHistory() {
-    if (!this.undoBtn) return;
-    this.undoBtn.disabled = this.past.length === 0;
-    this.redoBtn.disabled = this.future.length === 0;
-  }
-  dims() {
-    const W = this.img?.naturalWidth ?? 1;
-    const H = this.img?.naturalHeight ?? 1;
-    return { W, H, T: turnedSize(W, H, this.xf.rot) };
-  }
-  reset() {
-    if (!this.img) return;
-    this.xf = { rot: 0, flipH: false, flipV: false };
-    const { T } = this.dims();
-    this.crop = { x: 0, y: 0, w: T.w, h: T.h };
-    this.ratio = null;
-    this.ratioKey = "free";
-    this.markRatio();
-    this.layout();
-  }
-  setRatio(key, r) {
-    if (!this.img) return;
-    this.commit();
-    const { W, H, T } = this.dims();
-    this.ratioKey = key;
-    this.ratio = r === "orig" ? this.xf.rot % 2 ? H / W : W / H : r;
-    if (this.ratio) this.crop = fitRatio(T.w, T.h, this.ratio);
-    this.markRatio();
-    this.layout();
-  }
-  markRatio() {
-    for (const [k, b] of this.ratioBtns) b.toggleClass("is-active", k === this.ratioKey);
-  }
-  rotate(dir) {
-    if (!this.img) return;
-    this.commit();
-    const { T } = this.dims();
-    this.crop = dir > 0 ? rotateRectCW(this.crop, T.w, T.h) : rotateRectCCW(this.crop, T.w, T.h);
-    const step = this.xf.flipH !== this.xf.flipV ? -dir : dir;
-    this.xf.rot = ((this.xf.rot + step) % 4 + 4) % 4;
-    if (this.ratio) this.ratio = 1 / this.ratio;
-    this.layout();
-  }
-  flip(axis) {
-    if (!this.img) return;
-    this.commit();
-    const { T } = this.dims();
-    if (axis === "h") {
-      this.xf.flipH = !this.xf.flipH;
-      this.crop = flipRectH(this.crop, T.w);
-    } else {
-      this.xf.flipV = !this.xf.flipV;
-      this.crop = flipRectV(this.crop, T.h);
-    }
-    this.layout();
-  }
-  /** 按舞台大小重画预览、放裁剪框 */
-  layout() {
-    if (!this.img) return;
-    const stage = this.wrap.parentElement;
-    const { W, H, T } = this.dims();
-    const sw = Math.max(50, stage.clientWidth - 32);
-    const sh = Math.max(50, stage.clientHeight - 32);
-    this.scale = Math.min(sw / T.w, sh / T.h, 2);
-    const dw = Math.round(T.w * this.scale);
-    const dh = Math.round(T.h * this.scale);
-    const dpr = window.devicePixelRatio || 1;
-    this.canvas.width = Math.round(dw * dpr);
-    this.canvas.height = Math.round(dh * dpr);
-    this.canvas.style.width = `${dw}px`;
-    this.canvas.style.height = `${dh}px`;
-    this.wrap.style.width = `${dw}px`;
-    this.wrap.style.height = `${dh}px`;
-    const ctx = this.canvas.getContext("2d");
-    if (ctx) {
-      ctx.setTransform(this.scale * dpr, 0, 0, this.scale * dpr, 0, 0);
-      ctx.imageSmoothingQuality = "high";
-      paintXform(ctx, this.img, W, H, this.xf);
-    }
-    this.placeBox();
-  }
-  placeBox() {
-    const s = this.scale;
-    const r = this.crop;
-    this.box.style.left = `${r.x * s}px`;
-    this.box.style.top = `${r.y * s}px`;
-    this.box.style.width = `${r.w * s}px`;
-    this.box.style.height = `${r.h * s}px`;
-    const c = round(r);
-    this.sizeEl.setText(`${c.w} \xD7 ${c.h}`);
-  }
-  onDown(e) {
-    if (!this.img || e.button !== 0) return;
-    e.preventDefault();
-    const target = e.target;
-    const hd = target.dataset.h;
-    const start = { ...this.crop };
-    const before = this.snap();
-    const x0 = e.clientX;
-    const y0 = e.clientY;
-    const { T } = this.dims();
-    target.setPointerCapture(e.pointerId);
-    const move = (ev) => {
-      const dx = (ev.clientX - x0) / this.scale;
-      const dy = (ev.clientY - y0) / this.scale;
-      this.crop = hd ? resizeRect(start, hd, dx, dy, T.w, T.h, this.ratio) : moveRect(start, dx, dy, T.w, T.h);
-      this.placeBox();
-    };
-    const up = () => {
-      if (!this.same(before, this.snap())) {
-        this.past.push(before);
-        this.future = [];
-        this.markHistory();
-      }
-      target.removeEventListener("pointermove", move);
-      target.removeEventListener("pointerup", up);
-      target.removeEventListener("pointercancel", up);
-    };
-    target.addEventListener("pointermove", move);
-    target.addEventListener("pointerup", up);
-    target.addEventListener("pointercancel", up);
-  }
-  async save() {
-    if (!this.img || this.saving) return;
-    const { W, H, T } = this.dims();
-    const c = round(this.crop);
-    const same = this.xf.rot === 0 && !this.xf.flipH && !this.xf.flipV && c.x <= 0 && c.y <= 0 && c.w >= T.w && c.h >= T.h;
-    if (same) return this.close();
-    this.saving = true;
-    try {
-      const out = createEl("canvas");
-      out.width = Math.max(1, c.w);
-      out.height = Math.max(1, c.h);
-      const ctx = out.getContext("2d");
-      ctx.imageSmoothingQuality = "high";
-      ctx.translate(-c.x, -c.y);
-      paintXform(ctx, this.img, W, H, this.xf);
-      const bytes = await canvasBytes(out, mimeOf(this.file.extension));
-      await overwriteKeepingTrash(this.app, this.file, bytes, (old) => putBackup(this.file, old));
-      this.close();
-      this.onDone?.();
-      savedNotice(this.file);
-    } catch (err) {
-      console.error("[gogoga-image] save failed", err);
-      new import_obsidian19.Notice(t.saveFailed);
-      this.saving = false;
-    }
-  }
-};
-function savedNotice(f) {
-  const frag = createFragment();
-  const box = frag.createDiv({ cls: "ggi-saved" });
-  box.createSpan({ text: t.editSaved });
-  const btn = box.createEl("button", { cls: "mod-cta ggi-saved-undo", text: t.undo, attr: { type: "button" } });
-  const n = new import_obsidian19.Notice(frag, 8e3);
-  btn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    n.hide();
-    void restoreByHand(f).then((ok) => new import_obsidian19.Notice(ok ? t.restored : t.restoreFailed));
-  });
-  return n;
-}
-
-// src/obsidian/resize-modal.ts
-var import_obsidian20 = require("obsidian");
-var ResizeModal = class extends import_obsidian20.Modal {
-  constructor(app, file, onDone) {
-    super(app);
-    this.file = file;
-    this.onDone = onDone;
-    this.W = 0;
-    this.H = 0;
-    this.w = 0;
-    this.h = 0;
-    this.img = null;
-    this.saving = false;
-  }
-  /** 测试用 */
-  state() {
-    return { W: this.W, H: this.H, w: this.w, h: this.h };
-  }
-  onOpen() {
-    this.modalEl.addClass("ggi-resize");
-    this.titleEl.setText(t.resizeTitle);
-    const c = this.contentEl;
-    this.info = c.createDiv({ cls: "ggi-resize-info", text: t.loading });
-    const row = new import_obsidian20.Setting(c).setName(t.resizeSize).setClass("ggi-resize-row");
-    row.addText((tx) => {
-      this.wIn = tx.inputEl;
-      tx.inputEl.type = "number";
-      tx.inputEl.addClass("ggi-resize-w");
-      tx.onChange((v) => this.setW(Number(v), false));
-    });
-    row.controlEl.createSpan({ cls: "ggi-resize-x", text: "\xD7" });
-    row.addText((tx) => {
-      this.hIn = tx.inputEl;
-      tx.inputEl.type = "number";
-      tx.inputEl.addClass("ggi-resize-h");
-      tx.onChange((v) => this.setH(Number(v)));
-    });
-    const pct = new import_obsidian20.Setting(c).setName(t.resizePercent);
-    for (const p of [25, 50, 75]) pct.addButton((b) => b.setButtonText(`${p}%`).onClick(() => this.setW(Math.round(this.W * p / 100), true)));
-    const foot = c.createDiv({ cls: "ggi-resize-foot" });
-    foot.createEl("button", { text: t.cancel, attr: { type: "button" } }).addEventListener("click", () => this.close());
-    foot.createEl("button", { cls: "mod-cta ggi-resize-save", text: t.save, attr: { type: "button" } }).addEventListener("click", () => void this.save());
-    this.scope.register([], "Enter", (e) => {
-      e.preventDefault();
-      void this.save();
-      return false;
-    });
-    loadImage(this.app, this.file).then(
-      (img) => {
-        this.img = img;
-        this.W = this.w = img.naturalWidth;
-        this.H = this.h = img.naturalHeight;
-        this.info.setText(t.resizeOriginal(this.W, this.H));
-        this.sync(true);
-      },
-      () => {
-        new import_obsidian20.Notice(t.loadFailed);
-        this.close();
-      }
-    );
-  }
-  onClose() {
-    this.contentEl.empty();
-  }
-  sync(both) {
-    if (both || activeDocument.activeElement !== this.wIn) this.wIn.value = String(this.w);
-    if (both || activeDocument.activeElement !== this.hIn) this.hIn.value = String(this.h);
-  }
-  setW(v, both) {
-    if (!this.W || !(v > 0)) return;
-    this.w = Math.min(this.W, Math.round(v));
-    this.h = Math.max(1, Math.round(this.w * this.H / this.W));
-    this.sync(both);
-  }
-  setH(v) {
-    if (!this.H || !(v > 0)) return;
-    this.h = Math.min(this.H, Math.round(v));
-    this.w = Math.max(1, Math.round(this.h * this.W / this.H));
-    this.sync(false);
-  }
-  async save() {
-    if (!this.img || this.saving) return;
-    if (this.w >= this.W && this.h >= this.H) return this.close();
-    this.saving = true;
-    try {
-      const c = draw({ src: this.img, w: this.W, h: this.H }, this.w, this.h, /^jpe?g$/i.test(this.file.extension));
-      const bytes = await encode(c, mimeOf(this.file.extension), 92);
-      await overwriteKeepingTrash(this.app, this.file, bytes, (old) => putBackup(this.file, old));
-      this.close();
-      this.onDone?.();
-      savedNotice(this.file);
-    } catch (err) {
-      console.error("[gogoga-image] resize failed", err);
-      new import_obsidian20.Notice(t.saveFailed);
-      this.saving = false;
-    }
-  }
-};
-
-// src/obsidian/perspective-modal.ts
-var import_obsidian21 = require("obsidian");
-
-// src/core/perspective.ts
-var dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-function outputSize(q) {
-  const w = (dist(q[0], q[1]) + dist(q[3], q[2])) / 2;
-  const h = (dist(q[0], q[3]) + dist(q[1], q[2])) / 2;
-  return { w: Math.max(1, Math.round(w)), h: Math.max(1, Math.round(h)) };
-}
-function homography(w, h, q) {
-  const src = [
-    { x: 0, y: 0 },
-    { x: w, y: 0 },
-    { x: w, y: h },
-    { x: 0, y: h }
-  ];
-  const A = [];
-  const B = [];
-  for (let i = 0; i < 4; i++) {
-    const { x, y } = src[i];
-    const { x: u, y: v } = q[i];
-    A.push([x, y, 1, 0, 0, 0, -x * u, -y * u]);
-    B.push(u);
-    A.push([0, 0, 0, x, y, 1, -x * v, -y * v]);
-    B.push(v);
-  }
-  return solve(A, B);
-}
-function solve(A, B) {
-  const n = B.length;
-  const M = A.map((row, i) => [...row, B[i]]);
-  for (let c = 0; c < n; c++) {
-    let p = c;
-    for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
-    if (Math.abs(M[p][c]) < 1e-12) return null;
-    [M[c], M[p]] = [M[p], M[c]];
-    for (let r = 0; r < n; r++) {
-      if (r === c) continue;
-      const k = M[r][c] / M[c][c];
-      if (k === 0) continue;
-      for (let j = c; j <= n; j++) M[r][j] -= k * M[c][j];
-    }
-  }
-  return M.map((row, i) => row[n] / row[i]);
-}
-function mapPoint(H, x, y) {
-  const z = H[6] * x + H[7] * y + 1;
-  return { x: (H[0] * x + H[1] * y + H[2]) / z, y: (H[3] * x + H[4] * y + H[5]) / z };
-}
-function validQuad(q) {
-  let sign = 0;
-  for (let i = 0; i < 4; i++) {
-    const a = q[i];
-    const b = q[(i + 1) % 4];
-    const c = q[(i + 2) % 4];
-    const cross = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
-    if (Math.abs(cross) < 1e-6) return false;
-    const s = Math.sign(cross);
-    if (sign === 0) sign = s;
-    else if (s !== sign) return false;
-  }
-  if (sign < 0) return false;
-  const { w, h } = outputSize(q);
-  return w >= 8 && h >= 8;
-}
-function warp(src, sw, sh, q, w, h) {
-  const out = new Uint8ClampedArray(w * h * 4);
-  const H = homography(w, h, q);
-  if (!H) return out;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const p = mapPoint(H, x + 0.5, y + 0.5);
-      const fx = p.x - 0.5;
-      const fy = p.y - 0.5;
-      const o = (y * w + x) * 4;
-      if (fx < -0.5 || fy < -0.5 || fx > sw - 0.5 || fy > sh - 0.5) continue;
-      const x0 = Math.max(0, Math.min(sw - 1, Math.floor(fx)));
-      const y0 = Math.max(0, Math.min(sh - 1, Math.floor(fy)));
-      const x1 = Math.min(sw - 1, x0 + 1);
-      const y1 = Math.min(sh - 1, y0 + 1);
-      const ax = Math.max(0, Math.min(1, fx - x0));
-      const ay = Math.max(0, Math.min(1, fy - y0));
-      const i00 = (y0 * sw + x0) * 4;
-      const i10 = (y0 * sw + x1) * 4;
-      const i01 = (y1 * sw + x0) * 4;
-      const i11 = (y1 * sw + x1) * 4;
-      for (let k = 0; k < 4; k++) {
-        const top = src[i00 + k] * (1 - ax) + src[i10 + k] * ax;
-        const bot = src[i01 + k] * (1 - ax) + src[i11 + k] * ax;
-        out[o + k] = top * (1 - ay) + bot * ay;
-      }
-    }
-  }
-  return out;
-}
-function defaultQuad(w, h) {
-  const ix = w * 0.08;
-  const iy = h * 0.08;
-  return [
-    { x: ix, y: iy },
-    { x: w - ix, y: iy },
-    { x: w - ix, y: h - iy },
-    { x: ix, y: h - iy }
-  ];
-}
-
-// src/obsidian/perspective-modal.ts
-var SVG = "http://www.w3.org/2000/svg";
-var PerspectiveModal = class extends import_obsidian21.Modal {
-  constructor(app, file, onDone) {
-    super(app);
-    this.file = file;
-    this.onDone = onDone;
-    this.img = null;
-    this.quad = defaultQuad(1, 1);
-    this.scale = 1;
-    this.handles = [];
-    this.saving = false;
-    this.onResize = () => this.layout();
-  }
-  /** 测试用 */
-  state() {
-    return { quad: this.quad.map((p) => ({ ...p })), scale: this.scale, out: outputSize(this.quad), valid: validQuad(this.quad) };
-  }
-  /** 测试用：直接设四个点（原图像素） */
-  setQuad(q) {
-    this.quad = q.map((p) => ({ ...p }));
-    this.place();
-  }
-  onOpen() {
-    this.modalEl.addClass("ggi-editor", "ggi-persp");
-    if (import_obsidian21.Platform.isMobile) this.modalEl.addClass("is-phone");
-    this.titleEl.setText(t.perspective);
-    const c = this.contentEl;
-    c.createDiv({ cls: "ggi-persp-hint", text: t.perspectiveHint });
-    this.stage = c.createDiv({ cls: "ggi-ed-stage" });
-    this.wrap = this.stage.createDiv({ cls: "ggi-ed-wrap" });
-    this.canvas = this.wrap.createEl("canvas", { cls: "ggi-ed-canvas" });
-    this.svg = activeDocument.createElementNS(SVG, "svg");
-    this.svg.addClass("ggi-persp-svg");
-    this.poly = activeDocument.createElementNS(SVG, "polygon");
-    this.svg.appendChild(this.poly);
-    this.wrap.appendChild(this.svg);
-    for (let i = 0; i < 4; i++) {
-      const h = this.wrap.createDiv({ cls: "ggi-persp-h", attr: { "data-i": String(i) } });
-      h.addEventListener("pointerdown", (e) => this.drag(e, i));
-      this.handles.push(h);
-    }
-    const foot = c.createDiv({ cls: "ggi-ed-foot" });
-    this.sizeEl = foot.createDiv({ cls: "ggi-ed-size" });
-    const reset = foot.createEl("button", { text: t.reset, attr: { type: "button" } });
-    reset.addEventListener("click", () => {
-      if (!this.img) return;
-      this.quad = defaultQuad(this.img.naturalWidth, this.img.naturalHeight);
-      this.place();
-    });
-    foot.createEl("button", { text: t.cancel, attr: { type: "button" } }).addEventListener("click", () => this.close());
-    this.saveBtn = foot.createEl("button", { cls: "mod-cta", text: t.save, attr: { type: "button" } });
-    this.saveBtn.addEventListener("click", () => void this.save());
-    this.scope.register([], "Enter", (e) => {
-      e.preventDefault();
-      void this.save();
-      return false;
-    });
-    window.addEventListener("resize", this.onResize);
-    loadImage(this.app, this.file).then(
-      (img) => {
-        this.img = img;
-        this.quad = defaultQuad(img.naturalWidth, img.naturalHeight);
-        this.layout();
-      },
-      () => {
-        new import_obsidian21.Notice(t.loadFailed);
-        this.close();
-      }
-    );
-  }
-  onClose() {
-    window.removeEventListener("resize", this.onResize);
-    this.contentEl.empty();
-  }
-  layout() {
-    if (!this.img) return;
-    const W = this.img.naturalWidth;
-    const H = this.img.naturalHeight;
-    const sw = Math.max(50, this.stage.clientWidth - 32);
-    const sh = Math.max(50, this.stage.clientHeight - 32);
-    this.scale = Math.min(sw / W, sh / H, 2);
-    const dw = Math.round(W * this.scale);
-    const dh = Math.round(H * this.scale);
-    const dpr = window.devicePixelRatio || 1;
-    this.canvas.width = Math.round(dw * dpr);
-    this.canvas.height = Math.round(dh * dpr);
-    this.canvas.style.width = `${dw}px`;
-    this.canvas.style.height = `${dh}px`;
-    this.wrap.style.width = `${dw}px`;
-    this.wrap.style.height = `${dh}px`;
-    this.svg.setAttribute("viewBox", `0 0 ${dw} ${dh}`);
-    this.svg.setAttribute("width", String(dw));
-    this.svg.setAttribute("height", String(dh));
-    const ctx = this.canvas.getContext("2d");
-    if (ctx) {
-      ctx.setTransform(this.scale * dpr, 0, 0, this.scale * dpr, 0, 0);
-      ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(this.img, 0, 0);
-    }
-    this.place();
-  }
-  place() {
-    const s = this.scale;
-    this.poly.setAttribute("points", this.quad.map((p) => `${p.x * s},${p.y * s}`).join(" "));
-    this.quad.forEach((p, i) => {
-      this.handles[i].style.left = `${p.x * s}px`;
-      this.handles[i].style.top = `${p.y * s}px`;
-    });
-    const ok = validQuad(this.quad);
-    this.wrap.toggleClass("is-invalid", !ok);
-    if (this.saveBtn) this.saveBtn.disabled = !ok;
-    const o = outputSize(this.quad);
-    this.sizeEl?.setText(ok ? `${o.w} \xD7 ${o.h}` : t.perspectiveInvalid);
-  }
-  drag(e, i) {
-    if (!this.img || e.button !== 0) return;
-    e.preventDefault();
-    const h = this.handles[i];
-    h.setPointerCapture(e.pointerId);
-    const W = this.img.naturalWidth;
-    const H = this.img.naturalHeight;
-    const r0 = this.wrap.getBoundingClientRect();
-    const move = (ev) => {
-      const x = Math.max(0, Math.min(W, (ev.clientX - r0.left) / this.scale));
-      const y = Math.max(0, Math.min(H, (ev.clientY - r0.top) / this.scale));
-      this.quad[i] = { x, y };
-      this.place();
-    };
-    const up = () => {
-      h.removeEventListener("pointermove", move);
-      h.removeEventListener("pointerup", up);
-      h.removeEventListener("pointercancel", up);
-    };
-    h.addEventListener("pointermove", move);
-    h.addEventListener("pointerup", up);
-    h.addEventListener("pointercancel", up);
-  }
-  async save() {
-    if (!this.img || this.saving || !validQuad(this.quad)) return;
-    this.saving = true;
-    this.saveBtn.setText(t.processing);
-    await new Promise((r) => window.setTimeout(r, 30));
-    try {
-      const W = this.img.naturalWidth;
-      const H = this.img.naturalHeight;
-      const src = createEl("canvas");
-      src.width = W;
-      src.height = H;
-      const sctx = src.getContext("2d");
-      sctx.drawImage(this.img, 0, 0);
-      const data = sctx.getImageData(0, 0, W, H).data;
-      const { w, h } = outputSize(this.quad);
-      const px = warp(data, W, H, this.quad, w, h);
-      const out = createEl("canvas");
-      out.width = w;
-      out.height = h;
-      const octx = out.getContext("2d");
-      const jpg = /^jpe?g$/i.test(this.file.extension);
-      if (jpg) {
-        octx.fillStyle = "#ffffff";
-        octx.fillRect(0, 0, w, h);
-        const tmp = createEl("canvas");
-        tmp.width = w;
-        tmp.height = h;
-        tmp.getContext("2d").putImageData(new ImageData(px, w, h), 0, 0);
-        octx.drawImage(tmp, 0, 0);
-      } else octx.putImageData(new ImageData(px, w, h), 0, 0);
-      const bytes = await encode(out, mimeOf(this.file.extension), 92);
-      await overwriteKeepingTrash(this.app, this.file, bytes, (old) => putBackup(this.file, old));
-      this.close();
-      this.onDone?.();
-      savedNotice(this.file);
-    } catch (err) {
-      console.error("[gogoga-image] perspective failed", err);
-      new import_obsidian21.Notice(t.saveFailed);
-      this.saving = false;
-      this.saveBtn.setText(t.save);
-    }
-  }
-};
-
-// src/obsidian/widget.ts
-function roots(view) {
-  return Array.from(view.contentDOM.querySelectorAll(":scope > .ggi-lp, :scope > .cm-line .ggi-lp-list"));
-}
-function docLines2(view) {
-  return expanded(view.state.doc).lines;
-}
-var DRAG_START = 6;
-var WidgetHost = class {
-  constructor(app, blocksOf) {
-    this.app = app;
-    this.heights = /* @__PURE__ */ new WeakMap();
-    /** 测试用：最近打开的编辑、标注弹窗 */
-    this.lastModal = null;
-    /** 标注的颜色、粗细（记在设置里） */
-    this.annotPrefs = () => ({ color: "#e5373b", size: 1 });
-    this.saveAnnotPrefs = () => void 0;
-    this.wheelW = /* @__PURE__ */ new WeakMap();
-    this.lastSource = null;
-    this.blocksOf = blocksOf;
-  }
-  /** 看大图时能切换的一组：这篇笔记里我们接管的所有图，按文件里的顺序（屏幕外没画出来的也算） */
-  gallery(view, p, idx) {
-    const path = this.path(view);
-    const items = [];
-    let index = 0;
-    for (const b of findBlocks(docLines2(view)))
-      b.imgs.forEach((im, i) => {
-        const src = imgSrc(this.app, im, path);
-        if (!src) return;
-        if (b.start === p.block.start && i === idx) index = items.length;
-        items.push({ src, alt: im.alt });
-      });
-    return { items, index };
-  }
-  /** 裁剪、旋转、翻转这张图 */
-  edit(view, p, idx) {
-    const f = imgFile(this.app, p.block.imgs[idx], this.path(view));
-    if (!canEdit(f)) return void new import_obsidian22.Notice(t.notEditable);
-    this.lastModal = new EditModal(this.app, f, () => recordEdit(view, f.path));
-    this.lastModal.open();
-  }
-  /** 改原图尺寸（文件变小，笔记里显示宽度不动） */
-  resizeOriginal(view, p, idx) {
-    const f = imgFile(this.app, p.block.imgs[idx], this.path(view));
-    if (!canEdit(f)) return void new import_obsidian22.Notice(t.notEditable);
-    this.lastModal = new ResizeModal(this.app, f, () => recordEdit(view, f.path));
-    this.lastModal.open();
-  }
-  /** 透视校正（拍斜的幻灯片、白板拉正） */
-  perspective(view, p, idx) {
-    const f = imgFile(this.app, p.block.imgs[idx], this.path(view));
-    if (!canEdit(f)) return void new import_obsidian22.Notice(t.notEditable);
-    this.lastModal = new PerspectiveModal(this.app, f, () => recordEdit(view, f.path));
-    this.lastModal.open();
-  }
-  /** 标注这张图：另存的新图换掉这一行的链接（排版不动） */
-  annotate(view, p, idx) {
-    const img = p.block.imgs[idx];
-    const f = imgFile(this.app, img, this.path(view));
-    if (!canEdit(f)) return void new import_obsidian22.Notice(t.notEditable);
-    this.lastModal = new AnnotateModal(this.app, f, this.annotPrefs(), (nf, created) => {
-      if (created) this.relink(view, img.line, img.raw, nf);
-      else {
-        recordEdit(view, nf.path);
-        savedNotice(nf);
-      }
-    }, (pr) => this.saveAnnotPrefs(pr));
-    this.lastModal.open();
-  }
-  /** 转存过的图换回原来的网络图片（本地文件不动；⌘Z 撤回） */
-  toRemote(view, line, raw, url) {
-    const before = docLines2(view);
-    const i = before[line] === raw ? line : before.indexOf(raw);
-    const img = i < 0 ? null : parseImgLine(raw, i);
-    if (!img) return;
-    const size = img.width !== void 0 ? String(img.width) + (img.height !== void 0 ? "x" + img.height : "") : "";
-    const after = before.slice();
-    after[i] = (img.prefix ?? "") + remoteLink(img.alt, size, url);
-    this.b.write(view, before, after);
-  }
-  relink(view, line, raw, nf) {
-    if (!view.dom.isConnected) return;
-    const before = docLines2(view);
-    let i = before[line] === raw ? line : before.indexOf(raw);
-    if (i < 0) return;
-    const img = parseImgLine(raw, i);
-    if (!img) return;
-    const after = before.slice();
-    after[i] = retargetImg(img, nf.name);
-    this.b.write(view, before, after);
-  }
-  bind(b) {
-    this.b = b;
-  }
-  /** 测试用：读编辑器里的选中状态 */
-  selectedOf(view) {
-    return view.state.field(this.b.selField, false) ?? null;
-  }
-  /** 测试用：最近几次点击走到了哪一步 */
-  heightOf(w) {
-    return this.heights.get(w) ?? -1;
-  }
-  /** 部件根元素在文档里对应哪块 */
-  posOf(view, root) {
-    let pos;
-    try {
-      pos = view.posAtDOM(root);
-    } catch {
-      return void 0;
-    }
-    return this.blocksOf(view).find((b) => b.from === pos);
-  }
-  rootOf(view, from) {
-    for (const el of roots(view)) {
-      try {
-        if (view.posAtDOM(el) === from) return el;
-      } catch {
-      }
-    }
-    return null;
-  }
-  figureOf(view, from) {
-    return this.rootOf(view, from)?.querySelector(".ggi-figure") ?? null;
-  }
-  path(view) {
-    return view.state.field(import_obsidian22.editorInfoField, false)?.file?.path ?? "";
-  }
-  /** 给新画出来的部件挂事件 */
-  attach(view, root, widget) {
-    root.addEventListener("pointerdown", closeMenus, true);
-    root.addEventListener("pointerdown", (e) => this.onDown(view, root, e));
-    root.addEventListener("mousedown", (e) => {
-      if (e.target.closest(".ggi-toolbar, .ggi-cap-input, .ggi-src")) return;
-      e.preventDefault();
-      e.stopPropagation();
-    });
-    root.addEventListener("touchstart", (e) => e.stopPropagation(), { passive: true });
-    for (const type of ["mouseup", "click"])
-      root.addEventListener(type, (e) => {
-        if (e.target.closest(".ggi-cap-input, .ggi-src")) return;
-        e.stopPropagation();
-      });
-    root.addEventListener("dblclick", (e) => {
-      if (e.target.closest(".ggi-gap")) {
-        const p2 = this.posOf(view, root);
-        if (p2?.block.meta.cols) this.setMeta(view, p2, { cols: void 0 });
-        return;
-      }
-      const img = e.target.closest(".ggi-cell")?.querySelector("img");
-      if (!img || e.target.closest(".ggi-toolbar, .ggi-handle, .ggi-gap, .ggi-cap-input, .ggi-src")) return;
-      e.preventDefault();
-      const p = this.posOf(view, root);
-      openImageViewer(img, "ggi-lightbox", t.closeImage, void 0, p ? this.gallery(view, p, this.cellIndex(e.target)) : void 0);
-    });
-    root.addEventListener("contextmenu", (e) => {
-      const p = this.posOf(view, root);
-      if (!p) return;
-      e.preventDefault();
-      const idx = this.cellIndex(e.target);
-      this.b.select(view, p, idx);
-      this.menu(view, p, idx).showAtMouseEvent(e);
-    });
-    root.addEventListener("wheel", (e) => this.onWheel(view, root, e), { passive: false });
-    new ResizeObserver(() => {
-      if (root.isConnected) this.heights.set(widget, root.offsetHeight);
-    }).observe(root);
-  }
-  onWheel(view, root, e) {
-    if (!(e.metaKey || e.ctrlKey) || e.deltaY === 0) return;
-    const p = this.posOf(view, root);
-    if (!p || p.block.imgs.length !== 1) return;
-    const cell = root.querySelector(".ggi-cell");
-    const img = cell?.querySelector("img");
-    if (!cell || !img) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const line = p.block.list ? root.closest(".cm-line") : null;
-    const max = line ? line.getBoundingClientRect().right - parseFloat(getComputedStyle(line).paddingRight || "0") - img.getBoundingClientRect().left : root.getBoundingClientRect().width;
-    let st = this.wheelW.get(root);
-    if (!st) {
-      const w0 = img.getBoundingClientRect().width;
-      st = { w: w0, w0, timer: 0 };
-      this.wheelW.set(root, st);
-    }
-    const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-    st.w = Math.max(32, Math.min(max, st.w * Math.exp(-dy * 15e-4)));
-    cell.style.setProperty("--ggi-w", `${Math.round(st.w)}px`);
-    cell.style.removeProperty("--ggi-h");
-    window.clearTimeout(st.timer);
-    const s = st;
-    s.timer = window.setTimeout(() => {
-      this.wheelW.delete(root);
-      if (Math.abs(s.w - s.w0) < 2 || !view.dom.isConnected) return;
-      const now = this.posOf(view, root);
-      if (!now || now.block.imgs.length !== 1) return;
-      const before = docLines2(view);
-      const img0 = now.block.imgs[0];
-      const after = [...before];
-      after[img0.line] = setImgWidth(img0, s.w);
-      this.b.write(view, before, after, void 0, { from: now.from, idx: 0 });
-    }, 400);
-  }
-  cellIndex(el) {
-    const c = el.closest(".ggi-cell");
-    return c ? Number(c.dataset.i) || 0 : 0;
-  }
-  onDown(view, root, e) {
-    const target = e.target;
-    if (target.closest(".ggi-toolbar, .ggi-cap-input, .ggi-src")) return;
-    if (e.button !== 0) return;
-    const p = this.posOf(view, root);
-    if (!p) return;
-    if (target.closest(".ggi-handle")) return this.resize(view, root, p, target.closest(".ggi-handle"), e);
-    if (target.closest(".ggi-gap")) return this.dragGap(view, root, p, target.closest(".ggi-gap"), e);
-    const idx = this.cellIndex(target);
-    if (e.pointerType === "touch") {
-      const x0 = e.clientX;
-      const y0 = e.clientY;
-      const doc = root.ownerDocument;
-      const end = (ev) => {
-        doc.removeEventListener("pointerup", end, true);
-        doc.removeEventListener("pointercancel", end, true);
-        if (ev.type !== "pointerup" || Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) return;
-        const again = this.posOf(view, root);
-        if (!again) return;
-        view.focus();
-        this.b.select(view, again, idx);
-      };
-      doc.addEventListener("pointerup", end, true);
-      doc.addEventListener("pointercancel", end, true);
-      return;
-    }
-    e.preventDefault();
-    e.stopPropagation();
-    view.focus();
-    this.b.select(view, p, idx);
-    if (target.closest(".ggi-cell") && !p.block.list) this.maybeDrag(view, root, p, idx, e);
-  }
-  /** 按住图片拖：超过几像素才算拖，拖到别的图旁边并排、拖到两段之间挪位置 */
-  maybeDrag(view, root, p, idx, e) {
-    const doc = root.ownerDocument;
-    const x0 = e.clientX;
-    const y0 = e.clientY;
-    let ghost = null;
-    let mark = null;
-    let drop = null;
-    const img = root.querySelectorAll(".ggi-cell")[idx]?.querySelector("img");
-    const move = (ev) => {
-      if (!ghost) {
-        if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < DRAG_START) return;
-        ghost = doc.body.createDiv({ cls: "ggi-ghost" });
-        if (img) ghost.appendChild(img.cloneNode());
-        mark = doc.body.createDiv({ cls: "ggi-drop-mark" });
-        root.addClass("is-dragging");
-      }
-      ghost.style.setProperty("--x", `${ev.clientX}px`);
-      ghost.style.setProperty("--y", `${ev.clientY}px`);
-      drop = this.dropAt(view, p, idx, ev.clientX, ev.clientY);
-      showDrop(mark, drop);
-    };
-    const up = () => {
-      doc.removeEventListener("pointermove", move, true);
-      doc.removeEventListener("pointerup", up, true);
-      doc.removeEventListener("pointercancel", up, true);
-      doc.removeEventListener("keydown", key, true);
-      if (!ghost) return;
-      ghost.remove();
-      mark?.remove();
-      root.removeClass("is-dragging");
-      if (drop && drop.ok) this.applyDrop(view, p, idx, drop);
-    };
-    const key = (ev) => {
-      if (ev.key !== "Escape") return;
-      drop = null;
-      ev.preventDefault();
-      ev.stopPropagation();
-      up();
-    };
-    doc.addEventListener("pointermove", move, true);
-    doc.addEventListener("pointerup", up, true);
-    doc.addEventListener("pointercancel", up, true);
-    doc.addEventListener("keydown", key, true);
-  }
-  /** 鼠标在 (x, y) 时放下去会怎样 */
-  dropAt(view, src, srcIdx, x, y) {
-    const hit = view.dom.ownerDocument.elementFromPoint(x, y);
-    const cell = hit?.closest(".ggi-lp:not(.ggi-lp-list) .ggi-cell");
-    if (cell) {
-      const root = cell.closest(".ggi-lp");
-      const dst = this.posOf(view, root);
-      if (!dst) return null;
-      const i = Number(cell.dataset.i) || 0;
-      const r = cell.getBoundingClientRect();
-      const side = x < r.left + r.width / 2 ? "before" : "after";
-      const same = dst.from === src.from;
-      if (same && src.block.imgs.length === 1) return null;
-      if (same && (i === srcIdx || side === "after" && i === srcIdx - 1 || side === "before" && i === srcIdx + 1)) return null;
-      const ok = same || dst.block.imgs.length < MAX_ROW;
-      return { kind: "row", dst, i, side, ok, rect: { x: side === "before" ? r.left - 3 : r.right + 1, y: r.top, w: 3, h: r.height } };
-    }
-    const pos = view.posAtCoords({ x, y }, false);
-    const doc = view.state.doc;
-    let line = doc.lineAt(pos);
-    const coords = view.coordsAtPos(line.from);
-    if (coords && y > (coords.top + coords.bottom) / 2 && line.number < doc.lines) line = doc.line(line.number + 1);
-    const inBlock = this.blocksOf(view).find((b) => line.from > b.from && line.from <= b.to);
-    if (inBlock) line = doc.lineAt(inBlock.to < doc.length ? inBlock.to + 1 : inBlock.to);
-    const at = toExpanded(expanded(doc), line.number - 1);
-    const whole = src.block.imgs.length === 1;
-    const last = src.block.metaLine ?? src.block.end - 1;
-    if (whole && at >= src.block.start && at <= last + 1) return null;
-    const c = view.coordsAtPos(line.from);
-    const box = view.contentDOM.getBoundingClientRect();
-    if (!c) return null;
-    return { kind: "line", line: at, ok: true, rect: { x: box.left, y: c.top - 2, w: box.width, h: 3 } };
-  }
-  applyDrop(view, src, srcIdx, d) {
-    const before = docLines2(view);
-    let after;
-    if (d.kind === "row") after = joinRow(before, src.block.start, srcIdx, d.dst.block.start, d.i, d.side);
-    else after = moveTo(before, src.block.start, srcIdx, d.line);
-    if (!after) return;
-    this.b.write(view, before, after);
-    const raw = src.block.imgs[srcIdx].raw;
-    const near = d.kind === "row" ? d.dst.block.start : d.line;
-    const blocks = this.blocksOf(view);
-    let best = null;
-    for (const p of blocks) {
-      p.block.imgs.forEach((img, i) => {
-        if (img.raw !== raw) return;
-        const dist2 = Math.abs(img.line - near);
-        if (!best || dist2 < best.dist) best = { p, i, dist: dist2 };
-      });
-    }
-    if (best) this.b.select(view, best.p, best.i);
-  }
-  /** 拖单图左右边改宽度；居中时两边一起变 */
-  resize(view, root, p, handle, e) {
-    e.preventDefault();
-    e.stopPropagation();
-    const cell = root.querySelector(".ggi-cell");
-    const img = cell?.querySelector("img");
-    if (!cell || !img) return;
-    const doc = root.ownerDocument;
-    const left = handle.hasClass("is-left") || handle.hasClass("is-tl") || handle.hasClass("is-bl");
-    const vy = handle.hasClass("is-tl") || handle.hasClass("is-tr") ? -1 : handle.hasClass("is-bl") || handle.hasClass("is-br") ? 1 : 0;
-    const center = root.hasClass("ggi-a-center");
-    const box = img.getBoundingClientRect();
-    const w0 = box.width;
-    const ratio = box.height > 0 ? w0 / box.height : 1;
-    const line = p.block.list ? root.closest(".cm-line") : null;
-    const max = line ? line.getBoundingClientRect().right - parseFloat(getComputedStyle(line).paddingRight || "0") - img.getBoundingClientRect().left : root.getBoundingClientRect().width;
-    const x0 = e.clientX;
-    const y0 = e.clientY;
-    let w = w0;
-    root.addClass("is-resizing");
-    const move = (ev) => {
-      const byX = (ev.clientX - x0) * (left ? -1 : 1) * (center ? 2 : 1);
-      const byY = vy ? (ev.clientY - y0) * vy * ratio : 0;
-      const dx = Math.abs(byY) > Math.abs(byX) ? byY : byX;
-      w = Math.max(32, Math.min(max, w0 + dx));
-      cell.style.setProperty("--ggi-w", `${Math.round(w)}px`);
-      cell.style.removeProperty("--ggi-h");
-    };
-    const up = () => {
-      doc.removeEventListener("pointermove", move, true);
-      doc.removeEventListener("pointerup", up, true);
-      doc.removeEventListener("pointercancel", up, true);
-      root.removeClass("is-resizing");
-      if (Math.abs(w - w0) < 2) return;
-      const before = docLines2(view);
-      const img0 = p.block.imgs[0];
-      const after = [...before];
-      after[img0.line] = setImgWidth(img0, w);
-      this.b.write(view, before, after, void 0, { from: p.from, idx: 0 });
-    };
-    doc.addEventListener("pointermove", move, true);
-    doc.addEventListener("pointerup", up, true);
-    doc.addEventListener("pointercancel", up, true);
-  }
-  /** 拖并排两张图之间的缝：左右两张一宽一窄；双击恢复等高 */
-  dragGap(view, root, p, gap, e) {
-    e.preventDefault();
-    e.stopPropagation();
-    const i = Number(gap.dataset.i);
-    const cells = Array.from(root.querySelectorAll(".ggi-cell"));
-    const widths2 = cells.map((c) => c.getBoundingClientRect().width);
-    const ratios2 = cells.map((c) => Number(c.dataset.ratio) || 1.5);
-    const sumR = ratios2.reduce((a, b) => a + b, 0);
-    const doc = root.ownerDocument;
-    const x0 = e.clientX;
-    let next2 = widths2;
-    root.addClass("is-resizing");
-    const move = (ev) => {
-      const pair = widths2[i] + widths2[i + 1];
-      const a = Math.max(40, Math.min(pair - 40, widths2[i] + ev.clientX - x0));
-      next2 = [...widths2];
-      next2[i] = a;
-      next2[i + 1] = pair - a;
-      const total = next2.reduce((s, x) => s + x, 0);
-      cells.forEach((c, k) => {
-        const grow = next2[k] / total * sumR;
-        c.style.setProperty("--ggi-grow", String(grow));
-        c.style.setProperty("--ggi-ar", String(grow));
-      });
-    };
-    const up = () => {
-      doc.removeEventListener("pointermove", move, true);
-      doc.removeEventListener("pointerup", up, true);
-      doc.removeEventListener("pointercancel", up, true);
-      root.removeClass("is-resizing");
-      if (next2 === widths2) return;
-      const total = next2.reduce((s, x) => s + x, 0);
-      this.setMeta(view, p, { cols: next2.map((x) => Math.round(x / total * 1e3) / 10) });
-    };
-    doc.addEventListener("pointermove", move, true);
-    doc.addEventListener("pointerup", up, true);
-    doc.addEventListener("pointercancel", up, true);
-  }
-  /** 改注释字段（选中状态留着） */
-  setMeta(view, p, patch) {
-    const edit = editMeta(p.block, patch);
-    if (!edit) return;
-    const before = docLines2(view);
-    const sel = view.state.field(this.b.selField);
-    this.b.write(view, before, applyEdits(before, [edit]), void 0, { from: p.from, idx: sel?.from === p.from ? sel.idx : 0 });
-  }
-  /**
-   * 右键菜单：Obsidian 原生图片菜单的各项都保留（同样的文字、分组、顺序：复制图片、替换、移除、重置大小、
-   * 打开 / 重命名 / 别的插件挂在文件菜单上的项、删除图片），我们自己的项放在原生「图片」一组后面。
-   * 用的都是公开接口：handleLinkContextMenu（打开、重命名，并触发 file-menu）、promptForDeletion（按 Obsidian 的删除设置进回收站）
-   */
-  menu(view, p, idx) {
-    const m = new import_obsidian22.Menu();
-    m.addSections?.(["title", "image", "ggi-view", "ggi-edit", "ggi-layout"]);
-    const img = p.block.imgs[idx];
-    const sourcePath = this.path(view);
-    const file = imgFile(this.app, img, sourcePath);
-    const el = this.rootOf(view, p.from)?.querySelectorAll(".ggi-cell")[idx]?.querySelector("img");
-    const lines = () => docLines2(view);
-    if (el) m.addItem((i) => i.setSection("image").setTitle(obsidianText("interface.menu.copy-image", t.copyImage)).setIcon("lucide-copy").onClick(() => void copyImage(el)));
-    if (file) m.addItem((i) => i.setSection("image").setTitle(obsidianText("plugins.canvas.action-swap-file", t.swapImage)).setIcon("lucide-arrow-left-right").onClick(() => this.swap(view, img, sourcePath)));
-    m.addItem(
-      (i) => i.setSection("image").setTitle(obsidianText("editor.menu.remove-image", t.remove)).setIcon("lucide-image-minus").onClick(() => this.removeAt(view, img))
-    );
-    if (p.block.imgs.length === 1) {
-      m.addItem(
-        (i) => i.setSection("image").setTitle(obsidianText("editor.menu.reset-size", t.resetSize)).setIcon("lucide-rotate-ccw").setDisabled(img.width === void 0).onClick(() => {
-          if (img.width === void 0) return;
-          const before = lines();
-          const i0 = findLine(before, img);
-          if (i0 < 0) return;
-          const after = before.slice();
-          after[i0] = setImgWidth(img, null);
-          this.b.write(view, before, after, void 0, { from: p.from, idx });
-        })
-      );
-    }
-    if (el) m.addItem((i) => i.setSection("ggi-view").setTitle(t.view).setIcon("maximize-2").onClick(() => openImageViewer(el, "ggi-lightbox", t.closeImage, void 0, this.gallery(view, p, idx))));
-    m.addItem((i) => i.setSection("ggi-view").setTitle(t.showSource).setIcon("code").onClick(() => this.showSource(view, p)));
-    if (file)
-      m.addItem(
-        (i) => i.setSection("ggi-view").setTitle(t.copyBase64).setIcon("binary").onClick(() => void copyBase64(this.app, file).then((ok) => new import_obsidian22.Notice(ok ? t.copied : t.copyFailed)))
-      );
-    m.addItem(
-      (i) => i.setSection("ggi-view").setTitle(t.copyMarkdown).setIcon("file-code").onClick(() => {
-        void navigator.clipboard.writeText(p.block.imgs.length > 1 ? img.raw : view.state.sliceDoc(p.from, p.to)).then(() => new import_obsidian22.Notice(t.copied));
-      })
-    );
-    if (canEdit(file)) {
-      m.addItem((i) => i.setSection("ggi-edit").setTitle(t.editImage).setIcon("crop").onClick(() => this.edit(view, p, idx)));
-      m.addItem((i) => i.setSection("ggi-edit").setTitle(t.annotate).setIcon("pencil-line").onClick(() => this.annotate(view, p, idx)));
-      m.addItem((i) => i.setSection("ggi-edit").setTitle(t.resizeTitle).setIcon("scaling").onClick(() => this.resizeOriginal(view, p, idx)));
-      m.addItem((i) => i.setSection("ggi-edit").setTitle(t.perspective).setIcon("scan").onClick(() => this.perspective(view, p, idx)));
-      if (hasBackup(file))
-        m.addItem(
-          (i) => i.setSection("ggi-edit").setTitle(t.restoreBefore).setIcon("history").onClick(
-            () => void restoreBackup(file).then((ok) => {
-              if (ok) recordEdit(view, file.path);
-              new import_obsidian22.Notice(ok ? t.restored : t.restoreFailed);
-            })
-          )
-        );
-    }
-    if (!p.block.list)
-      m.addItem(
-        (i) => i.setSection("ggi-layout").setTitle(t.invertDark).setIcon("contrast").setChecked(!!p.block.meta.inv).onClick(() => this.setMeta(view, p, { inv: p.block.meta.inv ? void 0 : true }))
-      );
-    if (p.block.meta.wrap) m.addItem((i) => i.setSection("ggi-layout").setTitle(t.unwrap).setIcon("pilcrow").onClick(() => this.setMeta(view, p, { wrap: void 0, n: void 0 })));
-    if (p.block.imgs.length > 1) {
-      m.addItem(
-        (i) => i.setSection("ggi-layout").setTitle(t.captionRow).setIcon("captions").onClick(() => {
-          const root = this.rootOf(view, p.from);
-          if (root) this.editCaption(view, root, p);
-        })
-      );
-      m.addItem(
-        (i) => i.setSection("ggi-layout").setTitle(t.splitOut).setIcon("ungroup").onClick(() => {
-          const before = lines();
-          const after = splitOut(before, p.block.start, idx);
-          if (after) this.b.write(view, before, after);
-        })
-      );
-    }
-    const origin = img.kind === "wiki" || !/^[a-z][a-z0-9+.-]*:/i.test(img.target) ? originOf(linkPath(img), file) : void 0;
-    if (origin) m.addItem((i) => i.setSection("ggi-layout").setTitle(t.backToRemote).setIcon("globe").onClick(() => this.toRemote(view, img.line, img.raw, origin)));
-    if (file) this.app.workspace.handleLinkContextMenu(m, file.path, sourcePath);
-    if (file) {
-      m.addItem(
-        (i) => i.setSection("danger").setTitle(obsidianText("editor.menu.delete-image", t.deleteImage)).setIcon("lucide-trash-2").setWarning(true).onClick(async () => {
-          if (await this.app.fileManager.promptForDeletion(file)) this.removeAt(view, img);
-        })
-      );
-    }
-    return m;
-  }
-  /** 去掉这张图的引用（并排里只去掉这一张）；按原文找它现在在哪一行（菜单弹出后笔记可能改过） */
-  removeAt(view, img) {
-    if (!view.dom.isConnected) return;
-    const before = docLines2(view);
-    const i = findLine(before, img);
-    if (i < 0) return;
-    const b = findBlocks(before).find((x) => i >= x.start && i < x.end);
-    if (!b) return;
-    const from = docLine(view.state.doc, b.start).from;
-    this.b.write(view, before, removeImg(before, b.start, i - b.start), { anchor: from });
-  }
-  /** 原生「替换」：选库里的另一张图，换掉这一行的链接（宽度、替代文字不变；链接格式按 Obsidian 的设置） */
-  swap(view, img, sourcePath) {
-    new ImagePicker(this.app, (f) => {
-      if (!view.dom.isConnected) return;
-      const before = docLines2(view);
-      const i = findLine(before, img);
-      if (i < 0) return;
-      const link = "!" + this.app.fileManager.generateMarkdownLink(f, sourcePath);
-      const fresh = parseImgLine(link, i);
-      if (!fresh) return;
-      const after = before.slice();
-      after[i] = renderImg({ ...fresh, alt: img.alt, width: img.width, height: img.height, prefix: img.prefix });
-      this.b.write(view, before, after);
-    }).open();
-  }
-  /** 按选中状态给部件加 / 去掉工具条、手柄；框选范围盖住的块加高亮 */
-  paint(view, sel, blocks) {
-    const main = view.state.selection.main;
-    for (const root of roots(view)) {
-      const p = this.posOf(view, root);
-      const on = !!p && !!sel && sel.from === p.from;
-      root.toggleClass("is-in-range", !!p && !main.empty && main.from <= p.from && main.to >= p.to);
-      const had = root.hasClass("is-selected");
-      const hadIdx = root.dataset.sel;
-      root.toggleClass("is-selected", on);
-      root.querySelectorAll(".ggi-cell").forEach((c, i) => c.toggleClass("is-selected", on && sel.idx === i));
-      if (on === had && (!on || hadIdx === String(sel.idx)) && (!on || root.querySelector(".ggi-toolbar"))) {
-        if (on) this.placeToolbar(view, root);
-        continue;
-      }
-      root.querySelectorAll(".ggi-toolbar, .ggi-handle, .ggi-gap").forEach((x) => x.remove());
-      delete root.dataset.sel;
-      if (!on || !p) continue;
-      root.dataset.sel = String(sel.idx);
-      this.toolbar(view, root, p);
-      this.handles(root, p);
-      this.placeToolbar(view, root);
-    }
-  }
-  /** 图片顶到编辑区上沿、上面放不下工具条：放到图片下面 */
-  placeToolbar(view, root) {
-    const bar = root.querySelector(".ggi-toolbar");
-    const fig = root.querySelector(".ggi-figure");
-    if (!bar || !fig) return;
-    const top = fig.getBoundingClientRect().top - bar.offsetHeight - 12;
-    bar.toggleClass("is-below", top < view.scrollDOM.getBoundingClientRect().top);
-  }
-  handles(root, p) {
-    const cells = Array.from(root.querySelectorAll(".ggi-cell"));
-    if (p.block.imgs.length === 1) {
-      const c = cells[0];
-      if (!c || c.hasClass("is-missing")) return;
-      c.createDiv({ cls: "ggi-handle is-left" });
-      c.createDiv({ cls: "ggi-handle is-right" });
-      for (const k of ["tl", "tr", "bl", "br"]) c.createDiv({ cls: `ggi-handle is-corner is-${k}` });
-      return;
-    }
-    cells.slice(0, -1).forEach((c, i) => {
-      const g = c.createDiv({ cls: "ggi-gap", attr: { "data-i": String(i) } });
-      (0, import_obsidian22.setTooltip)(g, t.resetCols, { placement: "top" });
-    });
-  }
-  toolbar(view, root, p) {
-    const bar = root.querySelector(".ggi-figure").createDiv({ cls: "ggi-toolbar" });
-    bar.addEventListener("mousedown", (e) => {
-      if (!e.target.closest("input")) e.preventDefault();
-      e.stopPropagation();
-    });
-    const meta = p.block.meta;
-    const row = p.block.imgs.length > 1;
-    const btn = (icon, label, on, run) => {
-      const b = bar.createEl("button", { cls: "ggi-tb-btn clickable-icon" + (on ? " is-active" : ""), attr: { "aria-label": label, type: "button" } });
-      (0, import_obsidian22.setIcon)(b, icon);
-      (0, import_obsidian22.setTooltip)(b, label, { placement: "top" });
-      b.addEventListener("click", (ev) => {
-        ev.preventDefault();
-        run(ev);
-      });
-      return b;
-    };
-    const off = (icon, label) => {
-      const b = bar.createEl("button", { cls: "ggi-tb-btn clickable-icon is-disabled", attr: { "aria-label": label, "aria-disabled": "true", type: "button" } });
-      (0, import_obsidian22.setIcon)(b, icon);
-      (0, import_obsidian22.setTooltip)(b, `${label}\uFF1A${t.listNoLayout}`, { placement: "top" });
-      b.addEventListener("click", (ev) => {
-        ev.preventDefault();
-        new import_obsidian22.Notice(t.listNoLayout);
-      });
-    };
-    if (p.block.list) {
-      off("align-left", t.alignLeft);
-      off("align-center", t.alignCenter);
-      off("align-right", t.alignRight);
-      bar.createDiv({ cls: "ggi-tb-sep" });
-      off("pilcrow-left", t.wrapLeft);
-      off("pilcrow-right", t.wrapRight);
-      bar.createDiv({ cls: "ggi-tb-sep" });
-      off("captions", t.caption);
-    }
-    const align = (a) => () => this.setMeta(view, p, { a: a === "left" ? void 0 : a, wrap: void 0 });
-    if (!p.block.list) {
-      btn("align-left", t.alignLeft, !meta.wrap && (meta.a ?? "left") === "left", align("left"));
-      btn("align-center", t.alignCenter, !meta.wrap && meta.a === "center", align("center"));
-      btn("align-right", t.alignRight, !meta.wrap && meta.a === "right", align("right"));
-    }
-    if (!row && !p.block.list) {
-      bar.createDiv({ cls: "ggi-tb-sep" });
-      const wrap = (w) => (ev) => {
-        if (meta.wrap === w) {
-          const m = new import_obsidian22.Menu();
-          m.addItem((i) => i.setTitle(t.unwrap).setIcon("pilcrow").onClick(() => this.setMeta(view, p, { wrap: void 0, n: void 0 })));
-          m.addSeparator();
-          m.addItem((i) => i.setTitle(t.wrapToHeading).setChecked(!meta.n).onClick(() => this.setMeta(view, p, { n: void 0 })));
-          for (const n of [1, 2, 3, 5]) m.addItem((i) => i.setTitle(t.wrapN(n)).setChecked(meta.n === n).onClick(() => this.setMeta(view, p, { n })));
-          m.showAtMouseEvent(ev);
-          return;
-        }
-        this.setMeta(view, p, { wrap: w, a: void 0 });
-      };
-      btn("pilcrow-left", t.wrapLeft, meta.wrap === "left", wrap("left"));
-      btn("pilcrow-right", t.wrapRight, meta.wrap === "right", wrap("right"));
-    }
-    const cur = view.state.field(this.b.selField)?.idx ?? 0;
-    if (!p.block.list) {
-      bar.createDiv({ cls: "ggi-tb-sep" });
-      if (row) btn("captions", t.captionCell, !!meta.caps?.[cur]?.trim(), () => this.editCaption(view, root, p, cur));
-      else btn("captions", t.caption, !!meta.cap, () => this.editCaption(view, root, p));
-    }
-    if (canEdit(imgFile(this.app, p.block.imgs[cur] ?? p.block.imgs[0], this.path(view)))) {
-      btn("crop", t.editImage, false, () => this.edit(view, p, cur));
-      btn("pencil-line", t.annotate, false, () => this.annotate(view, p, cur));
-    }
-    if (row && meta.cols) btn("columns-2", t.resetCols, false, () => this.setMeta(view, p, { cols: void 0 }));
-    btn("code", t.showSource, false, () => this.showSource(view, p));
-    btn("more-horizontal", t.more, false, (ev) => {
-      const sel = view.state.field(this.b.selField);
-      this.menu(view, p, sel?.from === p.from ? sel.idx : 0).showAtMouseEvent(ev);
-    });
-  }
-  /**
-   * 显示源码：这一块原地换成一个文字框（图片行 + 注释行原文），可以直接改。
-   * Esc、点别处都收起（⌘↩ 被 Obsidian 占了，只认 Ctrl+↩）：改过就写回（一步撤销），然后选中这张图；没改就直接变回图片。
-   */
-  showSource(view, p) {
-    const root = this.rootOf(view, p.from);
-    if (!root || root.querySelector(".ggi-src")) return;
-    const orig = view.state.sliceDoc(p.from, p.to);
-    root.addClass("is-source");
-    const ta = root.createEl("textarea", { cls: "ggi-src", attr: { spellcheck: "false", "aria-label": t.showSource } });
-    ta.value = orig;
-    const fit = () => {
-      ta.addClass("is-measuring");
-      const h = ta.scrollHeight;
-      ta.removeClass("is-measuring");
-      ta.setCssProps({ height: `${h + 2}px` });
-    };
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      const text = ta.value.replace(/\r\n?/g, "\n");
-      ta.remove();
-      root.removeClass("is-source");
-      if (!view.dom.isConnected) return;
-      const doc = view.state.doc.toString();
-      let from = view.state.sliceDoc(p.from, p.from + orig.length) === orig ? p.from : -1;
-      if (from < 0) {
-        const all = [];
-        for (let i = doc.indexOf(orig); i >= 0; i = doc.indexOf(orig, i + 1)) all.push(i);
-        from = all.length ? all.reduce((a, b2) => Math.abs(b2 - p.from) < Math.abs(a - p.from) ? b2 : a) : -1;
-      }
-      if (from < 0) return;
-      if (text !== orig) view.dispatch({ changes: { from, to: from + orig.length, insert: text }, userEvent: "input.image" });
-      const b = this.blocksOf(view).find((x) => x.from === from);
-      if (b) this.b.select(view, b, 0);
-      else view.dispatch({ selection: { anchor: Math.min(from + text.length, view.state.doc.length) } });
-      view.focus();
-    };
-    ta.addEventListener("input", fit);
-    ta.addEventListener("keydown", (e) => {
-      e.stopPropagation();
-      if (e.isComposing) return;
-      if (e.key === "Escape" || e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault();
-        finish();
-      }
-    });
-    for (const ev of ["pointerdown", "mousedown", "click", "dblclick", "contextmenu", "copy", "cut", "paste"]) ta.addEventListener(ev, (e) => e.stopPropagation());
-    ta.addEventListener("blur", () => window.setTimeout(finish, 0));
-    fit();
-    ta.focus();
-    ta.setSelectionRange(orig.indexOf("\n") < 0 ? orig.length : orig.indexOf("\n"), orig.indexOf("\n") < 0 ? orig.length : orig.indexOf("\n"));
-    this.lastSource = ta;
-  }
-  /** 在题注的位置放一个输入框：回车保存，Esc 取消，点别处也保存。cell 给了是并排里第几张图自己的题注 */
-  editCaption(view, root, p, cell) {
-    const fig = root.querySelector(".ggi-figure");
-    if (!fig || fig.querySelector(".ggi-cap-input")) return;
-    const n = p.block.imgs.length;
-    const own = cell !== void 0 && n > 1;
-    const caps = own ? p.block.meta.caps?.length === n ? [...p.block.meta.caps] : p.block.imgs.map(() => "") : [];
-    const cap = own ? fig.querySelector(`:scope > .ggi-caps > .ggi-cap[data-i="${cell}"]`) : fig.querySelector(":scope > .ggi-cap");
-    cap?.addClass("is-hidden");
-    const input = fig.createEl("input", { cls: "ggi-cap-input", attr: { type: "text", placeholder: own ? t.captionCellPlaceholder(cell + 1) : t.captionPlaceholder } });
-    if (own && cap) {
-      cap.after(input);
-      input.style.setProperty("--ggi-grow", cap.style.getPropertyValue("--ggi-grow"));
-    }
-    const old = own ? caps[cell] : p.block.meta.cap ?? "";
-    input.value = old;
-    let done = false;
-    const finish = (save2) => {
-      if (done) return;
-      done = true;
-      const v = input.value.trim();
-      input.remove();
-      cap?.removeClass("is-hidden");
-      if (save2 && v !== old.trim()) {
-        if (own) {
-          caps[cell] = v;
-          this.setMeta(view, p, { caps: caps.some((c) => c.trim()) ? caps : void 0 });
-        } else this.setMeta(view, p, { cap: v || void 0 });
-      }
-      view.focus();
-    };
-    input.addEventListener("keydown", (e) => {
-      e.stopPropagation();
-      if (e.isComposing) return;
-      if (e.key === "Enter") {
-        e.preventDefault();
-        finish(true);
-      } else if (e.key === "Escape") {
-        e.preventDefault();
-        finish(false);
-      }
-    });
-    input.addEventListener("blur", () => finish(true));
-    input.addEventListener("mousedown", (e) => e.stopPropagation());
-    input.focus();
-    input.select();
-  }
-};
-function showDrop(mark, d) {
-  mark.toggleClass("is-hidden", !d);
-  if (!d) return;
-  mark.toggleClass("is-bad", !d.ok);
-  mark.style.setProperty("--x", `${d.rect.x}px`);
-  mark.style.setProperty("--y", `${d.rect.y}px`);
-  mark.style.setProperty("--w", `${d.rect.w}px`);
-  mark.style.setProperty("--h", `${d.rect.h}px`);
-  mark.setAttr("aria-label", d.ok ? "" : t.rowFull);
-}
-function obsidianText(key, fallback) {
-  try {
-    const i18 = window.i18next;
-    const s = i18?.t(key);
-    if (typeof s === "string" && s && s !== key) return s;
-  } catch {
-  }
-  return fallback;
-}
-function findLine(lines, img) {
-  return lines[img.line] === img.raw ? img.line : lines.indexOf(img.raw);
-}
-var PICK_EXT = /* @__PURE__ */ new Set(["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "avif"]);
-var ImagePicker = class extends import_obsidian22.FuzzySuggestModal {
-  constructor(app, pick) {
-    super(app);
-    this.pick = pick;
-    this.setPlaceholder(t.swapPlaceholder);
-  }
-  getItems() {
-    return this.app.vault.getFiles().filter((f) => PICK_EXT.has(f.extension.toLowerCase()));
-  }
-  getItemText(f) {
-    return f.path;
-  }
-  onChooseItem(f) {
-    this.pick(f);
-  }
-};
-function closeMenus(e) {
-  const doc = e.target?.ownerDocument;
-  if (!doc?.body.querySelector(".menu")) return;
-  doc.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, view: doc.defaultView, clientX: e.clientX, clientY: e.clientY, button: e.button }));
-}
-async function copyImage(shown) {
-  try {
-    const img = shown.dataset.full && shown.getAttribute("src") !== shown.dataset.full ? await loadSrc(shown.dataset.full) : shown;
-    const c = createEl("canvas");
-    c.width = img.naturalWidth;
-    c.height = img.naturalHeight;
-    c.getContext("2d").drawImage(img, 0, 0);
-    const blob = await new Promise((r) => c.toBlob(r, "image/png"));
-    if (!blob) throw new Error("no blob");
-    await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-    new import_obsidian22.Notice(t.copied);
-  } catch (e) {
-    console.error("gogoga-image: copy image failed", e);
-    new import_obsidian22.Notice(t.copyFailed);
-  }
-}
-function loadSrc(src) {
-  return new Promise((resolve, reject) => {
-    const im = new Image();
-    im.onload = () => resolve(im);
-    im.onerror = reject;
-    im.src = src;
-  });
-}
-function linkPath(img) {
-  let p = img.target.split("#")[0];
-  if (img.kind === "md")
-    try {
-      p = decodeURIComponent(p);
-    } catch {
-    }
-  return p;
 }
 
 // src/main.ts
@@ -13606,6 +14881,7 @@ var DEFAULTS = {
   live: true,
   reading: true,
   captionAlt: false,
+  captionItalic: false,
   paste: true,
   template: DEFAULT_TEMPLATE,
   conflictCheck: true,
@@ -13625,8 +14901,8 @@ var DEFAULTS = {
   thumbs: true,
   lastSeenVersion: ""
 };
-var IMAGE_EXT2 = /* @__PURE__ */ new Set([...EDITABLE, "gif", "svg", "bmp", "avif"]);
-var GogogaImage = class extends import_obsidian23.Plugin {
+var IMAGE_EXT3 = /* @__PURE__ */ new Set([...EDITABLE, "gif", "svg", "bmp", "avif"]);
+var GogogaImage = class extends import_obsidian24.Plugin {
   constructor() {
     super(...arguments);
     this.settings = { ...DEFAULTS };
@@ -13634,6 +14910,8 @@ var GogogaImage = class extends import_obsidian23.Plugin {
     this.host = null;
     this.conflictNotice = null;
     this.pasteOpts = null;
+    /** 给别的插件用的接口（见 savePastedFor） */
+    this.api = null;
     /** 最近用过的笔记（图片库「插入到笔记」插到这里） */
     this.lastMd = null;
   }
@@ -13642,15 +14920,18 @@ var GogogaImage = class extends import_obsidian23.Plugin {
     this.settings.compress = legacyTarget(this.settings.compress);
     this.settings.quality = legacyQuality(this.settings.quality);
     setCaptionAlt(this.settings.captionAlt);
+    this.applyCaptionStyle();
+    this.registerEvent(this.app.workspace.on("window-open", (w) => this.applyCaptionStyle(w.doc)));
     const blocksField = makeBlocksField(() => this.settings.live);
     const host = new WidgetHost(this.app, (view) => view.state.field(blocksField, false) ?? []);
     this.host = host;
     this.registerEditorExtension(livePreviewImages(host, blocksField));
     this.registerEditorExtension(editHistory((p) => {
       const f = this.app.vault.getAbstractFileByPath(p);
-      return f instanceof import_obsidian23.TFile ? f : null;
+      return f instanceof import_obsidian24.TFile ? f : null;
     }));
-    this.registerMarkdownPostProcessor(readingProcessor({ app: this.app, enabled: () => this.settings.reading }));
+    const readingDrawn = this.syncReading();
+    this.registerMarkdownPostProcessor(readingProcessor({ app: this.app, enabled: () => this.settings.reading, drawn: readingDrawn }));
     this.addSettingTab(new ImageSettingTab(this.app, this));
     host.annotPrefs = () => ({ color: this.settings.annotColor, size: this.settings.annotSize, recent: [...this.settings.annotRecent] });
     host.saveAnnotPrefs = (p) => {
@@ -13670,8 +14951,21 @@ var GogogaImage = class extends import_obsidian23.Plugin {
       row: () => this.settings.pasteRow
     };
     this.pasteOpts = po;
+    host.localizeOne = async (note, url) => {
+      const r = await localize(po, note, [url]);
+      if (r.ok) new import_obsidian24.Notice(t.downloaded);
+      return r.ok > 0;
+    };
+    const readingMenu = readingMenuHandler({ app: this.app, enabled: () => this.settings.reading, widgets: host });
+    this.registerDomEvent(activeDocument, "contextmenu", readingMenu, true);
+    this.registerEvent(this.app.workspace.on("window-open", (w) => this.registerDomEvent(w.doc, "contextmenu", readingMenu, true)));
+    const clickView = clickViewHandler();
+    this.registerDomEvent(activeDocument, "click", clickView, true);
+    this.registerEvent(this.app.workspace.on("window-open", (w) => this.registerDomEvent(w.doc, "click", clickView, true)));
+    this.api = { savePasted: (file, sourcePath) => savePastedFor(po, file, sourcePath) };
     this.registerEvent(this.app.workspace.on("editor-paste", (evt, editor, info) => onPasteOrDrop(po, evt, evt.clipboardData, editor, info)));
     this.registerEvent(this.app.workspace.on("editor-drop", (evt, editor, info) => onPasteOrDrop(po, evt, evt.dataTransfer, editor, info)));
+    this.app.workspace.onLayoutReady(() => this.register(hookAttachCommand(po)));
     this.addCommand({
       id: "localize-note",
       name: t.cmdLocalize,
@@ -13681,6 +14975,15 @@ var GogogaImage = class extends import_obsidian23.Plugin {
         return true;
       }
     });
+    this.registerEvent(
+      this.app.workspace.on("file-menu", (menu, file, source) => {
+        if (!(file instanceof import_obsidian24.TFile) || file.extension !== "md" || source === "link-context-menu") return;
+        menu.addItem((i) => i.setSection("action").setTitle(t.menuLocalize).setIcon("download").onClick(() => void localizeNote(po, file)));
+        menu.addItem(
+          (i) => i.setSection("action").setTitle(t.menuBatchNote).setIcon("images").onClick(() => new BatchModal(this.app, this.convertOpts(), { kind: "note", note: file }, file, this.settings.template).open())
+        );
+      })
+    );
     this.addCommand({ id: "cleanup-unused", name: t.cmdCleanup, callback: () => void this.openLibrary("unused") });
     this.addCommand({ id: "open-library", name: t.cmdLibrary, callback: () => void this.openLibrary() });
     this.addCommand({ id: "batch-process", name: t.cmdBatch, callback: () => this.openBatch() });
@@ -13698,16 +15001,16 @@ var GogogaImage = class extends import_obsidian23.Plugin {
       id: "insert-from-library",
       name: t.cmdInsert,
       editorCheckCallback: (checking, _editor, ctx) => {
-        if (!(ctx instanceof import_obsidian23.MarkdownView) || !ctx.file) return false;
+        if (!(ctx instanceof import_obsidian24.MarkdownView) || !ctx.file) return false;
         if (!checking) new InsertModal(this.app, ctx).open();
         return true;
       }
     });
-    this.registerView(LIBRARY_VIEW, (leaf) => new LibraryView(leaf, { convertOpts: () => this.convertOpts(), lastMarkdown: () => this.markdownForInsert(), lastNote: () => this.noteForLibrary() }));
+    this.registerView(LIBRARY_VIEW, (leaf) => new LibraryView(leaf, { convertOpts: () => this.convertOpts(), nameTemplate: () => this.settings.template, lastMarkdown: () => this.markdownForInsert(), lastNote: () => this.noteForLibrary() }));
     this.addRibbonIcon("images", t.libraryTitle, () => void this.openLibrary());
     this.registerEvent(
       this.app.workspace.on("active-leaf-change", (leaf) => {
-        if (leaf?.view instanceof import_obsidian23.MarkdownView) this.lastMd = leaf.view;
+        if (leaf?.view instanceof import_obsidian24.MarkdownView) this.lastMd = leaf.view;
       })
     );
     const pluginDir = this.manifest.dir ?? `${this.app.vault.configDir}/plugins/${this.manifest.id}`;
@@ -13716,17 +15019,17 @@ var GogogaImage = class extends import_obsidian23.Plugin {
     await initOrigins(this.app, pluginDir);
     await initTiles(this.app, pluginDir);
     this.registerEvent(this.app.vault.on("rename", (f, old) => {
-      if (!(f instanceof import_obsidian23.TFile)) return;
+      if (!(f instanceof import_obsidian24.TFile)) return;
       void renameBackup(old, f);
       void renameOrigin(old, f);
       renameEdits(old, f.path);
     }));
-    const changed = (0, import_obsidian23.debounce)(() => {
+    const changed = (0, import_obsidian24.debounce)(() => {
       bumpImageEpoch();
       this.refreshAll();
     }, 150, true);
     this.registerEvent(this.app.vault.on("modify", (f) => {
-      if (!(f instanceof import_obsidian23.TFile) || !IMAGE_EXT2.has(f.extension.toLowerCase())) return;
+      if (!(f instanceof import_obsidian24.TFile) || !IMAGE_EXT3.has(f.extension.toLowerCase())) return;
       markImageChanged(f.path);
       changed();
     }));
@@ -13748,6 +15051,7 @@ var GogogaImage = class extends import_obsidian23.Plugin {
     });
   }
   onunload() {
+    for (const d of this.docs()) d.body.removeClass("ggi-cap-italic");
     this.conflictNotice?.hide();
     stopThumbs();
     stopBackups();
@@ -13779,18 +15083,18 @@ var GogogaImage = class extends import_obsidian23.Plugin {
   }
   /** 图片库「本篇笔记」用哪篇：前台的笔记，否则最近用过的（没加载的标签页从视图状态里读） */
   noteForLibrary() {
-    const v = this.app.workspace.getActiveViewOfType(import_obsidian23.MarkdownView) ?? (this.lastMd?.leaf.view === this.lastMd ? this.lastMd : null);
+    const v = this.app.workspace.getActiveViewOfType(import_obsidian24.MarkdownView) ?? (this.lastMd?.leaf.view === this.lastMd ? this.lastMd : null);
     if (v?.file) return v.file;
     for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
       const p = leaf.getViewState().state?.file;
       const f = typeof p === "string" ? this.app.vault.getAbstractFileByPath(p) : null;
-      if (f instanceof import_obsidian23.TFile) return f;
+      if (f instanceof import_obsidian24.TFile) return f;
     }
     return null;
   }
   /** 批量处理：有开着的笔记默认处理这篇的图 */
   openBatch() {
-    const m = new BatchModal(this.app, this.convertOpts(), null, this.noteForBatch());
+    const m = new BatchModal(this.app, this.convertOpts(), null, this.noteForBatch(), this.settings.template);
     m.open();
     return m;
   }
@@ -13800,18 +15104,18 @@ var GogogaImage = class extends import_obsidian23.Plugin {
     if (v?.file && v.leaf.view === v && v.containerEl.isConnected) return v;
     for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
       if (leaf.isDeferred) await leaf.loadIfDeferred();
-      if (leaf.view instanceof import_obsidian23.MarkdownView && leaf.view.file) return leaf.view;
+      if (leaf.view instanceof import_obsidian24.MarkdownView && leaf.view.file) return leaf.view;
     }
     return null;
   }
   /** 批量处理默认的「当前笔记」：不用加载标签页，看它开着哪篇就行 */
   noteForBatch() {
-    const v = this.app.workspace.getActiveViewOfType(import_obsidian23.MarkdownView) ?? (this.lastMd?.leaf.view === this.lastMd ? this.lastMd : null);
+    const v = this.app.workspace.getActiveViewOfType(import_obsidian24.MarkdownView) ?? (this.lastMd?.leaf.view === this.lastMd ? this.lastMd : null);
     if (v?.file) return v.file;
     for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
       const p = leaf.getViewState().state?.file;
       const f = typeof p === "string" ? this.app.vault.getAbstractFileByPath(p) : null;
-      if (f instanceof import_obsidian23.TFile) return f;
+      if (f instanceof import_obsidian24.TFile) return f;
     }
     return null;
   }
@@ -13827,20 +15131,69 @@ var GogogaImage = class extends import_obsidian23.Plugin {
   async saveSettings() {
     await this.saveData(this.settings);
     setCaptionAlt(this.settings.captionAlt);
+    this.applyCaptionStyle();
     this.refreshAll();
+  }
+  /** 题注样式挂在 body 上（每个窗口各一份） */
+  applyCaptionStyle(doc) {
+    const docs = doc ? [doc] : this.docs();
+    for (const d of docs) d.body.toggleClass("ggi-cap-italic", this.settings.captionItalic);
+  }
+  docs() {
+    const out = /* @__PURE__ */ new Set([document]);
+    this.app.workspace.iterateAllLeaves((l) => out.add(l.view.containerEl.doc));
+    return [...out];
+  }
+  /**
+   * 阅读视图跟上排版的改动：在编辑模式改了对齐、题注（只动了注释那一行）再切到阅读视图，或者旁边的阅读视图跟着编辑器变时，
+   * Obsidian 只重画变了的段落，图片那一段还是旧的排版。显示着的阅读视图排版和上次画的不一样就整篇重画
+   */
+  syncReading() {
+    const drawn = /* @__PURE__ */ new WeakMap();
+    const seen = /* @__PURE__ */ new WeakSet();
+    const ro = new ResizeObserver(() => later());
+    this.register(() => ro.disconnect());
+    const check = () => {
+      if (!this.settings.reading) return;
+      this.app.workspace.iterateAllLeaves((leaf) => {
+        const v = leaf.view;
+        if (!(v instanceof import_obsidian24.MarkdownView)) return;
+        const box = v.previewMode?.containerEl;
+        if (box && !seen.has(box)) {
+          seen.add(box);
+          ro.observe(box);
+        }
+        if (v.getMode() !== "preview" || !v.file) return;
+        const sig = v.file.path + "" + layoutSig(v.getViewData());
+        const before = drawn.get(v);
+        drawn.set(v, sig);
+        if (before !== void 0 && before !== sig && before.startsWith(v.file.path + "")) v.previewMode.rerender(true);
+      });
+    };
+    const later = (0, import_obsidian24.debounce)(check, 300, true);
+    const now = () => {
+      check();
+      later();
+    };
+    this.registerEvent(this.app.workspace.on("layout-change", now));
+    this.registerEvent(this.app.workspace.on("active-leaf-change", now));
+    this.registerEvent(this.app.workspace.on("editor-change", later));
+    this.registerEvent(this.app.vault.on("modify", later));
+    const soon = (0, import_obsidian24.debounce)(check, 50, true);
+    return () => soon();
   }
   /** 设置改了：编辑器重算图片块，阅读视图重画 */
   refreshAll() {
     this.app.workspace.iterateAllLeaves((leaf) => {
       const v = leaf.view;
-      if (!(v instanceof import_obsidian23.MarkdownView)) return;
+      if (!(v instanceof import_obsidian24.MarkdownView)) return;
       const cm = v.editor.cm;
       cm?.dispatch({ effects: refreshEffect.of(null) });
       v.previewMode?.rerender(true);
     });
   }
 };
-var ImageSettingTab = class extends import_obsidian23.PluginSettingTab {
+var ImageSettingTab = class extends import_obsidian24.PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
     this.plugin = plugin;
@@ -13849,31 +15202,32 @@ var ImageSettingTab = class extends import_obsidian23.PluginSettingTab {
     const el = this.containerEl;
     el.empty();
     const s = this.plugin.settings;
-    const toggle = (name, desc, key) => new import_obsidian23.Setting(el).setName(name).setDesc(desc).addToggle(
+    const toggle = (name, desc, key) => new import_obsidian24.Setting(el).setName(name).setDesc(desc).addToggle(
       (tg) => tg.setValue(s[key]).onChange(async (v) => {
         s[key] = v;
         await this.plugin.saveSettings();
       })
     );
-    new import_obsidian23.Setting(el).setName(t.headLayout).setHeading();
+    new import_obsidian24.Setting(el).setName(t.headLayout).setHeading();
     toggle(t.settingsLive, t.settingsLiveDesc, "live");
     toggle(t.settingsReading, t.settingsReadingDesc, "reading");
     toggle(t.settingsCaptionAlt, t.settingsCaptionAltDesc, "captionAlt");
-    new import_obsidian23.Setting(el).setName(t.headPaste).setHeading();
+    toggle(t.settingsCaptionItalic, t.settingsCaptionItalicDesc, "captionItalic");
+    new import_obsidian24.Setting(el).setName(t.headPaste).setHeading();
     toggle(t.settingsPaste, t.settingsPasteDesc, "paste");
-    new import_obsidian23.Setting(el).setName(t.settingsFolder).setDesc(t.settingsFolderDesc).addText(
+    new import_obsidian24.Setting(el).setName(t.settingsFolder).setDesc(t.settingsFolderDesc).addText(
       (tx) => tx.setPlaceholder(t.settingsFolderPlaceholder).setValue(s.folder).onChange(async (v) => {
         s.folder = v.trim();
         await this.plugin.saveData(s);
       })
     );
-    new import_obsidian23.Setting(el).setName(t.settingsTemplate).setDesc(t.settingsTemplateDesc).addText(
+    new import_obsidian24.Setting(el).setName(t.settingsTemplate).setDesc(t.settingsTemplateDesc).addText(
       (tx) => tx.setPlaceholder(DEFAULT_TEMPLATE).setValue(s.template).onChange(async (v) => {
         s.template = v.trim() || DEFAULT_TEMPLATE;
         await this.plugin.saveData(s);
       })
     );
-    new import_obsidian23.Setting(el).setName(t.settingsPasteWidth).setDesc(t.settingsPasteWidthDesc).setClass("ggi-set-paste-width").addText((tx) => {
+    new import_obsidian24.Setting(el).setName(t.settingsPasteWidth).setDesc(t.settingsPasteWidthDesc).setClass("ggi-set-paste-width").addText((tx) => {
       tx.inputEl.type = "number";
       tx.inputEl.min = "0";
       tx.setPlaceholder(t.settingsPasteWidthPlaceholder).setValue(s.pasteWidth > 0 ? String(s.pasteWidth) : "").onChange(async (v) => {
@@ -13886,13 +15240,13 @@ var ImageSettingTab = class extends import_obsidian23.PluginSettingTab {
     toggle(t.settingsPasteRow, t.settingsPasteRowDesc, "pasteRow");
     toggle(t.settingsLocalize, t.settingsLocalizeDesc, "localize");
     const save2 = () => this.plugin.saveData(s);
-    const lossyRow = new import_obsidian23.Setting(el);
-    const qualityRow = new import_obsidian23.Setting(el);
+    const lossyRow = new import_obsidian24.Setting(el);
+    const qualityRow = new import_obsidian24.Setting(el);
     const syncRows = () => {
       lossyRow.settingEl.toggle(s.compress !== "off");
       qualityRow.settingEl.toggle(s.compress === "jpeg" || s.compress === "webp");
     };
-    const fmt = new import_obsidian23.Setting(el).setName(t.settingsCompress).setDesc(t.settingsCompressDesc).addDropdown(
+    const fmt = new import_obsidian24.Setting(el).setName(t.settingsCompress).setDesc(t.settingsCompressDesc).addDropdown(
       (d) => d.addOptions({ off: t.compressOff, jpeg: t.compressJpeg, webp: t.compressWebp, png: t.compressPng }).setValue(s.compress).onChange(async (v) => {
         s.compress = v;
         await save2();
@@ -13915,14 +15269,14 @@ var ImageSettingTab = class extends import_obsidian23.PluginSettingTab {
     );
     syncRows();
     let px = null;
-    new import_obsidian23.Setting(el).setName(t.settingsLimit).setDesc(t.settingsLimitDesc).setClass("ggi-set-limit").addDropdown(
+    new import_obsidian24.Setting(el).setName(t.settingsLimit).setDesc(t.settingsLimitDesc).setClass("ggi-set-limit").addDropdown(
       (d) => d.addOptions({ off: t.limitOff, long: t.limitLong, width: t.limitWidth, height: t.limitHeight }).setValue(s.limitMode).onChange(async (v) => {
         s.limitMode = v;
         await save2();
         px?.settingEl.toggle(s.limitMode !== "off");
       })
     );
-    px = new import_obsidian23.Setting(el).setName(t.settingsLimitPx).setClass("ggi-set-limit-px").addText((tx) => {
+    px = new import_obsidian24.Setting(el).setName(t.settingsLimitPx).setClass("ggi-set-limit-px").addText((tx) => {
       tx.inputEl.type = "number";
       tx.inputEl.min = "16";
       tx.setValue(String(s.limitPx)).onChange(async (v) => {
@@ -13933,34 +15287,34 @@ var ImageSettingTab = class extends import_obsidian23.PluginSettingTab {
       });
     });
     px.settingEl.toggle(s.limitMode !== "off");
-    new import_obsidian23.Setting(el).addButton((b) => b.setButtonText(t.batchOpen).onClick(() => this.plugin.openBatch()));
-    new import_obsidian23.Setting(el).setName(t.headTidy).setHeading();
+    new import_obsidian24.Setting(el).addButton((b) => b.setButtonText(t.batchOpen).onClick(() => this.plugin.openBatch()));
+    new import_obsidian24.Setting(el).setName(t.headTidy).setHeading();
     toggle(t.settingsThumbs, t.settingsThumbsDesc, "thumbs").addButton(
       (b) => b.setButtonText(t.thumbsClear(thumbCount() + tileCount())).onClick(async () => {
         const n = await pruneThumbs(true) + await pruneTiles(true);
-        new import_obsidian23.Notice(t.thumbsCleared(n));
+        new import_obsidian24.Notice(t.thumbsCleared(n));
         b.setButtonText(t.thumbsClear(thumbCount() + tileCount()));
       })
     );
     const bu = backupUsage();
-    new import_obsidian23.Setting(el).setName(t.settingsBackups).setDesc(t.settingsBackupsDesc).addButton(
+    new import_obsidian24.Setting(el).setName(t.settingsBackups).setDesc(t.settingsBackupsDesc).addButton(
       (b) => b.setButtonText(t.backupsClear(bu.n, fmtSize(bu.bytes))).onClick(async () => {
         const n = await pruneBackups(true);
-        new import_obsidian23.Notice(t.backupsCleared(n));
+        new import_obsidian24.Notice(t.backupsCleared(n));
         const u = backupUsage();
         b.setButtonText(t.backupsClear(u.n, fmtSize(u.bytes)));
       })
     );
-    new import_obsidian23.Setting(el).setName(t.settingsCleanup).setDesc(t.settingsCleanupDesc).addButton((b) => b.setButtonText(t.cleanupOpen).onClick(() => this.plugin.openCleanup()));
-    new import_obsidian23.Setting(el).setName(t.libraryTitle).setDesc(t.settingsLibraryDesc).addButton((b) => b.setButtonText(t.libraryOpen).onClick(() => void this.plugin.openLibrary()));
-    new import_obsidian23.Setting(el).setName(t.headOther).setHeading();
+    new import_obsidian24.Setting(el).setName(t.settingsCleanup).setDesc(t.settingsCleanupDesc).addButton((b) => b.setButtonText(t.cleanupOpen).onClick(() => this.plugin.openCleanup()));
+    new import_obsidian24.Setting(el).setName(t.libraryTitle).setDesc(t.settingsLibraryDesc).addButton((b) => b.setButtonText(t.libraryOpen).onClick(() => void this.plugin.openLibrary()));
+    new import_obsidian24.Setting(el).setName(t.headOther).setHeading();
     toggle(t.settingsConflict, t.settingsConflictDesc, "conflictCheck");
     const f = findConflicts(this.app);
     const box = el.createDiv({ cls: "ggi-conflict-setting" });
     if (f.paste.length + f.layout.length === 0) box.createEl("p", { text: t.conflictNone });
     else {
       describe(box, f);
-      new import_obsidian23.Setting(box).addButton((b) => b.setButtonText(t.conflictOpen).onClick(() => openCommunityPlugins(this.app)));
+      new import_obsidian24.Setting(box).addButton((b) => b.setButtonText(t.conflictOpen).onClick(() => openCommunityPlugins(this.app)));
     }
   }
 };

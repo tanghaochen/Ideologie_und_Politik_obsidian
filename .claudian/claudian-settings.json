@@ -53,7 +53,6 @@
     "codex": {
       "enabled": true,
       "safeMode": "workspace-write",
-      "cliPath": "",
       "cliPathsByHost": {},
       "modelAliases": {},
       "visibleModels": [],
@@ -62,7 +61,7 @@
       "responseVerbosity": "default",
       "reasoningSummary": "detailed",
       "environmentVariables": "",
-      "environmentHash": "runtime-input:v1:197595abd9d745e24689d5a438700b7ac70840cea7d031da56b13d08e625dac5",
+      "environmentHash": "runtime-input:v1:caafbce7c574910886e0b571849360bace55385da765694572a34a0e5cdc6160",
       "installationMethodsByHost": {
         "device-ab326a8661d4f6bb0720f1fc894ed3b61c53771ba8700d41c553b29ba1d4a69f": "native-windows"
       },
@@ -72,7 +71,6 @@
     "grok": {
       "installationMethodsByHost": {},
       "wslDistroOverridesByHost": {},
-      "cliPath": "",
       "cliPathsByHost": {},
       "enabled": false,
       "environmentHash": "",
@@ -86,7 +84,7 @@
       "cliPath": "",
       "cliPathsByHost": {},
       "enabled": true,
-      "environmentHash": "runtime-input:v1:65be9fd755fceb24e0d4a97b388b455fc79245d593888ed6c3a02adef11d106a",
+      "environmentHash": "runtime-input:v1:55cf8b0fdfb02755fabd51838737d96aa2d250bc6c9c7386d711fdfc791652c7",
       "environmentVariables": "OPENCODE_ENABLE_EXA=1",
       "modelAliases": {},
       "preferredThinkingByModel": {},
@@ -99,7 +97,6 @@
     "pi": {
       "installationMethodsByHost": {},
       "wslDistroOverridesByHost": {},
-      "cliPath": "",
       "cliPathsByHost": {},
       "enabled": true,
       "environmentHash": "",
@@ -162,7 +159,6 @@
       "wslDistroOverridesByHost": {}
     },
     "antigravity": {
-      "cliPath": "",
       "cliPathsByHost": {},
       "enabled": false,
       "environmentHash": "",

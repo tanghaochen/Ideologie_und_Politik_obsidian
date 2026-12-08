@@ -45,7 +45,13 @@ const STRINGS = {
     dwellDelayName: 'Rest delay',
     dwellDelayDesc: 'How long the pointer must stay still before the outline opens, in milliseconds.',
     panelWidthName: 'Panel width',
-    panelWidthDesc: 'With the outline kept open you can also drag its inner edge; double-click the edge to reset.',
+    panelWidthDesc: 'With "Fit width to headings" on, this is the widest the panel gets. With the outline kept open you can also drag its inner edge: that sets the width of that pane only; double-click the edge to go back to this width.',
+    autoWidthName: 'Fit width to headings',
+    autoWidthDesc: 'Each note\'s panel is as wide as its longest heading needs, up to the panel width below. Panes side by side each get their own width.',
+    fontSizeName: 'Font size',
+    fontSizeDesc: 'Text size of the full outline, in pixels (default 12.5). "Show headings in their heading style" still scales each level from this.',
+    guidesName: 'Indent guides',
+    guidesDesc: 'Vertical lines under each heading\'s subheadings, like the ones in the file explorer, so it is easier to see what belongs where.',
     resizeTip: 'Drag to resize · double-click to reset',
     panelMaxLevelName: 'Panel depth',
     panelMaxLevelDesc: 'Headings deeper than this are left out of the panel but keep their dash on the rail.',
@@ -109,7 +115,13 @@ const STRINGS = {
     dwellDelayName: '停留延迟',
     dwellDelayDesc: '鼠标静止多久后展开（毫秒）',
     panelWidthName: '面板宽度',
-    panelWidthDesc: '常驻展开时也可以直接拖面板朝正文那边的边，双击那条边恢复默认。',
+    panelWidthDesc: '打开「宽度随标题长度」时，这是面板最宽能到多少。常驻展开时也可以直接拖面板朝正文那边的边，只改这一个窗格的宽度（分屏时各管各的），双击那条边回到这里的宽度。',
+    autoWidthName: '宽度随标题长度',
+    autoWidthDesc: '每篇笔记的面板按它最长的标题定宽，最宽到下面的「面板宽度」。分屏时每个窗格各自一个宽度',
+    fontSizeName: '字号',
+    fontSizeDesc: '完整大纲的文字大小（像素，默认 12.5）。打开「按标题样式显示」时各级标题在这个字号上按级别放大',
+    guidesName: '缩进竖线',
+    guidesDesc: '每个标题下面的子标题前画一条竖线，和文件列表里的竖线一样，层级关系更清楚',
     resizeTip: '拖动调整宽度 · 双击恢复默认',
     panelMaxLevelName: '面板展开层级',
     panelMaxLevelDesc: '比这更深的标题不进入面板，但导轨上仍然有它的刻度',
@@ -188,7 +200,11 @@ const DEFAULTS = {
   expandMode: 'dwell', // 'dwell' | 'hotkey'
   dwellDelay: 800,
   panelWidth: 240,
-  panelMaxLevel: 6,
+  panelAutoWidth: false, // #3：宽度随标题长度，panelWidth 当上限
+  paneWidths: {}, // #3：拖过边的窗格各自的宽度（按 leaf id，重启后还在）
+  panelFontSize: 12.5, // #4
+  panelGuides: false, // #4：缩进竖线
+  panelMaxLevel: 12, // 12 = 全部（Extended Headings 的 H7～H12 也算）
   panelStayOpen: false,
   panelDocked: false,
   panelFocusBranch: false,
@@ -317,12 +333,72 @@ function phoneDevice() {
   return !s || Math.min(s.width, s.height) < 600;
 }
 
+/** 拖动大纲标题移动整节（#6）。heads：每个标题的 { level, line, text }（行号从 0 起），
+    把第 from 个标题连同它的子标题和正文挪到第 to 个标题前面（to === heads.length：挪到文末）。
+    标题级别不变。原位置不留多余空行：一节和下一节之间的空行跟着它走，插进去时下面补上同样的空行；
+    文件末尾的换行原样保留。挪不了（原地、挪进自己里面、标题行对不上）返回 null */
+function moveSectionText(text, heads, from, to) {
+  const n = heads.length;
+  if (from < 0 || from >= n || to < 0 || to > n) return null;
+  let end = from + 1;
+  while (end < n && heads[end].level > heads[from].level) end++;
+  if (to >= from && to <= end) return null;
+  const lines = text.split('\n');
+  const blank = (l) => l.trim() === '';
+  // 文件末尾的空行、换行单独拿出来，最后原样接回去
+  const tail = [];
+  while (lines.length && blank(lines[lines.length - 1])) tail.unshift(lines.pop());
+  // 缓存里的行号和正文对不上（刚打完字还没更新）：不动
+  for (const h of heads) {
+    const l = lines[h.line];
+    if (l === undefined) return null;
+    // 标题文字也要在这一行里（编辑器里刚撤销、刚打字，缓存还是旧的时，行号会错位）
+    if (h.text && !l.includes(h.text)) return null;
+    // 级别也要对上（Extended Headings 的 H7～H12 是 7～12 个 #）
+    const atx = l.match(/^ {0,3}(#{1,12})(\s|$)/);
+    if (atx) {
+      if (atx[1].length !== h.level) return null;
+      continue;
+    }
+    const setext = h.line + 1 < lines.length ? lines[h.line + 1].match(/^ {0,3}(=+|-+)\s*$/) : null;
+    if (!setext || (setext[1][0] === '=' ? 1 : 2) !== h.level) return null;
+  }
+  const s = heads[from].line;
+  const e = end < n ? heads[end].line : lines.length;
+  const block = lines.slice(s, e);
+  // 这一节末尾的空行是它和下一节之间的分隔
+  const sep = [];
+  while (block.length && blank(block[block.length - 1])) sep.unshift(block.pop());
+  // 最后一节没有下一节：用它上面那段空行当分隔（和笔记原来的写法一样）
+  if (end >= n) {
+    let k = s;
+    while (k > 0 && blank(lines[k - 1])) k--;
+    sep.push(...lines.slice(k, s));
+  }
+  const rest = lines.slice(0, s).concat(lines.slice(e));
+  // 挪走的是最后一节：它上面的分隔空行已经算进 sep，别留在文末
+  if (end >= n) while (rest.length && blank(rest[rest.length - 1])) rest.pop();
+  let out;
+  if (to === n) {
+    out = rest.concat(sep, block);
+  } else {
+    let p = heads[to].line;
+    if (p >= e) p -= e - s;
+    out = rest.slice(0, p).concat(block, sep, rest.slice(p));
+  }
+  return out.concat(tail).join('\n');
+}
+
 class Rail {
   constructor(plugin, view) {
     this.plugin = plugin;
     this.view = view;
     this.headings = [];
     this.rows = new Map(); // heading index -> panel row (insertion = doc order)
+    this.drag = null;        // 正在拖的标题（#6）
+    this.dragCleanup = null;
+    this.dragEndAt = 0;
+    this.moveLockUntil = 0;  // 挪完到标题缓存更新之前不让再拖
     this.activeIndex = -1;
     this.hoverIndex = -1;
     this.focusIndex = -1;
@@ -340,6 +416,9 @@ class Rail {
     this.closeTimer = 0;
     this.dwellAnchor = null;
     this.onScroll = () => this.syncActive();
+    // #4：编辑模式下光标点到哪，当前标题就是光标所在的那一节（光标还在屏幕上时）；点了大纲跳转后先不认光标，等它再动
+    this.cursorLine = null;
+    this.cursorRaf = 0;
     this.onDocKey = (e) => this.handleDocKey(e);
     // 点面板外面收起：手机、平板上触屏没有鼠标移开、没有 Esc，面板开着就算；
     // 桌面上只管固定住的面板（点了搜索框、用命令打开），没固定的鼠标移开就收了（用户反馈：点了搜索再点正文不收，只能按 Esc）。
@@ -391,7 +470,7 @@ class Rail {
     view.contentEl.addEventListener('mouseleave', this.onEdgeLeave);
     this.resizeEl.addEventListener('dblclick', (e) => {
       e.preventDefault();
-      this.setWidth(DEFAULTS.panelWidth, true);
+      this.savePaneWidth(null);
     });
     this.resultsEl = this.panelEl.createDiv({ cls: 'gg-outline-results' });
     this.searchInput.addEventListener('input', () => this.setQuery(this.searchInput.value));
@@ -466,6 +545,12 @@ class Rail {
       const ready = getComputedStyle(this.el).getPropertyValue('--gg-outline-styled').trim() === '1';
       if (ready || Date.now() - started > 10000) {
         this.el.style.removeProperty('display');
+        // 样式到之前量的字号不对：再量一次宽度
+        if (this.plugin.settings.panelAutoWidth) {
+          this.measureWidth();
+          this.applyWidth();
+          if (this.docked()) this.dock();
+        }
         this.railKey = '';
         this.queueLayout();
         return;
@@ -486,7 +571,7 @@ class Rail {
     if (!this.docked() || e.button > 0) return;
     e.preventDefault();
     e.stopPropagation();
-    const start = this.plugin.settings.panelWidth;
+    const start = this.width();
     const right = this.plugin.settings.side !== 'left';
     const x0 = e.clientX;
     const handle = this.resizeEl;
@@ -502,7 +587,7 @@ class Rail {
       handle.removeEventListener('pointerup', end);
       handle.removeEventListener('pointercancel', end);
       this.el.removeClass('gg-outline-resizing');
-      if (w !== start) this.setWidth(w, true);
+      if (w !== start) this.savePaneWidth(w);
     };
     handle.addEventListener('pointermove', move);
     handle.addEventListener('pointerup', end);
@@ -515,12 +600,72 @@ class Rail {
     return Math.round(Math.max(140, Math.min(Math.max(140, room), 800, w)));
   }
 
-  setWidth(w, save) {
+  setWidth(w) {
     this.el.style.setProperty('--gg-panel-width', w + 'px');
     this.view.contentEl.style.setProperty('--gg-panel-width', w + 'px');
-    if (!save) return;
-    this.plugin.settings.panelWidth = w;
-    void this.plugin.saveSettings();
+  }
+
+  leafId() {
+    return (this.view.leaf && this.view.leaf.id) || '';
+  }
+
+  /** 这个窗格现在的宽度（#3）：拖过边的用拖的；「宽度随标题长度」按最长标题算（最宽到设置的宽度）；否则用设置的宽度 */
+  width() {
+    const s = this.plugin.settings;
+    const own = s.paneWidths && s.paneWidths[this.leafId()];
+    if (own) return own;
+    // 不按窗格宽度夹：后台标签页量出来是 0，会被夹成最窄，切过去也不会重算
+    if (s.panelAutoWidth && this.autoWidth) return Math.max(140, Math.min(this.autoWidth, s.panelWidth));
+    return s.panelWidth;
+  }
+
+  applyWidth() {
+    this.setWidth(this.width());
+  }
+
+  /** 拖完边：只记在这个窗格上（分屏时互不影响），w 为空就是双击恢复 */
+  savePaneWidth(w) {
+    const s = this.plugin.settings;
+    const id = this.leafId();
+    if (!id) {
+      this.setWidth(w || this.width());
+      return;
+    }
+    s.paneWidths = Object.assign({}, s.paneWidths);
+    if (w) s.paneWidths[id] = w;
+    else delete s.paneWidths[id];
+    this.plugin.prunePaneWidths();
+    this.applyWidth();
+    void this.plugin.saveData(s);
+  }
+
+  /** 按最长的标题量面板该多宽（#3）：用画布量字，不用排版，几百个标题也快；字体按每一级标题行实际的样式取 */
+  measureWidth() {
+    this.autoWidth = 0;
+    if (!this.plugin.settings.panelAutoWidth || !this.rows.size) return;
+    if (!Rail.canvas) Rail.canvas = document.createElement('canvas');
+    const ctx = Rail.canvas.getContext('2d');
+    if (!ctx) return;
+    const fonts = new Map();
+    const folding = this.folds();
+    const tags = !!this.plugin.settings.panelLevelTags;
+    let widest = 0;
+    for (const [i, row] of this.rows) {
+      const h = this.headings[i];
+      let font = fonts.get(h.level);
+      if (!font) {
+        const cs = getComputedStyle(row.querySelector('.gg-outline-row-text') || row);
+        font = { css: `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`, size: parseFloat(cs.fontSize) || 12.5 };
+        fonts.set(h.level, font);
+      }
+      ctx.font = font.css;
+      const text = ctx.measureText(h.heading).width;
+      const pad = 8 + Number(row.dataset.level || 0) * INDENT_STEP;
+      const extra = (folding ? 14 : 0) + (tags ? font.size * 0.84 * 2 + 6 : 0);
+      widest = Math.max(widest, pad + extra + text + 8);
+    }
+    // 面板左右内边距 6、边框 1，再留一点给滚动条和取整
+    this.autoWidth = Math.ceil(widest + 12 + 2 + 10);
   }
 
   /** 「完整大纲常驻展开」（#1）：面板一直开着、贴在笔记边上，正文让出位置；手机上屏幕太窄，不生效 */
@@ -534,12 +679,12 @@ class Rail {
     const host = this.view.contentEl;
     host.toggleClass('gg-outline-docked-host', show);
     host.dataset.ggOutlineSide = this.plugin.settings.side;
-    host.style.setProperty('--gg-panel-width', this.plugin.settings.panelWidth + 'px');
+    host.style.setProperty('--gg-panel-width', this.width() + 'px');
     if (!show) return;
     if (!this.expanded) this.expand(false);
     this.pinned = true;
     const shown = this.rows.get(this.rowIndexFor(this.activeIndex));
-    if (shown) this.revealRow(shown);
+    if (shown) this.revealRow(shown, true);
   }
 
   apply() {
@@ -556,10 +701,11 @@ class Rail {
     this.el.toggleClass('gg-outline-hstyle', !!this.plugin.settings.panelHeadingStyle);
     this.el.toggleClass('gg-outline-ltags', !!this.plugin.settings.panelLevelTags);
     this.el.toggleClass('gg-outline-folding', this.folds());
-    this.el.style.setProperty(
-      '--gg-panel-width',
-      this.plugin.settings.panelWidth + 'px'
-    );
+    // #4：字号、缩进竖线
+    const fs = Number(this.plugin.settings.panelFontSize);
+    this.el.style.setProperty('--gg-outline-font-size', (Number.isFinite(fs) ? Math.max(10, Math.min(20, fs)) : 12.5) + 'px');
+    this.el.toggleClass('gg-outline-guides', !!this.plugin.settings.panelGuides);
+    this.el.style.setProperty('--gg-panel-width', this.width() + 'px');
   }
 
   /** The scrollable element differs between editing and reading mode. */
@@ -583,6 +729,7 @@ class Rail {
     if (this.shownFile !== undefined && this.shownFile !== file) {
       if (this.docked()) this.clearSearch();
       else this.collapse();
+      this.cursorLine = null;
     }
     this.shownFile = file;
     const key = this.structureKey(file, headings);
@@ -593,6 +740,9 @@ class Rail {
       return;
     }
     this.structureSig = key;
+    // 标题结构变了：拖到一半的标题序号已经对不上；挪完等的就是这次更新
+    this.cancelDrag();
+    this.moveLockUntil = 0;
     this.headings = headings;
     this.resultCache = null;
     if (this.foldFile !== file) {
@@ -616,6 +766,7 @@ class Rail {
     this.activeIndex = -1;
 
     if (this.headings.length < this.plugin.settings.minHeadings) {
+      this.autoWidth = 0;
       this.el.addClass('gg-outline-empty');
       this.collapse();
       this.dock();
@@ -641,7 +792,7 @@ class Rail {
     const avail = Math.max(40, this.view.contentEl.clientHeight * 0.76 - 16);
     const fit = Math.max(1, Math.floor((avail + RAIL_GAP) / RAIL_PITCH));
     const n = this.headings.length;
-    if (n <= fit) return { cap: 6, pitch: 0 };
+    if (n <= fit) return { cap: 12, pitch: 0 };
     const levels = [...new Set(this.headings.map((h) => h.level))].sort((a, b) => a - b);
     let cap = levels[0];
     for (const l of levels) {
@@ -761,7 +912,7 @@ class Rail {
       H2 is not indented for nothing. Headings deeper than the level cap
       are left out of the panel — their dash still marks the spot. */
   buildPanel() {
-    const base = this.headings.reduce((m, h) => Math.min(m, h.level), 6);
+    const base = this.headings.reduce((m, h) => Math.min(m, h.level), 12);
     const cap = base + this.plugin.settings.panelMaxLevel - 1;
     let shown = 0;
     let math = false;
@@ -788,17 +939,23 @@ class Rail {
       const label = row.createSpan({ cls: 'gg-outline-row-text' });
       if (fillHeading(label, h.heading)) math = true;
       row.style.paddingInlineStart = 8 + depth * INDENT_STEP + 'px';
+      row.style.setProperty('--gg-depth', String(depth));
       row.style.setProperty(
         '--gg-row-delay',
         Math.min(shown, STAGGER_CAP) * STAGGER + 'ms'
       );
       shown++;
       row.addEventListener('mousedown', (e) => e.preventDefault());
+      row.addEventListener('pointerdown', (e) => this.onRowDown(e, i));
       row.addEventListener('click', (e) => {
         e.preventDefault();
+        // 刚拖完松手时浏览器补发的 click，不算点标题
+        if (Date.now() - this.dragEndAt < 300) return;
         this.jumpTo(i);
       });
-      row.addEventListener('mouseenter', () => this.setFocusRow(i));
+      row.addEventListener('mouseenter', () => {
+        if (!this.drag) this.setFocusRow(i);
+      });
       // A click toggles one level; a double click opens the whole branch.
       // The double click's own two clicks toggle twice, ending where they
       // started, so it only needs to add the rest.
@@ -825,10 +982,169 @@ class Rail {
     this.foldBase = tops.length === 1 && this.rows.get(tops[0]).hasClass('has-children') ? 1 : 0;
     if (math && typeof finishRenderMath === 'function') finishRenderMath();
     this.applyFolding();
+    this.measureWidth();
+    this.applyWidth();
+  }
+
+  /* ---------------- 拖动标题移动整节（#6） ---------------- */
+
+  /** 第 i 个标题这一节到哪里为止：下一个同级或更高级标题的序号 */
+  sectionEnd(i) {
+    let j = i + 1;
+    while (j < this.headings.length && this.headings[j].level > this.headings[i].level) j++;
+    return j;
+  }
+
+  /** 只在电脑上用鼠标拖；搜索结果里不拖。按下后挪动超过几像素才算拖，不然还是点击跳转 */
+  onRowDown(e, i) {
+    if (e.button !== 0 || e.pointerType !== 'mouse' || this.mobile || this.query || this.drag) return;
+    // 上一次挪动还没反映到标题缓存里：行号是旧的，这时候再挪会挪错地方
+    if (Date.now() < this.moveLockUntil) return;
+    if (e.target.closest('.gg-outline-arrow')) return;
+    const win = e.view || window;
+    const doc = win.document;
+    const d = { from: i, end: this.sectionEnd(i), x: e.clientX, y: e.clientY, active: false, to: -1, raf: 0, py: e.clientY };
+    const move = (ev) => {
+      d.py = ev.clientY;
+      if (!d.active) {
+        if (Math.abs(ev.clientY - d.y) < 5 && Math.abs(ev.clientX - d.x) < 5) return;
+        if (!this.rows.has(i)) return cleanup();
+        d.active = true;
+        this.drag = d;
+        this.cancelClose();
+        this.panelEl.addClass('gg-outline-dragging');
+        for (let k = d.from; k < d.end; k++) {
+          const r = this.rows.get(k);
+          if (r) r.addClass('is-dragging');
+        }
+        const src = this.rows.get(i);
+        if (src) src.removeClass('is-focus');
+        d.line = this.panelEl.createDiv({ cls: 'gg-outline-drop-line' });
+        d.line.style.insetInlineStart = src ? src.style.paddingInlineStart : '8px';
+        const tick = () => {
+          d.raf = win.requestAnimationFrame(tick);
+          this.dragAutoScroll(d);
+        };
+        d.raf = win.requestAnimationFrame(tick);
+      }
+      ev.preventDefault();
+      this.dragTarget(d);
+    };
+    const up = (ev) => {
+      const done = d.active;
+      const to = d.to;
+      cleanup();
+      if (!done) return;
+      ev.preventDefault();
+      this.dragEndAt = Date.now();
+      if (to >= 0) this.moveSection(d.from, to);
+      if (!this.panelEl.matches(':hover')) this.onLeave(false);
+    };
+    const key = (ev) => {
+      if (ev.key !== 'Escape' || !d.active) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      cleanup();
+    };
+    const cleanup = () => {
+      doc.removeEventListener('pointermove', move, true);
+      doc.removeEventListener('pointerup', up, true);
+      doc.removeEventListener('pointercancel', cleanup, true);
+      doc.removeEventListener('keydown', key, true);
+      win.cancelAnimationFrame(d.raf);
+      if (d.line) d.line.remove();
+      this.panelEl.removeClass('gg-outline-dragging');
+      for (const r of this.rows.values()) r.removeClass('is-dragging');
+      if (this.drag === d) this.drag = null;
+      if (this.dragCleanup === cleanup) this.dragCleanup = null;
+    };
+    this.dragCleanup = cleanup;
+    doc.addEventListener('pointermove', move, true);
+    doc.addEventListener('pointerup', up, true);
+    doc.addEventListener('pointercancel', cleanup, true);
+    doc.addEventListener('keydown', key, true);
+  }
+
+  cancelDrag() {
+    if (this.dragCleanup) this.dragCleanup();
+  }
+
+  /** 离鼠标最近的那条缝：某一行的上沿（放到那个标题前面），或最后一行的下沿（放到文末）。
+      落在自己这一节上、或紧挨着它的上下两条缝，等于没动：不画线，松手什么也不改 */
+  dragTarget(d) {
+    const pr = this.panelEl.getBoundingClientRect();
+    let best = null;
+    let last = null;
+    for (const [k, r] of this.rows) {
+      if (r.hasClass('is-folded-away') || !r.offsetParent) continue;
+      const rr = r.getBoundingClientRect();
+      last = rr;
+      const dist = Math.abs(rr.top - d.py);
+      if (!best || dist < best.dist) best = { to: k, y: rr.top, dist };
+    }
+    if (last) {
+      const dist = Math.abs(last.bottom - d.py);
+      if (!best || dist < best.dist) best = { to: this.headings.length, y: last.bottom, dist };
+    }
+    if (best && best.to >= d.from && best.to <= d.end) best = null;
+    d.to = best ? best.to : -1;
+    if (!d.line) return;
+    d.line.toggleClass('is-shown', !!best);
+    if (best) d.line.style.top = best.y - pr.top + this.panelEl.scrollTop - 1 + 'px';
+  }
+
+  /** 拖到面板上下边缘：面板跟着滚 */
+  dragAutoScroll(d) {
+    const p = this.panelEl;
+    const pr = p.getBoundingClientRect();
+    const zone = 28;
+    let v = 0;
+    if (d.py < pr.top + zone) v = -Math.ceil((pr.top + zone - d.py) / 3);
+    else if (d.py > pr.bottom - zone) v = Math.ceil((d.py - (pr.bottom - zone)) / 3);
+    if (!v) return;
+    const before = p.scrollTop;
+    p.scrollTop += Math.max(-16, Math.min(16, v));
+    if (p.scrollTop !== before) this.dragTarget(d);
+  }
+
+  /** 把第 from 个标题这一节挪到第 to 个标题前面（to 等于标题数：挪到文末）。
+      编辑视图里走编辑器，只换改动的那一段，一次 ⌘Z 撤回；阅读视图直接改文件 */
+  async moveSection(from, to) {
+    const file = this.view.file;
+    if (!file) return false;
+    const heads = this.headings.map((h) => ({ level: h.level, line: h.position.start.line, text: h.heading.trim() }));
+    const editor = this.view.getMode() === 'source' ? this.view.editor : null;
+    if (editor) {
+      const text = editor.getValue();
+      const next = moveSectionText(text, heads, from, to);
+      if (next == null) return false;
+      let a = 0;
+      while (a < text.length && a < next.length && text[a] === next[a]) a++;
+      let b = 0;
+      while (b < text.length - a && b < next.length - a && text[text.length - 1 - b] === next[next.length - 1 - b]) b++;
+      editor.replaceRange(next.slice(a, next.length - b), editor.offsetToPos(a), editor.offsetToPos(text.length - b));
+      // 标题缓存要等文件存盘才更新（平时编辑器停手 2 秒才存）：马上存，大纲立刻换成新顺序；
+      // 更新前不让再拖（refresh 看到新结构就解锁，最多锁 3 秒）
+      this.moveLockUntil = Date.now() + 3000;
+      this.view.save();
+      return true;
+    }
+    let ok = false;
+    this.moveLockUntil = Date.now() + 3000;
+    await this.plugin.app.vault.process(file, (text) => {
+      const next = moveSectionText(text, heads, from, to);
+      if (next == null) return text;
+      ok = true;
+      return next;
+    });
+    if (!ok) this.moveLockUntil = 0;
+    return ok;
   }
 
   /** Clicking a heading on the rail or in the panel. */
   jumpTo(index) {
+    // 跳过去以后看的是那个标题，不是原来光标那里（光标还在屏幕上也不认）
+    this.cursorLine = null;
     if (this.docked() && this.expanded) {
       for (let i = index; i !== undefined && i >= 0; i = this.parentOf.get(i)) this.manualClosed.delete(i);
       this.anchorRow(index, 1500);
@@ -996,7 +1312,9 @@ class Rail {
     // 常驻时不抢键盘高亮，也不拦 Esc（它一直开着，Esc 留给编辑器）
     if (this.docked()) return;
     const start = this.hoverIndex >= 0 ? this.hoverIndex : this.activeIndex;
-    this.setFocusRow(this.rowIndexFor(start), true);
+    // 打开时当前标题放在面板中间（#4），长大纲里不用往下找
+    // 面板刚从隐藏变可见，平滑滚动会被打断，直接跳到位
+    this.setFocusRow(this.rowIndexFor(start), true, 'instant');
     document.addEventListener('keydown', this.onDocKey, true);
     if (pinned) {
       this.panelEl.focus();
@@ -1093,8 +1411,13 @@ class Rail {
       half cancels it, which is what lets you cross the gap between the
       dashes and the panel without it snapping shut. */
   onLeave(fromRail) {
+    // 拖标题时鼠标出了面板也不收起
+    if (this.drag) return;
     this.cancelDwell();
     if (fromRail) this.resetWave();
+    // #5：常驻、命令打开的面板不会收起，鼠标停过的那行底色会一直留着。
+    // 鼠标离开面板就清掉；键盘还在面板里（搜索框、方向键选行）时留着，那是键盘的光标
+    if (!fromRail && !this.panelEl.contains(document.activeElement)) this.clearFocusRow();
     if (!this.expanded || this.pinned) return;
     this.cancelClose();
     this.closeTimer = window.setTimeout(() => this.collapse(), CLOSE_GRACE);
@@ -1111,22 +1434,36 @@ class Rail {
     return i;
   }
 
-  setFocusRow(index, scrollIntoView) {
+  clearFocusRow() {
+    const row = this.rows.get(this.focusIndex);
+    if (row) row.removeClass('is-focus');
+    this.focusIndex = -1;
+  }
+
+  setFocusRow(index, scrollIntoView, center) {
     const prev = this.rows.get(this.focusIndex);
     if (prev && index !== this.focusIndex) prev.removeClass('is-focus');
     this.focusIndex = index;
     const row = this.rows.get(index);
     if (!row) return;
     row.addClass('is-focus');
-    if (scrollIntoView) this.revealRow(row);
+    if (scrollIntoView) this.revealRow(row, center);
   }
 
   /** Keep a row inside the panel's own viewport. scrollIntoView would
       also scroll every scrollable ancestor, including the editor. */
-  revealRow(row) {
+  revealRow(row, center) {
+    // center === 'instant'：不要平滑滚动（面板刚打开时）
     const p = this.panelEl;
     // 顶上的搜索框贴着面板顶端不动：行要露在它下面
     const head = this.searchEl ? this.searchEl.offsetHeight : 0;
+    if (center) {
+      const target = Math.max(0, Math.round(row.offsetTop + row.offsetHeight / 2 - head - (p.clientHeight - head) / 2));
+      if (Math.abs(target - p.scrollTop) < 2) return;
+      const still = center === 'instant' || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      p.scrollTo({ top: target, behavior: still ? 'auto' : 'smooth' });
+      return;
+    }
     const top = row.offsetTop - head;
     const bottom = row.offsetTop + row.offsetHeight;
     if (top < p.scrollTop) p.scrollTop = top;
@@ -1297,7 +1634,7 @@ class Rail {
     if (this.resultCache) return this.resultCache;
     this.resultsEl.empty();
     this.noneEl = null;
-    const base = this.headings.reduce((m, h) => Math.min(m, h.level), 6);
+    const base = this.headings.reduce((m, h) => Math.min(m, h.level), 12);
     const parent = [];
     const stack = [];
     const rows = [];
@@ -1704,6 +2041,19 @@ class Rail {
     const s = this.scroller();
     if (!cm || !s) return;
     const origin = this.docOrigin(cm, s);
+    // 光标在屏幕上：光标所在那一节（#4：点正文哪里，大纲就亮哪个标题）
+    if (this.cursorLine != null) {
+      const top = this.blockTop(cm, this.cursorLine, origin);
+      if (top != null && top >= s.scrollTop - 4 && top < s.scrollTop + s.clientHeight) {
+        let at = -1;
+        for (let i = 0; i < this.headings.length; i++) {
+          if (this.headings[i].position.start.line <= this.cursorLine) at = i;
+          else break;
+        }
+        this.setActive(at);
+        return;
+      }
+    }
     const probe = s.scrollTop + 40;
     let next = -1;
     for (let i = 0; i < this.headings.length; i++) {
@@ -1730,10 +2080,25 @@ class Rail {
     if (row) row.addClass('is-active');
     if (this.plugin.settings.panelFocusBranch) this.applyFolding();
     // Keep the section being read in view while the panel stays open
-    if (this.expanded) {
+    // #4：当前标题移到面板中间；鼠标在面板上（正在点、正在看）时只保证露出来，不把行从鼠标底下挪走
+    if (this.expanded && !this.query) {
       const shown = this.rows.get(this.rowIndexFor(index));
-      if (shown) this.revealRow(shown);
+      if (shown) this.revealRow(shown, !this.panelEl.matches(':hover'));
     }
+  }
+
+  /** 光标动了（CM6 updateListener 转过来的）：记下所在行，下一帧对一下当前标题 */
+  onCursor(state) {
+    try {
+      this.cursorLine = state.doc.lineAt(state.selection.main.head).number - 1;
+    } catch (e) {
+      return;
+    }
+    if (this.cursorRaf) return;
+    this.cursorRaf = window.requestAnimationFrame(() => {
+      this.cursorRaf = 0;
+      if (this.view.getMode() !== 'preview') this.syncActive();
+    });
   }
 
   /* ---------------- Preview ---------------- */
@@ -1781,10 +2146,12 @@ class Rail {
   }
 
   destroy() {
+    this.cancelDrag();
     if (this.raf) cancelAnimationFrame(this.raf);
     if (this.layoutRaf) cancelAnimationFrame(this.layoutRaf);
     if (this.styleRaf) cancelAnimationFrame(this.styleRaf);
     if (this.searchRaf) cancelAnimationFrame(this.searchRaf);
+    if (this.cursorRaf) cancelAnimationFrame(this.cursorRaf);
     this.endScrub();
     this.removeMobileListeners();
     if (this.resizeObs) this.resizeObs.disconnect();
@@ -1803,6 +2170,12 @@ module.exports = class GogogaOutline extends Plugin {
   async onload() {
     resolveLocale();
     this.settings = Object.assign({}, DEFAULTS, await this.loadData());
+    // 别和 DEFAULTS 共用一个对象
+    this.settings.paneWidths = Object.assign({}, this.settings.paneWidths);
+    // 以前「面板展开层级」「其他标题显示几层」最多 6 = 全部；现在标题能到 H12（Extended Headings），老的 6 换成 12，
+    // 不然装了它以后 H7 以下默认就被挡在面板外
+    if (this.settings.panelMaxLevel === 6) this.settings.panelMaxLevel = 12;
+    if (this.settings.panelOtherDepth === 6) this.settings.panelOtherDepth = 12;
     this.rails = new Map();
     // Headings with $formulas$ render them; MathJax loads once for the app
     if (typeof loadMathJax === 'function') {
@@ -1812,6 +2185,19 @@ module.exports = class GogogaOutline extends Plugin {
     }
 
     this.addSettingTab(new GogogaOutlineSettings(this.app, this));
+
+    // #4：光标移动转给对应窗格的导轨（大纲当前标题跟着光标）
+    if (EditorView && EditorView.updateListener) {
+      this.registerEditorExtension(
+        EditorView.updateListener.of((u) => {
+          if (!u.selectionSet) return;
+          for (const rail of this.rails.values()) {
+            const cm = rail.view.editor && rail.view.editor.cm;
+            if (cm === u.view) rail.onCursor(u.state);
+          }
+        })
+      );
+    }
 
     this.addCommand({
       id: 'toggle-global-outline',
@@ -1930,6 +2316,15 @@ module.exports = class GogogaOutline extends Plugin {
         this.rails.delete(leaf);
       }
     }
+  }
+
+  /** 关掉的窗格不再留它拖过的宽度 */
+  prunePaneWidths() {
+    const ids = new Set();
+    // 回调返回真值会停止遍历：Set.add 返回 Set，必须包一层大括号
+    this.app.workspace.iterateAllLeaves((leaf) => { ids.add(leaf.id); });
+    const pw = this.settings.paneWidths || {};
+    for (const id of Object.keys(pw)) if (!ids.has(id)) delete pw[id];
   }
 
   async saveSettings() {
@@ -2052,6 +2447,17 @@ class GogogaOutlineSettings extends PluginSettingTab {
       );
 
     new Setting(containerEl)
+      .setName(t('autoWidthName'))
+      .setDesc(t('autoWidthDesc'))
+      .addToggle((tg) =>
+        tg.setValue(!!this.plugin.settings.panelAutoWidth).onChange(async (v) => {
+          this.plugin.settings.panelAutoWidth = v;
+          this.plugin.settings.paneWidths = {};
+          await this.plugin.saveSettings();
+        })
+      );
+
+    new Setting(containerEl)
       .setName(t('panelWidthName'))
       .setDesc(t('panelWidthDesc'))
       .addSlider((s) =>
@@ -2061,6 +2467,8 @@ class GogogaOutlineSettings extends PluginSettingTab {
           .setValue(this.plugin.settings.panelWidth)
           .onChange(async (v) => {
             this.plugin.settings.panelWidth = v;
+            // 在设置里改宽度：各窗格拖出来的宽度都作废，统一用这个
+            this.plugin.settings.paneWidths = {};
             await this.plugin.saveSettings();
           })
       );
@@ -2070,7 +2478,7 @@ class GogogaOutlineSettings extends PluginSettingTab {
       .setDesc(t('panelMaxLevelDesc'))
       .addSlider((s) =>
         s
-          .setLimits(1, 6, 1)
+          .setLimits(1, 12, 1)
           .setDynamicTooltip()
           .setValue(this.plugin.settings.panelMaxLevel)
           .onChange(async (v) => {
@@ -2119,8 +2527,8 @@ class GogogaOutlineSettings extends PluginSettingTab {
             .addOption('1', '1')
             .addOption('2', '2')
             .addOption('3', '3')
-            // 「全部」= 6 级：其余标题不再自动折叠，只有手动点的箭头收起
-            .addOption('6', t('otherDepthAll'))
+            // 「全部」= 12 级（Extended Headings 的 H12 也算）：其余标题不再自动折叠，只有手动点的箭头收起
+            .addOption('12', t('otherDepthAll'))
             .setValue(String(this.plugin.settings.panelOtherDepth))
             .onChange(async (v) => {
               this.plugin.settings.panelOtherDepth = Number(v);
@@ -2155,6 +2563,37 @@ class GogogaOutlineSettings extends PluginSettingTab {
       .addToggle((tg) =>
         tg.setValue(this.plugin.settings.panelHeadingStyle).onChange(async (v) => {
           this.plugin.settings.panelHeadingStyle = v;
+          await this.plugin.saveSettings();
+        })
+      );
+
+    new Setting(containerEl)
+      .setName(t('fontSizeName'))
+      .setDesc(t('fontSizeDesc'))
+      .addSlider((s) =>
+        s
+          .setLimits(11, 18, 0.5)
+          .setDynamicTooltip()
+          .setValue(Number(this.plugin.settings.panelFontSize) || 12.5)
+          .onChange(async (v) => {
+            this.plugin.settings.panelFontSize = v;
+            await this.plugin.saveSettings();
+          })
+      )
+      .addExtraButton((b) =>
+        b.setIcon('rotate-ccw').onClick(async () => {
+          this.plugin.settings.panelFontSize = DEFAULTS.panelFontSize;
+          await this.plugin.saveSettings();
+          this.display();
+        })
+      );
+
+    new Setting(containerEl)
+      .setName(t('guidesName'))
+      .setDesc(t('guidesDesc'))
+      .addToggle((tg) =>
+        tg.setValue(!!this.plugin.settings.panelGuides).onChange(async (v) => {
+          this.plugin.settings.panelGuides = v;
           await this.plugin.saveSettings();
         })
       );

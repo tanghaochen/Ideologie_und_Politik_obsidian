@@ -176,6 +176,8 @@ body { --gg-mm-styles-loaded: 1; }
   opacity: 0.75;
 }
 .mm-rel-arrow { fill: var(--mm-rel, var(--mm-line)); stroke: none; opacity: 0.75; }
+/* 实线（#70）：单条设的或设置里的默认 */
+.mm-rel.is-solid .mm-rel-line { stroke-dasharray: none; }
 .mm-rel-hit {
   fill: none;
   stroke: transparent;
@@ -442,6 +444,9 @@ body { --gg-mm-styles-loaded: 1; }
 .gg-mm-node.has-level-color:not(.is-underline) {
   background-image: linear-gradient(color-mix(in srgb, var(--mm-level) 12%, transparent), color-mix(in srgb, var(--mm-level) 12%, transparent));
 }
+/* 层级颜色用在文字上（#72）：中心主题是实心深底时保留原来的文字色（标题颜色在深底上看不清），下划线式的中心主题照样换 */
+.gg-mm-node.has-level-text:not([data-depth="0"]),
+.gg-mm-node.has-level-text.is-underline { color: var(--mm-level); }
 /* PDF++ 标注颜色的外框（设置里）：用 outline，不占位置、不改排版，选中框照常 */
 .gg-mm-node.has-pdf-border { outline: 2px solid var(--mm-pdf-border); outline-offset: 0; }
 
@@ -597,6 +602,8 @@ body { --gg-mm-styles-loaded: 1; }
 .mm-format-bar .mm-format-btn.is-italic { font-style: italic; font-family: Georgia, serif; }
 .mm-format-bar .mm-format-btn.is-strike { text-decoration: line-through; }
 .mm-format-bar .mm-format-btn.is-underline { text-decoration: underline; }
+/* 高亮 ==文字==：字母 H 垫主题的高亮色，看得出是哪种高亮 */
+.mm-format-bar .mm-format-btn.is-mark mark { padding: 0 2px; border-radius: 2px; color: inherit; background-color: var(--text-highlight-bg, rgba(255, 208, 0, 0.4)); }
 .mm-format-bar .mm-format-btn.is-color { font-weight: 700; }
 .mm-format-bar .mm-format-btn.is-bg { width: 20px; min-width: 20px; height: 18px; margin: 0 2px; font-size: 11px; font-weight: 600; }
 .mm-format-bar .mm-format-btn .mm-icon { font-size: 15px; }
@@ -939,13 +946,16 @@ body { --gg-mm-styles-loaded: 1; }
 .gg-mm-root :is(.mm-popover-body, .mm-note-card-body) ol { margin: 0.2em 0 0.5em; padding-left: 1.4em; }
 .gg-mm-root :is(.mm-popover-body, .mm-note-card-body) li { margin: 0.1em 0; }
 .gg-mm-root :is(.mm-popover-body, .mm-note-card-body) li > p { margin: 0; }
+/* 表格格子里的段落不留下边距（表格插件编辑时就是 0）：不然查看备注时每行表格高半行，进编辑跳一下（群友 zhiqiang，12-07） */
+.gg-mm-root :is(.mm-popover-body, .mm-note-card-body) .ggt-content p { margin: 0; }
 .gg-mm-root :is(.mm-popover-body, .mm-note-card-body) h1,
 .gg-mm-root :is(.mm-popover-body, .mm-note-card-body) h2,
 .gg-mm-root :is(.mm-popover-body, .mm-note-card-body) h3,
 .gg-mm-root :is(.mm-popover-body, .mm-note-card-body) h4 { margin: 0.5em 0 0.25em; font-size: 1.05em; font-weight: 600; line-height: 1.4; }
 .gg-mm-root :is(.mm-popover-body, .mm-note-card-body) pre { margin: 0.4em 0; padding: 6px 8px; font-size: 12px; }
 .gg-mm-root :is(.mm-popover-body, .mm-note-card-body) blockquote { margin: 0.3em 0; padding: 0 0 0 0.8em; border-left: 2px solid var(--background-modifier-border, #ddd); }
-.gg-mm-root :is(.mm-popover-body, .mm-note-card-body) .callout { margin: 0.3em 0; }
+/* 字号跟着备注：有的主题（OnePage）给 .callout 单独设了字号（--callout-size = 正文字号），在备注里比卡片字大一倍、撑破卡片（B 站 拾青时清） */
+.gg-mm-root :is(.mm-popover-body, .mm-note-card-body) .callout { margin: 0.3em 0; font-size: inherit; }
 .gg-mm-root :is(.mm-popover-body, .mm-note-card-body) table { font-size: 12px; }
 .gg-mm-root :is(.mm-popover-body, .mm-note-card-body) img { max-width: 100%; }
 
@@ -1100,7 +1110,7 @@ body { --gg-mm-styles-loaded: 1; }
   outline: none;
   background: transparent;
   color: inherit;
-  font: var(--mm-note-size, 13px)/1.55 var(--mm-font);
+  font: var(--mm-note-text, var(--mm-note-size, 13px))/1.55 var(--mm-font);
   resize: vertical;
 }
 /* 从查看切过来的编辑框：外框沿用查看窗口的大小，文字区铺满，还能继续拖右下角 */
@@ -1118,7 +1128,8 @@ body { --gg-mm-styles-loaded: 1; }
 /* 所见即所得的备注编辑框（Obsidian 的实时预览编辑器）：铺满弹窗、自己滚动；字号跟着设置里的备注字号 */
 /* 边距、行高和查看时（.mm-popover 的 10px 12px、1.55）一样：从查看切到编辑，字留在原地、换行位置不变 */
 .mm-popover.is-live { overflow: hidden; padding: 10px 0 8px 0; }
-.mm-popover.is-live .mm-note-live { flex: 1; min-height: 0; overflow: auto; font-size: var(--mm-note-size, 13px); background: transparent; }
+/* --mm-note-text：从卡片进编辑时正文用卡片的字号（卡片按「备注字号」×「脑图字号」算）；表格还是按 --mm-note-size，和卡片里一样 */
+.mm-popover.is-live .mm-note-live { flex: 1; min-height: 0; overflow: auto; font-size: var(--mm-note-text, var(--mm-note-size, 13px)); background: transparent; }
 /* Obsidian 的编辑器里面还套着一层 markdown-source-view，字号是正文字号（--font-text-size），要跟回备注字号 */
 .mm-popover.is-live .mm-note-live .markdown-source-view { font-size: inherit; }
 .mm-popover.is-live .mm-note-live .cm-editor { min-height: 100%; background: transparent; font-size: inherit; }
@@ -1166,6 +1177,13 @@ body { --gg-mm-styles-loaded: 1; }
   cursor: pointer;
 }
 .mm-popover-delete:hover { color: var(--text-error); text-decoration: underline; }
+.mm-popover-pin {
+  all: unset;
+  font-size: 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.mm-popover-pin:hover { color: var(--mm-selection); text-decoration: underline; }
 
 /* .xmind 只读视图的工作表切换 */
 /* .xmind 里有插件不支持的内容时的提示条 */
@@ -1296,6 +1314,17 @@ body { --gg-mm-styles-loaded: 1; }
   font-size: 12px;
 }
 .gg-mm-root button.mm-popover-delete:hover { color: var(--text-error); }
+.gg-mm-root button.mm-popover-pin {
+  height: auto;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.gg-mm-root button.mm-popover-pin:hover { color: var(--mm-selection); }
 .gg-mm-root button.mm-popover-edit {
   height: auto;
   padding: 0;
@@ -1526,6 +1555,14 @@ body { --gg-mm-styles-loaded: 1; }
    图片比最大宽度还宽时，min-width（最宽那张图）压过 max-width，节点按图片宽度来 */
 .mm-label img.mm-img.has-size { max-width: none; max-height: none; }
 .gg-mm-node.has-image { align-items: flex-start; min-width: min-content; }
+/* 按住节点里的图片 / 表格拖到别的节点：跟着鼠标的小图，落点是节点上沿或下沿一条线（表格是整个节点一圈框） */
+.mm-carry-ghost { position: fixed; left: 0; top: 0; z-index: var(--layer-tooltip); pointer-events: none; transform: translate(calc(var(--x) + 10px), calc(var(--y) + 10px)); opacity: 0.75; }
+.mm-carry-ghost img { display: block; max-width: 120px; max-height: 90px; border-radius: 4px; box-shadow: var(--shadow-s); }
+.mm-carry-ghost.is-table { width: 36px; height: 28px; border-radius: 4px; border: 2px solid var(--interactive-accent); background: color-mix(in srgb, var(--interactive-accent) 15%, transparent); }
+.mm-carry-mark { position: fixed; left: var(--l); top: var(--t); width: var(--w); height: var(--h); z-index: var(--layer-tooltip); pointer-events: none; display: none; border-radius: 2px; background: var(--interactive-accent); }
+.mm-carry-mark.is-shown { display: block; }
+.mm-carry-mark.is-box { background: transparent; outline: 2px solid var(--interactive-accent); outline-offset: 2px; border-radius: 8px; }
+.gg-mm-root.is-carrying, .gg-mm-root.is-carrying * { cursor: grabbing !important; }
 .gg-mm-node.has-image .mm-label { display: block; text-align: center; }
 .gg-mm-node[data-depth="0"] img.mm-img { max-width: calc(var(--mm-img-thumb-w, 240px) * 4 / 3); }
 /* PDF 截区（PDF++ 画的裁切图）：外面包着 MarkdownRenderer 的段落和嵌入容器，去掉它们的边距，
@@ -1674,13 +1711,28 @@ body { --gg-mm-styles-loaded: 1; }
   cursor: default;
   white-space: nowrap;
 }
-.mm-outline-row:hover { background: var(--background-modifier-hover, #ececee); }
-.mm-outline-row.is-selected { background: color-mix(in srgb, var(--interactive-accent, #155dff) 14%, transparent); color: var(--text-normal, #1f1f1f); }
+.mm-outline-row:hover { background-color: var(--background-modifier-hover, #ececee); }
+.mm-outline-row.is-selected { background-color: color-mix(in srgb, var(--interactive-accent, #155dff) 14%, transparent); color: var(--text-normal, #1f1f1f); }
+/* 缩进竖线（设置里，默认开）：每行在它每一级上级的箭头中心（6 + 层级×14 − 4 + 9 = 11px 起，每级 14px）画一段竖线，
+   上下行接起来就是一条线，和 gogoga Outline、Obsidian 自带大纲一样用 --nav-indentation-guide-color */
+body.gg-mm-outline-guides .mm-outline-row {
+  background-image: repeating-linear-gradient(to right, var(--nav-indentation-guide-color, var(--background-modifier-border, #ddd)) 0 1px, transparent 1px 14px);
+  background-size: calc(var(--depth, 0) * 14px) 100%;
+  background-position: 11px 0;
+  background-repeat: no-repeat;
+}
+/* 只有表格、没写文字的节点：大纲里显示「表格：表头」，颜色淡一点，看得出不是节点文字 */
+.mm-outline-text.is-placeholder { color: var(--text-muted, #888); }
 /* 概要主题：文字前面加一个大括号，看得出它是前面几项的概要 */
 .mm-outline-row.is-summary-topic .mm-outline-text::before { content: "} "; color: var(--text-faint, #999); }
-.mm-outline-chevron { flex: none; width: 14px; color: var(--text-faint, #999); font-size: 11px; text-align: center; cursor: pointer; transition: transform 0.12s ease; }
-.mm-outline-chevron.is-folded { transform: rotate(-90deg); }
-.mm-outline-chevron:hover { color: var(--text-normal, #1f1f1f); }
+/* 折叠箭头：和 gogoga Outline 的面板一致（18px 点击区、14px chevron-right，展开时转 90°） */
+.mm-outline-chevron { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-inline-start: -4px; border-radius: var(--radius-s, 4px); color: var(--text-muted, #888); cursor: pointer; }
+.mm-outline-chevron svg { width: 14px; height: 14px; stroke-width: 2.25; transform: rotate(90deg); transition: transform 120ms ease; }
+.mm-outline-chevron.is-folded svg { transform: none; }
+.mm-outline-chevron:not(.is-leaf):hover { color: var(--text-normal, #1f1f1f); background-color: var(--background-modifier-hover, #ececee); }
+.mm-outline-chevron.is-leaf { pointer-events: none; }
+.is-mobile .mm-outline-chevron { width: 24px; height: 24px; }
+.is-mobile .mm-outline-chevron svg { width: 16px; height: 16px; }
 .mm-outline-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--mm-node-bg, #ccc); }
 .mm-outline-dot[data-color="red"] { background: var(--mm-c-red, #f9a3a3); }
 .mm-outline-dot[data-color="orange"] { background: var(--mm-c-orange, #fbc98d); }
@@ -1700,7 +1752,10 @@ body.gg-mm-outline-wrap .mm-outline-row > :not(.mm-outline-text) { margin-top: 0
 .mm-outline-row[style*="--depth: 0"] .mm-outline-text { font-weight: 600; }
 .mm-outline-row[style*="--depth: 1"] .mm-outline-text { font-weight: 500; }
 .mm-outline-row.is-editing .mm-outline-text { white-space: pre-wrap; user-select: text; -webkit-user-select: text; background: var(--background-primary, #fff); border-radius: 3px; padding: 0 3px; }
-.mm-outline-note { flex: none; color: var(--text-faint, #999); font-size: 11px; }
+.mm-outline-note { flex: none; display: inline-flex; align-items: center; color: var(--text-faint, #999); }
+.mm-outline-note svg { width: 13px; height: 13px; }
+.mm-outline button.mm-outline-levels, .mm-outline button.mm-outline-close { display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.mm-outline button.mm-outline-levels svg, .mm-outline button.mm-outline-close svg { width: 15px; height: 15px; }
 
 /* ---------- 工具栏位置 ---------- */
 
@@ -3058,6 +3113,9 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt-menu-sizes-label { flex: 1 1 auto; margin-right: 4px; color: var(--text-faint); font-size: 0.92em; white-space: nowrap; }
 .ggt-menu button.ggt-size-chip { display: flex; align-items: center; justify-content: center; width: 26px; height: 24px; padding: 0; border: 1px solid var(--background-modifier-border); border-radius: 5px; background: var(--background-primary); box-shadow: none; color: var(--text-normal); font-size: calc(13px * var(--ggt-chip, 1)); font-weight: 500; line-height: 1; cursor: pointer; }
 .ggt-menu button.ggt-size-chip:hover { border-color: var(--text-muted); }
+/* 表头行数那一排后面接着「表标题」「表注」：隔开一点，按字宽排 */
+.ggt-menu button.ggt-size-chip.is-gap { margin-left: 10px; }
+.ggt-menu button.ggt-size-chip.is-wide { width: auto; padding: 0 7px; font-size: 12px; }
 .ggt-menu button.ggt-size-chip.is-checked { outline: 2px solid var(--interactive-accent); outline-offset: 1px; }
 .ggt-menu button.ggt-size-chip:disabled { opacity: 0.4; cursor: default; }
 .ggt-menu button.ggt-swatch.is-checked { outline: 2px solid var(--interactive-accent); outline-offset: 1px; }
@@ -3643,6 +3701,9 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt.is-strict .ggt-table .ggt-cell { padding: 0 !important; border-top: 0 !important; border-left: 0 !important; border-right: 1px solid var(--ggt-line) !important; border-bottom: 1px solid var(--ggt-line) !important; text-shadow: none !important; }
 .ggt.is-strict .ggt-table .ggt-cell[data-c="0"] { border-left: 1px solid var(--ggt-line) !important; }
 .ggt.is-strict .ggt-table thead .ggt-cell { border-top: 1px solid var(--ggt-line) !important; font-weight: var(--font-semibold, 600) !important; }
+/* 设置「表头文字加粗」关掉：表头行、表头列用常规字重（底色照旧；格子里自己写的 **粗体** 是 strong，不受影响） */
+.ggt.is-head-plain .ggt-table thead .ggt-cell, .ggt.is-head-plain .ggt-cell.is-head-col { font-weight: inherit; }
+.ggt.is-strict.is-head-plain .ggt-table thead .ggt-cell { font-weight: inherit !important; }
 .ggt.is-strict .ggt-table .ggt-cell:not([data-fg]) { color: var(--text-normal) !important; }
 .ggt.is-strict .ggt-table .ggt-cell.is-total-row { border-top: 1.5px solid var(--ggt-line-strong, var(--text-faint)) !important; }
 .ggt.is-strict .ggt-table thead .ggt-cell:not([data-bg]) { background-color: var(--ggt-head-bg) !important; background-image: none !important; }
@@ -3809,6 +3870,24 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .gg-update-notice-text { margin-top: 6px; color: inherit; opacity: 0.78; font-size: var(--font-ui-small); line-height: 1.5; }
 .gg-update-notice-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
 .gg-update-notice-actions button { font-size: var(--font-ui-small); }
+
+/* 表标题、表注（core/caption.ts）：笔记里的普通一行字，只加样式。实时预览是那一行（.cm-line），阅读视图是那一段 */
+.markdown-source-view.mod-cm6 .cm-line.ggt-cap-title,
+.markdown-rendered .ggt-cap-title > p,
+.markdown-rendered p.ggt-cap-title { font-weight: var(--font-semibold, 600); }
+.markdown-rendered .ggt-cap-title > p,
+.markdown-rendered p.ggt-cap-title { margin-bottom: 0.4em; }
+.markdown-source-view.mod-cm6 .cm-line.ggt-cap-note,
+.markdown-rendered .ggt-cap-note > p,
+.markdown-rendered p.ggt-cap-note { color: var(--text-muted); font-size: var(--font-smaller, 0.875em); }
+.markdown-rendered .ggt-cap-note > p,
+.markdown-rendered p.ggt-cap-note { margin-top: 0.3em; }
+/* 设置「表格居中」时表标题、表注跟着表格的左右边框走（src/obsidian/cap-align.ts 量好写进这两个变量，只在居中时有）。
+   用内边距：实时预览里 Obsidian 给每行的外边距是 0 !important */
+.markdown-source-view.mod-cm6 .cm-line.ggt-cap-title[style*="--ggt-cap-l"],
+.markdown-source-view.mod-cm6 .cm-line.ggt-cap-note[style*="--ggt-cap-l"],
+.markdown-rendered .ggt-cap-title[style*="--ggt-cap-l"],
+.markdown-rendered .ggt-cap-note[style*="--ggt-cap-l"] { padding-inline-start: var(--ggt-cap-l) !important; padding-inline-end: var(--ggt-cap-r) !important; }
 /* ==== gogoga-table 同步结束 ==== */
 
 /* 「在笔记里隐藏格式标签」：Markdown 笔记实时预览里藏起标签后的效果 */

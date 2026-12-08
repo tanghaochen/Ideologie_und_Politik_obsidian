@@ -97,6 +97,14 @@ var zh = {
   deleteTable: "\u5220\u9664\u8868\u683C",
   copyTable: "\u590D\u5236\u6574\u5F20\u8868\u683C",
   cutTable: "\u526A\u5207\u6574\u5F20\u8868\u683C",
+  captionTitleChip: "\u8868\u6807\u9898",
+  captionNoteChip: "\u8868\u6CE8",
+  addCaptionTitle: "\u6DFB\u52A0\u8868\u6807\u9898",
+  removeCaptionTitle: "\u53BB\u6389\u8868\u6807\u9898",
+  addCaptionNote: "\u6DFB\u52A0\u8868\u6CE8",
+  removeCaptionNote: "\u53BB\u6389\u8868\u6CE8",
+  captionTitleText: "\u8868\u6807\u9898",
+  captionNoteText: "\u8868\u6CE8",
   cutTableDone: "\u5DF2\u526A\u5207\u8868\u683C\uFF1A\u7C98\u5230\u522B\u5904\u4F1A\u4FDD\u7559\u989C\u8272\u3001\u5217\u5BBD\u3001\u5408\u5E76",
   copyMarkdown: "\u590D\u5236\u4E3A Markdown \u8868\u683C\uFF08\u4E0D\u5E26\u6837\u5F0F\uFF09",
   copyImage: "\u590D\u5236\u56FE\u7247",
@@ -424,6 +432,14 @@ var en = {
   deleteTable: "Delete table",
   copyTable: "Copy whole table",
   cutTable: "Cut whole table",
+  captionTitleChip: "Title",
+  captionNoteChip: "Note",
+  addCaptionTitle: "Add table title",
+  removeCaptionTitle: "Remove table title",
+  addCaptionNote: "Add table note",
+  removeCaptionNote: "Remove table note",
+  captionTitleText: "Table title",
+  captionNoteText: "Table note",
   cutTableDone: "Table cut: pasting elsewhere keeps colors, widths and merges",
   copyMarkdown: "Copy as Markdown table (no styles)",
   copyImage: "Copy image",
@@ -1677,17 +1693,17 @@ function group(int) {
 }
 function formatNumber(v, f, places) {
   if (!Number.isFinite(v)) return "";
-  const shown = f.p ? v * 100 : v;
-  return writeShown(shown, f, places);
+  const shown2 = f.p ? v * 100 : v;
+  return writeShown(shown2, f, places);
 }
-function writeShown(shown, f, places) {
+function writeShown(shown2, f, places) {
   let body;
   if (places === null) {
-    const r = Math.round(Math.abs(shown) * 100) / 100;
+    const r = Math.round(Math.abs(shown2) * 100) / 100;
     body = Number.isInteger(r) ? String(r) : r.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
-  } else body = Math.abs(shown).toFixed(places);
-  if (/e/i.test(body)) return String(shown);
-  const neg = shown < 0 && !/^0(\.0+)?$/.test(body);
+  } else body = Math.abs(shown2).toFixed(places);
+  if (/e/i.test(body)) return String(shown2);
+  const neg = shown2 < 0 && !/^0(\.0+)?$/.test(body);
   const [int, dec] = body.split(".");
   const num = (f.g ? group(int) : int) + (dec !== void 0 ? "." + dec : "");
   return (neg ? "-" : "") + (f.u ?? "") + num + (f.p ? "%" : "");
@@ -1703,16 +1719,16 @@ function trimZeros(text, keep) {
 function reformatNumber(text, f) {
   const n = readNumber(text);
   if (!n) return text;
-  let shown = n.shown;
+  let shown2 = n.shown;
   let places = n.places;
   if (!f.p && n.pct) {
-    shown = n.shown / 100;
+    shown2 = n.shown / 100;
     places += 2;
-    const s = shown.toFixed(places).replace(/0+$/, "");
+    const s = shown2.toFixed(places).replace(/0+$/, "");
     places = s.includes(".") ? s.length - s.indexOf(".") - 1 : 0;
   }
   const d = f.d === void 0 ? places : Math.max(f.d, places);
-  return n.wrap + writeShown(shown, f, d) + n.wrap;
+  return n.wrap + writeShown(shown2, f, d) + n.wrap;
 }
 function validYmd(y, m, d) {
   if (m < 1 || m > 12 || d < 1 || y < 1e3 || y > 9999) return false;
@@ -3056,14 +3072,14 @@ function filterRows(t2, query) {
       }
     }
   }
-  const shown = /* @__PURE__ */ new Set();
-  for (let r = 0; r < rows; r++) if (r < head || r === total || hit.has(root(r))) shown.add(r);
-  return shown;
+  const shown2 = /* @__PURE__ */ new Set();
+  for (let r = 0; r < rows; r++) if (r < head || r === total || hit.has(root(r))) shown2.add(r);
+  return shown2;
 }
-function safeWhileFiltered(prev, next, shown) {
+function safeWhileFiltered(prev, next, shown2) {
   if (rowCount(prev) !== rowCount(next) || colCount(prev) !== colCount(next)) return false;
   for (let r = 0; r < rowCount(prev); r++) {
-    if (shown.has(r)) continue;
+    if (shown2.has(r)) continue;
     const a = prev.cells[r];
     const b = next.cells[r];
     if (a === b) continue;
@@ -3535,7 +3551,7 @@ var TOKEN_RE = new RegExp(
   String.raw`|\$\$?(?!\s)([^$\n]+?)(?<!\s)\$\$?(?!\d)` + String.raw`|\[\[([^\]|]+)(?:\|([^\]]+))?\]\]` + String.raw`|\[([^\]]+)\]\(([^)\s]+)\)` + String.raw`|\*\*(.+?)\*\*|__(.+?)__` + String.raw`|\x60([^\x60]+)\x60` + String.raw`|~~(.+?)~~|==(.+?)==` + String.raw`|(?<![\w*])\*([^*\s][^*]*?)\*(?![\w*])` + String.raw`|(?<![\w_])_([^_\s][^_]*?)_(?![\w_])` + String.raw`|(?<![\w#&])#([\p{L}\p{N}_\/-]*[\p{L}_\/-][\p{L}\p{N}_\/-]*)` + `|${BARE_URL}|${IFRAME}` + // 反斜杠转义：\<td\>、\*、\[ 之类只显示后面那个标点。反斜杠在被转义的符号前面，
   // 最左优先保证它先于以那个符号开头的标记被匹配到
   String.raw`|\\([!-/:-@[-\x60{-~])` + // 局部颜色：<span style="color:…">文字</span>、<mark style="background:…">文字</mark>，里面还能有别的格式
-  `|${COLOR_OPEN_SRC}${tagBody("span")}|${BG_OPEN_SRC}${tagBody("mark")}|<mark>${tagBody("mark")}|<u>${tagBody("u")}|${STYLED_SPAN_OPEN_SRC}${tagBody("span")}|${STYLED_MARK_OPEN_SRC}${tagBody("mark")}`,
+  `|${COLOR_OPEN_SRC}${tagBody("span")}|${BG_OPEN_SRC}${tagBody("mark")}|<mark>${tagBody("mark")}|<u>${tagBody("u")}|${STYLED_SPAN_OPEN_SRC}${tagBody("span")}|${STYLED_MARK_OPEN_SRC}${tagBody("mark")}|<sup>${tagBody("sup")}|<sub>${tagBody("sub")}`,
   "gu"
 );
 
@@ -4549,9 +4565,9 @@ function parseSecret(text) {
   const s = text.trim();
   const prefix = [PREFIX_HIDDEN, PREFIX_SHOWN, PREFIX_HIDDEN_B, PREFIX_SHOWN_B].find((p) => s.startsWith(p));
   if (!prefix) return null;
-  const shown = !prefix.startsWith("%%");
+  const shown2 = !prefix.startsWith("%%");
   const v = prefix.includes("\u03B2") ? 2 : 3;
-  const suffix = shown ? SUFFIX_SHOWN : SUFFIX_HIDDEN;
+  const suffix = shown2 ? SUFFIX_SHOWN : SUFFIX_HIDDEN;
   if (!s.endsWith(suffix) || s.length < prefix.length + suffix.length) return null;
   let body = s.slice(prefix.length, s.length - suffix.length);
   let hint = "";
@@ -4562,11 +4578,11 @@ function parseSecret(text) {
     body = body.slice(end + HINT.length);
   }
   if (!/^[A-Za-z0-9+/]+={0,2}$/.test(body) || body.length % 4 !== 0) return null;
-  return { data: body, hint, shown, v };
+  return { data: body, hint, shown: shown2, v };
 }
-function writeSecret(data, hint = "", shown = false) {
+function writeSecret(data, hint = "", shown2 = false) {
   const h = hint ? HINT + hint + HINT : "";
-  return shown ? `${PREFIX_SHOWN}${h}${data}${SUFFIX_SHOWN}` : `${PREFIX_HIDDEN}${h}${data}${SUFFIX_HIDDEN}`;
+  return shown2 ? `${PREFIX_SHOWN}${h}${data}${SUFFIX_SHOWN}` : `${PREFIX_HIDDEN}${h}${data}${SUFFIX_HIDDEN}`;
 }
 var SECRET_RUN = /(?:%%)?🔐[γβ] [\s\S]*? 🔐(?:%%)?/g;
 function secretParts(text) {
@@ -4758,14 +4774,38 @@ function hardBreaks(md) {
     return slashes % 2 === 1 ? l : `${l.replace(/[ \t]+$/, "")}  `;
   }).join("\n");
 }
+function keepLeadSpaces(md) {
+  if (!md.includes("\n")) return md;
+  const MARK = /^\s*(?:[-*+]|\d{1,9}[.)])(?:\s|$)|^\s*>/;
+  let fence = false;
+  let inList = false;
+  return md.split("\n").map((l, i, lines) => {
+    if (/^\s*(```|~~~)/.test(l)) {
+      fence = !fence;
+      return l;
+    }
+    if (fence || !l.trim()) return l;
+    if (MARK.test(l)) {
+      inList = true;
+      return l;
+    }
+    const lead = /^[ \t]+/.exec(l)?.[0];
+    if (!lead) {
+      if (i > 0 && !lines[i - 1].trim()) inList = false;
+      return l;
+    }
+    if (inList) return l;
+    return "&#8203;" + "&nbsp;".repeat(lead.replace(/\t/g, "    ").length) + l.slice(lead.length);
+  }).join("\n");
+}
 var LINE_BLOCKS = "ul, ol, li, p, pre, blockquote, table, div, hr, h1, h2, h3, h4, h5, h6";
 function wrapCheckedLine(box, below) {
   const doc = box.ownerDocument;
-  const blank = (n) => n.nodeType === 8 || n.nodeType === 3 && !n.textContent?.trim();
+  const blank2 = (n) => n.nodeType === 8 || n.nodeType === 3 && !n.textContent?.trim();
   let block = box;
   for (; ; ) {
     const kids = [...block.childNodes];
-    const i = kids.findIndex((n) => !blank(n) && !n.matches?.(".list-bullet, .list-collapse-indicator, input"));
+    const i = kids.findIndex((n) => !blank2(n) && !n.matches?.(".list-bullet, .list-collapse-indicator, input"));
     if (i < 0) return;
     const first = kids[i];
     if (first.matches?.(LINE_BLOCKS)) {
@@ -5360,12 +5400,12 @@ var TableEditor = class _TableEditor {
       if (!this.resize) this.fitCols();
       onScroll();
     };
-    const ro = new win.ResizeObserver(onScroll);
-    ro.observe(this.scroller);
+    const ro2 = new win.ResizeObserver(onScroll);
+    ro2.observe(this.scroller);
     const pro = new win.ResizeObserver(() => win.requestAnimationFrame(onParent));
     if (this.root.parentElement) pro.observe(this.root.parentElement);
     this.cleanups.push(() => pro.disconnect());
-    this.cleanups.push(() => ro.disconnect());
+    this.cleanups.push(() => ro2.disconnect());
   }
   /**
    * 又长又宽的表格：横向滚动条在表格最底下，得先翻到底才拖得到（B 站 bili_70604431418）。
@@ -5738,7 +5778,7 @@ var TableEditor = class _TableEditor {
         if (box.checked) wrapCheckedLine(span, below);
       };
       if (this.host.renderMarkdown) {
-        const p = this.host.renderMarkdown(span, hardBreaks(keepBlankLines(rest)));
+        const p = this.host.renderMarkdown(span, hardBreaks(keepBlankLines(keepLeadSpaces(rest))));
         if (p) void p.then(done, done);
         else done();
       } else {
@@ -5749,7 +5789,7 @@ var TableEditor = class _TableEditor {
       }
       return;
     }
-    if (this.host.renderMarkdown && !isPlainText(md)) void this.host.renderMarkdown(el, hardBreaks(keepBlankLines(md)));
+    if (this.host.renderMarkdown && !isPlainText(md)) void this.host.renderMarkdown(el, hardBreaks(keepBlankLines(keepLeadSpaces(md))));
     else {
       el.textContent = md;
       if (this.host.renderMarkdown) el.dir = "auto";
@@ -5786,8 +5826,8 @@ var TableEditor = class _TableEditor {
     if (box?.unlocked && plain === void 0) this.decryptSoon();
     const wrap = el.appendChild(doc.createElement("span"));
     wrap.className = "ggt-secret";
-    const shown = typeof plain === "string" && this.revealed.has(md);
-    if (shown) {
+    const shown2 = typeof plain === "string" && this.revealed.has(md);
+    if (shown2) {
       const text = wrap.appendChild(doc.createElement("span"));
       text.className = "ggt-secret-text";
       this.fill(text, plain);
@@ -5813,7 +5853,7 @@ var TableEditor = class _TableEditor {
     if (!box) return;
     if (!box.unlocked) btn("unlock", "lock", t("encUnlock"));
     else if (typeof plain === "string") {
-      btn("toggle", shown ? "eye-off" : "eye", t(shown ? "encHide" : "encShow"));
+      btn("toggle", shown2 ? "eye-off" : "eye", t(shown2 ? "encHide" : "encShow"));
       btn("copy", "copy", t("encCopy"));
     }
   }
@@ -6293,9 +6333,9 @@ var TableEditor = class _TableEditor {
   }
   /** 编辑框里的文字存进这一格时的样子（首尾换行、空白怎么处理见 finishCellText） */
   finishedText(p) {
-    const shown = shownText(this.table, p.r, p.c);
+    const shown2 = shownText(this.table, p.r, p.c);
     const secret = this.isSecretCell(p);
-    const before = secret && isSealed(shown) ? this.host.secrets?.()?.peek(shown) ?? shown : shown;
+    const before = secret && isSealed(shown2) ? this.host.secrets?.()?.peek(shown2) ?? shown2 : shown2;
     const keepBreaks = !secret && (p.r < headRows(this.table) || colKindOf(this.table, p.c) === "text");
     return finishCellText(this.input.value, before, keepBreaks);
   }
@@ -6312,17 +6352,17 @@ var TableEditor = class _TableEditor {
     this.input.reset("");
     const secret = this.isSecretCell(p) ? this.secretCommit(p, text) : "plain";
     if (secret !== "plain") {
-      const pending2 = this.pending;
+      const pending3 = this.pending;
       this.pending = null;
-      if (pending2) {
-        this.table = pending2;
+      if (pending3) {
+        this.table = pending3;
         this.render();
       } else this.restoreContent(p);
       return;
     }
     const edited = editCell(this.table, p.r, p.c, text);
     const next = edited === this.table ? edited : normalize(edited);
-    const pending = this.pending;
+    const pending2 = this.pending;
     this.pending = null;
     if (next !== this.table) {
       const prev = this.table;
@@ -6330,8 +6370,8 @@ var TableEditor = class _TableEditor {
       if (hasTotal(next) || next.meta.opts?.some(Boolean) || next.meta.fx?.some(Boolean)) this.render();
       else this.restoreContent(p);
       this.host.onChange(next, prev);
-    } else if (pending) {
-      this.table = pending;
+    } else if (pending2) {
+      this.table = pending2;
       this.render();
     } else this.restoreContent(p);
   }
@@ -8702,6 +8742,7 @@ var TableEditor = class _TableEditor {
         why: rowCount(tb) - (i + 1) < 1 ? t("whyHeadRowsFew").replace("{n}", String(i + 1)) : t("whyHeadRowsMerge").replace("{n}", String(i + 1)),
         run: () => keep(setTableLook(this.table, { head: i + 1 }))
       })),
+      ...this.captionItems(),
       { separator: true },
       {
         title: t("foldTable"),
@@ -8753,6 +8794,19 @@ var TableEditor = class _TableEditor {
           }
         }
       ] : []
+    ];
+  }
+  /** 表格菜单里「添加 / 去掉表标题」「添加 / 去掉表注」：宿主支持、这张表能加时才出现 */
+  captionItems() {
+    const caps = this.host.captions?.();
+    if (!caps || !this.host.setCaption) return [];
+    const set = (kind, on) => () => {
+      if (this.editing) this.commit();
+      this.host.setCaption?.(kind, on, t(kind === "title" ? "captionTitleText" : "captionNoteText"));
+    };
+    return [
+      { chipGap: true, chipText: t("captionTitleChip"), title: t(caps.title ? "removeCaptionTitle" : "addCaptionTitle"), checked: !!caps.title, run: set("title", !caps.title) },
+      { chipGap: false, chipText: t("captionNoteChip"), title: t(caps.note ? "removeCaptionNote" : "addCaptionNote"), checked: !!caps.note, run: set("note", !caps.note) }
     ];
   }
   colRectsUsable() {
@@ -9544,7 +9598,7 @@ var TableEditor = class _TableEditor {
         continue;
       }
       if (item.sizeChip || item.chipText) {
-        if (!swatches || !swatches.classList.contains("ggt-menu-sizes")) {
+        if (!swatches || !swatches.classList.contains("ggt-menu-sizes") || item.rowLabel) {
           swatches = pop.appendChild(doc.createElement("div"));
           swatches.className = "ggt-menu-sizes";
           if (item.rowLabel) {
@@ -9557,6 +9611,8 @@ var TableEditor = class _TableEditor {
         b2.type = "button";
         b2.className = "ggt-size-chip" + (item.checked ? " is-checked" : "");
         b2.textContent = item.chipText ?? "A";
+        if (item.chipGap) b2.classList.add("is-gap");
+        if ((item.chipText?.length ?? 0) > 1 && item.chipGap !== void 0) b2.classList.add("is-wide");
         if (item.sizeChip) b2.setCssProps({ "--ggt-chip": String(item.sizeChip) });
         b2.disabled = !!item.disabled;
         b2.setAttribute("aria-label", item.title ?? "");
@@ -10284,10 +10340,15 @@ function inner(line, lead, k) {
   return s;
 }
 function quoteOk(lines, i, lead, depth) {
+  let header = -1;
+  let callout = false;
   for (let k = 1; k <= depth; k++) {
     let start = i;
     while (start > 0 && inner(lines[start - 1], lead, k) !== null) start--;
-    if (CALLOUT_RE.test(inner(lines[start], lead, k))) return false;
+    if (CALLOUT_RE.test(inner(lines[start], lead, k))) {
+      callout = true;
+      if (k === depth) header = start;
+    }
     let fence = null;
     for (let j = start; j < i; j++) {
       const c = inner(lines[j], lead, k);
@@ -10296,16 +10357,16 @@ function quoteOk(lines, i, lead, depth) {
         if (f && f[1][0] === fence[0] && f[1].length >= fence.length && c.trim() === f[1]) fence = null;
       } else if (f) fence = f[1];
     }
-    if (fence) return false;
+    if (fence) return null;
     for (let j = start - 1; j >= 0; j--) {
       const c = k === 1 ? lines[j] : inner(lines[j], lead, k - 1);
       if (c === null || !c.trim()) break;
-      if (QUOTED_LINE.test(c)) return false;
+      if (QUOTED_LINE.test(c)) return null;
       if (LIST_RE.test(c) || /^\s*#{1,6}\s/.test(c)) break;
     }
   }
   const above = inner(lines[i - 1], lead, depth);
-  return above === null || blockBoundary(above);
+  return above === null || header === i - 1 || blockBoundary(above) ? callout ? "callout" : "quote" : null;
 }
 function findTables(lines, opts = {}) {
   const out = [];
@@ -10333,13 +10394,16 @@ function findTables(lines, opts = {}) {
     if (!rowLike(head) || delim === null || !isDelimiterRow(delim)) continue;
     if (splitRow(head).length !== splitRow(delim).length) continue;
     let owner = null;
+    let callout = false;
     if (quote) {
       const lead = indentOf(line);
       if (lead) {
         owner = ownerOf(lines, i, lead);
         if (owner === null || indentWidth(lead) <= indentWidth(indentOf(lines[owner]))) continue;
       }
-      if (!quoteOk(lines, i, lead, quote)) continue;
+      const ok = quoteOk(lines, i, lead, quote);
+      if (!ok) continue;
+      callout = ok === "callout";
     } else if (indent) {
       owner = ownerOf(lines, i, indent);
       if (owner === null || indentWidth(indent) <= indentWidth(indentOf(lines[owner]))) continue;
@@ -10393,7 +10457,7 @@ function findTables(lines, opts = {}) {
         continue;
       }
     }
-    out.push({ start: i, end, metaLine: metaLine2, meta, stop, tail, indent, quote, blanks, owner });
+    out.push({ start: i, end, metaLine: metaLine2, meta, stop, tail, indent, quote, blanks, owner, ...callout ? { callout } : {} });
     i = stop - 1;
   }
   return out;
@@ -10402,9 +10466,9 @@ function blockRows(lines, b) {
   return lines.slice(b.start, b.end).map((l) => l.slice(b.indent.length));
 }
 function writeBlock(t2, b) {
-  const blank = b.indent.includes(">") ? b.indent.trimEnd() : "";
+  const blank2 = b.indent.includes(">") ? b.indent.trimEnd() : "";
   let n = 0;
-  return serializeBlock(t2, b.tail).map((l) => l === "" ? b.blanks?.[n++] ?? blank : b.indent + l);
+  return serializeBlock(t2, b.tail).map((l) => l === "" ? b.blanks?.[n++] ?? blank2 : b.indent + l);
 }
 function blockTable(lines, b) {
   return parseTable(blockRows(lines, b), b.meta);
@@ -11156,6 +11220,139 @@ async function saveOpenNotes(app) {
   await Promise.all(jobs);
 }
 
+// src/obsidian/cap-align.ts
+var import_state3 = require("@codemirror/state");
+var import_view3 = require("@codemirror/view");
+var CAP = ".ggt-cap-title, .ggt-cap-note";
+var HOLDER = ".ggt-lp, .ggt-reading";
+function blockOf(e) {
+  if (e.matches(".cm-line")) return e;
+  let b = e;
+  while (b && !b.parentElement?.matches(".markdown-preview-section, .markdown-rendered")) b = b.parentElement;
+  return b;
+}
+function holderIn(b) {
+  return b.matches(HOLDER) ? b : b.querySelector(HOLDER);
+}
+function tableFor(e) {
+  const b = blockOf(e);
+  if (!b) return null;
+  const down = e.matches(".ggt-cap-title");
+  let n = down ? b.nextElementSibling : b.previousElementSibling;
+  for (let i = 0; n && i < 60; i++) {
+    const h = holderIn(n);
+    if (h) return h;
+    const skip = !n.textContent?.trim() || !down && n.matches(CAP) || !down && n.querySelector(CAP);
+    if (!skip) return null;
+    n = down ? n.nextElementSibling : n.previousElementSibling;
+  }
+  return null;
+}
+function insets(e, holder) {
+  const root = holder.querySelector(".ggt");
+  const t2 = root?.querySelector("table");
+  if (!holder.classList.contains("ggt-center-host") || !root || !t2 || root.classList.contains("is-full")) return [0, 0];
+  const er = e.getBoundingClientRect(), tr = t2.getBoundingClientRect();
+  if (!er.width || !tr.width) return [0, 0];
+  const left = er.left, right = er.right;
+  return [Math.max(0, Math.round(tr.left - left)), Math.max(0, Math.round(right - tr.right))];
+}
+var setInsets = import_state3.StateEffect.define();
+var insetDeco = (l, r) => import_view3.Decoration.line({ attributes: { style: `--ggt-cap-l: ${l}px; --ggt-cap-r: ${r}px` } });
+var insetField = import_state3.StateField.define({
+  create: () => ({ list: [], deco: import_view3.Decoration.none }),
+  update(v, tr) {
+    for (const e of tr.effects) {
+      if (!e.is(setInsets)) continue;
+      const list2 = [...e.value].sort((a, b2) => a.pos - b2.pos);
+      const b = new import_state3.RangeSetBuilder();
+      for (const it of list2) b.add(it.pos, it.pos, insetDeco(it.l, it.r));
+      return { list: list2, deco: b.finish() };
+    }
+    if (!tr.docChanged || !v.list.length) return v;
+    const list = v.list.map((it) => ({ ...it, pos: tr.changes.mapPos(it.pos) }));
+    return { list, deco: v.deco.map(tr.changes) };
+  },
+  provide: (f) => import_view3.EditorView.decorations.from(f, (v) => v.deco)
+});
+var capInsetField = insetField;
+function alignCaptionsIn(scope) {
+  if (!scope) return;
+  const caps = Array.from(scope.querySelectorAll(CAP));
+  const view = scope.matches(".cm-content") ? import_view3.EditorView.findFromDOM(scope) : null;
+  if (view) {
+    if (!view.state.field(insetField, false)) return;
+    const list = [];
+    for (const e of caps) {
+      const h = tableFor(e);
+      const [l, r] = h ? insets(e, h) : [0, 0];
+      if (!l && !r) continue;
+      let pos;
+      try {
+        pos = view.state.doc.lineAt(view.posAtDOM(e)).from;
+      } catch {
+        continue;
+      }
+      list.push({ pos, l, r });
+    }
+    list.sort((a, b) => a.pos - b.pos);
+    const cur = view.state.field(insetField).list;
+    const same = cur.length === list.length && cur.every((c, i) => c.pos === list[i].pos && c.l === list[i].l && c.r === list[i].r);
+    if (!same) view.dispatch({ effects: setInsets.of(list) });
+    return;
+  }
+  if (!caps.length) return;
+  const todo = caps.map((e) => {
+    const h = tableFor(e);
+    return [e, h ? insets(e, h) : [0, 0]];
+  });
+  for (const [e, [l, r]] of todo) {
+    if (l || r) {
+      e.style.setProperty("--ggt-cap-l", `${l}px`);
+      e.style.setProperty("--ggt-cap-r", `${r}px`);
+    } else {
+      e.style.removeProperty("--ggt-cap-l");
+      e.style.removeProperty("--ggt-cap-r");
+    }
+  }
+}
+var scopeOf = (el) => el.closest(".cm-content, .markdown-preview-sizer, .markdown-rendered");
+var pending = /* @__PURE__ */ new Set();
+function queueAlign(el) {
+  const s = el && scopeOf(el);
+  if (!s || pending.has(s)) return;
+  pending.add(s);
+  window.requestAnimationFrame(() => {
+    pending.delete(s);
+    alignCaptionsIn(s);
+  });
+}
+function queueAlignAttached(el, tries = 10) {
+  if (el.isConnected) queueAlign(el);
+  else if (tries > 0) window.requestAnimationFrame(() => queueAlignAttached(el, tries - 1));
+}
+var ro = null;
+var watched = /* @__PURE__ */ new WeakSet();
+var shown = /* @__PURE__ */ new WeakSet();
+function watchTable(holder) {
+  queueAlign(holder);
+  const root = holder.querySelector(".ggt");
+  ro ?? (ro = new ResizeObserver((entries) => {
+    for (const en2 of entries) {
+      if (en2.target.isConnected) {
+        shown.add(en2.target);
+        queueAlign(en2.target);
+      } else if (shown.has(en2.target)) ro.unobserve(en2.target);
+    }
+  }));
+  for (const el of [holder, root]) {
+    if (el && !watched.has(el)) {
+      watched.add(el);
+      ro.observe(el);
+    }
+  }
+}
+
 // src/obsidian/host.ts
 var FORMAT_TEXT_COLORS = ["#e03e3e", "#2f80ed", "#27ae60"];
 var FORMAT_HIGHLIGHT_COLORS = ["#ffd43b99", "#69db7c99", "#ff8fab99"];
@@ -11175,6 +11372,7 @@ var DEFAULT_SETTINGS = {
   center: false,
   hideBlankAbove: false,
   strictStyle: true,
+  headBold: true,
   cellPadX: 10,
   fontSize: 1,
   align: "left",
@@ -11457,6 +11655,9 @@ function makeFactory(app, settings, persist = () => {
         },
         // 粘贴的图片按 Obsidian 的附件设置存，名字和 Obsidian 自己粘贴的一样
         saveImage: async (file) => {
+          const image = app.plugins?.plugins?.["gogoga-image"];
+          const viaImage = await image?.api?.savePasted?.(file, sourcePath).catch(() => null);
+          if (viaImage) return viaImage;
           try {
             const ext = (file.type.split("/")[1] || "png").replace("jpeg", "jpg").replace(/\+.*$/, "");
             const name = file.name && file.name !== "image.png" ? file.name : `Pasted image ${stamp()}.${ext}`;
@@ -11522,8 +11723,12 @@ function makeFactory(app, settings, persist = () => {
       root.dataset.defFull = settings().fullWidth ? "1" : "";
       root.dataset.defFit = settings().fitCols ? "1" : "";
       root.dataset.defStrict = settings().strictStyle ? "1" : "";
+      root.toggleClass("is-head-plain", !settings().headBold);
       const holder = root.parentElement;
-      if (holder?.matches(".ggt-lp, .ggt-reading")) holder.toggleClass("ggt-center-host", settings().center);
+      if (holder?.matches(".ggt-lp, .ggt-reading")) {
+        holder.toggleClass("ggt-center-host", settings().center);
+        watchTable(holder);
+      }
       if (holder?.matches(".ggt-lp")) holder.toggleClass("ggt-hide-blank-above", settings().hideBlankAbove);
       const pad2 = settings().cellPadX;
       if (pad2 !== 10 && [4, 6, 8].includes(pad2)) root.style.setProperty("--ggt-pad-user", `${pad2}px`);
@@ -11535,8 +11740,8 @@ function makeFactory(app, settings, persist = () => {
 }
 
 // src/obsidian/live-preview.ts
-var import_state3 = require("@codemirror/state");
-var import_view3 = require("@codemirror/view");
+var import_state4 = require("@codemirror/state");
+var import_view4 = require("@codemirror/view");
 var import_commands2 = require("@codemirror/commands");
 var import_obsidian6 = require("obsidian");
 
@@ -11651,17 +11856,119 @@ function indentTable(lines, block, dir) {
   return rest;
 }
 
+// src/core/caption.ts
+function capHash(s) {
+  let h = 2166136261;
+  for (const ch of s.split("\n").map((l) => l.trim()).join("\n").trim()) {
+    h ^= ch.codePointAt(0);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h.toString(36);
+}
+function canCaption(b) {
+  return b.indent === "" && b.quote === 0 && b.owner === null && !b.callout;
+}
+var blank = (l) => l === void 0 || l.trim() === "";
+var capHashLines = (ls) => capHash(ls.join("\n"));
+function captionLines(lines, b) {
+  const out = { title: null, note: null, noteEnd: null };
+  if (!canCaption(b) || !b.meta) return out;
+  const { title, note } = b.meta;
+  const i = b.start - 2;
+  if (typeof title === "string" && i >= 0 && blank(lines[b.start - 1]) && (i === 0 || blank(lines[i - 1])) && capHash(lines[i]) === title) {
+    if (lines[i].trim() !== "" || title === capHash("")) out.title = i;
+  }
+  const j = b.metaLine === null ? -1 : b.metaLine + 1;
+  if (typeof note === "string" && j > 0 && j < lines.length) {
+    let end = j;
+    while (end + 1 < lines.length && !blank(lines[end + 1])) end++;
+    for (let e = blank(lines[j]) ? j : end; e >= j; e--) {
+      if (capHashLines(lines.slice(j, e + 1)) !== note) continue;
+      if (e > j || lines[j].trim() !== "" || note === capHash("")) {
+        out.note = j;
+        out.noteEnd = e;
+      }
+      break;
+    }
+  }
+  return out;
+}
+function setCaption(lines, b, kind, on, text) {
+  if (!canCaption(b)) return null;
+  const table = blockTable(lines, b);
+  if (!table) return null;
+  const cap = captionLines(lines, b);
+  const at = kind === "title" ? cap.title : cap.note;
+  if (on === (at !== null)) return null;
+  const meta = { ...table.meta };
+  if (on) meta[kind] = capHash(text);
+  else delete meta[kind];
+  const block = writeBlock({ ...table, meta }, b);
+  const before = lines.slice(0, b.start);
+  const after = lines.slice(b.stop);
+  if (kind === "title") {
+    if (on) {
+      const lead = before.length && !blank(before[before.length - 1]) ? [""] : [];
+      return { lines: [...before, ...lead, text, "", ...block, ...after], select: before.length + lead.length };
+    }
+    return { lines: [...before.slice(0, at), ...before.slice(at + 2), ...block, ...after], select: null };
+  }
+  if (on) {
+    const gap = after.length && !blank(after[0]) ? [""] : [];
+    const metaAt = before.length + block.length;
+    return { lines: [...before, ...block, text, ...gap, ...after], select: metaAt };
+  }
+  return { lines: [...before, ...block, ...after.slice(cap.noteEnd - at + 1)], select: null };
+}
+
 // src/obsidian/diag-ref.ts
 var diagRef = { diag: null };
 
 // src/obsidian/live-preview.ts
+var HOLD = "obsidian-search-match-highlight";
+function holdCallout(view, wrap) {
+  if (!wrap.ggtCallout) return;
+  const editor = view.state.field(import_obsidian6.editorInfoField, false)?.editor;
+  if (!editor?.addHighlights || !editor.removeHighlights) return;
+  if (wrap.ggtRelease) {
+    if (editor.hasHighlight?.(HOLD) ?? true) return;
+    wrap.ggtRelease();
+  }
+  let line;
+  try {
+    line = view.state.doc.lineAt(view.posAtDOM(wrap));
+  } catch {
+    return;
+  }
+  if (line.to <= line.from) return;
+  const theirs = editor.hasHighlight?.(HOLD) ?? false;
+  const n = line.number - 1;
+  try {
+    editor.addHighlights([{ from: { line: n, ch: 0 }, to: { line: n, ch: 1 } }], HOLD, false, false);
+  } catch {
+    return;
+  }
+  const doc = wrap.ownerDocument;
+  const onFocus = (e) => {
+    const t2 = e.target;
+    if (!t2 || !t2.closest || wrap.contains(t2)) return;
+    const away = t2.classList.contains("cm-content") || !!t2.closest(".ggt-lp, .ggt-reading") || !!t2.closest("input, textarea, [contenteditable='true']") && !t2.closest(".ggt-menu, .menu, .modal-container, .popover, .suggestion-container");
+    if (away) wrap.ggtRelease?.();
+  };
+  doc.addEventListener("focusin", onFocus, true);
+  wrap.ggtRelease = () => {
+    wrap.ggtRelease = null;
+    doc.removeEventListener("focusin", onFocus, true);
+    if (!theirs) editor.removeHighlights?.(HOLD);
+  };
+}
 function docLines(doc) {
   const out = [];
   for (let i = 1; i <= doc.lines; i++) out.push(doc.line(i).text);
   return out;
 }
-var TableWidget = class extends import_view3.WidgetType {
-  constructor(table, source, factory, depth = 0, quote = 0, lastHeight = -1) {
+var TableWidget = class extends import_view4.WidgetType {
+  constructor(table, source, factory, depth = 0, quote = 0, lastHeight = -1, callout = false) {
     super();
     this.table = table;
     this.source = source;
@@ -11669,12 +11976,13 @@ var TableWidget = class extends import_view3.WidgetType {
     this.depth = depth;
     this.quote = quote;
     this.lastHeight = lastHeight;
+    this.callout = callout;
     this.editor = null;
     /** 画出来的元素（toDOM 新建或 updateDOM 沿用的那个） */
     this.dom = null;
   }
   eq(other) {
-    return other.source === this.source && other.depth === this.depth && other.quote === this.quote;
+    return other.source === this.source && other.depth === this.depth && other.quote === this.quote && other.callout === this.callout;
   }
   toDOM(view) {
     const wrap = document.createElement("div");
@@ -11685,6 +11993,7 @@ var TableWidget = class extends import_view3.WidgetType {
     for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "click", "dblclick", "contextmenu", "keydown", "keyup", "keypress", "beforeinput", "input", "compositionstart", "compositionupdate", "compositionend", "focusin", "focusout", "paste", "copy", "cut", "dragstart", "drop"]) {
       wrap.addEventListener(type, (ev) => ev.stopPropagation());
     }
+    wrap.addEventListener("focusin", () => holdCallout(view, wrap));
     const owner = new import_obsidian6.Component();
     owner.load();
     wrap.ggtOwner = owner;
@@ -11698,7 +12007,14 @@ var TableWidget = class extends import_view3.WidgetType {
       canIndentTable: (dir) => {
         const at = blockAt(view, wrap);
         return !!at && canIndent(docLines(view.state.doc), at.block, dir);
-      }
+      },
+      captions: () => {
+        const at = blockAt(view, wrap);
+        if (!at || !canCaption(at.block)) return null;
+        const c = captionLines(docLines(view.state.doc), at.block);
+        return { title: c.title !== null, note: c.note !== null };
+      },
+      setCaption: (kind, on, text) => captionAt(view, wrap, kind, on, text)
     }));
     this.factory.style(editor.root);
     wrap.ggtCleanup = this.factory.attach(editor);
@@ -11729,9 +12045,12 @@ var TableWidget = class extends import_view3.WidgetType {
     }
     if (this.quote) dom.style.setProperty("--ggt-quote", String(this.quote));
     else dom.style.removeProperty("--ggt-quote");
+    dom.ggtCallout = this.callout;
   }
   destroy(dom) {
     const d = dom;
+    const release = d.ggtRelease;
+    if (release) window.setTimeout(release, 0);
     d.ggtCleanup?.();
     d.ggtEditor?.destroy();
     d.ggtOwner?.unload();
@@ -11753,8 +12072,8 @@ var TableWidget = class extends import_view3.WidgetType {
     return this.lastHeight > 0 ? this.lastHeight : 38 * this.table.cells.length + 40;
   }
 };
-var revealEffect = import_state3.StateEffect.define();
-var rowEffect = import_state3.StateEffect.define();
+var revealEffect = import_state4.StateEffect.define();
+var rowEffect = import_state4.StateEffect.define();
 function scrollRowIntoView(view, tableFrom, r) {
   let node = null;
   try {
@@ -11811,7 +12130,7 @@ function findBarOpen(view) {
 function findBarMatch(view, tables) {
   if (!tables || tables.size === 0) return null;
   const want = findBarOpen(view) ? ["obsidian-search-match-highlight", "is-flashing"] : ["is-flashing"];
-  const sources = view.state.facet(import_view3.EditorView.decorations).map((d) => typeof d === "function" ? d(view) : d);
+  const sources = view.state.facet(import_view4.EditorView.decorations).map((d) => typeof d === "function" ? d(view) : d);
   let out = null;
   tables.between(0, view.state.doc.length, (tFrom, tTo, value) => {
     if (!value.spec.widget) return void 0;
@@ -11873,6 +12192,12 @@ function writeBack(view, dom, table) {
   writeDoc(view, { changes, userEvent: "input.table" });
   noteTableWrite(view, "cell", changes.length);
 }
+function stayInCallout(doc, tableFrom, pos, callout) {
+  if (!callout || tableFrom === 0) return null;
+  const depth = (l) => linePrefix(l).split(">").length - 1;
+  const below = pos <= doc.length ? doc.lineAt(pos).text : "";
+  return depth(below) < depth(doc.lineAt(tableFrom).text) ? tableFrom - 1 : null;
+}
 function besideTable(doc, tableFrom, pos) {
   const line = doc.lineAt(pos);
   if (!linePrefix(doc.lineAt(tableFrom).text).includes(">")) return line.from;
@@ -11883,9 +12208,10 @@ function cursorBesideTable(view, at) {
   const doc = view.state.doc;
   const head = view.state.selection.main.head;
   if (view.state.selection.ranges.length === 1 && head >= at.from - 1 && head <= at.to + 1) return;
-  const pos = at.to < doc.length ? besideTable(doc, at.from, at.to + 1) : at.from > 0 ? at.from - 1 : -1;
+  const below = at.to < doc.length ? besideTable(doc, at.from, at.to + 1) : at.from > 0 ? at.from - 1 : -1;
+  const pos = below >= 0 ? stayInCallout(doc, at.from, below, !!at.block?.callout) ?? below : -1;
   if (pos < 0) return;
-  view.dispatch({ selection: { anchor: pos }, annotations: import_state3.Transaction.addToHistory.of(false) });
+  view.dispatch({ selection: { anchor: pos }, annotations: import_state4.Transaction.addToHistory.of(false) });
 }
 function historyKeepingPlace(view, dom, cmd) {
   const snap = typeof view.scrollSnapshot === "function" ? view.scrollSnapshot() : null;
@@ -11904,6 +12230,78 @@ function indentAt(view, dom, dir) {
   const changes = diffText(doc.toString(), next.join("\n"));
   writeDoc(view, { changes, userEvent: "input.table" });
   noteTableWrite(view, dir > 0 ? "indent" : "outdent", changes.length);
+}
+function captionAt(view, dom, kind, on, text) {
+  const at = blockAt(view, dom);
+  if (!at) return;
+  const doc = view.state.doc;
+  const next = setCaption(docLines(doc), at.block, kind, on, text);
+  if (!next) return;
+  const newText = next.lines.join("\n");
+  const changes = diffText(doc.toString(), newText);
+  let selection;
+  if (next.select !== null) {
+    let off = 0;
+    for (let i = 0; i < next.select; i++) off += next.lines[i].length + 1;
+    selection = { anchor: off, head: off + next.lines[next.select].length };
+  } else cursorBesideTable(view, at);
+  writeDoc(view, { changes, selection, scrollIntoView: !!selection, userEvent: "input.table" });
+  noteTableWrite(view, `caption-${kind}-${on ? "on" : "off"}`, changes.length);
+  if (selection) view.focus();
+}
+function syncCaptions(tr) {
+  if (!tr.docChanged || tr.isUserEvent("input.table") || tr.isUserEvent("delete.table")) return tr;
+  const old = tr.startState.doc;
+  const lines = docLines(old);
+  const touches = (from, to) => {
+    let hit = false;
+    tr.changes.iterChangedRanges((fa, ta) => {
+      if (fa <= to && ta >= from) hit = true;
+    });
+    return hit;
+  };
+  const extra = [];
+  for (const b of findTables(lines)) {
+    if (!b.meta || b.metaLine === null || b.meta.title === void 0 && b.meta.note === void 0) continue;
+    const cap = captionLines(lines, b);
+    const meta = { ...b.meta };
+    let changed = false;
+    for (const kind of ["title", "note"]) {
+      const at = cap[kind];
+      if (at === null) continue;
+      const l = old.line(at + 1);
+      let lTo = l.to;
+      if (kind === "note") {
+        lTo = old.line(cap.noteEnd + 1).to;
+        if (cap.noteEnd + 2 <= old.lines && old.line(cap.noteEnd + 2).text.trim() === "") lTo = old.line(cap.noteEnd + 2).to;
+      }
+      if (!touches(l.from, lTo)) continue;
+      const nl = tr.newDoc.lineAt(tr.changes.mapPos(l.from, -1));
+      const last = tr.newDoc.lineAt(tr.changes.mapPos(lTo, 1)).number;
+      let h;
+      if (kind === "title") {
+        if (last !== nl.number) continue;
+        h = capHash(nl.text);
+      } else {
+        const ls = [nl.text];
+        for (let n = nl.number + 1; n <= last; n++) {
+          const t2 = tr.newDoc.line(n).text;
+          if (t2.trim() === "") break;
+          ls.push(t2);
+        }
+        h = capHashLines(ls);
+      }
+      if (h !== meta[kind]) {
+        meta[kind] = h;
+        changed = true;
+      }
+    }
+    if (!changed) continue;
+    const ml = old.line(b.metaLine + 1);
+    if (touches(ml.from, ml.to)) continue;
+    extra.push({ from: tr.changes.mapPos(ml.from, 1), to: tr.changes.mapPos(ml.to, -1), insert: metaLine(meta) });
+  }
+  return extra.length ? [tr, { changes: extra, sequential: true }] : tr;
 }
 function emptyBeside(block, line) {
   return block.quote ? blankLine(line) && line.includes(">") : line.trim() === "";
@@ -11928,7 +12326,8 @@ function leave(view, dom, where) {
   if (!at) return;
   const doc = view.state.doc;
   const pos = where === "above" ? Math.max(0, at.from - 1) : Math.min(doc.length, at.to + 1);
-  const anchor = where === "above" || at.block.quote && at.to < doc.length ? besideTable(doc, at.from, pos) : pos;
+  const stay = where === "escape" ? stayInCallout(doc, at.from, pos, !!at.block.callout) : null;
+  const anchor = stay ?? (where === "above" || at.block.quote && at.to < doc.length ? besideTable(doc, at.from, pos) : pos);
   view.dispatch({ selection: { anchor }, scrollIntoView: true });
   view.focus();
 }
@@ -11938,10 +12337,10 @@ function depthOf(indent) {
   return Math.round(w / 4);
 }
 function build2(state, factory, prev) {
-  if (!factory.enabled() || !state.field(import_obsidian6.editorLivePreviewField, false)) return import_view3.Decoration.none;
+  if (!factory.enabled() || !state.field(import_obsidian6.editorLivePreviewField, false)) return import_view4.Decoration.none;
   const doc = state.doc;
   const lines = docLines(doc);
-  const builder = new import_state3.RangeSetBuilder();
+  const builder = new import_state4.RangeSetBuilder();
   for (const b of findTables(lines, { quotes: true })) {
     const table = blockTable(lines, b);
     if (!table) continue;
@@ -11957,26 +12356,29 @@ function build2(state, factory, prev) {
       }
       return void 0;
     });
-    builder.add(from, to, import_view3.Decoration.replace({ block: true, widget: new TableWidget(table, source, factory, depthOf(/^[ \t]*/.exec(b.indent)[0]), b.quote, lastHeight) }));
+    const cap = canCaption(b) ? captionLines(lines, b) : { title: null, note: null, noteEnd: null };
+    if (cap.title !== null) builder.add(doc.line(cap.title + 1).from, doc.line(cap.title + 1).from, import_view4.Decoration.line({ class: "ggt-cap-title" }));
+    builder.add(from, to, import_view4.Decoration.replace({ block: true, widget: new TableWidget(table, source, factory, depthOf(/^[ \t]*/.exec(b.indent)[0]), b.quote, lastHeight, !!b.callout) }));
     if (b.metaLine !== null) {
       const m = doc.line(b.metaLine + 1);
-      builder.add(m.from, m.to, import_view3.Decoration.replace({ block: true }));
+      builder.add(m.from, m.to, import_view4.Decoration.replace({ block: true }));
     }
+    if (cap.note !== null) for (let n = cap.note; n <= cap.noteEnd; n++) builder.add(doc.line(n + 1).from, doc.line(n + 1).from, import_view4.Decoration.line({ class: "ggt-cap-note" }));
   }
   return builder.finish();
 }
 function livePreviewTables(factory) {
-  const field = import_state3.StateField.define({
+  const field = import_state4.StateField.define({
     create: (state) => build2(state, factory),
     update(deco, tr) {
       const lpChanged = tr.startState.field(import_obsidian6.editorLivePreviewField, false) !== tr.state.field(import_obsidian6.editorLivePreviewField, false);
       if (tr.docChanged || lpChanged) return build2(tr.state, factory, lpChanged ? void 0 : deco.map(tr.changes));
       return deco;
     },
-    provide: (f) => import_state3.Prec.highest(import_view3.EditorView.decorations.from(f))
+    provide: (f) => import_state4.Prec.highest(import_view4.EditorView.decorations.from(f))
   });
-  const keepCursorOut = import_state3.Prec.highest(
-    import_state3.EditorState.transactionFilter.of((tr) => {
+  const keepCursorOut = import_state4.Prec.highest(
+    import_state4.EditorState.transactionFilter.of((tr) => {
       if (!tr.selection && !tr.docChanged) return tr;
       const deco = tr.state.field(field, false);
       if (!deco || deco.size === 0) return tr;
@@ -11986,7 +12388,7 @@ function livePreviewTables(factory) {
       const pointer = !tr.docChanged && tr.isUserEvent("select.pointer");
       let reveal = null;
       const main = tr.state.selection.main;
-      if (!tr.docChanged && !main.empty && !tr.annotation(import_state3.Transaction.userEvent)) {
+      if (!tr.docChanged && !main.empty && !tr.annotation(import_state4.Transaction.userEvent)) {
         deco.between(main.from, main.from, (from, to, value) => {
           if (value.spec.widget && main.from >= from && main.to <= to) {
             reveal = { tableFrom: from, from: main.from, to: main.to };
@@ -12001,11 +12403,13 @@ function livePreviewTables(factory) {
         const out = (pos) => {
           let res = pos;
           let back = false;
+          let callout = false;
           for (let guard = 0; guard < 8; guard++) {
             let hit = null;
-            deco.between(res, res, (from, to) => {
+            deco.between(res, res, (from, to, value) => {
               if (res >= from && res <= to) {
-                hit = { from, to };
+                const w = value.spec.widget;
+                hit = { from, to, callout: w instanceof TableWidget && w.callout };
                 return false;
               }
               return void 0;
@@ -12013,9 +12417,14 @@ function livePreviewTables(factory) {
             if (!hit) break;
             const h = hit;
             moved = true;
-            if (!back && h.to < doc.length) res = besideTable(doc, h.from, h.to + 1);
+            callout || (callout = h.callout);
+            const inside = !back && h.to < doc.length ? stayInCallout(doc, h.from, h.to + 1, callout) : null;
+            if (inside !== null) {
+              back = true;
+              res = inside;
+            } else if (!back && h.to < doc.length) res = besideTable(doc, h.from, h.to + 1);
             else {
-              if (!back && pointer && r.empty && pos >= h.from) {
+              if (!back && pointer && r.empty && pos >= h.from && !callout) {
                 append = true;
                 return doc.length + 1;
               }
@@ -12028,7 +12437,7 @@ function livePreviewTables(factory) {
         };
         head = out(head);
         anchor = r.empty ? head : out(anchor);
-        return import_state3.EditorSelection.range(anchor, head);
+        return import_state4.EditorSelection.range(anchor, head);
       });
       if (!moved) return tr;
       const scroll = [];
@@ -12044,21 +12453,21 @@ function livePreviewTables(factory) {
       if (append) {
         return {
           changes: { from: doc.length, insert: "\n" },
-          selection: import_state3.EditorSelection.create(ranges, tr.state.selection.mainIndex),
+          selection: import_state4.EditorSelection.create(ranges, tr.state.selection.mainIndex),
           effects: [...tr.effects, ...scroll],
-          annotations: [import_state3.Transaction.userEvent.of("input.table")]
+          annotations: [import_state4.Transaction.userEvent.of("input.table")]
         };
       }
       return {
         changes: tr.changes,
-        selection: import_state3.EditorSelection.create(ranges, tr.state.selection.mainIndex),
+        selection: import_state4.EditorSelection.create(ranges, tr.state.selection.mainIndex),
         effects: reveal ? [...tr.effects, revealEffect.of(reveal), ...scroll] : [...tr.effects, ...scroll],
-        annotations: tr.annotation(import_state3.Transaction.userEvent) ? [import_state3.Transaction.userEvent.of(tr.annotation(import_state3.Transaction.userEvent))] : []
+        annotations: tr.annotation(import_state4.Transaction.userEvent) ? [import_state4.Transaction.userEvent.of(tr.annotation(import_state4.Transaction.userEvent))] : []
       };
     })
   );
-  const blockReformat = import_state3.Prec.highest(
-    import_state3.EditorState.transactionFilter.of((tr) => {
+  const blockReformat = import_state4.Prec.highest(
+    import_state4.EditorState.transactionFilter.of((tr) => {
       if (!tr.docChanged || tr.isUserEvent("input.table") || tr.isUserEvent("undo") || tr.isUserEvent("redo")) return tr;
       const deco = tr.startState.field(field, false);
       if (!deco || deco.size === 0) return tr;
@@ -12089,24 +12498,24 @@ function livePreviewTables(factory) {
       return tr;
     })
   );
-  let shown = "";
+  let shown2 = "";
   let fromBar = false;
   clearSearchMark();
-  const revealListener = import_view3.EditorView.updateListener.of((u) => {
+  const revealListener = import_view4.EditorView.updateListener.of((u) => {
     let hit = null;
     for (const tr of u.transactions) for (const e of tr.effects) if (e.is(revealEffect)) hit = e.value;
     const bar = findBarOpen(u.view);
     if (!hit) hit = findBarMatch(u.view, u.state.field(field, false));
     if (!hit) {
-      if (shown && (u.selectionSet || u.docChanged || bar || fromBar)) {
-        shown = "";
+      if (shown2 && (u.selectionSet || u.docChanged || bar || fromBar)) {
+        shown2 = "";
         clearSearchMark();
       }
       return;
     }
     const key = `${hit.from}:${hit.to}`;
-    if (key === shown && !u.docChanged) return;
-    shown = key;
+    if (key === shown2 && !u.docChanged) return;
+    shown2 = key;
     fromBar = bar;
     const where = cellOfRange(u.state.doc, hit.tableFrom, hit.from, hit.to);
     if (!where) return;
@@ -12124,7 +12533,7 @@ function livePreviewTables(factory) {
       wrap?.ggtEditor?.showMatch(where.r, where.c, where.text, where.k);
     });
   });
-  const rowListener = import_view3.EditorView.updateListener.of((u) => {
+  const rowListener = import_view4.EditorView.updateListener.of((u) => {
     let hit = null;
     for (const tr of u.transactions) for (const e of tr.effects) if (e.is(rowEffect)) hit = e.value;
     if (!hit) return;
@@ -12135,11 +12544,11 @@ function livePreviewTables(factory) {
     const view = u.view;
     view.dom.win.requestAnimationFrame(() => {
       if (scrollRowIntoView(view, tableFrom, r)) return;
-      view.dispatch({ effects: import_view3.EditorView.scrollIntoView(tableFrom, { y: "start" }) });
+      view.dispatch({ effects: import_view4.EditorView.scrollIntoView(tableFrom, { y: "start" }) });
       view.dom.win.requestAnimationFrame(() => view.dom.win.requestAnimationFrame(() => scrollRowIntoView(view, tableFrom, r)));
     });
   });
-  const nativeCellListener = import_view3.EditorView.updateListener.of((u) => {
+  const nativeCellListener = import_view4.EditorView.updateListener.of((u) => {
     const deco = u.state.field(field, false);
     if (!deco || deco.size === 0) return;
     const native = u.state.field(import_obsidian6.editorInfoField, false)?.editor?.editorComponent;
@@ -12154,7 +12563,11 @@ function livePreviewTables(factory) {
       }
     });
   });
-  return [field, keepCursorOut, blockReformat, revealListener, rowListener, nativeCellListener];
+  const captionSync = import_state4.EditorState.transactionFilter.of((tr) => factory.enabled() ? syncCaptions(tr) : tr);
+  const capAlign = import_view4.EditorView.updateListener.of((u) => {
+    if (factory.enabled() && (u.docChanged || u.geometryChanged || u.viewportChanged)) queueAlign(u.view.contentDOM);
+  });
+  return [field, keepCursorOut, blockReformat, revealListener, rowListener, nativeCellListener, captionSync, capInsetField, capAlign];
 }
 function parseAt(doc, from, to) {
   const a = doc.lineAt(Math.max(0, Math.min(from, doc.length))).number;
@@ -12257,6 +12670,30 @@ async function sectionText(app, ctx, text) {
   const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
   return file instanceof import_obsidian7.TFile ? app.vault.cachedRead(file) : "";
 }
+var mayHaveCaption = (text) => text.includes('"title":"') || text.includes('"note":"');
+function markCaption(el, lines, lineStart) {
+  for (const b of findTables(lines)) {
+    if (!canCaption(b) || b.start - 2 > lineStart + 1) continue;
+    const c = captionLines(lines, b);
+    if (c.title === lineStart) el.addClass("ggt-cap-title");
+    if (c.note === lineStart) el.addClass("ggt-cap-note");
+    if (c.title === lineStart || c.note === lineStart) queueAlignAttached(el);
+  }
+}
+function markExportCaption(root, tableEl, lines, block) {
+  if (!canCaption(block)) return;
+  const c = captionLines(lines, block);
+  if (c.title === null && c.note === null) return;
+  let top = tableEl;
+  while (top.parentElement && top.parentElement !== root) top = top.parentElement;
+  const same = (e, line, end = line) => !!e && squash2(e.textContent ?? "") === plainText(lines.slice(line, end + 1).join(""));
+  if (c.title !== null && same(top.previousElementSibling, c.title)) top.previousElementSibling.addClass("ggt-cap-title");
+  if (c.note !== null) {
+    let n = top.nextElementSibling;
+    while (n && !n.textContent?.trim() && !n.querySelector("img, table")) n = n.nextElementSibling;
+    if (same(n, c.note, c.noteEnd)) n.addClass("ggt-cap-note");
+  }
+}
 function domSize(tableEl) {
   const rows = Array.from(tableEl.rows);
   return [rows.length, rows[0]?.cells.length ?? 0];
@@ -12264,7 +12701,7 @@ function domSize(tableEl) {
 async function exportProcessor(app, factory, el, ctx, strict = false) {
   const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
   if (!(file instanceof import_obsidian7.TFile)) return;
-  const tables = Array.from(el.querySelectorAll("table")).filter((t2) => !t2.closest(`blockquote, ${OTHERS}`));
+  const tables = Array.from(el.querySelectorAll("table")).filter((t2) => !t2.closest(`blockquote, .callout, ${OTHERS}`));
   if (!el.querySelector("table")) return;
   const lines = (await app.vault.cachedRead(file)).split("\n");
   const quoted = pairQuotes(el, lines, findTables(lines, { quotes: true }));
@@ -12273,6 +12710,7 @@ async function exportProcessor(app, factory, el, ctx, strict = false) {
   const local = [];
   const sized = [];
   const pairs2 = [];
+  const caps = mayHaveCaption(lines.join("\n"));
   let bi = 0;
   for (const tableEl of tables) {
     const [rows, cols] = domSize(tableEl);
@@ -12290,6 +12728,7 @@ async function exportProcessor(app, factory, el, ctx, strict = false) {
       continue;
     }
     bi = hit + 1;
+    if (caps) markExportCaption(el, tableEl, lines, blocks[hit]);
     pairs2.push([tableEl, table]);
   }
   for (const [tableEl, block] of quoted) pairs2.push([tableEl, blockTable(lines, block)]);
@@ -12347,9 +12786,9 @@ function headerLooksSame(tableEl, table) {
   const head = tableEl.rows[0];
   if (!head) return false;
   return Array.from(head.cells).every((cell, c) => {
-    const shown = squash2(cell.textContent ?? "");
-    if (!shown || cell.querySelector(".math, img, .internal-embed, a")) return true;
-    return squash2(table.cells[0]?.[c] ?? "").includes(shown);
+    const shown2 = squash2(cell.textContent ?? "");
+    if (!shown2 || cell.querySelector(".math, img, .internal-embed, a")) return true;
+    return squash2(table.cells[0]?.[c] ?? "").includes(shown2);
   });
 }
 function plainText(s) {
@@ -12367,12 +12806,12 @@ function looksSame(tableEl, table) {
 }
 function quoteDepthOf(tableEl, root) {
   let n = 0;
-  for (let p = tableEl.parentElement; p && p !== root.parentElement; p = p.parentElement) if (p.tagName === "BLOCKQUOTE") n++;
+  for (let p = tableEl.parentElement; p && p !== root.parentElement; p = p.parentElement) if (p.tagName === "BLOCKQUOTE" || p.classList.contains("callout")) n++;
   return n;
 }
-var OTHERS = ".ggt, .callout, .internal-embed, .markdown-embed";
+var OTHERS = ".ggt, .internal-embed, .markdown-embed";
 function pairQuotes(root, lines, blocks) {
-  const tables = Array.from(root.querySelectorAll("blockquote table")).filter((t2) => !t2.closest(OTHERS));
+  const tables = Array.from(root.querySelectorAll("blockquote table, .callout table")).filter((t2) => !t2.closest(OTHERS));
   if (!tables.length) return [];
   const depths = new Map(tables.map((t2) => [t2, quoteDepthOf(t2, root)]));
   const found = blocks.flatMap((block) => {
@@ -12403,6 +12842,10 @@ function queueDetached(app, factory, el, ctx) {
           if (!roots.has(root)) roots.set(root, c);
           continue;
         }
+        if (sec.closest(".cm-callout")) {
+          liveCallout(app, factory, sec, c);
+          continue;
+        }
         const host = offPageHost(sec);
         if (host && !hosts.has(host)) hosts.set(host, c);
       }
@@ -12414,6 +12857,53 @@ function queueDetached(app, factory, el, ctx) {
     }, 0);
   });
   return detachedDone;
+}
+function liveCallout(app, factory, sec, ctx) {
+  const box = sec.closest(".cm-callout");
+  let view = null;
+  app.workspace.iterateAllLeaves((leaf) => {
+    const cm = leaf.view instanceof import_obsidian7.MarkdownView ? leaf.view.editor.cm : void 0;
+    if (box && cm?.contentDOM.contains(box)) view = cm;
+  });
+  const ev = view;
+  if (!box || !ev) return;
+  const doc = ev.state.doc;
+  let start;
+  try {
+    start = doc.lineAt(ev.posAtDOM(box)).number - 1;
+  } catch {
+    return;
+  }
+  const lines = doc.toString().split("\n");
+  let end = start + 1;
+  while (end < lines.length && linePrefix(lines[end]).includes(">")) end++;
+  const blocks = findTables(lines, { quotes: true }).filter((b) => b.callout && b.start > start && b.start < end);
+  for (const [tableEl, block] of pairQuotes(sec, lines, blocks)) {
+    const table = blockTable(lines, block);
+    if (!table) continue;
+    const holder = createDiv({ cls: "ggt-reading" });
+    tableEl.replaceWith(holder);
+    const child = new TableChild(holder);
+    child.original = tableEl;
+    markWrap(child, holder);
+    ctx.addChild(child);
+    const editor = new TableEditor(holder, table, factory.host(ctx.sourcePath, child, { onChange: () => {
+    }, readonly: true }));
+    child.editor = editor;
+    factory.style(editor.root);
+    holder.addEventListener(
+      "mousedown",
+      (e) => {
+        if (e.button !== 0) return;
+        const at = doc.line(block.start).to;
+        if (at > ev.state.doc.length) return;
+        e.preventDefault();
+        ev.dispatch({ selection: { anchor: at } });
+        ev.focus();
+      },
+      true
+    );
+  }
 }
 function offPageHost(el) {
   const body = el.doc.body;
@@ -12428,7 +12918,7 @@ async function patchOffPage(app, host, ctx) {
   const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
   if (!(file instanceof import_obsidian7.TFile)) return;
   const tables = Array.from(host.querySelectorAll("table")).filter(
-    (t2) => !t2.closest(`blockquote, ${OTHERS}`) && !t2.dataset.ggtPatched
+    (t2) => !t2.closest(`blockquote, .callout, ${OTHERS}`) && !t2.dataset.ggtPatched
   );
   if (!host.querySelector("table")) return;
   const lines = (await app.vault.cachedRead(file)).split("\n");
@@ -12489,6 +12979,31 @@ function fitStoredWidths(root, stored) {
   const total = widths2.reduce((a, b) => a + b, 0);
   applyFit(tableEl, cols, widths2, total);
 }
+var mounted = /* @__PURE__ */ new WeakMap();
+var sameCells = (a, b) => JSON.stringify([a.cells, a.align]) === JSON.stringify([b.cells, b.align]);
+function refreshAbove(el, lines, lineStart, lineEnd) {
+  const block = findTables(lines, { quotes: true }).find((b) => b.metaLine !== null && b.metaLine >= lineStart && b.metaLine <= lineEnd && b.start < lineStart);
+  const table = block && blockTable(lines, block);
+  if (!table) return;
+  const run = (tries) => {
+    if (!el.isConnected) {
+      if (tries > 0) window.requestAnimationFrame(() => run(tries - 1));
+      return;
+    }
+    for (let s = el.previousElementSibling; s; s = s.previousElementSibling) {
+      const holders = Array.from(s.querySelectorAll(".ggt-reading")).reverse();
+      for (const h of holders) {
+        const editor = mounted.get(h);
+        if (editor && sameCells(editor.getTable(), table)) {
+          editor.update(table);
+          return;
+        }
+      }
+      if (holders.length || s.querySelector("table")) return;
+    }
+  };
+  run(10);
+}
 function readingProcessor(app, factory) {
   return async (el, ctx) => {
     if (!factory.enabled()) return;
@@ -12505,8 +13020,12 @@ function readingProcessor(app, factory) {
     const text = info.text || await sectionText(app, ctx, info.text);
     if (!text) return;
     const lines = text.split("\n");
+    if (mayHaveCaption(text)) markCaption(el, lines, info.lineStart);
     const blocks = findTables(lines, { quotes: true }).filter((b) => b.start >= info.lineStart && b.start <= info.lineEnd);
-    if (!blocks.length) return;
+    if (!blocks.length) {
+      if (text.includes("gogoga-table")) refreshAbove(el, lines, info.lineStart, info.lineEnd);
+      return;
+    }
     const native = blocks.filter((b) => !b.quote && (!b.indent || lines[b.start - 1]?.trim() === ""));
     const tables = Array.from(el.querySelectorAll("table")).filter((t2) => !t2.closest("blockquote, .callout"));
     const slots = [];
@@ -12604,6 +13123,7 @@ function readingProcessor(app, factory) {
         }
       }));
       child.editor = editor;
+      mounted.set(holder, editor);
       factory.style(editor.root);
       child.register(factory.attach(editor));
     }
@@ -12977,13 +13497,13 @@ function createDiag(app, plugin, src) {
     };
   };
   let diag = null;
-  const shown = /* @__PURE__ */ new Map();
+  const shown2 = /* @__PURE__ */ new Map();
   diag = new Diag(src, key, env, (inc, before) => {
     const loud = inc.reason === "damage" || inc.reason === "conflict" || inc.origin === "external" && (inc.reason === "empty" || inc.reason === "shrink");
     if (!loud || !diag?.config().notify) return;
-    const last = shown.get(inc.file) ?? 0;
+    const last = shown2.get(inc.file) ?? 0;
     if (Date.now() - last < 6e4) return;
-    shown.set(inc.file, Date.now());
+    shown2.set(inc.file, Date.now());
     incidentNotice(app, plugin, inc, before, diag);
   });
   const mine = (stack) => !!stack && stack.includes(`plugin:${plugin.manifest.id}`);
@@ -13437,6 +13957,34 @@ function showUpdateNotice(plugin, opts, version, notes) {
 // src/whatsnew-data.ts
 var WHATS_NEW = [
   {
+    "version": "0.43.0",
+    "date": "2026-12-07",
+    "zh": "### \u65B0\u589E\n- \u8868\u6CE8\u53EF\u4EE5\u5199\u591A\u884C\uFF08\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u8868\u683C\u4E0B\u9762\u7D27\u6328\u7740\u7684\u4E00\u6574\u6BB5\u90FD\u7B97\u8868\u6CE8\uFF0C\u4E0D\u7528\u518D\u624B\u5199 `<br>`\uFF0C\u5728\u8868\u6CE8\u672B\u5C3E\u56DE\u8F66\u63A5\u7740\u5199\u5C31\u884C\uFF1B\u7A7A\u4E00\u884C\u518D\u5199\u5C31\u662F\u666E\u901A\u6B63\u6587\u3002\u53BB\u6389\u8868\u6CE8\u65F6\u6574\u6BB5\u4E00\u8D77\u5220\u3002\u8001\u7B14\u8BB0\u91CC\u8868\u6CE8\u4E0B\u9762\u7D27\u8D34\u7740\u522B\u7684\u5B57\u7684\uFF0C\u7167\u65E7\u53EA\u628A\u7B2C\u4E00\u884C\u5F53\u8868\u6CE8\u3002\n\n### \u53D8\u66F4\n- \u5F00\u4E86\u300C\u8868\u683C\u5C45\u4E2D\u300D\u65F6\uFF0C\u8868\u6807\u9898\u3001\u8868\u6CE8\u8DDF\u7740\u8868\u683C\u7684\u5DE6\u53F3\u8FB9\u6846\u5BF9\u9F50\uFF0C\u4E0D\u518D\u8D34\u7740\u9875\u9762\u5DE6\u8FB9\uFF1B\u957F\u7684\u8868\u6CE8\u5728\u8868\u683C\u53F3\u8FB9\u6846\u5904\u6362\u884C\uFF08\u7528\u6237\u53CD\u9988\uFF09\u3002\u5B9E\u65F6\u9884\u89C8\u3001\u9605\u8BFB\u89C6\u56FE\u90FD\u4E00\u6837\uFF0C\u62D6\u5217\u5BBD\u3001\u6539\u7A97\u53E3\u5BBD\u5EA6\u540E\u4E5F\u8DDF\u7740\u53D8\u3002\n\n### \u4FEE\u590D\n- \u5728\u5B9E\u65F6\u9884\u89C8\u91CC\u6539\u4E86\u5217\u5BBD\u3001\u6807\u7B7E\u989C\u8272\u540E\uFF0C\u9605\u8BFB\u89C6\u56FE\u8FD8\u663E\u793A\u6539\u4E4B\u524D\u7684\u5217\u5BBD\u548C\u989C\u8272\uFF08\u6807\u7B7E\u4F1A\u88AB\u622A\u6389\uFF09\uFF0C\u8981\u91CD\u65B0\u6253\u5F00\u7B14\u8BB0\u624D\u5BF9\uFF08[#32](https://github.com/JackWeiGogoga/gogoga-table/issues/32)\uFF09\u3002\n- \u683C\u5B50\u91CC\u6362\u884C\u540E\u5728\u884C\u9996\u6253\u7684\u7A7A\u683C\uFF0C\u663E\u793A\u65F6\u88AB\u541E\u6389\u4E86\uFF1B\u73B0\u5728\u7167\u539F\u6837\u663E\u793A\uFF08\u7528\u6237\u53CD\u9988\uFF09\u3002\u5217\u8868\u3001\u5F15\u7528\u3001\u4EE3\u7801\u91CC\u7684\u7F29\u8FDB\u4E0D\u53D7\u5F71\u54CD\u3002",
+    "en": "### Added\n- Table notes can span several lines (user feedback). The note is now the whole paragraph right below the table, so instead of typing `<br>` you can press Enter at the end of the note and keep writing; an empty line starts ordinary text again. Removing the note removes all of its lines. Older notes with text right below them keep treating only the first line as the note.\n\n### Changed\n- With **Center tables** on, the table title and note line up with the table's left and right borders instead of the page edge, and long notes wrap at the table's right border (user feedback). This works in Live Preview and reading view, and follows the table when you resize columns or the window.\n\n### Fixed\n- After changing column widths or label colors in Live Preview, reading view kept showing the old widths and colors until the note was reopened, so labels could be cut off ([#32](https://github.com/JackWeiGogoga/gogoga-table/issues/32)).\n- Spaces at the start of a line inside a cell (after a line break) were dropped when the cell was displayed; they now show as typed (user feedback). List items, quotes and code keep their usual indentation."
+  },
+  {
+    "version": "0.42.0",
+    "date": "2026-12-07",
+    "zh": "### \u65B0\u589E\n- \u8BBE\u7F6E\u300C\u8868\u5934\u6587\u5B57\u52A0\u7C97\u300D\uFF08\u9ED8\u8BA4\u5F00\uFF09\uFF1A\u5173\u6389\u540E\u8868\u5934\u884C\u548C\u8BBE\u6210\u8868\u5934\u7684\u7B2C\u4E00\u5217\u7528\u5E38\u89C4\u5B57\u91CD\uFF0C\u8868\u5934\u5E95\u8272\u7167\u65E7\uFF1B\u5728\u8868\u5934\u91CC\u81EA\u5DF1\u52A0\u4E86\u7C97\u4F53\u7684\u5B57\u8FD8\u662F\u7C97\u7684\uFF08\u7528\u6237\u53CD\u9988\uFF09\u3002\n\n### \u53D8\u66F4\n- \u88C5\u4E86 gogoga Image \u5E76\u5F00\u7740\u5B83\u7684\u300C\u63A5\u7BA1\u7C98\u8D34\u300D\u65F6\uFF0C\u5728\u8868\u683C\u683C\u5B50\u91CC\u7C98\u8D34\u7684\u56FE\u7247\u6309 gogoga Image \u7684\u6587\u4EF6\u540D\u6A21\u677F\u3001\u683C\u5F0F\u548C\u6587\u4EF6\u5939\u4FDD\u5B58\uFF0C\u4E0D\u518D\u53EB\u300CPasted image \u2026\u300D\u3002\u9700\u8981 gogoga Image 0.10.0 \u53CA\u4EE5\u4E0A\uFF08\u7528\u6237\u53CD\u9988\uFF09\u3002",
+    "en": `### Added
+- **Bold header text** setting (on by default). Turn it off for regular-weight text in header rows and in a first column set as a header; the header background stays, and text you made bold yourself stays bold (user feedback).
+
+### Changed
+- With gogoga Image installed and its paste handling on, images pasted into table cells are saved with gogoga Image's file name template, format and folder instead of "Pasted image \u2026". Needs gogoga Image 0.10.0 or later (user feedback).`
+  },
+  {
+    "version": "0.41.0",
+    "date": "2026-12-07",
+    "zh": "### \u65B0\u589E\n- \u8868\u6807\u9898\u548C\u8868\u6CE8\uFF08\u7528\u6237\u53CD\u9988\uFF09\u3002\u8868\u683C\u83DC\u5355\u300C\u8868\u5934\u884C\u6570\u300D\u540E\u9762\u70B9\u300C\u8868\u6807\u9898\u300D\u5728\u8868\u683C\u4E0A\u9762\u52A0\u4E00\u884C\uFF08\u4E2D\u95F4\u7A7A\u4E00\u884C\uFF09\uFF0C\u70B9\u300C\u8868\u6CE8\u300D\u5728\u8868\u683C\u4E0B\u9762\u52A0\u4E00\u884C\uFF0C\u9009\u4E2D\u5360\u4F4D\u6587\u5B57\u76F4\u63A5\u6253\u5B57\u6362\u6389\u3002\u90FD\u662F\u7B14\u8BB0\u91CC\u7684\u666E\u901A\u4E00\u884C\u5B57\uFF0C\u5173\u6389\u63D2\u4EF6\u3001\u7528\u522B\u7684\u8F6F\u4EF6\u6253\u5F00\u4E5F\u770B\u5F97\u5230\u3002\u5B9E\u65F6\u9884\u89C8\u3001\u9605\u8BFB\u89C6\u56FE\u548C\u5BFC\u51FA PDF \u91CC\u6807\u9898\u52A0\u7C97\u3001\u8868\u6CE8\u662F\u5C0F\u4E00\u53F7\u7684\u7070\u5B57\u3002\u50CF\u666E\u901A\u6587\u5B57\u4E00\u6837\u6539\uFF1B\u518D\u70B9\u4E00\u4E0B\u300C\u8868\u6807\u9898\u300D\u300C\u8868\u6CE8\u300D\u5C31\u8FDE\u540C\u90A3\u4E00\u884C\u5220\u6389\u3002\u53EA\u7BA1\u9876\u683C\u7684\u8868\u683C\uFF08\u5217\u8868\u3001\u5F15\u7528\u3001callout \u91CC\u7684\u4E0D\u7BA1\uFF09\u3002\u90A3\u4E00\u884C\u88AB\u5220\u6389\u6216\u6362\u6210\u522B\u7684\u6BB5\u843D\u65F6\uFF0C\u90A3\u6BB5\u5B57\u4E0D\u4F1A\u88AB\u5F53\u6210\u6807\u9898\u3001\u8868\u6CE8\uFF0C\u53BB\u6389\u65F6\u4E5F\u4E0D\u4F1A\u5220\u5B83\u3002",
+    "en": "### Added\n- Table titles and notes (user feedback). In the table menu, next to **Header rows**, click **Title** to put a line above the table (with an empty line in between) or **Note** to put one right below it; type over the selected placeholder. Both are plain lines in your note, so they still show without the plugin or in other apps. The title is shown in bold and the note in smaller, muted text in Live Preview, reading view and PDF export. Edit them like any text; click **Title** / **Note** again to delete that line. Only tables at the top level of a note (not in lists, quotes or callouts). If the line is deleted or replaced by other text, that text is never treated as a title or note, and removing never deletes it."
+  },
+  {
+    "version": "0.40.0",
+    "date": "2026-12-06",
+    "zh": "### \u65B0\u589E\n- callout \u91CC\u7684\u8868\u683C\u4E5F\u7531\u63D2\u4EF6\u63A5\u7BA1\u4E86\uFF08\u7528\u6237\u53CD\u9988\uFF09\u3002\u5149\u6807\u5728 callout \u5916\u9762\u65F6\uFF0Ccallout \u7167\u5E38\u663E\u793A\uFF0C\u91CC\u9762\u7684\u8868\u683C\u5E26\u7740\u5408\u5E76\u5355\u5143\u683C\u3001\u989C\u8272\u548C\u5217\u5BBD\uFF1B\u70B9\u8FDB callout \u5C31\u80FD\u50CF\u522B\u7684\u8868\u683C\u4E00\u6837\u7F16\u8F91\uFF0C\u5728\u8868\u683C\u91CC\u64CD\u4F5C\u65F6 callout \u4E0D\u4F1A\u6536\u8D77\u6765\u3002\u9605\u8BFB\u6A21\u5F0F\u548C\u5BFC\u51FA\u4E5F\u4F1A\u663E\u793A\u8FD9\u4E9B\u6548\u679C\u3002\u8868\u683C\u53EF\u4EE5\u7D27\u8DDF\u5728 callout \u6807\u9898\u4E0B\u9762\u3002",
+    "en": "### Added\n- Tables in callouts are now handled by the plugin too (user feedback). With the cursor outside the callout, Obsidian shows the callout as usual and the table inside it shows merged cells, colors and column widths. Click the callout to edit it: the table can be edited like any other, and the callout stays open while you work in the table. Reading view and exports show them too. A table can sit right under the callout title."
+  },
+  {
     "version": "0.39.1",
     "date": "2026-12-06",
     "zh": "### \u4FEE\u590D\n- \u6570\u5B57\u5217\u7684\u5C0F\u6570\u4F4D\u6539\u5C0F\uFF08\u6BD4\u5982\u4ECE 3 \u4F4D\u6539\u6210 1 \u4F4D\uFF09\u540E\u6CA1\u6709\u53D8\u5316\uFF1A\u4E4B\u524D\u8865\u4E0A\u7684 0 \u8FD8\u7559\u7740\u3002\u73B0\u5728\u591A\u8865\u7684 0 \u4F1A\u6309\u65B0\u7684\u4F4D\u6570\u53BB\u6389\uFF1B\u81EA\u5DF1\u8F93\u5165\u7684\u6570\u5B57\u4E0D\u4F1A\u88AB\u56DB\u820D\u4E94\u5165\u6389\u3002\n- \u7528 Cupertino \u8FD9\u7C7B\u628A\u8868\u683C\u5B57\u53F7\u5199\u6210\u76F8\u5BF9\u5927\u5C0F\u7684\u4E3B\u9898\u65F6\uFF0C\u9605\u8BFB\u89C6\u56FE\u91CC\u8868\u683C\u7684\u5B57\u6BD4\u5B9E\u65F6\u9884\u89C8\u5C0F\u4E00\u53F7\u3001\u8868\u683C\u7A84\u4E00\u622A\uFF0C\u5207\u6362\u89C6\u56FE\u65F6\u8868\u683C\u4F1A\u53D8\u5BBD\u53D8\u7A84\u3002\u73B0\u5728\u4E24\u4E2A\u89C6\u56FE\u5B57\u53F7\u4E00\u6837\u3002",
@@ -13471,30 +14019,6 @@ var WHATS_NEW = [
     "date": "2026-12-04",
     "zh": "### \u65B0\u589E\n- \u5217\u5BBD\u53EF\u4EE5\u8BBE\u6210\u5177\u4F53\u7684\u6570\u503C\u4E86\uFF08\u7FA4\u53CB\u53CD\u9988\uFF1A\u60F3\u6309\u7535\u8111\u548C\u624B\u673A\u7684\u5C4F\u5E55\u5B9A\u4E00\u4E2A\u5408\u9002\u7684\u5BBD\u5EA6\uFF09\u3002\u5217\u83DC\u5355\u91CC\u7684\u300C\u8BBE\u7F6E\u5217\u5BBD\u2026\u300D\u5F39\u51FA\u8F93\u5165\u6846\uFF0C\u586B\u50CF\u7D20\u6570\uFF0840\uFF5E2000\uFF09\uFF0C\u56DE\u8F66\u6216\u70B9\u786E\u5B9A\uFF1B\u9009\u4E2D\u4E00\u7247\u8DE8\u51E0\u5217\u65F6\uFF0C\u53F3\u952E\u83DC\u5355\u91CC\u7684\u300C\u8BBE\u7F6E\u5217\u5BBD\u2026\u300D\u628A\u8FD9\u51E0\u5217\u8BBE\u6210\u4E00\u6837\u5BBD\u3002\n\n### \u4FEE\u590D\n- Minimal\u3001Border \u7B49\u4E3B\u9898\u4E0B\uFF0C\u8868\u683C\u5BBD\u5EA6\u88AB\u9650\u5236\u5728\u6B63\u6587\u5BBD\u5EA6\u91CC\uFF0C\u62D6\u5BBD\u7684\u5217\u88AB\u6324\u7A84\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u8FD9\u4E9B\u4E3B\u9898\u7ED9\u7B14\u8BB0\u91CC\u6240\u6709\u8868\u683C\u90FD\u8BBE\u4E86\u6700\u5927\u5BBD\u5EA6\uFF0C\u73B0\u5728\u63D2\u4EF6\u7684\u8868\u683C\u4E0D\u53D7\u5B83\u5F71\u54CD\uFF0C\u548C\u9ED8\u8BA4\u4E3B\u9898\u4E00\u6837\u80FD\u6BD4\u6B63\u6587\u5BBD\u3001\u5DE6\u53F3\u6ED1\u52A8\u770B\u3002\n- \u683C\u5B50\u91CC\u5217\u8868\u540E\u9762\u7A7A\u4E00\u884C\u518D\u5199\u9876\u683C\u7684\u6587\u5B57\uFF0C\u663E\u793A\u65F6\u8FD9\u6BB5\u6587\u5B57\u4F1A\u7F29\u8FDB\u5230\u5217\u8868\u6700\u540E\u4E00\u9879\u91CC\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u73B0\u5728\u548C\u7F16\u8F91\u65F6\u4E00\u6837\u9876\u683C\u663E\u793A\uFF0C\u4E2D\u95F4\u7684\u7A7A\u884C\u7167\u6837\u4FDD\u7559\u3002",
     "en": "### Added\n- Column widths can be set to an exact number (user feedback: to pick a width that suits both desktop and phone screens). **Set column width\u2026** in the column menu opens a box where you enter pixels (40\u20132000) and press Enter or click OK; with a selection spanning several columns, **Set column width\u2026** in the right-click menu gives them all the same width.\n\n### Fixed\n- With themes such as Minimal and Border, tables were held to the width of the text and widened columns got squeezed (user feedback). These themes cap the width of every table in a note; the plugin's tables are no longer affected and can be wider than the text with sideways scrolling, as with the default theme.\n- In a cell, text written flush left after a list and a blank line was shown indented into the last list item (user feedback). It now shows flush left as it does while editing, and the blank line is kept."
-  },
-  {
-    "version": "0.35.0",
-    "date": "2026-12-04",
-    "zh": "### \u65B0\u589E\n- \u8868\u683C\u53EF\u4EE5\u5168\u5C4F\u67E5\u770B\u4E86\uFF08#26\uFF09\u3002\u9F20\u6807\u79FB\u5230\u8868\u683C\u4E0A\uFF0C\u53F3\u4E0A\u89D2\u51FA\u73B0\u653E\u5927\u6309\u94AE\uFF0C\u70B9\u5F00\u540E\u7B14\u8BB0\u4E0A\u9762\u5F39\u51FA\u4E00\u4E2A\u51E0\u4E4E\u548C\u7A97\u53E3\u4E00\u6837\u5927\u7684\u5F39\u7A97\uFF08\u624B\u673A\u4E0A\u94FA\u6EE1\u5C4F\u5E55\uFF09\uFF0C\u8FD9\u5F20\u8868\u5728\u91CC\u9762\u94FA\u5F00\uFF0C\u5BBD\u8868\u683C\u4E0D\u7528\u5728\u7B14\u8BB0\u91CC\u6A2A\u7740\u6EDA\uFF1B\u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u7684\u7B2C\u4E00\u9879\u300C\u5168\u5C4F\u67E5\u770B\u300D\u4E5F\u80FD\u6253\u5F00\u3002\u5F39\u7A97\u91CC\u7167\u6837\u80FD\u6539\uFF0C\u6539\u52A8\u76F4\u63A5\u5199\u56DE\u7B14\u8BB0\uFF1B\u9605\u8BFB\u89C6\u56FE\u91CC\u53EA\u8BFB\u7684\u8868\u683C\u4E5F\u80FD\u5168\u5C4F\u770B\uFF0C\u8FD8\u662F\u53EA\u8BFB\u3002\u6309 Esc\uFF08\u6B63\u5728\u7F16\u8F91\u683C\u5B50\u65F6\u5148\u9000\u51FA\u7F16\u8F91\uFF09\u3001\u70B9\u53F3\u4E0A\u89D2 \xD7 \u6216\u70B9\u5F39\u7A97\u5916\u9762\u5173\u95ED\u3002\n\n### \u6539\u8FDB\n- \u6591\u9A6C\u7EB9\u548C\u8868\u683C\u6837\u5F0F\u5206\u5F00\u4E86\uFF0C\u9ED8\u8BA4\u3001\u6781\u7B80\u7EBF\u3001\u4E09\u7EBF\u8868\u90FD\u80FD\u52A0\u6591\u9A6C\u7EB9\uFF08#28\uFF09\u3002\u4EE5\u524D\u6591\u9A6C\u7EB9\u662F\u6837\u5F0F\u91CC\u7684\u4E00\u79CD\uFF0C\u9009\u4E86\u5B83\u5C31\u4E0D\u80FD\u518D\u7528\u6781\u7B80\u7EBF\u3001\u4E09\u7EBF\u8868\u3002\u73B0\u5728\u8BBE\u7F6E\u91CC\u300C\u6837\u5F0F\u300D\u4E0B\u9762\u591A\u4E86\u4E00\u4E2A\u300C\u6591\u9A6C\u7EB9\u300D\u5F00\u5173\uFF0C\u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u7684\u6837\u5F0F\u4E0B\u9762\u4E5F\u6709\u300C\u6591\u9A6C\u7EB9\uFF08\u9694\u884C\u6362\u8272\uFF09\u300D\uFF0C\u5355\u5F20\u8868\u53EF\u4EE5\u53E6\u5916\u5F00\u5173\u3002\u4EE5\u524D\u9009\u4E86\u6591\u9A6C\u7EB9\u6837\u5F0F\u7684\u8868\u683C\u548C\u8BBE\u7F6E\u4F1A\u81EA\u52A8\u6362\u6210\u300C\u9ED8\u8BA4\u6837\u5F0F + \u6591\u9A6C\u7EB9\u300D\uFF0C\u770B\u8D77\u6765\u548C\u539F\u6765\u4E00\u6837\u3002\n\n### \u4FEE\u590D\n- \u7B14\u8BB0\u5728\u522B\u5904\u88AB\u6539\u8FC7\uFF08\u540C\u6B65\u3001\u522B\u7684\u63D2\u4EF6\u5199\u5165\uFF09\u4E4B\u540E\uFF0C\u5728\u8868\u683C\u4E0B\u9762\u7684\u6B63\u6587\u91CC\u6309\u56DE\u8F66\uFF0C\u5076\u5C14\u4F1A\u628A\u8868\u683C\u6539\u4E71\uFF1A\u683C\u5B50\u91CC\u591A\u51FA\u7A7A\u683C\u548C `<br>`\uFF0C\u5149\u6807\u8DF3\u8FDB\u8868\u683C\u3002\u8FD9\u662F Obsidian \u81EA\u5E26\u7684\u8868\u683C\u7F16\u8F91\u5668\u5728\u540E\u53F0\u5F00\u7740\u3001\u63A5\u8D70\u4E86\u56DE\u8F66\uFF0C\u73B0\u5728\u5B83\u4E00\u6253\u5F00\u5C31\u4F1A\u88AB\u5173\u6389\u3002",
-    "en": "### Added\n- Tables can be viewed full screen (#26). Hover a table and click the expand button in its top-right corner to open it in a dialog nearly as large as the window (full screen on phones), so wide tables no longer need sideways scrolling in the note; **View full screen**, the first item in the table menu, does the same. You can still edit the table there and changes go straight back to the note; tables that are read-only in reading view can be viewed full screen too and stay read-only. Press Esc (it first leaves a cell you're editing), click \xD7 in the top-right corner or click outside the dialog to close.\n\n### Changed\n- Zebra stripes are no longer a style of their own, so Default, Minimal and Three-line tables can all have them (#28). Before, picking Zebra meant giving up Minimal or Three-line. Settings now have a **Zebra stripes** toggle under **Style**, and the table menu has **Zebra stripes** below the styles to turn them on or off for a single table. Tables and settings that used the Zebra style switch to Default plus zebra stripes automatically and look the same as before.\n\n### Fixed\n- After a note was changed elsewhere (sync or another plugin), pressing Enter in the text below a table could occasionally mangle the table, adding spaces and `<br>` to cells and moving the cursor into it. Obsidian's built-in table cell editor was left open in the background and took the Enter; it is now closed as soon as it opens."
-  },
-  {
-    "version": "0.34.2",
-    "date": "2026-12-03",
-    "zh": "### \u6539\u8FDB\n- \u8BCA\u65AD\u8BB0\u5F55\u4E0D\u518D\u770B\u666E\u901A\u7B14\u8BB0\u4E86\uFF08\u7528\u6237\u53CD\u9988\uFF1A\u6D4B\u8BD5\u522B\u7684\u63D2\u4EF6\u65F6\u5F39\u51FA\u300C\u7B14\u8BB0\u4E00\u6B21\u5C11\u4E86\u4E09\u6210\u4EE5\u4E0A\u300D\u7684\u63D0\u793A\uFF0C\u4E0D\u77E5\u9053\u600E\u4E48\u56DE\u4E8B\uFF09\u3002\u5E73\u65F6\u53EA\u770B\u5E26 `mindmap: true` \u7684\u8111\u56FE\u7B14\u8BB0\uFF0C\u5E26\u8868\u683C\u7684\u666E\u901A\u7B14\u8BB0\u548C\u5176\u4ED6\u7B14\u8BB0\u90FD\u4E0D\u8BFB\u4E5F\u4E0D\u8BB0\uFF0C\u522B\u7684\u63D2\u4EF6\u5927\u6539\u4E00\u7BC7\u7B14\u8BB0\u65F6\u4E0D\u4F1A\u518D\u5F39\u63D0\u793A\u3002\u6539\u683C\u5B50\u65F6\u8BB0\u4E0B\u7684\u5199\u56DE\u4E8B\u4EF6\u4E0D\u53D8\u3002\u6253\u5F00\u300C\u8BE6\u7EC6\u8BCA\u65AD\u300D\u65F6\u624D\u770B\u6240\u6709\u6253\u5F00\u7740\u7684\u7B14\u8BB0\uFF0C\u8FD9\u4E00\u9879\u6392\u67E5\u95EE\u9898\u65F6\u6309\u5F00\u53D1\u8005\u7684\u8981\u6C42\u6253\u5F00\uFF0C7 \u5929\u540E\u81EA\u52A8\u5173\u3002\n- \u7B14\u8BB0\u51FA\u5F02\u5E38\u65F6\u7684\u63D0\u793A\u91CC\u591A\u4E86\u4E00\u53E5\u300C\u5982\u679C\u662F\u4F60\u81EA\u5DF1\u6216\u522B\u7684\u63D2\u4EF6\u6539\u7684\uFF0C\u53EF\u4EE5\u5FFD\u7565\u300D\uFF0C\u8FD8\u6709\u4E24\u4E2A\u6309\u94AE\uFF1A\u300C\u4E0D\u518D\u63D0\u793A\u300D\uFF0C\u4EE5\u540E\u53EA\u5728\u672C\u673A\u4FDD\u5B58\u526F\u672C\u3001\u4E0D\u518D\u5F39\u51FA\uFF0C\u8BBE\u7F6E\u7684\u300C\u8BCA\u65AD\u300D\u91CC\u65B0\u589E\u7684\u300C\u7B14\u8BB0\u51FA\u5F02\u5E38\u65F6\u5F39\u51FA\u63D0\u793A\u300D\u53EF\u4EE5\u91CD\u65B0\u6253\u5F00\uFF1B\u300C\u8BCA\u65AD\u8BBE\u7F6E\u300D\uFF0C\u76F4\u63A5\u6253\u5F00\u8BBE\u7F6E\u91CC\u7684\u8BCA\u65AD\u90A3\u51E0\u884C\u3002",
-    "en": '### Changed\n- Diagnostics no longer watch ordinary notes (user feedback: a "lost over 30% at once" notice popped up while testing another plugin). By default only mind map notes with `mindmap: true` are watched; notes with tables and other notes are not read or recorded, so another plugin rewriting a note no longer shows a notice. Cell write-backs are still logged as before. Every open note is watched only while **Detailed diagnostics** is on, which you turn on when the developer asks; it turns itself off after 7 days.\n- The notice shown when a note goes wrong now says you can ignore it if you or another plugin made the change, and has two more buttons: **Don\'t show again** keeps saving copies on this computer without showing the notice (turn it back on with the new **Show a notice when a note goes wrong** setting under Diagnostics), and **Diagnostics settings** opens the diagnostics settings directly.'
-  },
-  {
-    "version": "0.34.1",
-    "date": "2026-12-03",
-    "zh": "### \u4FEE\u590D\n- \u6709\u591A\u884C\u683C\u5B50\u3001\u6BD4\u7A97\u53E3\u8FD8\u9AD8\u7684\u8868\u683C\uFF0C\u70B9\u52FE\u9009\u6216\u6539\u5B8C\u683C\u5B50\u540E\uFF0C\u753B\u9762\u4F1A\u4E00\u4E0B\u8DF3\u5230\u7B14\u8BB0\u5E95\u90E8\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u683C\u5B50\u91CC\u6362\u884C\u591A\u7684\u65F6\u5019\u5BB9\u6613\u9047\u5230\uFF0C\u8868\u683C\u5728\u7B14\u8BB0\u6700\u540E\u3001\u4E0B\u9762\u663E\u793A\u53CD\u5411\u94FE\u63A5\u65F6\u6700\u660E\u663E\u3002\u73B0\u5728\u753B\u9762\u505C\u5728\u539F\u5904\u3002",
-    "en": "### Fixed\n- In a table taller than the window with multi-line cells, ticking a checkbox or finishing a cell edit could make the view jump to the bottom of the note (user feedback). It showed most when the table sits at the end of the note with backlinks shown below it. The view now stays where it is."
-  },
-  {
-    "version": "0.34.0",
-    "date": "2026-12-03",
-    "zh": "### \u65B0\u589E\n- \u8BBE\u7F6E\u91CC\u53EF\u4EE5\u7ED9\u6240\u6709\u8868\u683C\u5B9A\u9ED8\u8BA4\u7684\u6587\u5B57\u5927\u5C0F\u548C\u5BF9\u9F50\u65B9\u5F0F\u4E86\uFF08#27\uFF09\uFF0C\u5728\u300C\u884C\u8DDD\u300D\u4E0B\u9762\uFF1A\u300C\u6587\u5B57\u5927\u5C0F\u300D\u6709\u5F88\u5C0F\u3001\u5C0F\u3001\u6B63\u5E38\u3001\u5927\u3001\u5F88\u5927\u4E94\u6863\uFF0C\u300C\u5BF9\u9F50\u65B9\u5F0F\u300D\u6709\u5DE6\u5BF9\u9F50\u3001\u5C45\u4E2D\u3001\u53F3\u5BF9\u9F50\u3002\u6CA1\u5355\u72EC\u8BBE\u8FC7\u6574\u8868\u6587\u5B57\u5927\u5C0F\u7684\u8868\u683C\u3001\u6CA1\u8BBE\u8FC7\u5BF9\u9F50\u7684\u5217\uFF0C\u90FD\u6309\u8FD9\u91CC\u663E\u793A\uFF1B\u5355\u72EC\u8BBE\u8FC7\u7684\u4E0D\u53D7\u5F71\u54CD\u3002\u8FD9\u4E24\u9879\u53EA\u6539\u663E\u793A\uFF0C\u4E0D\u5F80\u7B14\u8BB0\u91CC\u5199\uFF0C\u6240\u4EE5\u6CA1\u88C5\u63D2\u4EF6\u65F6\u8FD9\u4E9B\u5217\u8FD8\u662F\u5DE6\u5BF9\u9F50\u3002\u9ED8\u8BA4\u6587\u5B57\u5927\u5C0F\u4E0D\u662F\u300C\u6B63\u5E38\u300D\u65F6\uFF0C\u53EF\u4EE5\u5728\u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u91CC\u628A\u5355\u5F20\u8868\u8BBE\u56DE\u300C\u6B63\u5E38\u300D\uFF1B\u9009\u548C\u9ED8\u8BA4\u4E00\u6837\u7684\u90A3\u6863\uFF0C\u8FD9\u5F20\u8868\u5C31\u91CD\u65B0\u8DDF\u7740\u8BBE\u7F6E\u8D70\u3002",
-    "en": "### Added\n- Default text size and alignment for all tables (#27), in settings below Row spacing. Text size has five steps from Smallest to Largest; Alignment can be Left, Center or Right. Tables without their own Table text size, and columns without their own alignment, use these settings; tables and columns you've set yourself keep their settings. Display only \u2014 nothing is written to your notes, so without the plugin these columns are left-aligned. When the default text size isn't Normal, you can set a single table back to Normal from its table menu; picking the same size as the default makes the table follow the setting again."
   }
 ];
 
@@ -13849,6 +14373,12 @@ function settingSpecs(hasKeychain) {
       desc: zh4 ? "\u6CA1\u8BBE\u8FC7\u5BF9\u9F50\u7684\u5217\u9ED8\u8BA4\u600E\u4E48\u5BF9\u9F50\u3002\u5355\u72EC\u8BBE\u8FC7\u5BF9\u9F50\u7684\u5217\u4E0D\u53D7\u5F71\u54CD\u3002\u53EA\u6539\u663E\u793A\uFF0C\u4E0D\u5F80\u7B14\u8BB0\u91CC\u5199\u4E1C\u897F\uFF1B\u6CA1\u88C5\u63D2\u4EF6\u65F6\u8FD9\u4E9B\u5217\u8FD8\u662F\u5DE6\u5BF9\u9F50\u3002" : "How columns without their own alignment are aligned. Columns you've aligned keep their alignment. Display only \u2014 nothing is written to your notes, so without the plugin these columns are left-aligned.",
       type: "dropdown",
       options: zh4 ? { left: "\u5DE6\u5BF9\u9F50", center: "\u5C45\u4E2D", right: "\u53F3\u5BF9\u9F50" } : { left: "Left", center: "Center", right: "Right" }
+    },
+    {
+      key: "headBold",
+      name: zh4 ? "\u8868\u5934\u6587\u5B57\u52A0\u7C97" : "Bold header text",
+      desc: zh4 ? "\u8868\u5934\u884C\uFF08\u548C\u8BBE\u6210\u8868\u5934\u7684\u7B2C\u4E00\u5217\uFF09\u7684\u6587\u5B57\u52A0\u7C97\u3002\u5173\u6389\u5C31\u662F\u5E38\u89C4\u5B57\u91CD\uFF0C\u8868\u5934\u5E95\u8272\u7167\u65E7\uFF1B\u5728\u8868\u5934\u91CC\u81EA\u5DF1\u52A0\u4E86 **\u7C97\u4F53** \u7684\u5B57\u8FD8\u662F\u7C97\u7684\u3002\u53EA\u6539\u663E\u793A\uFF0C\u4E0D\u5F80\u7B14\u8BB0\u91CC\u5199\u4E1C\u897F\u3002" : "Header rows (and a first column set as a header) use bold text. Turn off for regular weight; the header background stays, and text you made **bold** yourself stays bold. Display only \u2014 nothing is written to your notes.",
+      type: "toggle"
     },
     {
       key: "fullWidth",
