@@ -142,7 +142,7 @@
     "delay": 350,
     "radius": 120,
     "inner": 44,
-    "auxiliaryEnabled": false,
+    "auxiliaryEnabled": true,
     "auxiliaryKey": "Shift",
     "items": [
       {
