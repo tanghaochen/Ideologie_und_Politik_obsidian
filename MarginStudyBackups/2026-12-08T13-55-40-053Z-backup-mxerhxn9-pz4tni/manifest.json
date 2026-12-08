@@ -1,0 +1,51 @@
+{
+  "format": "margin-study-backup",
+  "version": 2,
+  "createdAt": "2026-12-08T13:55:41.060Z",
+  "dataSha256": "cc5d46a92491c316bf6256c8873b6025e450684796ca5f2b4bb4187f9ed7bba1",
+  "files": [
+    {
+      "path": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "storedPath": "files/MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf",
+      "sha256": "31ae144b89e46bee77773666292a63e14a47f2935b26a984ded71b9505c9b218",
+      "bytes": 50130
+    },
+    {
+      "path": "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf",
+      "storedPath": "files/思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf",
+      "sha256": "e28d8cf18fe049ccf08018e828e05faf021f73e036faa1d5979ef1840b4f2d89",
+      "bytes": 1327233
+    },
+    {
+      "path": "语言学习/德语/公共知识语法/时态/动词的过去时.md",
+      "storedPath": "files/语言学习/德语/公共知识语法/时态/动词的过去时.md",
+      "sha256": "5113454f8269ac56a13b3b9184a78f51be2053c41a2e6475d8cc766ad6d0cced",
+      "bytes": 5533
+    },
+    {
+      "path": "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf.mstudy.json",
+      "storedPath": "files/思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf.mstudy.json",
+      "sha256": "b4700d2312de54d052b7fab18ffa1e343b5f5a7bb43b1e1d1bb42e96550cd8d2",
+      "bytes": 6816
+    },
+    {
+      "path": "_marginstudy-media/db700e96e3507a1d65386370937c431d95f6e2975c3f6de393fc51e21b48fdb3.jpg",
+      "storedPath": "files/_marginstudy-media/db700e96e3507a1d65386370937c431d95f6e2975c3f6de393fc51e21b48fdb3.jpg",
+      "sha256": "db700e96e3507a1d65386370937c431d95f6e2975c3f6de393fc51e21b48fdb3",
+      "bytes": 15003
+    },
+    {
+      "path": "_marginstudy-media/fe1cb1f9565418a851070948b9bd7aa1b9f141120f061f69c0911a41bce8fb0a.jpg",
+      "storedPath": "files/_marginstudy-media/fe1cb1f9565418a851070948b9bd7aa1b9f141120f061f69c0911a41bce8fb0a.jpg",
+      "sha256": "fe1cb1f9565418a851070948b9bd7aa1b9f141120f061f69c0911a41bce8fb0a",
+      "bytes": 23959
+    },
+    {
+      "path": "MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf.mstudy.json",
+      "storedPath": "files/MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf.mstudy.json",
+      "sha256": "1525370bef741a5d144b6aa818f4f50d56e3a1dad55560fbdc2df73a4d5c433d",
+      "bytes": 29160
+    }
+  ],
+  "missingFiles": []
+}
