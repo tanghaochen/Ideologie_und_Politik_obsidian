@@ -1,0 +1,180 @@
+{
+  "schema": 1,
+  "templates": [
+    {
+      "id": "builtin-tech",
+      "version": 1,
+      "name": "基础科技卡片",
+      "width": 352,
+      "height": 192,
+      "grid": 8,
+      "background": "#eff6ff",
+      "border": "#475569",
+      "modules": [
+        {
+          "id": "title",
+          "type": "title",
+          "field": "title",
+          "label": "科技名称",
+          "x": 16,
+          "y": 12,
+          "w": 272,
+          "h": 40,
+          "fontSize": 22,
+          "color": "#1e293b",
+          "align": "left"
+        },
+        {
+          "id": "summary",
+          "type": "summary",
+          "field": "summary",
+          "label": "摘要",
+          "x": 16,
+          "y": 56,
+          "w": 320,
+          "h": 48,
+          "fontSize": 16,
+          "color": "#334155",
+          "align": "left"
+        },
+        {
+          "id": "materials",
+          "type": "field",
+          "field": "materials",
+          "label": "材料",
+          "x": 16,
+          "y": 112,
+          "w": 320,
+          "h": 24,
+          "fontSize": 16,
+          "color": "#1e293b",
+          "align": "left"
+        },
+        {
+          "id": "research",
+          "type": "field",
+          "field": "research",
+          "label": "研究点",
+          "x": 16,
+          "y": 144,
+          "w": 320,
+          "h": 24,
+          "fontSize": 16,
+          "color": "#1e293b",
+          "align": "left"
+        },
+        {
+          "id": "details",
+          "type": "button",
+          "action": "details",
+          "label": "详情",
+          "x": 296,
+          "y": 16,
+          "w": 40,
+          "h": 32,
+          "fontSize": 12,
+          "color": "#2563eb",
+          "align": "center"
+        }
+      ]
+    }
+  ],
+  "defaultTemplate": "builtin-tech",
+  "drafts": {},
+  "cardTemplatePicker": false,
+  "connectionStyle": {
+    "elbowed": true,
+    "strokeColor": "#334155",
+    "strokeWidth": 1,
+    "strokeStyle": "solid",
+    "roughness": 0,
+    "opacity": 100,
+    "roundness": {
+      "type": 2
+    },
+    "startArrowhead": null,
+    "endArrowhead": "arrow"
+  },
+  "radial": {
+    "auxiliaryRadius": 212,
+    "auxiliaryItems": [
+      {
+        "id": "search-nodes",
+        "label": "搜索节点",
+        "icon": "search"
+      },
+      {
+        "id": "toggle-minimap",
+        "label": "小地图",
+        "icon": "map"
+      },
+      {
+        "id": "navigation-back",
+        "label": "返回上个视图",
+        "icon": "undo-2"
+      },
+      {
+        "id": "batch-appearance",
+        "label": "批量外观",
+        "icon": "palette"
+      },
+      {
+        "id": "check-node-links",
+        "label": "检查关联",
+        "icon": "link"
+      },
+      {
+        "id": "config-transfer",
+        "label": "配置分享",
+        "icon": "share-2"
+      }
+    ],
+    "enabled": true,
+    "trigger": "right",
+    "binding": {
+      "button": 2,
+      "code": "KeyQ",
+      "ctrl": false,
+      "alt": false,
+      "shift": false,
+      "meta": false
+    },
+    "delay": 350,
+    "radius": 120,
+    "inner": 44,
+    "auxiliaryEnabled": false,
+    "auxiliaryKey": "Shift",
+    "items": [
+      {
+        "id": "wheel-0",
+        "action": "create",
+        "label": "新建节点",
+        "icon": "circle-plus",
+        "command": ""
+      },
+      {
+        "id": "wheel-1",
+        "action": "tool:selection",
+        "label": "选择",
+        "icon": "mouse-pointer-2",
+        "command": ""
+      },
+      {
+        "id": "wheel-2",
+        "action": "tool:arrow",
+        "label": "箭头",
+        "icon": "move-up-right",
+        "command": ""
+      },
+      {
+        "id": "wheel-3",
+        "action": "templates",
+        "label": "模板中心",
+        "icon": "workflow",
+        "command": ""
+      }
+    ]
+  },
+  "fontFamily": "Microsoft YaHei",
+  "resources": {}
+}
