@@ -6179,26 +6179,6 @@
       }
     }
   },
-  "语言学习/德语/学习记录日记-技巧/Drawing 2026-12-09 22.45.46.excalidraw.md": {
-    "scrollState": {
-      "top": 0,
-      "left": 0,
-      "clientHeight": 1522,
-      "clientWidth": 2083,
-      "height": 1522,
-      "width": 2095
-    },
-    "cursor": {
-      "from": {
-        "ch": 0,
-        "line": 6
-      },
-      "to": {
-        "ch": 0,
-        "line": 6
-      }
-    }
-  },
   "语言学习/德语/AI对话数据/00_总索引与学习档案.md": {
     "scrollState": {
       "top": 600,
@@ -6236,6 +6216,26 @@
       "to": {
         "ch": 0,
         "line": 18
+      }
+    }
+  },
+  "语言学习/德语/学习记录日记-技巧/德语场景学习法.md": {
+    "scrollState": {
+      "top": 0,
+      "left": 0,
+      "clientHeight": 1522,
+      "clientWidth": 2083,
+      "height": 1522,
+      "width": 2095
+    },
+    "cursor": {
+      "from": {
+        "ch": 0,
+        "line": 6
+      },
+      "to": {
+        "ch": 0,
+        "line": 6
       }
     }
   }
