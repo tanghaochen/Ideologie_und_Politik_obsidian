@@ -42,16 +42,6 @@
               "icon": "excalidraw-icon",
               "title": "Drawing 2026-12-09 22.45.46.excalidraw"
             }
-          },
-          {
-            "id": "ec8e28a81850abd2",
-            "type": "leaf",
-            "state": {
-              "type": "empty",
-              "state": {},
-              "icon": "lucide-file",
-              "title": "新标签页"
-            }
           }
         ],
         "currentTab": 2
@@ -373,11 +363,21 @@
       }
     ]
   },
-  "active": "893c3f5f79174621",
+  "active": "ebec0917376f2d18",
   "lastOpenFiles": [
-    "语言学习/德语/AI对话数据/_inline_small_b64.txt",
+    "语言学习/德语/AI对话数据/00_总索引与学习档案.md",
+    "语言学习/德语/AI对话数据/覆盖率与复习计划",
+    "语言学习/德语/AI对话数据/训练记录",
+    "语言学习/德语/AI对话数据/词汇与表达",
+    "语言学习/德语/AI对话数据/句子连接训练",
+    "语言学习/德语/AI对话数据/语法错题/语法错误",
+    "语言学习/德语/AI对话数据/语法错题/词汇搭配",
+    "语言学习/德语/AI对话数据/语法错题/反复出现的错误",
+    "语言学习/德语/AI对话数据/语法错题",
+    "语言学习/德语/AI对话数据/场景数据库/故地重游",
+    "语言学习/德语/AI对话数据/场景数据库/已训练场景",
+    "语言学习/德语/AI学习记录/2026-12-10 训练摘要.md",
     "语言学习/德语/AI对话数据/_inline_small.jpg",
-    "语言学习/德语/AI对话数据/_inline_b64.txt",
     "语言学习/德语/AI对话数据/_inline_test.jpg",
     "语言学习/德语/AI对话数据/_t_180_22.jpg",
     "语言学习/德语/AI对话数据/_t_180_30.jpg",
@@ -385,12 +385,10 @@
     "语言学习/德语/AI对话数据/_t_220_30.jpg",
     "语言学习/德语/AI对话数据/_t_260_22.jpg",
     "语言学习/德语/AI对话数据/_t_260_30.jpg",
-    "语言学习/德语/AI对话数据/_thumb_b64.txt",
     "语言学习/德语/AI对话数据/_thumb_test.jpg",
     "语言学习/德语/AI对话数据/德语对话练习-面包店点单-旗舰版.png",
     "Diary/2026/20261205.md",
     "语言学习/德语/学习记录日记-技巧/Drawing 2026-12-09 22.45.46.excalidraw.md",
-    "语言学习/德语/AI对话数据",
     "语言学习/德语/学习记录日记-技巧/test.md",
     "语言学习/德语/学习记录日记-技巧/不同场景练习德语语法句子.md",
     "语言学习/德语/公共知识语法/格; 限定词.md",
@@ -408,18 +406,10 @@
     "语言学习/德语/AI学习记录/2026-12-09 训练摘要.md",
     "思想思维心理哲学/学习本身/《认知天性》.md",
     "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf.annotations.md",
-    "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf",
-    "MarginStudyBackups/2026-12-08T13-55-40-053Z-backup-mxerhxn9-pz4tni/manifest.json",
-    "MarginStudyBackups/2026-12-08T13-55-40-053Z-backup-mxerhxn9-pz4tni/files/MarginStudyImports/Deutschland und seine Kolonialverbrechen.pdf.mstudy.json",
-    "MarginStudyBackups/2026-12-08T13-55-40-053Z-backup-mxerhxn9-pz4tni/files/_marginstudy-media",
-    "MarginStudyBackups/2026-12-08T13-55-40-053Z-backup-mxerhxn9-pz4tni/files/思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf.mstudy.json",
     "MarginStudyBackups/2026-12-08T13-55-40-053Z-backup-mxerhxn9-pz4tni/files/语言学习/德语/公共知识语法/时态/动词的过去时.md",
-    "MarginStudyBackups/2026-12-08T13-55-40-053Z-backup-mxerhxn9-pz4tni/files/语言学习/德语/公共知识语法/时态",
-    "MarginStudyBackups/2026-12-08T13-55-40-053Z-backup-mxerhxn9-pz4tni/files/语言学习/德语/公共知识语法",
     "Excalidraw/Scripts/Downloaded/Image Occlusion.md",
     "Excalidraw/Scripts/Downloaded/Icon Library.md",
     "语言学习/德语/单词/生词/26-8.md",
-    "语言学习/德语/AI学习记录/2026-12-08 训练摘要.md",
-    "语言学习/德语/AI学习记录/2026-12-07 训练摘要.md"
+    "语言学习/德语/AI学习记录/2026-12-08 训练摘要.md"
   ]
 }
