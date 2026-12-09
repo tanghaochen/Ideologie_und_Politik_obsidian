@@ -42,6 +42,16 @@
               "icon": "excalidraw-icon",
               "title": "Drawing 2026-12-09 22.45.46.excalidraw"
             }
+          },
+          {
+            "id": "ec8e28a81850abd2",
+            "type": "leaf",
+            "state": {
+              "type": "empty",
+              "state": {},
+              "icon": "lucide-file",
+              "title": "新标签页"
+            }
           }
         ],
         "currentTab": 2
@@ -242,7 +252,7 @@
       {
         "id": "28e75bfc7e894da7",
         "type": "tabs",
-        "dimension": 21.733821733821735,
+        "dimension": 21.73382173382173,
         "children": [
           {
             "id": "c3592eded90586bf",
@@ -321,8 +331,7 @@
       "realclaudian:Open Claudian": false,
       "card-note:Search Notes": false,
       "tech-tree-companion:科技树模板中心": false,
-      "periodic-notes:Open today": false,
-      "margin-study:MarginStudy 学习工作区": false
+      "periodic-notes:Open today": false
     }
   },
   "floating": {
@@ -337,21 +346,6 @@
             "id": "deadbfed07354e1e",
             "type": "tabs",
             "children": [
-              {
-                "id": "cfd2d4f76cd005c4",
-                "type": "leaf",
-                "state": {
-                  "type": "markdown",
-                  "state": {
-                    "file": "语言学习/德语/学习记录日记-技巧/不同场景练习德语语法句子.md",
-                    "mode": "source",
-                    "source": false,
-                    "backlinks": false
-                  },
-                  "icon": "lucide-file",
-                  "title": "不同场景练习德语语法句子"
-                }
-              },
               {
                 "id": "29680f95a13f5418",
                 "type": "leaf",
@@ -373,18 +367,20 @@
         "direction": "vertical",
         "x": -2004,
         "y": 220,
-        "width": 2561,
-        "height": 1392,
-        "maximize": true,
+        "width": 3200,
+        "height": 1740,
+        "maximize": false,
         "zoom": -1
       }
     ]
   },
-  "active": "cfd2d4f76cd005c4",
+  "active": "893c3f5f79174621",
   "lastOpenFiles": [
-    "语言学习/德语/学习记录日记-技巧/Drawing 2026-12-09 22.45.46.excalidraw.md",
-    "语言学习/德语/学习记录日记-技巧/不同场景练习德语语法句子.md",
     "Diary/2026/20261205.md",
+    "语言学习/德语/学习记录日记-技巧/Drawing 2026-12-09 22.45.46.excalidraw.md",
+    "语言学习/德语/学习记录日记-技巧/test.md",
+    "语言学习/德语/学习记录日记-技巧/不同场景练习德语语法句子.md",
+    "assets/file-20261209232018354.png",
     "语言学习/德语/公共知识语法/格; 限定词.md",
     "电脑、软件、系统/ps-tang.md",
     "语言学习/德语/学习记录日记-技巧/未命名.md",
@@ -424,9 +420,7 @@
     "assets/Designer (42).png",
     "语言学习/德语/AI学习记录/2026-12-07 训练摘要.md",
     "Ein Unternehmen verändert seine Arbeitszeiten - HiNote 20261206210817.md",
-    "语言学习/德语/学习记录日记-技巧/leseaufgabe/Ein Unternehmen verändert seine Arbeitszeiten.md",
     "Adjustable Media 指南/assets/lora-arch-标注.png",
-    "Adjustable Media 指南/assets/gpt2-perf.png",
-    "Adjustable Media 指南/assets/lora-eval.png"
+    "Adjustable Media 指南/assets/gpt2-perf.png"
   ]
 }
