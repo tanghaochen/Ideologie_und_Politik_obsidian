@@ -1,0 +1,38 @@
+[
+  {
+    "order": 1,
+    "speaker": "beamter",
+    "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m03\\cache\\b991ec9a65c0a6db.mp3",
+    "text": "Ich brauche von jedem eine Angabe: Ziel, Uhrzeit, und ob Sie ein Anschlussticket haben."
+  },
+  {
+    "order": 2,
+    "speaker": "beamter",
+    "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m03\\cache\\f6a0ed66566f77f5.mp3",
+    "text": "Sie sind der Nächste. Sagen Sie es kurz, keine Romane — ich habe hier noch dreißig Leute stehen."
+  },
+  {
+    "order": 3,
+    "speaker": "frau_berger",
+    "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m03\\cache\\260c20cd2485ff24.mp3",
+    "text": "Ich fange mal an, damit es schneller geht: Köln, zwanzig Uhr dreißig, und ich habe ein Ticket bis dahin."
+  },
+  {
+    "order": 4,
+    "speaker": "frau_berger",
+    "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m03\\cache\\3a3e91f228d311ff.mp3",
+    "text": "Ich habe nämlich seit Wochen gebucht. Weil morgen früh der Geburtstag von meiner Enkelin ist."
+  }
+]

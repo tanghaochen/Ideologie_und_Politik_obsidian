@@ -1,0 +1,125 @@
+<!--
+  德语场景语音播放组件（消息内嵌 iframe 用）
+  ------------------------------------------------------------
+  唯一需要改的地方：下面的 var ID = 's01-m03';
+  ID 规则：s<场景号>-m<消息序号>，对应 ..\audio\<ID>.mp3
+  播放服务：player_server.py @ http://127.0.0.1:8792
+  组件挂载时调用 /autoplay，该 ID 播过就不会再响（服务端 consumed.json 控制）
+  手动重播走 /play，永远生效
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  *{box-sizing:border-box}
+  html,body{height:95px;margin:0;overflow:hidden}
+  body{
+    padding:8px 10px;background:#111318;color:#e6edf3;
+    font:13px/1.4 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .head{display:flex;align-items:center;gap:6px;margin-bottom:6px;min-width:0}
+  .dot{width:7px;height:7px;border-radius:50%;background:#30363d;flex:none}
+  .dot.on{background:#3fb950;box-shadow:0 0 6px #3fb950}
+  .fid{font:10px ui-monospace,Consolas,monospace;color:#79c0ff;background:#0b2a43;
+       border:1px solid #1f4e78;border-radius:4px;padding:0 5px;line-height:15px;flex:none}
+  .ttl{font-size:11px;color:#7d8590;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .main{display:flex;align-items:center;gap:9px}
+  .left{flex:1;min-width:0}
+  .bar{height:4px;background:#21262d;border-radius:99px;overflow:hidden}
+  .fill{height:100%;width:0;background:linear-gradient(90deg,#1f6feb,#3fb950);transition:width .3s linear}
+  .meta{display:flex;justify-content:space-between;margin-top:3px;
+        font:10px ui-monospace,Consolas,monospace;color:#7d8590;line-height:12px}
+  .btns{display:flex;gap:4px;flex:none}
+  button{width:26px;height:26px;padding:0;border-radius:7px;border:1px solid #232b36;
+         background:#161b22;color:#e6edf3;font-size:12px;line-height:1;cursor:pointer}
+  button:hover{border-color:#3a455a}
+  button.hero{background:#1f6feb;border-color:#1f6feb;color:#fff}
+  .msg{font-size:10.5px;color:#7d8590;margin-top:5px;line-height:13px;
+       white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .msg.err{color:#f85149}
+</style>
+</head>
+<body>
+  <div class="head">
+    <span class="dot" id="dot"></span>
+    <span class="fid" id="fid">s01-m03</span>
+    <span class="ttl" id="ttl">冬夜站台</span>
+  </div>
+
+  <div class="main">
+    <div class="left">
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <div class="meta"><span id="pos">0:00</span><span id="dur">0:00</span></div>
+    </div>
+    <div class="btns">
+      <button class="hero" id="toggle" title="播放 / 暂停">▶</button>
+      <button id="replay" title="重播">↻</button>
+      <button id="stop" title="停止">⏹</button>
+    </div>
+  </div>
+
+  <div class="msg" id="msg">连接本地播放服务…</div>
+
+<script>
+(function(){
+  /* ====== 唯一配置 ====== */
+  var ID  = 's01-m03';
+  var TTL = '冬夜站台 · 登记与示范';
+  var API = 'http://127.0.0.1:8792';
+  /* ====================== */
+
+  var dot=document.getElementById('dot'), fill=document.getElementById('fill'),
+      pos=document.getElementById('pos'), dur=document.getElementById('dur'),
+      msg=document.getElementById('msg'), tog=document.getElementById('toggle');
+  document.getElementById('fid').textContent = ID;
+  document.getElementById('ttl').textContent = TTL;
+
+  var st={playing:false,position:0,duration:0,finished:false,id:null};
+
+  function mmss(s){ s=Math.max(0,s|0); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+  function say(t,err){ msg.textContent=t; msg.className='msg'+(err?' err':''); }
+
+  function paint(d){
+    if(!d||!d.ok) return;
+    if(d.id && d.id!==ID){ say('正在播放其他消息：'+d.id); return; }
+    st=d;
+    dot.className='dot'+(d.playing?' on':'');
+    fill.style.width=(d.duration?d.position/d.duration*100:0).toFixed(1)+'%';
+    pos.textContent=mmss(d.position); dur.textContent=mmss(d.duration);
+    tog.textContent=d.playing?'⏸':'▶';
+    if(d.playing) say('播放中');
+    else if(d.finished) say('播放完毕 · ↻ 重听');
+    else if(d.position>0.1) say('暂停在 '+mmss(d.position)+' · ▶ 继续');
+    else say('就绪');
+  }
+
+  async function call(p,quiet){
+    try{
+      var r=await fetch(API+p,{cache:'no-store'});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      var d=await r.json();
+      if(d.ok===false) throw new Error(d.error||'服务返回错误');
+      return d;
+    }catch(e){ if(!quiet) say('本地播放服务未响应：'+e.message,true); return null; }
+  }
+
+  tog.onclick=function(){
+    if(st.playing) call('/pause');
+    else if(st.finished||st.position<=0.1) call('/play?id='+encodeURIComponent(ID)+'&start=0');
+    else call('/resume');
+  };
+  document.getElementById('replay').onclick=function(){ call('/play?id='+encodeURIComponent(ID)+'&start=0'); };
+  document.getElementById('stop').onclick=function(){ call('/stop'); };
+
+  (async function(){
+    var d=await call('/autoplay?id='+encodeURIComponent(ID), true);
+    if(!d){ say('本地播放服务未响应（需启动 player_server.py）',true); return; }
+    paint(d.state);
+    setInterval(async function(){ var s=await call('/status',true); if(s) paint(s); }, 700);
+  })();
+})();
+</script>
+</body>
+</html>

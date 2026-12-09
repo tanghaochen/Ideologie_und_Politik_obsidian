@@ -1,6 +1,10 @@
 {
   "recentFiles": [
     {
+      "basename": "player-widget",
+      "path": "语言学习/德语/AI对话数据/训练记录/语音/组件/player-widget.html"
+    },
+    {
       "basename": "德语场景学习法",
       "path": "语言学习/德语/学习记录日记-技巧/德语场景学习法.md"
     },
@@ -195,10 +199,6 @@
     {
       "basename": "柏林广场 4 学生用书 新版",
       "path": "语言学习/德语/教材/柏林广场/柏林广场 4 学生用书 新版.pdf"
-    },
-    {
-      "basename": "Adjustable Media 使用指南",
-      "path": "Adjustable Media 指南/Adjustable Media 使用指南.md"
     }
   ],
   "omittedPaths": [],

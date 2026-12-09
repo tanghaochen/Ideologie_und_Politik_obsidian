@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "title": "冬夜站台 · 登记与模型示范",
+    "target_language": "de"
+  },
+  "cast": {
+    "beamter": {
+      "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "中年铁路站务员，公事公办、疲惫、语速偏快，句尾干脆"
+    },
+    "frau_berger": {
+      "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "苍老、沙哑、缓慢、略带焦急的德国老太太"
+    }
+  },
+  "lines": [
+    {
+      "speaker": "beamter",
+      "text": "Ich brauche von jedem eine Angabe: Ziel, Uhrzeit, und ob Sie ein Anschlussticket haben."
+    },
+    {
+      "speaker": "beamter",
+      "text": "Sie sind der Nächste. Sagen Sie es kurz, keine Romane — ich habe hier noch dreißig Leute stehen."
+    },
+    {
+      "speaker": "frau_berger",
+      "text": "Ich fange mal an, damit es schneller geht: Köln, zwanzig Uhr dreißig, und ich habe ein Ticket bis dahin."
+    },
+    {
+      "speaker": "frau_berger",
+      "text": "Ich habe nämlich seit Wochen gebucht. Weil morgen früh der Geburtstag von meiner Enkelin ist."
+    }
+  ]
+}
