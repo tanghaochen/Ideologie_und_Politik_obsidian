@@ -1,0 +1,53 @@
+/* ==========================================================================
+   Excalidraw「Obsidian Tools Panel」底部按钮被裁掉 / 无法滚动 的修复
+   --------------------------------------------------------------------------
+   适用：obsidian-excalidraw-plugin 2.30.0（Obsidian 1.15.x）
+   原因（插件自带 CSS styles.css）：
+     .excalidraw-toolsPanel-island              → max-height: 400px
+     .Island.App-menu__left.scrollbar           → max-height: 350px
+     .excalidraw .Island.App-menu__left         → scrollbar-width: none  （故意隐藏滚动条）
+   于是面板只有约 350px 高，多出来的按钮被裁在面板下边缘，而且看不到滚动条、
+   鼠标滚轮又因为指针落在画布上层容器里而经常滚不动 → 底部按钮点不到。
+
+   本片段做三件事：
+     1) 去掉外层 400px 上限，让面板能长到窗口高度；
+     2) 把按钮区高度改成“窗口高度 - 200px”，并强制 overflow-y:auto；
+     3) 把被插件隐藏的滚动条恢复成细滚动条（可拖，也可滚轮）。
+
+   想微调：把下面 200px 改大（面板更矮）/改小（面板更高）。
+   想整体缩小按钮：取消最后一段注释。
+   ========================================================================== */
+
+/* 1. 外层面板容器：解除 400px 高度上限 */
+.excalidraw.excalidraw-toolsPanel-wrapper .Island.excalidraw-toolsPanel-island {
+  max-height: none !important;
+}
+
+/* 2. 按钮区：高度跟随窗口 + 可滚动 */
+.excalidraw.excalidraw-toolsPanel-wrapper .Island.App-menu__left.scrollbar {
+  max-height: calc(100vh - 200px) !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  scrollbar-width: thin !important;               /* 插件原本是 none，这里恢复 */
+  scrollbar-color: var(--text-faint, #9a9a9a) transparent;
+}
+
+/* 3. 滚动条兜底样式（scrollbar-width 生效时 Chromium 会忽略这些，无副作用） */
+.excalidraw.excalidraw-toolsPanel-wrapper .Island.App-menu__left::-webkit-scrollbar {
+  width: 6px;
+}
+.excalidraw.excalidraw-toolsPanel-wrapper .Island.App-menu__left::-webkit-scrollbar-thumb {
+  background: var(--text-faint, #9a9a9a);
+  border-radius: 3px;
+}
+.excalidraw.excalidraw-toolsPanel-wrapper .Island.App-menu__left::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 4. 可选：想一行放更多、整体更紧凑时取消注释（默认按钮 2.5rem 左右） */
+/*
+.excalidraw.excalidraw-toolsPanel-wrapper {
+  --default-button-size: 2rem;
+}
+*/

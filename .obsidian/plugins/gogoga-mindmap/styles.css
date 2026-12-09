@@ -164,7 +164,8 @@ body { --gg-mm-styles-loaded: 1; }
 }
 .mm-summary-guide.is-active { stroke: var(--mm-selection); opacity: 0.9; }
 .mm-summary-brace.is-cross.is-active { stroke: var(--mm-selection); }
-.gg-mm-node.is-xsum-covered:not(.is-selected) { box-shadow: 0 0 0 2px color-mix(in srgb, var(--mm-selection) 45%, transparent); }
+/* 和选中节点同一种高亮（zhiqiang 2026-12-09：以前半透明的细框颜色和别处不一样） */
+.gg-mm-node.is-xsum-covered:not(.is-selected) { box-shadow: 0 0 0 2px var(--mm-bg), 0 0 0 4px var(--mm-selection); }
 
 /* 关联线：虚线箭头，压在节点下面；加宽的透明路径负责点选 */
 .mm-rel-line {
@@ -750,7 +751,9 @@ body { --gg-mm-styles-loaded: 1; }
   position: absolute;
   top: 50%;
   left: 100%;
-  transform: translate(10px, -50%);
+  /* 离节点的距离：默认 10px；子节点离得近（「间距」调小）时落在空当正中，见 canvas toggleSpace */
+  --mm-toggle-off: clamp(0px, calc((var(--mm-toggle-space, 999px) - 16px) / 2), 10px);
+  transform: translate(var(--mm-toggle-off), -50%);
   width: 16px;
   height: 16px;
   box-sizing: border-box;
@@ -767,13 +770,15 @@ body { --gg-mm-styles-loaded: 1; }
   cursor: pointer;
   opacity: 0;
   transition: opacity 0.12s ease;
+  /* 盖在子节点上面：空当比按钮还窄时也不被挡住 */
+  z-index: 1;
 }
 .mm-toggle::before {
   content: "";
   position: absolute;
   right: 100%;
   top: 50%;
-  width: 10px;
+  width: var(--mm-toggle-off);
   height: 1.5px;
   margin-top: -0.75px;
   background: var(--mm-toggle-border);
@@ -791,7 +796,7 @@ body { --gg-mm-styles-loaded: 1; }
 .gg-mm-node[data-toggle="left"] .mm-toggle {
   left: auto;
   right: 100%;
-  transform: translate(-10px, -50%);
+  transform: translate(calc(-1 * var(--mm-toggle-off)), -50%);
 }
 .gg-mm-node[data-toggle="left"] .mm-toggle::before {
   right: auto;
@@ -1420,6 +1425,9 @@ body { --gg-mm-styles-loaded: 1; }
 .gg-mm-node.is-match { box-shadow: 0 0 0 2px color-mix(in srgb, #f5b400 70%, transparent); }
 .gg-mm-node.is-current-match,
 .gg-mm-node.is-current-match.is-selected { box-shadow: 0 0 0 2px var(--mm-bg), 0 0 0 4px #f5b400; }
+/* 搜索命中的字（CSS.highlights，见 canvas.paintSearchHits）：节点文字、标注、备注卡片、备注窗口里都标出来，当前这一个更深 */
+::highlight(gg-mm-search) { background-color: rgba(245, 180, 0, 0.35); color: inherit; }
+::highlight(gg-mm-search-current) { background-color: rgba(245, 150, 0, 0.75); color: inherit; }
 
 /* ---------- 折叠菜单 ---------- */
 
@@ -1486,9 +1494,9 @@ body { --gg-mm-styles-loaded: 1; }
 /* ---------- 触屏：放大点击目标 ---------- */
 
 @media (pointer: coarse) {
-  .gg-mm-root button.mm-toggle { width: 22px; height: 22px; font-size: 12px; transform: translate(12px, -50%); }
-  .gg-mm-node[data-toggle="left"] .mm-toggle { transform: translate(-12px, -50%); }
-  .mm-toggle::before { width: 12px; }
+  .gg-mm-root button.mm-toggle { --mm-toggle-off: clamp(0px, calc((var(--mm-toggle-space, 999px) - 22px) / 2), 12px); width: 22px; height: 22px; font-size: 12px; transform: translate(var(--mm-toggle-off), -50%); }
+  .gg-mm-node[data-toggle="left"] .mm-toggle { transform: translate(calc(-1 * var(--mm-toggle-off)), -50%); }
+  .mm-toggle::before { width: var(--mm-toggle-off); }
   body:not(.gg-mm-touch-toggle-auto) .gg-mm-node:not(:hover) .mm-toggle { opacity: 1; }
   .gg-mm-root button.mm-tool { width: 34px; height: 34px; }
   .gg-mm-root .mm-nodebar button.mm-tool { width: 30px; height: 30px; }
@@ -1502,7 +1510,7 @@ body { --gg-mm-styles-loaded: 1; }
 .gg-mm-node[data-toggle="down"] .mm-toggle {
   left: 50%;
   top: 100%;
-  transform: translate(-50%, 10px);
+  transform: translate(-50%, var(--mm-toggle-off));
 }
 .gg-mm-node[data-toggle="down"] .mm-toggle::before {
   right: auto;
@@ -1510,7 +1518,7 @@ body { --gg-mm-styles-loaded: 1; }
   top: auto;
   bottom: 100%;
   width: 1.5px;
-  height: 10px;
+  height: var(--mm-toggle-off);
   margin: 0 0 0 -0.75px;
 }
 /* 横向时间轴里朝上长的分支：折叠按钮在主主题上面 */
@@ -1518,14 +1526,14 @@ body { --gg-mm-styles-loaded: 1; }
   left: 50%;
   top: auto;
   bottom: 100%;
-  transform: translate(-50%, -10px);
+  transform: translate(-50%, calc(-1 * var(--mm-toggle-off)));
 }
 .gg-mm-node[data-toggle="up"] .mm-toggle::before {
   right: auto;
   left: 50%;
   top: 100%;
   width: 1.5px;
-  height: 10px;
+  height: var(--mm-toggle-off);
   margin: 0 0 0 -0.75px;
 }
 /* 折叠按钮的位置由排版给出（data-toggle：子节点长的方向）：鱼头向右的鱼骨图二级主题在左边（小骨从右边接进来，
@@ -1672,6 +1680,14 @@ body { --gg-mm-styles-loaded: 1; }
 .mm-canvas-host { flex: 1 1 auto; min-width: 0; height: 100%; position: relative; }
 .mm-outline-host { flex: none; width: 0; height: 100%; overflow: hidden; }
 .mm-view-content.has-outline .mm-outline-host { width: 260px; border-right: 1px solid var(--background-modifier-border, #e3e3e3); }
+/* 拖右边框改大纲宽度（宽度写在内联样式里，260px 是没写时的默认） */
+/* 和 gogoga Outline 常驻面板的拖动条一样：10px 透明拖动区骑在分隔线上（right 多减 1px 是右边框，中心正好在线上），悬停 / 拖动时分隔线处亮一条 2px 主题色细线（像 Obsidian 分屏的分隔条） */
+.mm-view-content.has-outline .mm-outline-host { position: relative; overflow: visible; z-index: 3; }
+.mm-outline-resizer { position: absolute; top: 0; bottom: 0; right: -6px; width: 10px; cursor: col-resize; z-index: 5; touch-action: none; }
+.is-mobile .mm-outline-resizer { right: -12px; width: 22px; }
+.mm-outline-resizer::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; transform: translateX(-50%); background: transparent; transition: background-color 0.15s; }
+.mm-outline-resizer:hover::after, .is-outline-resizing .mm-outline-resizer::after { background: var(--interactive-accent, #155dff); }
+.mm-view-content.is-outline-resizing { cursor: col-resize; user-select: none; -webkit-user-select: none; }
 .mm-outline {
   display: flex;
   flex-direction: column;
@@ -2386,11 +2402,10 @@ body.gg-mm-bar-dragging > .tooltip { display: none; }
 }
 .gg-mm-root.is-recite :is(.mm-callout, .mm-callout-tail, .mm-note-card, .mm-note-link).is-answer-covered { visibility: hidden; }
 
-/* 设置「嵌入的脑图隐藏工具栏」：阅读模式不显示；编辑模式和白板卡片里鼠标移上来或焦点在图里时才显示。
-   改图的时候（is-editable）也一样，鼠标移开、点到外面就收起来 */
-body.gg-mm-embed-toolbar-autohide .markdown-preview-view .gg-mm-root.is-embedded:not(.is-editable):not(.canvas-node *) .gg-mm-toolbar { display: none; }
-body.gg-mm-embed-toolbar-autohide :is(.markdown-source-view, .canvas-node) .gg-mm-root.is-embedded .gg-mm-toolbar { transition: opacity 0.15s; }
-body.gg-mm-embed-toolbar-autohide :is(.markdown-source-view, .canvas-node) .gg-mm-root.is-embedded:not(:hover):not(:focus-within) .gg-mm-toolbar { opacity: 0; pointer-events: none; }
+/* 设置「自动隐藏工具栏」（嵌入的脑图，#75 起和完整 / 自定义分开）：阅读模式、编辑模式、白板卡片里都是
+   鼠标移上来或焦点在图里时才显示。改图的时候（is-editable）也一样，鼠标移开、点到外面就收起来 */
+body.gg-mm-embed-toolbar-autohide :is(.markdown-preview-view, .markdown-source-view, .canvas-node) .gg-mm-root.is-embedded .gg-mm-toolbar { transition: opacity 0.15s; }
+body.gg-mm-embed-toolbar-autohide :is(.markdown-preview-view, .markdown-source-view, .canvas-node) .gg-mm-root.is-embedded:not(:hover):not(:focus-within) .gg-mm-toolbar { opacity: 0; pointer-events: none; }
 
 /* 白板卡片里的嵌入脑图：铺满卡片 */
 .mm-file-embed.mm-in-canvas { height: 100%; }
@@ -2461,6 +2476,8 @@ body.gg-mm-embed-toolbar-autohide :is(.markdown-source-view, .canvas-node) .gg-m
 }
 .gg-mm-root .mm-note-card-body { font-size: inherit; }
 .mm-note-card-body.is-plain { white-space: pre-wrap; }
+/* 备注渲染后连续的空格（src/keep-spaces.ts）：照原样宽度显示，和编辑时对齐 */
+.mm-keep-ws { white-space: pre-wrap; }
 .mm-note-card.is-overflow .mm-note-card-body {
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
   mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
@@ -3888,6 +3905,63 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .markdown-source-view.mod-cm6 .cm-line.ggt-cap-note[style*="--ggt-cap-l"],
 .markdown-rendered .ggt-cap-title[style*="--ggt-cap-l"],
 .markdown-rendered .ggt-cap-note[style*="--ggt-cap-l"] { padding-inline-start: var(--ggt-cap-l) !important; padding-inline-end: var(--ggt-cap-r) !important; }
+
+/* ---------- 卡片视图（#33）：每行一张卡片，只读。表格那些手柄、加号、选区都藏起来；一行几张按宽度自动排，最小宽度是注释里的 cw ---------- */
+.ggt .ggt-cards { display: none; }
+.ggt.is-cards { width: auto; max-width: none; margin-left: 0; padding: 14px 0 6px; }
+.ggt-center-host > .ggt.is-cards:not(.is-full) { flex: 1 1 auto; margin-right: 0; }
+.ggt.is-cards .ggt-scroll,
+.ggt.is-cards .ggt-handle,
+.ggt.is-cards .ggt-add,
+.ggt.is-cards .ggt-corner,
+.ggt.is-cards .ggt-fs-btn,
+.ggt.is-cards .ggt-resize,
+.ggt.is-cards .ggt-fill,
+.ggt.is-cards .ggt-hbar { display: none !important; }
+.ggt.is-cards .ggt-cards { display: block; position: relative; outline: none; }
+.ggt .ggt-card-body { user-select: text; -webkit-user-select: text; }
+.ggt .ggt-cards .ggt-card-val { cursor: text; }
+.ggt .ggt-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--ggt-card-min, 240px), 100%), 1fr)); gap: 12px; align-items: start; }
+.ggt .ggt-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--ggt-line); border-radius: 6px; background: var(--background-primary); font-size: calc(var(--ggt-font-size) * var(--ggt-fs, 1)); transition: box-shadow 0.15s, border-color 0.15s; }
+.ggt .ggt-card:hover { border-color: rgba(var(--mono-rgb-100), 0.18); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06); }
+.ggt .ggt-card-cover { aspect-ratio: 16 / 9; overflow: hidden; border-bottom: 1px solid var(--ggt-line); background: rgba(var(--mono-rgb-100), 0.03); }
+.ggt .ggt-card-cover .ggt-card-val { height: 100%; padding: 0; }
+.ggt .ggt-card-cover .ggt-card-val > *,
+.ggt .ggt-card-cover .internal-embed,
+.ggt .ggt-card-cover p { height: 100%; margin: 0; }
+.ggt .ggt-card-cover img { display: block; width: 100% !important; height: 100% !important; max-width: none; object-fit: cover; margin: 0; border-radius: 0; }
+.ggt .ggt-card-body { display: flex; flex-direction: column; gap: 6px; padding: 10px 14px 12px; min-width: 0; }
+.ggt .ggt-card-title { font-size: 1.08em; font-weight: var(--font-semibold, 600); line-height: 1.45; color: var(--text-normal); overflow-wrap: anywhere; }
+.ggt .ggt-card-title.is-untitled { color: var(--text-faint); font-weight: normal; }
+.ggt .ggt-card-field { min-width: 0; }
+.ggt .ggt-card-label { margin-bottom: 1px; font-size: 0.82em; line-height: 1.4; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ggt .ggt-cards .ggt-card-val { padding: 0; min-height: 0; line-height: 1.5; overflow-wrap: anywhere; }
+/* 封面：图片铺满整块（格子里图片最宽 320、是行内块，这里放开） */
+.ggt .ggt-card-cover .internal-embed.image-embed,
+.ggt .ggt-card-cover .ggt-card-val > p,
+.ggt .ggt-card-cover .ggt-card-val > img { display: block; width: 100%; max-width: none; }
+.ggt .ggt-card-val p { margin: 0; }
+.ggt .ggt-card-val img { max-width: 100%; }
+.ggt .ggt-card-val .ggt-pills { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.ggt .ggt-card-none { grid-column: 1 / -1; padding: 16px; color: var(--text-faint); text-align: center; font-size: var(--font-ui-small, 13px); }
+.ggt .ggt-cards button.ggt-card-unfold { display: block; width: 100%; height: auto; padding: 6px 10px; border: 1px dashed var(--ggt-line); border-radius: 6px; background: transparent; box-shadow: none; color: var(--text-muted); font-size: var(--font-ui-small, 13px); text-align: left; cursor: pointer; }
+.ggt .ggt-cards button.ggt-card-unfold:hover { background: rgba(var(--mono-rgb-100), 0.04); color: var(--text-normal); }
+/* 右上角的小按钮：搜索、卡片设置、切回表格。鼠标移进来才出现，手机上一直在 */
+.ggt .ggt-card-tools { position: absolute; z-index: 3; top: 0; right: 4px; display: flex; gap: 2px; padding: 2px; transform: translateY(-50%); border: 1px solid var(--ggt-line); border-radius: 6px; background: var(--background-primary); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); opacity: 0; pointer-events: none; transition: opacity 0.12s; }
+.ggt.is-cards:hover .ggt-card-tools, .ggt .ggt-card-tools:focus-within, .is-mobile .ggt .ggt-card-tools { opacity: 1; pointer-events: auto; }
+.ggt .ggt-card-tools button.ggt-card-tool { display: flex; align-items: center; justify-content: center; width: 24px; height: 22px; padding: 0; border: 0; border-radius: 4px; background: transparent; box-shadow: none; color: var(--text-muted); cursor: pointer; }
+.ggt .ggt-card-tools button.ggt-card-tool:hover { background: var(--background-modifier-hover); color: var(--text-normal); }
+.ggt .ggt-card-tools svg { width: 14px; height: 14px; }
+.is-mobile .ggt .ggt-card-tools button.ggt-card-tool { width: 32px; height: 30px; }
+/* 只读、注释里是卡片、临时看表格：右上角切回卡片 */
+.ggt button.ggt-view-btn { display: none; }
+.ggt.can-cards button.ggt-view-btn { position: absolute; z-index: 6; top: 0; right: 26px; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; transform: translateY(-50%); border: 1px solid var(--ggt-line); border-radius: 6px; background: var(--background-primary); color: var(--text-muted); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); cursor: pointer; opacity: 0; transition: opacity 0.12s; }
+.ggt.can-cards:hover button.ggt-view-btn, .is-mobile .ggt.can-cards button.ggt-view-btn { opacity: 1; }
+.ggt.can-cards button.ggt-view-btn svg { width: 14px; height: 14px; }
+@media print {
+  .ggt .ggt-card-tools, .ggt button.ggt-view-btn { display: none !important; }
+  .ggt .ggt-card { break-inside: avoid; box-shadow: none !important; }
+}
 /* ==== gogoga-table 同步结束 ==== */
 
 /* 「在笔记里隐藏格式标签」：Markdown 笔记实时预览里藏起标签后的效果 */
@@ -4165,3 +4239,10 @@ body.gg-mm-zen-app.is-hidden-frameless:not(.is-fullscreen) .workspace-tabs.mod-t
 .gg-mm-root:has(> .gg-mm-toolbar[data-pos="left"]) .mm-minimap { left: 64px; }
 /* 大图空闲时在后台量节点大小：量完就删，不显示 */
 .gg-mm-node.mm-idle-measure { visibility: hidden; }
+
+/* 导出 PDF、导出图片（#75）：嵌入的脑图换成整图，跟着页面宽度缩放，小图不放大；画布、工具栏都不要 */
+.mm-codeblock.is-export-snap { position: relative; height: auto !important; border: none; background: none; overflow: hidden; }
+/* 画布藏起来但照常排版（不用 display: none）：备注卡片之类晚一步渲染完还会重新排、再换一次整图，
+   display: none 时量到的节点尺寸都是 0，换上去的图挤成一团（#75 追问：带展开备注的嵌入脑图导出重叠） */
+.mm-codeblock.is-export-snap > :not(img.mm-export-snap) { position: absolute !important; inset: 0; visibility: hidden !important; pointer-events: none; }
+.mm-codeblock.is-export-snap > img.mm-export-snap { display: block; max-width: 100%; height: auto; margin: 0 auto; }

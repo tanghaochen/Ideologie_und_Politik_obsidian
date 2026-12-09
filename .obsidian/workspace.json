@@ -32,33 +32,15 @@
             }
           },
           {
-            "id": "7122af0d11f273b8",
+            "id": "893c3f5f79174621",
             "type": "leaf",
             "state": {
-              "type": "markdown",
+              "type": "excalidraw",
               "state": {
-                "file": "电脑、软件、系统/创业项目/电商/破解软件下载站.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
+                "file": "语言学习/德语/学习记录日记-技巧/Drawing 2026-12-09 22.45.46.excalidraw.md"
               },
-              "icon": "lucide-file",
-              "title": "破解软件下载站"
-            }
-          },
-          {
-            "id": "a101783132046f70",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "电脑、软件、系统/ps-tang.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "ps-tang"
+              "icon": "excalidraw-icon",
+              "title": "Drawing 2026-12-09 22.45.46.excalidraw"
             }
           }
         ],
@@ -139,6 +121,7 @@
       {
         "id": "0ed9c27411998641",
         "type": "tabs",
+        "dimension": 78.26617826617827,
         "children": [
           {
             "id": "dd8c0de9236cf3b8",
@@ -195,16 +178,6 @@
             }
           },
           {
-            "id": "0091b6c18deca507",
-            "type": "leaf",
-            "state": {
-              "type": "excalidraw-sidepanel",
-              "state": {},
-              "icon": "excalidraw-icon",
-              "title": "Excalidraw 侧边面板"
-            }
-          },
-          {
             "id": "d56ea3f35b6a1c34",
             "type": "leaf",
             "state": {
@@ -252,12 +225,24 @@
               "icon": "calendar-with-checkmark",
               "title": "Calendar"
             }
+          },
+          {
+            "id": "6dfa2e71b6f69086",
+            "type": "leaf",
+            "state": {
+              "type": "excalidraw-sidepanel",
+              "state": {},
+              "icon": "excalidraw-icon",
+              "title": "Excalidraw 侧边面板"
+            }
           }
-        ]
+        ],
+        "currentTab": 8
       },
       {
         "id": "28e75bfc7e894da7",
         "type": "tabs",
+        "dimension": 21.733821733821735,
         "children": [
           {
             "id": "c3592eded90586bf",
@@ -300,7 +285,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 507.5
+    "width": 507.5,
+    "collapsed": true
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -339,12 +325,74 @@
       "margin-study:MarginStudy 学习工作区": false
     }
   },
-  "active": "7122af0d11f273b8",
+  "floating": {
+    "id": "38ffbc0277eec239",
+    "type": "floating",
+    "children": [
+      {
+        "id": "a19ed478ddfc286a",
+        "type": "window",
+        "children": [
+          {
+            "id": "deadbfed07354e1e",
+            "type": "tabs",
+            "children": [
+              {
+                "id": "cfd2d4f76cd005c4",
+                "type": "leaf",
+                "state": {
+                  "type": "markdown",
+                  "state": {
+                    "file": "语言学习/德语/学习记录日记-技巧/不同场景练习德语语法句子.md",
+                    "mode": "source",
+                    "source": false,
+                    "backlinks": false
+                  },
+                  "icon": "lucide-file",
+                  "title": "不同场景练习德语语法句子"
+                }
+              },
+              {
+                "id": "29680f95a13f5418",
+                "type": "leaf",
+                "state": {
+                  "type": "markdown",
+                  "state": {
+                    "file": "Diary/2026/20261205.md",
+                    "mode": "source",
+                    "source": false,
+                    "backlinks": false
+                  },
+                  "icon": "lucide-file",
+                  "title": "20261205"
+                }
+              }
+            ]
+          }
+        ],
+        "direction": "vertical",
+        "x": -2004,
+        "y": 220,
+        "width": 2561,
+        "height": 1392,
+        "maximize": true,
+        "zoom": -1
+      }
+    ]
+  },
+  "active": "cfd2d4f76cd005c4",
   "lastOpenFiles": [
-    "电脑、软件、系统/ps-tang.md",
-    "经济学/术语/PSR; Price-to-Sales Ratio; 市销率.md",
-    "电脑、软件、系统/创业项目/电商/破解软件下载站.md",
+    "语言学习/德语/学习记录日记-技巧/Drawing 2026-12-09 22.45.46.excalidraw.md",
+    "语言学习/德语/学习记录日记-技巧/不同场景练习德语语法句子.md",
+    "Diary/2026/20261205.md",
     "语言学习/德语/公共知识语法/格; 限定词.md",
+    "电脑、软件、系统/ps-tang.md",
+    "语言学习/德语/学习记录日记-技巧/未命名.md",
+    "Diary/2026/20261203.md",
+    "Diary/2026/20261130.md",
+    "Diary/2026/20261201.md",
+    "电脑、软件、系统/创业项目/电商/破解软件下载站.md",
+    "经济学/术语/PSR; Price-to-Sales Ratio; 市销率.md",
     "Diary/2026/20261208.md",
     "思想思维心理哲学/阅读/简单逻辑学/DW简单逻辑学.md",
     "语言学习/德语/单词/生词/2026-11.md",
@@ -366,7 +414,6 @@
     "MarginStudyBackups/2026-12-08T13-55-40-053Z-backup-mxerhxn9-pz4tni/files/语言学习/德语",
     "MarginStudyBackups/2026-12-08T13-55-40-053Z-backup-mxerhxn9-pz4tni/files/语言学习",
     "MarginStudyBackups/2026-12-08T13-55-40-053Z-backup-mxerhxn9-pz4tni/files/思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf",
-    "Diary/2026/20261205.md",
     "Excalidraw/Scripts/Downloaded/Image Occlusion.svg",
     "Excalidraw/Scripts/Downloaded/Image Occlusion.md",
     "Excalidraw/Scripts/Downloaded/Icon Library.svg",
@@ -378,12 +425,6 @@
     "语言学习/德语/AI学习记录/2026-12-07 训练摘要.md",
     "Ein Unternehmen verändert seine Arbeitszeiten - HiNote 20261206210817.md",
     "语言学习/德语/学习记录日记-技巧/leseaufgabe/Ein Unternehmen verändert seine Arbeitszeiten.md",
-    "思想思维心理哲学/爱情/摄影/DW_摄影.md",
-    "语言学习/德语/学习记录日记-技巧/leseaufgabe/《Erinnern an den Holocaust》.md",
-    "assets/野兽绅士 (巫家民(Tango)) (z-library.sk, 1lib.sk, z-lib.sk).md",
-    "思想思维心理哲学/阅读/《认知天性》/元认知.md",
-    "Diary/2026/20261206.md",
-    "Diary/_backup/20261125-0023-v6/20261124.md",
     "Adjustable Media 指南/assets/lora-arch-标注.png",
     "Adjustable Media 指南/assets/gpt2-perf.png",
     "Adjustable Media 指南/assets/lora-eval.png"

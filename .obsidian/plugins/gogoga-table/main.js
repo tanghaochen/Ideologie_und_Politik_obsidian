@@ -348,6 +348,23 @@ var zh = {
   whyCheckboxMulti: "\u9009\u4E2D\u4E86\u591A\u4E2A\u683C\u5B50\uFF0C\u52FE\u9009\u6846\u4E00\u6B21\u53EA\u80FD\u52A0\u5230\u4E00\u4E2A\u683C\u5B50",
   insertLink: "\u63D2\u5165\u8D85\u94FE\u63A5",
   searchRows: "\u5728\u8868\u683C\u91CC\u641C\u7D22",
+  cardView: "\u5361\u7247\u89C6\u56FE",
+  tableView: "\u8868\u683C\u89C6\u56FE",
+  cardSettings: "\u5361\u7247\u8BBE\u7F6E",
+  cardFields: "\u5361\u7247\u91CC\u663E\u793A\u7684\u5217",
+  cardTitleCol: "\uFF08\u6807\u9898\uFF09",
+  cardMergedCol: "\u6709\u4E0A\u4E0B\u5408\u5E76\uFF0C\u4E0D\u5728\u5361\u7247\u91CC\u663E\u793A",
+  cardCover: "\u5C01\u9762",
+  cardCoverAuto: "\u81EA\u52A8\uFF08\u56FE\u7247\u5217\uFF09",
+  cardCoverNone: "\u4E0D\u8981\u5C01\u9762",
+  cardWidth: "\u5361\u7247\u5BBD\u5EA6",
+  cardWidthN: "\u6700\u5C0F {n} \u50CF\u7D20",
+  cardWidthCustom: "\u81EA\u5B9A\u4E49\u2026",
+  cardWidthTitle: "\u5361\u7247\u6700\u5C0F\u5BBD\u5EA6\uFF08\u50CF\u7D20\uFF09",
+  cardWidthHint: "\u586B 120\uFF5E800 \u4E4B\u95F4\u7684\u6570\uFF1B\u4E00\u884C\u653E\u51E0\u5F20\u6309\u9762\u677F\u5BBD\u5EA6\u81EA\u52A8\u6392\u3002",
+  cardUntitled: "\u672A\u547D\u540D",
+  cardEmpty: "\u6CA1\u6709\u53EF\u4EE5\u663E\u793A\u7684\u884C",
+  unfoldCards: "\u25B8 \u5C55\u5F00 {n} \u5F20\u5361\u7247",
   filterPlaceholder: "\u641C\u7D22\u8FD9\u5F20\u8868\uFF0C\u53EA\u663E\u793A\u5BF9\u4E0A\u7684\u884C",
   filterCount: "{n} / {total} \u884C",
   filterTotalNote: " \xB7 \u5408\u8BA1\u6309\u5168\u90E8\u884C\u7B97",
@@ -683,6 +700,23 @@ var en = {
   whyCheckboxMulti: "Several cells are selected; a checkbox can only be added to one cell at a time",
   insertLink: "Insert link",
   searchRows: "Search this table",
+  cardView: "Card view",
+  tableView: "Table view",
+  cardSettings: "Card settings",
+  cardFields: "Columns shown on cards",
+  cardTitleCol: " (title)",
+  cardMergedCol: "Merged vertically, not shown on cards",
+  cardCover: "Cover",
+  cardCoverAuto: "Auto (image column)",
+  cardCoverNone: "No cover",
+  cardWidth: "Card width",
+  cardWidthN: "At least {n} px",
+  cardWidthCustom: "Custom\u2026",
+  cardWidthTitle: "Minimum card width (px)",
+  cardWidthHint: "Enter a number from 120 to 800; cards per row follow the pane width.",
+  cardUntitled: "Untitled",
+  cardEmpty: "No rows to show",
+  unfoldCards: "\u25B8 Show {n} cards",
   filterPlaceholder: "Search this table, show matching rows",
   filterCount: "{n} / {total} rows",
   filterTotalNote: " \xB7 totals count all rows",
@@ -1259,6 +1293,8 @@ var TABLE_STYLES = ["default", "minimal", "academic"];
 var TABLE_DENSITIES = ["comfortable", "compact"];
 var FONT_SIZES = [0.75, 0.85, 1, 1.15, 1.3];
 var fontSizeOk = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0.5 && v <= 3;
+var CARD_MIN_W = 120;
+var CARD_MAX_W = 800;
 var META_PREFIX = "gogoga-table:";
 var META_RE = /^\s*<!--\s*gogoga-table:\s*(\{.*\})\s*-->\s*$/;
 var DELIM_CELL_RE = /^\s*:?-+:?\s*$/;
@@ -1429,6 +1465,16 @@ function sanitizeMeta(raw) {
   if (raw.zebra !== void 0 && raw.zebra !== 0 && raw.zebra !== 1) delete meta.zebra;
   if (raw.style !== void 0 && !TABLE_STYLES.includes(raw.style)) delete meta.style;
   if (raw.density !== void 0 && !TABLE_DENSITIES.includes(raw.density)) delete meta.density;
+  if (raw.view !== void 0 && raw.view !== "card") delete meta.view;
+  if (raw.cw !== void 0) {
+    if (typeof raw.cw === "number" && Number.isFinite(raw.cw) && raw.cw >= CARD_MIN_W && raw.cw <= CARD_MAX_W) meta.cw = Math.round(raw.cw);
+    else delete meta.cw;
+  }
+  if (raw.cv !== void 0) {
+    const cv = Array.isArray(raw.cv) ? raw.cv.map((x) => x === 0 || x === 1 || x === 2 ? x : null) : [];
+    if (cv.some((x) => x !== null)) meta.cv = cv;
+    else delete meta.cv;
+  }
   if (raw.merge !== void 0) {
     const merge = Array.isArray(raw.merge) ? raw.merge.filter((m) => typeof m === "string" && parseRange(m) !== null) : [];
     if (merge.length) meta.merge = merge;
@@ -2035,6 +2081,7 @@ function cloneMeta(m) {
   if (m.fxd) out.fxd = m.fxd.slice();
   if (m.opts) out.opts = m.opts.map((o) => o ? { ...o } : null);
   if (m.ty) out.ty = m.ty.map((x) => x ? { ...x } : null);
+  if (m.cv) out.cv = m.cv.slice();
   if (m.merge) out.merge = m.merge.slice();
   return out;
 }
@@ -2091,7 +2138,7 @@ function remapMerges(meta, fr, fc, grow) {
   }
   meta.merge = out;
 }
-var COL_KEYS = ["w", "calc", "opts", "va", "fx", "fxd", "ty"];
+var COL_KEYS = ["w", "calc", "opts", "va", "fx", "fxd", "ty", "cv"];
 function spliceCols(meta, n, op) {
   for (const key of COL_KEYS) {
     const src = meta[key];
@@ -3086,6 +3133,140 @@ function safeWhileFiltered(prev, next, shown2) {
     for (let c = 0; c < colCount(prev); c++) if ((a[c] ?? "") !== (b[c] ?? "")) return false;
   }
   return true;
+}
+
+// src/core/cards.ts
+var CARD_DEFAULT_FIELDS = 3;
+var CARD_DEFAULT_W = 240;
+var CARD_WIDTHS = [180, 240, 320];
+var IMG_EXT = "(?:png|jpe?g|gif|webp|svg|bmp|avif|heic)";
+var ONE_IMAGE = new RegExp(`^\\s*(?:!\\[\\[[^\\]|]+\\.${IMG_EXT}(?:\\|[^\\]]*)?\\]\\]|!\\[[^\\]]*\\]\\([^)\\s]+(?:\\s+"[^"]*")?\\))\\s*$`, "i");
+function isImageCell(md) {
+  return ONE_IMAGE.test(md);
+}
+function hasImage(md) {
+  return new RegExp(`!\\[\\[[^\\]|]+\\.${IMG_EXT}|!\\[[^\\]]*\\]\\(`, "i").test(md);
+}
+var isCardView = (t2) => t2.meta.view === "card";
+var cardWidth = (t2) => t2.meta.cw ?? CARD_DEFAULT_W;
+var cardColOf = (t2, c) => t2.meta.cv?.[c] ?? null;
+function cardRows(t2) {
+  const out = [];
+  const end = rowCount(t2) - (hasTotal(t2) ? 1 : 0);
+  for (let r = headRows(t2); r < end; r++) out.push(r);
+  return out;
+}
+function vMergedCols(t2) {
+  const head = headRows(t2);
+  const out = /* @__PURE__ */ new Set();
+  for (const m of merges(t2)) {
+    if (m.r2 <= m.r1 || m.r2 < head) continue;
+    for (let c = m.c1; c <= m.c2; c++) out.add(c);
+  }
+  return out;
+}
+function cardLabels(t2) {
+  const head = headRows(t2);
+  const ms = merges(t2);
+  const out = [];
+  for (let c = 0; c < colCount(t2); c++) {
+    let label = "";
+    for (let r = head - 1; r >= 0 && !label; r--) {
+      const m = ms.find((x) => r >= x.r1 && r <= x.r2 && c >= x.c1 && c <= x.c2);
+      label = (m ? t2.cells[m.r1][m.c1] : t2.cells[r][c]).trim();
+    }
+    out.push(label);
+  }
+  return out;
+}
+function looksLikeCover(t2, c, rows) {
+  let filled = 0;
+  let imgs = 0;
+  for (const r of rows) {
+    const v = t2.cells[r][c];
+    if (!v.trim()) continue;
+    filled++;
+    if (isImageCell(v)) imgs++;
+  }
+  return imgs > 0 && imgs * 2 >= filled;
+}
+function autoCover(t2) {
+  const merged = vMergedCols(t2);
+  const rows = cardRows(t2);
+  for (let c = 0; c < colCount(t2); c++) if (!merged.has(c) && cardColOf(t2, c) === null && looksLikeCover(t2, c, rows)) return c;
+  return -1;
+}
+function cardLayout(t2) {
+  const cols = colCount(t2);
+  const merged = vMergedCols(t2);
+  const rows = cardRows(t2);
+  const ok = (c) => !merged.has(c) && cardColOf(t2, c) !== 0;
+  let cover = -1;
+  for (let c = 0; c < cols && cover < 0; c++) if (ok(c) && cardColOf(t2, c) === 2) cover = c;
+  if (cover < 0) cover = autoCover(t2);
+  let title = -1;
+  for (let c = 0; c < cols && title < 0; c++) if (ok(c) && c !== cover) title = c;
+  const fields = [];
+  let auto = 0;
+  for (let c = 0; c < cols; c++) {
+    if (!ok(c) || c === cover || c === title) continue;
+    const v = cardColOf(t2, c);
+    if (v === 1 || v === 2) fields.push(c);
+    else if (auto < CARD_DEFAULT_FIELDS) {
+      fields.push(c);
+      auto++;
+    }
+  }
+  return { title, cover, fields, labels: cardLabels(t2), merged, rows };
+}
+function withCv(t2, edit) {
+  const n = cloneTable(t2);
+  const cv = Array.from({ length: colCount(t2) }, (_, i) => n.meta.cv?.[i] ?? null);
+  edit(cv);
+  if (cv.some((x) => x !== null)) n.meta.cv = cv;
+  else delete n.meta.cv;
+  return n;
+}
+function setCardView(t2, on) {
+  if (on === isCardView(t2)) return t2;
+  const n = cloneTable(t2);
+  if (on) n.meta.view = "card";
+  else delete n.meta.view;
+  return n;
+}
+function setCardWidth(t2, w) {
+  const v = w === null || Math.round(w) === CARD_DEFAULT_W ? null : Math.max(CARD_MIN_W, Math.min(CARD_MAX_W, Math.round(w)));
+  if ((t2.meta.cw ?? null) === v) return t2;
+  const n = cloneTable(t2);
+  if (v === null) delete n.meta.cw;
+  else n.meta.cw = v;
+  return n;
+}
+function setCardField(t2, c, show) {
+  if (c < 0 || c >= colCount(t2)) return t2;
+  const lay = cardLayout(t2);
+  const shown2 = lay.fields.includes(c) || lay.title === c;
+  if (shown2 === show && cardColOf(t2, c) !== 2) return t2;
+  return withCv(t2, (cv) => cv[c] = show ? 1 : 0);
+}
+function setCardCover(t2, c) {
+  if (typeof c === "number" && (c < 0 || c >= colCount(t2))) return t2;
+  const rows = cardRows(t2);
+  const n = withCv(t2, (cv) => {
+    for (let i = 0; i < cv.length; i++) {
+      if (cv[i] === 2) cv[i] = null;
+      else if (c === "auto" && cv[i] === 1 && looksLikeCover(t2, i, rows)) cv[i] = null;
+    }
+    if (typeof c === "number") cv[c] = 2;
+  });
+  if (c !== "none") return n;
+  let out = n;
+  for (let guard = 0; guard < colCount(t2); guard++) {
+    const a = autoCover(out);
+    if (a < 0) break;
+    out = withCv(out, (cv) => cv[a] = 1);
+  }
+  return out;
 }
 
 // src/core/options.ts
@@ -4934,6 +5115,8 @@ var TableEditor = class _TableEditor {
     this.longPressAt = -Infinity;
     /** 表格里搜索（#24）：表格上面的搜索栏；关着是 null */
     this.filterBar = null;
+    /** 只读时在这一张编辑器里临时切换的视图（不改文件）；null 是跟着注释 */
+    this.localView = null;
     /** 搜索着时要显示的行（含表头、合计行）；没在搜或搜索框是空的为 null。只影响显示，不写进笔记 */
     this.shown = null;
     /** 上次筛选时表有几行：行数变了（外面插删了行）才重新筛 */
@@ -4980,6 +5163,9 @@ var TableEditor = class _TableEditor {
     this.scroller.className = "ggt-scroll";
     this.tableEl = this.scroller.appendChild(doc.createElement("table"));
     this.tableEl.className = "ggt-table";
+    this.cardsEl = this.root.appendChild(doc.createElement("div"));
+    this.cardsEl.className = "ggt-cards";
+    this.cardsEl.tabIndex = -1;
     this.rangeBox = this.scroller.appendChild(doc.createElement("div"));
     this.rangeBox.className = "ggt-range-box";
     this.crossBands = [0, 1, 2, 3, 4].map((i) => {
@@ -5015,6 +5201,13 @@ var TableEditor = class _TableEditor {
       if (this.host.setIcon) this.host.setIcon(this.fsBtn, "maximize-2");
       else this.fsBtn.textContent = "\u2922";
     }
+    this.viewBtn = this.root.appendChild(doc.createElement("button"));
+    this.viewBtn.setAttribute("type", "button");
+    this.viewBtn.className = "ggt-view-btn";
+    this.viewBtn.tabIndex = -1;
+    this.viewBtn.setAttribute("aria-label", t("cardView"));
+    if (this.host.setIcon) this.host.setIcon(this.viewBtn, "layout-grid");
+    else this.viewBtn.textContent = "\u25A6";
     this.colHandle = this.handle("ggt-col-handle", t("colMenu"), "grip-horizontal");
     this.addButton("ggt-add-col", t("addCol"), () => this.apply(insertCol(this.table, colCount(this.table)), { r: this.sel?.r ?? 0, c: colCount(this.table) }));
     this.addButton("ggt-add-row", t("addRow"), () => this.apply(insertRow(this.table, rowCount(this.table)), { r: rowCount(this.table), c: this.sel?.c ?? 0 }));
@@ -5038,6 +5231,7 @@ var TableEditor = class _TableEditor {
     const box = host.secrets?.();
     if (box?.subscribe) this.cleanups.push(box.subscribe(() => this.refreshSecrets()));
     this.bind();
+    this.bindCards();
     this.render();
     this.watchScroll();
   }
@@ -5157,7 +5351,240 @@ var TableEditor = class _TableEditor {
   }
   /** 画出来的行数：折着时只有表头 */
   shownRows() {
-    return this.folded() ? headRows(this.table) : rowCount(this.table);
+    return this.folded() || this.cardMode() ? headRows(this.table) : rowCount(this.table);
+  }
+  // ---------- 卡片视图（#33） ----------
+  /** 现在按卡片显示：宿主认卡片、注释里是卡片（只读时可以在这里临时换） */
+  cardMode() {
+    if (!this.host.cards) return false;
+    return (this.localView ?? (isCardView(this.table) ? "card" : "table")) === "card";
+  }
+  /** 切到卡片 / 表格：能改文件就写进注释；只读只在这一张编辑器里换 */
+  setView(card) {
+    if (card === this.cardMode()) return;
+    if (this.editing) this.commit();
+    this.closePopover();
+    if (this.host.readonly) {
+      this.localView = card === isCardView(this.table) ? null : card ? "card" : "table";
+      this.render();
+      return;
+    }
+    this.localView = null;
+    this.sel = null;
+    this.anchor = null;
+    this.applyKeepRange(setCardView(this.table, card));
+  }
+  /** 画卡片：每个数据行一张，标题、封面、字段按 cardLayout；搜索着只画对上的行，折着只画一条「展开 N 张卡片」 */
+  renderCards() {
+    const doc = this.root.ownerDocument;
+    const el = this.cardsEl;
+    el.replaceChildren();
+    const tb = this.table;
+    const lay = cardLayout(tb);
+    el.setCssProps({ "--ggt-card-min": `${cardWidth(tb)}px` });
+    const tools = el.appendChild(doc.createElement("div"));
+    tools.className = "ggt-card-tools";
+    const tool = (icon, label, run, fallback) => {
+      const b = tools.appendChild(doc.createElement("button"));
+      b.type = "button";
+      b.className = "ggt-card-tool";
+      b.tabIndex = -1;
+      b.setAttribute("aria-label", label);
+      b.dataset.act = icon;
+      if (this.host.setIcon) this.host.setIcon(b, icon);
+      else b.textContent = fallback;
+      b.addEventListener("pointerdown", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+      });
+      b.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        run(b);
+      });
+    };
+    tool("search", t("searchRows"), () => this.openFilter(), "\u2315");
+    if (!this.host.readonly) tool("settings-2", t("cardSettings"), (b) => {
+      const r = b.getBoundingClientRect();
+      this.openMenu(this.cardMenu(), r.left, r.bottom + 4);
+    }, "\u22EF");
+    tool("table-2", t("tableView"), () => this.setView(false), "\u25A4");
+    const grid = el.appendChild(doc.createElement("div"));
+    grid.className = "ggt-card-grid";
+    if (this.folded()) {
+      const btn = el.appendChild(doc.createElement("button"));
+      btn.type = "button";
+      btn.className = "ggt-fold-btn ggt-card-unfold";
+      btn.textContent = t("unfoldCards").replace("{n}", String(lay.rows.length));
+      btn.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        this.unfold();
+      });
+      return;
+    }
+    const ms = merges(tb);
+    const value = (r, c, cls, parent) => {
+      const m = ms.find((x) => r >= x.r1 && r <= x.r2 && c >= x.c1 && c <= x.c2);
+      if (m && m.c1 !== c) return null;
+      const md = m ? mergedText(tb, m) : tb.cells[r][c];
+      if (!md.trim()) return null;
+      const v = parent.appendChild(doc.createElement("div"));
+      v.className = `ggt-content ggt-card-val ${cls}`;
+      v.dataset.r = String(r);
+      v.dataset.c = String(c);
+      const ty = colTypeOf(tb, c);
+      if (ty) v.dataset.ty = ty.t;
+      this.fillCell(v, r, c, md);
+      for (const box of Array.from(v.querySelectorAll("input[type=checkbox]"))) box.disabled = true;
+      return v;
+    };
+    let shown2 = 0;
+    for (const r of lay.rows) {
+      if (this.shown && !this.shown.has(r)) continue;
+      shown2++;
+      const card = grid.appendChild(doc.createElement("div"));
+      card.className = "ggt-card";
+      card.dataset.r = String(r);
+      if (lay.cover >= 0) {
+        const cover = card.appendChild(doc.createElement("div"));
+        cover.className = "ggt-card-cover";
+        if (!value(r, lay.cover, "ggt-card-cover-img", cover)) cover.classList.add("is-empty");
+      }
+      const body = card.appendChild(doc.createElement("div"));
+      body.className = "ggt-card-body";
+      const title = body.appendChild(doc.createElement("div"));
+      title.className = "ggt-card-title";
+      if (lay.title < 0 || !value(r, lay.title, "", title)) {
+        title.classList.add("is-untitled");
+        title.textContent = t("cardUntitled");
+      }
+      for (const c of lay.fields) {
+        const f = doc.createElement("div");
+        f.className = "ggt-card-field";
+        const label = f.appendChild(doc.createElement("div"));
+        label.className = "ggt-card-label";
+        label.textContent = lay.labels[c] || colName(c);
+        if (value(r, c, "", f)) body.appendChild(f);
+      }
+    }
+    if (!shown2) {
+      const empty = grid.appendChild(doc.createElement("div"));
+      empty.className = "ggt-card-none";
+      empty.textContent = t("cardEmpty");
+    }
+  }
+  /** 卡片设置菜单：显示哪些列、封面、宽度 */
+  cardMenu() {
+    const tb = this.table;
+    const lay = cardLayout(tb);
+    const keep = (next) => this.applyKeepRange(next);
+    const cols = colCount(tb);
+    const label = (c) => lay.labels[c] || colName(c);
+    const fields = [];
+    for (let c = 0; c < cols; c++) {
+      if (c === lay.cover) continue;
+      const merged = lay.merged.has(c);
+      const on = c === lay.title || lay.fields.includes(c);
+      fields.push({
+        title: label(c) + (c === lay.title ? t("cardTitleCol") : ""),
+        checked: on && !merged,
+        disabled: merged,
+        why: t("cardMergedCol"),
+        run: () => keep(setCardField(this.table, c, !on))
+      });
+    }
+    const auto = autoCover({ ...tb, meta: { ...tb.meta, cv: tb.meta.cv?.map((x) => x === 2 ? null : x) } });
+    const explicit = tb.meta.cv?.findIndex((x) => x === 2) ?? -1;
+    const covers = [
+      { title: t("cardCoverAuto"), checked: explicit < 0 && lay.cover >= 0, run: () => keep(setCardCover(this.table, "auto")) },
+      { title: t("cardCoverNone"), checked: lay.cover < 0, run: () => keep(setCardCover(this.table, "none")) }
+    ];
+    for (let c = 0; c < cols; c++) {
+      if (lay.merged.has(c) || c === auto) continue;
+      if (!lay.rows.some((r) => hasImage(tb.cells[r][c]))) continue;
+      covers.push({ title: label(c), checked: explicit === c, run: () => keep(setCardCover(this.table, c)) });
+    }
+    const w = cardWidth(tb);
+    return [
+      { title: t("cardFields") },
+      ...fields,
+      { separator: true },
+      { title: t("cardCover") },
+      ...covers,
+      { separator: true },
+      ...CARD_WIDTHS.map((x, i) => ({
+        chipText: String(x),
+        rowLabel: i === 0 ? t("cardWidth") : void 0,
+        title: t("cardWidthN").replace("{n}", String(x)),
+        checked: w === x,
+        run: () => keep(setCardWidth(this.table, x))
+      })),
+      { chipText: "\u2026", chipGap: true, title: t("cardWidthCustom"), checked: !CARD_WIDTHS.includes(w), run: () => this.openCardWidthBox() },
+      { separator: true },
+      { title: t("tableView"), icon: "table-2", run: () => this.setView(false) }
+    ];
+  }
+  /** 自己填卡片最小宽度 */
+  openCardWidthBox() {
+    if (this.host.readonly) return;
+    this.closePopover();
+    const doc = this.root.ownerDocument;
+    const el = (parent, tag, cls, text) => {
+      const e = parent.appendChild(doc.createElement(tag));
+      e.className = cls;
+      if (text !== void 0) e.textContent = text;
+      return e;
+    };
+    const pop = doc.body.appendChild(doc.createElement("div"));
+    pop.className = "ggt-menu ggt-fx ggt-width-box ggt-card-width-box";
+    el(pop, "div", "ggt-fx-title", t("cardWidthTitle"));
+    const input = el(pop, "input", "ggt-fx-input");
+    input.type = "number";
+    input.min = String(CARD_MIN_W);
+    input.max = String(CARD_MAX_W);
+    input.step = "1";
+    input.inputMode = "numeric";
+    input.value = String(cardWidth(this.table));
+    el(pop, "div", "ggt-fx-hint", t("cardWidthHint"));
+    const actions = el(pop, "div", "ggt-fx-actions");
+    const cancel = el(actions, "button", "ggt-fx-cancel", t("fxCancel"));
+    cancel.type = "button";
+    const ok = el(actions, "button", "ggt-fx-ok mod-cta", t("fxOk"));
+    ok.type = "button";
+    const value = () => {
+      const v = Number(input.value.trim().replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 65248)));
+      return Number.isFinite(v) && v >= CARD_MIN_W && v <= CARD_MAX_W ? Math.round(v) : null;
+    };
+    const confirm = () => {
+      const w = value();
+      if (w === null) return;
+      this.closePopover();
+      this.applyKeepRange(setCardWidth(this.table, w));
+    };
+    cancel.addEventListener("click", () => this.closePopover());
+    ok.addEventListener("click", confirm);
+    input.addEventListener("input", () => ok.disabled = value() === null);
+    pop.addEventListener("keydown", (ev) => {
+      if (ev.isComposing) return;
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        this.closePopover();
+      } else if (ev.key === "Enter" && ev.target === input) {
+        ev.preventDefault();
+        confirm();
+      } else return;
+      ev.stopPropagation();
+    });
+    const ar = (this.cardsEl.querySelector(".ggt-card-tools") ?? this.root).getBoundingClientRect();
+    const vw = doc.documentElement.clientWidth;
+    const vh = doc.documentElement.clientHeight;
+    const pr = pop.getBoundingClientRect();
+    pop.style.left = `${Math.max(8, Math.min(ar.right - pr.width, vw - pr.width - 8))}px`;
+    pop.style.top = `${ar.bottom + 4 + pr.height > vh - 8 ? Math.max(8, ar.top - 4 - pr.height) : ar.bottom + 4}px`;
+    this.popover = pop;
+    input.focus();
+    input.select();
   }
   /** 点「展开 N 行」：能改文件就去掉注释里的 fold；只读（阅读视图）只在这里展开，不改文件 */
   unfold() {
@@ -5609,6 +6036,13 @@ var TableEditor = class _TableEditor {
     if (this.anchor) this.anchor = { r: Math.min(this.anchor.r, rows - 1), c: Math.min(this.anchor.c, cols - 1) };
     this.root.classList.toggle("is-folded", folded);
     this.root.classList.toggle("is-filtering", !!this.shown);
+    const cards = this.cardMode();
+    this.root.classList.toggle("is-cards", cards);
+    this.root.classList.toggle("can-cards", !cards && !!this.host.cards && !!this.host.readonly && isCardView(tb));
+    if (cards) {
+      this.sel = null;
+      this.anchor = null;
+    }
     const ms = merges(tb);
     this.applyLook();
     this.tableEl.replaceChildren();
@@ -5674,7 +6108,7 @@ var TableEditor = class _TableEditor {
         if (cell.classList.contains("is-total-row")) this.markCalc(cell, content, c);
       }
     }
-    if (folded) {
+    if (folded && !cards) {
       const bar = tbody.createEl("tr").createEl("td");
       bar.className = "ggt-fold-bar";
       bar.colSpan = cols;
@@ -5692,6 +6126,8 @@ var TableEditor = class _TableEditor {
         this.unfold();
       });
     }
+    if (cards) this.renderCards();
+    else if (this.cardsEl.firstChild) this.cardsEl.replaceChildren();
     this.fitCols();
     this.markSel();
     if (hadFocus && this.sel) this.input.focus();
@@ -6487,6 +6923,59 @@ var TableEditor = class _TableEditor {
   on(el, type, fn, opts) {
     el.addEventListener(type, fn, opts);
     this.cleanups.push(() => el.removeEventListener(type, fn, opts));
+  }
+  /** 卡片里的双链、脚注、加密格按钮：和表格格子里一样交给宿主；按下不往外冒（不让外面的编辑器把光标放进来） */
+  bindCards() {
+    const el = this.cardsEl;
+    const href = (a) => a.dataset.href ?? a.getAttribute("href") ?? "";
+    this.on(el, "pointerdown", (ev) => ev.stopPropagation());
+    this.on(el, "mousedown", (ev) => ev.stopPropagation());
+    this.on(el, "click", (ev) => {
+      const target = ev.target;
+      const link = target.closest("a.internal-link");
+      if (link && this.host.openLink) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        return this.host.openLink(href(link), ev);
+      }
+      const fn = target.closest(".ggt-fn");
+      if (fn && this.host.openFootnote && Number.isFinite(Number(fn.dataset.fn))) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        return this.host.openFootnote(Number(fn.dataset.fn), fn.dataset.fnId ?? null, ev);
+      }
+      const btn = target.closest(".ggt-secret-btn");
+      const val = btn?.closest(".ggt-card-val");
+      if (btn && val) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        void this.secretButton(btn.dataset.act ?? "", { r: Number(val.dataset.r), c: Number(val.dataset.c) });
+      }
+    });
+    this.on(el, "auxclick", (ev) => {
+      const link = ev.target.closest("a.internal-link");
+      if (!link || ev.button !== 1 || !this.host.openLink) return;
+      ev.preventDefault();
+      this.host.openLink(href(link), ev);
+    });
+    this.on(el, "mouseover", (ev) => {
+      const link = ev.target.closest("a.internal-link");
+      if (link && href(link)) this.host.hoverLink?.(ev, href(link), link);
+      const fn = ev.target.closest(".ggt-fn");
+      if (fn) this.host.hoverFootnote?.(fn);
+    });
+    this.on(el, "mouseout", (ev) => {
+      const fn = ev.target.closest(".ggt-fn");
+      if (fn && !fn.contains(ev.relatedTarget)) this.host.hoverFootnote?.(null);
+    });
+    this.on(this.viewBtn, "pointerdown", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+    });
+    this.on(this.viewBtn, "click", (ev) => {
+      ev.preventDefault();
+      this.setView(true);
+    });
   }
   /** 输入框的事件交给编辑器（换输入框以后也要重新接） */
   bindInput() {
@@ -8617,7 +9106,7 @@ var TableEditor = class _TableEditor {
       } else if (ev.key === "Enter" || ev.key === "ArrowDown") {
         ev.preventDefault();
         const r = this.shown ? [...this.shown].filter((x) => x >= headRows(this.table)).sort((a, b) => a - b)[0] : void 0;
-        if (r !== void 0) this.setSel({ r, c: this.sel?.c ?? 0 }, true);
+        if (r !== void 0 && !this.cardMode()) this.setSel({ r, c: this.sel?.c ?? 0 }, true);
       }
     });
     for (const type of ["keyup", "keypress", "beforeinput", "paste", "copy", "cut"]) input.addEventListener(type, (ev) => ev.stopPropagation());
@@ -8694,8 +9183,10 @@ var TableEditor = class _TableEditor {
       run: () => keep(alignAll(this.table, a))
     });
     return [
-      ...this.host.fullscreen && !this.inFullscreen ? [{ title: t("fullscreen"), icon: "maximize-2", run: () => this.openFullscreen() }] : [],
-      { title: t("searchRows"), icon: "search", run: () => this.openFilter() },
+      // 全屏、搜索、卡片视图排成一排图标（整表菜单在 800 高的窗口里不能滚，不能再加高）
+      ...this.host.fullscreen && !this.inFullscreen ? [{ title: t("fullscreen"), icon: "maximize-2", inline: true, run: () => this.openFullscreen() }] : [],
+      { title: t("searchRows"), icon: "search", inline: true, run: () => this.openFilter() },
+      ...this.host.cards ? [{ title: t("cardView"), icon: "layout-grid", inline: true, run: () => this.setView(true) }] : [],
       { separator: true },
       { title: t("tableStyle") },
       look(null),
@@ -11594,6 +12085,8 @@ function makeFactory(app, settings, persist = () => {
     host: (sourcePath, owner, own) => {
       const hoverParent = { hoverPopover: null };
       return {
+        // 卡片视图（#33）：笔记里的表格都认注释里的 view
+        cards: true,
         renderMarkdown: (el, md) => import_obsidian5.MarkdownRenderer.render(app, withFootnotes(app, sourcePath, md), el, sourcePath, owner),
         openFootnote: (n, id) => {
           hideFootnote();
@@ -13957,6 +14450,12 @@ function showUpdateNotice(plugin, opts, version, notes) {
 // src/whatsnew-data.ts
 var WHATS_NEW = [
   {
+    "version": "0.44.0",
+    "date": "2026-12-09",
+    "zh": '### \u65B0\u589E\n- \u5361\u7247\u89C6\u56FE\uFF08[#33](https://github.com/JackWeiGogoga/gogoga-table/issues/33)\uFF09\uFF1A\u8868\u683C\u7684\u6BCF\u4E00\u884C\u753B\u6210\u4E00\u5F20\u5361\u7247\uFF0C\u5217\u5F88\u591A\u3001\u5F88\u957F\u7684\u8868\u683C\u65B9\u4FBF\u5FEB\u901F\u6D4F\u89C8\u3002\u6574\u8868\u83DC\u5355\u9876\u4E0A\u90A3\u6392\u56FE\u6807\u91CC\u70B9\u300C\u5361\u7247\u89C6\u56FE\u300D\u8FDB\u5165\uFF0C\u5361\u7247\u53F3\u4E0A\u89D2\u7684\u6309\u94AE\u53EF\u4EE5\u641C\u7D22\u3001\u6539\u5361\u7247\u8BBE\u7F6E\u3001\u5207\u56DE\u8868\u683C\u3002\n  - \u7B2C\u4E00\u5217\u5F53\u6807\u9898\uFF0C\u540E\u9762\u9ED8\u8BA4\u663E\u793A 3 \u5217\uFF0C\u7A7A\u7684\u4E0D\u663E\u793A\uFF1B\u5728\u300C\u5361\u7247\u8BBE\u7F6E\u300D\u91CC\u52FE\u9009\u8981\u663E\u793A\u7684\u5217\u3002\u56FE\u7247\u5217\u81EA\u52A8\u5F53\u5C01\u9762\uFF0C\u4E5F\u53EF\u4EE5\u6362\u4E00\u5217\u6216\u8005\u4E0D\u8981\u5C01\u9762\u3002\n  - \u5361\u7247\u6309\u9762\u677F\u5BBD\u5EA6\u81EA\u52A8\u6392\uFF0C\u4E00\u884C\u51E0\u5F20\u968F\u5BBD\u5EA6\u53D8\uFF1B\u5361\u7247\u6700\u5C0F\u5BBD\u5EA6\u53EF\u4EE5\u9009 180\u3001240\u3001320\uFF0C\u4E5F\u53EF\u4EE5\u81EA\u5DF1\u586B\u3002\n  - \u6709\u4E0A\u4E0B\u5408\u5E76\u683C\u5B50\u7684\u5217\uFF08\u6BD4\u5982\u6309\u7EC4\u5408\u5E76\u7684\u7B2C\u4E00\u5217\uFF09\u4E0D\u5728\u5361\u7247\u91CC\u663E\u793A\uFF1B\u5408\u8BA1\u884C\u4E0D\u51FA\u5361\u7247\u3002\n  - \u5361\u7247\u53EA\u80FD\u770B\uFF0C\u8981\u6539\u7684\u8BDD\u5207\u56DE\u8868\u683C\u3002\u9605\u8BFB\u89C6\u56FE\u3001\u5BFC\u51FA PDF \u91CC\u4E5F\u663E\u793A\u6210\u5361\u7247\uFF1B\u5728\u9605\u8BFB\u89C6\u56FE\u91CC\u5207\u5230\u8868\u683C\u53EA\u5F71\u54CD\u5F53\u524D\u9875\u9762\uFF0C\u4E0D\u6539\u7B14\u8BB0\u3002\n  - \u8BBE\u7F6E\u5B58\u5728\u8868\u683C\u4E0B\u9762\u90A3\u884C\u6CE8\u91CA\u91CC\uFF08`"view":"card"`\uFF09\uFF0C\u6CA1\u88C5\u63D2\u4EF6\u65F6\u8FD8\u662F\u666E\u901A\u8868\u683C\u3002',
+    "en": '### Added\n- Card view ([#33](https://github.com/JackWeiGogoga/gogoga-table/issues/33)): each row of the table becomes a card, so long tables with many columns are easier to skim. Turn it on with "Card view" in the row of icons at the top of the table menu; the buttons at the top right of the cards let you search, change card settings and switch back to the table.\n  - The first column is the card title, followed by the next 3 columns by default; empty values are left out. Pick the columns to show under "Card settings". An image column becomes the cover automatically, and you can choose another column or no cover.\n  - Cards fill the width of the pane, and the number per row follows the width. The minimum card width can be 180, 240 or 320 px, or any value you enter.\n  - Columns with vertically merged cells (such as a first column merged into groups) are left off the cards, and so is the total row.\n  - Cards are read-only; switch back to the table to edit. Reading view and PDF export show cards too. Switching to the table in reading view only affects that view and leaves the note unchanged.\n  - The setting is stored in the comment below the table (`"view":"card"`), so without the plugin the table looks like a normal table.'
+  },
+  {
     "version": "0.43.0",
     "date": "2026-12-07",
     "zh": "### \u65B0\u589E\n- \u8868\u6CE8\u53EF\u4EE5\u5199\u591A\u884C\uFF08\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u8868\u683C\u4E0B\u9762\u7D27\u6328\u7740\u7684\u4E00\u6574\u6BB5\u90FD\u7B97\u8868\u6CE8\uFF0C\u4E0D\u7528\u518D\u624B\u5199 `<br>`\uFF0C\u5728\u8868\u6CE8\u672B\u5C3E\u56DE\u8F66\u63A5\u7740\u5199\u5C31\u884C\uFF1B\u7A7A\u4E00\u884C\u518D\u5199\u5C31\u662F\u666E\u901A\u6B63\u6587\u3002\u53BB\u6389\u8868\u6CE8\u65F6\u6574\u6BB5\u4E00\u8D77\u5220\u3002\u8001\u7B14\u8BB0\u91CC\u8868\u6CE8\u4E0B\u9762\u7D27\u8D34\u7740\u522B\u7684\u5B57\u7684\uFF0C\u7167\u65E7\u53EA\u628A\u7B2C\u4E00\u884C\u5F53\u8868\u6CE8\u3002\n\n### \u53D8\u66F4\n- \u5F00\u4E86\u300C\u8868\u683C\u5C45\u4E2D\u300D\u65F6\uFF0C\u8868\u6807\u9898\u3001\u8868\u6CE8\u8DDF\u7740\u8868\u683C\u7684\u5DE6\u53F3\u8FB9\u6846\u5BF9\u9F50\uFF0C\u4E0D\u518D\u8D34\u7740\u9875\u9762\u5DE6\u8FB9\uFF1B\u957F\u7684\u8868\u6CE8\u5728\u8868\u683C\u53F3\u8FB9\u6846\u5904\u6362\u884C\uFF08\u7528\u6237\u53CD\u9988\uFF09\u3002\u5B9E\u65F6\u9884\u89C8\u3001\u9605\u8BFB\u89C6\u56FE\u90FD\u4E00\u6837\uFF0C\u62D6\u5217\u5BBD\u3001\u6539\u7A97\u53E3\u5BBD\u5EA6\u540E\u4E5F\u8DDF\u7740\u53D8\u3002\n\n### \u4FEE\u590D\n- \u5728\u5B9E\u65F6\u9884\u89C8\u91CC\u6539\u4E86\u5217\u5BBD\u3001\u6807\u7B7E\u989C\u8272\u540E\uFF0C\u9605\u8BFB\u89C6\u56FE\u8FD8\u663E\u793A\u6539\u4E4B\u524D\u7684\u5217\u5BBD\u548C\u989C\u8272\uFF08\u6807\u7B7E\u4F1A\u88AB\u622A\u6389\uFF09\uFF0C\u8981\u91CD\u65B0\u6253\u5F00\u7B14\u8BB0\u624D\u5BF9\uFF08[#32](https://github.com/JackWeiGogoga/gogoga-table/issues/32)\uFF09\u3002\n- \u683C\u5B50\u91CC\u6362\u884C\u540E\u5728\u884C\u9996\u6253\u7684\u7A7A\u683C\uFF0C\u663E\u793A\u65F6\u88AB\u541E\u6389\u4E86\uFF1B\u73B0\u5728\u7167\u539F\u6837\u663E\u793A\uFF08\u7528\u6237\u53CD\u9988\uFF09\u3002\u5217\u8868\u3001\u5F15\u7528\u3001\u4EE3\u7801\u91CC\u7684\u7F29\u8FDB\u4E0D\u53D7\u5F71\u54CD\u3002",
@@ -14013,12 +14512,6 @@ var WHATS_NEW = [
     "date": "2026-12-04",
     "zh": "### \u6539\u8FDB\n- \u683C\u5B50\u91CC\u7684\u811A\u6CE8\uFF0C\u9F20\u6807\u505C\u5728\u4E0A\u9762\u5F39\u51FA\u7684\u5185\u5BB9\u73B0\u5728\u662F\u6E32\u67D3\u597D\u7684\uFF08#27\uFF09\uFF1A\u52A0\u7C97\u3001\u94FE\u63A5\u3001HTML \u6807\u7B7E\u90FD\u6B63\u5E38\u663E\u793A\uFF0C\u811A\u6CE8\u5B9A\u4E49\u91CC\u7F29\u8FDB\u7684\u7EED\u884C\u4E5F\u4E00\u8D77\u663E\u793A\uFF0C\u6837\u5B50\u548C Obsidian \u81EA\u5DF1\u7684\u60AC\u505C\u9884\u89C8\u4E00\u6837\u3002\u4EE5\u524D\u663E\u793A\u7684\u662F\u539F\u6587\u63D0\u793A\u6761\uFF0C\u53EA\u6709\u5B9A\u4E49\u7684\u7B2C\u4E00\u884C\u3002\n\n### \u4FEE\u590D\n- \u6539\u4E86\u811A\u6CE8\u7684\u5185\u5BB9\uFF08\u811A\u6CE8\u5B9A\u4E49\u6216\u884C\u5185\u811A\u6CE8\uFF09\u540E\u5207\u5230\u9605\u8BFB\u89C6\u56FE\uFF0C\u683C\u5B50\u91CC\u7684\u811A\u6CE8\u60AC\u505C\u770B\u5230\u7684\u8FD8\u662F\u65E7\u5185\u5BB9\uFF0C\u8981\u91CD\u65B0\u6253\u5F00\u7B14\u8BB0\u624D\u66F4\u65B0\uFF08#27\uFF09\u3002\u73B0\u5728\u60AC\u505C\u65F6\u603B\u662F\u53D6\u6700\u65B0\u7684\u5185\u5BB9\u3002\n- \u9605\u8BFB\u89C6\u56FE\u5E95\u4E0B\u811A\u6CE8\u5217\u8868\u91CC\u7684 \u21A9 \u8DF3\u4E0D\u56DE\u8868\u683C\u91CC\u7684\u811A\u6CE8\uFF08#27\uFF09\u3002\u73B0\u5728\u70B9 \u21A9 \u4F1A\u6EDA\u5230\u8868\u683C\u91CC\u5BF9\u5E94\u7684\u4E0A\u6807\uFF0C\u5E76\u95EA\u4E00\u4E0B\u3002",
     "en": "### Changed\n- Hovering a footnote in a cell now shows its content rendered (#27): bold, links and HTML show properly, indented continuation lines of the definition are included, and it looks like Obsidian's own hover preview. It used to be a plain-text tooltip with only the first line of the definition.\n\n### Fixed\n- After editing a footnote's content (its definition or an inline footnote), switching to reading view still showed the old content when hovering the footnote in a cell until the note was reopened (#27). Hovering now always shows the current content.\n- The \u21A9 links in the footnote list at the bottom of reading view didn't jump back to footnotes in tables (#27). Clicking \u21A9 now scrolls to the matching superscript in the table and briefly highlights it."
-  },
-  {
-    "version": "0.36.0",
-    "date": "2026-12-04",
-    "zh": "### \u65B0\u589E\n- \u5217\u5BBD\u53EF\u4EE5\u8BBE\u6210\u5177\u4F53\u7684\u6570\u503C\u4E86\uFF08\u7FA4\u53CB\u53CD\u9988\uFF1A\u60F3\u6309\u7535\u8111\u548C\u624B\u673A\u7684\u5C4F\u5E55\u5B9A\u4E00\u4E2A\u5408\u9002\u7684\u5BBD\u5EA6\uFF09\u3002\u5217\u83DC\u5355\u91CC\u7684\u300C\u8BBE\u7F6E\u5217\u5BBD\u2026\u300D\u5F39\u51FA\u8F93\u5165\u6846\uFF0C\u586B\u50CF\u7D20\u6570\uFF0840\uFF5E2000\uFF09\uFF0C\u56DE\u8F66\u6216\u70B9\u786E\u5B9A\uFF1B\u9009\u4E2D\u4E00\u7247\u8DE8\u51E0\u5217\u65F6\uFF0C\u53F3\u952E\u83DC\u5355\u91CC\u7684\u300C\u8BBE\u7F6E\u5217\u5BBD\u2026\u300D\u628A\u8FD9\u51E0\u5217\u8BBE\u6210\u4E00\u6837\u5BBD\u3002\n\n### \u4FEE\u590D\n- Minimal\u3001Border \u7B49\u4E3B\u9898\u4E0B\uFF0C\u8868\u683C\u5BBD\u5EA6\u88AB\u9650\u5236\u5728\u6B63\u6587\u5BBD\u5EA6\u91CC\uFF0C\u62D6\u5BBD\u7684\u5217\u88AB\u6324\u7A84\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u8FD9\u4E9B\u4E3B\u9898\u7ED9\u7B14\u8BB0\u91CC\u6240\u6709\u8868\u683C\u90FD\u8BBE\u4E86\u6700\u5927\u5BBD\u5EA6\uFF0C\u73B0\u5728\u63D2\u4EF6\u7684\u8868\u683C\u4E0D\u53D7\u5B83\u5F71\u54CD\uFF0C\u548C\u9ED8\u8BA4\u4E3B\u9898\u4E00\u6837\u80FD\u6BD4\u6B63\u6587\u5BBD\u3001\u5DE6\u53F3\u6ED1\u52A8\u770B\u3002\n- \u683C\u5B50\u91CC\u5217\u8868\u540E\u9762\u7A7A\u4E00\u884C\u518D\u5199\u9876\u683C\u7684\u6587\u5B57\uFF0C\u663E\u793A\u65F6\u8FD9\u6BB5\u6587\u5B57\u4F1A\u7F29\u8FDB\u5230\u5217\u8868\u6700\u540E\u4E00\u9879\u91CC\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u73B0\u5728\u548C\u7F16\u8F91\u65F6\u4E00\u6837\u9876\u683C\u663E\u793A\uFF0C\u4E2D\u95F4\u7684\u7A7A\u884C\u7167\u6837\u4FDD\u7559\u3002",
-    "en": "### Added\n- Column widths can be set to an exact number (user feedback: to pick a width that suits both desktop and phone screens). **Set column width\u2026** in the column menu opens a box where you enter pixels (40\u20132000) and press Enter or click OK; with a selection spanning several columns, **Set column width\u2026** in the right-click menu gives them all the same width.\n\n### Fixed\n- With themes such as Minimal and Border, tables were held to the width of the text and widened columns got squeezed (user feedback). These themes cap the width of every table in a note; the plugin's tables are no longer affected and can be wider than the text with sideways scrolling, as with the default theme.\n- In a cell, text written flush left after a list and a blank line was shown indented into the last list item (user feedback). It now shows flush left as it does while editing, and the blank line is kept."
   }
 ];
 

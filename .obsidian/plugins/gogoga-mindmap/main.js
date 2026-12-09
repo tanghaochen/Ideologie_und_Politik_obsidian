@@ -152,6 +152,50 @@ function splitText(text, rule, keepDelims = false) {
   return parts.length >= 2 ? { lead: "", parts } : null;
 }
 
+// src/keep-spaces.ts
+function splitSpaceRuns(text) {
+  if (!/ {2}/.test(text)) return null;
+  const out = [];
+  let last = 0;
+  for (const m of text.matchAll(/ {2,}/g)) {
+    const at = m.index ?? 0;
+    if (at > last) out.push({ text: text.slice(last, at), run: false });
+    out.push({ text: m[0], run: true });
+    last = at + m[0].length;
+  }
+  if (last < text.length) out.push({ text: text.slice(last), run: false });
+  return out;
+}
+var SKIP = "code, pre, .math, mjx-container, .mm-keep-ws, svg, textarea, .cm-editor, script, style";
+function keepSpaces(root) {
+  const doc = root.ownerDocument;
+  const walker = doc.createTreeWalker(
+    root,
+    4
+    /* NodeFilter.SHOW_TEXT */
+  );
+  const hits = [];
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const t3 = n;
+    if (t3.data.includes("  ") && !t3.parentElement?.closest(SKIP)) hits.push(t3);
+  }
+  for (const t3 of hits) {
+    const parts = splitSpaceRuns(t3.data);
+    if (!parts) continue;
+    const frag = doc.createDocumentFragment();
+    for (const p of parts) {
+      if (!p.run) frag.append(doc.createTextNode(p.text));
+      else {
+        const s = doc.createElement("span");
+        s.className = "mm-keep-ws";
+        s.textContent = p.text;
+        frag.append(s);
+      }
+    }
+    t3.replaceWith(frag);
+  }
+}
+
 // src/menu-layout.ts
 var MENU_ITEMS = [
   { id: "edit", place: "top", label: "menu.edit", locked: true },
@@ -174,6 +218,7 @@ var MENU_ITEMS = [
   { id: "summary", place: "top", label: "menu.addSummary" },
   { id: "copy", place: "top", label: "menu.copy" },
   { id: "copyImage", place: "top", label: "menu.copyImage" },
+  { id: "editImage", place: "top", label: "menu.editImage" },
   { id: "cut", place: "top", label: "menu.cut" },
   { id: "paste", place: "top", label: "menu.pasteChild" },
   { id: "delete", place: "top", label: "menu.delete", locked: true },
@@ -2518,6 +2563,8 @@ var TABLE_STYLES = ["default", "minimal", "academic"];
 var TABLE_DENSITIES = ["comfortable", "compact"];
 var FONT_SIZES = [0.75, 0.85, 1, 1.15, 1.3];
 var fontSizeOk = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0.5 && v <= 3;
+var CARD_MIN_W = 120;
+var CARD_MAX_W = 800;
 var META_PREFIX = "gogoga-table:";
 var META_RE = /^\s*<!--\s*gogoga-table:\s*(\{.*\})\s*-->\s*$/;
 var DELIM_CELL_RE = /^\s*:?-+:?\s*$/;
@@ -2688,6 +2735,16 @@ function sanitizeMeta(raw) {
   if (raw.zebra !== void 0 && raw.zebra !== 0 && raw.zebra !== 1) delete meta.zebra;
   if (raw.style !== void 0 && !TABLE_STYLES.includes(raw.style)) delete meta.style;
   if (raw.density !== void 0 && !TABLE_DENSITIES.includes(raw.density)) delete meta.density;
+  if (raw.view !== void 0 && raw.view !== "card") delete meta.view;
+  if (raw.cw !== void 0) {
+    if (typeof raw.cw === "number" && Number.isFinite(raw.cw) && raw.cw >= CARD_MIN_W && raw.cw <= CARD_MAX_W) meta.cw = Math.round(raw.cw);
+    else delete meta.cw;
+  }
+  if (raw.cv !== void 0) {
+    const cv = Array.isArray(raw.cv) ? raw.cv.map((x) => x === 0 || x === 1 || x === 2 ? x : null) : [];
+    if (cv.some((x) => x !== null)) meta.cv = cv;
+    else delete meta.cv;
+  }
   if (raw.merge !== void 0) {
     const merge = Array.isArray(raw.merge) ? raw.merge.filter((m) => typeof m === "string" && parseRange(m) !== null) : [];
     if (merge.length) meta.merge = merge;
@@ -3691,10 +3748,13 @@ function markerText(s) {
   return s.replace(/"/g, "").replace(/%{2,}/g, "%").replace(/[\r\n]+/g, " ").trim();
 }
 function summaryToMarker(s) {
-  return markerText(s.replace(/<(span|mark) style="([^"<>]*)">/g, "<$1 style='$2'>"));
+  const lines = s.replace(/<(span|mark) style="([^"<>]*)">/g, "<$1 style='$2'>").split(/\r?\n/).map((l) => l.trim());
+  while (lines.length && !lines[lines.length - 1]) lines.pop();
+  while (lines.length && !lines[0]) lines.shift();
+  return markerText(lines.join("<br>"));
 }
 function summaryFromMarker(s) {
-  return s.replace(/<(span|mark) style='([^'<>]*)'>/g, '<$1 style="$2">');
+  return s.replace(/<br\s*\/?>/gi, "\n").replace(/<(span|mark) style='([^'<>]*)'>/g, '<$1 style="$2">');
 }
 function calloutToMarker(s) {
   let open = false;
@@ -5812,6 +5872,46 @@ function showUpdateNotice(plugin, opts, version2, notes) {
 // src/whatsnew-data.ts
 var WHATS_NEW = [
   {
+    "version": "1.21.0",
+    "date": "2026-12-09",
+    "zh": "### \u65B0\u589E\n- \u7F16\u8F91\u8282\u70B9\u91CC\u7684\u56FE\u7247\uFF1A\u88C5\u4E86 gogoga Image\uFF080.16.0 \u53CA\u4EE5\u4E0A\uFF09\u65F6\uFF0C\u53F3\u952E\u8282\u70B9\u91CC\u7684\u56FE\u7247\u591A\u4E00\u9879\u300C\u7F16\u8F91\u56FE\u7247 \u25B8\u300D\uFF0C\u91CC\u9762\u662F\u56FE\u7247\u63D2\u4EF6\u7684\u88C1\u526A\u65CB\u8F6C\u7FFB\u8F6C\u3001\u5411\u5DE6 / \u5411\u53F3\u8F6C\u3001\u6807\u6CE8\u3001\u8C03\u6574\u539F\u56FE\u5C3A\u5BF8\u3001\u900F\u89C6\u6821\u6B63\u3001\u6062\u590D\u7F16\u8F91\u524D\u7684\u7248\u672C\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\u3002\u8282\u70B9\u91CC\u6709\u51E0\u5F20\u56FE\u65F6\uFF0C\u53F3\u952E\u5728\u54EA\u5F20\u4E0A\u5C31\u7F16\u8F91\u54EA\u5F20\uFF1B\u6539\u5B8C\u753B\u5E03\u4E0A\u7684\u56FE\u9A6C\u4E0A\u66F4\u65B0\u3002\u6807\u6CE8\u53E6\u5B58\u6210\u65B0\u56FE\uFF0C\u8282\u70B9\u91CC\u7684\u94FE\u63A5\u6362\u6210\u65B0\u56FE\uFF0C\u2318Z \u80FD\u6362\u56DE\u6765\uFF0C\u539F\u56FE\u7559\u7740\u3002\u6CA1\u88C5\u56FE\u7247\u63D2\u4EF6\u65F6\u8FD9\u4E00\u9879\u7070\u7740\uFF0C\u70B9\u4E00\u4E0B\u4F1A\u63D0\u793A\u600E\u4E48\u7528\u4E0A\u3002\n- \u5927\u7EB2\u9762\u677F\u62D6\u53F3\u8FB9\u7F18\u8C03\u5BBD\u5EA6\uFF0C\u53CC\u51FB\u6062\u590D\u9ED8\u8BA4\u5BBD\u5EA6\uFF1B\u5B57\u592A\u957F\u88AB\u622A\u65AD\u7684\u884C\uFF0C\u9F20\u6807\u505C\u4E0A\u53BB\u663E\u793A\u5168\u6587\uFF08zhiqiang \u53CD\u9988\uFF09\u3002\n- \u8BBE\u7F6E\u300C\u70B9\u5927\u7EB2\u5B9A\u4F4D\u8282\u70B9\u65F6\u653E\u5728\u54EA\u300D\uFF08zhiqiang \u53CD\u9988\uFF09\uFF1A\u9ED8\u8BA4\u300C\u5C45\u4E2D\u300D\u548C\u4EE5\u524D\u4E00\u6837\uFF1B\u9009\u300C\u9760\u8FB9\uFF08\u6309\u5206\u652F\u65B9\u5411\uFF09\u300D\u65F6\uFF0C\u5411\u53F3\u7684\u5206\u652F\u628A\u8282\u70B9\u653E\u5728\u753B\u5E03\u5DE6\u8FB9\u3001\u5411\u5DE6\u7684\u653E\u53F3\u8FB9\u3001\u5411\u4E0B\u7684\u653E\u9876\u4E0A\uFF0C\u53EA\u4E0A\u4E0B\u6216\u5DE6\u53F3\u79FB\u52A8\uFF0C\u770B\u7740\u66F4\u987A\u3002\n\n### \u6539\u8FDB\n- \u8DE8\u5206\u652F\u6982\u8981\uFF1A\u591A\u9009\u7684\u8282\u70B9\u8DE8\u4E86\u7236\u8282\u70B9\u65F6\uFF0C\u5DF2\u7ECF\u5728\u522B\u7684\u6982\u8981\u91CC\u7684\u8282\u70B9\u4E5F\u80FD\u4E00\u8D77\u52A0\u8FDB\u65B0\u6982\u8981\u3002\u62D6\u666E\u901A\u6982\u8981\u4E24\u7AEF\u7684\u6293\u624B\uFF0C\u8D8A\u8FC7\u540C\u4E00\u7236\u8282\u70B9\u4E0B\u7684\u5144\u5F1F\u3001\u62D6\u5230\u522B\u7684\u5206\u652F\u4E0A\uFF0C\u76F4\u63A5\u53D8\u6210\u8DE8\u5206\u652F\u6982\u8981\uFF1B\u62D6\u56DE\u6765\u53C8\u53D8\u56DE\u666E\u901A\u6982\u8981\u3002\n- \u8DE8\u5206\u652F\u6982\u8981\u7684\u53F3\u952E\u83DC\u5355\uFF08zhiqiang \u53CD\u9988\uFF09\uFF1A\u591A\u4E86\u300C\u8303\u56F4\u591A\u62EC\u4E00\u4E2A\u8282\u70B9\u300D\u300C\u8303\u56F4\u5C11\u62EC\u4E00\u4E2A\u8282\u70B9\u300D\uFF1B\u300C\u6DFB\u52A0\u5B50\u4E3B\u9898\u300D\u6682\u65F6\u7070\u7740\uFF0C\u70B9\u4E00\u4E0B\u8BF4\u660E\u539F\u56E0\uFF08\u8DE8\u5206\u652F\u6982\u8981\u76EE\u524D\u53EA\u80FD\u5199\u6587\u5B57\uFF09\u3002\n- \u8DE8\u5206\u652F\u6982\u8981\u6846\u4F4F\u7684\u8282\u70B9\uFF0C\u9AD8\u4EAE\u548C\u9009\u4E2D\u8282\u70B9\u7684\u6837\u5B50\u4E00\u6837\uFF08zhiqiang \u53CD\u9988\uFF09\u3002\n- \u88C5\u4E86 gogoga Image \u65F6\uFF0C\u5728\u8111\u56FE\u91CC\u7C98\u8D34\u3001\u62D6\u5165\u3001\u63D2\u5165\u7684\u56FE\u7247\u4EA4\u7ED9\u5B83\u4FDD\u5B58\uFF0C\u547D\u540D\u3001\u8F6C\u683C\u5F0F\u3001\u4FDD\u5B58\u4F4D\u7F6E\u548C\u5728 Markdown \u91CC\u7C98\u8D34\u4E00\u6837\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1B\u5173\u6389\u5B83\u7684\u300C\u7C98\u8D34\u65F6\u5904\u7406\u300D\u5C31\u7167\u4EE5\u524D\u7684\u65B9\u5F0F\u5B58\u3002\n- \u5927\u7EB2\u9762\u677F\u548C\u753B\u5E03\u4E4B\u95F4\u7684\u62D6\u52A8\u7EBF\u6362\u6210\u548C gogoga Outline \u4E00\u6837\u7684\u7EC6\u7EBF\uFF0C\u9F20\u6807\u79FB\u4E0A\u53BB\u624D\u663E\u793A\u4E3B\u9898\u8272\u3002\n\n### \u4FEE\u590D\n- \u5907\u6CE8\u91CC\u8FDE\u7740\u6253\u7684\u51E0\u4E2A\u7A7A\u683C\uFF0C\u5728\u5361\u7247\u4E0A\u53EA\u663E\u793A\u6210\u4E00\u4E2A\uFF0C\u548C\u7F16\u8F91\u65F6\u5BF9\u4E0D\u4E0A\uFF08zhiqiang \u53CD\u9988\uFF09\u3002\u73B0\u5728\u7167\u539F\u6837\u5BBD\u5EA6\u663E\u793A\uFF0C\u7B14\u8BB0\u91CC\u7684\u6587\u5B57\u4E0D\u53D8\u3002\n- \u7F16\u8F91\u5C55\u5F00\u7684\u5907\u6CE8\u65F6\u7F16\u8F91\u6846\u4E71\u8DF3\uFF08zhiqiang \u53CD\u9988\uFF09\uFF1A\u5361\u7247\u9760\u8FD1\u753B\u5E03\u53F3\u8FB9\u65F6\u7F16\u8F91\u6846\u4F1A\u5F80\u5DE6\u632A\u5F00\u3001\u76D6\u4F4F\u522B\u7684\u8282\u70B9\u3002\u73B0\u5728\u7F16\u8F91\u6846\u603B\u662F\u4ECE\u5361\u7247\u5DE6\u4E0A\u89D2\u5F00\u59CB\uFF0C\u653E\u4E0D\u4E0B\u65F6\u5148\u5E73\u79FB\u753B\u5E03\uFF1B\u9AD8\u5EA6\u4ECE\u5361\u7247\u7684\u9AD8\u5EA6\u5F00\u59CB\u3001\u6253\u5B57\u65F6\u5F80\u4E0B\u957F\uFF0C\u4E0D\u518D\u4E00\u6253\u5F00\u5C31\u662F\u4E00\u4E2A\u5927\u6846\u3002\u8BBE\u7F6E\u300C\u7F16\u8F91\u5C55\u5F00\u7684\u5907\u6CE8\u65F6\u7F16\u8F91\u6846\u591A\u5927\u300D\u9009\u300C\u65B9\u4FBF\u770B\u5B57\u300D\u65F6\uFF0C\u53EA\u4FDD\u5E95\u5BBD\u5EA6 260\u3002\n- \u88C5\u4E86 Custom Attachment Location \u65F6\uFF0C\u5728\u8111\u56FE\u91CC\u7C98\u8D34\u7684\u56FE\u7247\u6CA1\u6309\u5B83\u7684\u89C4\u5219\u6539\u540D\uFF08[#76](https://github.com/JackWeiGogoga/gogoga-mindmap/issues/76)\uFF09\u3002\u73B0\u5728\u548C\u5728 Markdown \u91CC\u7C98\u8D34\u4E00\u6837\u7531\u5B83\u547D\u540D\uFF1B\u8111\u56FE\u81EA\u5DF1\u8D77\u7684\u300CPasted image \u65F6\u95F4\u300D\u540D\u5B57\u4E5F\u6539\u7528\u672C\u5730\u65F6\u95F4\uFF0C\u548C Obsidian \u4E00\u81F4\uFF08\u4EE5\u524D\u662F UTC \u65F6\u95F4\uFF09\u3002\n- \u5D4C\u5165\u7684\u8111\u56FE\u5F00\u7740\u300C\u5907\u6CE8\u5C55\u5F00\u663E\u793A\u300D\u65F6\uFF0C\u5BFC\u51FA PDF\u3001\u56FE\u7247\u540E\u8282\u70B9\u6324\u6210\u4E00\u56E2\u3001\u548C\u5907\u6CE8\u91CD\u53E0\uFF08[#75](https://github.com/JackWeiGogoga/gogoga-mindmap/issues/75)\uFF09\u3002",
+    "en": `### Added
+- Edit images in nodes: with gogoga Image (0.16.0 or later) installed, right-clicking an image in a node adds **Edit image \u25B8** with the image plugin's tools: crop, rotate and flip; rotate left or right; annotate; resize the original; straighten perspective; and restore the version before editing (Bilibili feedback). When a node has several images, the one you right-click is edited, and the map shows the change straight away. Annotating saves a new image and switches the node's link to it (Cmd/Ctrl+Z switches back); the original is kept. Without the image plugin the item is greyed out, and clicking it explains how to get it.
+- Drag the outline panel's right edge to change its width; double-click to reset it. Rows cut off for length show the full text when you hover over them (zhiqiang's feedback).
+- Setting "Where the outline puts the node" (zhiqiang's feedback): Center (the default, as before), or Edge (by branch direction), which puts nodes on right-pointing branches at the left of the canvas, left-pointing ones at the right and downward ones at the top, so the map only moves along one direction.
+
+### Changed
+- Cross-branch summaries: when the selected nodes have different parents, nodes already under another summary can be included too. Dragging an ordinary summary's end handle past its siblings onto another branch turns it into a cross-branch summary; dragging it back turns it into an ordinary one again.
+- Cross-branch summary menu (zhiqiang's feedback): new **Extend range by one node** and **Shrink range by one node**. **Add subtopic** is greyed out for now and explains why when clicked (cross-branch summaries hold text only).
+- Nodes covered by a cross-branch summary are highlighted the same way as selected nodes (zhiqiang's feedback).
+- With gogoga Image installed, images pasted, dropped or inserted in a mind map are saved by it, with the same name, format and folder as when pasting in Markdown (Bilibili feedback). Turn off its paste handling to save them the old way.
+- The divider between the outline panel and the map is now a thin line like in gogoga Outline, showing the accent color on hover.
+
+### Fixed
+- Several spaces in a row in a note showed as one on the note card, so the text didn't line up with the editor (zhiqiang's feedback). They now keep their width; the note's text is unchanged.
+- The editor for an expanded note jumped around (zhiqiang's feedback): near the right edge of the map it slid left over other nodes. It now always opens at the card's top-left corner, panning the map first if it doesn't fit, and starts at the card's height, growing as you type instead of opening as a large box. With "Edit box size for expanded notes" set to "Easy to read", only the width of 260 is kept as a minimum.
+- With Custom Attachment Location installed, images pasted into a mind map weren't renamed by its rules (#76). They are now named by it, as when pasting in Markdown. The mind map's own "Pasted image" names now use local time like Obsidian (they used UTC).
+- Exporting an embedded mind map with expanded notes to PDF or an image squashed the nodes together over the notes (#75).`
+  },
+  {
+    "version": "1.20.0",
+    "date": "2026-12-09",
+    "zh": "### \u6539\u8FDB\n- \u5D4C\u5165\u7684\u8111\u56FE\uFF1A\u300C\u81EA\u52A8\u9690\u85CF\u5DE5\u5177\u680F\u300D\u6539\u6210\u300C\u5DE5\u5177\u680F\u300D\u9009\u9879\u65C1\u8FB9\u5355\u72EC\u7684\u5F00\u5173\uFF08#75\uFF09\uFF0C\u5B8C\u6574\u3001\u81EA\u5B9A\u4E49\u90FD\u80FD\u914D\uFF1B\u9605\u8BFB\u6A21\u5F0F\u4E5F\u548C\u7F16\u8F91\u6A21\u5F0F\u3001\u767D\u677F\u5361\u7247\u91CC\u4E00\u6837\uFF0C\u9F20\u6807\u79FB\u5230\u8111\u56FE\u4E0A\u3001\u6216\u8005\u7126\u70B9\u5728\u8111\u56FE\u91CC\u65F6\u624D\u663E\u793A\u5DE5\u5177\u680F\u3002\u4EE5\u524D\u9009\u4E86\u300C\u81EA\u52A8\u9690\u85CF\u300D\u7684\uFF0C\u4F1A\u53D8\u6210\u300C\u5B8C\u6574\u300D\u5E76\u6253\u5F00\u8FD9\u4E2A\u5F00\u5173\u3002\n- \u6982\u8981\u53EF\u4EE5\u5199\u591A\u884C\uFF08\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u8F93\u5165\u6982\u8981\u6587\u5B57\u65F6\u6309 Shift+Enter \u6362\u884C\uFF0C\u7B14\u8BB0\u91CC\u5B58\u6210 `<br>`\uFF0C\u518D\u7F16\u8F91\u65F6\u663E\u793A\u6210\u771F\u6362\u884C\u3002\u8F93\u5165\u6982\u8981\u6587\u5B57\u65F6\u6309 Tab\uFF1A\u5148\u4FDD\u5B58\u6587\u5B57\uFF0C\u518D\u5728\u540E\u9762\u52A0\u4E00\u4E2A\u5B50\u4E3B\u9898\uFF0C\u6982\u8981\u53D8\u6210\u6982\u8981\u4E3B\u9898\u2014\u2014\u7B14\u8BB0\u91CC\u5355\u72EC\u7684\u4E00\u884C\uFF0C\u53EF\u4EE5\u7EE7\u7EED\u6302\u5B50\u4E3B\u9898\u3002\n\n### \u4FEE\u590D\n- \u5D4C\u5165\u7684\u8111\u56FE\u5BFC\u51FA\u4E0D\u5BF9\uFF08#75\uFF09\uFF1A\u7528 Obsidian \u7684\u300C\u5BFC\u51FA\u4E3A PDF\u300D\u3001Better Export PDF\u3001Export Image \u5BFC\u51FA\u65F6\uFF0C\u5D4C\u5165\u7684\u8111\u56FE\u4F1A\u504F\u5230\u4E00\u8FB9\u3001\u9732\u51FA\u5DE5\u5177\u680F\uFF0C\u6216\u8005\u5E72\u8106\u6CA1\u6709\u3002\u73B0\u5728\u5BFC\u51FA\u6210\u6574\u5F20\u56FE\uFF1A\u5C45\u4E2D\uFF0C\u592A\u5BBD\u65F6\u7F29\u5C0F\u5230\u9875\u5BBD\uFF0C\u4E0D\u5E26\u5DE5\u5177\u680F\u3002\n- \u5D4C\u5165\u7684\u8111\u56FE\u8BB0\u4F4F\u5907\u6CE8\u7684\u5C55\u5F00\u72B6\u6001\uFF08#75\uFF09\uFF1A\u5F00\u7740\u300C\u5907\u6CE8\u5C55\u5F00\u663E\u793A\u300D\u65F6\uFF0C\u5728\u5D4C\u5165\u7684\u8111\u56FE\u91CC\u6536\u8D77\u7684\u5907\u6CE8\uFF0C\u5207\u6362\u9605\u8BFB / \u7F16\u8F91\u6A21\u5F0F\u3001\u91CD\u65B0\u6253\u5F00\u7B14\u8BB0\u540E\u8FD8\u662F\u6536\u8D77\u7684\uFF1B\u5DE5\u5177\u680F\u4E0A\u5907\u6CE8\u6309\u94AE\u5207\u6362\u8FC7\u7684\u4E5F\u4E00\u6837\u3002\u7528 ![[\u7B14\u8BB0]] \u5D4C\u5165\u7684\u548C\u76F4\u63A5\u6253\u5F00\u8FD9\u7BC7\u8111\u56FE\u7B14\u8BB0\u5171\u7528\u4E00\u4EFD\uFF0C\u5F00\u7740\u7684\u51E0\u5904\u4E00\u8D77\u53D8\u3002\u5D4C\u5165\u7684\u8111\u56FE\u91CC\u4E5F\u80FD\u300C\u56FA\u5B9A\u663E\u793A\u300D\u67D0\u6761\u5907\u6CE8\u4E86\uFF08\u5173\u7740\u300C\u5907\u6CE8\u5C55\u5F00\u663E\u793A\u300D\u65F6\uFF09\uFF1A\u8FD9\u6761\u5907\u6CE8\u4E00\u76F4\u663E\u793A\u5728\u8282\u70B9\u4E0B\u9762\uFF0C\u5468\u56F4\u7684\u8282\u70B9\u8BA9\u5F00\u3002",
+    "en": `### Changed
+- Embedded mind maps: "Auto-hide toolbar" is now its own switch next to the Toolbar choice (#75), so it works with both Full and Custom. It now behaves the same in reading view as in editing view and on canvas cards: the toolbar shows while the mouse is over the map or the map has focus. If you had picked "Auto-hide" before, you get Full with the switch turned on.
+- Summaries can have more than one line (user feedback): press Shift+Enter while typing a summary. Line breaks are saved as \`<br>\` in the note, and show as real line breaks when you edit the summary again. Pressing Tab while typing a summary saves the text and adds a subtopic after it, turning the summary into a summary topic: a line of its own in the note, which can have child topics.
+
+### Fixed
+- Embedded mind maps now export correctly (#75): with Obsidian's "Export to PDF", Better Export PDF and Export Image, an embedded map used to come out shifted to one side, with the toolbar showing, or missing. It's now exported as a picture of the whole map, centered, shrunk to fit the page width when it's too wide, without the toolbar.
+- Embedded mind maps remember their notes (#75): with "Expand notes" on, a note you collapse in an embedded map stays collapsed after switching between reading and editing view or reopening the note, and so does the note button on its toolbar. A map embedded with ![[note]] shares this with the mind map note itself, and every copy that's open updates together. Embedded maps also get "Keep shown" for a note now (with "Expand notes" off): the note stays under its node and the nodes around it move out of the way.`
+  },
+  {
+    "version": "1.19.0",
+    "date": "2026-12-08",
+    "zh": '### \u65B0\u589E\n- \u8BBE\u7F6E\u300C\u60AC\u505C\u9884\u89C8\u91CC\u7684\u8111\u56FE\u7B14\u8BB0\u663E\u793A\u4E3A\u300D\u548C\u300C\u5D4C\u5165\u7684\u8111\u56FE\u7B14\u8BB0\u663E\u793A\u4E3A\u300D\uFF08#74\uFF09\uFF1A\u6309\u4F4F Ctrl\uFF08Mac \u4E0A\u662F \u2318\uFF09\u60AC\u505C\u6307\u5411\u8111\u56FE\u7B14\u8BB0\u7684\u94FE\u63A5\u65F6\uFF0C\u4EE5\u53CA\u5728\u522B\u7684\u7B14\u8BB0\u91CC\u7528 ![[\u7B14\u8BB0]] \u5D4C\u5165\u8111\u56FE\u7B14\u8BB0\u65F6\uFF0C\u53EF\u4EE5\u9009\u62E9\u7167 Obsidian \u539F\u6837\u663E\u793A Markdown \u6587\u5B57\uFF0C\u4E0D\u753B\u6210\u8111\u56FE\u3002\u90FD\u5728\u8BBE\u7F6E\u7684\u300C\u5D4C\u5165\u300D\u4E00\u7EC4\u91CC\uFF0C\u9ED8\u8BA4\u4ECD\u662F\u8111\u56FE\uFF1B\u4E24\u4E2A\u5404\u7BA1\u5404\u7684\uFF0C\u6539\u4E86\u5D4C\u5165\u7684\u8BBE\u7F6E\uFF0C\u6253\u5F00\u7740\u7684\u7B14\u8BB0\u9A6C\u4E0A\u6362\u3002\n\n### \u4FEE\u590D\n- \u6298\u53E0\u6309\u94AE\u88AB\u5B50\u8282\u70B9\u6321\u4F4F\uFF08zhiqiang \u53CD\u9988\uFF09\uFF1A\u628A\u300C\u95F4\u8DDD\u300D\u8C03\u5C0F\u540E\uFF0C\u5B50\u8282\u70B9\u79BB\u5F97\u8FD1\uFF0C\u6309\u94AE\u4F1A\u538B\u5230\u5B50\u8282\u70B9\u4E0A\u3001\u88AB\u6321\u4F4F\u4E00\u5757\u3002\u73B0\u5728\u653E\u4E0D\u4E0B\u65F6\u6309\u94AE\u843D\u5728\u8282\u70B9\u548C\u5B50\u8282\u70B9\u4E4B\u95F4\u7684\u7A7A\u5F53\u6B63\u4E2D\uFF0C\u5E76\u4E14\u59CB\u7EC8\u663E\u793A\u5728\u5B50\u8282\u70B9\u4E0A\u9762\uFF1B\u95F4\u8DDD\u6B63\u5E38\u65F6\u4F4D\u7F6E\u4E0D\u53D8\u3002\n- \u641C\u7D22\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\uFF1A\u547D\u4E2D\u5728\u5907\u6CE8\u91CC\u65F6\uFF0C\u547D\u4E2D\u5217\u8868\u7684\u6458\u8981\u4E0D\u518D\u9732\u51FA `<span style="color:\u2026">` \u8FD9\u7C7B\u6807\u7B7E\u3001\u8868\u683C\u5206\u9694\u884C\u548C\u8868\u683C\u6CE8\u91CA\uFF0C\u6309\u770B\u5230\u7684\u5B57\u663E\u793A\uFF1B\u6807\u7B7E\u5C5E\u6027\u91CC\u7684\u5B57\uFF08\u6BD4\u5982 style\uFF09\u4E0D\u518D\u7B97\u547D\u4E2D\u3002\u547D\u4E2D\u7684\u5B57\u73B0\u5728\u4F1A\u5728\u8282\u70B9\u6587\u5B57\u3001\u5C55\u5F00\u7684\u5907\u6CE8\u5361\u7247\uFF08\u542B\u5907\u6CE8\u91CC\u7684\u8868\u683C\uFF09\u3001\u5907\u6CE8\u67E5\u770B\u7A97\u53E3\u91CC\u6807\u51FA\u6765\uFF0C\u5F53\u524D\u8FD9\u4E00\u4E2A\u989C\u8272\u66F4\u6DF1\uFF0C\u5173\u6389\u641C\u7D22\u5C31\u6E05\u6389\u3002',
+    "en": '### Added\n- Settings "Mind map notes in hover previews" and "Embedded mind map notes" (#74): when you hold Ctrl (\u2318 on Mac) and hover a link to a mind map note, or embed one with ![[note]] in another note, you can choose to show the note\'s Markdown text as Obsidian does instead of a mind map. Both are in the Embed group and still default to Mind map; they work independently, and changing the embed setting updates open notes right away.\n\n### Fixed\n- The fold button no longer gets partly hidden behind child nodes when Spacing is turned down: if the default position doesn\'t fit, it sits in the middle of the gap between the node and its children, and always stays on top of them. Nothing changes at normal spacing.\n- Search: when a hit is in a note, the snippet in the result list no longer shows tags such as `<span style="color:\u2026">`, table divider rows or table comments, only the text you see; words inside tag attributes (such as style) no longer count as hits. Matching words are now highlighted in node text, expanded note cards (including tables in notes) and the note viewer, with the current one in a darker color; closing search clears them.'
+  },
+  {
     "version": "1.18.0",
     "date": "2026-12-08",
     "zh": "### \u65B0\u589E\n- \u652F\u6301 Extended Headings \u63D2\u4EF6\u7684 H7\uFF5EH12 \u6807\u9898\uFF08\u7231\u53D1\u7535\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u5F00\u7740\u5B83\u65F6\uFF0C7\uFF5E12 \u4E2A # \u5F00\u5934\u7684\u884C\u4E5F\u662F\u6807\u9898\u8282\u70B9\uFF0C\u6700\u6DF1\u5230\u5B83\u8BBE\u7F6E\u7684\u7EA7\u6570\u3002\u65B0\u5EFA\u5B50\u8282\u70B9\u3001\u300C\u672C\u7EA7\u8F6C\u4E3A\u6807\u9898\u300D\u90FD\u80FD\u5199\u51FA H7 \u4EE5\u4E0B\u7684\u6807\u9898\uFF0C\u300C\u6807\u9898\u7684\u6700\u6DF1\u7EA7\u522B\u300D\u80FD\u9009\u5230 H12\uFF0C\u300C\u6309\u5C42\u7EA7\u7740\u8272\u300D\u8DDF\u968F\u6807\u9898\u989C\u8272\u65F6\u7B2C 7 \u5C42\u4EE5\u4E0B\u7528\u5B83\u7684\u6807\u9898\u989C\u8272\u3002\u6CA1\u88C5\u6216\u505C\u7528\u5B83\u65F6\uFF0C7 \u4E2A # \u5F00\u5934\u7684\u884C\u548C\u4EE5\u524D\u4E00\u6837\u662F\u666E\u901A\u6587\u5B57\uFF0C\u7B14\u8BB0\u4E0D\u53D7\u5F71\u54CD\uFF1B\u542F\u7528\u3001\u505C\u7528\u5B83\u6216\u8005\u6539\u5B83\u7684\u6700\u5927\u7EA7\u6570\u540E\uFF0C\u5F00\u7740\u7684\u8111\u56FE\u4F1A\u81EA\u5DF1\u66F4\u65B0\u3002\n\n### \u6539\u8FDB\n- \u6539\u300C\u6807\u9898\u7684\u6700\u6DF1\u7EA7\u522B\u300D\u540E\uFF0C\u5F00\u7740\u7684\u8111\u56FE\u9A6C\u4E0A\u6309\u65B0\u7684\u7EA7\u522B\u65B0\u5EFA\u8282\u70B9\uFF0C\u4E0D\u7528\u518D\u91CD\u5F00\u3002",
@@ -5864,24 +5964,6 @@ var WHATS_NEW = [
     "date": "2026-12-07",
     "zh": "### \u65B0\u589E\n- \u65B0\u547D\u4EE4\u300C\u63D2\u5165\u8282\u70B9\u5185\u6362\u884C\uFF08`<br>`\uFF09\u300D\uFF1A\u5728 Markdown \u7B14\u8BB0\u91CC\u76F4\u63A5\u5199\u8111\u56FE\u65F6\uFF0CEnter \u662F\u65B0\u8282\u70B9\u3001Shift+Enter \u662F Obsidian \u7684\u6362\u884C\uFF08\u4E0B\u4E00\u884C\u6210\u4E86\u5907\u6CE8\uFF09\uFF0C\u8282\u70B9\u91CC\u7684\u6362\u884C\u4EE5\u524D\u53EA\u80FD\u624B\u6253 `<br>`\u3002\u8FD9\u4E2A\u547D\u4EE4\u63D2\u5165 `<br>`\uFF08\u9009\u4E2D\u4E86\u6587\u5B57\u5C31\u66FF\u6362\u6389\uFF09\uFF0C\u53EF\u4EE5\u5728\u5FEB\u6377\u952E\u8BBE\u7F6E\u91CC\u7ED1\u4E00\u4E2A\u952E\uFF0C\u6BD4\u5982 Alt+Enter\uFF1B\u53EA\u5728\u8111\u56FE\u7B14\u8BB0\u91CC\u751F\u6548\uFF0C\u4E0D\u5F71\u54CD\u522B\u7684\u7B14\u8BB0\u3002\n- \u8BBE\u7F6E\u300C\u7F16\u8F91\u5C55\u5F00\u7684\u5907\u6CE8\u65F6\u7F16\u8F91\u6846\u591A\u5927\u300D\uFF1A\u300C\u65B9\u4FBF\u770B\u5B57\u300D\uFF08\u9ED8\u8BA4\uFF0C\u548C\u4EE5\u524D\u4E00\u6837\uFF0C\u753B\u5E03\u7F29\u5C0F\u65F6\u7F16\u8F91\u6846\u6309\u539F\u5927\u6253\u5F00\u3001\u81F3\u5C11 260 \xD7 140\uFF09\u6216\u300C\u548C\u5907\u6CE8\u4E00\u6837\u5927\u300D\uFF08\u7F16\u8F91\u6846\u5C31\u662F\u5907\u6CE8\u5728\u5C4F\u5E55\u4E0A\u7684\u5927\u5C0F\uFF0C\u8DDF\u7740\u753B\u5E03\u7F29\u653E\uFF0C\u4E0D\u6321\u522B\u7684\u8282\u70B9\uFF09\u3002\u5DE5\u5177\u680F\u7684\u5FEB\u6377\u8BBE\u7F6E\u91CC\u4E5F\u80FD\u6539\uFF08\u7528\u6237\u53CD\u9988\uFF09\u3002\n\n### \u4FEE\u590D\n- \u8282\u70B9\u91CC\u7684\u4E0A\u6807\u3001\u4E0B\u6807 `<sup>\u2026</sup>`\u3001`<sub>\u2026</sub>` \u9732\u51FA\u6E90\u7801\uFF08\u5907\u6CE8\u91CC\u672C\u6765\u6B63\u5E38\uFF09\u3002\u73B0\u5728\u8282\u70B9\u91CC\u4E5F\u663E\u793A\u6210\u4E0A\u6807\u3001\u4E0B\u6807\uFF0C\u91CC\u9762\u8FD8\u80FD\u5957\u52A0\u7C97\u8FD9\u4E9B\u683C\u5F0F\uFF08\u7528\u6237\u53CD\u9988\uFF09\u3002\n- \u7528 OnePage \u8FD9\u7C7B\u5355\u72EC\u8BBE\u4E86 callout \u5B57\u53F7\u7684\u4E3B\u9898\u65F6\uFF0C\u5907\u6CE8\u5361\u7247\u91CC\u7684 callout \u5B57\u53F7\u6BD4\u5361\u7247\u6B63\u6587\u5927\u4E00\u500D\uFF0C\u6491\u7834\u5361\u7247\u3002\u73B0\u5728\u5907\u6CE8\u91CC\u7684 callout \u8DDF\u7740\u5907\u6CE8\u5B57\u53F7\uFF08\u7528\u6237\u53CD\u9988\uFF09\u3002",
     "en": "### Added\n- New command **Insert a line break inside the node (`<br>`)**. When you write a mind map in the Markdown note itself, Enter starts a new node and Shift+Enter is Obsidian's own line break (the next line becomes a note), so a line break inside a node meant typing `<br>` by hand. The command inserts `<br>` (replacing any selected text); give it a hotkey such as Alt+Enter in the Hotkeys settings. It only works in mind map notes and doesn't affect other notes.\n- **Edit box size for expanded notes** setting: **Easy to read** (default, as before: when the map is zoomed out the box opens at full size, at least 260 \xD7 140) or **Same as the note** (the box is exactly the note's size on screen, follows the zoom and covers nothing else). Also in the toolbar's quick settings.\n\n### Fixed\n- Superscript and subscript (`<sup>\u2026</sup>`, `<sub>\u2026</sub>`) showed as raw tags in nodes (they already worked in notes). Nodes now show them too, and they can contain other formatting such as bold (user feedback).\n- With themes that give callouts their own text size, such as OnePage, callouts in note cards were twice the size of the card's text and overflowed the card. Callouts in notes now follow the note text size (user feedback)."
-  },
-  {
-    "version": "1.14.1",
-    "date": "2026-12-07",
-    "zh": "### \u4FEE\u590D\n- \u5C55\u5F00\u5728\u753B\u5E03\u4E0A\u7684\u5907\u6CE8\u5361\u7247\uFF0C\u53CC\u51FB\uFF08\u6216\u53F3\u952E\u300C\u7F16\u8F91\u5907\u6CE8\u300D\uFF09\u8FDB\u7F16\u8F91\u65F6\u8868\u683C\u7A84\u4E86\u4E00\u622A\u3001\u5F80\u53F3\u632A\uFF0C\u957F\u6587\u5B57\u6362\u884C\u53D8\u4E86\uFF0C\u770B\u7740\u50CF\u5B57\u53D8\u5927\uFF1B\u5728\u7F16\u8F91\u65F6\u62D6\u7684\u5217\u5BBD\uFF0C\u9000\u51FA\u540E\u770B\u5230\u7684\u4E5F\u4E0D\u4E00\u6837\u3002\u73B0\u5728\u7F16\u8F91\u6846\u5199\u5B57\u7684\u533A\u57DF\u548C\u5361\u7247\u6B63\u6587\u4E00\u6837\u5BBD\u3001\u5DE6\u8FB9\u5BF9\u9F50\uFF0C\u8868\u683C\u5217\u5BBD\u3001\u884C\u9AD8\u3001\u6362\u884C\u90FD\u548C\u5361\u7247\u4E0A\u4E00\u6837\u3002\u753B\u5E03\u653E\u5927\u65F6\u6574\u4E2A\u7F16\u8F91\u6846\u6309\u540C\u6837\u7684\u6BD4\u4F8B\u653E\u5927\uFF08\u4EE5\u524D\u53EA\u653E\u5927\u5B57\u53F7\uFF0C\u5217\u5BBD\u4E0D\u8DDF\uFF09\uFF1B\u753B\u5E03\u7F29\u5C0F\u65F6\u5B57\u4E0D\u8DDF\u7740\u7F29\u5C0F\uFF0C\u4F46\u6362\u884C\u4F4D\u7F6E\u4E00\u6837\u3002\u5361\u7247\u4E0A\u7684\u6B63\u6587\u5B57\u53F7\uFF08\u8DDF\u7740\u300C\u5907\u6CE8\u5B57\u53F7\u300D\u548C\u300C\u8282\u70B9\u5B57\u53F7\u300D\uFF09\u8FDB\u7F16\u8F91\u540E\u4E5F\u4E00\u6837\u3002\n- \u67E5\u770B\u5907\u6CE8\uFF08\u5F39\u7A97\u548C\u5361\u7247\uFF09\u65F6\uFF0C\u8868\u683C\u6BCF\u4E00\u884C\u6BD4\u7F16\u8F91\u65F6\u9AD8\u534A\u884C\uFF0C\u8FDB\u7F16\u8F91\u8868\u683C\u8DF3\u4E00\u4E0B\u3002\n- \u6CA1\u5148\u6253\u5F00\u5907\u6CE8\uFF0C\u76F4\u63A5\u7528\u5FEB\u6377\u952E\u3001\u53F3\u952E\u83DC\u5355\u7F16\u8F91\u5907\u6CE8\u65F6\uFF0C\u7F16\u8F91\u6846\u6BD4\u67E5\u770B\u7A97\u53E3\u7A84\uFF0C\u5BBD\u8868\u683C\u3001\u957F\u6BB5\u843D\u6362\u884C\u548C\u67E5\u770B\u65F6\u4E0D\u4E00\u6837\u3002\u73B0\u5728\u6309\u67E5\u770B\u7A97\u53E3\u7684\u5927\u5C0F\u6253\u5F00\u3002",
-    "en": "### Fixed\n- Editing a note card expanded on the canvas (double-click, or right-click > Edit note) made its tables narrower and shifted them right, so long text wrapped differently and looked bigger, and column widths dragged while editing didn't match what you saw afterwards. The editing area now has the same width as the card's text and lines up with it, so tables keep their column widths, row heights and line breaks. When the canvas is zoomed in, the whole editor is scaled by the same amount (before, only the text got bigger and the columns didn't); when zoomed out, the text stays readable but lines still break in the same places. The card's text size (from **Note text size** and **Node text size**) is kept in the editor too.\n- When viewing a note (popup or card), each table row was half a line taller than while editing, so the table jumped when you started editing.\n- Editing a note straight away with the shortcut or right-click menu, without opening it first, opened an editor narrower than the note popup, so wide tables and long paragraphs wrapped differently. It now opens at the popup's size."
-  },
-  {
-    "version": "1.14.0",
-    "date": "2026-12-07",
-    "zh": "### \u65B0\u589E\n- \u6BCF\u4E2A\u8111\u56FE\u6807\u7B7E\u9875\u5355\u72EC\u8BBE\u8DDF\u4E0D\u8DDF\u968F\u5F53\u524D\u7B14\u8BB0\uFF08[#56](https://github.com/JackWeiGogoga/gogoga-mindmap/issues/56)\uFF09\u3002\u8111\u56FE\u5DE5\u5177\u680F\u4E0A\u65B0\u52A0\u7684\u9501\u94FE\u6309\u94AE\u53EA\u7BA1\u8FD9\u4E00\u4E2A\u6807\u7B7E\u9875\uFF0C\u5F00\u4E86\u5C31\u8DDF\u7740\u5207\u6362\u7684\u7B14\u8BB0\u8D70\uFF0C\u91CD\u542F Obsidian \u540E\u8FD8\u8BB0\u7740\u3002\u8BBE\u7F6E\u91CC\u539F\u6765\u7684\u300C\u8DDF\u968F\u5F53\u524D\u7B14\u8BB0\u300D\u6539\u6210\u6CA1\u5355\u72EC\u8BBE\u8FC7\u7684\u6807\u7B7E\u9875\u7684\u9ED8\u8BA4\u503C\uFF0C\u53EB\u300C\u65B0\u6253\u5F00\u7684\u8111\u56FE\u9ED8\u8BA4\u8DDF\u968F\u5F53\u524D\u7B14\u8BB0\u300D\uFF1A\u9ED8\u8BA4\u5173\u65F6\u53EF\u4EE5\u53EA\u8BA9\u4E00\u5F20\u8DDF\u968F\uFF0C\u9ED8\u8BA4\u5F00\u65F6\u53EF\u4EE5\u53EA\u8BA9\u4E00\u5F20\u56FA\u5B9A\u4E0D\u52A8\u3002",
-    "en": "### Added\n- Choose per tab whether a mind map follows the current note ([#56](https://github.com/JackWeiGogoga/gogoga-mindmap/issues/56)). The new chain button in the mind map toolbar turns following on or off for just that tab, and the tab remembers it after Obsidian restarts. The old **Follow the active note** setting is now the default for tabs you haven't set, renamed **New mind map tabs follow the active note**. With it off you can have one map follow; with it on you can keep one map fixed."
-  },
-  {
-    "version": "1.13.0",
-    "date": "2026-12-06",
-    "zh": "### \u65B0\u589E\n- \u53EA\u56FA\u5B9A\u663E\u793A\u5176\u4E2D\u51E0\u6761\u5907\u6CE8\uFF08B \u7AD9\u53CD\u9988\uFF09\u3002\u4E0D\u6253\u5F00\u6574\u5F20\u56FE\u7684\u300C\u5C55\u5F00\u5907\u6CE8\u300D\uFF0C\u4E5F\u80FD\u6311\u51E0\u6761\u5907\u6CE8\u4E00\u76F4\u663E\u793A\u5728\u8282\u70B9\u4E0B\u9762\uFF0C\u6BD4\u5982\u53EA\u7559\u8981\u8BB0\u7684\u90A3\u51E0\u6761\uFF0C\u5BFC\u56FE\u7ED3\u6784\u4E0D\u4F1A\u56E0\u4E3A\u5168\u90E8\u5C55\u5F00\u800C\u53D8\u4E71\u3002\u70B9\u8282\u70B9\u4E0A\u7684 \u2261 \u5F39\u51FA\u5907\u6CE8\uFF0C\u70B9\u300C\u56FA\u5B9A\u663E\u793A\u300D\uFF1B\u6216\u8005\u53F3\u952E\u8282\u70B9\u9009\u300C\u56FA\u5B9A\u663E\u793A\u5907\u6CE8\u300D\uFF0C\u9009\u4E2D\u51E0\u4E2A\u8282\u70B9\u65F6\u4E00\u8D77\u56FA\u5B9A\uFF0C\u9501\u5B9A\u65F6\u4E5F\u80FD\u7528\u3002\u56FA\u5B9A\u7684\u5907\u6CE8\u70B9 \u2261 \u6216\u53F3\u952E\u300C\u6536\u8D77\u5907\u6CE8\u300D\u5C31\u6536\u8D77\u3002\u56FA\u5B9A\u4E86\u54EA\u51E0\u6761\u6309\u6587\u4EF6\u8BB0\u4F4F\uFF0C\u4E0D\u6539\u7B14\u8BB0\u3002\u6253\u5F00\u300C\u5C55\u5F00\u5907\u6CE8\u300D\u65F6\u7167\u65E7\u5168\u90E8\u663E\u793A\uFF0C\u5173\u6389\u540E\u56DE\u5230\u53EA\u663E\u793A\u56FA\u5B9A\u7684\u90A3\u51E0\u6761\u3002",
-    "en": "### Added\n- Keep just a few notes shown (Bilibili feedback). Without expanding every note in the map, you can now keep chosen notes shown under their nodes, such as only the ones you need to study, so the map doesn't get cluttered. Click \u2261 on a node to open its note and click **Keep shown**, or right-click a node and choose **Keep note shown**. With several nodes selected, all of their notes are kept shown at once, and this also works while the map is locked. Click \u2261 or choose **Collapse note** to hide one again. The kept notes are remembered per file without changing your notes. Turning on **Expand notes** still shows every note, and turning it off goes back to just the kept ones."
   }
 ];
 
@@ -6542,6 +6624,7 @@ var en = {
   "menu.unhideNode": "Unhide",
   "menu.copy": "Copy",
   "menu.copyImage": "Copy image",
+  "menu.editImage": "Edit image",
   "menu.deleteImage": "Delete image",
   "menu.addCallout": "Add callout",
   "menu.editCallout": "Edit callout",
@@ -6684,6 +6767,10 @@ var en = {
   "settings.canvasCardAs.name": "Mind map notes on canvas cards",
   "settings.canvasCardAs.desc": "How a note with mindmap: true shows when you drag it onto a canvas. Mind map: drawn as a mind map. Markdown: the note's text, as Obsidian shows it; open the note to edit the mind map. Embeds inside notes (![[map]]) are not affected.",
   "settings.canvasCardAs.mindmap": "Mind map",
+  "settings.hoverPreviewAs.name": "Mind map notes in hover previews",
+  "settings.hoverPreviewAs.desc": "How a note with mindmap: true shows when you hold Ctrl (\u2318 on Mac) and hover a link to it. Mind map: drawn as a mind map. Markdown: the note's text, as Obsidian shows it.",
+  "settings.embedAs.name": "Embedded mind map notes",
+  "settings.embedAs.desc": "How ![[note]] embeds of notes with mindmap: true show in other notes and canvas text cards. Mind map: drawn as a mind map. Markdown: the note's text, as Obsidian embeds it. Embedded .xmind files always show as mind maps.",
   "settings.canvasCardAs.markdown": "Markdown",
   "settings.embedWheel.name": "Mouse wheel over embedded maps",
   "settings.embedWheel.desc": "For mind maps embedded in a note (![[map]] or a code block). Click first: the wheel scrolls the note until you click the map, then it pans the map (click outside to give it back); hold Ctrl / \u2318 to zoom at any time. Always pan the map: the wheel always moves the map, as before.",
@@ -6737,6 +6824,7 @@ var en = {
   "why.fileRoot": "The central topic is the note's file name, so there's no heading to save this with. To set it, add a single top-level heading to the note",
   "why.relTargetGone": "The node this line points to can't be found (it may have been deleted)",
   "why.rangeAtEnd": "It already covers the last sibling",
+  "why.rangeAtEndSummary": "It already covers the last sibling. To reach nodes in other branches, drag the range handle onto one of them: it becomes a cross-branch summary",
   "why.rangeOne": "It only covers one node, so it can't get smaller",
   "why.summaryNotPlain": "This summary topic has children, a note, a callout or relationship lines; turning it into plain text would lose them",
   "why.mapFloatOnly": "Only floating topics can spread to both sides; an attached branch already grows away from its parent",
@@ -6758,6 +6846,10 @@ var en = {
   "why.crossStructure": "Summaries across branches don't work in fishbone, timeline or upward org chart structures yet",
   "why.crossSide": "These nodes are on different sides of the central topic, so one brace can't cover them",
   "why.crossBusy": "Both end nodes already start a cross-branch summary",
+  "why.crossNoTopic": "Cross-branch summaries can't have subtopics yet; they hold text only. For subtopics, use a summary within one parent",
+  "why.needImagePlugin": "Install and turn on the gogoga Image plugin to crop, rotate, annotate or resize images in mind maps",
+  "why.crossRangeEnd": "There's no node further along that this summary can reach",
+  "why.crossRangeOne": "It's already as small as it can get; any smaller and it wouldn't span branches",
   "why.rootConvert": "The central topic's level can't be changed",
   "why.topicConvert": "A summary topic's level can't be changed",
   "why.toHeading": "Only children of a heading can become headings (up to H6)",
@@ -6943,7 +7035,7 @@ var en = {
   "settings.noteCardShow.desc": 'What the note box under a node shows. With only list items, the box shows list items (with their indented sub-items and continuation lines) and hides paragraphs \u2014 handy when "Only headings as nodes" puts long explanations in notes and you only want the conclusions in the map. Nodes with nothing to show keep just the note icon. Only the display changes: the note popover, editing and your file always have the full note.',
   "settings.noteCardShow.all": "Everything",
   "settings.noteEditSize.name": "Edit box size for expanded notes",
-  "settings.noteEditSize.desc": "When you double-click an expanded note to edit it. Easy to read: when the map is zoomed out the box opens at full size, at least 260 \xD7 140, so the text isn't tiny. Same as the note: the box stays exactly the size of the note on screen and covers nothing else.",
+  "settings.noteEditSize.desc": "When you double-click an expanded note to edit it. Easy to read: when the map is zoomed out the box opens at full size and at least 260 wide, so the text isn't tiny; its height starts at the note's and grows as you type. Same as the note: the box stays exactly the size of the note on screen and covers nothing else.",
   "settings.noteEditSize.readable": "Easy to read",
   "settings.noteEditSize.same": "Same as the note",
   "settings.noteCardShow.list": "List items only",
@@ -6977,7 +7069,9 @@ var en = {
   "settings.resetTableWidth": "Reset to 640",
   "settings.resetTableHeight": "Reset to 480",
   "settings.embedToolbar.name": "Toolbar",
-  "settings.embedToolbar.desc": "Full: the same as an opened mind map. Custom: pick the buttons below; by default only the open / edit button. Auto-hide: no toolbar in reading view; in editing view and on canvas cards it shows only while the mouse is over the map or the map has focus.",
+  "settings.embedToolbar.desc": "Full: the same as an opened mind map. Custom: pick the buttons below; by default only the open / edit button.",
+  "settings.embedBarAutoHide.name": "Auto-hide toolbar",
+  "settings.embedBarAutoHide.desc": "Works with both Full and Custom. The toolbar shows only while the mouse is over the map or the map has focus, in reading view, editing view and on canvas cards.",
   "settings.embedToolbar.full": "Full",
   "settings.embedToolbar.custom": "Custom",
   "settings.embedToolbar.autohide": "Auto-hide",
@@ -6992,6 +7086,10 @@ var en = {
   "settings.outlineGuides.name": "Indentation guides in the outline",
   "settings.outlineGuides.desc": "Draw a vertical line under each parent's arrow in the outline panel, like Obsidian's own outline, so the levels are easier to tell apart.",
   "settings.outlineFoldSync.name": "Outline folding also folds the map",
+  "settings.outlineReveal.name": "Where the outline puts the node",
+  "settings.outlineReveal.desc": "Clicking a row in the outline panel (or moving with \u2191\u2193) scrolls the map to that node. Center: put it in the middle. Edge: put it near the side its branch grows away from (left for branches growing right, right for branches growing left, top for org charts), so more of its subtopics fit on screen; the central topic, fishbone and timeline maps still center.",
+  "settings.outlineReveal.center": "Center",
+  "settings.outlineReveal.edge": "Edge (by branch direction)",
   "settings.outlineFoldSync.desc": "Off: folding in the outline panel only folds the outline, so you can collapse it to one or two levels to jump around while the map stays as it is. On: folding in the outline folds the map too (the old behaviour).",
   "settings.headingsOnly.name": "Only headings as nodes",
   "settings.headingsOnly.desc": "Mind maps of notes show only headings as nodes; lists and paragraphs under a heading become its note, kept exactly as written. Code-block mind maps are not affected.",
@@ -7641,6 +7739,7 @@ var zh3 = {
   "menu.unhideNode": "\u53D6\u6D88\u9690\u85CF",
   "menu.copy": "\u590D\u5236",
   "menu.copyImage": "\u590D\u5236\u56FE\u7247",
+  "menu.editImage": "\u7F16\u8F91\u56FE\u7247",
   "menu.deleteImage": "\u5220\u9664\u56FE\u7247",
   "menu.addCallout": "\u6DFB\u52A0\u6807\u6CE8",
   "menu.editCallout": "\u7F16\u8F91\u6807\u6CE8",
@@ -7779,6 +7878,10 @@ var zh3 = {
   "settings.canvasCardAs.name": "\u767D\u677F\u5361\u7247\u91CC\u7684\u8111\u56FE\u7B14\u8BB0\u663E\u793A\u4E3A",
   "settings.canvasCardAs.desc": "\u5199\u4E86 mindmap: true \u7684\u7B14\u8BB0\u62D6\u8FDB\u767D\u677F\uFF08\u753B\u5E03\uFF09\u540E\uFF0C\u5361\u7247\u91CC\u600E\u4E48\u663E\u793A\u3002\u8111\u56FE\uFF1A\u753B\u6210\u8111\u56FE\u3002Markdown\uFF1A\u7167 Obsidian \u539F\u6837\u663E\u793A\u7B14\u8BB0\u6587\u5B57\uFF0C\u8981\u6539\u8111\u56FE\u65F6\u6253\u5F00\u8FD9\u7BC7\u7B14\u8BB0\u3002\u7B14\u8BB0\u91CC\u7684\u5D4C\u5165\uFF08![[\u8111\u56FE]]\uFF09\u4E0D\u53D7\u5F71\u54CD\u3002",
   "settings.canvasCardAs.mindmap": "\u8111\u56FE",
+  "settings.hoverPreviewAs.name": "\u60AC\u505C\u9884\u89C8\u91CC\u7684\u8111\u56FE\u7B14\u8BB0\u663E\u793A\u4E3A",
+  "settings.hoverPreviewAs.desc": "\u6309\u4F4F Ctrl\uFF08Mac \u4E0A\u662F \u2318\uFF09\u60AC\u505C\u6307\u5411\u8111\u56FE\u7B14\u8BB0\uFF08\u5199\u4E86 mindmap: true\uFF09\u7684\u94FE\u63A5\u65F6\uFF0C\u9884\u89C8\u91CC\u600E\u4E48\u663E\u793A\u3002\u8111\u56FE\uFF1A\u753B\u6210\u8111\u56FE\u3002Markdown\uFF1A\u7167 Obsidian \u539F\u6837\u663E\u793A\u7B14\u8BB0\u6587\u5B57\u3002",
+  "settings.embedAs.name": "\u5D4C\u5165\u7684\u8111\u56FE\u7B14\u8BB0\u663E\u793A\u4E3A",
+  "settings.embedAs.desc": "\u522B\u7684\u7B14\u8BB0\u3001\u767D\u677F\u6587\u5B57\u5361\u7247\u91CC\u7528 ![[\u7B14\u8BB0]] \u5D4C\u5165\u8111\u56FE\u7B14\u8BB0\uFF08\u5199\u4E86 mindmap: true\uFF09\u65F6\u600E\u4E48\u663E\u793A\u3002\u8111\u56FE\uFF1A\u753B\u6210\u8111\u56FE\u3002Markdown\uFF1A\u7167 Obsidian \u539F\u6837\u5D4C\u5165\u7B14\u8BB0\u6587\u5B57\u3002\u5D4C\u5165\u7684 .xmind \u6587\u4EF6\u603B\u662F\u753B\u6210\u8111\u56FE\u3002",
   "settings.canvasCardAs.markdown": "Markdown",
   "settings.embedWheel.name": "\u5D4C\u5165\u7684\u8111\u56FE\u4E0A\u6EDA\u52A8\u9F20\u6807\u6EDA\u8F6E",
   "settings.embedWheel.desc": "\u7B14\u8BB0\u91CC\u5D4C\u5165\u7684\u8111\u56FE\uFF08![[\u8111\u56FE]] \u6216\u4EE3\u7801\u5757\uFF09\u3002\u5148\u70B9\u4E00\u4E0B\uFF1A\u6CA1\u70B9\u8FC7\u65F6\u6EDA\u8F6E\u7167\u5E38\u6EDA\u7B14\u8BB0\uFF0C\u70B9\u4E00\u4E0B\u8111\u56FE\u540E\u6EDA\u8F6E\u624D\u62FF\u6765\u5E73\u79FB\u8111\u56FE\uFF0C\u70B9\u5230\u5916\u9762\u518D\u8FD8\u7ED9\u7B14\u8BB0\uFF1B\u6309\u4F4F \u2318 / Ctrl \u6EDA\u52A8\u968F\u65F6\u90FD\u80FD\u7F29\u653E\u3002\u76F4\u63A5\u5E73\u79FB\u8111\u56FE\uFF1A\u9F20\u6807\u5728\u8111\u56FE\u4E0A\u6EDA\u8F6E\u5C31\u5E73\u79FB\u8111\u56FE\uFF08\u539F\u6765\u7684\u505A\u6CD5\uFF09\u3002",
@@ -7832,6 +7935,7 @@ var zh3 = {
   "why.fileRoot": "\u4E2D\u5FC3\u4E3B\u9898\u7528\u7684\u662F\u6587\u4EF6\u540D\uFF0C\u7B14\u8BB0\u91CC\u6CA1\u6709\u5BF9\u5E94\u7684\u6807\u9898\uFF0C\u8FD9\u9879\u8BBE\u7F6E\u5B58\u4E0D\u4E0B\u3002\u5728\u7B14\u8BB0\u91CC\u52A0\u4E00\u4E2A\u4E00\u7EA7\u6807\u9898\uFF08\u53EA\u80FD\u6709\u4E00\u4E2A\uFF09\u5C31\u80FD\u8BBE\u7F6E",
   "why.relTargetGone": "\u8FD9\u6761\u5173\u8054\u7EBF\u6307\u5411\u7684\u8282\u70B9\u627E\u4E0D\u5230\u4E86\uFF08\u53EF\u80FD\u5DF2\u7ECF\u5220\u4E86\uFF09",
   "why.rangeAtEnd": "\u5DF2\u7ECF\u62EC\u5230\u6700\u540E\u4E00\u4E2A\u540C\u7EA7\u8282\u70B9\u4E86",
+  "why.rangeAtEndSummary": "\u5DF2\u7ECF\u62EC\u5230\u6700\u540E\u4E00\u4E2A\u540C\u7EA7\u8282\u70B9\u4E86\u3002\u60F3\u62EC\u5230\u522B\u7684\u5206\u652F\uFF0C\u628A\u8303\u56F4\u624B\u67C4\u62D6\u5230\u90A3\u4E2A\u5206\u652F\u7684\u8282\u70B9\u4E0A\uFF0C\u4F1A\u53D8\u6210\u8DE8\u5206\u652F\u6982\u8981",
   "why.rangeOne": "\u53EA\u62EC\u7740\u4E00\u4E2A\u8282\u70B9\uFF0C\u4E0D\u80FD\u518D\u7F29\u5C0F\u4E86",
   "why.summaryNotPlain": "\u8FD9\u4E2A\u6982\u8981\u4E3B\u9898\u4E0B\u9762\u8FD8\u6709\u5B50\u8282\u70B9\u3001\u5907\u6CE8\u3001\u6807\u6CE8\u6216\u5173\u8054\u7EBF\uFF0C\u8F6C\u6210\u6587\u5B57\u4F1A\u628A\u5B83\u4EEC\u4E22\u6389",
   "why.mapFloatOnly": "\u53EA\u6709\u81EA\u7531\u4E3B\u9898\u80FD\u5DE6\u53F3\u5206\u5E03\uFF1A\u6302\u5728\u522B\u7684\u8282\u70B9\u4E0B\u7684\u5206\u652F\u5DF2\u7ECF\u671D\u4E00\u4E2A\u65B9\u5411\u957F\u4E86",
@@ -7853,6 +7957,10 @@ var zh3 = {
   "why.crossStructure": "\u9C7C\u9AA8\u56FE\u3001\u65F6\u95F4\u8F74\u3001\u7EC4\u7EC7\u7ED3\u6784\u56FE\uFF08\u5411\u4E0A\uFF09\u91CC\u6682\u65F6\u4E0D\u80FD\u8DE8\u5206\u652F\u52A0\u6982\u8981",
   "why.crossSide": "\u8FD9\u51E0\u4E2A\u8282\u70B9\u5206\u5728\u4E2D\u5FC3\u4E3B\u9898\u4E24\u8FB9\uFF0C\u4E00\u4E2A\u62EC\u53F7\u62EC\u4E0D\u5230",
   "why.crossBusy": "\u4E24\u5934\u7684\u8282\u70B9\u90FD\u5DF2\u7ECF\u5404\u5E26\u4E00\u4E2A\u8DE8\u5206\u652F\u7684\u6982\u8981\u4E86",
+  "why.crossNoTopic": "\u8DE8\u5206\u652F\u6982\u8981\u6682\u65F6\u4E0D\u80FD\u52A0\u5B50\u4E3B\u9898\uFF0C\u53EA\u80FD\u5199\u6587\u5B57\u3002\u8981\u6302\u5B50\u4E3B\u9898\uFF0C\u8BF7\u7528\u540C\u4E00\u7236\u8282\u70B9\u4E0B\u7684\u6982\u8981",
+  "why.needImagePlugin": "\u88C5\u4E0A\u5E76\u542F\u7528 gogoga Image \u63D2\u4EF6\u540E\uFF0C\u53EF\u4EE5\u5728\u8111\u56FE\u91CC\u88C1\u526A\u3001\u65CB\u8F6C\u3001\u6807\u6CE8\u3001\u8C03\u6574\u56FE\u7247\u5C3A\u5BF8",
+  "why.crossRangeEnd": "\u540E\u9762\u6CA1\u6709\u80FD\u518D\u62EC\u8FDB\u6765\u7684\u8282\u70B9\u4E86",
+  "why.crossRangeOne": "\u5DF2\u7ECF\u7F29\u5230\u6700\u5C0F\u4E86\uFF0C\u518D\u5C11\u62EC\u5C31\u4E0D\u8DE8\u5206\u652F\u4E86",
   "why.rootConvert": "\u4E2D\u5FC3\u4E3B\u9898\u4E0D\u80FD\u8F6C\u6362\u5C42\u7EA7",
   "why.topicConvert": "\u6982\u8981\u4E3B\u9898\u4E0D\u80FD\u8F6C\u6362\u5C42\u7EA7",
   "why.toHeading": "\u53EA\u6709\u6807\u9898\u4E0B\u9762\u7684\u8282\u70B9\u624D\u80FD\u8F6C\u6210\u6807\u9898\uFF08\u6700\u591A\u5230 H6\uFF09",
@@ -8038,7 +8146,7 @@ var zh3 = {
   "settings.noteCardShow.desc": "\u8282\u70B9\u4E0B\u9762\u7684\u5907\u6CE8\u6846\u91CC\u663E\u793A\u4EC0\u4E48\u3002\u9009\u53EA\u663E\u793A\u5217\u8868\u9879\u65F6\uFF0C\u6846\u91CC\u53EA\u7559\u5217\u8868\u9879\uFF08\u8FDE\u540C\u5B83\u4E0B\u9762\u7F29\u8FDB\u7684\u5B50\u9879\u3001\u7EED\u884C\uFF09\uFF0C\u6BB5\u843D\u6587\u5B57\u4E0D\u663E\u793A\uFF1A\u5F00\u7740\u300C\u53EA\u628A\u6807\u9898\u5F53\u8282\u70B9\u300D\u65F6\uFF0C\u6807\u9898\u4E0B\u7684\u5927\u6BB5\u89E3\u91CA\u90FD\u5728\u5907\u6CE8\u91CC\uFF0C\u7528\u5B83\u53EF\u4EE5\u5728\u8111\u56FE\u91CC\u53EA\u770B\u7ED3\u8BBA\u3002\u6311\u5B8C\u6CA1\u6709\u5185\u5BB9\u7684\u8282\u70B9\u53EA\u7559\u5907\u6CE8\u56FE\u6807\u3002\u53EA\u6539\u663E\u793A\uFF1A\u70B9\u5907\u6CE8\u56FE\u6807\u5F39\u51FA\u7684\u7A97\u53E3\u3001\u7F16\u8F91\u5907\u6CE8\u65F6\u548C\u6587\u4EF6\u91CC\u90FD\u662F\u5B8C\u6574\u5185\u5BB9\u3002",
   "settings.noteCardShow.all": "\u5168\u90E8",
   "settings.noteEditSize.name": "\u7F16\u8F91\u5C55\u5F00\u7684\u5907\u6CE8\u65F6\u7F16\u8F91\u6846\u591A\u5927",
-  "settings.noteEditSize.desc": "\u53CC\u51FB\u5C55\u5F00\u7684\u5907\u6CE8\u7F16\u8F91\u65F6\u3002\u65B9\u4FBF\u770B\u5B57\uFF1A\u753B\u5E03\u7F29\u5C0F\u65F6\u7F16\u8F91\u6846\u6309\u539F\u5927\u6253\u5F00\uFF0C\u81F3\u5C11 260 \xD7 140\uFF0C\u5B57\u4E0D\u4F1A\u592A\u5C0F\uFF1B\u548C\u5907\u6CE8\u4E00\u6837\u5927\uFF1A\u7F16\u8F91\u6846\u5C31\u662F\u5907\u6CE8\u5728\u5C4F\u5E55\u4E0A\u7684\u5927\u5C0F\uFF0C\u4E0D\u6321\u522B\u7684\u8282\u70B9\u3002",
+  "settings.noteEditSize.desc": "\u53CC\u51FB\u5C55\u5F00\u7684\u5907\u6CE8\u7F16\u8F91\u65F6\u3002\u65B9\u4FBF\u770B\u5B57\uFF1A\u753B\u5E03\u7F29\u5C0F\u65F6\u7F16\u8F91\u6846\u6309\u539F\u5927\u6253\u5F00\u3001\u5BBD\u81F3\u5C11 260\uFF0C\u5B57\u4E0D\u4F1A\u592A\u5C0F\uFF0C\u9AD8\u5EA6\u4ECE\u5907\u6CE8\u7684\u9AD8\u5EA6\u5F00\u59CB\u3001\u6253\u5B57\u65F6\u5F80\u4E0B\u957F\uFF1B\u548C\u5907\u6CE8\u4E00\u6837\u5927\uFF1A\u7F16\u8F91\u6846\u5C31\u662F\u5907\u6CE8\u5728\u5C4F\u5E55\u4E0A\u7684\u5927\u5C0F\uFF0C\u4E0D\u6321\u522B\u7684\u8282\u70B9\u3002",
   "settings.noteEditSize.readable": "\u65B9\u4FBF\u770B\u5B57",
   "settings.noteEditSize.same": "\u548C\u5907\u6CE8\u4E00\u6837\u5927",
   "settings.noteCardShow.list": "\u53EA\u663E\u793A\u5217\u8868\u9879",
@@ -8072,7 +8180,9 @@ var zh3 = {
   "settings.resetTableWidth": "\u6062\u590D 640",
   "settings.resetTableHeight": "\u6062\u590D 480",
   "settings.embedToolbar.name": "\u5DE5\u5177\u680F",
-  "settings.embedToolbar.desc": "\u5B8C\u6574\uFF1A\u548C\u6253\u5F00\u7684\u8111\u56FE\u4E00\u6837\u3002\u81EA\u5B9A\u4E49\uFF1A\u5728\u4E0B\u9762\u9009\u663E\u793A\u54EA\u4E9B\u6309\u94AE\uFF0C\u9ED8\u8BA4\u53EA\u7559\u300C\u6253\u5F00 / \u7F16\u8F91\u300D\u3002\u81EA\u52A8\u9690\u85CF\uFF1A\u9605\u8BFB\u6A21\u5F0F\u4E0B\u4E0D\u663E\u793A\uFF1B\u7F16\u8F91\u6A21\u5F0F\u548C\u767D\u677F\u5361\u7247\u91CC\uFF0C\u9F20\u6807\u79FB\u5230\u8111\u56FE\u4E0A\u3001\u6216\u8005\u7126\u70B9\u5728\u8111\u56FE\u91CC\u65F6\u624D\u663E\u793A\u3002",
+  "settings.embedToolbar.desc": "\u5B8C\u6574\uFF1A\u548C\u6253\u5F00\u7684\u8111\u56FE\u4E00\u6837\u3002\u81EA\u5B9A\u4E49\uFF1A\u5728\u4E0B\u9762\u9009\u663E\u793A\u54EA\u4E9B\u6309\u94AE\uFF0C\u9ED8\u8BA4\u53EA\u7559\u300C\u6253\u5F00 / \u7F16\u8F91\u300D\u3002",
+  "settings.embedBarAutoHide.name": "\u81EA\u52A8\u9690\u85CF\u5DE5\u5177\u680F",
+  "settings.embedBarAutoHide.desc": "\u5B8C\u6574\u3001\u81EA\u5B9A\u4E49\u90FD\u80FD\u7528\u3002\u9605\u8BFB\u6A21\u5F0F\u3001\u7F16\u8F91\u6A21\u5F0F\u548C\u767D\u677F\u5361\u7247\u91CC\uFF0C\u9F20\u6807\u79FB\u5230\u8111\u56FE\u4E0A\u3001\u6216\u8005\u7126\u70B9\u5728\u8111\u56FE\u91CC\u65F6\u624D\u663E\u793A\u5DE5\u5177\u680F\u3002",
   "settings.embedToolbar.full": "\u5B8C\u6574",
   "settings.embedToolbar.custom": "\u81EA\u5B9A\u4E49",
   "settings.embedToolbar.autohide": "\u81EA\u52A8\u9690\u85CF",
@@ -8087,6 +8197,10 @@ var zh3 = {
   "settings.outlineGuides.name": "\u5927\u7EB2\u663E\u793A\u7F29\u8FDB\u7AD6\u7EBF",
   "settings.outlineGuides.desc": "\u50CF Obsidian \u81EA\u5E26\u7684\u5927\u7EB2\u90A3\u6837\uFF0C\u5728\u5927\u7EB2\u9762\u677F\u91CC\u6BCF\u4E00\u7EA7\u4E0A\u7EA7\u7684\u7BAD\u5934\u4E0B\u9762\u753B\u4E00\u6761\u7AD6\u7EBF\uFF0C\u5C42\u7EA7\u770B\u5F97\u66F4\u6E05\u695A\u3002",
   "settings.outlineFoldSync.name": "\u5927\u7EB2\u6298\u53E0\u65F6\u8111\u56FE\u8DDF\u7740\u6298\u53E0",
+  "settings.outlineReveal.name": "\u70B9\u5927\u7EB2\u5B9A\u4F4D\u8282\u70B9\u65F6\u653E\u5728\u54EA",
+  "settings.outlineReveal.desc": "\u5728\u5927\u7EB2\u9762\u677F\u91CC\u70B9\u4E00\u9879\uFF08\u6216\u7528 \u2191\u2193 \u79FB\u52A8\uFF09\uFF0C\u8111\u56FE\u4F1A\u6EDA\u5230\u90A3\u4E2A\u8282\u70B9\u3002\u5C45\u4E2D\uFF1A\u653E\u5728\u753B\u5E03\u6B63\u4E2D\u3002\u9760\u8FB9\uFF1A\u6309\u5206\u652F\u65B9\u5411\u9760\u5230\u4E00\u8FB9\uFF08\u5411\u53F3\u957F\u7684\u9760\u5DE6\u3001\u5411\u5DE6\u957F\u7684\u9760\u53F3\u3001\u7EC4\u7EC7\u7ED3\u6784\u56FE\u9760\u4E0A\uFF09\uFF0C\u540E\u9762\u7684\u5B50\u8282\u70B9\u80FD\u591A\u9732\u51FA\u6765\uFF1B\u4E2D\u5FC3\u4E3B\u9898\u3001\u9C7C\u9AA8\u56FE\u3001\u65F6\u95F4\u8F74\u7167\u65E7\u5C45\u4E2D\u3002",
+  "settings.outlineReveal.center": "\u5C45\u4E2D",
+  "settings.outlineReveal.edge": "\u9760\u8FB9\uFF08\u6309\u5206\u652F\u65B9\u5411\uFF09",
   "settings.outlineFoldSync.desc": "\u5173\u95ED\u65F6\uFF0C\u5927\u7EB2\u9762\u677F\u91CC\u7684\u6298\u53E0\u53EA\u6298\u5927\u7EB2\uFF0C\u53EF\u4EE5\u628A\u5927\u7EB2\u6536\u5230\u4E00\u4E24\u5C42\u5FEB\u901F\u5B9A\u4F4D\uFF0C\u8111\u56FE\u4FDD\u6301\u539F\u6837\u3002\u6253\u5F00\u5C31\u548C\u4EE5\u524D\u4E00\u6837\uFF0C\u5927\u7EB2\u91CC\u6298\u53E0\u4F1A\u540C\u65F6\u6298\u53E0\u8111\u56FE\u3002",
   "settings.headingsOnly.name": "\u53EA\u628A\u6807\u9898\u5F53\u8282\u70B9",
   "settings.headingsOnly.desc": "\u7B14\u8BB0\u7684\u8111\u56FE\u53EA\u628A\u6807\u9898\u5F53\u8282\u70B9\uFF0C\u6807\u9898\u4E0B\u9762\u7684\u5217\u8868\u548C\u6BB5\u843D\u7B97\u4F5C\u5B83\u7684\u5907\u6CE8\uFF0C\u539F\u6837\u4FDD\u7559\u3002\u4EE3\u7801\u5757\u91CC\u7684\u8111\u56FE\u4E0D\u53D7\u5F71\u54CD\u3002",
@@ -8497,6 +8611,23 @@ var zh4 = {
   whyCheckboxMulti: "\u9009\u4E2D\u4E86\u591A\u4E2A\u683C\u5B50\uFF0C\u52FE\u9009\u6846\u4E00\u6B21\u53EA\u80FD\u52A0\u5230\u4E00\u4E2A\u683C\u5B50",
   insertLink: "\u63D2\u5165\u8D85\u94FE\u63A5",
   searchRows: "\u5728\u8868\u683C\u91CC\u641C\u7D22",
+  cardView: "\u5361\u7247\u89C6\u56FE",
+  tableView: "\u8868\u683C\u89C6\u56FE",
+  cardSettings: "\u5361\u7247\u8BBE\u7F6E",
+  cardFields: "\u5361\u7247\u91CC\u663E\u793A\u7684\u5217",
+  cardTitleCol: "\uFF08\u6807\u9898\uFF09",
+  cardMergedCol: "\u6709\u4E0A\u4E0B\u5408\u5E76\uFF0C\u4E0D\u5728\u5361\u7247\u91CC\u663E\u793A",
+  cardCover: "\u5C01\u9762",
+  cardCoverAuto: "\u81EA\u52A8\uFF08\u56FE\u7247\u5217\uFF09",
+  cardCoverNone: "\u4E0D\u8981\u5C01\u9762",
+  cardWidth: "\u5361\u7247\u5BBD\u5EA6",
+  cardWidthN: "\u6700\u5C0F {n} \u50CF\u7D20",
+  cardWidthCustom: "\u81EA\u5B9A\u4E49\u2026",
+  cardWidthTitle: "\u5361\u7247\u6700\u5C0F\u5BBD\u5EA6\uFF08\u50CF\u7D20\uFF09",
+  cardWidthHint: "\u586B 120\uFF5E800 \u4E4B\u95F4\u7684\u6570\uFF1B\u4E00\u884C\u653E\u51E0\u5F20\u6309\u9762\u677F\u5BBD\u5EA6\u81EA\u52A8\u6392\u3002",
+  cardUntitled: "\u672A\u547D\u540D",
+  cardEmpty: "\u6CA1\u6709\u53EF\u4EE5\u663E\u793A\u7684\u884C",
+  unfoldCards: "\u25B8 \u5C55\u5F00 {n} \u5F20\u5361\u7247",
   filterPlaceholder: "\u641C\u7D22\u8FD9\u5F20\u8868\uFF0C\u53EA\u663E\u793A\u5BF9\u4E0A\u7684\u884C",
   filterCount: "{n} / {total} \u884C",
   filterTotalNote: " \xB7 \u5408\u8BA1\u6309\u5168\u90E8\u884C\u7B97",
@@ -8832,6 +8963,23 @@ var en2 = {
   whyCheckboxMulti: "Several cells are selected; a checkbox can only be added to one cell at a time",
   insertLink: "Insert link",
   searchRows: "Search this table",
+  cardView: "Card view",
+  tableView: "Table view",
+  cardSettings: "Card settings",
+  cardFields: "Columns shown on cards",
+  cardTitleCol: " (title)",
+  cardMergedCol: "Merged vertically, not shown on cards",
+  cardCover: "Cover",
+  cardCoverAuto: "Auto (image column)",
+  cardCoverNone: "No cover",
+  cardWidth: "Card width",
+  cardWidthN: "At least {n} px",
+  cardWidthCustom: "Custom\u2026",
+  cardWidthTitle: "Minimum card width (px)",
+  cardWidthHint: "Enter a number from 120 to 800; cards per row follow the pane width.",
+  cardUntitled: "Untitled",
+  cardEmpty: "No rows to show",
+  unfoldCards: "\u25B8 Show {n} cards",
   filterPlaceholder: "Search this table, show matching rows",
   filterCount: "{n} / {total} rows",
   filterTotalNote: " \xB7 totals count all rows",
@@ -11284,7 +11432,10 @@ function renderSegment(el, text, opts, nested = false) {
     if (m[1] !== void 0 || m[3] !== void 0) {
       const [alt, param] = m[1] !== void 0 ? [m[1], m[2]] : splitAltParam(m[3]);
       const e = image(m[1] ?? m[4], param, alt, opts);
-      if (e.tagName === "IMG") e.dataset.mmRaw = m[0];
+      if (e.tagName === "IMG") {
+        e.dataset.mmRaw = m[0];
+        e.dataset.mmLink = m[1] ?? m[4];
+      }
       el.appendChild(e);
     } else if (m[5] !== void 0) {
       el.appendChild(math(m[0].startsWith("$$") && m[0].endsWith("$$") ? `\\displaystyle ${m[5]}` : m[5], opts));
@@ -11647,6 +11798,17 @@ function fromEditableText(text, keepBlankLines2 = false, keepEdgeSpaces = false)
   while (lines.length && !lines[0]) lines.shift();
   while (lines.length && !lines[lines.length - 1]) lines.pop();
   return lines.join("<br>");
+}
+function noteSearchText(note) {
+  return note.replace(/<!--[\s\S]*?-->/g, "").replace(/%%[\s\S]*?%%/g, "").split("\n").filter((l) => !/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l)).map((l) => {
+    let s = l.replace(/^\s*(?:>\s*)*/, "").replace(/^\[![^\]]*\][+-]?\s*/, "");
+    s = s.replace(/^#{1,6}\s+/, "").replace(/^(?:[-*+]|\d+[.)])\s+/, "").replace(/^\[[ xX]\]\s+/, "");
+    if (/^\|.*\|\s*$/.test(s.trim())) {
+      const cells = s.trim().slice(1, -1).split(/(?<!\\)\|/);
+      return cells.map((c) => plainText(c.replace(/\\\|/g, "|")).trim()).join(" | ");
+    }
+    return plainText(s);
+  }).join("\n").trimEnd();
 }
 function plainText(text) {
   return text.replace(/<br\s*\/?>/gi, " ").replace(/&nbsp;/gi, " ").replace(/<\/?(?:span|mark|u|sup|sub)\b[^>]*>/gi, "").replace(/!\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g, "$1").replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, a, b) => b ?? a).replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(
@@ -13964,6 +14126,7 @@ function cloneMeta(m) {
   if (m.fxd) out.fxd = m.fxd.slice();
   if (m.opts) out.opts = m.opts.map((o) => o ? { ...o } : null);
   if (m.ty) out.ty = m.ty.map((x) => x ? { ...x } : null);
+  if (m.cv) out.cv = m.cv.slice();
   if (m.merge) out.merge = m.merge.slice();
   return out;
 }
@@ -14020,7 +14183,7 @@ function remapMerges(meta, fr, fc, grow) {
   }
   meta.merge = out;
 }
-var COL_KEYS = ["w", "calc", "opts", "va", "fx", "fxd", "ty"];
+var COL_KEYS = ["w", "calc", "opts", "va", "fx", "fxd", "ty", "cv"];
 function spliceCols(meta, n, op) {
   for (const key of COL_KEYS) {
     const src = meta[key];
@@ -15015,6 +15178,140 @@ function safeWhileFiltered(prev, next, shown) {
     for (let c = 0; c < colCount(prev); c++) if ((a[c] ?? "") !== (b[c] ?? "")) return false;
   }
   return true;
+}
+
+// src/table/core/cards.ts
+var CARD_DEFAULT_FIELDS = 3;
+var CARD_DEFAULT_W = 240;
+var CARD_WIDTHS = [180, 240, 320];
+var IMG_EXT = "(?:png|jpe?g|gif|webp|svg|bmp|avif|heic)";
+var ONE_IMAGE = new RegExp(`^\\s*(?:!\\[\\[[^\\]|]+\\.${IMG_EXT}(?:\\|[^\\]]*)?\\]\\]|!\\[[^\\]]*\\]\\([^)\\s]+(?:\\s+"[^"]*")?\\))\\s*$`, "i");
+function isImageCell(md) {
+  return ONE_IMAGE.test(md);
+}
+function hasImage(md) {
+  return new RegExp(`!\\[\\[[^\\]|]+\\.${IMG_EXT}|!\\[[^\\]]*\\]\\(`, "i").test(md);
+}
+var isCardView = (t3) => t3.meta.view === "card";
+var cardWidth = (t3) => t3.meta.cw ?? CARD_DEFAULT_W;
+var cardColOf = (t3, c) => t3.meta.cv?.[c] ?? null;
+function cardRows(t3) {
+  const out = [];
+  const end = rowCount(t3) - (hasTotal(t3) ? 1 : 0);
+  for (let r3 = headRows(t3); r3 < end; r3++) out.push(r3);
+  return out;
+}
+function vMergedCols(t3) {
+  const head = headRows(t3);
+  const out = /* @__PURE__ */ new Set();
+  for (const m of merges(t3)) {
+    if (m.r2 <= m.r1 || m.r2 < head) continue;
+    for (let c = m.c1; c <= m.c2; c++) out.add(c);
+  }
+  return out;
+}
+function cardLabels(t3) {
+  const head = headRows(t3);
+  const ms = merges(t3);
+  const out = [];
+  for (let c = 0; c < colCount(t3); c++) {
+    let label = "";
+    for (let r3 = head - 1; r3 >= 0 && !label; r3--) {
+      const m = ms.find((x) => r3 >= x.r1 && r3 <= x.r2 && c >= x.c1 && c <= x.c2);
+      label = (m ? t3.cells[m.r1][m.c1] : t3.cells[r3][c]).trim();
+    }
+    out.push(label);
+  }
+  return out;
+}
+function looksLikeCover(t3, c, rows) {
+  let filled = 0;
+  let imgs = 0;
+  for (const r3 of rows) {
+    const v = t3.cells[r3][c];
+    if (!v.trim()) continue;
+    filled++;
+    if (isImageCell(v)) imgs++;
+  }
+  return imgs > 0 && imgs * 2 >= filled;
+}
+function autoCover(t3) {
+  const merged = vMergedCols(t3);
+  const rows = cardRows(t3);
+  for (let c = 0; c < colCount(t3); c++) if (!merged.has(c) && cardColOf(t3, c) === null && looksLikeCover(t3, c, rows)) return c;
+  return -1;
+}
+function cardLayout(t3) {
+  const cols = colCount(t3);
+  const merged = vMergedCols(t3);
+  const rows = cardRows(t3);
+  const ok = (c) => !merged.has(c) && cardColOf(t3, c) !== 0;
+  let cover = -1;
+  for (let c = 0; c < cols && cover < 0; c++) if (ok(c) && cardColOf(t3, c) === 2) cover = c;
+  if (cover < 0) cover = autoCover(t3);
+  let title = -1;
+  for (let c = 0; c < cols && title < 0; c++) if (ok(c) && c !== cover) title = c;
+  const fields = [];
+  let auto = 0;
+  for (let c = 0; c < cols; c++) {
+    if (!ok(c) || c === cover || c === title) continue;
+    const v = cardColOf(t3, c);
+    if (v === 1 || v === 2) fields.push(c);
+    else if (auto < CARD_DEFAULT_FIELDS) {
+      fields.push(c);
+      auto++;
+    }
+  }
+  return { title, cover, fields, labels: cardLabels(t3), merged, rows };
+}
+function withCv(t3, edit) {
+  const n = cloneTable(t3);
+  const cv = Array.from({ length: colCount(t3) }, (_, i) => n.meta.cv?.[i] ?? null);
+  edit(cv);
+  if (cv.some((x) => x !== null)) n.meta.cv = cv;
+  else delete n.meta.cv;
+  return n;
+}
+function setCardView(t3, on) {
+  if (on === isCardView(t3)) return t3;
+  const n = cloneTable(t3);
+  if (on) n.meta.view = "card";
+  else delete n.meta.view;
+  return n;
+}
+function setCardWidth(t3, w) {
+  const v = w === null || Math.round(w) === CARD_DEFAULT_W ? null : Math.max(CARD_MIN_W, Math.min(CARD_MAX_W, Math.round(w)));
+  if ((t3.meta.cw ?? null) === v) return t3;
+  const n = cloneTable(t3);
+  if (v === null) delete n.meta.cw;
+  else n.meta.cw = v;
+  return n;
+}
+function setCardField(t3, c, show) {
+  if (c < 0 || c >= colCount(t3)) return t3;
+  const lay = cardLayout(t3);
+  const shown = lay.fields.includes(c) || lay.title === c;
+  if (shown === show && cardColOf(t3, c) !== 2) return t3;
+  return withCv(t3, (cv) => cv[c] = show ? 1 : 0);
+}
+function setCardCover(t3, c) {
+  if (typeof c === "number" && (c < 0 || c >= colCount(t3))) return t3;
+  const rows = cardRows(t3);
+  const n = withCv(t3, (cv) => {
+    for (let i = 0; i < cv.length; i++) {
+      if (cv[i] === 2) cv[i] = null;
+      else if (c === "auto" && cv[i] === 1 && looksLikeCover(t3, i, rows)) cv[i] = null;
+    }
+    if (typeof c === "number") cv[c] = 2;
+  });
+  if (c !== "none") return n;
+  let out = n;
+  for (let guard = 0; guard < colCount(t3); guard++) {
+    const a = autoCover(out);
+    if (a < 0) break;
+    out = withCv(out, (cv) => cv[a] = 1);
+  }
+  return out;
 }
 
 // src/table/core/options.ts
@@ -16709,6 +17006,8 @@ var TableEditor = class _TableEditor {
     this.longPressAt = -Infinity;
     /** 表格里搜索（#24）：表格上面的搜索栏；关着是 null */
     this.filterBar = null;
+    /** 只读时在这一张编辑器里临时切换的视图（不改文件）；null 是跟着注释 */
+    this.localView = null;
     /** 搜索着时要显示的行（含表头、合计行）；没在搜或搜索框是空的为 null。只影响显示，不写进笔记 */
     this.shown = null;
     /** 上次筛选时表有几行：行数变了（外面插删了行）才重新筛 */
@@ -16755,6 +17054,9 @@ var TableEditor = class _TableEditor {
     this.scroller.className = "ggt-scroll";
     this.tableEl = this.scroller.appendChild(doc.createElement("table"));
     this.tableEl.className = "ggt-table";
+    this.cardsEl = this.root.appendChild(doc.createElement("div"));
+    this.cardsEl.className = "ggt-cards";
+    this.cardsEl.tabIndex = -1;
     this.rangeBox = this.scroller.appendChild(doc.createElement("div"));
     this.rangeBox.className = "ggt-range-box";
     this.crossBands = [0, 1, 2, 3, 4].map((i) => {
@@ -16790,6 +17092,13 @@ var TableEditor = class _TableEditor {
       if (this.host.setIcon) this.host.setIcon(this.fsBtn, "maximize-2");
       else this.fsBtn.textContent = "\u2922";
     }
+    this.viewBtn = this.root.appendChild(doc.createElement("button"));
+    this.viewBtn.setAttribute("type", "button");
+    this.viewBtn.className = "ggt-view-btn";
+    this.viewBtn.tabIndex = -1;
+    this.viewBtn.setAttribute("aria-label", t2("cardView"));
+    if (this.host.setIcon) this.host.setIcon(this.viewBtn, "layout-grid");
+    else this.viewBtn.textContent = "\u25A6";
     this.colHandle = this.handle("ggt-col-handle", t2("colMenu"), "grip-horizontal");
     this.addButton("ggt-add-col", t2("addCol"), () => this.apply(insertCol(this.table, colCount(this.table)), { r: this.sel?.r ?? 0, c: colCount(this.table) }));
     this.addButton("ggt-add-row", t2("addRow"), () => this.apply(insertRow(this.table, rowCount(this.table)), { r: rowCount(this.table), c: this.sel?.c ?? 0 }));
@@ -16813,6 +17122,7 @@ var TableEditor = class _TableEditor {
     const box = host.secrets?.();
     if (box?.subscribe) this.cleanups.push(box.subscribe(() => this.refreshSecrets()));
     this.bind();
+    this.bindCards();
     this.render();
     this.watchScroll();
   }
@@ -16932,7 +17242,240 @@ var TableEditor = class _TableEditor {
   }
   /** 画出来的行数：折着时只有表头 */
   shownRows() {
-    return this.folded() ? headRows(this.table) : rowCount(this.table);
+    return this.folded() || this.cardMode() ? headRows(this.table) : rowCount(this.table);
+  }
+  // ---------- 卡片视图（#33） ----------
+  /** 现在按卡片显示：宿主认卡片、注释里是卡片（只读时可以在这里临时换） */
+  cardMode() {
+    if (!this.host.cards) return false;
+    return (this.localView ?? (isCardView(this.table) ? "card" : "table")) === "card";
+  }
+  /** 切到卡片 / 表格：能改文件就写进注释；只读只在这一张编辑器里换 */
+  setView(card) {
+    if (card === this.cardMode()) return;
+    if (this.editing) this.commit();
+    this.closePopover();
+    if (this.host.readonly) {
+      this.localView = card === isCardView(this.table) ? null : card ? "card" : "table";
+      this.render();
+      return;
+    }
+    this.localView = null;
+    this.sel = null;
+    this.anchor = null;
+    this.applyKeepRange(setCardView(this.table, card));
+  }
+  /** 画卡片：每个数据行一张，标题、封面、字段按 cardLayout；搜索着只画对上的行，折着只画一条「展开 N 张卡片」 */
+  renderCards() {
+    const doc = this.root.ownerDocument;
+    const el = this.cardsEl;
+    el.replaceChildren();
+    const tb = this.table;
+    const lay = cardLayout(tb);
+    el.setCssProps({ "--ggt-card-min": `${cardWidth(tb)}px` });
+    const tools = el.appendChild(doc.createElement("div"));
+    tools.className = "ggt-card-tools";
+    const tool = (icon2, label, run, fallback) => {
+      const b = tools.appendChild(doc.createElement("button"));
+      b.type = "button";
+      b.className = "ggt-card-tool";
+      b.tabIndex = -1;
+      b.setAttribute("aria-label", label);
+      b.dataset.act = icon2;
+      if (this.host.setIcon) this.host.setIcon(b, icon2);
+      else b.textContent = fallback;
+      b.addEventListener("pointerdown", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+      });
+      b.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        run(b);
+      });
+    };
+    tool("search", t2("searchRows"), () => this.openFilter(), "\u2315");
+    if (!this.host.readonly) tool("settings-2", t2("cardSettings"), (b) => {
+      const r3 = b.getBoundingClientRect();
+      this.openMenu(this.cardMenu(), r3.left, r3.bottom + 4);
+    }, "\u22EF");
+    tool("table-2", t2("tableView"), () => this.setView(false), "\u25A4");
+    const grid = el.appendChild(doc.createElement("div"));
+    grid.className = "ggt-card-grid";
+    if (this.folded()) {
+      const btn = el.appendChild(doc.createElement("button"));
+      btn.type = "button";
+      btn.className = "ggt-fold-btn ggt-card-unfold";
+      btn.textContent = t2("unfoldCards").replace("{n}", String(lay.rows.length));
+      btn.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        this.unfold();
+      });
+      return;
+    }
+    const ms = merges(tb);
+    const value = (r3, c, cls, parent) => {
+      const m = ms.find((x) => r3 >= x.r1 && r3 <= x.r2 && c >= x.c1 && c <= x.c2);
+      if (m && m.c1 !== c) return null;
+      const md = m ? mergedText(tb, m) : tb.cells[r3][c];
+      if (!md.trim()) return null;
+      const v = parent.appendChild(doc.createElement("div"));
+      v.className = `ggt-content ggt-card-val ${cls}`;
+      v.dataset.r = String(r3);
+      v.dataset.c = String(c);
+      const ty = colTypeOf(tb, c);
+      if (ty) v.dataset.ty = ty.t;
+      this.fillCell(v, r3, c, md);
+      for (const box of Array.from(v.querySelectorAll("input[type=checkbox]"))) box.disabled = true;
+      return v;
+    };
+    let shown = 0;
+    for (const r3 of lay.rows) {
+      if (this.shown && !this.shown.has(r3)) continue;
+      shown++;
+      const card = grid.appendChild(doc.createElement("div"));
+      card.className = "ggt-card";
+      card.dataset.r = String(r3);
+      if (lay.cover >= 0) {
+        const cover = card.appendChild(doc.createElement("div"));
+        cover.className = "ggt-card-cover";
+        if (!value(r3, lay.cover, "ggt-card-cover-img", cover)) cover.classList.add("is-empty");
+      }
+      const body = card.appendChild(doc.createElement("div"));
+      body.className = "ggt-card-body";
+      const title = body.appendChild(doc.createElement("div"));
+      title.className = "ggt-card-title";
+      if (lay.title < 0 || !value(r3, lay.title, "", title)) {
+        title.classList.add("is-untitled");
+        title.textContent = t2("cardUntitled");
+      }
+      for (const c of lay.fields) {
+        const f = doc.createElement("div");
+        f.className = "ggt-card-field";
+        const label = f.appendChild(doc.createElement("div"));
+        label.className = "ggt-card-label";
+        label.textContent = lay.labels[c] || colName(c);
+        if (value(r3, c, "", f)) body.appendChild(f);
+      }
+    }
+    if (!shown) {
+      const empty2 = grid.appendChild(doc.createElement("div"));
+      empty2.className = "ggt-card-none";
+      empty2.textContent = t2("cardEmpty");
+    }
+  }
+  /** 卡片设置菜单：显示哪些列、封面、宽度 */
+  cardMenu() {
+    const tb = this.table;
+    const lay = cardLayout(tb);
+    const keep = (next) => this.applyKeepRange(next);
+    const cols = colCount(tb);
+    const label = (c) => lay.labels[c] || colName(c);
+    const fields = [];
+    for (let c = 0; c < cols; c++) {
+      if (c === lay.cover) continue;
+      const merged = lay.merged.has(c);
+      const on = c === lay.title || lay.fields.includes(c);
+      fields.push({
+        title: label(c) + (c === lay.title ? t2("cardTitleCol") : ""),
+        checked: on && !merged,
+        disabled: merged,
+        why: t2("cardMergedCol"),
+        run: () => keep(setCardField(this.table, c, !on))
+      });
+    }
+    const auto = autoCover({ ...tb, meta: { ...tb.meta, cv: tb.meta.cv?.map((x) => x === 2 ? null : x) } });
+    const explicit = tb.meta.cv?.findIndex((x) => x === 2) ?? -1;
+    const covers = [
+      { title: t2("cardCoverAuto"), checked: explicit < 0 && lay.cover >= 0, run: () => keep(setCardCover(this.table, "auto")) },
+      { title: t2("cardCoverNone"), checked: lay.cover < 0, run: () => keep(setCardCover(this.table, "none")) }
+    ];
+    for (let c = 0; c < cols; c++) {
+      if (lay.merged.has(c) || c === auto) continue;
+      if (!lay.rows.some((r3) => hasImage(tb.cells[r3][c]))) continue;
+      covers.push({ title: label(c), checked: explicit === c, run: () => keep(setCardCover(this.table, c)) });
+    }
+    const w = cardWidth(tb);
+    return [
+      { title: t2("cardFields") },
+      ...fields,
+      { separator: true },
+      { title: t2("cardCover") },
+      ...covers,
+      { separator: true },
+      ...CARD_WIDTHS.map((x, i) => ({
+        chipText: String(x),
+        rowLabel: i === 0 ? t2("cardWidth") : void 0,
+        title: t2("cardWidthN").replace("{n}", String(x)),
+        checked: w === x,
+        run: () => keep(setCardWidth(this.table, x))
+      })),
+      { chipText: "\u2026", chipGap: true, title: t2("cardWidthCustom"), checked: !CARD_WIDTHS.includes(w), run: () => this.openCardWidthBox() },
+      { separator: true },
+      { title: t2("tableView"), icon: "table-2", run: () => this.setView(false) }
+    ];
+  }
+  /** 自己填卡片最小宽度 */
+  openCardWidthBox() {
+    if (this.host.readonly) return;
+    this.closePopover();
+    const doc = this.root.ownerDocument;
+    const el = (parent, tag2, cls, text) => {
+      const e = parent.appendChild(doc.createElement(tag2));
+      e.className = cls;
+      if (text !== void 0) e.textContent = text;
+      return e;
+    };
+    const pop = doc.body.appendChild(doc.createElement("div"));
+    pop.className = "ggt-menu ggt-fx ggt-width-box ggt-card-width-box";
+    el(pop, "div", "ggt-fx-title", t2("cardWidthTitle"));
+    const input = el(pop, "input", "ggt-fx-input");
+    input.type = "number";
+    input.min = String(CARD_MIN_W);
+    input.max = String(CARD_MAX_W);
+    input.step = "1";
+    input.inputMode = "numeric";
+    input.value = String(cardWidth(this.table));
+    el(pop, "div", "ggt-fx-hint", t2("cardWidthHint"));
+    const actions = el(pop, "div", "ggt-fx-actions");
+    const cancel = el(actions, "button", "ggt-fx-cancel", t2("fxCancel"));
+    cancel.type = "button";
+    const ok = el(actions, "button", "ggt-fx-ok mod-cta", t2("fxOk"));
+    ok.type = "button";
+    const value = () => {
+      const v = Number(input.value.trim().replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 65248)));
+      return Number.isFinite(v) && v >= CARD_MIN_W && v <= CARD_MAX_W ? Math.round(v) : null;
+    };
+    const confirm = () => {
+      const w = value();
+      if (w === null) return;
+      this.closePopover();
+      this.applyKeepRange(setCardWidth(this.table, w));
+    };
+    cancel.addEventListener("click", () => this.closePopover());
+    ok.addEventListener("click", confirm);
+    input.addEventListener("input", () => ok.disabled = value() === null);
+    pop.addEventListener("keydown", (ev) => {
+      if (ev.isComposing) return;
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        this.closePopover();
+      } else if (ev.key === "Enter" && ev.target === input) {
+        ev.preventDefault();
+        confirm();
+      } else return;
+      ev.stopPropagation();
+    });
+    const ar = (this.cardsEl.querySelector(".ggt-card-tools") ?? this.root).getBoundingClientRect();
+    const vw = doc.documentElement.clientWidth;
+    const vh = doc.documentElement.clientHeight;
+    const pr = pop.getBoundingClientRect();
+    pop.style.left = `${Math.max(8, Math.min(ar.right - pr.width, vw - pr.width - 8))}px`;
+    pop.style.top = `${ar.bottom + 4 + pr.height > vh - 8 ? Math.max(8, ar.top - 4 - pr.height) : ar.bottom + 4}px`;
+    this.popover = pop;
+    input.focus();
+    input.select();
   }
   /** 点「展开 N 行」：能改文件就去掉注释里的 fold；只读（阅读视图）只在这里展开，不改文件 */
   unfold() {
@@ -17384,6 +17927,13 @@ var TableEditor = class _TableEditor {
     if (this.anchor) this.anchor = { r: Math.min(this.anchor.r, rows - 1), c: Math.min(this.anchor.c, cols - 1) };
     this.root.classList.toggle("is-folded", folded);
     this.root.classList.toggle("is-filtering", !!this.shown);
+    const cards = this.cardMode();
+    this.root.classList.toggle("is-cards", cards);
+    this.root.classList.toggle("can-cards", !cards && !!this.host.cards && !!this.host.readonly && isCardView(tb));
+    if (cards) {
+      this.sel = null;
+      this.anchor = null;
+    }
     const ms = merges(tb);
     this.applyLook();
     this.tableEl.replaceChildren();
@@ -17449,7 +17999,7 @@ var TableEditor = class _TableEditor {
         if (cell.classList.contains("is-total-row")) this.markCalc(cell, content, c);
       }
     }
-    if (folded) {
+    if (folded && !cards) {
       const bar = tbody.createEl("tr").createEl("td");
       bar.className = "ggt-fold-bar";
       bar.colSpan = cols;
@@ -17467,6 +18017,8 @@ var TableEditor = class _TableEditor {
         this.unfold();
       });
     }
+    if (cards) this.renderCards();
+    else if (this.cardsEl.firstChild) this.cardsEl.replaceChildren();
     this.fitCols();
     this.markSel();
     if (hadFocus && this.sel) this.input.focus();
@@ -18262,6 +18814,59 @@ var TableEditor = class _TableEditor {
   on(el, type, fn, opts) {
     el.addEventListener(type, fn, opts);
     this.cleanups.push(() => el.removeEventListener(type, fn, opts));
+  }
+  /** 卡片里的双链、脚注、加密格按钮：和表格格子里一样交给宿主；按下不往外冒（不让外面的编辑器把光标放进来） */
+  bindCards() {
+    const el = this.cardsEl;
+    const href = (a) => a.dataset.href ?? a.getAttribute("href") ?? "";
+    this.on(el, "pointerdown", (ev) => ev.stopPropagation());
+    this.on(el, "mousedown", (ev) => ev.stopPropagation());
+    this.on(el, "click", (ev) => {
+      const target = ev.target;
+      const link2 = target.closest("a.internal-link");
+      if (link2 && this.host.openLink) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        return this.host.openLink(href(link2), ev);
+      }
+      const fn = target.closest(".ggt-fn");
+      if (fn && this.host.openFootnote && Number.isFinite(Number(fn.dataset.fn))) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        return this.host.openFootnote(Number(fn.dataset.fn), fn.dataset.fnId ?? null, ev);
+      }
+      const btn = target.closest(".ggt-secret-btn");
+      const val = btn?.closest(".ggt-card-val");
+      if (btn && val) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        void this.secretButton(btn.dataset.act ?? "", { r: Number(val.dataset.r), c: Number(val.dataset.c) });
+      }
+    });
+    this.on(el, "auxclick", (ev) => {
+      const link2 = ev.target.closest("a.internal-link");
+      if (!link2 || ev.button !== 1 || !this.host.openLink) return;
+      ev.preventDefault();
+      this.host.openLink(href(link2), ev);
+    });
+    this.on(el, "mouseover", (ev) => {
+      const link2 = ev.target.closest("a.internal-link");
+      if (link2 && href(link2)) this.host.hoverLink?.(ev, href(link2), link2);
+      const fn = ev.target.closest(".ggt-fn");
+      if (fn) this.host.hoverFootnote?.(fn);
+    });
+    this.on(el, "mouseout", (ev) => {
+      const fn = ev.target.closest(".ggt-fn");
+      if (fn && !fn.contains(ev.relatedTarget)) this.host.hoverFootnote?.(null);
+    });
+    this.on(this.viewBtn, "pointerdown", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+    });
+    this.on(this.viewBtn, "click", (ev) => {
+      ev.preventDefault();
+      this.setView(true);
+    });
   }
   /** 输入框的事件交给编辑器（换输入框以后也要重新接） */
   bindInput() {
@@ -20392,7 +20997,7 @@ var TableEditor = class _TableEditor {
       } else if (ev.key === "Enter" || ev.key === "ArrowDown") {
         ev.preventDefault();
         const r3 = this.shown ? [...this.shown].filter((x) => x >= headRows(this.table)).sort((a, b) => a - b)[0] : void 0;
-        if (r3 !== void 0) this.setSel({ r: r3, c: this.sel?.c ?? 0 }, true);
+        if (r3 !== void 0 && !this.cardMode()) this.setSel({ r: r3, c: this.sel?.c ?? 0 }, true);
       }
     });
     for (const type of ["keyup", "keypress", "beforeinput", "paste", "copy", "cut"]) input.addEventListener(type, (ev) => ev.stopPropagation());
@@ -20469,8 +21074,10 @@ var TableEditor = class _TableEditor {
       run: () => keep(alignAll(this.table, a))
     });
     return [
-      ...this.host.fullscreen && !this.inFullscreen ? [{ title: t2("fullscreen"), icon: "maximize-2", run: () => this.openFullscreen() }] : [],
-      { title: t2("searchRows"), icon: "search", run: () => this.openFilter() },
+      // 全屏、搜索、卡片视图排成一排图标（整表菜单在 800 高的窗口里不能滚，不能再加高）
+      ...this.host.fullscreen && !this.inFullscreen ? [{ title: t2("fullscreen"), icon: "maximize-2", inline: true, run: () => this.openFullscreen() }] : [],
+      { title: t2("searchRows"), icon: "search", inline: true, run: () => this.openFilter() },
+      ...this.host.cards ? [{ title: t2("cardView"), icon: "layout-grid", inline: true, run: () => this.setView(true) }] : [],
       { separator: true },
       { title: t2("tableStyle") },
       look(null),
@@ -22470,6 +23077,8 @@ var MindMapCanvas = class _MindMapCanvas {
     /** 按下时落在图片上：双击 / 连点两下就看大图，不进编辑 */
     this.downOnImage = null;
     this.lightbox = null;
+    /** 右键按在节点的哪张图上（「编辑图片」编辑这张），菜单弹出后清掉 */
+    this.menuImg = null;
     this.keysHandled = /* @__PURE__ */ new WeakSet();
     this.pendingSelectPath = null;
     /** 触屏：按住节点不动一段时间才进入拖拽，期间手指移动视为平移 */
@@ -22658,6 +23267,7 @@ var MindMapCanvas = class _MindMapCanvas {
     this.wheelHintTimer = null;
     this.quickPanel = null;
     this.quickPanelCleanup = null;
+    this.searchHitTimers = [];
     /** 点链接时记下节点：接下来一会儿里画布变窄（分屏打开了笔记），把它带回视野 */
     this.linkNode = null;
     this.panAnim = null;
@@ -24148,6 +24758,12 @@ var MindMapCanvas = class _MindMapCanvas {
       if (el.dataset.side !== p.side) el.dataset.side = p.side;
       const toggle = p.toggle ?? (p.side === "left" || p.side === "down" || p.side === "up" ? p.side : "right");
       if (el.dataset.toggle !== toggle) el.dataset.toggle = toggle;
+      const space = toggleSpace(p, toggle, this.layout);
+      const spaceCss = space === null ? "" : `${space}px`;
+      if (el.style.getPropertyValue("--mm-toggle-space") !== spaceCss) {
+        if (spaceCss) el.style.setProperty("--mm-toggle-space", spaceCss);
+        else el.style.removeProperty("--mm-toggle-space");
+      }
     }
     const spines = allSpines(this.layout);
     let edgeIndex = 0;
@@ -25385,7 +26001,7 @@ var MindMapCanvas = class _MindMapCanvas {
     const [from, to] = groupRange(start, kind);
     const { hi } = groupLimits(start, kind);
     return [
-      { title: t("menu.extendRange"), icon: "unfold-vertical", disabled: to >= hi, why: t("why.rangeAtEnd"), run: () => this.resizeGroup(start, kind, from, to + 1) },
+      { title: t("menu.extendRange"), icon: "unfold-vertical", disabled: to >= hi, why: t(kind === "summary" ? "why.rangeAtEndSummary" : "why.rangeAtEnd"), run: () => this.resizeGroup(start, kind, from, to + 1) },
       { title: t("menu.shrinkRange"), icon: "fold-vertical", disabled: to <= from, why: t("why.rangeOne"), run: () => this.resizeGroup(start, kind, from, to - 1) }
     ];
   }
@@ -25552,8 +26168,75 @@ var MindMapCanvas = class _MindMapCanvas {
       });
       return b;
     };
+    const parent = start.parent;
+    const fixedNode = sibs[fixed];
+    const orig = kind === "summary" && start.summary && !start.summary.topic && !start.summary.raw ? { ...start.summary } : null;
+    let cross = null;
+    let xOwner = null;
+    let wentCross = false;
+    const order = /* @__PURE__ */ new Map();
+    if (orig && this.doc) walkMap(this.doc.root, (n) => order.set(n, order.size));
+    const pickCross = (wx, wy) => {
+      if (!orig) return null;
+      const okNode = (n) => !!n.parent && n !== parent && !isAncestor(parent, n) && !isAncestor(n, parent) && !isSummaryTopic(n) && !this.crossWhy(fixedNode, n);
+      const placed = [...this.layout?.placed.values() ?? []];
+      for (const q of placed) if (wx >= q.x && wx <= q.x + q.w && wy >= q.y && wy <= q.y + q.h) return okNode(q.node) ? q.node : null;
+      let best = null;
+      let bestD = 40 / this.k;
+      for (const q of placed) {
+        if (!okNode(q.node)) continue;
+        const d = Math.hypot(Math.max(q.x - wx, 0, wx - (q.x + q.w)), Math.max(q.y - wy, 0, wy - (q.y + q.h)));
+        if (d < bestD) {
+          bestD = d;
+          best = q.node;
+        }
+      }
+      return best;
+    };
+    const dropCross = () => {
+      if (!cross) return;
+      if (xOwner) xOwner.xsummary = void 0;
+      cross = null;
+      xOwner = null;
+    };
+    const toCross = (n) => {
+      if (n === cross) return true;
+      let [a, b] = (order.get(fixedNode) ?? 0) <= (order.get(n) ?? 0) ? [fixedNode, n] : [n, fixedNode];
+      dropCross();
+      if (a.xsummary) [a, b] = [b, a];
+      if (a.xsummary) return false;
+      if (start.summary) start.summary = void 0;
+      b.anchor ?? (b.anchor = this.newRelId());
+      a.xsummary = { to: b.anchor, text: orig.text, ...orig.width ? { width: orig.width } : {} };
+      cross = n;
+      xOwner = a;
+      wentCross = true;
+      this.rangeDragging = null;
+      this.activeGroup = null;
+      this.xDragging = a;
+      this.activeX = a;
+      return true;
+    };
     const move = (ev) => {
       const p = this.toWorld(ev.clientX, ev.clientY);
+      const xn = pickCross(p.x, p.y);
+      if (xn) {
+        if (xn !== cross && toCross(xn)) {
+          changed = true;
+          this.render();
+        }
+        return;
+      }
+      if (cross) {
+        dropCross();
+        this.xDragging = null;
+        this.activeX = null;
+        start = fixedNode;
+        start.summary = { ...orig, span: 1 };
+        this.rangeDragging = start;
+        changed = true;
+        this.render();
+      }
       let best = -1;
       let bestD = Infinity;
       for (let k = lo; k <= hi; k++) {
@@ -25581,8 +26264,13 @@ var MindMapCanvas = class _MindMapCanvas {
       doc.removeEventListener("pointerup", up);
       doc.removeEventListener("pointercancel", up);
       this.rangeDragging = null;
-      this.activeGroup = start;
       this.el.classList.remove(dragCls);
+      if (cross) this.xDragging = null;
+      else this.activeGroup = start;
+      if (wentCross) {
+        this.pruneRels();
+        this.render();
+      }
       this.syncRangeHandles();
       if (changed) this.notify();
     };
@@ -26023,10 +26711,67 @@ var MindMapCanvas = class _MindMapCanvas {
     this.editSummary(a, true, true);
   }
   crossMenuEntries(start) {
+    const more = this.crossResizeTarget(start, true);
+    const less = this.crossResizeTarget(start, false);
     return [
       { title: t("menu.editSummary"), icon: "type", run: () => this.editSummary(start, false, true) },
+      // 跨级概要还不能挂子主题（2026-12-09 定：先不做），放一项灰的说明原因，免得用户以为是漏了
+      { title: t("menu.addSummaryTopic"), icon: "corner-down-right", disabled: true, why: t("why.crossNoTopic"), run: () => {
+      } },
+      { title: t("menu.extendRange"), icon: "unfold-vertical", disabled: !more, why: t("why.crossRangeEnd"), run: () => more && this.resizeCross(start, more) },
+      { title: t("menu.shrinkRange"), icon: "fold-vertical", disabled: !less, why: t("why.crossRangeOne"), run: () => less && this.resizeCross(start, less) },
       { title: t("menu.removeSummary"), icon: "x", run: () => this.removeCross(start) }
     ];
+  }
+  /**
+   * 跨级概要「多括 / 少括一个」：前面那头不动，后面那头沿图上的顺序挪一个。
+   * 多括：后面那头的分支之后第一个能括的节点；少括：往回找，跳过后面那头的上级（换成上级反而括得更多）。
+   * 只认看得见的节点；挪不了返回 null
+   */
+  crossResizeTarget(start, grow) {
+    const end = this.crossEnd(start);
+    if (!end || !this.doc) return null;
+    const order = [];
+    walkMap(this.doc.root, (n) => order.push(n));
+    const idx = new Map(order.map((n, i) => [n, i]));
+    if (!idx.has(start) || !idx.has(end)) return null;
+    const [top, bottom] = idx.get(start) <= idx.get(end) ? [start, end] : [end, start];
+    const ok = (n) => !!this.layout?.placed.has(n.id) && !!n.parent && !isSummaryTopic(n) && n !== top && !isAncestor(n, top) && !isAncestor(top, n) && !this.crossWhy(top, n);
+    if (grow) {
+      let last = idx.get(bottom);
+      walkMap(bottom, (m) => last = Math.max(last, idx.get(m) ?? last));
+      for (let i = last + 1; i < order.length; i++) if (ok(order[i])) return order[i];
+      return null;
+    }
+    for (let i = idx.get(bottom) - 1; i > idx.get(top); i--) {
+      const n = order[i];
+      if (!isAncestor(n, bottom) && ok(n)) return n;
+    }
+    return null;
+  }
+  /** 把跨级概要后面那头换成 nb（前面那头不动）；概要照旧写在前面那头，那头已经带着别的跨级概要时写在 nb 上 */
+  resizeCross(start, nb) {
+    if (!this.opts.editable || !this.doc || !start.xsummary) return;
+    const end = this.crossEnd(start);
+    if (!end) return;
+    const order = /* @__PURE__ */ new Map();
+    walkMap(this.doc.root, (n) => order.set(n, order.size));
+    const top = (order.get(start) ?? 0) <= (order.get(end) ?? 0) ? start : end;
+    const x = start.xsummary;
+    start.xsummary = void 0;
+    let [a, b] = [top, nb];
+    if (a.xsummary) [a, b] = [b, a];
+    if (a.xsummary) {
+      start.xsummary = x;
+      this.opts.host?.notice?.(t("why.crossBusy"));
+      return;
+    }
+    b.anchor ?? (b.anchor = this.newRelId());
+    a.xsummary = { ...x, to: b.anchor };
+    this.activeX = a;
+    this.pruneRels();
+    this.render();
+    this.notify();
   }
   removeCross(start) {
     if (!this.opts.editable || !start.xsummary) return;
@@ -26713,6 +27458,10 @@ var MindMapCanvas = class _MindMapCanvas {
   /** 给选中的节点加概要：同一父节点下相邻的合成一个；已在概要里的跳过。加完直接进入编辑文字 */
   addSummaryToSelected() {
     if (!this.opts.editable) return;
+    if (this.selectionCrossesParents()) {
+      this.addCrossToSelected();
+      return;
+    }
     const byParent = /* @__PURE__ */ new Map();
     for (const n of this.selected) {
       if (!n.parent || this.summaryOf(n) || this.isFloating(n) || isSummaryTopic(n)) continue;
@@ -26721,10 +27470,6 @@ var MindMapCanvas = class _MindMapCanvas {
       byParent.set(n.parent, arr);
     }
     if (!byParent.size) return;
-    if (byParent.size > 1) {
-      this.addCrossToSelected();
-      return;
-    }
     let first = null;
     for (const [parent, idx] of byParent) {
       idx.sort((a, b) => a - b);
@@ -26784,9 +27529,19 @@ var MindMapCanvas = class _MindMapCanvas {
     }
     return true;
   }
-  /** 命令：选中的有在概要里的就移除，否则加 */
+  /** 选中的节点分在不止一个父节点下（不算根、自由主题、概要主题）：加概要就是跨级概要 */
+  selectionCrossesParents() {
+    const parents = /* @__PURE__ */ new Set();
+    for (const n of this.selected) if (n.parent && !this.isFloating(n) && !isSummaryTopic(n)) parents.add(n.parent);
+    return parents.size > 1;
+  }
+  /** 命令：选中的有在概要里的就移除，否则加；跨了父节点时总是加跨级概要（别把里面的普通概要删了） */
   toggleSummaryOnSelected() {
     if (!this.opts.editable || !this.selected.size) return;
+    if (this.selectionCrossesParents()) {
+      this.addSummaryToSelected();
+      return;
+    }
     const starts = /* @__PURE__ */ new Set();
     for (const n of this.selected) {
       const s = this.summaryOf(n);
@@ -26830,8 +27585,11 @@ var MindMapCanvas = class _MindMapCanvas {
       // 新加的先给个默认字样并全选，打字直接替换
       text: summaryFromMarker(before) || t("canvas.summaryDefault"),
       selectAll: true,
-      multiline: false,
+      // Shift+Enter 换行（存成 <br>），编辑时显示成真换行（zhiqiang 反馈）
+      multiline: true,
       format: true,
+      // Tab：提交文字，变成概要主题并加一个子主题（和选中概要按 Tab 一样）；跨分支概要没有概要主题
+      onTab: cross ? void 0 : () => this.addTopicChild(start),
       // 文字变长变短要重新排位置（括号不动，文字跟着尖走）
       onChange: () => this.reflow(),
       done: (commit, raw, esc2) => {
@@ -26943,6 +27701,12 @@ var MindMapCanvas = class _MindMapCanvas {
         if (ev.key === "Enter" && !(opts.multiline && ev.shiftKey)) {
           ev.preventDefault();
           finish(true);
+          return true;
+        }
+        if (opts.onTab && ev.key === "Tab" && !ev.shiftKey && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
+          ev.preventDefault();
+          finish(true);
+          opts.onTab();
           return true;
         }
         if (ev.key === "Escape") {
@@ -28760,7 +29524,10 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       if (this.editing) this.commitEdit();
       if (!this.selected.has(node)) this.select(node);
       else this.setPrimary(node);
+      const target = ev.target;
+      this.menuImg = target ? this.imageAt(target, ev.clientX, ev.clientY) : null;
       this.showContextMenu(this.nodeMenuEntries(node), ev);
+      this.menuImg = null;
       return;
     }
     this.showBackgroundMenu(ev);
@@ -31459,6 +32226,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     bar.remove();
     this.setSearchQuiet(false);
     for (const el of this.els.values()) el.classList.remove("is-match", "is-current-match");
+    this.paintSearchHits();
     this.el.focus({ preventScroll: true });
   }
   runSearch(query, reveal = true) {
@@ -31468,7 +32236,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     const list = [];
     if (q) {
       walkMap(this.doc.root, (n) => {
-        if (plainText(n.text).toLowerCase().includes(q) || unescapeNote(n.note).toLowerCase().includes(q) || (n.callout ?? "").toLowerCase().includes(q)) list.push(n);
+        if (plainText(n.text).toLowerCase().includes(q) || noteSearchText(unescapeNote(n.note)).toLowerCase().includes(q) || plainText(n.callout ?? "").toLowerCase().includes(q)) list.push(n);
       });
     }
     s.list = list;
@@ -31517,8 +32285,8 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       const title = plainText(n.text).replace(/\s+/g, " ").trim();
       mark(row.createDiv({ cls: "mm-search-title" }), title || t("canvas.searchEmptyNode"));
       if (!title.toLowerCase().includes(q)) {
-        const note = unescapeNote(n.note);
-        const src = note.toLowerCase().includes(q) ? note : n.callout ?? "";
+        const note = noteSearchText(unescapeNote(n.note));
+        const src = note.toLowerCase().includes(q) ? note : plainText(n.callout ?? "");
         if (src) mark(row.createDiv({ cls: "mm-search-sub" }), snippet(src));
       }
     });
@@ -31554,6 +32322,58 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     s.count.textContent = `${s.index + 1}/${s.list.length}`;
     for (const row of Array.from(s.results.children)) row.classList.toggle("is-current", row.dataset.index === String(s.index));
     this.scrollCurrentRow();
+    this.markSearchHits();
+  }
+  /**
+   * 命中的字在画布上标出来：节点文字、标注、展开的备注卡片（含备注里的表格）、打开着的备注窗口（群友反馈：命中在备注里时看不出在哪）。
+   * 用 CSS 自定义高亮（CSS.highlights），不改 DOM，不碰备注的渲染结果；备注卡片、公式是异步画好的，过一会儿再标一次
+   */
+  markSearchHits() {
+    for (const id of this.searchHitTimers) window.clearTimeout(id);
+    this.searchHitTimers = [];
+    const run = () => this.paintSearchHits();
+    run();
+    for (const ms of [120, 500, 1200]) this.searchHitTimers.push(window.setTimeout(run, ms));
+  }
+  paintSearchHits() {
+    const win = this.el.ownerDocument.defaultView;
+    const reg = win?.CSS?.highlights;
+    const Ctor = win?.Highlight;
+    if (!reg || !Ctor) return;
+    const s = this.search;
+    const q = s?.input.value.trim().toLowerCase() ?? "";
+    if (!s || !q || !s.list.length) {
+      reg.delete("gg-mm-search");
+      reg.delete("gg-mm-search-current");
+      return;
+    }
+    const current2 = s.index >= 0 ? s.list[s.index] : null;
+    const all = [];
+    const cur = [];
+    const scan3 = (root, out) => {
+      if (!root) return;
+      const walker = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let t3 = walker.nextNode(); t3; t3 = walker.nextNode()) {
+        const text = (t3.data ?? "").toLowerCase();
+        if (!text.includes(q) || t3.parentElement?.closest("mjx-container, .math, style, script")) continue;
+        for (let i = text.indexOf(q); i >= 0; i = text.indexOf(q, i + q.length)) {
+          const r3 = root.ownerDocument.createRange();
+          r3.setStart(t3, i);
+          r3.setEnd(t3, i + q.length);
+          out.push(r3);
+        }
+      }
+    };
+    for (const n of s.list) {
+      const out = n === current2 ? cur : all;
+      const el = this.els.get(n.id);
+      scan3(el?.querySelector(".mm-label"), out);
+      scan3(this.calloutEls.get(n.id)?.querySelector(".mm-callout-text"), out);
+      scan3(this.noteEls.get(n.id)?.querySelector(".mm-note-card-body"), out);
+    }
+    this.el.ownerDocument.querySelectorAll(".mm-popover.is-view .mm-popover-body").forEach((b) => scan3(b, current2 ? cur : all));
+    reg.set("gg-mm-search", new Ctor(...all));
+    reg.set("gg-mm-search-current", new Ctor(...cur));
   }
   /** 节点收在折叠分支里就展开它的上级（会写回文件里的折叠标记），返回有没有展开 */
   unfoldAncestors(node) {
@@ -31612,11 +32432,43 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     this.positionNodebar();
   }
   /** smooth：约 0.2 秒平滑移过去（中途用户自己平移、缩放了就停下，不和他抢） */
-  centerOn(node, smooth = false) {
+  /**
+   * 大纲里点到的节点往哪边靠（zhiqiang 2026-12-09：向右的图每次居中，右边的子节点被挤出去、左边空一大块）：
+   * 分支朝右的靠左放、朝左的靠右、朝下的靠上、朝上的靠下，另一个方向居中；
+   * 中心主题、鱼骨图、时间轴、自由主题里没有明确的「往一边长」，照旧居中
+   */
+  edgeFor(node) {
+    if (!node.parent) return null;
+    for (let c = node; c?.parent; c = c.parent) if (c.float && !c.parent.parent) return null;
+    const { structure } = ownerStructure(node, this.baseStructure());
+    if (structure.startsWith("fishbone") || structure.startsWith("timeline")) return null;
+    const side = this.layout?.placed.get(node.id)?.side;
+    if (side === "right" || side === "tree") return "left";
+    if (side === "left") return "right";
+    if (side === "down") return "top";
+    if (side === "up" || side === "tree-up") return "bottom";
+    return null;
+  }
+  /** 大纲点击 / 方向键定位：edge 时按分支方向靠边放（见 edgeFor，设置 outlineReveal），否则居中 */
+  revealFromOutline(node, edge) {
+    this.centerOn(node, false, edge);
+  }
+  centerOn(node, smooth = false, toEdge = false) {
     if (!this.layout?.placed.get(node.id)) return;
+    const edge = toEdge ? this.edgeFor(node) : null;
+    const MARGIN = 40;
     const aim = () => {
       const p = this.layout.placed.get(node.id);
-      return { tx: this.el.clientWidth / 2 - (p.x + p.w / 2) * this.k, ty: this.el.clientHeight / 2 - (p.y + p.h / 2) * this.k };
+      const W = this.el.clientWidth;
+      const H = this.el.clientHeight;
+      const k2 = this.k;
+      let tx2 = W / 2 - (p.x + p.w / 2) * k2;
+      let ty2 = H / 2 - (p.y + p.h / 2) * k2;
+      if (edge === "left" && p.w * k2 < W - 2 * MARGIN) tx2 = MARGIN - p.x * k2;
+      else if (edge === "right" && p.w * k2 < W - 2 * MARGIN) tx2 = W - MARGIN - (p.x + p.w) * k2;
+      else if (edge === "top" && p.h * k2 < H - 2 * MARGIN) ty2 = MARGIN - p.y * k2;
+      else if (edge === "bottom" && p.h * k2 < H - 2 * MARGIN) ty2 = H - MARGIN - (p.y + p.h) * k2;
+      return { tx: tx2, ty: ty2 };
     };
     let { tx, ty } = aim();
     this.stopPanAnim();
@@ -32205,13 +33057,18 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       if (box) entries.push({ id: "box", title: t("menu.boxGroup"), icon: "square-dashed", submenu: this.boxMenuEntries(box) });
       else entries.push({ id: "box", title: `${t("menu.addBox")}  ${sc("Mod", "Shift", "B")}`, icon: "square-dashed", disabled: !node.parent || this.isFloating(node) || topic, why: !node.parent ? t("why.rootBox") : topic ? t("why.topicBox") : t("why.floatBox"), run: () => this.addBoxToSelected() });
       const summary = topic ? node.topicOf : this.summaryOf(node);
-      if (summary) entries.push({ id: "summary", title: t("menu.summaryGroup"), icon: "brackets", submenu: this.summaryMenuEntries(summary) });
+      if (summary && !topic && this.selected.has(node) && this.selectionCrossesParents())
+        entries.push({ id: "summary", title: `${t("menu.addSummary")}  ${sc("Mod", "]")}`, icon: "brackets", run: () => this.addSummaryToSelected() });
+      else if (summary) entries.push({ id: "summary", title: t("menu.summaryGroup"), icon: "brackets", submenu: this.summaryMenuEntries(summary) });
       else entries.push({ id: "summary", title: `${t("menu.addSummary")}  ${sc("Mod", "]")}`, icon: "brackets", disabled: !node.parent || this.isFloating(node), why: !node.parent ? t("why.rootSummary") : t("why.floatSummary"), run: () => this.addSummaryToSelected() });
       entries.push(sep);
     }
     entries.push({ id: "copy", title: t("menu.copy"), icon: "copy", run: () => this.copySelection() });
     const img = this.els.get(node.id)?.querySelector(".mm-label img.mm-img");
     if (img) entries.push({ id: "copyImage", title: t("menu.copyImage"), icon: "image", run: () => void this.copyImage(img) });
+    const target = this.menuImg && this.els.get(node.id)?.contains(this.menuImg) ? this.menuImg : img;
+    const edit = editable && target ? this.imageEditEntry(node, target) : null;
+    if (edit) entries.push(edit);
     if (editable) {
       entries.push(
         { id: "cut", title: t("menu.cut"), icon: "scissors", run: () => this.cutSelection() },
@@ -32719,6 +33576,10 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
   }
   /** 图片文件存成附件，返回嵌入用的链接文本；失败给提示、返回 null */
   async saveImageFile(f) {
+    if (f.type.startsWith("image/")) {
+      const via = await this.opts.host?.saveImageVia?.(f).catch(() => null);
+      if (via) return via;
+    }
     const save = this.opts.host?.saveBinary;
     if (!save) {
       this.opts.host?.notice?.(t("notice.saveImageUnsupported"));
@@ -32726,7 +33587,9 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     }
     try {
       const ext = (f.type.split("/")[1] || "png").replace("jpeg", "jpg");
-      const stamp2 = (/* @__PURE__ */ new Date()).toISOString().replace(/[-:T]/g, "").slice(0, 14);
+      const d = /* @__PURE__ */ new Date();
+      const p2 = (n) => String(n).padStart(2, "0");
+      const stamp2 = `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}`;
       const name = f.name && !/^image\.\w+$/i.test(f.name) ? f.name : `Pasted image ${stamp2}.${/\.(\w+)$/.exec(f.name)?.[1] ?? ext}`;
       return await save(name, await f.arrayBuffer());
     } catch (e) {
@@ -32847,6 +33710,52 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     }
   }
   /** 把节点里的图片以 PNG 放进剪贴板：剪贴板只认 PNG，其他格式先画到 canvas 上转一下 */
+  /**
+   * 「编辑图片 ▸」：gogoga Image 的编辑项。没装图片插件时灰着、说明装上就能用；网络图片、GIF、SVG 这些不能编辑的不出这一项。
+   * 改的是图片文件本身，节点文字不变；标注另存新图时把节点里这张图的链接换成新图（⌘Z 撤回）
+   */
+  imageEditEntry(node, img) {
+    const raw = img.dataset.mmRaw;
+    const link2 = img.dataset.mmLink;
+    if (!raw || !link2 || /^[a-z][\w+.-]*:/i.test(link2) || !img.closest(".mm-label")) return null;
+    const title = t("menu.editImage");
+    const label = img.closest(".mm-label");
+    const nth = Math.max(0, label ? [...label.querySelectorAll("img.mm-img")].filter((x) => x.dataset.mmRaw === raw).indexOf(img) : 0);
+    const items = this.opts.host?.imageEditItems?.(link2, {
+      changed: () => this.reloadImages(),
+      annotated: (linktext) => this.relinkImage(node, raw, link2, nth, linktext)
+    });
+    if (items === void 0) return null;
+    if (items === null) return { id: "editImage", title, icon: "crop", disabled: true, why: t("why.needImagePlugin") };
+    if (!items.length) return null;
+    return { id: "editImage", title, icon: "crop", submenu: items.map((it) => ({ title: it.title, icon: it.icon, run: it.run })) };
+  }
+  /** 图片文件改过：画布上的图重新取地址（资源地址带修改时间，变了浏览器才重新加载） */
+  reloadImages() {
+    const resolve2 = this.opts.host?.resolveImage;
+    if (!resolve2) return;
+    for (const img of this.el.querySelectorAll("img.mm-img[data-mm-link]")) {
+      const src = resolve2(img.dataset.mmLink);
+      if (src && src !== img.getAttribute("src")) img.src = src;
+    }
+    this.reflow();
+  }
+  /** 标注另存的新图：把节点文字里这张图（同一原文的第几次出现）的链接换成新图，宽度等参数留着 */
+  relinkImage(node, raw, link2, nth, linktext) {
+    const live = this.nodeById.get(node.id);
+    if (!live) return;
+    const target = raw.startsWith("![[") ? linktext : encodeURI(linktext);
+    const next = raw.replace(link2, target);
+    let at = -1;
+    for (let k = 0, from = 0; k <= nth; k++) {
+      at = live.text.indexOf(raw, from);
+      if (at < 0) return;
+      from = at + raw.length;
+    }
+    live.text = live.text.slice(0, at) + next + live.text.slice(at + raw.length);
+    this.render();
+    this.notify();
+  }
   async copyImage(img) {
     try {
       const blob = await new Promise((resolve2, reject) => {
@@ -33683,19 +34592,61 @@ ${rest}` : source, node.kind === "list");
     return at === null ? void 0 : { at, y: ev.clientY };
   }
   editNoteCard(node, card, spot) {
-    const r3 = card.getBoundingClientRect();
+    let r3 = card.getBoundingClientRect();
     const host = this.el.getBoundingClientRect();
     const same = this.opts.noteEditSize?.() === "same";
     const scale = same ? Math.min(Math.max(this.k, 0.1), 3) : Math.min(Math.max(this.k, 1), 3);
     const room = { w: Math.max(160, host.width - 16) / scale, h: Math.max(80, host.height - 16) / scale };
     const w = Math.min(same ? card.offsetWidth : Math.max(card.offsetWidth, 260 / scale), room.w);
-    const h = Math.min(same ? card.offsetHeight : Math.max(card.offsetHeight, 140 / scale), room.h);
-    const left = Math.max(8, Math.min(r3.left - host.left, host.width - w * scale - 8));
-    const top = Math.max(8, Math.min(r3.top - host.top, host.height - h * scale - 8));
+    const h = Math.min(card.offsetHeight, room.h);
+    const L3 = r3.left - host.left;
+    const T = r3.top - host.top;
+    let dx = 0;
+    let dy = 0;
+    if (L3 + w * scale > host.width - 8) dx = host.width - 8 - (L3 + w * scale);
+    if (L3 + dx < 8) dx = 8 - L3;
+    if (T + h * scale > host.height - 8) dy = host.height - 8 - (T + h * scale);
+    if (T + dy < 8) dy = 8 - T;
+    if (Math.abs(dx) >= 1 || Math.abs(dy) >= 1) {
+      this.stopPanAnim();
+      this.tx += Math.round(dx);
+      this.ty += Math.round(dy);
+      this.applyTransform();
+      r3 = card.getBoundingClientRect();
+    }
+    const left = r3.left - host.left;
+    const top = r3.top - host.top;
     const body = card.querySelector(".mm-note-card-body");
     const noteSize = body ? parseFloat(this.el.win.getComputedStyle(body).fontSize) || void 0 : void 0;
-    this.toggleNotePopover(node, true, { left: `${left}px`, top: `${top}px`, w, h, scale, noteSize, exact: same }, spot);
+    this.toggleNotePopover(node, true, { left: `${left}px`, top: `${top}px`, w, h, scale, noteSize, exact: same, card: true }, spot);
     this.matchCardWidth(card, scale, same);
+    if (!card.classList.contains("is-overflow")) this.fitCardEditor(h, (host.height - 8 - top) / scale);
+  }
+  /**
+   * 从卡片进的编辑框：高度跟着内容往下长（最少卡片那么高，最多到画布底边），超出后在框里滚动。
+   * 只长不缩：删字时框不跟着跳。框里已经滚动过（长备注，卡片本来就装不下、双击时把那一行滚到了鼠标高度）就不长：
+   * 变高会让滚动位置放不下、内容整个往下掉
+   */
+  fitCardEditor(minH, maxH) {
+    const pop = this.popover;
+    if (!pop) return;
+    const fit = () => {
+      if (!pop.isConnected) {
+        ro.disconnect();
+        return;
+      }
+      const cm = pop.querySelector(".cm-scroller");
+      const scroller = cm ?? pop.querySelector("textarea");
+      if (!scroller || cm && cm.scrollTop > 0) return;
+      const need = pop.offsetHeight - scroller.clientHeight + scroller.scrollHeight;
+      const h = Math.min(maxH, Math.max(minH, need, pop.offsetHeight));
+      if (Math.abs(h - pop.offsetHeight) >= 1) pop.style.height = `${Math.ceil(h)}px`;
+    };
+    const ro = new ResizeObserver(() => fit());
+    const content = pop.querySelector(".cm-content");
+    if (content) ro.observe(content);
+    pop.querySelector("textarea")?.addEventListener("input", fit);
+    fit();
   }
   /**
    * 所见即所得编辑框盖在卡片上时，让写字的区域和卡片正文一样宽、左边对齐：编辑器左边要给表格手柄留位置、右边留滚动条，
@@ -34386,7 +35337,7 @@ ${rest}` : source, node.kind === "list");
     this.el.append(pop);
     const room = this.el.getBoundingClientRect();
     pop.classList.add("is-sized");
-    if (keep) pop.setCssStyles({ width: `${keep.exact ? keep.w : Math.max(keep.w, 320)}px`, height: `${keep.exact ? keep.h : Math.max(keep.h, 200)}px`, left: keep.left, top: keep.top });
+    if (keep) pop.setCssStyles({ width: `${keep.exact ? keep.w : Math.max(keep.w, 320)}px`, height: `${keep.exact || keep.card ? keep.h : Math.max(keep.h, 200)}px`, left: keep.left, top: keep.top });
     else {
       pop.setCssStyles({ width: `${Math.round(Math.max(200, Math.min(460, room.width - 16)))}px`, height: `${Math.round(Math.max(140, Math.min(320, room.height - 16)))}px` });
       this.placePopover(pop, nodeEl);
@@ -34582,6 +35533,16 @@ function edgeInRect(a, b, r3) {
   const x2 = Math.max(a.x + a.w, b.x + b.w);
   const y2 = Math.max(a.y + a.h, b.y + b.h);
   return x1 < r3.x + r3.w && x2 > r3.x && y1 < r3.y + r3.h && y2 > r3.y;
+}
+function toggleSpace(p, toggle, layout) {
+  let gap = Infinity;
+  for (const c of p.node.children) {
+    const q = layout.placed.get(c.id);
+    if (!q || layout.floating?.has(c)) continue;
+    const d = toggle === "left" ? p.x - (q.x + q.w) : toggle === "down" ? q.y - (p.y + p.h) : toggle === "up" ? p.y - (q.y + q.h) : q.x - (p.x + p.w);
+    if (d >= 0) gap = Math.min(gap, d);
+  }
+  return Number.isFinite(gap) && gap < 48 ? Math.round(gap) : null;
 }
 
 // src/settings.ts
@@ -36871,6 +37832,8 @@ var DEFAULT_SETTINGS = {
   outlineWrap: false,
   outlineGuides: true,
   outlineFoldSync: false,
+  outlineWidth: 260,
+  outlineReveal: "center",
   toolbarPosition: "bottom",
   toolbarHidden: false,
   toolbarAutoHide: false,
@@ -36907,6 +37870,8 @@ var DEFAULT_SETTINGS = {
   splitMapSide: "right",
   markdownSideButton: true,
   canvasCardAs: "mindmap",
+  hoverPreviewAs: "mindmap",
+  embedAs: "mindmap",
   followExpand: false,
   foldFollow: false,
   review: { ...DEFAULT_REVIEW_PREFS },
@@ -36921,6 +37886,7 @@ var DEFAULT_SETTINGS = {
   whatsNew: true,
   newFileTemplate: "",
   embedToolbar: "full",
+  embedBarAutoHide: false,
   embedWheel: "click",
   embedToolbarLayout: [],
   fileNameAsRoot: false,
@@ -37033,6 +37999,8 @@ var MindMapSettingTab = class extends import_obsidian13.PluginSettingTab {
         return p.syncMapButtons();
       case "canvasCardAs":
         return p.refreshCanvasCards();
+      case "embedAs":
+        return p.refreshEmbeds();
       case "noteCardShow":
       case "taskProgress":
       case "taskProgressPos":
@@ -37067,6 +38035,7 @@ var MindMapSettingTab = class extends import_obsidian13.PluginSettingTab {
         refreshAllBars();
         this.refresh();
         return;
+      case "embedBarAutoHide":
       case "outlineWrap":
       case "outlineGuides":
       case "touchToggles":
@@ -37289,7 +38258,8 @@ var MindMapSettingTab = class extends import_obsidian13.PluginSettingTab {
           toggle("followActiveNote", t("settings.followActive.name"), t("settings.followActive.desc"), ["sidebar", "\u4FA7\u8FB9\u680F"]),
           toggle("outlineWrap", t("settings.outlineWrap.name"), t("settings.outlineWrap.desc"), ["outline", "\u5927\u7EB2"]),
           toggle("outlineGuides", t("settings.outlineGuides.name"), t("settings.outlineGuides.desc"), ["outline", "\u5927\u7EB2", "guide", "\u7AD6\u7EBF", "\u7F29\u8FDB"]),
-          toggle("outlineFoldSync", t("settings.outlineFoldSync.name"), t("settings.outlineFoldSync.desc"), ["outline", "\u5927\u7EB2", "fold", "\u6298\u53E0"])
+          toggle("outlineFoldSync", t("settings.outlineFoldSync.name"), t("settings.outlineFoldSync.desc"), ["outline", "\u5927\u7EB2", "fold", "\u6298\u53E0"]),
+          dropdown("outlineReveal", t("settings.outlineReveal.name"), t("settings.outlineReveal.desc"), { center: t("settings.outlineReveal.center"), edge: t("settings.outlineReveal.edge") }, ["outline", "\u5927\u7EB2", "\u5B9A\u4F4D", "\u5C45\u4E2D", "\u9760\u8FB9", "center", "locate"])
         ]),
         group2(t("settings.group.noteDisplay"), [
           toggle("hideTagsInNotes", t("settings.hideTagsInNotes.name"), t("settings.hideTagsInNotes.desc"), ["html", "span", "mark", "\u6807\u7B7E", "\u4E0B\u5212\u7EBF", "underline", "\u989C\u8272"]),
@@ -37304,6 +38274,8 @@ var MindMapSettingTab = class extends import_obsidian13.PluginSettingTab {
           )
         ]),
         group2(t("settings.group.embed"), [
+          dropdown("hoverPreviewAs", t("settings.hoverPreviewAs.name"), t("settings.hoverPreviewAs.desc"), { mindmap: t("settings.canvasCardAs.mindmap"), markdown: t("settings.canvasCardAs.markdown") }, ["hover", "page preview", "\u60AC\u505C", "\u9884\u89C8", "\u9875\u9762\u9884\u89C8", "ctrl", "markdown", "\u539F\u6587"]),
+          dropdown("embedAs", t("settings.embedAs.name"), t("settings.embedAs.desc"), { mindmap: t("settings.canvasCardAs.mindmap"), markdown: t("settings.canvasCardAs.markdown") }, ["embed", "\u5D4C\u5165", "![[", "markdown", "\u539F\u6587"]),
           dropdown("canvasCardAs", t("settings.canvasCardAs.name"), t("settings.canvasCardAs.desc"), { mindmap: t("settings.canvasCardAs.mindmap"), markdown: t("settings.canvasCardAs.markdown") }, ["canvas", "\u767D\u677F", "\u753B\u5E03", "\u5361\u7247", "markdown", "\u539F\u6587"]),
           toggle("claimMindmapBlock", t("settings.claimBlock.name"), t("settings.claimBlock.desc"), ["code block", "\u4EE3\u7801\u5757"]),
           {
@@ -37628,19 +38600,25 @@ var MindMapSettingTab = class extends import_obsidian13.PluginSettingTab {
         items: [reset, ...rows]
       };
     }
-    const modes = { full: t("settings.embedToolbar.full"), custom: t("settings.embedToolbar.custom"), autohide: t("settings.embedToolbar.autohide") };
+    const modes = { full: t("settings.embedToolbar.full"), custom: t("settings.embedToolbar.custom") };
     const mode = {
       name: t("settings.embedToolbar.name"),
       desc: t("settings.embedToolbar.desc"),
       aliases: ["embed", "\u5D4C\u5165", "\u7B80\u6D01", "\u9690\u85CF", "toolbar", "\u5DE5\u5177\u680F"],
       control: { type: "dropdown", key: "embedToolbar", options: modes }
     };
+    const autoHide = {
+      name: t("settings.embedBarAutoHide.name"),
+      desc: t("settings.embedBarAutoHide.desc"),
+      aliases: ["embed", "\u5D4C\u5165", "\u9690\u85CF", "hide", "auto-hide", "\u81EA\u52A8\u9690\u85CF", "\u5DE5\u5177\u680F"],
+      control: { type: "toggle", key: "embedBarAutoHide" }
+    };
     return {
       type: "page",
       name: t("bar.embedPage"),
       desc: t("bar.embedPageDesc"),
-      displayValue: () => plugin.settings.embedToolbar === "custom" ? `${modes.custom} \xB7 ${count()}` : modes[plugin.settings.embedToolbar],
-      items: plugin.settings.embedToolbar === "custom" ? [mode, reset, ...rows] : [mode]
+      displayValue: () => [plugin.settings.embedToolbar === "custom" ? `${modes.custom} \xB7 ${count()}` : modes.full, plugin.settings.embedBarAutoHide ? t("settings.embedToolbar.autohide") : ""].filter(Boolean).join(" \xB7 "),
+      items: plugin.settings.embedToolbar === "custom" ? [mode, autoHide, reset, ...rows] : [mode, autoHide]
     };
   }
   /**
@@ -38850,6 +39828,7 @@ var OutlinePanel = class {
     this.rows = /* @__PURE__ */ new Map();
     this.editing = null;
     this.disposers = [];
+    this.tipFrame = 0;
     this.el = container;
     this.el.classList.add("mm-outline");
     this.el.tabIndex = 0;
@@ -38941,7 +39920,7 @@ var OutlinePanel = class {
       row.addEventListener("click", () => {
         this.canvas.unfoldAncestors(node);
         this.canvas.select(node);
-        this.canvas.centerOn(node);
+        this.canvas.revealFromOutline(node, this.fold.edge?.() ?? false);
         this.el.focus({ preventScroll: true });
       });
       row.addEventListener("dblclick", (ev) => {
@@ -38954,6 +39933,25 @@ var OutlinePanel = class {
     };
     visit(doc.root);
     this.list.scrollTop = scroll;
+    this.updateTips();
+  }
+  /** 被省略号截断的行：鼠标停上去显示全文（宽度变了要重算，拖大纲宽度时调用） */
+  updateTips() {
+    const win = this.el.win ?? window;
+    win.cancelAnimationFrame(this.tipFrame);
+    this.tipFrame = win.requestAnimationFrame(() => {
+      for (const row of this.rows.values()) {
+        const text = row.querySelector(".mm-outline-text");
+        if (!text) continue;
+        const cut = text.scrollWidth > text.clientWidth + 1;
+        const full = cut ? (text.textContent ?? "").trim() : "";
+        if (full) (0, import_obsidian15.setTooltip)(row, full, { placement: "right" });
+        else if (row.hasAttribute("aria-label")) {
+          row.removeAttribute("aria-label");
+          row.removeAttribute("data-tooltip-position");
+        }
+      }
+    });
   }
   isFolded(node) {
     return this.fold.sync() ? !!node.folded : this.fold.folded.has(node.id);
@@ -39057,7 +40055,7 @@ var OutlinePanel = class {
         const next = list[ev.key === "ArrowUp" ? Math.max(0, idx - 1) : Math.min(list.length - 1, idx + 1)];
         if (next) {
           this.canvas.select(next);
-          this.canvas.centerOn(next);
+          this.canvas.revealFromOutline(next, this.fold.edge?.() ?? false);
         }
         return;
       }
@@ -39174,6 +40172,8 @@ function foldedSignature(doc) {
   });
   return out.join("\n");
 }
+var OUTLINE_DEFAULT_WIDTH = 260;
+var OUTLINE_MIN_WIDTH = 180;
 var MindMapView = class extends import_obsidian16.TextFileView {
   constructor(leaf, plugin) {
     super(leaf);
@@ -39326,14 +40326,66 @@ var MindMapView = class extends import_obsidian16.TextFileView {
         this.plugin.settings.outlineFoldSync = on;
         void this.plugin.saveSettings();
       },
-      folded: this.outlineFolded
+      folded: this.outlineFolded,
+      edge: () => this.plugin.settings.outlineReveal === "edge"
     });
     this.contentEl.addClass("has-outline");
+    this.outlineHost.setCssStyles({ width: `${this.clampOutlineWidth(this.plugin.settings.outlineWidth)}px` });
+    this.addOutlineResizer(this.outlineHost);
   }
   closeOutline() {
     this.outline?.destroy();
     this.outline = null;
     this.contentEl.removeClass("has-outline");
+    this.outlineHost?.style.removeProperty("width");
+  }
+  /** 大纲宽度：180px 起，最多占视图的 60% */
+  clampOutlineWidth(w) {
+    const max = Math.max(OUTLINE_MIN_WIDTH, Math.floor(this.contentEl.clientWidth * 0.6) || OUTLINE_DEFAULT_WIDTH);
+    return Math.round(Math.min(max, Math.max(OUTLINE_MIN_WIDTH, Number.isFinite(w) ? w : OUTLINE_DEFAULT_WIDTH)));
+  }
+  /** 大纲右边框：拖动改宽度（松手存进设置，所有脑图共用），双击恢复默认 */
+  addOutlineResizer(host) {
+    const grip = host.createDiv({ cls: "mm-outline-resizer" });
+    const apply = (w) => {
+      host.setCssStyles({ width: `${w}px` });
+      this.outline?.updateTips();
+    };
+    const save = (w) => {
+      this.plugin.settings.outlineWidth = w;
+      void this.plugin.saveSettings();
+    };
+    grip.addEventListener("pointerdown", (ev) => {
+      if (ev.button !== 0) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      const x0 = ev.clientX;
+      const w0 = host.getBoundingClientRect().width;
+      let w = w0;
+      grip.setPointerCapture(ev.pointerId);
+      this.contentEl.addClass("is-outline-resizing");
+      const move = (e) => {
+        w = this.clampOutlineWidth(w0 + e.clientX - x0);
+        apply(w);
+      };
+      const up = () => {
+        grip.removeEventListener("pointermove", move);
+        grip.removeEventListener("pointerup", up);
+        grip.removeEventListener("pointercancel", up);
+        this.contentEl.removeClass("is-outline-resizing");
+        if (Math.round(w) !== Math.round(w0)) save(w);
+      };
+      grip.addEventListener("pointermove", move);
+      grip.addEventListener("pointerup", up);
+      grip.addEventListener("pointercancel", up);
+    });
+    grip.addEventListener("dblclick", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const w = this.clampOutlineWidth(OUTLINE_DEFAULT_WIDTH);
+      apply(w);
+      save(OUTLINE_DEFAULT_WIDTH);
+    });
   }
   openSearch() {
     this.canvas?.openSearch();
@@ -39373,6 +40425,23 @@ var MindMapView = class extends import_obsidian16.TextFileView {
   }
   applyLock(locked) {
     this.canvas?.setLocked(locked);
+  }
+  /** 别处（嵌入的同一张图）改了备注状态：单条备注的收起、大小跟着对齐；expanded 时「备注展开」开关也对齐 */
+  applyNoteState(expanded) {
+    const path = this.file?.path;
+    const c = this.canvas;
+    if (!path || !c) return;
+    let redraw = false;
+    if (expanded && c.isNotesExpanded() !== this.plugin.isNotesExpanded(path)) {
+      c.setNotesExpanded(this.plugin.isNotesExpanded(path));
+      redraw = true;
+    }
+    const cards = this.plugin.getNoteCards(path);
+    if (JSON.stringify(cards ?? {}) !== JSON.stringify(c.getNoteCards())) {
+      c.setNoteCards(cards);
+      redraw = true;
+    }
+    if (redraw) c.render();
   }
   /** state.json 被别的设备同步改过：按新的锁定、标注、备注状态更新这张图 */
   applyFileState() {
@@ -41133,7 +42202,7 @@ function noteTagsExtension() {
 }
 
 // examples/Mind Map 使用指南.md
-var Mind_Map_default = '---\nmindmap: true\nicon: lucide:mindmap-tree\nmindmap-structure: mindmap\n---\n\n# Mind Map \u4F7F\u7528\u6307\u5357\n%%w=504%%\n\n\u8FD9\u5F20\u56FE\u672C\u8EAB\u5C31\u662F\u4E00\u7BC7\u666E\u901A\u7684 Markdown \u7B14\u8BB0\uFF0C\u7528\u8111\u56FE\u89C6\u56FE\u6253\u5F00\u800C\u5DF2\u3002\u5207\u5230 Markdown \u5C31\u80FD\u770B\u5230\u5B83\u7684\u6E90\u7801\uFF0C\u6539\u54EA\u8FB9\u53E6\u4E00\u8FB9\u90FD\u8DDF\u7740\u53D8\u3002\n\n\u6309 `/` \u6298\u53E0\u5C55\u5F00\u4E00\u652F\uFF0C\u5DE5\u5177\u680F\u7684\u5C42\u7EA7\u6309\u94AE\u53EF\u4EE5\u4E00\u952E\u300C\u5C55\u5F00\u5168\u90E8\u300D\u3002\n\n## \u4ECE\u8FD9\u91CC\u5F00\u59CB\n%%green fold%%\n\n### \u600E\u4E48\u65B0\u5EFA\n\n- \u6587\u4EF6\u5939\u53F3\u952E \u2192 **\u65B0\u5EFA\u601D\u7EF4\u5BFC\u56FE**\n- \u547D\u4EE4\u9762\u677F \u2192 **\u65B0\u5EFA\u601D\u7EF4\u5BFC\u56FE**\n- \u5DE6\u4FA7\u8FB9\u680F\u7684\u8111\u56FE\u56FE\u6807\n- \u60F3\u6BCF\u6B21\u90FD\u4ECE\u81EA\u5DF1\u7684\u7ED3\u6784\u5F00\u59CB\uFF0C\u5728\u8BBE\u7F6E\u300C\u65B0\u5EFA\u601D\u7EF4\u5BFC\u56FE\u7684\u6A21\u677F\u300D\u91CC\u9009\u4E00\u7BC7\u7B14\u8BB0\uFF0C`{{title}}`\u3001`{{date}}`\u3001`{{time}}` \u4F1A\u81EA\u52A8\u66FF\u6362\n\n### \u600E\u4E48\u628A\u5DF2\u6709\u7B14\u8BB0\u53D8\u6210\u8111\u56FE\n\nfrontmatter \u5C31\u662F\u7B14\u8BB0\u6700\u5F00\u5934 `---` \u5305\u8D77\u6765\u7684\u90A3\u51E0\u884C\u3002\n\n- \u5728 frontmatter \u91CC\u52A0\u4E00\u884C `mindmap: true`\uFF0C\u4E4B\u540E\u8FD9\u7BC7\u7B14\u8BB0\u9ED8\u8BA4\u5C31\u4EE5\u8111\u56FE\u6253\u5F00\n- \u6216\u8005\u7B14\u8BB0\u53F3\u952E \u2192 **\u4EE5\u601D\u7EF4\u5BFC\u56FE\u6253\u5F00**\uFF0C\u53EA\u770B\u4E00\u6B21\u4E0D\u6539\u6587\u4EF6\n\n### \u600E\u4E48\u5207\u56DE Markdown\n\n- \u8111\u56FE\u53F3\u4E0A\u89D2\u7684\u6587\u6863\u6309\u94AE\uFF0C\u6216\u547D\u4EE4 **\u5728\u601D\u7EF4\u5BFC\u56FE\u548C Markdown \u4E4B\u95F4\u5207\u6362**\n- \u6587\u4EF6\u53F3\u952E \u2192 **\u4EE5 Markdown \u6253\u5F00**\uFF1B\u5207\u8FC7\u53BB\u4E4B\u540E\u53F3\u4E0A\u89D2\u6709\u6309\u94AE\u5207\u56DE\u8111\u56FE\n- \u4E24\u4E2A\u89C6\u56FE\u5171\u7528\u4E00\u4E2A\u6587\u4EF6\uFF0C\u6765\u56DE\u5207\u4E0D\u4F1A\u4E22\u4E1C\u897F\n- \u4E0D\u60F3\u8BA9\u5207\u6362\u5199\u5165 `mindmap: true`\uFF0C\u5728\u8BBE\u7F6E\u91CC\u5173\u6389\u300C\u5207\u6362\u6210\u601D\u7EF4\u5BFC\u56FE\u65F6\u8BB0\u4F4F\u300D\n\n### \u8FB9\u5199\u8FB9\u770B\n\n- \u547D\u4EE4 **Markdown \u548C\u601D\u7EF4\u5BFC\u56FE\u5206\u5C4F\u5BF9\u7167**\uFF08\u6587\u4EF6\u53F3\u952E\u83DC\u5355\u3001\u8111\u56FE\u7A7A\u767D\u5904\u53F3\u952E\u83DC\u5355\u91CC\u4E5F\u6709\uFF09\uFF1A\u5DE6\u8FB9\u7167\u5E38\u5199 Markdown\uFF0C\u53F3\u8FB9\u5B9E\u65F6\u957F\u51FA\u8111\u56FE\uFF1B\u6B63\u770B\u7740\u8111\u56FE\u65F6\u7528\uFF0C\u5DE6\u8FB9\u4F1A\u5207\u56DE Markdown\n- \u4E0D\u6539\u6587\u4EF6\uFF0C\u9002\u5408\u53EA\u60F3\u7528\u8111\u56FE\u770B\u4E00\u773C\u5927\u7EB2\n\n### \u4E09\u79CD\u6253\u5F00\u65B9\u5F0F\n\n- \u6574\u7BC7\u7B14\u8BB0\uFF1A\u4E00\u5F20\u5927\u56FE\uFF0C\u5360\u6EE1\u6807\u7B7E\u9875\n- \u4EE3\u7801\u5757\u5D4C\u5165\uFF1A\u666E\u901A\u7B14\u8BB0\u91CC\u63D2\u4E00\u6BB5 mindmap \u4EE3\u7801\u5757\uFF0C\u6E32\u67D3\u6210\u5C0F\u56FE\n- \u5D4C\u5165\u5DF2\u6709\u8111\u56FE\uFF1A`![[\u8111\u56FE\u7B14\u8BB0]]`\u3001`![[\u6587\u4EF6.xmind]]` \u663E\u793A\u53EA\u8BFB\u9884\u89C8\n- `.xmind` \u6587\u4EF6\uFF1A\u76F4\u63A5\u62D6\u8FDB vault \u5C31\u80FD\u6253\u5F00\n\n## \u7F16\u8F91\u8282\u70B9\n%%blue%%\n\n### \u589E\u5220\u6539\n%%fold%%\n\n- Tab \u52A0\u5B50\u8282\u70B9\uFF0CEnter \u52A0\u5144\u5F1F\u8282\u70B9\uFF0CShift+Enter \u63D2\u5230\u5F53\u524D\u8282\u70B9\u524D\u9762\uFF0C\u2318\u21B5 \u63D2\u5165\u7236\u8282\u70B9\n- \u53CC\u51FB / \u7A7A\u683C / F2 \u8FDB\u5165\u7F16\u8F91\uFF0C\u9ED8\u8BA4\u5168\u9009\u6587\u5B57\u3001\u6253\u5B57\u76F4\u63A5\u66FF\u6362\uFF1B\u60F3\u63A5\u7740\u5199\u53EF\u4EE5\u5728\u8BBE\u7F6E\u300C\u8FDB\u5165\u7F16\u8F91\u8282\u70B9\u65F6\u300D\u6539\u6210\u5149\u6807\u5728\u672B\u5C3E\u3002Enter \u63D0\u4EA4\uFF0CEsc \u53D6\u6D88\n- Delete / Backspace \u5220\u9664\u8282\u70B9\u548C\u5B83\u4E0B\u9762\u7684\u6574\u68F5\u5B50\u6811\n- \u2318\u232B \u53EA\u5220\u8FD9\u4E00\u4E2A\u8282\u70B9\uFF0C\u5B83\u7684\u5B50\u8282\u70B9\u63A5\u5230\u539F\u6765\u7684\u4F4D\u7F6E\uFF08\u53F3\u952E\u83DC\u5355\u300C\u4EC5\u5220\u9664\u6B64\u8282\u70B9\u300D\uFF09\n- \u7F16\u8F91\u65F6 Shift+Enter \u6362\u884C\uFF0C\u591A\u884C\u6587\u672C\u5B58\u6210 `<br>`\n\n### \u632A\u4F4D\u7F6E\n%%fold%%\n\n- **\u62D6\u62FD\u8282\u70B9**\u5230\u53E6\u4E00\u4E2A\u8282\u70B9\u4E0A\uFF0C\u6216\u8005\u5B83\u540E\u9762\u7684\u7A7A\u767D\u5904\uFF0C\u6210\u4E3A\u5B83\u7684\u5B50\u8282\u70B9\uFF1B\u5148\u591A\u9009\u51E0\u4E2A\u518D\u62D6\uFF0C\u6574\u7EC4\u4E00\u8D77\u8D70\n- \u62D6\u5230\u753B\u5E03\u8FB9\u7F18\uFF0C\u753B\u5E03\u4F1A\u81EA\u52A8\u8DDF\u7740\u6EDA\n- \u62D6\u5230\u5B50\u8282\u70B9\u4E4B\u95F4\u7684\u7A7A\u9699\u91CC\uFF0C\u63D2\u5230\u90A3\u4E2A\u4F4D\u7F6E\n- \u5DE6\u53F3\u5206\u5E03\u7ED3\u6784\u91CC\uFF0C\u62D6\u5230\u53E6\u4E00\u4FA7\u4E5F\u53EF\u4EE5\uFF0C\u62D6\u5230\u54EA\u8FB9\u5C31\u56FA\u5B9A\u5728\u54EA\u8FB9\uFF08`%%left%%` / `%%right%%`\uFF09\uFF0C\u522B\u7684\u5206\u652F\u4E0D\u4F1A\u88AB\u6324\u8FC7\u53BB\n- Alt+\u2191\u2193 \u5728\u5144\u5F1F\u4E4B\u95F4\u6392\u5E8F\uFF0CAlt+\u2190\u2192 \u5347\u7EA7\u964D\u7EA7\uFF0C\u591A\u9009\u65F6\u6574\u7EC4\u4E00\u8D77\u52A8\n\n### \u9009\u4E2D\n%%fold%%\n\n- \u5355\u51FB\u9009\u4E2D\uFF0CShift \u70B9\u51FB\u52A0\u9009\uFF0C\u2318 \u70B9\u51FB\u53CD\u9009\n- Shift \u5728\u7A7A\u767D\u5904\u62D6\u52A8 = \u6846\u9009\n- \u4E60\u60EF XMind\uFF1A\u8BBE\u7F6E\u91CC\u300C\u5DE6\u952E\u62D6\u52A8\u7A7A\u767D\u5904\u300D\u9009\u300C\u6846\u9009\u300D\uFF0C\u5DE6\u952E\u76F4\u63A5\u6846\u9009\uFF0C\u53F3\u952E\u6216\u4E2D\u952E\u62D6\u52A8\u5E73\u79FB\n- \u2318A \u5168\u9009\uFF1B\u591A\u9009\u540E\u4E0A\u8272\u3001\u5220\u9664\u5BF9\u6574\u7EC4\u751F\u6548\n\n### \u6D6E\u52A8\u5DE5\u5177\u680F\n%%fold%%\n\n\u9009\u4E2D\u8282\u70B9\u540E\uFF0C\u8282\u70B9\u4E0A\u65B9\u4F1A\u6D6E\u51FA\u4E00\u6761\u5C0F\u5DE5\u5177\u680F\u3002\n\n- \u4E5D\u79CD\u989C\u8272 + \u6E05\u9664\u989C\u8272\n- \u52A0\u5B50\u8282\u70B9 / \u52A0\u5144\u5F1F\u8282\u70B9\n- \u6807\u8BB0\u3001\u5907\u6CE8\u3001\u5916\u6846\u3001\u94FE\u63A5\u7B14\u8BB0\n- \u590D\u5236\u5B50\u6811 / \u7C98\u8D34\u4E3A\u5B50\u8282\u70B9 / \u5220\u9664\n\n### \u53F3\u952E\u83DC\u5355\n%%fold%%\n\n- \u8282\u70B9\u4E0A\uFF1A\u7F16\u8F91\u3001\u589E\u5220\u3001\u805A\u7126\u3001\u6298\u53E0\u3001\u94FE\u63A5\u3001\u5907\u6CE8\u3001\u6807\u8BB0\u3001\u4EFB\u52A1\u3001\u8F6C\u6807\u9898/\u5217\u8868\u3001\u590D\u5236\u94FE\u63A5\n- \u7A7A\u767D\u5904\uFF1A\u7C98\u8D34\u3001\u5C55\u5F00\u5168\u90E8\u3001\u53EA\u663E\u793A\u4E3B\u4E3B\u9898\u3001\u9002\u5E94\u753B\u5E03\n- \u5DE5\u5177\u680F\u4E0A\uFF1A\u5207\u6362\u5DE5\u5177\u680F\u4F4D\u7F6E\n\n## \u8282\u70B9\u80FD\u505A\u4EC0\u4E48\n%%purple%%\n\n### \u989C\u8272\n%%fold%%\n\n\u989C\u8272\u4EE5 `%%green%%` \u7684\u5F62\u5F0F\u5B58\u4E0B\u6765\uFF1A\u5217\u8868\u9879\u5199\u5728\u884C\u5C3E\uFF0C\u6807\u9898\u5199\u5728\u6807\u9898\u4E0B\u9762\u5355\u72EC\u4E00\u884C\uFF08\u8FD9\u6837 `[[\u7B14\u8BB0#\u6807\u9898]]` \u7684\u94FE\u63A5\u4E0D\u4F1A\u65AD\uFF09\u3002\u8FD9\u662F Obsidian \u7684\u6CE8\u91CA\u8BED\u6CD5\uFF0C\u9605\u8BFB\u6A21\u5F0F\u91CC\u770B\u4E0D\u89C1\u3002\n\n- \u{1F7E5} \u7EA2 %%red%%\n- \u{1F7E7} \u6A59 %%orange%%\n- \u{1F7E8} \u9EC4 %%yellow%%\n- \u{1F7E9} \u7EFF %%green%%\n- \u{1F7E6} \u84DD %%blue%%\n- \u{1F7EA} \u7D2B %%purple%%\n- \u9752 / \u7C89 / \u7070 %%teal%%\n\n### \u6807\u8BB0\n%%fold%%\n\n\u6807\u8BB0\u5C31\u662F\u5B58\u5728\u6587\u5B57\u5F00\u5934\u7684 emoji\uFF0C\u4EFB\u4F55\u5730\u65B9\u90FD\u663E\u793A\u5F97\u51FA\u6765\uFF0C\u522B\u7684\u8F6F\u4EF6\u6253\u5F00\u4E5F\u4E0D\u4F1A\u4E71\u3002\n\n- 1\uFE0F\u20E3 \u4F18\u5148\u7EA7 \xB7 \u4E94\u4E2A\u6570\u5B57\uFF0C\u540C\u7EC4\u4E92\u65A5\n- \u23F3 \u8FDB\u5EA6 \xB7 \u5F85\u529E\u3001\u5B8C\u6210\u3001\u653E\u5F03\n- \u{1F6A9} \u65D7\u5E1C \xB7 \u516D\u79CD\u989C\u8272\n- \u2B50 \u7B26\u53F7 \xB7 \u661F\u3001\u611F\u53F9\u3001\u95EE\u53F7\u3001\u706F\u6CE1\u3001\u8B66\u544A\u3001\u706B\u3001\u5FC3\u3001\u56FE\u9489\n- \u{1F3AF} \u81EA\u5B9A\u4E49 \xB7 \u5728\u8BBE\u7F6E\u91CC\u586B\u81EA\u5DF1\u5E38\u7528\u7684 emoji \u6216\u7B26\u53F7\uFF08\u7A7A\u683C\u9694\u5F00\uFF09\uFF0C\u6807\u8BB0\u9762\u677F\u91CC\u591A\u51FA\u4E00\u7EC4\uFF1B\u53EF\u4EE5\u8BBE\u6210\u6BCF\u4E2A\u8282\u70B9\u53EA\u80FD\u9009\u4E00\u4E2A\n\n### \u5907\u6CE8\n%%fold%%\n\n\u8FD9\u6BB5\u8BDD\u672C\u8EAB\u5C31\u662F\u4E00\u6761\u5907\u6CE8\u3002\u5907\u6CE8\u91CC\u53EF\u4EE5\u5199\u4EE3\u7801\uFF1A\n\n```js\nconsole.log("hello");\n```\n\n\u5199\u56DE\u6587\u4EF6\u65F6\u5B83\u5C31\u8001\u8001\u5B9E\u5B9E\u5F85\u5728\u8282\u70B9\u4E0B\u9762\u3002\n\n- \u8282\u70B9\u4E0B\u9762\u7684\u6BB5\u843D\u5C31\u662F\u5907\u6CE8\uFF0C\u8282\u70B9\u4E0A\u4F1A\u51FA\u73B0\u4E00\u4E2A \u2261 \u56FE\u6807\n- \u70B9 \u2261 \u67E5\u770B\uFF0C\u5DE5\u5177\u680F\u7684\u5907\u6CE8\u6309\u94AE\u76F4\u63A5\u7F16\u8F91\n- \u67E5\u770B\u5F39\u7A97\u53F3\u4E0B\u89D2\u53EF\u4EE5\u62D6\u52A8\u6539\u5927\u5C0F\uFF0C\u4E0B\u6B21\u6253\u5F00\u6CBF\u7528\uFF0C\u70B9\u300C\u7F16\u8F91\u300D\u65F6\u5927\u5C0F\u548C\u4F4D\u7F6E\u4E0D\u53D8\uFF1B\u5907\u6CE8\u91CC\u7684\u56FE\u7247\u70B9\u4E00\u4E0B\u5168\u5C4F\u653E\u5927\uFF0C`[[\u53CC\u94FE]]` \u70B9\u51FB\u5C31\u80FD\u6253\u5F00\n- \u7F16\u8F91\u5907\u6CE8\u65F6\u76F4\u63A5\u7C98\u8D34\u6216\u62D6\u5165\u56FE\u7247\uFF0C\u81EA\u52A8\u5B58\u8FDB\u9644\u4EF6\u3001\u63D2\u5728\u5149\u6807\u5904\uFF1B\u7F16\u8F91\u8282\u70B9\u6587\u5B57\u65F6\u7C98\u8D34\u56FE\u7247\uFF0C\u4F1A\u52A0\u5230\u8FD9\u4E2A\u8282\u70B9\u7684\u5907\u6CE8\u91CC\n- \u8282\u70B9\u53F3\u952E \u2192 \u66F4\u591A \u2192 \u5728 Markdown \u4E2D\u5B9A\u4F4D\uFF0C\u76F4\u63A5\u8DF3\u5230\u8FD9\u4E00\u884C\uFF1B\u5207\u56DE\u8111\u56FE\u4F1A\u9009\u4E2D\u5149\u6807\u6240\u5728\u7684\u8282\u70B9\n- \u5DE6\u53F3\u5206\u5C4F\u540C\u65F6\u5F00\u7740\u8111\u56FE\u548C Markdown \u65F6\uFF0C\u5728\u8BBE\u7F6E\u91CC\u6253\u5F00\u300C\u548C Markdown \u5206\u5C4F\u8054\u52A8\u300D\uFF1A\u9009\u4E2D\u8282\u70B9\uFF0CMarkdown \u6EDA\u5230\u90A3\u4E00\u884C\uFF1BMarkdown \u91CC\u5149\u6807\u6362\u884C\uFF0C\u8111\u56FE\u9009\u4E2D\u5BF9\u5E94\u8282\u70B9\uFF0C\u8DF3\u5230\u7684\u90A3\u4E00\u884C\u6216\u8282\u70B9\u4F1A\u95EA\u4E00\u4E0B\n- \u5907\u6CE8\u652F\u6301 Markdown\uFF1A\u5217\u8868\u3001\u4EE3\u7801\u5757\u3001\u52A0\u7C97\u90FD\u884C\n\n### \u81EA\u7531\u4E3B\u9898\n%%fold%%\n\n\u4E0D\u548C\u4E2D\u5FC3\u4E3B\u9898\u8FDE\u7EBF\u3001\u53EF\u4EE5\u968F\u4FBF\u6446\u7684\u4E3B\u9898\uFF0C\u9002\u5408\u653E\u7075\u611F\u3001\u5F85\u5B9A\u7684\u95EE\u9898\u3002\n\n- \u53CC\u51FB\u7A7A\u767D\u5904\uFF0C\u6216\u8005\u53F3\u952E\u7A7A\u767D\u5904 \u2192 \u5728\u8FD9\u91CC\u65B0\u5EFA\u81EA\u7531\u4E3B\u9898\n- \u8282\u70B9\u53F3\u952E \u2192 \u66F4\u591A \u2192 \u8F6C\u4E3A\u81EA\u7531\u4E3B\u9898\uFF0C\u8FDE\u540C\u5206\u652F\u539F\u5730\u8131\u79BB\u51FA\u6765\uFF1B\u4F1A\u548C\u522B\u7684\u5185\u5BB9\u91CD\u53E0\u5C31\u653E\u5230\u6700\u8FD1\u7684\u7A7A\u767D\u5904\n- \u62D6\u52A8\u5B83\u5C31\u80FD\u632A\u4F4D\u7F6E\uFF1B\u62D6\u5230\u67D0\u4E2A\u8282\u70B9\u4E0A\u5C31\u6302\u8FC7\u53BB\uFF0C\u53F3\u952E \u2192 \u66F4\u591A \u2192 \u6302\u56DE\u4E2D\u5FC3\u4E3B\u9898\u4E5F\u884C\n- \u5728\u81EA\u7531\u4E3B\u9898\u4E0A\u6309 Enter\uFF0C\u5728\u5B83\u4E0B\u65B9\u518D\u5EFA\u4E00\u4E2A\n- \u8BBE\u7F6E\u91CC\u6253\u5F00\u300C\u628A\u8282\u70B9\u62D6\u5230\u7A7A\u767D\u5904\u53D8\u6210\u81EA\u7531\u4E3B\u9898\u300D\uFF0C\u5C31\u80FD\u50CF XMind \u90A3\u6837\u76F4\u63A5\u62D6\u51FA\u6765\uFF08\u9ED8\u8BA4\u5173\uFF09\n- \u5B58\u6210\u4E2D\u5FC3\u4E3B\u9898\u4E0B\u5E26 `%%float x=320 y=-80%%` \u7684\u666E\u901A\u7AE0\u8282\uFF0CMarkdown \u91CC\u7167\u6837\u80FD\u8BFB\n\n### \u5916\u6846\n%%fold%%\n\n\u628A\u4E00\u4E2A\u8282\u70B9\u8FDE\u540C\u5B83\u7684\u5206\u652F\u6846\u8D77\u6765\uFF0C\u6216\u8005\u628A\u51E0\u4E2A\u76F8\u90BB\u7684\u5144\u5F1F\u6846\u6210\u4E00\u7EC4\u3002\n\n- \u9009\u4E2D\u540E\u70B9\u5DE5\u5177\u680F\u7684\u5916\u6846\u6309\u94AE\uFF0C\u6216\u6309 \u2318\u21E7B\uFF1B\u2318\u21E7B \u518D\u6309\u4E00\u6B21\u53BB\u6389\n- \u5148\u591A\u9009\u51E0\u4E2A\u76F8\u90BB\u7684\u5144\u5F1F\u518D\u52A0\uFF0C\u5C31\u6846\u6210\u4E00\u4E2A %%box=2 "\u8FD9\u4E24\u6761\u662F\u4E00\u7EC4"%%\n- \u52A0\u6807\u9898\uFF1A\u53CC\u51FB\u5916\u6846\u91CC\u7684\u7A7A\u767D\u5904\u76F4\u63A5\u5199\uFF1B\u53F3\u952E\u5916\u6846\u91CC\u7684\u7A7A\u767D\u5904\uFF0C\u6216\u9009\u4E2D\u6846\u5185\u8282\u70B9\u518D\u70B9\u4E00\u6B21\u5916\u6846\u6309\u94AE\uFF0C\u53EF\u4EE5\u52A0 / \u6539\u6807\u9898\u3001\u79FB\u9664\u5916\u6846\n- \u6539\u6846\u4F4F\u7684\u8303\u56F4\uFF1A\u5355\u51FB\u5916\u6846\u91CC\u7684\u7A7A\u767D\u5904\u9009\u4E2D\u5B83\uFF0C\u62D6\u4E0A\u4E0B\u4E24\u5934\u7684\u5C0F\u624B\u67C4\uFF1B\u53F3\u952E\u4E5F\u6709\u300C\u8303\u56F4\u591A\u62EC\u4E00\u4E2A / \u5C11\u62EC\u4E00\u4E2A\u8282\u70B9\u300D\n- \u5B58\u6210 `%%box%%`\u3001`%%box=2 "\u6807\u9898"%%`\uFF0C\u5BFC\u51FA\u56FE\u7247\u65F6\u4E00\u8D77\u5E26\u4E0A\n\n### \u6982\u8981\n%%fold%%\n\n\u51E0\u4E2A\u76F8\u90BB\u7684\u5144\u5F1F\u5916\u4FA7\u753B\u4E00\u4E2A\u5927\u62EC\u53F7\uFF0C\u540E\u9762\u6302\u4E00\u53E5\u6982\u62EC\u3002\n\n- \u9009\u4E2D\u4E00\u4E2A\u6216\u51E0\u4E2A\u76F8\u90BB\u7684\u5144\u5F1F\uFF0C\u53F3\u952E \u2192 \u6DFB\u52A0\u6982\u8981\uFF0C\u52A0\u4E0A\u5C31\u76F4\u63A5\u5199\u6587\u5B57 %%summary=2 "\u524D\u4E24\u6761\u662F\u64CD\u4F5C"%%\n- \u6587\u5B57\u652F\u6301\u884C\u5185 Markdown\uFF0C\u53EF\u4EE5\u653E [[\u94FE\u63A5]]\u3001**\u52A0\u7C97**\n- \u53CC\u51FB\u6982\u8981\u6587\u5B57\u4FEE\u6539\uFF0C\u53F3\u952E\u6982\u8981\u53EF\u4EE5\u79FB\u9664\uFF1B\u6E05\u7A7A\u6587\u5B57\u4E5F\u7B49\u4E8E\u79FB\u9664\n- \u62D6\u6982\u8981\u5916\u4FA7\u8FB9\u7F18\u7684\u5C0F\u7AD6\u6761\u6539\u5BBD\u5EA6\uFF0C\u6587\u5B57\u8DDF\u7740\u6362\u884C\uFF1B\u53CC\u51FB\u7AD6\u6761\u6062\u590D\u81EA\u9002\u5E94\n- \u6539\u62EC\u4F4F\u7684\u8303\u56F4\uFF1A\u5355\u51FB\u6982\u8981\u6587\u5B57\uFF0C\u5927\u62EC\u53F7\u4E24\u5934\u51FA\u73B0\u5C0F\u624B\u67C4\uFF0C\u62D6\u5230\u54EA\u4E2A\u5144\u5F1F\u5C31\u62EC\u5230\u54EA\uFF1B\u53F3\u952E\u4E5F\u6709\u300C\u8303\u56F4\u591A\u62EC\u4E00\u4E2A / \u5C11\u62EC\u4E00\u4E2A\u8282\u70B9\u300D\n- \u62EC\u53F7\u4F1A\u62EC\u4F4F\u8FD9\u51E0\u4E2A\u8282\u70B9\u8FDE\u540C\u5B83\u4EEC\u7684\u5206\u652F\uFF0C\u5DE6\u53F3\u5206\u5E03\u65F6\u5DE6\u8FB9\u7684\u671D\u5DE6\uFF0C\u7EC4\u7EC7\u7ED3\u6784\u56FE\u91CC\u753B\u5728\u4E0B\u65B9\n- \u5B58\u6210 `%%summary=2 "\u6587\u5B57"%%`\uFF0C\u5BFC\u51FA\u56FE\u7247\u65F6\u4E00\u8D77\u5E26\u4E0A\n- \u8DE8\u5206\u652F\uFF1A\u9009\u4E2D\u7684\u8282\u70B9\u4E0D\u5728\u540C\u4E00\u4E2A\u7236\u8282\u70B9\u4E0B\u65F6\uFF0C\u52A0\u6210\u4E00\u4E2A\u6982\u8981\uFF0C\u4ECE\u6700\u524D\u9762\u7684\u4E00\u4E2A\u62EC\u5230\u6700\u540E\u9762\u7684\u4E00\u4E2A\uFF0C\u4E2D\u95F4\u7684\u90FD\u62EC\u8FDB\u53BB\uFF1B\u62D6\u4E24\u5934\u7684\u624B\u67C4\u53EF\u4EE5\u6362\u5230\u522B\u7684\u8282\u70B9\u4E0A\u3002\u5B58\u6210\u4E00\u5934\u7684 `summary-to=r1 "\u6587\u5B57"` \u548C\u53E6\u4E00\u5934\u7684 `id=r1`\n\n### \u6807\u6CE8\n%%fold%%\n\n\u6302\u5728\u8282\u70B9\u65C1\u8FB9\u7684\u4E00\u4E2A\u5C0F\u6C14\u6CE1\uFF0C\u76F8\u5F53\u4E8E\u770B\u5F97\u89C1\u7684\u5907\u6CE8\uFF0C\u9002\u5408\u5199\u4E00\u53E5\u63D0\u9192\u3002\n\n- \u53F3\u952E\u8282\u70B9 \u2192 \u6DFB\u52A0\u6807\u6CE8\uFF0C\u76F4\u63A5\u8F93\u5165\uFF1BEnter \u5B8C\u6210\uFF0CShift+Enter \u6362\u884C\uFF0CEsc \u53D6\u6D88 %%callout "\u8FD9\u5C31\u662F\u4E00\u6761\u6807\u6CE8"%%\n- \u6587\u5B57\u652F\u6301\u884C\u5185 Markdown\uFF0C\u53EF\u4EE5\u653E [[\u94FE\u63A5]]\u3001**\u52A0\u7C97**\u3001\u516C\u5F0F\n- \u53CC\u51FB\u6C14\u6CE1\u4FEE\u6539\uFF0C\u53F3\u952E\u6C14\u6CE1\u53EF\u4EE5\u5220\u9664\uFF1B\u6E05\u7A7A\u6587\u5B57\u4E5F\u7B49\u4E8E\u5220\u9664\n- \u91CD\u8981\u7684\u6807\u6CE8\u53EF\u4EE5\u4E0A\u8272\uFF1A\u53F3\u952E\u6C14\u6CE1 \u2192 \u6807\u6CE8\u989C\u8272 %%callout "\u8FD9\u6761\u662F\u9EC4\u8272\u7684" cc=yellow%%\n- \u6C14\u6CE1\u6392\u5728\u8282\u70B9\u4E0A\u65B9\u5E76\u8BA9\u51FA\u4F4D\u7F6E\uFF0C\u4E0D\u4F1A\u538B\u5230\u522B\u7684\u8282\u70B9\uFF1B\u7EC4\u7EC7\u7ED3\u6784\u56FE\u91CC\u653E\u5728\u8282\u70B9\u53F3\u8FB9\n- \u6807\u6CE8\u4E00\u591A\u5ACC\u4E71\uFF1A\u70B9\u5DE5\u5177\u680F\u7684\u6C14\u6CE1\u6309\u94AE\u6574\u4F53\u9690\u85CF\uFF0C\u8282\u70B9\u4E0A\u7559\u4E2A\u5C0F\u56FE\u6807\uFF0C\u70B9\u4E00\u4E0B\u4E34\u65F6\u770B\u90A3\u4E00\u6761\uFF1B\u6BCF\u4E2A\u6587\u4EF6\u8BB0\u4F4F\u5404\u81EA\u7684\u663E\u793A / \u9690\u85CF\n- \u5B58\u6210 `%%callout "\u7B2C\u4E00\u884C<br>\u7B2C\u4E8C\u884C"%%`\uFF0C\u5BFC\u51FA\u56FE\u7247\u65F6\u663E\u793A\u4E2D\u7684\u6807\u6CE8\u4E00\u8D77\u5E26\u4E0A\uFF1B.xmind \u91CC\u7684\u6807\u6CE8\u4E5F\u80FD\u5BFC\u5165\n\n### \u8282\u70B9\u5BBD\u5EA6\n%%fold%%\n\n- \u9009\u4E2D\u8282\u70B9\uFF0C\u62D6\u5B83\u5916\u4FA7\u8FB9\u7F18\u7684\u5C0F\u7AD6\u6761\u6539\u5BBD\u5EA6\uFF0C\u6587\u5B57\u8DDF\u7740\u6362\u884C\uFF1B\u62D6\u5230\u753B\u5E03\u8FB9\u7F18\u4F1A\u81EA\u52A8\u8DDF\u7740\u6EDA\n- \u53CC\u51FB\u7AD6\u6761\u6216\u53F3\u952E **\u6062\u590D\u81EA\u52A8\u5BBD\u5EA6** \u8FD8\u539F\n- \u5B58\u6210 `%%w=240%%`\uFF0C\u4E2D\u5FC3\u4E3B\u9898\u300CMind Map \u4F7F\u7528\u6307\u5357\u300D\u5C31\u8BBE\u4E86\u5BBD\u5EA6\n\n### \u4EFB\u52A1\u590D\u9009\u6846\n%%fold%%\n\n- [ ] \u8FD8\u6CA1\u505A\u7684\u4E8B\n- [x] \u5DF2\u7ECF\u505A\u5B8C\u7684\u4E8B\n- [ ] \u70B9\u4E00\u4E0B\u65B9\u6846\u5728\u300C\u672A\u5B8C\u6210 \u2192 \u5B8C\u6210 \u2192 \u53BB\u6389\u300D\u4E4B\u95F4\u5207\u6362\n\n### \u6807\u7B7E\u4E0E\u516C\u5F0F\n\n- \u5199 `#\u6807\u7B7E` \u4F1A\u6E32\u67D3\u6210\u6807\u7B7E\u6837\u5F0F\uFF0C\u70B9\u51FB\u6253\u5F00\u5168\u5C40\u641C\u7D22 #\u8111\u56FE/\u793A\u4F8B\n- \u5199 `$E = mc^2$` \u6E32\u67D3\u6210\u516C\u5F0F\uFF1A$E = mc^2$\n- \u4E24\u5BF9 `$$` \u6309\u5C55\u793A\u6837\u5F0F\u6392\uFF0C\u5927\u4E00\u53F7\uFF1A$$\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}$$\n- \u591A\u884C\u516C\u5F0F\u7528 aligned \u73AF\u5883\uFF1A$\\begin{aligned} a &= b + c \\\\ d &= e \\end{aligned}$\n- \u66F4\u957F\u7684\u516C\u5F0F\u5199\u8FDB\u5907\u6CE8\u91CC\uFF0C\u7528 `$$` \u5757\uFF0C\u8DDF\u666E\u901A\u7B14\u8BB0\u4E00\u6837\n- \u52A0\u7C97 **\u50CF\u8FD9\u6837**\uFF0C\u659C\u4F53 *\u50CF\u8FD9\u6837*\uFF0C\u2318B / \u2318I \u5BF9\u6574\u4E2A\u8282\u70B9\u751F\u6548\n\n### \u56FE\u7247\n%%fold%%\n\n- \u62D6\u4E00\u5F20\u56FE\u7247\u8FDB\u753B\u5E03\uFF0C\u6216\u8005\u76F4\u63A5 \u2318V \u7C98\u8D34\uFF0C\u4F1A\u5B58\u8FDB\u9644\u4EF6\u76EE\u5F55\u5E76\u751F\u6210\u56FE\u7247\u8282\u70B9\n- \u56FE\u7247\u8282\u70B9\u53F3\u952E\u9009\u300C\u590D\u5236\u56FE\u7247\u300D\uFF0C\u628A\u56FE\u7247\u672C\u8EAB\u590D\u5236\u51FA\u53BB\uFF0C\u53EF\u4EE5\u7C98\u5230\u5176\u4ED6\u8F6F\u4EF6\u91CC\n- \u8BED\u6CD5\u5C31\u662F Obsidian \u81EA\u5DF1\u7684 `![[\u56FE\u7247.png|160]]`\uFF0C\u7AD6\u7EBF\u540E\u9762\u662F\u5BBD\u5EA6\n- \u9009\u4E2D\u56FE\u7247\u8282\u70B9\uFF0C\u53F3\u4E0B\u89D2\u6709\u4E2A\u624B\u67C4\uFF0C**\u62D6\u52A8\u6539\u5927\u5C0F**\uFF0C\u53CC\u51FB\u624B\u67C4\u6062\u590D\u539F\u59CB\u5C3A\u5BF8\n- **\u53CC\u51FB\u56FE\u7247\u770B\u5927\u56FE**\uFF0C\u6EDA\u8F6E\u6216\u53CC\u6307\u7F29\u653E\uFF0C\u6309\u4F4F\u62D6\u52A8\uFF0C\u70B9\u7A7A\u767D\u5904\u3001\u53F3\u4E0A\u89D2\u7684 \xD7 \u6216\u6309 Esc \u5173\u95ED\uFF1B\u53CC\u51FB\u8282\u70B9\u7684\u6587\u5B57\u90E8\u5206\u8FD8\u662F\u7F16\u8F91\n- \u7F51\u56FE\u4E5F\u80FD\u76F4\u63A5\u5F15\uFF1A![Obsidian|120](https://obsidian.md/images/obsidian-logo-gradient.svg)\n\n### \u89C6\u9891\u5D4C\u5165\n%%fold%%\n\n\u4ECE B \u7AD9\u3001YouTube \u90A3\u91CC\u590D\u5236\u7684 `<iframe \u2026>` \u5D4C\u5165\u4EE3\u7801\uFF0C\u76F4\u63A5\u7C98\u8FDB\u8282\u70B9\u5C31\u6E32\u67D3\u6210\u64AD\u653E\u5668\u3002\n\n- <iframe width="278" height="157" src="https://player.bilibili.com/player.html?bvid=BV1WAuG6wEWZ&page=1&high_quality=1&danmaku=0" title="Bilibili video player" frameborder="0" allowfullscreen></iframe>\n- \u53EA\u8BA4 iframe \u8FD9\u4E00\u4E2A\u6807\u7B7E\uFF0C`src` \u5FC5\u987B\u662F http(s)\uFF1B`javascript:` \u548C\u522B\u7684\u6807\u7B7E\u4E00\u5F8B\u5F53\u666E\u901A\u6587\u5B57\u663E\u793A\n- \u5BBD\u9AD8\u53D6\u4EE3\u7801\u91CC\u7684 width / height\uFF0C\u94B3\u5728 80\u20131200 \u4E4B\u95F4\n- \u64AD\u653E\u5668\u4E0A\u76D6\u4E86\u4E00\u5C42\u6321\u677F\uFF1A\u5355\u51FB\u53EA\u662F\u9009\u4E2D\u8282\u70B9\uFF0C\u6FC0\u6D3B\u4E4B\u540E\u624D\u80FD\u64AD\u653E\u3001\u624D\u70B9\u5F97\u5230\u300C\u8FDB\u5165 B \u7AD9\u300D\u90A3\u79CD\u8DF3\u8F6C\u6309\u94AE\n- \u4E24\u79CD\u6FC0\u6D3B\u65B9\u5F0F\uFF1A**\u53CC\u51FB\u753B\u9762**\uFF0C\u6216\u8005\u70B9\u53F3\u4E0B\u89D2\u6D6E\u51FA\u6765\u7684**\u300C\u6FC0\u6D3B\u300D\u6309\u94AE**\uFF08\u9F20\u6807\u60AC\u505C\u65F6\u51FA\u73B0\uFF0C\u8282\u70B9\u9009\u4E2D\u65F6\u5E38\u9A7B\uFF09\n- \u6FC0\u6D3B\u7684\u8282\u70B9\u5E26\u4E00\u5708\u865A\u7EBF\uFF1B\u70B9\u753B\u5E03\u7A7A\u767D\u5904\u6216\u9009\u522B\u7684\u8282\u70B9\u5C31\u81EA\u52A8\u6536\u56DE\u6321\u677F\n- \u9009\u4E2D\u540E\u53F3\u4E0B\u89D2\u6709\u624B\u67C4\uFF0C**\u62D6\u52A8\u6539\u5927\u5C0F**\uFF08\u9ED8\u8BA4\u9501 16:9\uFF0C\u6309\u4F4F Shift \u5355\u72EC\u62C9\u9AD8\u5EA6\uFF09\uFF0C\u53CC\u51FB\u6062\u590D 560\xD7315\n- \u9ED8\u8BA4**\u4E0D\u81EA\u52A8\u64AD\u653E**\uFF0C\u5C55\u5F00\u4E5F\u53EA\u662F\u628A\u64AD\u653E\u5668\u6446\u5728\u90A3\u513F\uFF0C\u60F3\u770B\u70B9\u4E00\u4E0B\n- \u771F\u8981\u5B83\u81EA\u5DF1\u64AD\uFF0C\u5728\u5730\u5740\u91CC\u5199 `autoplay=1`\n- \u6298\u53E0\u7740\u7684\u5206\u652F\u6839\u672C\u4E0D\u52A0\u8F7D\uFF0C\u5C55\u5F00\u624D\u5EFA iframe\n- \u5907\u6CE8\u91CC\u4E5F\u80FD\u653E\uFF0C\u90A3\u6761\u8DEF\u8D70 Obsidian \u81EA\u5DF1\u7684\u6E32\u67D3\u5668\uFF0C\u70B9\u5F00 \u2261 \u624D\u52A0\u8F7D\n\n### \u94FE\u63A5\u5230\u7B14\u8BB0\n%%fold%%\n\n- \u7F16\u8F91\u65F6\u76F4\u63A5\u6253 `[[`\uFF08\u4E2D\u6587\u8F93\u5165\u6CD5\u6253 `\u3010\u3010` \u4E5F\u884C\uFF09\uFF0C\u5F39\u51FA\u6587\u4EF6\u5217\u8868\uFF0C\u56DE\u8F66\u63D2\u5165\n- \u6253 `[[#` \u5217\u51FA\u5F53\u524D\u7B14\u8BB0\u7684\u6807\u9898\uFF0C\u6253 `[[\u7B14\u8BB0#` \u5217\u51FA\u90A3\u7BC7\u7B14\u8BB0\u7684\u6807\u9898\n- \u5148\u9009\u4E2D\u6587\u5B57\u518D\u6253 `\u3010`\uFF0C\u5305\u6210\u3010\u6587\u5B57\u3011\uFF1B\u518D\u6253\u4E00\u6B21\u53D8\u6210 `[[\u6587\u5B57]]` \u94FE\u63A5\n- \u2318K \u6216\u5DE5\u5177\u680F\u7684\u94FE\u63A5\u6309\u94AE\uFF0C\u641C\u4E00\u7BC7\u5DF2\u6709\u7B14\u8BB0\u6302\u4E0A\u53BB\n- \u641C\u4E0D\u5230\u5C31\u76F4\u63A5\u6309\u8FD9\u4E2A\u540D\u5B57\u65B0\u5EFA\u4E00\u7BC7\uFF0C\u5E76\u5728\u53F3\u4FA7\u5206\u680F\u6253\u5F00\n- \u6302\u4E0A\u4E4B\u540E\u6807\u7B7E\u53D8\u6210 `[[\u7B14\u8BB0\u540D|\u539F\u6765\u7684\u6587\u5B57]]`\uFF0C\u6309\u4F4F \u2318 \u60AC\u505C\u6709\u9884\u89C8\n- \u4ECE\u6587\u4EF6\u5217\u8868\u628A\u7B14\u8BB0\u62D6\u5230\u8282\u70B9\u4E0A\uFF0C\u4E5F\u4F1A\u53D8\u6210\u4E00\u4E2A\u94FE\u63A5\u5B50\u8282\u70B9\n- \u5C31\u50CF\u8FD9\u4E00\u4E2A \u2192 [[\u8111\u56FE\u4EE3\u7801\u5757\u5D4C\u5165\u793A\u4F8B|\u4E00\u7BC7\u5E26\u5D4C\u5165\u8111\u56FE\u7684\u7B14\u8BB0]]\uFF0C\u6309\u4F4F \u2318 \u60AC\u505C\u80FD\u9884\u89C8\n- \u5916\u90E8\u7F51\u5740\u5199\u6210 Markdown \u94FE\u63A5\u5C31\u884C\uFF0C\u6BD4\u5982 [Obsidian \u5B98\u7F51](https://obsidian.md)\uFF0C\u70B9\u51FB\u7528\u6D4F\u89C8\u5668\u6253\u5F00\n- \u76F4\u63A5\u7C98\u4E00\u4E2A\u88F8\u7F51\u5740\u4E5F\u4F1A\u81EA\u52A8\u6210\u94FE\uFF0C\u53E5\u5C3E\u7684\u6807\u70B9\u4E0D\u4F1A\u88AB\u5403\u8FDB\u53BB\n- \u5B98\u7F51\u662F https://obsidian.md \u53EF\u4EE5\u70B9\n\n### \u590D\u5236\u8282\u70B9\u94FE\u63A5\n%%fold%%\n\n- \u6807\u9898\u8282\u70B9\u7ED9 `[[\u7B14\u8BB0#\u6807\u9898]]`\n- \u5217\u8868\u8282\u70B9\u81EA\u52A8\u8865\u4E00\u4E2A\u5757 id\uFF0C\u7ED9 `[[\u7B14\u8BB0#^id]]`\n- \u522B\u7684\u7B14\u8BB0\u91CC\u53EF\u4EE5\u76F4\u63A5\u5F15\u7528\u8111\u56FE\u91CC\u7684\u67D0\u4E00\u4E2A\u8282\u70B9\n\n## \u770B\u56FE\u4E0E\u627E\u4E1C\u897F\n%%teal%%\n\n### \u7F29\u653E\u5E73\u79FB\n%%fold%%\n\n- \u6EDA\u8F6E / \u62D6\u7A7A\u767D\u5904 = \u5E73\u79FB\n- \u2318+\u6EDA\u8F6E / \u53CC\u6307\u634F\u5408 / \u2318= \u2318- = \u7F29\u653E\n- \u4E60\u60EF XMind \u7684\u8BDD\uFF0C\u8BBE\u7F6E\u91CC\u628A\u300C\u9F20\u6807\u6EDA\u8F6E\u300D\u6539\u6210\u7F29\u653E\uFF0CShift+\u6EDA\u8F6E\u5E73\u79FB\n- \u23180 \u9002\u5E94\u753B\u5E03\uFF0C\u2318\u21E70 \u7F29\u653E\u5230\u9009\u4E2D\u7684\u5206\u652F\uFF0C\u70B9\u5DE5\u5177\u680F\u7684\u767E\u5206\u6BD4\u56DE\u5230 100%\n\n### \u6298\u53E0\n%%fold%%\n\n- \u8282\u70B9\u53F3\u8FB9\u7684\u5C0F\u5706\u70B9\uFF0C\u6216\u8005\u6309 `/`\n- \u6570\u5B57\u952E 1\u20139\uFF1A\u9009\u4E2D\u8282\u70B9\u5F80\u4E0B\u53EA\u663E\u793A N \u5C42\uFF0C0 \u628A\u8FD9\u4E00\u652F\u5168\u90E8\u5C55\u5F00\uFF0C\u5176\u4ED6\u5206\u652F\u4E0D\u52A8\uFF1B\u9009\u4E2D\u4E2D\u5FC3\u4E3B\u9898\u65F6\u4F5C\u7528\u4E8E\u6574\u5F20\u56FE\u5E76\u9002\u5E94\u753B\u5E03\n- \u5DE5\u5177\u680F\u5C42\u7EA7\u6309\u94AE\uFF1A\u5C55\u5F00\u5168\u90E8\u3001\u53EA\u663E\u793A\u4E3B\u4E3B\u9898\u3001\u663E\u793A\u5230\u7B2C 2 / 3 \u5C42\n- \u6298\u53E0\u72B6\u6001\u5B58\u5728\u6587\u4EF6\u91CC\uFF08`%%fold%%`\uFF09\uFF0C\u4E0B\u6B21\u6253\u5F00\u8FD8\u662F\u8FD9\u6837\n\n### \u805A\u7126\u5206\u652F\n%%fold%%\n\n- \u53F3\u952E \u2192 **\u805A\u7126\u6B64\u5206\u652F**\uFF0C\u628A\u8FD9\u4E00\u652F\u5F53\u6210\u6839\u5355\u72EC\u770B\n- \u9876\u90E8\u51FA\u73B0\u9762\u5305\u5C51\uFF0C\u70B9\u4E00\u4E0B\u56DE\u5230\u5168\u56FE\u6216\u4EFB\u610F\u4E00\u5C42\u7956\u5148\n- Esc \u4E5F\u80FD\u9000\u51FA\n\n### \u641C\u7D22\n%%fold%%\n\n- \u2318F \u6253\u5F00\u641C\u7D22\u6846\n- \u5339\u914D\u7684\u8282\u70B9\u9AD8\u4EAE\uFF0CEnter / Shift+Enter \u5728\u7ED3\u679C\u4E4B\u95F4\u8DF3\n- \u6298\u53E0\u7740\u7684\u7956\u5148\u4F1A\u81EA\u52A8\u5C55\u5F00\uFF0C\u8DF3\u5230\u54EA\u91CC\u5C31\u5C45\u4E2D\u5230\u54EA\u91CC\n\n### \u5927\u7EB2\u9762\u677F\n%%fold%%\n\n- \u5DE5\u5177\u680F\u6700\u5DE6\u8FB9\u7684\u6309\u94AE\uFF0C\u6216\u547D\u4EE4**\u5207\u6362\u5927\u7EB2\u9762\u677F**\n- \u5DE6\u4FA7\u51FA\u73B0\u6811\u5F62\u5217\u8868\uFF0C\u548C\u753B\u5E03\u53CC\u5411\u8054\u52A8\n- \u5728\u5927\u7EB2\u91CC\u5C31\u80FD\u6539\u540D\u5B57\u3001\u8C03\u5C42\u7EA7\n\n### \u9501\u5B9A\u7F16\u8F91\n%%fold%%\n\n- \u5DE5\u5177\u680F\u5927\u7EB2\u65C1\u8FB9\u7684\u9501\u6309\u94AE\uFF0C\u6216\u547D\u4EE4**\u9501\u5B9A / \u89E3\u9501\u7F16\u8F91**\n- \u9501\u4E0A\u540E\u53EA\u80FD\u770B\uFF1A\u7F29\u653E\u3001\u5E73\u79FB\u3001\u6298\u53E0\u3001\u641C\u7D22\u7167\u5E38\uFF0C\u62D6\u753B\u5E03\u4E0D\u4F1A\u8BEF\u78B0\u8282\u70B9\n- \u6309\u6587\u4EF6\u8BB0\u4F4F\uFF0C\u4E0D\u5199\u8FDB\u7B14\u8BB0\n\n### \u80CC\u8BF5\u6A21\u5F0F\n%%fold%%\n\n\u628A\u8111\u56FE\u5F53\u590D\u4E60\u5361\u7528\uFF1A\u5DE5\u5177\u680F\u7684\u773C\u775B\u6309\u94AE\uFF0C\u6216\u547D\u4EE4**\u5207\u6362\u80CC\u8BF5\u6A21\u5F0F**\u3002\u53EA\u6539\u663E\u793A\uFF0C\u4E0D\u5199\u8FDB\u6587\u4EF6\u3002\n\n- \u586B\u7A7A\uFF1A\u8282\u70B9\u91CC\u7528 ==\u9AD8\u4EAE== \u6807\u51FA\u8981\u80CC\u7684\u8BCD\uFF0C\u80CC\u8BF5\u6A21\u5F0F\u4E0B\u906E\u6210\u6A2A\u7EBF\uFF0C\u70B9\u4E00\u4E0B\u63ED\u5F00\u3001\u518D\u70B9\u76D6\u56DE\n- \u9009\u62E9\u9898\uFF1A\u9898\u76EE\u7684\u5B50\u8282\u70B9\u5199\u6210 `[x] \u6B63\u786E\u9009\u9879`\u3001`[ ] \u9519\u8BEF\u9009\u9879`\uFF0C\u80CC\u8BF5\u6A21\u5F0F\u4E0B\u5168\u90FD\u663E\u793A\u6210\u6CA1\u52FE\uFF0C\u70B9\u9898\u76EE\u63ED\u6653\uFF1A\u5BF9\u7684\u53D8\u7EFF\u3001\u9519\u7684\u53D8\u6DE1\n- \u6B63\u786E\u9009\u9879\u6709\u4E24\u4E2A\u4EE5\u4E0A\u7684\u9898\u76EE\u81EA\u52A8\u6807\u300C\u591A\u9009\u300D\n- \u7B54\u6848\uFF1A\u7ED9\u8282\u70B9\u52A0\u4E0A \u{1F648} \u6807\u8BB0\uFF08\u6807\u8BB0\u9762\u677F\u7684\u300C\u80CC\u8BF5\u300D\u7EC4\uFF09\uFF0C\u80CC\u8BF5\u6A21\u5F0F\u4E0B\u8FDE\u540C\u5B50\u8282\u70B9\u4E00\u8D77\u906E\u4F4F\uFF0C\u56FE\u7247\u4E5F\u906E\uFF0C\u70B9\u4E00\u4E0B\u63ED\u5F00\u3001\u518D\u70B9\u76D6\u56DE\u3002\u622A\u56FE\u9898\u5C31\u628A\u9898\u76EE\u56FE\u7247\u548C\u5E26 \u{1F648} \u7684\u7B54\u6848\u56FE\u7247\u5206\u6210\u4E0A\u4E0B\u4E24\u4E2A\u8282\u70B9\n\n## \u6362\u4E2A\u6837\u5B50\n%%orange%%\n\n### \u4E03\u4E2A\u4E3B\u9898\n%%fold%%\n\n\u5DE5\u5177\u680F\u7684\u8C03\u8272\u76D8\u6309\u94AE\u5207\u6362\u3002\u5207\u5B8C\u4F1A\u5199\u8FDB frontmatter \u7684 `mindmap-theme`\uFF0C\u8FD9\u4E00\u7BC7\u5C31\u56FA\u5B9A\u7528\u5B83\u3002\n\n- \u96EA\u677E \xB7 \u6DF1\u8272\u4E2D\u5FC3\uFF0C\u7070\u5E95\u8282\u70B9\uFF08\u9ED8\u8BA4\uFF09\n- \u5F69\u8679 \xB7 \u5206\u652F\u5404\u4E00\u8272\uFF0C\u66F2\u7EBF\n- \u5546\u52A1 \xB7 \u84DD\u8272\u7CFB\uFF0C\u76F4\u89D2\u6298\u7EBF\n- \u6696\u9633 \xB7 \u6A59\u8C03\uFF0C\u5927\u5706\u89D2\u66F2\u7EBF\n- \u6781\u7B80 \xB7 \u9ED1\u767D\u63CF\u8FB9\uFF0C\u7EC6\u7EBF\n- \u7EBF\u6761 \xB7 \u7EAF\u6587\u5B57\u8282\u70B9\uFF0C\u7EC6\u6298\u7EBF\n- \u68EE\u6797 \xB7 \u7EFF\u8C03\u5206\u652F\uFF0C\u66F2\u7EBF\n\n### \u81EA\u5B9A\u4E49\u4E3B\u9898\n%%fold%%\n\n\u8BBE\u7F6E \u2192 \u81EA\u5B9A\u4E49\u4E3B\u9898 \u2192 \u65B0\u5EFA\uFF0C\u9009\u4E00\u4E2A\u5185\u7F6E\u4E3B\u9898\u5F53\u8D77\u70B9\uFF0C\u53F3\u8FB9\u5B9E\u65F6\u9884\u89C8\u3002\n\n- \u6309 4 \u6863\u5C42\u7EA7\u6539\uFF1A\u4E2D\u5FC3\u4E3B\u9898 \xB7 \u4E3B\u4E3B\u9898 \xB7 \u5B50\u4E3B\u9898 \xB7 \u7B2C 3 \u5C42\u53CA\u4EE5\u4E0B\n- \u6BCF\u6863\u53EF\u6539\u5B57\u53F7\u3001\u7C97\u4F53\u659C\u4F53\u3001\u6587\u5B57\u8272\u3001\u80CC\u666F\u6216\u4E0B\u5212\u7EBF\u3001\u5706\u89D2\u3001\u8FB9\u6846\u3001\u6700\u5927\u5BBD\u5EA6\uFF08\u53EF\u9009\u540C\u5C42\u5BBD\u5EA6\u5BF9\u9F50\uFF09\u3001\u8FDE\u7EBF\u989C\u8272\u7C97\u7EC6\n- \u6574\u4F53\u53EF\u6539\u8FDE\u7EBF\u7C7B\u578B\u3001\u62D0\u89D2\u3001\u865A\u7EBF\u3001\u5206\u652F\u5404\u4E00\u8272\u3001\u95F4\u8DDD\n- \u6DF1\u8272\u914D\u8272\u81EA\u52A8\u63A8\u7B97\uFF1B\u4FDD\u5B58\u540E\u5728\u8C03\u8272\u76D8\u83DC\u5355\u91CC\u9009\u7528\n\n### \u95F4\u8DDD\u548C\u5B57\u53F7\n%%fold%%\n\n- \u8BBE\u7F6E\u91CC\u7684\u300C\u8282\u70B9\u95F4\u8DDD\u300D\u300C\u8282\u70B9\u5B57\u53F7\u300D\uFF0C\u6309\u767E\u5206\u6BD4\u8C03\u6574\u6240\u6709\u4E3B\u9898\n- 100% \u662F\u4E3B\u9898\u539F\u6837\uFF0C\u8C03\u5C0F\u4E00\u70B9\u4E00\u5C4F\u80FD\u770B\u5230\u66F4\u591A\n\n### \u8FDE\u7EBF\u6837\u5F0F\n%%fold%%\n\n\u5DE5\u5177\u680F\u8C03\u8272\u76D8\u65C1\u8FB9\u7684\u8FDE\u7EBF\u6309\u94AE\uFF0C\u548C\u4E3B\u9898\u914D\u8272\u5206\u5F00\u9009\uFF0C\u5199\u8FDB `mindmap-edge` / `mindmap-edge-dash` / `mindmap-edge-corner`\u3002\n\n- \u8DDF\u968F\u4E3B\u9898 \xB7 \u66F2\u7EBF \xB7 \u76F4\u89D2\u6298\u7EBF \xB7 \u76F4\u7EBF\n- \u865A\u7EBF\u5F00\u5173\n- \u5706\u89D2\u62D0\u89D2\u5F00\u5173\uFF1A\u5173\u6389\u5C31\u662F\u5C16\u89D2\n\n### \u56DB\u79CD\u7ED3\u6784\n%%fold%%\n\n\u5DE5\u5177\u680F\u7684\u7ED3\u6784\u6309\u94AE\u5207\u6362\uFF0C\u5199\u8FDB `mindmap-structure`\u3002\n\n- \u903B\u8F91\u56FE\uFF08\u5411\u53F3\uFF09\xB7 \u5168\u90E8\u5F80\u53F3\u94FA\u5F00\n- \u601D\u7EF4\u5BFC\u56FE\uFF08\u5DE6\u53F3\u5206\u5E03\uFF09\xB7 \u4E2D\u5FC3\u5728\u4E2D\u95F4\uFF0C\u5DE6\u53F3\u5404\u4E00\u534A \u2190 \u8FD9\u5F20\u56FE\u7528\u7684\u5C31\u662F\u5B83\n- \u7EC4\u7EC7\u7ED3\u6784\u56FE\uFF08\u5411\u4E0B\uFF09\xB7 \u81EA\u4E0A\u800C\u4E0B\uFF0C\u50CF\u7EC4\u7EC7\u67B6\u6784\n- \u6811\u5F62\u56FE \xB7 \u7F29\u8FDB\u5F0F\uFF0C\u50CF\u6587\u4EF6\u6811\n\n### \u5DE5\u5177\u680F\u4F4D\u7F6E\n%%fold%%\n\n- \u4E0A\u65B9 / \u4E0B\u65B9\u662F\u6C34\u5E73\u6761\uFF0C\u5DE6\u4FA7 / \u53F3\u4FA7\u662F\u5782\u76F4\u6761\n- \u8BBE\u7F6E\u91CC\u6539\uFF0C\u6216\u8005\u76F4\u63A5\u5728\u5DE5\u5177\u680F\u4E0A\u53F3\u952E\n\n## Markdown \u5C31\u662F\u6570\u636E\n%%gray%%\n\n### \u6620\u5C04\u89C4\u5219\n%%fold%%\n\n\u9ED8\u8BA4\u524D\u4E09\u7EA7\u7528\u6807\u9898\uFF0C\u518D\u5F80\u4E0B\u7528\u5217\u8868\uFF0C\u53EF\u4EE5\u5728\u8BBE\u7F6E\u91CC\u6539\u3002\n\n- `# \u4E00\u7EA7\u6807\u9898` \u2192 \u4E2D\u5FC3\u4E3B\u9898\uFF08\u6CA1\u6709\u5C31\u7528\u6587\u4EF6\u540D\uFF09\n- `## \uFF5E ###### \u6807\u9898` \u2192 \u5404\u7EA7\u8282\u70B9\n- `- \u5217\u8868\u9879`\uFF08\u7F29\u8FDB\u5D4C\u5957\uFF09\u2192 \u66F4\u6DF1\u7684\u5C42\u7EA7\n- \u8282\u70B9\u4E0B\u9762\u7684\u6BB5\u843D \u2192 \u5907\u6CE8\n- \u5728\u8111\u56FE\u91CC\u6539\u4E86\u4EC0\u4E48\u5C31\u53EA\u5199\u56DE\u90A3\u51E0\u884C\uFF0C\u7A7A\u884C\u3001\u7F29\u8FDB\u3001\u5217\u8868\u7B26\u53F7\u8FD9\u4E9B\u539F\u6837\u4E0D\u52A8\n\n### \u85CF\u5728\u6CE8\u91CA\u91CC\u7684\u4E1C\u897F\n%%fold%%\n\n\u7528\u7684\u662F Obsidian \u7684 `%%\u6CE8\u91CA%%` \u8BED\u6CD5\uFF0C\u9605\u8BFB\u6A21\u5F0F\u548C\u522B\u7684\u7F16\u8F91\u5668\u91CC\u90FD\u770B\u4E0D\u89C1\uFF0C\u4E0D\u4F1A\u6C61\u67D3\u6B63\u6587\u3002\n\n- \u989C\u8272\uFF1A`%%green%%` \u6216 `%%#a3e5a2%%`\n- \u6298\u53E0\uFF1A`%%fold%%`\n- \u8282\u70B9\u5BBD\u5EA6\uFF1A`%%w=240%%`\n- \u6587\u5B57\u5927\u5C0F\uFF1A`%%fs=1.15%%`\uFF0C\u662F\u4E3B\u9898\u5B57\u53F7\u7684\u500D\u6570\n- \u5DE6\u53F3\u5206\u5E03\u91CC\u56FA\u5B9A\u5728\u54EA\u8FB9\uFF1A`%%left%%` / `%%right%%`\n- \u5916\u6846\uFF1A`%%box%%`\u3001`%%box=3 "\u6807\u9898"%%`\n- \u6982\u8981\uFF1A`%%summary%%`\u3001`%%summary=3 "\u6587\u5B57"%%`\n- \u6807\u6CE8\uFF1A`%%callout "\u6587\u5B57"%%`\uFF0C\u6362\u884C\u5199\u6210 `<br>`\uFF0C`cc=yellow` \u662F\u6C14\u6CE1\u989C\u8272\n- \u81EA\u7531\u4E3B\u9898\uFF1A`%%float x=320 y=-80%%`\uFF08\u53EA\u8BA4\u4E2D\u5FC3\u4E3B\u9898\u4E0B\u7684\uFF09\n- \u51E0\u4E2A\u4E00\u8D77\u5199\u5C31 `%%green fold w=240%%`\n\n### \u4E3A\u4EC0\u4E48\u8FD9\u4E48\u8BBE\u8BA1\n%%fold%%\n\n- \u8111\u56FE\u89C6\u56FE\u53EA\u662F\u540C\u4E00\u4E2A `.md` \u7684\u53E6\u4E00\u4E2A\u7F16\u8F91\u5668\uFF0C\u6CA1\u6709\u79C1\u6709\u683C\u5F0F\n- \u63D2\u4EF6\u54EA\u5929\u4E0D\u7528\u4E86\uFF0C\u7B14\u8BB0\u8FD8\u662F\u597D\u597D\u7684 Markdown\n- \u53CC\u94FE\u3001\u6807\u7B7E\u3001\u641C\u7D22\u3001\u540C\u6B65\u3001\u7248\u672C\u7BA1\u7406\u5168\u90FD\u7167\u5E38\n- XMind \u5BFC\u51FA\u7684 Markdown \u5C31\u662F\u8FD9\u5957\u5C42\u7EA7\uFF0C\u53EF\u4EE5\u76F4\u63A5\u6253\u5F00\uFF1B\u53CD\u8FC7\u6765\u4E5F\u80FD\u88AB XMind \u5BFC\u5165\n\n## \u8FDB\u51FA\u4E0E\u5D4C\u5165\n%%pink%%\n\n### \u5BFC\u51FA\n%%fold%%\n\n- \u5BFC\u51FA\u4E3A PNG \xB7 \u4E24\u500D\u5206\u8FA8\u7387\uFF0C\u5B57\u4F53\u5185\u5D4C\uFF0C\u548C\u5C4F\u5E55\u4E0A\u4E00\u6A21\u4E00\u6837\n- \u5BFC\u51FA\u4E3A SVG \xB7 \u77E2\u91CF\uFF0C\u653E\u591A\u5927\u90FD\u6E05\u695A\n- \u590D\u5236\u4E3A\u56FE\u7247 \xB7 \u76F4\u63A5\u7C98\u5230\u522B\u7684\u5730\u65B9\n\n### \u6253\u5F00 .xmind\n%%fold%%\n\n- `.xmind` \u6587\u4EF6\u653E\u8FDB vault \u5C31\u80FD\u76F4\u63A5\u6253\u5F00\uFF0C\u53EA\u8BFB\u6E32\u67D3\n- \u591A\u4E2A\u5DE5\u4F5C\u8868\u53EF\u4EE5\u5207\u6362\n- \u53F3\u4E0A\u89D2\u4E00\u952E**\u8F6C\u6362\u4E3A Markdown \u7B14\u8BB0**\uFF0C\u8F6C\u5B8C\u5C31\u80FD\u7F16\u8F91\n- XMind Zen / 2020 \u4E4B\u540E\u7684 content.json \u548C XMind 8 \u7684 content.xml \u90FD\u8BA4\n- \u5916\u6846\u3001\u6982\u8981\u3001\u6807\u6CE8\u548C\u4E2D\u5FC3\u4E3B\u9898\u4E0B\u7684\u81EA\u7531\u4E3B\u9898\u4F1A\u4E00\u8D77\u8F6C\u8FC7\u6765\uFF1B\u8054\u7CFB\u7EBF\u3001\u6982\u8981\u4E0B\u9762\u6302\u7684\u5B50\u4E3B\u9898\u3001\u8BC4\u8BBA\u6682\u4E0D\u652F\u6301\uFF0C\u53F3\u4E0A\u89D2\u4F1A\u63D0\u793A\u4E22\u4E86\u51E0\u9879\n\n### \u4EE3\u7801\u5757\u5D4C\u5165\n\n\u5728\u4EFB\u4F55\u666E\u901A\u7B14\u8BB0\u91CC\u5199\u4E00\u4E2A mindmap \u4EE3\u7801\u5757\uFF0C\u5757\u91CC\u653E\u540C\u6837\u7684 Markdown\uFF0C\u9605\u8BFB\u6A21\u5F0F\u548C\u5B9E\u65F6\u9884\u89C8\u90FD\u4F1A\u6E32\u67D3\u6210\u4E00\u5F20\u5C0F\u56FE\u3002\n\n- \u4EE3\u7801\u5757\u540D\u5199\u6210 gogoga-mindmap \u4E5F\u884C\uFF1B\u540C\u65F6\u88C5\u4E86 Markmind \u7684\u8BDD\uFF0C\u53EF\u4EE5\u5728\u8BBE\u7F6E\u91CC\u5173\u6389\u300C\u6E32\u67D3 ```mindmap \u4EE3\u7801\u5757\u300D\uFF0C\u628A mindmap \u8BA9\u7ED9\u5B83\n- \u9ED8\u8BA4\u53EA\u8BFB\uFF0C\u70B9\u94C5\u7B14\u6216\u53CC\u51FB\u8282\u70B9\u8FDB\u5165\u7F16\u8F91\n- \u6539\u52A8\u76F4\u63A5\u5199\u56DE\u8FD9\u4E2A\u4EE3\u7801\u5757\n- \u64A4\u9500\u91CD\u505A\u53EA\u4F5C\u7528\u5728\u5757\u91CC\uFF0C\u4E0D\u4F1A\u6CE2\u53CA\u6574\u7BC7\u7B14\u8BB0\n- \u9AD8\u5EA6\u6309\u5185\u5BB9\u81EA\u9002\u5E94\uFF0C\u4E0A\u9650\u5728\u8BBE\u7F6E\u91CC\u8C03\n- \u5ACC\u5DE5\u5177\u680F\u788D\u773C\uFF0C\u5728\u8BBE\u7F6E\u91CC\u6253\u5F00\u300C\u5D4C\u5165\u7684\u8111\u56FE\u9690\u85CF\u5DE5\u5177\u680F\u300D\uFF1A\u9605\u8BFB\u6A21\u5F0F\u4E0D\u663E\u793A\uFF0C\u7F16\u8F91\u6A21\u5F0F\u9F20\u6807\u79FB\u4E0A\u53BB\u624D\u51FA\u73B0\n- \u6D3B\u7684\u4F8B\u5B50\uFF1A[[\u8111\u56FE\u4EE3\u7801\u5757\u5D4C\u5165\u793A\u4F8B]]\uFF0C\u91CC\u9762\u63D2\u4E86\u4E24\u5757\uFF0C\u7ED3\u6784\u548C\u4E3B\u9898\u5404\u4E0D\u4E00\u6837\n\n### \u5D4C\u5165\u5DF2\u6709\u7684\u8111\u56FE\n\n\u60F3\u5F15\u7528\u4E00\u5F20\u5DF2\u7ECF\u753B\u597D\u7684\u8111\u56FE\uFF0C\u50CF\u5D4C\u5165\u666E\u901A\u7B14\u8BB0\u4E00\u6837\u5199 `![[\u8111\u56FE\u7B14\u8BB0\u540D]]`\uFF0CXMind \u6587\u4EF6\u5199 `![[\u6587\u4EF6\u540D.xmind]]`\u3002\n\n- \u663E\u793A\u53EA\u8BFB\u9884\u89C8\uFF0C\u539F\u6587\u4EF6\u6539\u4E86\u9884\u89C8\u8DDF\u7740\u53D8\n- \u70B9\u5DE5\u5177\u680F\u7684\u300C\u6253\u5F00\u300D\u6216\u53CC\u51FB\u8282\u70B9\uFF0C\u6253\u5F00\u539F\u6587\u4EF6\u7F16\u8F91\n- \u94FE\u63A5\u5E26\u4E0A\u8282\u70B9\u53EA\u663E\u793A\u90A3\u4E00\u652F\uFF1A`![[\u8111\u56FE#\u8282\u70B9\u540D]]`\u3001\u91CD\u540D\u5199\u8DEF\u5F84 `![[\u8111\u56FE#\u4E0A\u7EA7#\u8282\u70B9\u540D]]`\uFF0C\u6216\u5757\u5F15\u7528 `![[\u8111\u56FE#^id]]`\n- \u62D6\u8FDB\u767D\u677F\uFF08Canvas\uFF09\u4E5F\u663E\u793A\u6210\u8111\u56FE\uFF0C\u94FA\u6EE1\u5361\u7247\n- \u666E\u901A\u7B14\u8BB0\u7167\u5E38\u663E\u793A\n\n### \u590D\u5236\u7C98\u8D34\n%%fold%%\n\n- \u2318C / \u2318X \u590D\u5236\u3001\u526A\u5207\u6574\u68F5\u5B50\u6811\n- \u526A\u8D34\u677F\u91CC\u662F\u7F29\u8FDB\u5217\u8868\u5F62\u5F0F\u7684 Markdown\uFF0C\u53EF\u4EE5\u7C98\u5230\u4EFB\u4F55\u5730\u65B9\n- \u2318V \u628A\u526A\u8D34\u677F\u91CC\u7684\u5185\u5BB9\u7C98\u6210\u5B50\u8282\u70B9\uFF0C\u4ECE\u522B\u5904\u6284\u6765\u7684\u5217\u8868\u4E5F\u80FD\u76F4\u63A5\u53D8\u6210\u5206\u652F\n\n## \u8BBE\u7F6E\u9879\n\n### \u6253\u5F00\u65B9\u5F0F\n%%fold%%\n\n- \u5207\u6362\u6210\u601D\u7EF4\u5BFC\u56FE\u65F6\u8BB0\u4F4F \xB7 \u5173\u6389\u540E\u5207\u6362\u53EA\u6362\u5F53\u524D\u6807\u7B7E\u9875\uFF0C\u4E0D\u5199 `mindmap: true`\n- \u6253\u5F00\u8111\u56FE\u65F6 \xB7 \u6CA1\u6709\u8BB0\u4F4F\u7684\u4F4D\u7F6E\u65F6\u663E\u793A\u6574\u5F20\u56FE\uFF08\u9002\u5E94\u753B\u5E03\uFF09\uFF0C\u6216\u8005\u4E2D\u5FC3\u4E3B\u9898 100% \u5927\u5C0F\n- \u548C Markdown \u5206\u5C4F\u8054\u52A8 \xB7 \u9ED8\u8BA4\u5173\uFF0C\u6253\u5F00\u540E\u4E24\u8FB9\u7684\u9009\u4E2D\u548C\u5149\u6807\u4E92\u76F8\u8DDF\u968F\n- \u8DDF\u968F\u5F53\u524D\u7B14\u8BB0 \xB7 \u9ED8\u8BA4\u5173\uFF0C\u7F16\u8F91\u5668\u91CC\u6362\u7B14\u8BB0\u65F6\u65C1\u8FB9\u7684\u8111\u56FE\u8DDF\u7740\u6362\uFF0C\u9489\u4F4F\u7684\u4E0D\u8DDF\n\n### \u65B0\u6587\u4EF6\u7528\u4EC0\u4E48\n%%fold%%\n\n- \u65B0\u5EFA\u601D\u7EF4\u5BFC\u56FE\u7684\u6A21\u677F \xB7 \u9009\u4E00\u7BC7\u7B14\u8BB0\u5F53\u521D\u59CB\u5185\u5BB9\uFF0C\u7559\u7A7A\u7528\u300C\u4E3B\u9898 1/2/3\u300D\n- \u7528\u6587\u4EF6\u540D\u4F5C\u4E2D\u5FC3\u4E3B\u9898 \xB7 \u9ED8\u8BA4\u5173\uFF0C\u552F\u4E00\u7684\u4E00\u7EA7\u6807\u9898\u5C31\u662F\u4E2D\u5FC3\u4E3B\u9898\uFF1B\u6253\u5F00\u540E\u4E00\u7EA7\u6807\u9898\u4F5C\u4E3A\u7B2C\u4E00\u7EA7\u5206\u652F\n- \u9ED8\u8BA4\u7ED3\u6784 \xB7 \u5355\u7BC7\u53EF\u4EE5\u7528 `mindmap-structure` \u8986\u76D6\n- \u9ED8\u8BA4\u4E3B\u9898 \xB7 \u5355\u7BC7\u53EF\u4EE5\u7528 `mindmap-theme` \u8986\u76D6\n- \u6807\u9898\u7684\u6700\u6DF1\u7EA7\u522B \xB7 \u6BD4\u8FD9\u66F4\u6DF1\u5C31\u7528\u5217\u8868\u5199\u56DE\n- \u65B0\u6587\u4EF6\u7684\u5217\u8868\u7F29\u8FDB \xB7 Tab \u6216\u7A7A\u683C\n\n### \u754C\u9762\n%%fold%%\n\n- \u6587\u4EF6\u5217\u8868\u91CC\u7684\u56FE\u6807 \xB7 \u7ED9\u8111\u56FE\u7B14\u8BB0\u914D\u4E00\u4E2A icon\uFF0C\u652F\u6301\u641C\u7D22\u9009\u62E9\n- \u5DE5\u5177\u680F\u4F4D\u7F6E \xB7 \u4E0A\u4E0B\u5DE6\u53F3\n- \u9F20\u6807\u6EDA\u8F6E \xB7 \u5E73\u79FB\uFF08\u9ED8\u8BA4\uFF09\u6216\u7F29\u653E\n- \u4EE3\u7801\u5757\u5D4C\u5165\u7684\u6700\u5927\u9AD8\u5EA6\n\n### \u60AC\u505C\u9884\u89C8\n%%fold%%\n\n- \u6309\u4F4F \u2318 / Ctrl \u505C\u5728\u94FE\u63A5\u8282\u70B9\u4E0A\uFF0C\u5F39\u51FA\u7B14\u8BB0\u9884\u89C8\n- \u60F3\u4E0D\u6309\u952E\u5C31\u663E\u793A\uFF0C\u53BB\u6838\u5FC3\u63D2\u4EF6\u300C\u9875\u9762\u9884\u89C8\u300D\u7684\u8BBE\u7F6E\u91CC\u627E\u300C\u601D\u7EF4\u5BFC\u56FE\u300D\u90A3\u4E00\u9879\n\n## \u5FEB\u6377\u952E\n\n### \u589E\u5220\u6539\n%%fold%%\n\n- Tab \xB7 \u52A0\u5B50\u8282\u70B9\n- Enter \xB7 \u52A0\u5144\u5F1F\u8282\u70B9\uFF08\u5728\u4E2D\u5FC3\u4E3B\u9898\u4E0A\u662F\u52A0\u5B50\u8282\u70B9\uFF09\uFF0CShift+Enter \u63D2\u5230\u524D\u9762\n- \u7A7A\u683C / F2 / \u53CC\u51FB \xB7 \u7F16\u8F91\n- Delete / Backspace \xB7 \u5220\u9664\n- \u2318\u232B \xB7 \u4EC5\u5220\u9664\u6B64\u8282\u70B9\uFF0C\u4FDD\u7559\u5B50\u8282\u70B9\n- \u2318\u21B5 \xB7 \u63D2\u5165\u7236\u8282\u70B9\uFF0C\u9009\u4E2D\u7684\u5144\u5F1F\u4E00\u8D77\u6536\u8FDB\u53BB\n- \u2318B / \u2318I \xB7 \u52A0\u7C97 / \u659C\u4F53\n- \u2318\u21E7B \xB7 \u52A0\u5916\u6846 / \u53BB\u6389\u5916\u6846\n\n### \u9009\u62E9\u4E0E\u79FB\u52A8\n%%fold%%\n\n- \u65B9\u5411\u952E \xB7 \u5728\u8282\u70B9\u4E4B\u95F4\u8D70\n- Shift+\u70B9\u51FB / \u2318+\u70B9\u51FB / Shift+\u62D6\u62FD / \u2318A \xB7 \u52A0\u9009 / \u53CD\u9009 / \u6846\u9009 / \u5168\u9009\n- Alt+\u2191\u2193 \xB7 \u5144\u5F1F\u95F4\u6392\u5E8F\n- Alt+\u2190\u2192 \xB7 \u5347\u7EA7 / \u964D\u7EA7\n\n### \u89C6\u56FE\n%%fold%%\n\n- `/` \xB7 \u6298\u53E0\u3001\u5C55\u5F00\n- 1\u20139 / 0 \xB7 \u9009\u4E2D\u8282\u70B9\u5F80\u4E0B\u53EA\u663E\u793A N \u5C42 / \u8FD9\u4E00\u652F\u5168\u90E8\u5C55\u5F00\uFF08\u53F3\u952E\u83DC\u5355\u300C\u6298\u53E0 / \u5C55\u5F00\u300D\u91CC\u4E5F\u6709\u300C\u53EA\u5C55\u5F00\u4E0B\u4E00\u7EA7\u300D\u300C\u5C55\u5F00\u5168\u90E8\u5B50\u5206\u652F\u300D\uFF09\n- \u2318F \xB7 \u641C\u7D22\n- \u2318= / \u2318- / \u23180 \xB7 \u653E\u5927 / \u7F29\u5C0F / \u9002\u5E94\u753B\u5E03\n- \u2318\u21E70 \xB7 \u7F29\u653E\u5230\u9009\u4E2D\u7684\u5206\u652F\n- Esc \xB7 \u53D6\u6D88\u9009\u62E9\uFF0C\u518D\u6309\u9000\u51FA\u805A\u7126\n\n### \u5176\u4ED6\n\n- \u2318C / \u2318X / \u2318V \xB7 \u590D\u5236 / \u526A\u5207 / \u7C98\u8D34\u5B50\u6811\n- \u2318K \xB7 \u94FE\u63A5\u5230\u7B14\u8BB0\n- \u2318Z / \u2318\u21E7Z \xB7 \u64A4\u9500 / \u91CD\u505A\n- \u52A0\u5B50\u8282\u70B9\u3001\u52A0\u5144\u5F1F\u3001\u5728\u524D\u9762\u63D2\u5165\u3001\u5220\u9664\u3001\u4EC5\u5220\u9664\u6B64\u8282\u70B9\u3001\u4E0A\u79FB\u4E0B\u79FB\u3001\u5347\u964D\u7EA7\u3001\u6298\u53E0\u3001\u5C42\u7EA7\u3001\u5916\u6846\u3001\u6982\u8981\u90FD\u662F\u547D\u4EE4\uFF0C\u53EF\u4EE5\u5728\u300C\u8BBE\u7F6E \u2192 \u5FEB\u6377\u952E\u300D\u91CC\u641C gogoga Mind Map \u7ED1\u6210\u81EA\u5DF1\u7684\u4E60\u60EF\n\n## \u624B\u673A\u4E0A\u4E5F\u80FD\u7528\n%%fold%%\n\n### \u624B\u52BF\n%%fold%%\n\n- \u5355\u6307\u62D6\u52A8 = \u5E73\u79FB\u753B\u5E03\n- \u53CC\u6307\u634F\u5408 = \u7F29\u653E\n- \u8F7B\u70B9 = \u9009\u4E2D\n- \u6309\u4F4F 0.4 \u79D2\u518D\u62D6 = \u6362\u7236\u8282\u70B9\n\n### \u754C\u9762\n%%fold%%\n\n- \u6309\u94AE\u5728\u89E6\u5C4F\u4E0A\u81EA\u52A8\u653E\u5927\n- \u8282\u70B9\u5DE5\u5177\u680F\u6709\u52A0\u5B50\u8282\u70B9\u3001\u52A0\u5144\u5F1F\n- \u5E95\u90E8\u5DE5\u5177\u680F\u6709\u64A4\u9500\u91CD\u505A\n- \u6CA1\u6709\u952E\u76D8\u4E5F\u80FD\u5B8C\u6574\u5730\u7F16\u8F91\u4E00\u5F20\u56FE\n';
+var Mind_Map_default = '---\nmindmap: true\nicon: lucide:mindmap-tree\nmindmap-structure: mindmap\n---\n\n# Mind Map \u4F7F\u7528\u6307\u5357\n%%w=504%%\n\n\u8FD9\u5F20\u56FE\u672C\u8EAB\u5C31\u662F\u4E00\u7BC7\u666E\u901A\u7684 Markdown \u7B14\u8BB0\uFF0C\u7528\u8111\u56FE\u89C6\u56FE\u6253\u5F00\u800C\u5DF2\u3002\u5207\u5230 Markdown \u5C31\u80FD\u770B\u5230\u5B83\u7684\u6E90\u7801\uFF0C\u6539\u54EA\u8FB9\u53E6\u4E00\u8FB9\u90FD\u8DDF\u7740\u53D8\u3002\n\n\u6309 `/` \u6298\u53E0\u5C55\u5F00\u4E00\u652F\uFF0C\u5DE5\u5177\u680F\u7684\u5C42\u7EA7\u6309\u94AE\u53EF\u4EE5\u4E00\u952E\u300C\u5C55\u5F00\u5168\u90E8\u300D\u3002\n\n## \u4ECE\u8FD9\u91CC\u5F00\u59CB\n%%green fold%%\n\n### \u600E\u4E48\u65B0\u5EFA\n\n- \u6587\u4EF6\u5939\u53F3\u952E \u2192 **\u65B0\u5EFA\u601D\u7EF4\u5BFC\u56FE**\n- \u547D\u4EE4\u9762\u677F \u2192 **\u65B0\u5EFA\u601D\u7EF4\u5BFC\u56FE**\n- \u5DE6\u4FA7\u8FB9\u680F\u7684\u8111\u56FE\u56FE\u6807\n- \u60F3\u6BCF\u6B21\u90FD\u4ECE\u81EA\u5DF1\u7684\u7ED3\u6784\u5F00\u59CB\uFF0C\u5728\u8BBE\u7F6E\u300C\u65B0\u5EFA\u601D\u7EF4\u5BFC\u56FE\u7684\u6A21\u677F\u300D\u91CC\u9009\u4E00\u7BC7\u7B14\u8BB0\uFF0C`{{title}}`\u3001`{{date}}`\u3001`{{time}}` \u4F1A\u81EA\u52A8\u66FF\u6362\n\n### \u600E\u4E48\u628A\u5DF2\u6709\u7B14\u8BB0\u53D8\u6210\u8111\u56FE\n\nfrontmatter \u5C31\u662F\u7B14\u8BB0\u6700\u5F00\u5934 `---` \u5305\u8D77\u6765\u7684\u90A3\u51E0\u884C\u3002\n\n- \u5728 frontmatter \u91CC\u52A0\u4E00\u884C `mindmap: true`\uFF0C\u4E4B\u540E\u8FD9\u7BC7\u7B14\u8BB0\u9ED8\u8BA4\u5C31\u4EE5\u8111\u56FE\u6253\u5F00\n- \u6216\u8005\u7B14\u8BB0\u53F3\u952E \u2192 **\u4EE5\u601D\u7EF4\u5BFC\u56FE\u6253\u5F00**\uFF0C\u53EA\u770B\u4E00\u6B21\u4E0D\u6539\u6587\u4EF6\n\n### \u600E\u4E48\u5207\u56DE Markdown\n\n- \u8111\u56FE\u53F3\u4E0A\u89D2\u7684\u6587\u6863\u6309\u94AE\uFF0C\u6216\u547D\u4EE4 **\u5728\u601D\u7EF4\u5BFC\u56FE\u548C Markdown \u4E4B\u95F4\u5207\u6362**\n- \u6587\u4EF6\u53F3\u952E \u2192 **\u4EE5 Markdown \u6253\u5F00**\uFF1B\u5207\u8FC7\u53BB\u4E4B\u540E\u53F3\u4E0A\u89D2\u6709\u6309\u94AE\u5207\u56DE\u8111\u56FE\n- \u4E24\u4E2A\u89C6\u56FE\u5171\u7528\u4E00\u4E2A\u6587\u4EF6\uFF0C\u6765\u56DE\u5207\u4E0D\u4F1A\u4E22\u4E1C\u897F\n- \u4E0D\u60F3\u8BA9\u5207\u6362\u5199\u5165 `mindmap: true`\uFF0C\u5728\u8BBE\u7F6E\u91CC\u5173\u6389\u300C\u5207\u6362\u6210\u601D\u7EF4\u5BFC\u56FE\u65F6\u8BB0\u4F4F\u300D\n\n### \u8FB9\u5199\u8FB9\u770B\n\n- \u547D\u4EE4 **Markdown \u548C\u601D\u7EF4\u5BFC\u56FE\u5206\u5C4F\u5BF9\u7167**\uFF08\u6587\u4EF6\u53F3\u952E\u83DC\u5355\u3001\u8111\u56FE\u7A7A\u767D\u5904\u53F3\u952E\u83DC\u5355\u91CC\u4E5F\u6709\uFF09\uFF1A\u5DE6\u8FB9\u7167\u5E38\u5199 Markdown\uFF0C\u53F3\u8FB9\u5B9E\u65F6\u957F\u51FA\u8111\u56FE\uFF1B\u6B63\u770B\u7740\u8111\u56FE\u65F6\u7528\uFF0C\u5DE6\u8FB9\u4F1A\u5207\u56DE Markdown\n- \u4E0D\u6539\u6587\u4EF6\uFF0C\u9002\u5408\u53EA\u60F3\u7528\u8111\u56FE\u770B\u4E00\u773C\u5927\u7EB2\n\n### \u4E09\u79CD\u6253\u5F00\u65B9\u5F0F\n\n- \u6574\u7BC7\u7B14\u8BB0\uFF1A\u4E00\u5F20\u5927\u56FE\uFF0C\u5360\u6EE1\u6807\u7B7E\u9875\n- \u4EE3\u7801\u5757\u5D4C\u5165\uFF1A\u666E\u901A\u7B14\u8BB0\u91CC\u63D2\u4E00\u6BB5 mindmap \u4EE3\u7801\u5757\uFF0C\u6E32\u67D3\u6210\u5C0F\u56FE\n- \u5D4C\u5165\u5DF2\u6709\u8111\u56FE\uFF1A`![[\u8111\u56FE\u7B14\u8BB0]]`\u3001`![[\u6587\u4EF6.xmind]]` \u663E\u793A\u53EA\u8BFB\u9884\u89C8\n- `.xmind` \u6587\u4EF6\uFF1A\u76F4\u63A5\u62D6\u8FDB vault \u5C31\u80FD\u6253\u5F00\n\n## \u7F16\u8F91\u8282\u70B9\n%%blue%%\n\n### \u589E\u5220\u6539\n%%fold%%\n\n- Tab \u52A0\u5B50\u8282\u70B9\uFF0CEnter \u52A0\u5144\u5F1F\u8282\u70B9\uFF0CShift+Enter \u63D2\u5230\u5F53\u524D\u8282\u70B9\u524D\u9762\uFF0C\u2318\u21B5 \u63D2\u5165\u7236\u8282\u70B9\n- \u53CC\u51FB / \u7A7A\u683C / F2 \u8FDB\u5165\u7F16\u8F91\uFF0C\u9ED8\u8BA4\u5168\u9009\u6587\u5B57\u3001\u6253\u5B57\u76F4\u63A5\u66FF\u6362\uFF1B\u60F3\u63A5\u7740\u5199\u53EF\u4EE5\u5728\u8BBE\u7F6E\u300C\u8FDB\u5165\u7F16\u8F91\u8282\u70B9\u65F6\u300D\u6539\u6210\u5149\u6807\u5728\u672B\u5C3E\u3002Enter \u63D0\u4EA4\uFF0CEsc \u53D6\u6D88\n- Delete / Backspace \u5220\u9664\u8282\u70B9\u548C\u5B83\u4E0B\u9762\u7684\u6574\u68F5\u5B50\u6811\n- \u2318\u232B \u53EA\u5220\u8FD9\u4E00\u4E2A\u8282\u70B9\uFF0C\u5B83\u7684\u5B50\u8282\u70B9\u63A5\u5230\u539F\u6765\u7684\u4F4D\u7F6E\uFF08\u53F3\u952E\u83DC\u5355\u300C\u4EC5\u5220\u9664\u6B64\u8282\u70B9\u300D\uFF09\n- \u7F16\u8F91\u65F6 Shift+Enter \u6362\u884C\uFF0C\u591A\u884C\u6587\u672C\u5B58\u6210 `<br>`\n\n### \u632A\u4F4D\u7F6E\n%%fold%%\n\n- **\u62D6\u62FD\u8282\u70B9**\u5230\u53E6\u4E00\u4E2A\u8282\u70B9\u4E0A\uFF0C\u6216\u8005\u5B83\u540E\u9762\u7684\u7A7A\u767D\u5904\uFF0C\u6210\u4E3A\u5B83\u7684\u5B50\u8282\u70B9\uFF1B\u5148\u591A\u9009\u51E0\u4E2A\u518D\u62D6\uFF0C\u6574\u7EC4\u4E00\u8D77\u8D70\n- \u62D6\u5230\u753B\u5E03\u8FB9\u7F18\uFF0C\u753B\u5E03\u4F1A\u81EA\u52A8\u8DDF\u7740\u6EDA\n- \u62D6\u5230\u5B50\u8282\u70B9\u4E4B\u95F4\u7684\u7A7A\u9699\u91CC\uFF0C\u63D2\u5230\u90A3\u4E2A\u4F4D\u7F6E\n- \u5DE6\u53F3\u5206\u5E03\u7ED3\u6784\u91CC\uFF0C\u62D6\u5230\u53E6\u4E00\u4FA7\u4E5F\u53EF\u4EE5\uFF0C\u62D6\u5230\u54EA\u8FB9\u5C31\u56FA\u5B9A\u5728\u54EA\u8FB9\uFF08`%%left%%` / `%%right%%`\uFF09\uFF0C\u522B\u7684\u5206\u652F\u4E0D\u4F1A\u88AB\u6324\u8FC7\u53BB\n- Alt+\u2191\u2193 \u5728\u5144\u5F1F\u4E4B\u95F4\u6392\u5E8F\uFF0CAlt+\u2190\u2192 \u5347\u7EA7\u964D\u7EA7\uFF0C\u591A\u9009\u65F6\u6574\u7EC4\u4E00\u8D77\u52A8\n\n### \u9009\u4E2D\n%%fold%%\n\n- \u5355\u51FB\u9009\u4E2D\uFF0CShift \u70B9\u51FB\u52A0\u9009\uFF0C\u2318 \u70B9\u51FB\u53CD\u9009\n- Shift \u5728\u7A7A\u767D\u5904\u62D6\u52A8 = \u6846\u9009\n- \u4E60\u60EF XMind\uFF1A\u8BBE\u7F6E\u91CC\u300C\u5DE6\u952E\u62D6\u52A8\u7A7A\u767D\u5904\u300D\u9009\u300C\u6846\u9009\u300D\uFF0C\u5DE6\u952E\u76F4\u63A5\u6846\u9009\uFF0C\u53F3\u952E\u6216\u4E2D\u952E\u62D6\u52A8\u5E73\u79FB\n- \u2318A \u5168\u9009\uFF1B\u591A\u9009\u540E\u4E0A\u8272\u3001\u5220\u9664\u5BF9\u6574\u7EC4\u751F\u6548\n\n### \u6D6E\u52A8\u5DE5\u5177\u680F\n%%fold%%\n\n\u9009\u4E2D\u8282\u70B9\u540E\uFF0C\u8282\u70B9\u4E0A\u65B9\u4F1A\u6D6E\u51FA\u4E00\u6761\u5C0F\u5DE5\u5177\u680F\u3002\n\n- \u4E5D\u79CD\u989C\u8272 + \u6E05\u9664\u989C\u8272\n- \u52A0\u5B50\u8282\u70B9 / \u52A0\u5144\u5F1F\u8282\u70B9\n- \u6807\u8BB0\u3001\u5907\u6CE8\u3001\u5916\u6846\u3001\u94FE\u63A5\u7B14\u8BB0\n- \u590D\u5236\u5B50\u6811 / \u7C98\u8D34\u4E3A\u5B50\u8282\u70B9 / \u5220\u9664\n\n### \u53F3\u952E\u83DC\u5355\n%%fold%%\n\n- \u8282\u70B9\u4E0A\uFF1A\u7F16\u8F91\u3001\u589E\u5220\u3001\u805A\u7126\u3001\u6298\u53E0\u3001\u94FE\u63A5\u3001\u5907\u6CE8\u3001\u6807\u8BB0\u3001\u4EFB\u52A1\u3001\u8F6C\u6807\u9898/\u5217\u8868\u3001\u590D\u5236\u94FE\u63A5\n- \u7A7A\u767D\u5904\uFF1A\u7C98\u8D34\u3001\u5C55\u5F00\u5168\u90E8\u3001\u53EA\u663E\u793A\u4E3B\u4E3B\u9898\u3001\u9002\u5E94\u753B\u5E03\n- \u5DE5\u5177\u680F\u4E0A\uFF1A\u5207\u6362\u5DE5\u5177\u680F\u4F4D\u7F6E\n\n## \u8282\u70B9\u80FD\u505A\u4EC0\u4E48\n%%purple%%\n\n### \u989C\u8272\n%%fold%%\n\n\u989C\u8272\u4EE5 `%%green%%` \u7684\u5F62\u5F0F\u5B58\u4E0B\u6765\uFF1A\u5217\u8868\u9879\u5199\u5728\u884C\u5C3E\uFF0C\u6807\u9898\u5199\u5728\u6807\u9898\u4E0B\u9762\u5355\u72EC\u4E00\u884C\uFF08\u8FD9\u6837 `[[\u7B14\u8BB0#\u6807\u9898]]` \u7684\u94FE\u63A5\u4E0D\u4F1A\u65AD\uFF09\u3002\u8FD9\u662F Obsidian \u7684\u6CE8\u91CA\u8BED\u6CD5\uFF0C\u9605\u8BFB\u6A21\u5F0F\u91CC\u770B\u4E0D\u89C1\u3002\n\n- \u{1F7E5} \u7EA2 %%red%%\n- \u{1F7E7} \u6A59 %%orange%%\n- \u{1F7E8} \u9EC4 %%yellow%%\n- \u{1F7E9} \u7EFF %%green%%\n- \u{1F7E6} \u84DD %%blue%%\n- \u{1F7EA} \u7D2B %%purple%%\n- \u9752 / \u7C89 / \u7070 %%teal%%\n\n### \u6807\u8BB0\n%%fold%%\n\n\u6807\u8BB0\u5C31\u662F\u5B58\u5728\u6587\u5B57\u5F00\u5934\u7684 emoji\uFF0C\u4EFB\u4F55\u5730\u65B9\u90FD\u663E\u793A\u5F97\u51FA\u6765\uFF0C\u522B\u7684\u8F6F\u4EF6\u6253\u5F00\u4E5F\u4E0D\u4F1A\u4E71\u3002\n\n- 1\uFE0F\u20E3 \u4F18\u5148\u7EA7 \xB7 \u4E94\u4E2A\u6570\u5B57\uFF0C\u540C\u7EC4\u4E92\u65A5\n- \u23F3 \u8FDB\u5EA6 \xB7 \u5F85\u529E\u3001\u5B8C\u6210\u3001\u653E\u5F03\n- \u{1F6A9} \u65D7\u5E1C \xB7 \u516D\u79CD\u989C\u8272\n- \u2B50 \u7B26\u53F7 \xB7 \u661F\u3001\u611F\u53F9\u3001\u95EE\u53F7\u3001\u706F\u6CE1\u3001\u8B66\u544A\u3001\u706B\u3001\u5FC3\u3001\u56FE\u9489\n- \u{1F3AF} \u81EA\u5B9A\u4E49 \xB7 \u5728\u8BBE\u7F6E\u91CC\u586B\u81EA\u5DF1\u5E38\u7528\u7684 emoji \u6216\u7B26\u53F7\uFF08\u7A7A\u683C\u9694\u5F00\uFF09\uFF0C\u6807\u8BB0\u9762\u677F\u91CC\u591A\u51FA\u4E00\u7EC4\uFF1B\u53EF\u4EE5\u8BBE\u6210\u6BCF\u4E2A\u8282\u70B9\u53EA\u80FD\u9009\u4E00\u4E2A\n\n### \u5907\u6CE8\n%%fold%%\n\n\u8FD9\u6BB5\u8BDD\u672C\u8EAB\u5C31\u662F\u4E00\u6761\u5907\u6CE8\u3002\u5907\u6CE8\u91CC\u53EF\u4EE5\u5199\u4EE3\u7801\uFF1A\n\n```js\nconsole.log("hello");\n```\n\n\u5199\u56DE\u6587\u4EF6\u65F6\u5B83\u5C31\u8001\u8001\u5B9E\u5B9E\u5F85\u5728\u8282\u70B9\u4E0B\u9762\u3002\n\n- \u8282\u70B9\u4E0B\u9762\u7684\u6BB5\u843D\u5C31\u662F\u5907\u6CE8\uFF0C\u8282\u70B9\u4E0A\u4F1A\u51FA\u73B0\u4E00\u4E2A \u2261 \u56FE\u6807\n- \u70B9 \u2261 \u67E5\u770B\uFF0C\u5DE5\u5177\u680F\u7684\u5907\u6CE8\u6309\u94AE\u76F4\u63A5\u7F16\u8F91\n- \u67E5\u770B\u5F39\u7A97\u53F3\u4E0B\u89D2\u53EF\u4EE5\u62D6\u52A8\u6539\u5927\u5C0F\uFF0C\u4E0B\u6B21\u6253\u5F00\u6CBF\u7528\uFF0C\u70B9\u300C\u7F16\u8F91\u300D\u65F6\u5927\u5C0F\u548C\u4F4D\u7F6E\u4E0D\u53D8\uFF1B\u5907\u6CE8\u91CC\u7684\u56FE\u7247\u70B9\u4E00\u4E0B\u5168\u5C4F\u653E\u5927\uFF0C`[[\u53CC\u94FE]]` \u70B9\u51FB\u5C31\u80FD\u6253\u5F00\n- \u7F16\u8F91\u5907\u6CE8\u65F6\u76F4\u63A5\u7C98\u8D34\u6216\u62D6\u5165\u56FE\u7247\uFF0C\u81EA\u52A8\u5B58\u8FDB\u9644\u4EF6\u3001\u63D2\u5728\u5149\u6807\u5904\uFF1B\u7F16\u8F91\u8282\u70B9\u6587\u5B57\u65F6\u7C98\u8D34\u56FE\u7247\uFF0C\u4F1A\u52A0\u5230\u8FD9\u4E2A\u8282\u70B9\u7684\u5907\u6CE8\u91CC\n- \u8282\u70B9\u53F3\u952E \u2192 \u66F4\u591A \u2192 \u5728 Markdown \u4E2D\u5B9A\u4F4D\uFF0C\u76F4\u63A5\u8DF3\u5230\u8FD9\u4E00\u884C\uFF1B\u5207\u56DE\u8111\u56FE\u4F1A\u9009\u4E2D\u5149\u6807\u6240\u5728\u7684\u8282\u70B9\n- \u5DE6\u53F3\u5206\u5C4F\u540C\u65F6\u5F00\u7740\u8111\u56FE\u548C Markdown \u65F6\uFF0C\u5728\u8BBE\u7F6E\u91CC\u6253\u5F00\u300C\u548C Markdown \u5206\u5C4F\u8054\u52A8\u300D\uFF1A\u9009\u4E2D\u8282\u70B9\uFF0CMarkdown \u6EDA\u5230\u90A3\u4E00\u884C\uFF1BMarkdown \u91CC\u5149\u6807\u6362\u884C\uFF0C\u8111\u56FE\u9009\u4E2D\u5BF9\u5E94\u8282\u70B9\uFF0C\u8DF3\u5230\u7684\u90A3\u4E00\u884C\u6216\u8282\u70B9\u4F1A\u95EA\u4E00\u4E0B\n- \u5907\u6CE8\u652F\u6301 Markdown\uFF1A\u5217\u8868\u3001\u4EE3\u7801\u5757\u3001\u52A0\u7C97\u90FD\u884C\n\n### \u81EA\u7531\u4E3B\u9898\n%%fold%%\n\n\u4E0D\u548C\u4E2D\u5FC3\u4E3B\u9898\u8FDE\u7EBF\u3001\u53EF\u4EE5\u968F\u4FBF\u6446\u7684\u4E3B\u9898\uFF0C\u9002\u5408\u653E\u7075\u611F\u3001\u5F85\u5B9A\u7684\u95EE\u9898\u3002\n\n- \u53CC\u51FB\u7A7A\u767D\u5904\uFF0C\u6216\u8005\u53F3\u952E\u7A7A\u767D\u5904 \u2192 \u5728\u8FD9\u91CC\u65B0\u5EFA\u81EA\u7531\u4E3B\u9898\n- \u8282\u70B9\u53F3\u952E \u2192 \u66F4\u591A \u2192 \u8F6C\u4E3A\u81EA\u7531\u4E3B\u9898\uFF0C\u8FDE\u540C\u5206\u652F\u539F\u5730\u8131\u79BB\u51FA\u6765\uFF1B\u4F1A\u548C\u522B\u7684\u5185\u5BB9\u91CD\u53E0\u5C31\u653E\u5230\u6700\u8FD1\u7684\u7A7A\u767D\u5904\n- \u62D6\u52A8\u5B83\u5C31\u80FD\u632A\u4F4D\u7F6E\uFF1B\u62D6\u5230\u67D0\u4E2A\u8282\u70B9\u4E0A\u5C31\u6302\u8FC7\u53BB\uFF0C\u53F3\u952E \u2192 \u66F4\u591A \u2192 \u6302\u56DE\u4E2D\u5FC3\u4E3B\u9898\u4E5F\u884C\n- \u5728\u81EA\u7531\u4E3B\u9898\u4E0A\u6309 Enter\uFF0C\u5728\u5B83\u4E0B\u65B9\u518D\u5EFA\u4E00\u4E2A\n- \u8BBE\u7F6E\u91CC\u6253\u5F00\u300C\u628A\u8282\u70B9\u62D6\u5230\u7A7A\u767D\u5904\u53D8\u6210\u81EA\u7531\u4E3B\u9898\u300D\uFF0C\u5C31\u80FD\u50CF XMind \u90A3\u6837\u76F4\u63A5\u62D6\u51FA\u6765\uFF08\u9ED8\u8BA4\u5173\uFF09\n- \u5B58\u6210\u4E2D\u5FC3\u4E3B\u9898\u4E0B\u5E26 `%%float x=320 y=-80%%` \u7684\u666E\u901A\u7AE0\u8282\uFF0CMarkdown \u91CC\u7167\u6837\u80FD\u8BFB\n\n### \u5916\u6846\n%%fold%%\n\n\u628A\u4E00\u4E2A\u8282\u70B9\u8FDE\u540C\u5B83\u7684\u5206\u652F\u6846\u8D77\u6765\uFF0C\u6216\u8005\u628A\u51E0\u4E2A\u76F8\u90BB\u7684\u5144\u5F1F\u6846\u6210\u4E00\u7EC4\u3002\n\n- \u9009\u4E2D\u540E\u70B9\u5DE5\u5177\u680F\u7684\u5916\u6846\u6309\u94AE\uFF0C\u6216\u6309 \u2318\u21E7B\uFF1B\u2318\u21E7B \u518D\u6309\u4E00\u6B21\u53BB\u6389\n- \u5148\u591A\u9009\u51E0\u4E2A\u76F8\u90BB\u7684\u5144\u5F1F\u518D\u52A0\uFF0C\u5C31\u6846\u6210\u4E00\u4E2A %%box=2 "\u8FD9\u4E24\u6761\u662F\u4E00\u7EC4"%%\n- \u52A0\u6807\u9898\uFF1A\u53CC\u51FB\u5916\u6846\u91CC\u7684\u7A7A\u767D\u5904\u76F4\u63A5\u5199\uFF1B\u53F3\u952E\u5916\u6846\u91CC\u7684\u7A7A\u767D\u5904\uFF0C\u6216\u9009\u4E2D\u6846\u5185\u8282\u70B9\u518D\u70B9\u4E00\u6B21\u5916\u6846\u6309\u94AE\uFF0C\u53EF\u4EE5\u52A0 / \u6539\u6807\u9898\u3001\u79FB\u9664\u5916\u6846\n- \u6539\u6846\u4F4F\u7684\u8303\u56F4\uFF1A\u5355\u51FB\u5916\u6846\u91CC\u7684\u7A7A\u767D\u5904\u9009\u4E2D\u5B83\uFF0C\u62D6\u4E0A\u4E0B\u4E24\u5934\u7684\u5C0F\u624B\u67C4\uFF1B\u53F3\u952E\u4E5F\u6709\u300C\u8303\u56F4\u591A\u62EC\u4E00\u4E2A / \u5C11\u62EC\u4E00\u4E2A\u8282\u70B9\u300D\n- \u5B58\u6210 `%%box%%`\u3001`%%box=2 "\u6807\u9898"%%`\uFF0C\u5BFC\u51FA\u56FE\u7247\u65F6\u4E00\u8D77\u5E26\u4E0A\n\n### \u6982\u8981\n%%fold%%\n\n\u51E0\u4E2A\u76F8\u90BB\u7684\u5144\u5F1F\u5916\u4FA7\u753B\u4E00\u4E2A\u5927\u62EC\u53F7\uFF0C\u540E\u9762\u6302\u4E00\u53E5\u6982\u62EC\u3002\n\n- \u9009\u4E2D\u4E00\u4E2A\u6216\u51E0\u4E2A\u76F8\u90BB\u7684\u5144\u5F1F\uFF0C\u53F3\u952E \u2192 \u6DFB\u52A0\u6982\u8981\uFF0C\u52A0\u4E0A\u5C31\u76F4\u63A5\u5199\u6587\u5B57 %%summary=2 "\u524D\u4E24\u6761\u662F\u64CD\u4F5C"%%\n- \u6587\u5B57\u652F\u6301\u884C\u5185 Markdown\uFF0C\u53EF\u4EE5\u653E [[\u94FE\u63A5]]\u3001**\u52A0\u7C97**\n- \u53CC\u51FB\u6982\u8981\u6587\u5B57\u4FEE\u6539\uFF0C\u53F3\u952E\u6982\u8981\u53EF\u4EE5\u79FB\u9664\uFF1B\u6E05\u7A7A\u6587\u5B57\u4E5F\u7B49\u4E8E\u79FB\u9664\n- \u8F93\u5165\u6982\u8981\u6587\u5B57\u65F6 Shift+Enter \u6362\u884C\uFF1B\u6309 Tab \u5728\u6982\u8981\u540E\u9762\u63A5\u7740\u52A0\u5B50\u4E3B\u9898\uFF08\u6982\u8981\u53D8\u6210\u7B14\u8BB0\u91CC\u5355\u72EC\u7684\u4E00\u884C\uFF09\n- \u62D6\u6982\u8981\u5916\u4FA7\u8FB9\u7F18\u7684\u5C0F\u7AD6\u6761\u6539\u5BBD\u5EA6\uFF0C\u6587\u5B57\u8DDF\u7740\u6362\u884C\uFF1B\u53CC\u51FB\u7AD6\u6761\u6062\u590D\u81EA\u9002\u5E94\n- \u6539\u62EC\u4F4F\u7684\u8303\u56F4\uFF1A\u5355\u51FB\u6982\u8981\u6587\u5B57\uFF0C\u5927\u62EC\u53F7\u4E24\u5934\u51FA\u73B0\u5C0F\u624B\u67C4\uFF0C\u62D6\u5230\u54EA\u4E2A\u5144\u5F1F\u5C31\u62EC\u5230\u54EA\uFF1B\u53F3\u952E\u4E5F\u6709\u300C\u8303\u56F4\u591A\u62EC\u4E00\u4E2A / \u5C11\u62EC\u4E00\u4E2A\u8282\u70B9\u300D\n- \u62EC\u53F7\u4F1A\u62EC\u4F4F\u8FD9\u51E0\u4E2A\u8282\u70B9\u8FDE\u540C\u5B83\u4EEC\u7684\u5206\u652F\uFF0C\u5DE6\u53F3\u5206\u5E03\u65F6\u5DE6\u8FB9\u7684\u671D\u5DE6\uFF0C\u7EC4\u7EC7\u7ED3\u6784\u56FE\u91CC\u753B\u5728\u4E0B\u65B9\n- \u5B58\u6210 `%%summary=2 "\u6587\u5B57"%%`\uFF0C\u5BFC\u51FA\u56FE\u7247\u65F6\u4E00\u8D77\u5E26\u4E0A\n- \u8DE8\u5206\u652F\uFF1A\u9009\u4E2D\u7684\u8282\u70B9\u4E0D\u5728\u540C\u4E00\u4E2A\u7236\u8282\u70B9\u4E0B\u65F6\uFF0C\u52A0\u6210\u4E00\u4E2A\u6982\u8981\uFF0C\u4ECE\u6700\u524D\u9762\u7684\u4E00\u4E2A\u62EC\u5230\u6700\u540E\u9762\u7684\u4E00\u4E2A\uFF0C\u4E2D\u95F4\u7684\u90FD\u62EC\u8FDB\u53BB\uFF1B\u62D6\u4E24\u5934\u7684\u624B\u67C4\u53EF\u4EE5\u6362\u5230\u522B\u7684\u8282\u70B9\u4E0A\u3002\u5B58\u6210\u4E00\u5934\u7684 `summary-to=r1 "\u6587\u5B57"` \u548C\u53E6\u4E00\u5934\u7684 `id=r1`\n\n### \u6807\u6CE8\n%%fold%%\n\n\u6302\u5728\u8282\u70B9\u65C1\u8FB9\u7684\u4E00\u4E2A\u5C0F\u6C14\u6CE1\uFF0C\u76F8\u5F53\u4E8E\u770B\u5F97\u89C1\u7684\u5907\u6CE8\uFF0C\u9002\u5408\u5199\u4E00\u53E5\u63D0\u9192\u3002\n\n- \u53F3\u952E\u8282\u70B9 \u2192 \u6DFB\u52A0\u6807\u6CE8\uFF0C\u76F4\u63A5\u8F93\u5165\uFF1BEnter \u5B8C\u6210\uFF0CShift+Enter \u6362\u884C\uFF0CEsc \u53D6\u6D88 %%callout "\u8FD9\u5C31\u662F\u4E00\u6761\u6807\u6CE8"%%\n- \u6587\u5B57\u652F\u6301\u884C\u5185 Markdown\uFF0C\u53EF\u4EE5\u653E [[\u94FE\u63A5]]\u3001**\u52A0\u7C97**\u3001\u516C\u5F0F\n- \u53CC\u51FB\u6C14\u6CE1\u4FEE\u6539\uFF0C\u53F3\u952E\u6C14\u6CE1\u53EF\u4EE5\u5220\u9664\uFF1B\u6E05\u7A7A\u6587\u5B57\u4E5F\u7B49\u4E8E\u5220\u9664\n- \u91CD\u8981\u7684\u6807\u6CE8\u53EF\u4EE5\u4E0A\u8272\uFF1A\u53F3\u952E\u6C14\u6CE1 \u2192 \u6807\u6CE8\u989C\u8272 %%callout "\u8FD9\u6761\u662F\u9EC4\u8272\u7684" cc=yellow%%\n- \u6C14\u6CE1\u6392\u5728\u8282\u70B9\u4E0A\u65B9\u5E76\u8BA9\u51FA\u4F4D\u7F6E\uFF0C\u4E0D\u4F1A\u538B\u5230\u522B\u7684\u8282\u70B9\uFF1B\u7EC4\u7EC7\u7ED3\u6784\u56FE\u91CC\u653E\u5728\u8282\u70B9\u53F3\u8FB9\n- \u6807\u6CE8\u4E00\u591A\u5ACC\u4E71\uFF1A\u70B9\u5DE5\u5177\u680F\u7684\u6C14\u6CE1\u6309\u94AE\u6574\u4F53\u9690\u85CF\uFF0C\u8282\u70B9\u4E0A\u7559\u4E2A\u5C0F\u56FE\u6807\uFF0C\u70B9\u4E00\u4E0B\u4E34\u65F6\u770B\u90A3\u4E00\u6761\uFF1B\u6BCF\u4E2A\u6587\u4EF6\u8BB0\u4F4F\u5404\u81EA\u7684\u663E\u793A / \u9690\u85CF\n- \u5B58\u6210 `%%callout "\u7B2C\u4E00\u884C<br>\u7B2C\u4E8C\u884C"%%`\uFF0C\u5BFC\u51FA\u56FE\u7247\u65F6\u663E\u793A\u4E2D\u7684\u6807\u6CE8\u4E00\u8D77\u5E26\u4E0A\uFF1B.xmind \u91CC\u7684\u6807\u6CE8\u4E5F\u80FD\u5BFC\u5165\n\n### \u8282\u70B9\u5BBD\u5EA6\n%%fold%%\n\n- \u9009\u4E2D\u8282\u70B9\uFF0C\u62D6\u5B83\u5916\u4FA7\u8FB9\u7F18\u7684\u5C0F\u7AD6\u6761\u6539\u5BBD\u5EA6\uFF0C\u6587\u5B57\u8DDF\u7740\u6362\u884C\uFF1B\u62D6\u5230\u753B\u5E03\u8FB9\u7F18\u4F1A\u81EA\u52A8\u8DDF\u7740\u6EDA\n- \u53CC\u51FB\u7AD6\u6761\u6216\u53F3\u952E **\u6062\u590D\u81EA\u52A8\u5BBD\u5EA6** \u8FD8\u539F\n- \u5B58\u6210 `%%w=240%%`\uFF0C\u4E2D\u5FC3\u4E3B\u9898\u300CMind Map \u4F7F\u7528\u6307\u5357\u300D\u5C31\u8BBE\u4E86\u5BBD\u5EA6\n\n### \u4EFB\u52A1\u590D\u9009\u6846\n%%fold%%\n\n- [ ] \u8FD8\u6CA1\u505A\u7684\u4E8B\n- [x] \u5DF2\u7ECF\u505A\u5B8C\u7684\u4E8B\n- [ ] \u70B9\u4E00\u4E0B\u65B9\u6846\u5728\u300C\u672A\u5B8C\u6210 \u2192 \u5B8C\u6210 \u2192 \u53BB\u6389\u300D\u4E4B\u95F4\u5207\u6362\n\n### \u6807\u7B7E\u4E0E\u516C\u5F0F\n\n- \u5199 `#\u6807\u7B7E` \u4F1A\u6E32\u67D3\u6210\u6807\u7B7E\u6837\u5F0F\uFF0C\u70B9\u51FB\u6253\u5F00\u5168\u5C40\u641C\u7D22 #\u8111\u56FE/\u793A\u4F8B\n- \u5199 `$E = mc^2$` \u6E32\u67D3\u6210\u516C\u5F0F\uFF1A$E = mc^2$\n- \u4E24\u5BF9 `$$` \u6309\u5C55\u793A\u6837\u5F0F\u6392\uFF0C\u5927\u4E00\u53F7\uFF1A$$\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}$$\n- \u591A\u884C\u516C\u5F0F\u7528 aligned \u73AF\u5883\uFF1A$\\begin{aligned} a &= b + c \\\\ d &= e \\end{aligned}$\n- \u66F4\u957F\u7684\u516C\u5F0F\u5199\u8FDB\u5907\u6CE8\u91CC\uFF0C\u7528 `$$` \u5757\uFF0C\u8DDF\u666E\u901A\u7B14\u8BB0\u4E00\u6837\n- \u52A0\u7C97 **\u50CF\u8FD9\u6837**\uFF0C\u659C\u4F53 *\u50CF\u8FD9\u6837*\uFF0C\u2318B / \u2318I \u5BF9\u6574\u4E2A\u8282\u70B9\u751F\u6548\n\n### \u56FE\u7247\n%%fold%%\n\n- \u62D6\u4E00\u5F20\u56FE\u7247\u8FDB\u753B\u5E03\uFF0C\u6216\u8005\u76F4\u63A5 \u2318V \u7C98\u8D34\uFF0C\u4F1A\u5B58\u8FDB\u9644\u4EF6\u76EE\u5F55\u5E76\u751F\u6210\u56FE\u7247\u8282\u70B9\n- \u56FE\u7247\u8282\u70B9\u53F3\u952E\u9009\u300C\u590D\u5236\u56FE\u7247\u300D\uFF0C\u628A\u56FE\u7247\u672C\u8EAB\u590D\u5236\u51FA\u53BB\uFF0C\u53EF\u4EE5\u7C98\u5230\u5176\u4ED6\u8F6F\u4EF6\u91CC\n- \u8BED\u6CD5\u5C31\u662F Obsidian \u81EA\u5DF1\u7684 `![[\u56FE\u7247.png|160]]`\uFF0C\u7AD6\u7EBF\u540E\u9762\u662F\u5BBD\u5EA6\n- \u9009\u4E2D\u56FE\u7247\u8282\u70B9\uFF0C\u53F3\u4E0B\u89D2\u6709\u4E2A\u624B\u67C4\uFF0C**\u62D6\u52A8\u6539\u5927\u5C0F**\uFF0C\u53CC\u51FB\u624B\u67C4\u6062\u590D\u539F\u59CB\u5C3A\u5BF8\n- **\u53CC\u51FB\u56FE\u7247\u770B\u5927\u56FE**\uFF0C\u6EDA\u8F6E\u6216\u53CC\u6307\u7F29\u653E\uFF0C\u6309\u4F4F\u62D6\u52A8\uFF0C\u70B9\u7A7A\u767D\u5904\u3001\u53F3\u4E0A\u89D2\u7684 \xD7 \u6216\u6309 Esc \u5173\u95ED\uFF1B\u53CC\u51FB\u8282\u70B9\u7684\u6587\u5B57\u90E8\u5206\u8FD8\u662F\u7F16\u8F91\n- \u7F51\u56FE\u4E5F\u80FD\u76F4\u63A5\u5F15\uFF1A![Obsidian|120](https://obsidian.md/images/obsidian-logo-gradient.svg)\n\n### \u89C6\u9891\u5D4C\u5165\n%%fold%%\n\n\u4ECE B \u7AD9\u3001YouTube \u90A3\u91CC\u590D\u5236\u7684 `<iframe \u2026>` \u5D4C\u5165\u4EE3\u7801\uFF0C\u76F4\u63A5\u7C98\u8FDB\u8282\u70B9\u5C31\u6E32\u67D3\u6210\u64AD\u653E\u5668\u3002\n\n- <iframe width="278" height="157" src="https://player.bilibili.com/player.html?bvid=BV1WAuG6wEWZ&page=1&high_quality=1&danmaku=0" title="Bilibili video player" frameborder="0" allowfullscreen></iframe>\n- \u53EA\u8BA4 iframe \u8FD9\u4E00\u4E2A\u6807\u7B7E\uFF0C`src` \u5FC5\u987B\u662F http(s)\uFF1B`javascript:` \u548C\u522B\u7684\u6807\u7B7E\u4E00\u5F8B\u5F53\u666E\u901A\u6587\u5B57\u663E\u793A\n- \u5BBD\u9AD8\u53D6\u4EE3\u7801\u91CC\u7684 width / height\uFF0C\u94B3\u5728 80\u20131200 \u4E4B\u95F4\n- \u64AD\u653E\u5668\u4E0A\u76D6\u4E86\u4E00\u5C42\u6321\u677F\uFF1A\u5355\u51FB\u53EA\u662F\u9009\u4E2D\u8282\u70B9\uFF0C\u6FC0\u6D3B\u4E4B\u540E\u624D\u80FD\u64AD\u653E\u3001\u624D\u70B9\u5F97\u5230\u300C\u8FDB\u5165 B \u7AD9\u300D\u90A3\u79CD\u8DF3\u8F6C\u6309\u94AE\n- \u4E24\u79CD\u6FC0\u6D3B\u65B9\u5F0F\uFF1A**\u53CC\u51FB\u753B\u9762**\uFF0C\u6216\u8005\u70B9\u53F3\u4E0B\u89D2\u6D6E\u51FA\u6765\u7684**\u300C\u6FC0\u6D3B\u300D\u6309\u94AE**\uFF08\u9F20\u6807\u60AC\u505C\u65F6\u51FA\u73B0\uFF0C\u8282\u70B9\u9009\u4E2D\u65F6\u5E38\u9A7B\uFF09\n- \u6FC0\u6D3B\u7684\u8282\u70B9\u5E26\u4E00\u5708\u865A\u7EBF\uFF1B\u70B9\u753B\u5E03\u7A7A\u767D\u5904\u6216\u9009\u522B\u7684\u8282\u70B9\u5C31\u81EA\u52A8\u6536\u56DE\u6321\u677F\n- \u9009\u4E2D\u540E\u53F3\u4E0B\u89D2\u6709\u624B\u67C4\uFF0C**\u62D6\u52A8\u6539\u5927\u5C0F**\uFF08\u9ED8\u8BA4\u9501 16:9\uFF0C\u6309\u4F4F Shift \u5355\u72EC\u62C9\u9AD8\u5EA6\uFF09\uFF0C\u53CC\u51FB\u6062\u590D 560\xD7315\n- \u9ED8\u8BA4**\u4E0D\u81EA\u52A8\u64AD\u653E**\uFF0C\u5C55\u5F00\u4E5F\u53EA\u662F\u628A\u64AD\u653E\u5668\u6446\u5728\u90A3\u513F\uFF0C\u60F3\u770B\u70B9\u4E00\u4E0B\n- \u771F\u8981\u5B83\u81EA\u5DF1\u64AD\uFF0C\u5728\u5730\u5740\u91CC\u5199 `autoplay=1`\n- \u6298\u53E0\u7740\u7684\u5206\u652F\u6839\u672C\u4E0D\u52A0\u8F7D\uFF0C\u5C55\u5F00\u624D\u5EFA iframe\n- \u5907\u6CE8\u91CC\u4E5F\u80FD\u653E\uFF0C\u90A3\u6761\u8DEF\u8D70 Obsidian \u81EA\u5DF1\u7684\u6E32\u67D3\u5668\uFF0C\u70B9\u5F00 \u2261 \u624D\u52A0\u8F7D\n\n### \u94FE\u63A5\u5230\u7B14\u8BB0\n%%fold%%\n\n- \u7F16\u8F91\u65F6\u76F4\u63A5\u6253 `[[`\uFF08\u4E2D\u6587\u8F93\u5165\u6CD5\u6253 `\u3010\u3010` \u4E5F\u884C\uFF09\uFF0C\u5F39\u51FA\u6587\u4EF6\u5217\u8868\uFF0C\u56DE\u8F66\u63D2\u5165\n- \u6253 `[[#` \u5217\u51FA\u5F53\u524D\u7B14\u8BB0\u7684\u6807\u9898\uFF0C\u6253 `[[\u7B14\u8BB0#` \u5217\u51FA\u90A3\u7BC7\u7B14\u8BB0\u7684\u6807\u9898\n- \u5148\u9009\u4E2D\u6587\u5B57\u518D\u6253 `\u3010`\uFF0C\u5305\u6210\u3010\u6587\u5B57\u3011\uFF1B\u518D\u6253\u4E00\u6B21\u53D8\u6210 `[[\u6587\u5B57]]` \u94FE\u63A5\n- \u2318K \u6216\u5DE5\u5177\u680F\u7684\u94FE\u63A5\u6309\u94AE\uFF0C\u641C\u4E00\u7BC7\u5DF2\u6709\u7B14\u8BB0\u6302\u4E0A\u53BB\n- \u641C\u4E0D\u5230\u5C31\u76F4\u63A5\u6309\u8FD9\u4E2A\u540D\u5B57\u65B0\u5EFA\u4E00\u7BC7\uFF0C\u5E76\u5728\u53F3\u4FA7\u5206\u680F\u6253\u5F00\n- \u6302\u4E0A\u4E4B\u540E\u6807\u7B7E\u53D8\u6210 `[[\u7B14\u8BB0\u540D|\u539F\u6765\u7684\u6587\u5B57]]`\uFF0C\u6309\u4F4F \u2318 \u60AC\u505C\u6709\u9884\u89C8\n- \u4ECE\u6587\u4EF6\u5217\u8868\u628A\u7B14\u8BB0\u62D6\u5230\u8282\u70B9\u4E0A\uFF0C\u4E5F\u4F1A\u53D8\u6210\u4E00\u4E2A\u94FE\u63A5\u5B50\u8282\u70B9\n- \u5C31\u50CF\u8FD9\u4E00\u4E2A \u2192 [[\u8111\u56FE\u4EE3\u7801\u5757\u5D4C\u5165\u793A\u4F8B|\u4E00\u7BC7\u5E26\u5D4C\u5165\u8111\u56FE\u7684\u7B14\u8BB0]]\uFF0C\u6309\u4F4F \u2318 \u60AC\u505C\u80FD\u9884\u89C8\n- \u5916\u90E8\u7F51\u5740\u5199\u6210 Markdown \u94FE\u63A5\u5C31\u884C\uFF0C\u6BD4\u5982 [Obsidian \u5B98\u7F51](https://obsidian.md)\uFF0C\u70B9\u51FB\u7528\u6D4F\u89C8\u5668\u6253\u5F00\n- \u76F4\u63A5\u7C98\u4E00\u4E2A\u88F8\u7F51\u5740\u4E5F\u4F1A\u81EA\u52A8\u6210\u94FE\uFF0C\u53E5\u5C3E\u7684\u6807\u70B9\u4E0D\u4F1A\u88AB\u5403\u8FDB\u53BB\n- \u5B98\u7F51\u662F https://obsidian.md \u53EF\u4EE5\u70B9\n\n### \u590D\u5236\u8282\u70B9\u94FE\u63A5\n%%fold%%\n\n- \u6807\u9898\u8282\u70B9\u7ED9 `[[\u7B14\u8BB0#\u6807\u9898]]`\n- \u5217\u8868\u8282\u70B9\u81EA\u52A8\u8865\u4E00\u4E2A\u5757 id\uFF0C\u7ED9 `[[\u7B14\u8BB0#^id]]`\n- \u522B\u7684\u7B14\u8BB0\u91CC\u53EF\u4EE5\u76F4\u63A5\u5F15\u7528\u8111\u56FE\u91CC\u7684\u67D0\u4E00\u4E2A\u8282\u70B9\n\n## \u770B\u56FE\u4E0E\u627E\u4E1C\u897F\n%%teal%%\n\n### \u7F29\u653E\u5E73\u79FB\n%%fold%%\n\n- \u6EDA\u8F6E / \u62D6\u7A7A\u767D\u5904 = \u5E73\u79FB\n- \u2318+\u6EDA\u8F6E / \u53CC\u6307\u634F\u5408 / \u2318= \u2318- = \u7F29\u653E\n- \u4E60\u60EF XMind \u7684\u8BDD\uFF0C\u8BBE\u7F6E\u91CC\u628A\u300C\u9F20\u6807\u6EDA\u8F6E\u300D\u6539\u6210\u7F29\u653E\uFF0CShift+\u6EDA\u8F6E\u5E73\u79FB\n- \u23180 \u9002\u5E94\u753B\u5E03\uFF0C\u2318\u21E70 \u7F29\u653E\u5230\u9009\u4E2D\u7684\u5206\u652F\uFF0C\u70B9\u5DE5\u5177\u680F\u7684\u767E\u5206\u6BD4\u56DE\u5230 100%\n\n### \u6298\u53E0\n%%fold%%\n\n- \u8282\u70B9\u53F3\u8FB9\u7684\u5C0F\u5706\u70B9\uFF0C\u6216\u8005\u6309 `/`\n- \u6570\u5B57\u952E 1\u20139\uFF1A\u9009\u4E2D\u8282\u70B9\u5F80\u4E0B\u53EA\u663E\u793A N \u5C42\uFF0C0 \u628A\u8FD9\u4E00\u652F\u5168\u90E8\u5C55\u5F00\uFF0C\u5176\u4ED6\u5206\u652F\u4E0D\u52A8\uFF1B\u9009\u4E2D\u4E2D\u5FC3\u4E3B\u9898\u65F6\u4F5C\u7528\u4E8E\u6574\u5F20\u56FE\u5E76\u9002\u5E94\u753B\u5E03\n- \u5DE5\u5177\u680F\u5C42\u7EA7\u6309\u94AE\uFF1A\u5C55\u5F00\u5168\u90E8\u3001\u53EA\u663E\u793A\u4E3B\u4E3B\u9898\u3001\u663E\u793A\u5230\u7B2C 2 / 3 \u5C42\n- \u6298\u53E0\u72B6\u6001\u5B58\u5728\u6587\u4EF6\u91CC\uFF08`%%fold%%`\uFF09\uFF0C\u4E0B\u6B21\u6253\u5F00\u8FD8\u662F\u8FD9\u6837\n\n### \u805A\u7126\u5206\u652F\n%%fold%%\n\n- \u53F3\u952E \u2192 **\u805A\u7126\u6B64\u5206\u652F**\uFF0C\u628A\u8FD9\u4E00\u652F\u5F53\u6210\u6839\u5355\u72EC\u770B\n- \u9876\u90E8\u51FA\u73B0\u9762\u5305\u5C51\uFF0C\u70B9\u4E00\u4E0B\u56DE\u5230\u5168\u56FE\u6216\u4EFB\u610F\u4E00\u5C42\u7956\u5148\n- Esc \u4E5F\u80FD\u9000\u51FA\n\n### \u641C\u7D22\n%%fold%%\n\n- \u2318F \u6253\u5F00\u641C\u7D22\u6846\n- \u5339\u914D\u7684\u8282\u70B9\u9AD8\u4EAE\uFF0CEnter / Shift+Enter \u5728\u7ED3\u679C\u4E4B\u95F4\u8DF3\n- \u6298\u53E0\u7740\u7684\u7956\u5148\u4F1A\u81EA\u52A8\u5C55\u5F00\uFF0C\u8DF3\u5230\u54EA\u91CC\u5C31\u5C45\u4E2D\u5230\u54EA\u91CC\n\n### \u5927\u7EB2\u9762\u677F\n%%fold%%\n\n- \u5DE5\u5177\u680F\u6700\u5DE6\u8FB9\u7684\u6309\u94AE\uFF0C\u6216\u547D\u4EE4**\u5207\u6362\u5927\u7EB2\u9762\u677F**\n- \u5DE6\u4FA7\u51FA\u73B0\u6811\u5F62\u5217\u8868\uFF0C\u548C\u753B\u5E03\u53CC\u5411\u8054\u52A8\n- \u5728\u5927\u7EB2\u91CC\u5C31\u80FD\u6539\u540D\u5B57\u3001\u8C03\u5C42\u7EA7\n\n### \u9501\u5B9A\u7F16\u8F91\n%%fold%%\n\n- \u5DE5\u5177\u680F\u5927\u7EB2\u65C1\u8FB9\u7684\u9501\u6309\u94AE\uFF0C\u6216\u547D\u4EE4**\u9501\u5B9A / \u89E3\u9501\u7F16\u8F91**\n- \u9501\u4E0A\u540E\u53EA\u80FD\u770B\uFF1A\u7F29\u653E\u3001\u5E73\u79FB\u3001\u6298\u53E0\u3001\u641C\u7D22\u7167\u5E38\uFF0C\u62D6\u753B\u5E03\u4E0D\u4F1A\u8BEF\u78B0\u8282\u70B9\n- \u6309\u6587\u4EF6\u8BB0\u4F4F\uFF0C\u4E0D\u5199\u8FDB\u7B14\u8BB0\n\n### \u80CC\u8BF5\u6A21\u5F0F\n%%fold%%\n\n\u628A\u8111\u56FE\u5F53\u590D\u4E60\u5361\u7528\uFF1A\u5DE5\u5177\u680F\u7684\u773C\u775B\u6309\u94AE\uFF0C\u6216\u547D\u4EE4**\u5207\u6362\u80CC\u8BF5\u6A21\u5F0F**\u3002\u53EA\u6539\u663E\u793A\uFF0C\u4E0D\u5199\u8FDB\u6587\u4EF6\u3002\n\n- \u586B\u7A7A\uFF1A\u8282\u70B9\u91CC\u7528 ==\u9AD8\u4EAE== \u6807\u51FA\u8981\u80CC\u7684\u8BCD\uFF0C\u80CC\u8BF5\u6A21\u5F0F\u4E0B\u906E\u6210\u6A2A\u7EBF\uFF0C\u70B9\u4E00\u4E0B\u63ED\u5F00\u3001\u518D\u70B9\u76D6\u56DE\n- \u9009\u62E9\u9898\uFF1A\u9898\u76EE\u7684\u5B50\u8282\u70B9\u5199\u6210 `[x] \u6B63\u786E\u9009\u9879`\u3001`[ ] \u9519\u8BEF\u9009\u9879`\uFF0C\u80CC\u8BF5\u6A21\u5F0F\u4E0B\u5168\u90FD\u663E\u793A\u6210\u6CA1\u52FE\uFF0C\u70B9\u9898\u76EE\u63ED\u6653\uFF1A\u5BF9\u7684\u53D8\u7EFF\u3001\u9519\u7684\u53D8\u6DE1\n- \u6B63\u786E\u9009\u9879\u6709\u4E24\u4E2A\u4EE5\u4E0A\u7684\u9898\u76EE\u81EA\u52A8\u6807\u300C\u591A\u9009\u300D\n- \u7B54\u6848\uFF1A\u7ED9\u8282\u70B9\u52A0\u4E0A \u{1F648} \u6807\u8BB0\uFF08\u6807\u8BB0\u9762\u677F\u7684\u300C\u80CC\u8BF5\u300D\u7EC4\uFF09\uFF0C\u80CC\u8BF5\u6A21\u5F0F\u4E0B\u8FDE\u540C\u5B50\u8282\u70B9\u4E00\u8D77\u906E\u4F4F\uFF0C\u56FE\u7247\u4E5F\u906E\uFF0C\u70B9\u4E00\u4E0B\u63ED\u5F00\u3001\u518D\u70B9\u76D6\u56DE\u3002\u622A\u56FE\u9898\u5C31\u628A\u9898\u76EE\u56FE\u7247\u548C\u5E26 \u{1F648} \u7684\u7B54\u6848\u56FE\u7247\u5206\u6210\u4E0A\u4E0B\u4E24\u4E2A\u8282\u70B9\n\n## \u6362\u4E2A\u6837\u5B50\n%%orange%%\n\n### \u4E03\u4E2A\u4E3B\u9898\n%%fold%%\n\n\u5DE5\u5177\u680F\u7684\u8C03\u8272\u76D8\u6309\u94AE\u5207\u6362\u3002\u5207\u5B8C\u4F1A\u5199\u8FDB frontmatter \u7684 `mindmap-theme`\uFF0C\u8FD9\u4E00\u7BC7\u5C31\u56FA\u5B9A\u7528\u5B83\u3002\n\n- \u96EA\u677E \xB7 \u6DF1\u8272\u4E2D\u5FC3\uFF0C\u7070\u5E95\u8282\u70B9\uFF08\u9ED8\u8BA4\uFF09\n- \u5F69\u8679 \xB7 \u5206\u652F\u5404\u4E00\u8272\uFF0C\u66F2\u7EBF\n- \u5546\u52A1 \xB7 \u84DD\u8272\u7CFB\uFF0C\u76F4\u89D2\u6298\u7EBF\n- \u6696\u9633 \xB7 \u6A59\u8C03\uFF0C\u5927\u5706\u89D2\u66F2\u7EBF\n- \u6781\u7B80 \xB7 \u9ED1\u767D\u63CF\u8FB9\uFF0C\u7EC6\u7EBF\n- \u7EBF\u6761 \xB7 \u7EAF\u6587\u5B57\u8282\u70B9\uFF0C\u7EC6\u6298\u7EBF\n- \u68EE\u6797 \xB7 \u7EFF\u8C03\u5206\u652F\uFF0C\u66F2\u7EBF\n\n### \u81EA\u5B9A\u4E49\u4E3B\u9898\n%%fold%%\n\n\u8BBE\u7F6E \u2192 \u81EA\u5B9A\u4E49\u4E3B\u9898 \u2192 \u65B0\u5EFA\uFF0C\u9009\u4E00\u4E2A\u5185\u7F6E\u4E3B\u9898\u5F53\u8D77\u70B9\uFF0C\u53F3\u8FB9\u5B9E\u65F6\u9884\u89C8\u3002\n\n- \u6309 4 \u6863\u5C42\u7EA7\u6539\uFF1A\u4E2D\u5FC3\u4E3B\u9898 \xB7 \u4E3B\u4E3B\u9898 \xB7 \u5B50\u4E3B\u9898 \xB7 \u7B2C 3 \u5C42\u53CA\u4EE5\u4E0B\n- \u6BCF\u6863\u53EF\u6539\u5B57\u53F7\u3001\u7C97\u4F53\u659C\u4F53\u3001\u6587\u5B57\u8272\u3001\u80CC\u666F\u6216\u4E0B\u5212\u7EBF\u3001\u5706\u89D2\u3001\u8FB9\u6846\u3001\u6700\u5927\u5BBD\u5EA6\uFF08\u53EF\u9009\u540C\u5C42\u5BBD\u5EA6\u5BF9\u9F50\uFF09\u3001\u8FDE\u7EBF\u989C\u8272\u7C97\u7EC6\n- \u6574\u4F53\u53EF\u6539\u8FDE\u7EBF\u7C7B\u578B\u3001\u62D0\u89D2\u3001\u865A\u7EBF\u3001\u5206\u652F\u5404\u4E00\u8272\u3001\u95F4\u8DDD\n- \u6DF1\u8272\u914D\u8272\u81EA\u52A8\u63A8\u7B97\uFF1B\u4FDD\u5B58\u540E\u5728\u8C03\u8272\u76D8\u83DC\u5355\u91CC\u9009\u7528\n\n### \u95F4\u8DDD\u548C\u5B57\u53F7\n%%fold%%\n\n- \u8BBE\u7F6E\u91CC\u7684\u300C\u8282\u70B9\u95F4\u8DDD\u300D\u300C\u8282\u70B9\u5B57\u53F7\u300D\uFF0C\u6309\u767E\u5206\u6BD4\u8C03\u6574\u6240\u6709\u4E3B\u9898\n- 100% \u662F\u4E3B\u9898\u539F\u6837\uFF0C\u8C03\u5C0F\u4E00\u70B9\u4E00\u5C4F\u80FD\u770B\u5230\u66F4\u591A\n\n### \u8FDE\u7EBF\u6837\u5F0F\n%%fold%%\n\n\u5DE5\u5177\u680F\u8C03\u8272\u76D8\u65C1\u8FB9\u7684\u8FDE\u7EBF\u6309\u94AE\uFF0C\u548C\u4E3B\u9898\u914D\u8272\u5206\u5F00\u9009\uFF0C\u5199\u8FDB `mindmap-edge` / `mindmap-edge-dash` / `mindmap-edge-corner`\u3002\n\n- \u8DDF\u968F\u4E3B\u9898 \xB7 \u66F2\u7EBF \xB7 \u76F4\u89D2\u6298\u7EBF \xB7 \u76F4\u7EBF\n- \u865A\u7EBF\u5F00\u5173\n- \u5706\u89D2\u62D0\u89D2\u5F00\u5173\uFF1A\u5173\u6389\u5C31\u662F\u5C16\u89D2\n\n### \u56DB\u79CD\u7ED3\u6784\n%%fold%%\n\n\u5DE5\u5177\u680F\u7684\u7ED3\u6784\u6309\u94AE\u5207\u6362\uFF0C\u5199\u8FDB `mindmap-structure`\u3002\n\n- \u903B\u8F91\u56FE\uFF08\u5411\u53F3\uFF09\xB7 \u5168\u90E8\u5F80\u53F3\u94FA\u5F00\n- \u601D\u7EF4\u5BFC\u56FE\uFF08\u5DE6\u53F3\u5206\u5E03\uFF09\xB7 \u4E2D\u5FC3\u5728\u4E2D\u95F4\uFF0C\u5DE6\u53F3\u5404\u4E00\u534A \u2190 \u8FD9\u5F20\u56FE\u7528\u7684\u5C31\u662F\u5B83\n- \u7EC4\u7EC7\u7ED3\u6784\u56FE\uFF08\u5411\u4E0B\uFF09\xB7 \u81EA\u4E0A\u800C\u4E0B\uFF0C\u50CF\u7EC4\u7EC7\u67B6\u6784\n- \u6811\u5F62\u56FE \xB7 \u7F29\u8FDB\u5F0F\uFF0C\u50CF\u6587\u4EF6\u6811\n\n### \u5DE5\u5177\u680F\u4F4D\u7F6E\n%%fold%%\n\n- \u4E0A\u65B9 / \u4E0B\u65B9\u662F\u6C34\u5E73\u6761\uFF0C\u5DE6\u4FA7 / \u53F3\u4FA7\u662F\u5782\u76F4\u6761\n- \u8BBE\u7F6E\u91CC\u6539\uFF0C\u6216\u8005\u76F4\u63A5\u5728\u5DE5\u5177\u680F\u4E0A\u53F3\u952E\n\n## Markdown \u5C31\u662F\u6570\u636E\n%%gray%%\n\n### \u6620\u5C04\u89C4\u5219\n%%fold%%\n\n\u9ED8\u8BA4\u524D\u4E09\u7EA7\u7528\u6807\u9898\uFF0C\u518D\u5F80\u4E0B\u7528\u5217\u8868\uFF0C\u53EF\u4EE5\u5728\u8BBE\u7F6E\u91CC\u6539\u3002\n\n- `# \u4E00\u7EA7\u6807\u9898` \u2192 \u4E2D\u5FC3\u4E3B\u9898\uFF08\u6CA1\u6709\u5C31\u7528\u6587\u4EF6\u540D\uFF09\n- `## \uFF5E ###### \u6807\u9898` \u2192 \u5404\u7EA7\u8282\u70B9\n- `- \u5217\u8868\u9879`\uFF08\u7F29\u8FDB\u5D4C\u5957\uFF09\u2192 \u66F4\u6DF1\u7684\u5C42\u7EA7\n- \u8282\u70B9\u4E0B\u9762\u7684\u6BB5\u843D \u2192 \u5907\u6CE8\n- \u5728\u8111\u56FE\u91CC\u6539\u4E86\u4EC0\u4E48\u5C31\u53EA\u5199\u56DE\u90A3\u51E0\u884C\uFF0C\u7A7A\u884C\u3001\u7F29\u8FDB\u3001\u5217\u8868\u7B26\u53F7\u8FD9\u4E9B\u539F\u6837\u4E0D\u52A8\n\n### \u85CF\u5728\u6CE8\u91CA\u91CC\u7684\u4E1C\u897F\n%%fold%%\n\n\u7528\u7684\u662F Obsidian \u7684 `%%\u6CE8\u91CA%%` \u8BED\u6CD5\uFF0C\u9605\u8BFB\u6A21\u5F0F\u548C\u522B\u7684\u7F16\u8F91\u5668\u91CC\u90FD\u770B\u4E0D\u89C1\uFF0C\u4E0D\u4F1A\u6C61\u67D3\u6B63\u6587\u3002\n\n- \u989C\u8272\uFF1A`%%green%%` \u6216 `%%#a3e5a2%%`\n- \u6298\u53E0\uFF1A`%%fold%%`\n- \u8282\u70B9\u5BBD\u5EA6\uFF1A`%%w=240%%`\n- \u6587\u5B57\u5927\u5C0F\uFF1A`%%fs=1.15%%`\uFF0C\u662F\u4E3B\u9898\u5B57\u53F7\u7684\u500D\u6570\n- \u5DE6\u53F3\u5206\u5E03\u91CC\u56FA\u5B9A\u5728\u54EA\u8FB9\uFF1A`%%left%%` / `%%right%%`\n- \u5916\u6846\uFF1A`%%box%%`\u3001`%%box=3 "\u6807\u9898"%%`\n- \u6982\u8981\uFF1A`%%summary%%`\u3001`%%summary=3 "\u6587\u5B57"%%`\n- \u6807\u6CE8\uFF1A`%%callout "\u6587\u5B57"%%`\uFF0C\u6362\u884C\u5199\u6210 `<br>`\uFF0C`cc=yellow` \u662F\u6C14\u6CE1\u989C\u8272\n- \u81EA\u7531\u4E3B\u9898\uFF1A`%%float x=320 y=-80%%`\uFF08\u53EA\u8BA4\u4E2D\u5FC3\u4E3B\u9898\u4E0B\u7684\uFF09\n- \u51E0\u4E2A\u4E00\u8D77\u5199\u5C31 `%%green fold w=240%%`\n\n### \u4E3A\u4EC0\u4E48\u8FD9\u4E48\u8BBE\u8BA1\n%%fold%%\n\n- \u8111\u56FE\u89C6\u56FE\u53EA\u662F\u540C\u4E00\u4E2A `.md` \u7684\u53E6\u4E00\u4E2A\u7F16\u8F91\u5668\uFF0C\u6CA1\u6709\u79C1\u6709\u683C\u5F0F\n- \u63D2\u4EF6\u54EA\u5929\u4E0D\u7528\u4E86\uFF0C\u7B14\u8BB0\u8FD8\u662F\u597D\u597D\u7684 Markdown\n- \u53CC\u94FE\u3001\u6807\u7B7E\u3001\u641C\u7D22\u3001\u540C\u6B65\u3001\u7248\u672C\u7BA1\u7406\u5168\u90FD\u7167\u5E38\n- XMind \u5BFC\u51FA\u7684 Markdown \u5C31\u662F\u8FD9\u5957\u5C42\u7EA7\uFF0C\u53EF\u4EE5\u76F4\u63A5\u6253\u5F00\uFF1B\u53CD\u8FC7\u6765\u4E5F\u80FD\u88AB XMind \u5BFC\u5165\n\n## \u8FDB\u51FA\u4E0E\u5D4C\u5165\n%%pink%%\n\n### \u5BFC\u51FA\n%%fold%%\n\n- \u5BFC\u51FA\u4E3A PNG \xB7 \u4E24\u500D\u5206\u8FA8\u7387\uFF0C\u5B57\u4F53\u5185\u5D4C\uFF0C\u548C\u5C4F\u5E55\u4E0A\u4E00\u6A21\u4E00\u6837\n- \u5BFC\u51FA\u4E3A SVG \xB7 \u77E2\u91CF\uFF0C\u653E\u591A\u5927\u90FD\u6E05\u695A\n- \u590D\u5236\u4E3A\u56FE\u7247 \xB7 \u76F4\u63A5\u7C98\u5230\u522B\u7684\u5730\u65B9\n\n### \u6253\u5F00 .xmind\n%%fold%%\n\n- `.xmind` \u6587\u4EF6\u653E\u8FDB vault \u5C31\u80FD\u76F4\u63A5\u6253\u5F00\uFF0C\u53EA\u8BFB\u6E32\u67D3\n- \u591A\u4E2A\u5DE5\u4F5C\u8868\u53EF\u4EE5\u5207\u6362\n- \u53F3\u4E0A\u89D2\u4E00\u952E**\u8F6C\u6362\u4E3A Markdown \u7B14\u8BB0**\uFF0C\u8F6C\u5B8C\u5C31\u80FD\u7F16\u8F91\n- XMind Zen / 2020 \u4E4B\u540E\u7684 content.json \u548C XMind 8 \u7684 content.xml \u90FD\u8BA4\n- \u5916\u6846\u3001\u6982\u8981\u3001\u6807\u6CE8\u548C\u4E2D\u5FC3\u4E3B\u9898\u4E0B\u7684\u81EA\u7531\u4E3B\u9898\u4F1A\u4E00\u8D77\u8F6C\u8FC7\u6765\uFF1B\u8054\u7CFB\u7EBF\u3001\u6982\u8981\u4E0B\u9762\u6302\u7684\u5B50\u4E3B\u9898\u3001\u8BC4\u8BBA\u6682\u4E0D\u652F\u6301\uFF0C\u53F3\u4E0A\u89D2\u4F1A\u63D0\u793A\u4E22\u4E86\u51E0\u9879\n\n### \u4EE3\u7801\u5757\u5D4C\u5165\n\n\u5728\u4EFB\u4F55\u666E\u901A\u7B14\u8BB0\u91CC\u5199\u4E00\u4E2A mindmap \u4EE3\u7801\u5757\uFF0C\u5757\u91CC\u653E\u540C\u6837\u7684 Markdown\uFF0C\u9605\u8BFB\u6A21\u5F0F\u548C\u5B9E\u65F6\u9884\u89C8\u90FD\u4F1A\u6E32\u67D3\u6210\u4E00\u5F20\u5C0F\u56FE\u3002\n\n- \u4EE3\u7801\u5757\u540D\u5199\u6210 gogoga-mindmap \u4E5F\u884C\uFF1B\u540C\u65F6\u88C5\u4E86 Markmind \u7684\u8BDD\uFF0C\u53EF\u4EE5\u5728\u8BBE\u7F6E\u91CC\u5173\u6389\u300C\u6E32\u67D3 ```mindmap \u4EE3\u7801\u5757\u300D\uFF0C\u628A mindmap \u8BA9\u7ED9\u5B83\n- \u9ED8\u8BA4\u53EA\u8BFB\uFF0C\u70B9\u94C5\u7B14\u6216\u53CC\u51FB\u8282\u70B9\u8FDB\u5165\u7F16\u8F91\n- \u6539\u52A8\u76F4\u63A5\u5199\u56DE\u8FD9\u4E2A\u4EE3\u7801\u5757\n- \u64A4\u9500\u91CD\u505A\u53EA\u4F5C\u7528\u5728\u5757\u91CC\uFF0C\u4E0D\u4F1A\u6CE2\u53CA\u6574\u7BC7\u7B14\u8BB0\n- \u9AD8\u5EA6\u6309\u5185\u5BB9\u81EA\u9002\u5E94\uFF0C\u4E0A\u9650\u5728\u8BBE\u7F6E\u91CC\u8C03\n- \u5ACC\u5DE5\u5177\u680F\u788D\u773C\uFF0C\u5728\u8BBE\u7F6E\u91CC\u6253\u5F00\u300C\u5D4C\u5165\u7684\u8111\u56FE\u9690\u85CF\u5DE5\u5177\u680F\u300D\uFF1A\u9605\u8BFB\u6A21\u5F0F\u4E0D\u663E\u793A\uFF0C\u7F16\u8F91\u6A21\u5F0F\u9F20\u6807\u79FB\u4E0A\u53BB\u624D\u51FA\u73B0\n- \u6D3B\u7684\u4F8B\u5B50\uFF1A[[\u8111\u56FE\u4EE3\u7801\u5757\u5D4C\u5165\u793A\u4F8B]]\uFF0C\u91CC\u9762\u63D2\u4E86\u4E24\u5757\uFF0C\u7ED3\u6784\u548C\u4E3B\u9898\u5404\u4E0D\u4E00\u6837\n\n### \u5D4C\u5165\u5DF2\u6709\u7684\u8111\u56FE\n\n\u60F3\u5F15\u7528\u4E00\u5F20\u5DF2\u7ECF\u753B\u597D\u7684\u8111\u56FE\uFF0C\u50CF\u5D4C\u5165\u666E\u901A\u7B14\u8BB0\u4E00\u6837\u5199 `![[\u8111\u56FE\u7B14\u8BB0\u540D]]`\uFF0CXMind \u6587\u4EF6\u5199 `![[\u6587\u4EF6\u540D.xmind]]`\u3002\n\n- \u663E\u793A\u53EA\u8BFB\u9884\u89C8\uFF0C\u539F\u6587\u4EF6\u6539\u4E86\u9884\u89C8\u8DDF\u7740\u53D8\n- \u70B9\u5DE5\u5177\u680F\u7684\u300C\u6253\u5F00\u300D\u6216\u53CC\u51FB\u8282\u70B9\uFF0C\u6253\u5F00\u539F\u6587\u4EF6\u7F16\u8F91\n- \u94FE\u63A5\u5E26\u4E0A\u8282\u70B9\u53EA\u663E\u793A\u90A3\u4E00\u652F\uFF1A`![[\u8111\u56FE#\u8282\u70B9\u540D]]`\u3001\u91CD\u540D\u5199\u8DEF\u5F84 `![[\u8111\u56FE#\u4E0A\u7EA7#\u8282\u70B9\u540D]]`\uFF0C\u6216\u5757\u5F15\u7528 `![[\u8111\u56FE#^id]]`\n- \u62D6\u8FDB\u767D\u677F\uFF08Canvas\uFF09\u4E5F\u663E\u793A\u6210\u8111\u56FE\uFF0C\u94FA\u6EE1\u5361\u7247\n- \u666E\u901A\u7B14\u8BB0\u7167\u5E38\u663E\u793A\n\n### \u590D\u5236\u7C98\u8D34\n%%fold%%\n\n- \u2318C / \u2318X \u590D\u5236\u3001\u526A\u5207\u6574\u68F5\u5B50\u6811\n- \u526A\u8D34\u677F\u91CC\u662F\u7F29\u8FDB\u5217\u8868\u5F62\u5F0F\u7684 Markdown\uFF0C\u53EF\u4EE5\u7C98\u5230\u4EFB\u4F55\u5730\u65B9\n- \u2318V \u628A\u526A\u8D34\u677F\u91CC\u7684\u5185\u5BB9\u7C98\u6210\u5B50\u8282\u70B9\uFF0C\u4ECE\u522B\u5904\u6284\u6765\u7684\u5217\u8868\u4E5F\u80FD\u76F4\u63A5\u53D8\u6210\u5206\u652F\n\n## \u8BBE\u7F6E\u9879\n\n### \u6253\u5F00\u65B9\u5F0F\n%%fold%%\n\n- \u5207\u6362\u6210\u601D\u7EF4\u5BFC\u56FE\u65F6\u8BB0\u4F4F \xB7 \u5173\u6389\u540E\u5207\u6362\u53EA\u6362\u5F53\u524D\u6807\u7B7E\u9875\uFF0C\u4E0D\u5199 `mindmap: true`\n- \u6253\u5F00\u8111\u56FE\u65F6 \xB7 \u6CA1\u6709\u8BB0\u4F4F\u7684\u4F4D\u7F6E\u65F6\u663E\u793A\u6574\u5F20\u56FE\uFF08\u9002\u5E94\u753B\u5E03\uFF09\uFF0C\u6216\u8005\u4E2D\u5FC3\u4E3B\u9898 100% \u5927\u5C0F\n- \u548C Markdown \u5206\u5C4F\u8054\u52A8 \xB7 \u9ED8\u8BA4\u5173\uFF0C\u6253\u5F00\u540E\u4E24\u8FB9\u7684\u9009\u4E2D\u548C\u5149\u6807\u4E92\u76F8\u8DDF\u968F\n- \u8DDF\u968F\u5F53\u524D\u7B14\u8BB0 \xB7 \u9ED8\u8BA4\u5173\uFF0C\u7F16\u8F91\u5668\u91CC\u6362\u7B14\u8BB0\u65F6\u65C1\u8FB9\u7684\u8111\u56FE\u8DDF\u7740\u6362\uFF0C\u9489\u4F4F\u7684\u4E0D\u8DDF\n\n### \u65B0\u6587\u4EF6\u7528\u4EC0\u4E48\n%%fold%%\n\n- \u65B0\u5EFA\u601D\u7EF4\u5BFC\u56FE\u7684\u6A21\u677F \xB7 \u9009\u4E00\u7BC7\u7B14\u8BB0\u5F53\u521D\u59CB\u5185\u5BB9\uFF0C\u7559\u7A7A\u7528\u300C\u4E3B\u9898 1/2/3\u300D\n- \u7528\u6587\u4EF6\u540D\u4F5C\u4E2D\u5FC3\u4E3B\u9898 \xB7 \u9ED8\u8BA4\u5173\uFF0C\u552F\u4E00\u7684\u4E00\u7EA7\u6807\u9898\u5C31\u662F\u4E2D\u5FC3\u4E3B\u9898\uFF1B\u6253\u5F00\u540E\u4E00\u7EA7\u6807\u9898\u4F5C\u4E3A\u7B2C\u4E00\u7EA7\u5206\u652F\n- \u9ED8\u8BA4\u7ED3\u6784 \xB7 \u5355\u7BC7\u53EF\u4EE5\u7528 `mindmap-structure` \u8986\u76D6\n- \u9ED8\u8BA4\u4E3B\u9898 \xB7 \u5355\u7BC7\u53EF\u4EE5\u7528 `mindmap-theme` \u8986\u76D6\n- \u6807\u9898\u7684\u6700\u6DF1\u7EA7\u522B \xB7 \u6BD4\u8FD9\u66F4\u6DF1\u5C31\u7528\u5217\u8868\u5199\u56DE\n- \u65B0\u6587\u4EF6\u7684\u5217\u8868\u7F29\u8FDB \xB7 Tab \u6216\u7A7A\u683C\n\n### \u754C\u9762\n%%fold%%\n\n- \u6587\u4EF6\u5217\u8868\u91CC\u7684\u56FE\u6807 \xB7 \u7ED9\u8111\u56FE\u7B14\u8BB0\u914D\u4E00\u4E2A icon\uFF0C\u652F\u6301\u641C\u7D22\u9009\u62E9\n- \u5DE5\u5177\u680F\u4F4D\u7F6E \xB7 \u4E0A\u4E0B\u5DE6\u53F3\n- \u9F20\u6807\u6EDA\u8F6E \xB7 \u5E73\u79FB\uFF08\u9ED8\u8BA4\uFF09\u6216\u7F29\u653E\n- \u4EE3\u7801\u5757\u5D4C\u5165\u7684\u6700\u5927\u9AD8\u5EA6\n\n### \u60AC\u505C\u9884\u89C8\n%%fold%%\n\n- \u6309\u4F4F \u2318 / Ctrl \u505C\u5728\u94FE\u63A5\u8282\u70B9\u4E0A\uFF0C\u5F39\u51FA\u7B14\u8BB0\u9884\u89C8\n- \u60F3\u4E0D\u6309\u952E\u5C31\u663E\u793A\uFF0C\u53BB\u6838\u5FC3\u63D2\u4EF6\u300C\u9875\u9762\u9884\u89C8\u300D\u7684\u8BBE\u7F6E\u91CC\u627E\u300C\u601D\u7EF4\u5BFC\u56FE\u300D\u90A3\u4E00\u9879\n\n## \u5FEB\u6377\u952E\n\n### \u589E\u5220\u6539\n%%fold%%\n\n- Tab \xB7 \u52A0\u5B50\u8282\u70B9\n- Enter \xB7 \u52A0\u5144\u5F1F\u8282\u70B9\uFF08\u5728\u4E2D\u5FC3\u4E3B\u9898\u4E0A\u662F\u52A0\u5B50\u8282\u70B9\uFF09\uFF0CShift+Enter \u63D2\u5230\u524D\u9762\n- \u7A7A\u683C / F2 / \u53CC\u51FB \xB7 \u7F16\u8F91\n- Delete / Backspace \xB7 \u5220\u9664\n- \u2318\u232B \xB7 \u4EC5\u5220\u9664\u6B64\u8282\u70B9\uFF0C\u4FDD\u7559\u5B50\u8282\u70B9\n- \u2318\u21B5 \xB7 \u63D2\u5165\u7236\u8282\u70B9\uFF0C\u9009\u4E2D\u7684\u5144\u5F1F\u4E00\u8D77\u6536\u8FDB\u53BB\n- \u2318B / \u2318I \xB7 \u52A0\u7C97 / \u659C\u4F53\n- \u2318\u21E7B \xB7 \u52A0\u5916\u6846 / \u53BB\u6389\u5916\u6846\n\n### \u9009\u62E9\u4E0E\u79FB\u52A8\n%%fold%%\n\n- \u65B9\u5411\u952E \xB7 \u5728\u8282\u70B9\u4E4B\u95F4\u8D70\n- Shift+\u70B9\u51FB / \u2318+\u70B9\u51FB / Shift+\u62D6\u62FD / \u2318A \xB7 \u52A0\u9009 / \u53CD\u9009 / \u6846\u9009 / \u5168\u9009\n- Alt+\u2191\u2193 \xB7 \u5144\u5F1F\u95F4\u6392\u5E8F\n- Alt+\u2190\u2192 \xB7 \u5347\u7EA7 / \u964D\u7EA7\n\n### \u89C6\u56FE\n%%fold%%\n\n- `/` \xB7 \u6298\u53E0\u3001\u5C55\u5F00\n- 1\u20139 / 0 \xB7 \u9009\u4E2D\u8282\u70B9\u5F80\u4E0B\u53EA\u663E\u793A N \u5C42 / \u8FD9\u4E00\u652F\u5168\u90E8\u5C55\u5F00\uFF08\u53F3\u952E\u83DC\u5355\u300C\u6298\u53E0 / \u5C55\u5F00\u300D\u91CC\u4E5F\u6709\u300C\u53EA\u5C55\u5F00\u4E0B\u4E00\u7EA7\u300D\u300C\u5C55\u5F00\u5168\u90E8\u5B50\u5206\u652F\u300D\uFF09\n- \u2318F \xB7 \u641C\u7D22\n- \u2318= / \u2318- / \u23180 \xB7 \u653E\u5927 / \u7F29\u5C0F / \u9002\u5E94\u753B\u5E03\n- \u2318\u21E70 \xB7 \u7F29\u653E\u5230\u9009\u4E2D\u7684\u5206\u652F\n- Esc \xB7 \u53D6\u6D88\u9009\u62E9\uFF0C\u518D\u6309\u9000\u51FA\u805A\u7126\n\n### \u5176\u4ED6\n\n- \u2318C / \u2318X / \u2318V \xB7 \u590D\u5236 / \u526A\u5207 / \u7C98\u8D34\u5B50\u6811\n- \u2318K \xB7 \u94FE\u63A5\u5230\u7B14\u8BB0\n- \u2318Z / \u2318\u21E7Z \xB7 \u64A4\u9500 / \u91CD\u505A\n- \u52A0\u5B50\u8282\u70B9\u3001\u52A0\u5144\u5F1F\u3001\u5728\u524D\u9762\u63D2\u5165\u3001\u5220\u9664\u3001\u4EC5\u5220\u9664\u6B64\u8282\u70B9\u3001\u4E0A\u79FB\u4E0B\u79FB\u3001\u5347\u964D\u7EA7\u3001\u6298\u53E0\u3001\u5C42\u7EA7\u3001\u5916\u6846\u3001\u6982\u8981\u90FD\u662F\u547D\u4EE4\uFF0C\u53EF\u4EE5\u5728\u300C\u8BBE\u7F6E \u2192 \u5FEB\u6377\u952E\u300D\u91CC\u641C gogoga Mind Map \u7ED1\u6210\u81EA\u5DF1\u7684\u4E60\u60EF\n\n## \u624B\u673A\u4E0A\u4E5F\u80FD\u7528\n%%fold%%\n\n### \u624B\u52BF\n%%fold%%\n\n- \u5355\u6307\u62D6\u52A8 = \u5E73\u79FB\u753B\u5E03\n- \u53CC\u6307\u634F\u5408 = \u7F29\u653E\n- \u8F7B\u70B9 = \u9009\u4E2D\n- \u6309\u4F4F 0.4 \u79D2\u518D\u62D6 = \u6362\u7236\u8282\u70B9\n\n### \u754C\u9762\n%%fold%%\n\n- \u6309\u94AE\u5728\u89E6\u5C4F\u4E0A\u81EA\u52A8\u653E\u5927\n- \u8282\u70B9\u5DE5\u5177\u680F\u6709\u52A0\u5B50\u8282\u70B9\u3001\u52A0\u5144\u5F1F\n- \u5E95\u90E8\u5DE5\u5177\u680F\u6709\u64A4\u9500\u91CD\u505A\n- \u6CA1\u6709\u952E\u76D8\u4E5F\u80FD\u5B8C\u6574\u5730\u7F16\u8F91\u4E00\u5F20\u56FE\n';
 
 // examples/脑图代码块嵌入示例.md
 var __default = "# \u8111\u56FE\u4EE3\u7801\u5757\u5D4C\u5165\u793A\u4F8B\n\n\u8FD9\u662F\u4E00\u7BC7**\u666E\u901A\u7B14\u8BB0**\uFF0Cfrontmatter \u91CC\u6CA1\u6709 `mindmap: true`\u3002\u5B83\u7167\u5E38\u662F\u6587\u5B57\uFF0C\u53EA\u662F\u4E2D\u95F4\u63D2\u4E86\u51E0\u6BB5 `mindmap` \u4EE3\u7801\u5757\uFF0C\u9605\u8BFB\u6A21\u5F0F\u548C\u5B9E\u65F6\u9884\u89C8\u90FD\u4F1A\u628A\u5B83\u4EEC\u6E32\u67D3\u6210\u5C0F\u8111\u56FE\u3002\n\n\u5199\u4F5C\u7684\u65F6\u5019\u7528\u6587\u5B57\uFF0C\u9700\u8981\u7406\u6E05\u7ED3\u6784\u7684\u5730\u65B9\u5C31\u63D2\u4E00\u5F20\u56FE\uFF0C\u4E0D\u7528\u4E3A\u4E86\u4E00\u5F20\u5C0F\u56FE\u5355\u72EC\u5F00\u4E00\u4E2A\u6587\u4EF6\u3002\n\n## \u63D2\u4E00\u5F20\u8FDB\u6765\n\n\u56F4\u680F\u8BED\u8A00\u5199 `mindmap`\uFF0C\u5757\u91CC\u7684\u5185\u5BB9\u548C\u6574\u7BC7\u8111\u56FE\u7B14\u8BB0\u662F\u540C\u4E00\u5957 Markdown \u6620\u5C04\uFF1A\n\n```mindmap\n# \u672C\u5468\u8BA1\u5212\n\n## \u4EA7\u54C1\n%%blue%%\n\n- 1\uFE0F\u20E3 \u9700\u6C42\u8BC4\u5BA1\n- 2\uFE0F\u20E3 \u539F\u578B\u8D70\u67E5\n\n## \u7814\u53D1\n%%green%%\n\n- \u23F3 \u63A5\u53E3\u8054\u8C03\n- \u2705 \u57CB\u70B9\u4E0A\u7EBF\n\n## \u98CE\u9669\n%%red%%\n\n- \u2757 \u8BBE\u8BA1\u7A3F\u8FD8\u6CA1\u5B9A\n```\n\n\u989C\u8272\u3001\u6807\u8BB0\u3001\u6298\u53E0\u8FD9\u4E9B\u5728\u5757\u91CC\u4E00\u6837\u7BA1\u7528\uFF0C\u56E0\u4E3A\u5B83\u4EEC\u672C\u6765\u5C31\u53EA\u662F\u6587\u672C\u3002\n\n## \u6BCF\u4E00\u5757\u53EF\u4EE5\u4E0D\u4E00\u6837\n\n\u5757\u91CC\u53EF\u4EE5\u518D\u5199\u4E00\u5C42 frontmatter\uFF0C\u53EA\u5BF9\u8FD9\u4E00\u5757\u751F\u6548\uFF1A\n\n```mindmap\n---\nmindmap-structure: org-down\nmindmap-theme: business\n---\n\n# \u53D1\u5E03\u6D41\u7A0B\n\n## \u63D0\u6D4B\n\n## \u56DE\u5F52\n\n## \u7070\u5EA6\n\n## \u5168\u91CF\n```\n\n\u540C\u4E00\u7BC7\u7B14\u8BB0\u91CC\uFF0C\u4E0A\u9762\u90A3\u5757\u662F\u9ED8\u8BA4\u7684\u903B\u8F91\u56FE + \u96EA\u677E\u4E3B\u9898\uFF0C\u8FD9\u5757\u662F\u7EC4\u7EC7\u7ED3\u6784\u56FE + \u5546\u52A1\u4E3B\u9898\u3002\n\n## \u600E\u4E48\u73A9\n\n- \u9ED8\u8BA4**\u53EA\u8BFB**\uFF0C\u514D\u5F97\u770B\u7B14\u8BB0\u7684\u65F6\u5019\u624B\u6ED1\u6539\u4E86\u4E1C\u897F\n- \u70B9\u5DE5\u5177\u680F\u6700\u5DE6\u8FB9\u7684\u94C5\u7B14\uFF0C\u6216\u8005\u53CC\u51FB\u4EFB\u610F\u8282\u70B9\uFF0C\u5C31\u8FDB\u5165\u7F16\u8F91\n- \u6539\u5B8C\u7ACB\u523B\u5199\u56DE\u8FD9\u4E2A\u4EE3\u7801\u5757\uFF0C\u5207\u8D70\u518D\u56DE\u6765\u8FD8\u662F\u4F60\u6539\u7684\u6837\u5B50\n- \u2318Z \u64A4\u9500\u53EA\u4F5C\u7528\u5728\u5757\u91CC\uFF0C\u4E0D\u4F1A\u628A\u6574\u7BC7\u7B14\u8BB0\u4E00\u8D77\u56DE\u6EDA\n- \u9AD8\u5EA6\u6309\u5185\u5BB9\u81EA\u9002\u5E94\uFF0C\u8D85\u8FC7\u8BBE\u7F6E\u91CC\u7684\u4E0A\u9650\u5C31\u51FA\u6EDA\u52A8\u6761\n- \u5DE5\u5177\u680F\u3001\u53F3\u952E\u83DC\u5355\u3001\u62D6\u62FD\u3001\u6298\u53E0\uFF0C\u548C\u6574\u9875\u8111\u56FE\u5B8C\u5168\u4E00\u6837\n\n## \u4EC0\u4E48\u65F6\u5019\u7528\u54EA\u79CD\n\n| | \u6574\u7BC7\u8111\u56FE\u7B14\u8BB0 | \u4EE3\u7801\u5757\u5D4C\u5165 |\n|---|---|---|\n| \u52A0\u4EC0\u4E48 | frontmatter \u91CC `mindmap: true` | \u4E00\u6BB5 `mindmap` \u56F4\u680F |\n| \u4E00\u7BC7\u51E0\u5F20 | \u4E00\u5F20 | \u60F3\u63D2\u51E0\u5F20\u63D2\u51E0\u5F20 |\n| \u9002\u5408 | \u56FE\u5C31\u662F\u8FD9\u7BC7\u7B14\u8BB0\u672C\u8EAB | \u6587\u7AE0\u91CC\u987A\u624B\u753B\u4E00\u5F20\u8BF4\u660E\u7ED3\u6784 |\n| \u9ED8\u8BA4\u53EF\u7F16\u8F91 | \u662F | \u5426\uFF0C\u70B9\u94C5\u7B14\u624D\u7F16\u8F91 |\n\n\u56DE\u5230 [[Mind Map \u4F7F\u7528\u6307\u5357]]\u3002\n";
@@ -42352,6 +43421,30 @@ ${lost}` : ""), lost ? 8e3 : void 0);
 
 // src/embed.ts
 var import_obsidian21 = require("obsidian");
+
+// src/print-snapshot.ts
+function inExportHost(el) {
+  return el.isConnected && !!el.closest(".print, .export-image-root");
+}
+var busy = /* @__PURE__ */ new WeakMap();
+async function snapshotForExport(wrap2, canvas) {
+  if (!inExportHost(wrap2)) return;
+  const id = (busy.get(wrap2) ?? 0) + 1;
+  busy.set(wrap2, id);
+  let svg;
+  try {
+    svg = (await buildSvg(canvas, { padding: 16 })).svg;
+  } catch {
+    return;
+  }
+  if (busy.get(wrap2) !== id || !wrap2.isConnected) return;
+  let img = wrap2.querySelector(":scope > img.mm-export-snap");
+  if (!img) img = wrap2.createEl("img", { cls: "mm-export-snap" });
+  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  wrap2.addClass("is-export-snap");
+}
+
+// src/embed.ts
 function registerMindMapEmbeds(plugin) {
   const registry2 = plugin.app.embedRegistry;
   if (!registry2?.registerExtension) return;
@@ -42365,13 +43458,23 @@ function registerMindMapEmbeds(plugin) {
     registry2.unregisterExtension("md");
     registry2.registerExtension(
       "md",
-      (ctx, file, subpath) => file?.path && plugin.isMindMapFile(file.path) && !(plugin.settings.canvasCardAs === "markdown" && inCanvasCard(ctx)) ? create(ctx, file, subpath) : original(ctx, file, subpath)
+      (ctx, file, subpath) => file?.path && plugin.isMindMapFile(file.path) && embedSpot(ctx, plugin) === "mindmap" ? create(ctx, file, subpath) : original(ctx, file, subpath)
     );
     plugin.register(() => {
       registry2.unregisterExtension("md");
       registry2.registerExtension("md", original);
     });
   }
+}
+function embedSpot(ctx, plugin) {
+  const s = plugin.settings;
+  if (inCanvasCard(ctx)) return s.canvasCardAs;
+  if (inHoverPreview(ctx)) return s.hoverPreviewAs;
+  return s.embedAs;
+}
+function inHoverPreview(ctx) {
+  const el = ctx.containerEl;
+  return !!el?.closest?.(".hover-popover") && !el.closest(".internal-embed");
 }
 function inCanvasCard(ctx) {
   const el = ctx.containerEl;
@@ -42405,6 +43508,24 @@ var MindMapEmbed = class extends import_obsidian21.Component {
     return this.inNode || !!this.ctx.containerEl.closest(".canvas-node");
   }
   onload() {
+    const sync = () => {
+      const c = this.canvas;
+      if (!c) return;
+      const path = this.file.path;
+      let redraw = false;
+      if (c.isNotesExpanded() !== this.plugin.isNotesExpanded(path)) {
+        c.setNotesExpanded(this.plugin.isNotesExpanded(path));
+        redraw = true;
+      }
+      const cards = this.plugin.getNoteCards(path);
+      if (JSON.stringify(cards ?? {}) !== JSON.stringify(c.getNoteCards())) {
+        c.setNoteCards(cards);
+        redraw = true;
+      }
+      if (redraw) c.render();
+    };
+    this.plugin.embedSyncs.add(sync);
+    this.register(() => this.plugin.embedSyncs.delete(sync));
     this.registerEvent(
       this.plugin.app.vault.on("modify", (f) => {
         if (f === this.file) void this.loadFile();
@@ -42468,7 +43589,10 @@ var MindMapEmbed = class extends import_obsidian21.Component {
         caretAtEnd: () => settings.editCaret === "end",
         autoPair: () => settings.autoPair,
         dragToFloat: () => settings.dragToFloat,
-        notesExpanded: () => settings.notesExpanded,
+        // 备注展开、单条收起 / 固定和打开这个文件时共用一份，按文件记住（#75）
+        notesExpanded: () => this.plugin.isNotesExpanded(this.file.path),
+        onNotesExpandedChange: (e) => this.plugin.setNotesExpanded(this.file.path, e),
+        onNoteCardsChange: (cards2) => this.plugin.setNoteCards(this.file.path, cards2),
         noteCardFilter: () => settings.noteCardShow,
         taskProgress: () => settings.taskProgress,
         taskProgressPos: () => settings.taskProgressPos,
@@ -42501,6 +43625,8 @@ var MindMapEmbed = class extends import_obsidian21.Component {
       this.register(() => ro.disconnect());
     }
     this.canvas.setBackground(fm(BACKGROUND_KEY));
+    const cards = this.plugin.getNoteCards(this.file.path);
+    if (JSON.stringify(cards ?? {}) !== JSON.stringify(this.canvas.getNoteCards())) this.canvas.setNoteCards(cards);
     this.canvas.setDoc(doc);
     this.releaseImages?.();
     this.releaseImages = release ?? null;
@@ -42528,6 +43654,7 @@ var MindMapEmbed = class extends import_obsidian21.Component {
       wrap2.setCssStyles({ height: `${h}px` });
     }
     this.fitAndZoom();
+    if (this.canvas) void snapshotForExport(wrap2, this.canvas);
   }
   /** 适应画布，再换成链接里指定的（![[脑图|80%]]）或上次记住的缩放，以图的中心为准 */
   fitAndZoom() {
@@ -42636,6 +43763,8 @@ var AttachmentJanitor = class {
     this.bytes = 0;
     /** 清理、恢复按顺序来：剪切再粘贴时恢复要等前面的清理做完 */
     this.queue = Promise.resolve();
+    /** 不清理的图：标注另存新图后链接换走的原图（图片插件的设计是原图留着，标注图里也记着它） */
+    this.kept = /* @__PURE__ */ new Set();
   }
   /** 文本里嵌入的图片附件 → 指向它的链接路径 */
   images(text, source) {
@@ -42695,7 +43824,7 @@ var AttachmentJanitor = class {
       let n = 0;
       const now = this.images(currentText(), source);
       for (const [file, links] of removed) {
-        if (now.has(file) || !this.app.vault.getAbstractFileByPath(file.path)) continue;
+        if (now.has(file) || this.kept.has(file.path) || !this.app.vault.getAbstractFileByPath(file.path)) continue;
         if (file.stat.size > MAX_FILE_BYTES) continue;
         if (await this.usedElsewhere(file, source)) continue;
         const data = await this.app.vault.readBinary(file);
@@ -42714,6 +43843,10 @@ var AttachmentJanitor = class {
       if (n) this.notice(n);
       return n;
     });
+  }
+  /** 这张图以后不清理 */
+  keep(file) {
+    this.kept.add(file.path);
   }
   /** 来源笔记改名：备份的键跟着改 */
   rename(oldSource, newSource) {
@@ -42910,6 +44043,17 @@ var MindMapPlugin = class extends import_obsidian22.Plugin {
       }
     };
     this.saveTimer = null;
+    /**
+     * 嵌入的脑图（![[笔记]]、代码块）各自登记一个「按记下的备注状态对齐」的回调。同一张图常常同时开着好几份
+     * （阅读视图和实时预览各渲染一份、打开源文件的那份）：一份里收起备注，其余的跟着改（#75）
+     */
+    this.embedSyncs = /* @__PURE__ */ new Set();
+    /**
+     * 备注状态改了之后：打开着的脑图视图和嵌入的都对齐。推到下一帧，免得在画布自己的回调里重画它。
+     * 只改了单条备注（收起、大小）时脑图视图只对齐单条的状态，「备注展开」开关只在它真的改了时才对齐
+     */
+    this.notesSyncTimer = 0;
+    this.notesSyncExpanded = false;
     // ---------- 自定义主题 ----------
     this.customCssEls = [];
     /** 打开着的主题编辑器：插件卸载 / 重载时一并关掉，免得旧代码继续往样式表里写 */
@@ -43039,6 +44183,11 @@ var MindMapPlugin = class extends import_obsidian22.Plugin {
       }
     }
     return null;
+  }
+  /** gogoga Image 给的接口（装着、启用着、版本够新才有 editItems / savePastedFile），见它的 ImageApi */
+  imageApi() {
+    const p = this.app.plugins?.plugins?.["gogoga-image"];
+    return p?.api ?? null;
   }
   async onload() {
     const atStartup = !this.app.workspace.layoutReady;
@@ -43274,10 +44423,15 @@ var MindMapPlugin = class extends import_obsidian22.Plugin {
     this.settings.customThemes = this.settings.customThemes.map(normalizeCustomTheme);
     if ("embedToolbarAutoHide" in raw) {
       const s = this.settings;
-      if (!("embedToolbar" in raw) && s.embedToolbarAutoHide) this.settings.embedToolbar = "autohide";
+      if (!("embedToolbar" in raw) && !("embedBarAutoHide" in raw) && s.embedToolbarAutoHide) this.settings.embedBarAutoHide = true;
       delete s.embedToolbarAutoHide;
       await this.saveSettings();
     }
+    if (this.settings.embedToolbar === "autohide") {
+      this.settings.embedToolbar = "full";
+      this.settings.embedBarAutoHide = true;
+      await this.saveSettings();
+    } else if (this.settings.embedToolbar !== "custom") this.settings.embedToolbar = "full";
     if ("autoNumber" in raw) {
       delete this.settings.autoNumber;
       await this.saveSettings();
@@ -43293,7 +44447,7 @@ var MindMapPlugin = class extends import_obsidian22.Plugin {
    */
   applyEmbedToolbar(doc, on = true) {
     for (const d of doc ? [doc] : this.allDocs()) {
-      d.body.classList.toggle("gg-mm-embed-toolbar-autohide", on && this.settings.embedToolbar === "autohide");
+      d.body.classList.toggle("gg-mm-embed-toolbar-autohide", on && this.settings.embedBarAutoHide);
       d.body.classList.toggle("gg-mm-outline-wrap", on && this.settings.outlineWrap);
       d.body.classList.toggle("gg-mm-outline-guides", on && this.settings.outlineGuides);
       d.body.classList.toggle("gg-mm-touch-toggle-auto", on && this.settings.touchToggles === "selected");
@@ -43644,6 +44798,22 @@ var MindMapPlugin = class extends import_obsidian22.Plugin {
     for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_MINDMAP)) {
       if (leaf.view instanceof MindMapView) leaf.view.applyFileState();
     }
+    this.syncEmbeds();
+  }
+  syncEmbeds() {
+    for (const f of this.embedSyncs) f();
+  }
+  syncNotesSoon(expanded = false) {
+    this.notesSyncExpanded || (this.notesSyncExpanded = expanded);
+    window.clearTimeout(this.notesSyncTimer);
+    this.notesSyncTimer = window.setTimeout(() => {
+      const all = this.notesSyncExpanded;
+      this.notesSyncExpanded = false;
+      for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_MINDMAP)) {
+        if (leaf.view instanceof MindMapView) leaf.view.applyNoteState(all);
+      }
+      this.syncEmbeds();
+    }, 0);
   }
   // ---------- 标注的显示 / 隐藏（按文件记） ----------
   isCalloutsHidden(path) {
@@ -43658,6 +44828,7 @@ var MindMapPlugin = class extends import_obsidian22.Plugin {
   }
   setNotesExpanded(path, expanded) {
     this.fileState.set("notesExpanded", path, expanded);
+    this.syncNotesSoon(true);
   }
   /** 每条展开备注单独的状态（单独收起、拖出来的大小） */
   getNoteCards(path) {
@@ -43665,6 +44836,7 @@ var MindMapPlugin = class extends import_obsidian22.Plugin {
   }
   setNoteCards(path, cards) {
     this.fileState.set("noteCards", path, Object.keys(cards).length ? cards : void 0);
+    this.syncNotesSoon();
   }
   // ---------- 锁定编辑（按文件记，不写进笔记） ----------
   isLocked(path) {
@@ -43940,6 +45112,12 @@ var MindMapPlugin = class extends import_obsidian22.Plugin {
   /** 「白板卡片里的脑图笔记显示为」改了：打开着的白板重画一遍，卡片按新设置显示 */
   refreshCanvasCards() {
     for (const leaf of this.app.workspace.getLeavesOfType("canvas")) leaf.rebuildView?.();
+  }
+  /** 「嵌入的脑图笔记显示为」改了：打开着的笔记、白板重画一遍，里面的 ![[脑图笔记]] 按新设置显示 */
+  refreshEmbeds() {
+    for (const type of ["markdown", "canvas"]) {
+      for (const leaf of this.app.workspace.getLeavesOfType(type)) leaf.rebuildView?.();
+    }
   }
   syncMapButtons() {
     const live = /* @__PURE__ */ new Set();
@@ -44994,10 +46172,14 @@ ${topics}`;
       };
       if (fixedHeight) sizeBlock();
       let lastWidth = 0;
+      const snap = () => void snapshotForExport(wrap2, canvas);
       const ro = new ResizeObserver(() => {
         if (wrap2.clientWidth === lastWidth) return;
         lastWidth = wrap2.clientWidth;
-        wrap2.win.requestAnimationFrame(sizeBlock);
+        wrap2.win.requestAnimationFrame(() => {
+          sizeBlock();
+          snap();
+        });
       });
       ro.observe(wrap2);
       child.register(() => ro.disconnect());
@@ -45033,6 +46215,15 @@ ${topics}`;
         autoRefit: true,
         embedWheelLock: () => this.settings.embedWheel !== "always",
         ...this.blockCanvasOptions(),
+        notesExpanded: () => state.notesExpanded ?? this.settings.notesExpanded,
+        onNotesExpandedChange: (e) => {
+          state.notesExpanded = e;
+          this.syncNotesSoon(true);
+        },
+        onNoteCardsChange: (cards) => {
+          state.noteCards = cards;
+          this.syncNotesSoon();
+        },
         toolbarLayout: () => embedToolbarLayout(this.settings),
         host: this.canvasHost(() => ctx.sourcePath, child),
         onBigEdit: () => {
@@ -45079,7 +46270,10 @@ ${topics}`;
         },
         onLayout: (bounds) => {
           lastBounds = bounds;
-          wrap2.win.requestAnimationFrame(sizeBlock);
+          wrap2.win.requestAnimationFrame(() => {
+            sizeBlock();
+            snap();
+          });
         },
         onViewChange: (v) => {
           state.view = v;
@@ -45093,7 +46287,23 @@ ${topics}`;
       wrap2.classList.toggle("is-editable", state.editable);
       if (state.view && (!state.viewAuto || state.keepView)) canvas.setViewState(state.view, state.viewAuto);
       state.keepView = false;
+      if (state.noteCards) canvas.setNoteCards(state.noteCards);
       canvas.setDoc(doc);
+      const syncNotes = () => {
+        let redraw = false;
+        const e = state.notesExpanded ?? this.settings.notesExpanded;
+        if (canvas.isNotesExpanded() !== e) {
+          canvas.setNotesExpanded(e);
+          redraw = true;
+        }
+        if (JSON.stringify(state.noteCards ?? {}) !== JSON.stringify(canvas.getNoteCards())) {
+          canvas.setNoteCards(state.noteCards);
+          redraw = true;
+        }
+        if (redraw) canvas.render();
+      };
+      this.embedSyncs.add(syncNotes);
+      child.register(() => this.embedSyncs.delete(syncNotes));
       if (state.selected) canvas.selectPath(state.selected);
       if (state.focused) {
         state.focused = false;
@@ -45500,6 +46710,7 @@ ${topics}`;
         return import_obsidian22.MarkdownRenderer.render(this.app, markdown, el, sourcePath(), component).then(() => {
           const prism = window.Prism;
           if (el.querySelector("pre code[class*=language-]")) prism?.highlightAllUnder?.(el);
+          keepSpaces(el);
         });
       },
       renderMath: (tex) => {
@@ -45596,9 +46807,39 @@ ${topics}`;
         }));
       },
       saveBinary: async (name, data) => {
+        const app = this.app;
+        const dot = name.lastIndexOf(".");
+        if (typeof app.saveAttachment === "function" && dot > 0 && this.app.workspace.getActiveFile()?.path === sourcePath()) {
+          const saved = await app.saveAttachment(name.slice(0, dot), name.slice(dot + 1), data);
+          return this.app.metadataCache.fileToLinktext(saved, sourcePath());
+        }
         const path = await this.app.fileManager.getAvailablePathForAttachment(name, sourcePath());
         const file = await this.app.vault.createBinary(path, data);
         return this.app.metadataCache.fileToLinktext(file, sourcePath());
+      },
+      // gogoga Image 装着、开着：粘贴的图交给它存（命名、转格式、保存位置和 Markdown 模式一致）
+      saveImageVia: async (f) => {
+        const api = this.imageApi();
+        const saved = api?.savePastedFile ? await api.savePastedFile(f, sourcePath()) : null;
+        return saved ? this.app.metadataCache.fileToLinktext(saved, sourcePath()) : null;
+      },
+      imageEditItems: (link2, cb) => {
+        const api = this.imageApi();
+        if (!api?.editItems) return null;
+        const file = this.app.metadataCache.getFirstLinkpathDest(link2.split("#")[0].split("|")[0], sourcePath());
+        if (!file) return [];
+        return api.editItems(file, {
+          changed: cb.changed,
+          annotated: (nf, created) => {
+            if (created) {
+              this.janitor.keep(file);
+              cb.annotated(this.app.metadataCache.fileToLinktext(nf, sourcePath()));
+            } else {
+              api.savedNotice?.(nf);
+              cb.changed();
+            }
+          }
+        });
       },
       fileBasename: () => {
         const p = sourcePath();

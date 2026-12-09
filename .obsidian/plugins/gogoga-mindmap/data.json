@@ -10,6 +10,8 @@
   "outlineWrap": true,
   "outlineGuides": true,
   "outlineFoldSync": true,
+  "outlineWidth": 260,
+  "outlineReveal": "center",
   "toolbarPosition": "bottom",
   "toolbarHidden": false,
   "toolbarAutoHide": false,
@@ -49,6 +51,8 @@
   "splitMapSide": "right",
   "markdownSideButton": true,
   "canvasCardAs": "mindmap",
+  "hoverPreviewAs": "mindmap",
+  "embedAs": "mindmap",
   "followExpand": false,
   "foldFollow": false,
   "review": {
@@ -71,6 +75,7 @@
   "whatsNew": true,
   "newFileTemplate": "",
   "embedToolbar": "full",
+  "embedBarAutoHide": false,
   "embedWheel": "click",
   "embedToolbarLayout": [],
   "fileNameAsRoot": false,
@@ -130,5 +135,5 @@
   "embedZoom": {
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/eine neue Wohnung Einladung.md|语言学习/德语/学习记录日记-技巧/Lerntagbuch/eine neue Wohnung Einladung.md#": 0.2
   },
-  "lastSeenVersion": "1.18.0"
+  "lastSeenVersion": "1.21.0"
 }
