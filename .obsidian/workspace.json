@@ -42,9 +42,21 @@
               "icon": "excalidraw-icon",
               "title": "Drawing 2026-12-09 22.45.46.excalidraw"
             }
+          },
+          {
+            "id": "55a936d1b18de88b",
+            "type": "leaf",
+            "state": {
+              "type": "image",
+              "state": {
+                "file": "语言学习/德语/AI对话数据/场景数据库/已训练场景/2026-12-10_二手自行车看车.png"
+              },
+              "icon": "lucide-image",
+              "title": "2026-12-10_二手自行车看车"
+            }
           }
         ],
-        "currentTab": 2
+        "currentTab": 3
       }
     ],
     "direction": "vertical"
@@ -363,8 +375,11 @@
       }
     ]
   },
-  "active": "ebec0917376f2d18",
+  "active": "55a936d1b18de88b",
   "lastOpenFiles": [
+    "语言学习/德语/学习记录日记-技巧/Drawing 2026-12-09 22.45.46.excalidraw.md",
+    "语言学习/德语/AI对话数据/场景数据库/已训练场景/2026-12-10_二手自行车看车.png",
+    "语言学习/德语/AI对话数据/00_系统提示词.md",
     "语言学习/德语/AI对话数据/00_总索引与学习档案.md",
     "语言学习/德语/AI对话数据/覆盖率与复习计划",
     "语言学习/德语/AI对话数据/训练记录",
@@ -386,9 +401,7 @@
     "语言学习/德语/AI对话数据/_t_260_22.jpg",
     "语言学习/德语/AI对话数据/_t_260_30.jpg",
     "语言学习/德语/AI对话数据/_thumb_test.jpg",
-    "语言学习/德语/AI对话数据/德语对话练习-面包店点单-旗舰版.png",
     "Diary/2026/20261205.md",
-    "语言学习/德语/学习记录日记-技巧/Drawing 2026-12-09 22.45.46.excalidraw.md",
     "语言学习/德语/学习记录日记-技巧/test.md",
     "语言学习/德语/学习记录日记-技巧/不同场景练习德语语法句子.md",
     "语言学习/德语/公共知识语法/格; 限定词.md",
@@ -408,8 +421,6 @@
     "思想思维心理哲学/阅读/《认知天性》/认知天性：让学习轻而易举的心理学规律 彼得布朗.pdf.annotations.md",
     "MarginStudyBackups/2026-12-08T13-55-40-053Z-backup-mxerhxn9-pz4tni/files/语言学习/德语/公共知识语法/时态/动词的过去时.md",
     "Excalidraw/Scripts/Downloaded/Image Occlusion.md",
-    "Excalidraw/Scripts/Downloaded/Icon Library.md",
-    "语言学习/德语/单词/生词/26-8.md",
-    "语言学习/德语/AI学习记录/2026-12-08 训练摘要.md"
+    "Excalidraw/Scripts/Downloaded/Icon Library.md"
   ]
 }
