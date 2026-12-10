@@ -30,21 +30,9 @@
               "icon": "excalidraw-icon",
               "title": "德语场景学习法"
             }
-          },
-          {
-            "id": "ab091a60761a5145",
-            "type": "leaf",
-            "state": {
-              "type": "html-view",
-              "state": {
-                "file": "语言学习/德语/AI对话数据/训练记录/语音/组件/player-widget.html"
-              },
-              "icon": "code-glyph",
-              "title": "player-widget"
-            }
           }
         ],
-        "currentTab": 2
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -323,12 +311,12 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "ab091a60761a5145",
+  "active": "15adfac8bdf468dd",
   "lastOpenFiles": [
+    "语言学习/德语/AI对话数据/训练记录/语音/组件/player-widget.html",
     "Diary/2026/20261205.md",
     "语言学习/德语/学习记录日记-技巧/德语场景学习法.md",
     "语言学习/德语/AI对话数据/训练记录/语音/audio/_test.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/组件/player-widget.html",
     "语言学习/德语/AI对话数据/训练记录/语音/组件",
     "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m03.mp3",
     "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m03/report.json",
