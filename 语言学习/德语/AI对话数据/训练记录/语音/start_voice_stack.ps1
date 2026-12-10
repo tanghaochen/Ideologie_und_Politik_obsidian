@@ -25,7 +25,9 @@ try {
 } catch { }
 
 if (-not $relayUp -and (Test-Path $pyw)) {
-    $cmd = '"' + $pyw + '" -m uvicorn app.main:app --host 127.0.0.1 --port 8790'
+    # silent_server.py redirects stdout/stderr to a log; pythonw + uvicorn
+    # crashes without that because sys.stdout is None.
+    $cmd = '"' + $pyw + '" silent_server.py 8790'
     Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
         CommandLine      = $cmd
         CurrentDirectory = $relay
