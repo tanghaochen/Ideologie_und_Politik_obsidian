@@ -4,119 +4,25 @@
     "type": "split",
     "children": [
       {
-        "id": "ac0c60891b4e2369",
+        "id": "60cac9e615f2a8a6",
         "type": "tabs",
         "children": [
           {
-            "id": "d886ee91d8088e23",
+            "id": "e4d9b37325003558",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "语言学习/德语/公共知识语法/10句型/疑问句/疑问词.md",
+                "file": "语言学习/德语/学习记录日记-技巧/德语学习规划.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": false
               },
               "icon": "lucide-file",
-              "title": "疑问词"
-            }
-          },
-          {
-            "id": "b8184dae2bf3a9bc",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "语言学习/德语/公共知识语法/10句型/疑问句/各种疑问句区别.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "各种疑问句区别"
-            }
-          },
-          {
-            "id": "d7d9ede48f3e1537",
-            "type": "leaf",
-            "state": {
-              "type": "excalidraw",
-              "state": {
-                "file": "语言学习/德语/学习记录日记-技巧/德语场景学习法.md"
-              },
-              "icon": "excalidraw-icon",
-              "title": "德语场景学习法"
-            }
-          },
-          {
-            "id": "d35184eb7b60df42",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "语言学习/德语/AI对话数据/语法错题/反复出现的错误/拼写错误-跨轮累计.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "拼写错误-跨轮累计"
-            }
-          },
-          {
-            "id": "c2f6f970505f3f6c",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "语言学习/德语/AI对话数据/语法错题/词汇搭配/词汇-waiter与Kellner.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "词汇-waiter与Kellner"
-            }
-          },
-          {
-            "id": "78d8d0837a53a4ac",
-            "type": "leaf",
-            "state": {
-              "type": "image",
-              "state": {
-                "file": "语言学习/德语/AI对话数据/场景数据库/已训练场景/2026-12-10_二手自行车看车_Hinterhof_v2.png"
-              },
-              "icon": "lucide-image",
-              "title": "2026-12-10_二手自行车看车_Hinterhof_v2"
-            }
-          },
-          {
-            "id": "bf9ef645c2ba4b7c",
-            "type": "leaf",
-            "state": {
-              "type": "image",
-              "state": {
-                "file": "语言学习/德语/AI对话数据/诊断截图/scene_bank_geldautomat_street.png"
-              },
-              "icon": "lucide-image",
-              "title": "scene_bank_geldautomat_street"
-            }
-          },
-          {
-            "id": "be55c69b3e7e940f",
-            "type": "leaf",
-            "state": {
-              "type": "image",
-              "state": {
-                "file": "语言学习/德语/AI对话数据/诊断截图/2026-12-10_诊断截图_034903.png"
-              },
-              "icon": "lucide-image",
-              "title": "2026-12-10_诊断截图_034903"
+              "title": "德语学习规划"
             }
           }
-        ],
-        "currentTab": 7
+        ]
       }
     ],
     "direction": "vertical"
@@ -357,7 +263,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 507.5
+    "width": 507.5,
+    "collapsed": true
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -394,8 +301,21 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "ebec0917376f2d18",
+  "active": "e4d9b37325003558",
   "lastOpenFiles": [
+    "语言学习/德语/学习记录日记-技巧/DW_德语场景学习法.md",
+    "语言学习/德语/学习记录日记-技巧/德语学习规划.md",
+    "思想思维心理哲学/阅读/《认知天性》/DW_EB_认知天性.md",
+    "思想思维心理哲学/阅读/《认知天性》/未命名思维导图.md",
+    "思想思维心理哲学/阅读/《认知天性》/元认知.md",
+    "思想思维心理哲学/学习本身/《认知天性》.md",
+    "assets/file-20261211013049241.png",
+    "assets/file-20261211012952569.png",
+    "assets/file-20261211012804030.png",
+    "assets/file-20261211012703406.png",
+    "assets/file-20261211012519794.png",
+    "assets/Designer (1).png",
+    "语言学习/德语/AI对话数据/诊断截图/2026-12-10_诊断截图_034903.png",
     "语言学习/德语/AI学习记录/2026-12-11 训练摘要.md",
     "语言学习/德语/AI对话数据/训练记录/语音/audio/s02-m15.mp3",
     "语言学习/德语/AI对话数据/诊断截图/scene_bank_geldautomat_street.png",
@@ -424,23 +344,10 @@
     "语言学习/德语/AI对话数据/语法错题/词汇搭配/名词-不可数Hilfe.md",
     "语言学习/德语/AI对话数据/语法错题/词汇搭配/介词-zu与bei.md",
     "语言学习/德语/AI对话数据/语法错题/词汇搭配/词汇-abholen与abheben.md",
-    "语言学习/德语/学习记录日记-技巧/德语场景学习法.md",
     "语言学习/德语/AI对话数据/语法错题/语法错误/情态动词-sollen与brauchen.md",
     "语言学习/德语/AI对话数据/语法错题/语法错误/动词-helfen三格.md",
     "语言学习/德语/AI对话数据/语法错题/语法错误/动词-可分动词.md",
-    "语言学习/德语/AI对话数据/语法错题/语法错误/名词-弱变化.md",
-    "语言学习/德语/AI对话数据/语法错题/语法错误/谓语缺失-sein变位.md",
-    "语言学习/德语/AI对话数据/语法错题/语法错误/语序-动词第二位.md",
-    "语言学习/德语/AI对话数据/训练记录/2026-12-11_SESSION_002_MARKET_001.md",
     "语言学习/德语/AI对话数据/训练记录/语音/player_server.py.bak",
-    "语言学习/德语/公共知识语法/10句型/疑问句/各种疑问句区别.md",
-    "Excalidraw/Scripts/Downloaded/Select Similar Elements.svg",
-    "Excalidraw/Scripts/Downloaded/Select Elements of Type.svg",
-    "assets/file-20261210163009421.png",
-    "语言学习/德语/AI对话数据/训练记录/语音/_dev.png",
-    "语言学习/德语/AI对话数据/训练记录/语音/_zoom.png",
-    "语言学习/德语/AI对话数据/训练记录/语音/_right.png",
-    "语言学习/德语/AI对话数据/训练记录/语音/_crop.png",
-    "语言学习/德语/AI对话数据/训练记录/语音/_screen.png"
+    "Excalidraw/Scripts/Downloaded/Select Similar Elements.svg"
   ]
 }
