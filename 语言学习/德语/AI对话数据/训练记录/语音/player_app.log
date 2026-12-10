@@ -7,3 +7,105 @@
 [20:15:37] wav size=1384660
 [20:15:39] stt raw={"text":"Ich liebe weiß, können sie Mir einen Tasse Kaffee.","duration":7849,"languages":[],"language":"de"}
 [20:15:39] stt text=Ich liebe weiß, können sie Mir einen Tasse Kaffee.
+[23:11:02] start recording
+[23:11:02] mci open=0
+[23:11:02] mci record=0
+[23:11:15] stop recording
+[23:11:15] save cmd=save drec "C:\Users\17741\AppData\Local\Temp\de_stt.wav"
+[23:11:15] save ok
+[23:11:15] wav size=2271952
+[23:11:22] stt raw={"text":"Was ist Wand? warum brauchen sie Wand.","duration":12879,"languages":[],"language":"de"}
+[23:11:22] stt text=Was ist Wand? warum brauchen sie Wand.
+[23:21:39] start recording
+[23:21:39] mci open=0
+[23:21:39] mci record=0
+[23:22:05] start recording
+[23:22:05] mci open=0
+[23:22:05] mci record=0
+[23:22:07] stop recording
+[23:22:07] save cmd=save drec "C:\Users\17741\AppData\Local\Temp\de_stt.wav"
+[23:22:07] save ok
+[23:22:07] wav size=347428
+[23:22:09] stt raw={"error":{"message":"volcengine: 豆包识别返回 20000003 [Normal silence audio] no valid speech in audio：{'audio_info': {'duration': 1969}, 'result': {'additions': {'duration': '1969'}, 'text': ''}}","type":"relay_provider_error"}}
+[23:22:09] stt error: 没有识别到德语，请靠近麦克风再说一遍
+[23:22:21] start recording
+[23:22:21] mci open=0
+[23:22:21] mci record=0
+[23:22:37] stop recording
+[23:22:37] save cmd=save drec "C:\Users\17741\AppData\Local\Temp\de_stt.wav"
+[23:22:37] save ok
+[23:22:37] wav size=2779984
+[23:22:40] stt raw={"error":{"message":"无法判断识别结果的语种（既不像德语和中文）。本服务只识别这两种语言，已拒绝这次转写。","type":"relay_provider_error"}}
+[23:22:40] stt error: STT: 无法判断识别结果的语种（既不像德语和中文）。本服务只识别这两种语言，已拒绝这次转写。
+[23:23:05] start recording
+[23:23:05] mci open=0
+[23:23:05] mci record=0
+[23:23:26] stop recording
+[23:23:26] save cmd=save drec "C:\Users\17741\AppData\Local\Temp\de_stt.wav"
+[23:23:26] save ok
+[23:23:26] wav size=3702556
+[23:23:28] stt raw={"error":{"message":"识别结果像是 en（英语）。本服务只识别德语和中文，已拒绝这次转写。","type":"relay_provider_error"}}
+[23:23:28] stt error: STT: 识别结果像是 en（英语）。本服务只识别德语和中文，已拒绝这次转写。
+[23:23:34] start recording
+[23:23:34] mci open=0
+[23:23:34] mci record=0
+[23:23:36] stop recording
+[23:23:36] save cmd=save drec "C:\Users\17741\AppData\Local\Temp\de_stt.wav"
+[23:23:36] save ok
+[23:23:36] wav size=335080
+[23:23:38] stt raw={"text":"Hallo, hallo.","duration":1899,"languages":[],"language":"de"}
+[23:23:38] stt text=Hallo, hallo.
+[23:23:40] start recording
+[23:23:40] mci open=0
+[23:23:40] mci record=0
+[23:23:55] stop recording
+[23:23:55] save cmd=save drec "C:\Users\17741\AppData\Local\Temp\de_stt.wav"
+[23:23:55] save ok
+[23:23:55] wav size=2633572
+[23:23:57] stt raw={"error":{"message":"识别结果像是 en（英语）。本服务只识别德语和中文，已拒绝这次转写。","type":"relay_provider_error"}}
+[23:23:57] stt error: STT: 识别结果像是 en（英语）。本服务只识别德语和中文，已拒绝这次转写。
+[23:24:04] start recording
+[23:24:04] mci open=0
+[23:24:04] mci record=0
+[23:24:08] stop recording
+[23:24:08] save cmd=save drec "C:\Users\17741\AppData\Local\Temp\de_stt.wav"
+[23:24:08] save ok
+[23:24:08] wav size=723160
+[23:24:10] stt raw={"error":{"message":"无法判断识别结果的语种（既不像德语和中文）。本服务只识别这两种语言，已拒绝这次转写。","type":"relay_provider_error"}}
+[23:24:10] stt error: STT: 无法判断识别结果的语种（既不像德语和中文）。本服务只识别这两种语言，已拒绝这次转写。
+[23:24:15] start recording
+[23:24:15] mci open=0
+[23:24:15] mci record=0
+[23:24:20] stop recording
+[23:24:20] save cmd=save drec "C:\Users\17741\AppData\Local\Temp\de_stt.wav"
+[23:24:20] save ok
+[23:24:20] wav size=922492
+[23:24:23] stt raw={"text":"嘿嘿嘿, hello, hello, hello 怎么听不到呢嘿嘿嘿.","duration":5229,"languages":[],"language":"zh"}
+[23:24:23] stt text=嘿嘿嘿, hello, hello, hello 怎么听不到呢嘿嘿嘿.
+[23:24:28] start recording
+[23:24:28] mci open=0
+[23:24:28] mci record=0
+[23:24:35] stop recording
+[23:24:35] save cmd=save drec "C:\Users\17741\AppData\Local\Temp\de_stt.wav"
+[23:24:35] save ok
+[23:24:35] wav size=1192384
+[23:24:37] stt raw={"error":{"message":"无法判断识别结果的语种（既不像德语和中文）。本服务只识别这两种语言，已拒绝这次转写。","type":"relay_provider_error"}}
+[23:24:37] stt error: STT: 无法判断识别结果的语种（既不像德语和中文）。本服务只识别这两种语言，已拒绝这次转写。
+[23:24:40] start recording
+[23:24:40] mci open=0
+[23:24:41] mci record=0
+[23:24:43] stop recording
+[23:24:43] save cmd=save drec "C:\Users\17741\AppData\Local\Temp\de_stt.wav"
+[23:24:43] save ok
+[23:24:43] wav size=407404
+[23:24:45] stt raw={"error":{"message":"无法判断识别结果的语种（既不像德语和中文）。本服务只识别这两种语言，已拒绝这次转写。","type":"relay_provider_error"}}
+[23:24:45] stt error: STT: 无法判断识别结果的语种（既不像德语和中文）。本服务只识别这两种语言，已拒绝这次转写。
+[23:28:35] start recording
+[23:28:35] mci open=0
+[23:28:35] mci record=0
+[23:28:42] stop recording
+[23:28:42] save cmd=save drec "C:\Users\17741\AppData\Local\Temp\de_stt.wav"
+[23:28:42] save ok
+[23:28:42] wav size=1236484
+[23:28:45] stt raw={"text":"Können sie Mir 1 besseres Gebet davor? ich bin schon näher zurück.","duration":7009,"languages":[],"language":"de"}
+[23:28:45] stt text=Können sie Mir 1 besseres Gebet davor? ich bin schon näher zurück.

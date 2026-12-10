@@ -190,12 +190,12 @@ function New-Btn($text, $x, $w, $bg) {
 }
 
 $btnPrev = New-Btn '<'      12  44 ([System.Drawing.Color]::FromArgb(48, 54, 61))
-$btnT    = New-Btn 'Play'   62  78 $BLUE
+$btnT    = New-Btn '播放'   62  78 $BLUE
 $btnT.Tag = 'hero'
-$btnR    = New-Btn 'Replay' 146 62 ([System.Drawing.Color]::FromArgb(48, 54, 61))
+$btnR    = New-Btn '重播' 146 62 ([System.Drawing.Color]::FromArgb(48, 54, 61))
 $btnNext = New-Btn '>'      214 44 ([System.Drawing.Color]::FromArgb(48, 54, 61))
-$btnS    = New-Btn 'Stop'   264 48 ([System.Drawing.Color]::FromArgb(48, 54, 61))
-$btnMic  = New-Btn 'Mic'    318 48 $GREEN
+$btnS    = New-Btn '停止'   264 48 ([System.Drawing.Color]::FromArgb(48, 54, 61))
+$btnMic  = New-Btn '识别'    318 48 $GREEN
 $btnMic.Tag = 'hero'
 
 # ---------- audio list ----------
@@ -393,7 +393,7 @@ function Start-Recording {
     Api '/stop' | Out-Null
     $script:recording = $true
     $script:recStart = Get-Date
-    $btnMic.Text = 'REC'
+    $btnMic.Text = '录音中'
     $btnMic.BackColor = $RED
     $btnMic.Tag = 'rec'
     Set-ControlsEnabled $false
@@ -416,7 +416,7 @@ function Stop-Recording {
     }
     try { [void](Invoke-Mci 'close drec' -Quiet) } catch { }
 
-    $btnMic.Text = 'Mic'
+    $btnMic.Text = '识别'
     $btnMic.BackColor = $GREEN
     $btnMic.Tag = 'hero'
     Set-ControlsEnabled $true
@@ -573,24 +573,24 @@ function Refresh-State {
     $fill.Width = $w
 
     if ($s.playing) {
-        $btnT.Text = 'Pause'
+        $btnT.Text = '暂停'
         $btnT.Tag = 'hero'
         $lblMsg.ForeColor = $DIM
         $lblMsg.Text = 'playing'
     }
     elseif ($s.finished) {
-        $btnT.Text = 'Play'
+        $btnT.Text = '播放'
         $btnT.Tag = 'hero'
         $lblMsg.ForeColor = $DIM
-        $lblMsg.Text = 'finished - click Replay'
+        $lblMsg.Text = 'finished - click 重播'
     }
     elseif ($s.position -gt 0.1) {
-        $btnT.Text = 'Play'
+        $btnT.Text = '播放'
         $lblMsg.ForeColor = $DIM
         $lblMsg.Text = ('paused at ' + (Fmt $s.position))
     }
     else {
-        $btnT.Text = 'Play'
+        $btnT.Text = '播放'
         $lblMsg.ForeColor = $DIM
         $lblMsg.Text = 'ready'
     }
@@ -659,7 +659,7 @@ $btnMic.Add_Click({
     } catch {
         Log ('mic click error: ' + $_.Exception.Message)
         $script:recording = $false
-        $btnMic.Text = 'Mic'
+        $btnMic.Text = '识别'
         $btnMic.BackColor = $GREEN
         $btnMic.Tag = 'hero'
         Set-ControlsEnabled $true

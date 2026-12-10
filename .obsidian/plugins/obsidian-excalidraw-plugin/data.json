@@ -1602,12 +1602,12 @@
       "Layout Config": {
         "hidden": true,
         "value": {
-          "CONTAINER_PADDING": 0,
-          "DIRECTIONAL_ARC_SPAN_RADIANS": 0.2,
-          "DIRECTIONAL_CROSS_AXIS_RATIO": 0.1,
+          "CONTAINER_PADDING": 10,
+          "DIRECTIONAL_ARC_SPAN_RADIANS": 0.6,
+          "DIRECTIONAL_CROSS_AXIS_RATIO": 0.2,
           "GAP_MULTIPLIER": 0.6,
-          "GAP_MULTIPLIER_DIRECTIONAL": 1.5,
-          "GAP_X": 120,
+          "GAP_MULTIPLIER_DIRECTIONAL": 1.4,
+          "GAP_X": 270,
           "GAP_Y": 25,
           "HORIZONTAL_L1_COMPRESSION_MIN_SCALE": 240,
           "HORIZONTAL_L1_SOFTCAP_THRESHOLD": 560,

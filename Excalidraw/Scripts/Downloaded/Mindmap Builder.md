@@ -4947,6 +4947,8 @@ const VERSION = "v26.11.04";
   }
 
   // src/scripts/mindmap-builder/textContainers.ts
+  // === 自定义修改：新建节点固定框宽（px；0 = 恢复自动宽度） ===
+  const FIXED_NODE_BOX_WIDTH = 300;
   function getTextAreaScale(container) {
     if (container.customData?.legacyTextWrap) return 1;
     if (container.type === "ellipse") return Math.SQRT2;
@@ -4964,7 +4966,8 @@ const VERSION = "v26.11.04";
       options.maxWidth,
       Math.ceil(naturalWidth) + 2 * (padding - nativePadding)
     );
-    container.width = Math.ceil((textWidth + 2 * nativePadding) * scale);
+    const fixedWidth = Number.isFinite(options.fixedWidth) && options.fixedWidth > 0 ? Math.ceil(options.fixedWidth) : null;
+    container.width = fixedWidth ?? Math.ceil((textWidth + 2 * nativePadding) * scale);
     const availableWidth = lib.getBoundTextMaxWidth(container);
     const wrappedText = lib.wrapText(options.renderedText, font, availableWidth);
     const metrics = lib.measureText(wrappedText, font, textElement.lineHeight);
@@ -5233,9 +5236,13 @@ const VERSION = "v26.11.04";
             textElement: runtimeContext.ea.getElement(preGenTextId),
             renderedText,
             maxWidth: maxTextWidth,
+            fixedWidth: FIXED_NODE_BOX_WIDTH,
             padding: containerPadding,
             lib: ExcalidrawLib
           });
+          if (FIXED_NODE_BOX_WIDTH > 0) {
+            runtimeContext.ea.addAppendUpdateCustomData(newNodeId, { fixedNodeWidth: FIXED_NODE_BOX_WIDTH });
+          }
           runtimeContext.ea.style.backgroundColor = "transparent";
         }
         initializeRootCustomData(newNodeId);
@@ -5405,9 +5412,13 @@ const VERSION = "v26.11.04";
               textElement: runtimeContext.ea.getElement(preGenTextId),
               renderedText,
               maxWidth: maxTextWidth,
+              fixedWidth: FIXED_NODE_BOX_WIDTH,
               padding: containerPadding,
               lib: ExcalidrawLib
             });
+            if (FIXED_NODE_BOX_WIDTH > 0) {
+              runtimeContext.ea.addAppendUpdateCustomData(newNodeId, { fixedNodeWidth: FIXED_NODE_BOX_WIDTH });
+            }
           }
         }
         if (depth === 1) {
@@ -7890,6 +7901,7 @@ ${image.markdown}
           textElement: textEl,
           renderedText: textEl.originalText,
           maxWidth: config.maxWrapWidth,
+          fixedWidth: rect.customData?.fixedNodeWidth,
           padding: config.layoutSettings.CONTAINER_PADDING,
           preserveCenter: true,
           lib: ExcalidrawLib
@@ -8964,6 +8976,7 @@ ${image.markdown}
               textElement: eaEl,
               renderedText,
               maxWidth: config.maxWrapWidth,
+              fixedWidth: textContainer.customData?.fixedNodeWidth,
               padding: config.layoutSettings.CONTAINER_PADDING,
               preserveCenter: true,
               lib: ExcalidrawLib

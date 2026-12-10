@@ -20,8 +20,8 @@
 .excalidraw.excalidraw-toolsPanel-wrapper > .excalidraw-toolsPanel-island {
   display: flex !important;
   flex-direction: column;
-  height: auto !important;
-  max-height: min(calc(100% - 8rem), calc(100vh - 13rem)) !important;
+  width: 15rem;
+  height: 35vh !important;
 }
 
 /* 1b. 保持插件内联 display:none 的隐藏语义（视图模式/未启用时不显示） */

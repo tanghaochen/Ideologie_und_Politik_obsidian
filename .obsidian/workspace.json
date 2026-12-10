@@ -6,7 +6,6 @@
       {
         "id": "ac0c60891b4e2369",
         "type": "tabs",
-        "dimension": 71.7557251908397,
         "children": [
           {
             "id": "d886ee91d8088e23",
@@ -52,25 +51,6 @@
           }
         ],
         "currentTab": 2
-      },
-      {
-        "id": "e32d02d1f451e7a3",
-        "type": "tabs",
-        "dimension": 28.24427480916031,
-        "children": [
-          {
-            "id": "f1b3c5cab113cbd6",
-            "type": "leaf",
-            "state": {
-              "type": "mindmap",
-              "state": {
-                "file": "语言学习/德语/公共知识语法/10句型/疑问句/知识地图.md"
-              },
-              "icon": "mindmap-tree",
-              "title": "知识地图"
-            }
-          }
-        ]
       }
     ],
     "direction": "vertical"
@@ -262,7 +242,8 @@
               "title": "Excalidraw 侧边面板"
             }
           }
-        ]
+        ],
+        "currentTab": 8
       },
       {
         "id": "28e75bfc7e894da7",
@@ -343,15 +324,29 @@
       "daily-notes:打开/创建今天的日记": false,
       "obsidian-excalidraw-plugin:新建绘图文件": false,
       "realclaudian:Open Claudian": false,
-      "card-note:Search Notes": false,
       "tech-tree-companion:科技树模板中心": false,
       "periodic-notes:Open today": false
     }
   },
   "active": "d7d9ede48f3e1537",
   "lastOpenFiles": [
-    "语言学习/德语/公共知识语法/10句型/疑问句/各种疑问句区别.md",
+    "语言学习/德语/AI对话数据/训练记录/语音/audio/s02-m05.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m05/report.json",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m05/combined.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m05/_gap.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m05/cache/99e28fb8b91b64ca.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m05/cache/905e8ad30166292d.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m05/cache",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m05",
+    "语言学习/德语/AI对话数据/训练记录/语音/s02-m05.json",
+    "语言学习/德语/AI对话数据/训练记录/语音/audio/s02-m04.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m04/report.json",
     "语言学习/德语/学习记录日记-技巧/德语场景学习法.md",
+    "Excalidraw/Scripts/Downloaded/Select Similar Elements.svg",
+    "Excalidraw/Scripts/Downloaded/Select Similar Elements.md",
+    "Excalidraw/Scripts/Downloaded/Select Elements of Type.svg",
+    "Excalidraw/Scripts/Downloaded/Select Elements of Type.md",
+    "语言学习/德语/公共知识语法/10句型/疑问句/各种疑问句区别.md",
     "思想思维心理哲学/爱情/摄影/学习图景评价：国家地和摄影图片评赏博主.md",
     "语言学习/德语/公共知识语法/动词.md",
     "语言学习/德语/公共知识语法/10句型/疑问句/知识地图.md",
@@ -360,16 +355,6 @@
     "语言学习/德语/公共知识语法/10句型/疑问句/间接疑问句 - 礼貌.md",
     "语言学习/德语/公共知识语法/10句型/疑问句/6 补充疑问句及句子的语序.md",
     "电脑、软件、系统/ps-tang.md",
-    "语言学习/德语/AI对话数据/训练记录/语音/player_launcher.vbs",
-    "语言学习/德语/AI对话数据/训练记录/语音/audio/s99-test.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/player_app.log",
-    "语言学习/德语/AI对话数据/训练记录/语音/player_app.ps1.tmp.30100.d4afb93198fa",
-    "语言学习/德语/AI对话数据/训练记录/语音/audio/s02-m02.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m02/report.json",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m02/combined.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m02/_gap.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m02/cache/f4f6573d6ba58a52.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m02/cache",
     "语言学习/德语/AI对话数据/训练记录/语音/LobeHub接入说明.md",
     "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/DW关系代词逻辑图.md",
     "语言学习/德语/公共知识语法/从句.md",
@@ -390,11 +375,6 @@
     "语言学习/德语/AI对话数据/训练记录/语音/_screen.png",
     "语言学习/德语/AI对话数据/训练记录/语音/语音助手使用说明.md",
     "语言学习/德语/AI对话数据/场景数据库/已训练场景/2026-12-10_冬夜站台.png",
-    "语言学习/德语/AI对话数据/场景数据库/已训练场景/2026-12-10_Altbau楼道洗衣房.png",
-    "语言学习/德语/AI对话数据/场景数据库/已训练场景/2026-12-10_Altbau楼道_洗衣房.png",
-    "语言学习/德语/AI对话数据/诊断截图/2026-12-10_诊断截图_034903.png",
-    "思想思维心理哲学/阅读/《认知天性》/DW_EB_认知天性.md",
-    "语言学习/德语/AI对话数据/00_总索引与学习档案.md",
-    "语言学习/德语/AI对话数据/00_系统提示词.md"
+    "语言学习/德语/AI对话数据/场景数据库/已训练场景/2026-12-10_Altbau楼道洗衣房.png"
   ]
 }
