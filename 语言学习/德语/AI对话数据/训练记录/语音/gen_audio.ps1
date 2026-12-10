@@ -11,6 +11,16 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+# Sanitize NO_PROXY: a bracketed "[::1]" entry makes httpx fail with
+# "Invalid port: ':1]'"; keep a clean localhost bypass list instead.
+foreach ($name in @('NO_PROXY', 'no_proxy')) {
+  $cur = [Environment]::GetEnvironmentVariable($name)
+  if ($cur) {
+    $clean = ($cur -split ',' | Where-Object { $_ -and $_ -notmatch '^\[' } ) -join ','
+    [Environment]::SetEnvironmentVariable($name, 'localhost,127.0.0.1,::1,' + $clean, 'Process')
+  }
+}
+
 $Relay  = 'E:\AI workpace\voice-relay'
 $Py     = Join-Path $Relay '.venv\Scripts\python.exe'
 $Tool   = Join-Path $Relay 'tools\scene_voice.py'

@@ -1,0 +1,40 @@
+# Start the whole voice stack in the background:
+#   1) voice-relay TTS/STT server on 127.0.0.1:8790 (only if not running)
+#   2) desktop player (it starts player_server.py on 8792 by itself)
+# Safe to run repeatedly.
+
+$ErrorActionPreference = 'SilentlyContinue'
+$here = $PSScriptRoot
+
+# sanitize NO_PROXY (bracketed IPv6 entries break httpx)
+foreach ($name in @('NO_PROXY', 'no_proxy')) {
+    $cur = [Environment]::GetEnvironmentVariable($name)
+    if ($cur) {
+        $clean = ($cur -split ',' | Where-Object { $_ -and $_ -notmatch '^\[' }) -join ','
+        [Environment]::SetEnvironmentVariable($name, 'localhost,127.0.0.1,::1,' + $clean, 'Process')
+    }
+}
+
+$relay = 'E:\AI workpace\voice-relay'
+$pyw   = Join-Path $relay '.venv\Scripts\pythonw.exe'
+
+$relayUp = $false
+try {
+    $r = Invoke-WebRequest -Uri 'http://127.0.0.1:8790/health' -TimeoutSec 2 -UseBasicParsing
+    $relayUp = ($r.StatusCode -eq 200)
+} catch { }
+
+if (-not $relayUp -and (Test-Path $pyw)) {
+    $cmd = '"' + $pyw + '" -m uvicorn app.main:app --host 127.0.0.1 --port 8790'
+    Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
+        CommandLine      = $cmd
+        CurrentDirectory = $relay
+    } | Out-Null
+}
+
+# start the desktop player (it will auto-start player_server.py if needed)
+$cmd2 = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $here 'player_app.ps1') + '"'
+Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
+    CommandLine      = $cmd2
+    CurrentDirectory = $here
+} | Out-Null

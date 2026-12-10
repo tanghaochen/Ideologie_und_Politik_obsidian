@@ -1,0 +1,21 @@
+{
+  "meta": { "title": "冬夜站台 · 确认与求助", "target_language": "de" },
+  "cast": {
+    "beamter": {
+      "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "中年铁路站务员，公事公办、疲惫、语速偏快，句尾干脆"
+    },
+    "frau_berger": {
+      "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "苍老、沙哑、缓慢、略带疲惫的德国老太太，说话喘气"
+    }
+  },
+  "lines": [
+    { "speaker": "beamter", "text": "Eine Garantie kann ich Ihnen nicht geben. Die Strecke wird erst gegen fünf wieder freigegeben. Sicher ist nur eins: um sechs Uhr zehn fahrt der erste Zug, der auch durchkommt." },
+    { "speaker": "beamter", "text": "Ich drucke Ihnen das gern aus. Aber es steht unter Vorbehalt, ja? Voraussichtlich, nicht garantiert." },
+    { "speaker": "frau_berger", "text": "Also gut, ich fahre mit Ihnen. Aber ich habe zwei schwere Koffer, und die Treppe schaffe ich allein nicht." },
+    { "speaker": "frau_berger", "text": "Könnten Sie mir helfen? Oder sagen wir uns einfach eine Uhrzeit am Bahnsteig?" }
+  ]
+}

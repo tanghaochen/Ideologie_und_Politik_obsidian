@@ -1,0 +1,38 @@
+[
+  {
+    "order": 1,
+    "speaker": "beamter",
+    "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m05\\cache\\4c019088fb23a6a8.mp3",
+    "text": "Schriftlich? Eine Garantie kann ich Ihnen nicht geben. Die Strecke wird erst um fünf wieder freigegeben."
+  },
+  {
+    "order": 2,
+    "speaker": "beamter",
+    "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m05\\cache\\82ccac2c102804ff.mp3",
+    "text": "Ich kann Ihnen eine Bestaetigung ausdrucken, aber da steht dann voraussichtlich drauf. Gesichert ist der sechs Uhr zehn. Der faehrt, auch bei diesem Wetter. Damit sind Sie um acht Uhr vierunddreissig in Koeln."
+  },
+  {
+    "order": 3,
+    "speaker": "frau_berger",
+    "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m05\\cache\\319df5d6d4ea13b4.mp3",
+    "text": "Ich fahre mit Ihnen, das ist besser als allein. Aber ich schaffe das nicht so schnell, ich bin nicht mehr die Juengste."
+  },
+  {
+    "order": 4,
+    "speaker": "frau_berger",
+    "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m05\\cache\\ed540cd5c7575638.mp3",
+    "text": "Koennen Sie mir helfen, den Koffer die Treppe runterzubringen? Und sagen wir, wir treffen uns um sechs hier am Kiosk?"
+  }
+]

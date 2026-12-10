@@ -4,11 +4,13 @@
 端口 127.0.0.1:8792，全部接口开启 CORS。
 
 接口
-  GET /autoplay?id=<ID>        仅当该 ID 从未播放过时才播放（消息挂载时调用）
+  GET /autoplay?id=<ID>        仅当该 ID 从未播放过时才播放（旧组件用）
   GET /play?id=<ID>&start=<s>  强制播放；播放后同样标记为已播
   GET /pause | /resume | /stop
   GET /status                  当前状态
   GET /list                    已归档音频列表
+  GET /latest                  最新归档的音频 ID
+  GET /load?id=<ID>            只载入为就绪状态，不播放
   GET /reset?id=<ID>           清除“已播放”标记
 
 音频：audio/<ID>.mp3。不做任何自动清理。
@@ -75,6 +77,14 @@ class State:
     def playing(self) -> bool:
         return self.proc is not None and self.proc.poll() is None
 
+    def settle(self) -> None:
+        """Freeze the position when ffplay finished on its own."""
+        if self.proc is not None and self.proc.poll() is not None:
+            if self.started is not None:
+                self.offset = min(self.duration, self.offset + (time.monotonic() - self.started))
+            self.started = None
+            self.proc = None
+
     def elapsed(self) -> float:
         if self.playing() and self.started is not None:
             e = self.offset + (time.monotonic() - self.started)
@@ -82,6 +92,7 @@ class State:
         return self.offset
 
     def snapshot(self) -> dict:
+        self.settle()
         pos = round(self.elapsed(), 2)
         dur = round(self.duration, 2)
         return {
@@ -166,6 +177,19 @@ def do_autoplay(fid: str) -> dict:
     return {"ok": False, "play": False, "error": res.get("error"), "state": snap}
 
 
+def do_load(fid: str) -> dict:
+    """Select an audio id without starting playback (ready state)."""
+    path = resolve(fid)
+    if not path:
+        return {"ok": False, "error": "audio not found for this id", "fid": fid}
+    ST.kill()
+    ST.fid = fid
+    ST.duration = probe(path)
+    ST.offset = 0.0
+    ST.started = None
+    return ST.snapshot()
+
+
 def do_pause() -> dict:
     if ST.playing():
         pos = ST.elapsed()
@@ -243,6 +267,19 @@ class Handler(BaseHTTPRequestHandler):
                     key=lambda x: x["age_h"],
                 )
                 return self._send({"ok": True, "items": items})
+            if u.path == "/latest":
+                files = sorted(AUDIO.glob("*.mp3"),
+                               key=lambda p: p.stat().st_mtime, reverse=True)
+                if not files:
+                    return self._send({"ok": True, "id": None})
+                p = files[0]
+                return self._send({
+                    "ok": True,
+                    "id": p.stem,
+                    "age_s": round(time.time() - p.stat().st_mtime, 1),
+                })
+            if u.path == "/load":
+                return self._send(do_load(q.get("id", "")))
         self._send({"ok": False, "error": "unknown path"}, 404)
 
     def do_POST(self):
