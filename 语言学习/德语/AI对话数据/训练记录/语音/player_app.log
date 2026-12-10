@@ -109,3 +109,30 @@
 [23:28:42] wav size=1236484
 [23:28:45] stt raw={"text":"Können sie Mir 1 besseres Gebet davor? ich bin schon näher zurück.","duration":7009,"languages":[],"language":"de"}
 [23:28:45] stt text=Können sie Mir 1 besseres Gebet davor? ich bin schon näher zurück.
+[23:49:16] start recording
+[23:49:16] mci open=0
+[23:49:16] mci record=0
+[23:49:34] stop recording
+[23:49:34] save cmd=save drec "C:\Users\17741\AppData\Local\Temp\de_stt.wav"
+[23:49:34] save ok
+[23:49:34] wav size=3136436
+[23:49:36] stt raw={"text":"Aha, wait A Moment. Ich gleich zurück.","duration":17780,"languages":[],"language":"de"}
+[23:49:36] stt text=Aha, wait A Moment. Ich gleich zurück.
+[23:50:45] start recording
+[23:50:45] mci open=0
+[23:50:46] mci record=0
+[23:51:03] stop recording
+[23:51:03] save cmd=save drec "C:\Users\17741\AppData\Local\Temp\de_stt.wav"
+[23:51:03] save ok
+[23:51:03] wav size=3062224
+[23:51:06] stt raw={"text":"Then each Game by Auto Machine.","duration":17359,"languages":[],"language":"de"}
+[23:51:06] stt text=Then each Game by Auto Machine.
+[23:57:38] start recording
+[23:57:38] mci open=0
+[23:57:39] mci record=0
+[23:57:53] stop recording
+[23:57:53] save cmd=save drec "C:\Users\17741\AppData\Local\Temp\de_stt.wav"
+[23:57:53] save ok
+[23:57:53] wav size=2585944
+[23:57:56] stt raw={"text":"Ja gern ich beim Automaten sie gibt und das.","duration":14659,"languages":[],"language":"de"}
+[23:57:56] stt text=Ja gern ich beim Automaten sie gibt und das.
