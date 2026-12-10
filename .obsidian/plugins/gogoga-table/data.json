@@ -15,6 +15,10 @@
   "hideBlankAbove": false,
   "strictStyle": true,
   "headBold": true,
+  "addTop": true,
+  "addBottom": true,
+  "addLeft": true,
+  "addRight": true,
   "cellPadX": 10,
   "fontSize": 1,
   "align": "left",
@@ -22,5 +26,5 @@
   "optionPresets": [],
   "secretLock": 15,
   "secretKeychain": "",
-  "lastSeenVersion": "0.44.0"
+  "lastSeenVersion": "0.47.0"
 }

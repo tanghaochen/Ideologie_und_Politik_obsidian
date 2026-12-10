@@ -31,5 +31,10 @@
   "sidecarNoteNamePattern": "{{fileName}}.md",
   "treatAsAttachmentExtensions": [
     ".excalidraw.md"
-  ]
+  ],
+  "__obsidianLib": {
+    "changelogNotice": {
+      "lastSeenVersion": "6.0.0"
+    }
+  }
 }

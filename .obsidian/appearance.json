@@ -5,5 +5,7 @@
   "showRibbon": true,
   "baseFontSize": 20,
   "theme": "obsidian",
-  "enabledCssSnippets": []
+  "enabledCssSnippets": [
+    "excalidraw-tools-panel-scroll"
+  ]
 }
