@@ -1,0 +1,13 @@
+{
+  "meta": { "title": "MARKET_001 圣诞市集热红酒摊 · 开场", "target_language": "de" },
+  "cast": {
+    "claudia": {
+      "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "大约50岁女性摊主，圣诞市集嘈杂环境，语速偏快，务实，音量足，不讲多余客套"
+    }
+  },
+  "lines": [
+    { "speaker": "claudia", "text": "Was darf's sein? Rot oder weiß?" }
+  ]
+}

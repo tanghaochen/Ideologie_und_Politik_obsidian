@@ -18,8 +18,24 @@
               "icon": "excalidraw-icon",
               "title": "德语场景学习法"
             }
+          },
+          {
+            "id": "a5bb87ca138932b1",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "电脑、软件、系统/ps-tang.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "ps-tang"
+            }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -298,19 +314,21 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "2a32c0960897e672",
+  "active": "a5bb87ca138932b1",
   "lastOpenFiles": [
+    "语言学习/德语/AI对话数据/训练记录/语音/audio/s99-test.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/player_app.log",
+    "语言学习/德语/AI对话数据/训练记录/语音/player_app.ps1.tmp.30100.d4afb93198fa",
+    "语言学习/德语/AI对话数据/训练记录/语音/audio/s02-m02.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m02/report.json",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m02/combined.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m02/_gap.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m02/cache/f4f6573d6ba58a52.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m02/cache",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m02",
+    "语言学习/德语/AI对话数据/训练记录/语音/s02-m02.json",
+    "语言学习/德语/学习记录日记-技巧/德语场景学习法.md",
     "语言学习/德语/AI对话数据/训练记录/语音/LobeHub接入说明.md",
-    "语言学习/德语/AI对话数据/训练记录/语音/test_start_server2.log",
-    "语言学习/德语/AI对话数据/训练记录/语音/test_start_server2.ps1",
-    "语言学习/德语/AI对话数据/训练记录/语音/test_start_server.log",
-    "语言学习/德语/AI对话数据/训练记录/语音/test_start_server.ps1",
-    "语言学习/德语/AI对话数据/训练记录/语音/2026-12-10_冬夜站台_05.json",
-    "语言学习/德语/AI对话数据/训练记录/语音/__pycache__/player_server.cpython-314.pyc",
-    "语言学习/德语/AI对话数据/训练记录/语音/__pycache__",
-    "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m05.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m05/report.json",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m05/combined.mp3",
     "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/DW关系代词逻辑图.md",
     "语言学习/德语/公共知识语法/从句.md",
     "语言学习/德语/单词/生词/26-9.md",
@@ -321,7 +339,6 @@
     "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/MP 关系从句.md",
     "语言学习/德语/柏林广场视频笔记/A1/81 形容词和比较级 最高级 与 第一格.md",
     "语言学习/德语/柏林广场视频笔记/B1/30 形容词比较级和最高级.md",
-    "语言学习/德语/学习记录日记-技巧/德语场景学习法.md",
     "语言学习/德语/公共知识语法/3形容词/格的变化和比较级最高级变化是否重合.md",
     "Diary/2026/20261205.md",
     "语言学习/德语/AI对话数据/训练记录/语音/_dev.png",
@@ -344,7 +361,6 @@
     "电脑、软件、系统/ps-tang.md",
     "语言学习/德语/学习记录日记-技巧/未命名.md",
     "Diary/2026/20261203.md",
-    "Diary/2026/20261130.md",
-    "Diary/2026/20261201.md"
+    "Diary/2026/20261130.md"
   ]
 }

@@ -259,3 +259,9 @@ tang
 
 QQ邮箱及Apple密码
 Tanghaochen177418!@#
+
+# 本地lobehub
+[群组档案 · LobeHub](http://localhost:3210/group/cg_jXjUbgcj0rHP/profile?tab=agt_g2uSXl1Jaje9)
+
+admin@lobehub.local
+Lobe-2026-Local!x7

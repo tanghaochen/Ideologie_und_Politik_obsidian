@@ -1821,21 +1821,21 @@
   },
   "电脑、软件、系统/ps-tang.md": {
     "scrollState": {
-      "top": 5824.80029296875,
+      "top": 8590.7998046875,
       "left": 0,
-      "clientHeight": 1474,
+      "clientHeight": 1522,
       "clientWidth": 2083,
-      "height": 1474,
+      "height": 1522,
       "width": 2095
     },
     "cursor": {
       "from": {
-        "ch": 15,
-        "line": 199
+        "ch": 18,
+        "line": 266
       },
       "to": {
-        "ch": 15,
-        "line": 199
+        "ch": 18,
+        "line": 266
       }
     }
   },
