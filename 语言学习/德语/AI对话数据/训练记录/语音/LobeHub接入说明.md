@@ -13,7 +13,8 @@
 ## 二、开启
 
 - 开机自启已配置：启动文件夹里的 `DE Player.lnk` → `start_voice_stack.vbs`
-- 手动启动：双击 `player_app.ps1`（会自动拉起 8792）
+- 手动启动：双击 `player_launcher.vbs`（无终端；会自动拉起 8792）
+- 直接运行 `player_app.ps1` 也会自动隐藏控制台并脱离终端，关闭终端不会关闭播放器
 - 检查：
   - `curl http://127.0.0.1:8790/health` → 语音中转站在线
   - `curl http://127.0.0.1:8792/status` → 播放服务在线

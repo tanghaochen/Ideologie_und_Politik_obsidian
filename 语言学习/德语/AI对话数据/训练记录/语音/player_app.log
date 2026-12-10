@@ -1,0 +1,9 @@
+﻿[20:15:28] start recording
+[20:15:28] mci open=0
+[20:15:29] mci record=0
+[20:15:37] stop recording
+[20:15:37] save cmd=save drec "C:\Users\17741\AppData\Local\Temp\de_stt.wav"
+[20:15:37] save ok
+[20:15:37] wav size=1384660
+[20:15:39] stt raw={"text":"Ich liebe weiß, können sie Mir einen Tasse Kaffee.","duration":7849,"languages":[],"language":"de"}
+[20:15:39] stt text=Ich liebe weiß, können sie Mir einen Tasse Kaffee.

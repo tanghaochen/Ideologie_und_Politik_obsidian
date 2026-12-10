@@ -35,7 +35,8 @@ if (-not $relayUp -and (Test-Path $pyw)) {
 }
 
 # start the desktop player (it will auto-start player_server.py if needed)
-$cmd2 = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $here 'player_app.ps1') + '"'
+$launcher = Join-Path $here 'player_launcher.vbs'
+$cmd2 = 'wscript.exe "' + $launcher + '"'
 Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
     CommandLine      = $cmd2
     CurrentDirectory = $here

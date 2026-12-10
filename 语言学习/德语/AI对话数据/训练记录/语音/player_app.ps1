@@ -23,6 +23,10 @@ using System.Text;
 public class DpiHelper {
     [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
     [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+    [DllImport("kernel32.dll")] public static extern bool FreeConsole();
+    [DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow();
+    [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+    [DllImport("kernel32.dll", SetLastError = true)] public static extern uint GetConsoleProcessList(uint[] list, uint count);
 }
 public class Mci {
     [DllImport("winmm.dll", CharSet = CharSet.Auto)] public static extern int mciSendString(string cmd, StringBuilder ret, int retLen, IntPtr hwnd);
@@ -30,6 +34,20 @@ public class Mci {
 }
 '@
     [void][DpiHelper]::SetProcessDPIAware()
+} catch { }
+
+# Console handling:
+# - double-click / a console created only for us -> hide it, then detach
+# - launched from an existing terminal (other processes attached) -> detach only,
+#   so the user's terminal stays open
+try {
+    $h = [DpiHelper]::GetConsoleWindow()
+    if ($h -ne [IntPtr]::Zero) {
+        $buf = New-Object 'uint32[]' 64
+        $n = [DpiHelper]::GetConsoleProcessList($buf, 64)
+        if ($n -le 1) { [void][DpiHelper]::ShowWindow($h, 0) }
+        [void][DpiHelper]::FreeConsole()
+    }
 } catch { }
 
 $API    = 'http://127.0.0.1:8792'
