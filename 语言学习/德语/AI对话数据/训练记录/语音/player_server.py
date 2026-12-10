@@ -232,6 +232,37 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _html(self, body: str, code: int = 200) -> None:
+        data = body.encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _btn(self, fid: str) -> None:
+        """消息里那个「重播」链接的落地页：起播本句，不显示 JSON。"""
+        if not resolve(fid):
+            return self._html(
+                "<!doctype html><meta charset='utf-8'>"
+                "<body style='background:#111318;color:#e8e8e8;font:16px system-ui'>"
+                "<p>没找到这段音频：" + fid + "</p></body>", 404)
+        page = (
+            "<!doctype html><meta charset='utf-8'><title>重播 " + fid + "</title>"
+            "<style>html,body{margin:0;height:100%;background:#111318;color:#e8e8e8;"
+            "font:16px/1.7 system-ui,'Segoe UI',sans-serif;display:grid;place-items:center}"
+            ".b{font-size:40px;display:block;margin-bottom:6px}</style>"
+            "<div style='text-align:center'><span class='b'>▶</span><div>" + fid + "</div>"
+            "<div id='s' style='opacity:.55;font-size:13px;margin-top:10px'>正在起播…</div></div>"
+            "<script>var s=document.getElementById('s');"
+            "fetch('/play?id=" + fid + "&start=0').then(function(r){return r.json()})"
+            ".then(function(){s.textContent='已开始播放，可以关闭本页';"
+            "setTimeout(function(){window.close()},800)}).catch(function(){"
+            "s.textContent='起播失败：检查桌面播放器是否在线'});</script>"
+        )
+        return self._html(page)
+
     def do_OPTIONS(self):
         self._send({"ok": True})
 
@@ -280,13 +311,69 @@ class Handler(BaseHTTPRequestHandler):
                 })
             if u.path == "/load":
                 return self._send(do_load(q.get("id", "")))
+            if u.path in ("/btn", "/replay"):
+                fid = q.get("id", "")
+                if not fid:
+                    files = sorted(AUDIO.glob("*.mp3"),
+                                   key=lambda p: p.stat().st_mtime, reverse=True)
+                    fid = files[0].stem if files else ""
+                return self._btn(fid)
         self._send({"ok": False, "error": "unknown path"}, 404)
 
     def do_POST(self):
         self.do_GET()
 
 
+def _already_running() -> bool:
+    """单实例守卫：Windows 的 SO_REUSEADDR 允许两个进程同绑 8792，
+    会导致两个 ffplay 各自播放、互相打断（多段语音闪烁的元凶之一）。"""
+    import socket
+    s = socket.socket()
+    s.settimeout(0.4)
+    try:
+        s.connect(("127.0.0.1", PORT))
+        return True
+    except OSError:
+        return False
+    finally:
+        s.close()
+
+
+def _single_instance():
+    """文件独占锁做单实例。端口探测在并发启动时会双双通过，
+    而 Windows 的 SO_REUSEADDR 又允许两个进程同绑 8792 —— 必须用 OS 级锁。"""
+    import msvcrt
+    try:
+        f = open(ROOT / ".player.lock", "a+b")
+        msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        return f
+    except OSError:
+        try:
+            f.close()
+        except Exception:
+            pass
+        return None
+
+
+class _Server(ThreadingHTTPServer):
+    # Windows 下 allow_reuse_address(SO_REUSEADDR) 允许两个进程同绑 8792，
+    # 会造成两个 ffplay 各自播放、互相打断。必须关掉，让第二个 bind 直接失败。
+    allow_reuse_address = False
+    daemon_threads = True
+
+
 if __name__ == "__main__":
-    srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    if _already_running():
+        print(f"de-player already running on {PORT}, exiting", flush=True)
+        raise SystemExit(0)
+    _lock_file = _single_instance()
+    if _lock_file is None:
+        print("de-player already running (lock held), exiting", flush=True)
+        raise SystemExit(0)
+    try:
+        srv = _Server(("127.0.0.1", PORT), Handler)
+    except OSError as exc:
+        print(f"cannot bind {PORT}: {exc}", flush=True)
+        raise SystemExit(0)
     print(f"de-player v3 listening on http://127.0.0.1:{PORT}", flush=True)
     srv.serve_forever()

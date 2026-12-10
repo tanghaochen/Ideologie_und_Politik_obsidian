@@ -48,9 +48,75 @@
               "icon": "excalidraw-icon",
               "title": "德语场景学习法"
             }
+          },
+          {
+            "id": "d35184eb7b60df42",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "语言学习/德语/AI对话数据/语法错题/反复出现的错误/拼写错误-跨轮累计.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "拼写错误-跨轮累计"
+            }
+          },
+          {
+            "id": "c2f6f970505f3f6c",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "语言学习/德语/AI对话数据/语法错题/词汇搭配/词汇-waiter与Kellner.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "词汇-waiter与Kellner"
+            }
+          },
+          {
+            "id": "78d8d0837a53a4ac",
+            "type": "leaf",
+            "state": {
+              "type": "image",
+              "state": {
+                "file": "语言学习/德语/AI对话数据/场景数据库/已训练场景/2026-12-10_二手自行车看车_Hinterhof_v2.png"
+              },
+              "icon": "lucide-image",
+              "title": "2026-12-10_二手自行车看车_Hinterhof_v2"
+            }
+          },
+          {
+            "id": "bf9ef645c2ba4b7c",
+            "type": "leaf",
+            "state": {
+              "type": "image",
+              "state": {
+                "file": "语言学习/德语/AI对话数据/诊断截图/scene_bank_geldautomat_street.png"
+              },
+              "icon": "lucide-image",
+              "title": "scene_bank_geldautomat_street"
+            }
+          },
+          {
+            "id": "be55c69b3e7e940f",
+            "type": "leaf",
+            "state": {
+              "type": "image",
+              "state": {
+                "file": "语言学习/德语/AI对话数据/诊断截图/2026-12-10_诊断截图_034903.png"
+              },
+              "icon": "lucide-image",
+              "title": "2026-12-10_诊断截图_034903"
+            }
           }
         ],
-        "currentTab": 2
+        "currentTab": 7
       }
     ],
     "direction": "vertical"
@@ -328,53 +394,53 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "d7d9ede48f3e1537",
+  "active": "ebec0917376f2d18",
   "lastOpenFiles": [
-    "语言学习/德语/AI对话数据/训练记录/语音/audio/s02-m12.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m12/report.json",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m12/combined.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m12/_gap.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m12/cache/72b18851e1776cd4.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m12/cache",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m12",
-    "语言学习/德语/AI对话数据/训练记录/语音/audio/s02-m11.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m11/report.json",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m11/combined.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m11/_gap.mp3",
+    "语言学习/德语/AI学习记录/2026-12-11 训练摘要.md",
+    "语言学习/德语/AI对话数据/训练记录/语音/audio/s02-m15.mp3",
     "语言学习/德语/AI对话数据/诊断截图/scene_bank_geldautomat_street.png",
+    "语言学习/德语/AI对话数据/场景数据库/已训练场景/2026-12-10_二手自行车看车_Hinterhof_v2.png",
+    "语言学习/德语/AI对话数据/combined.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m15/report.json",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m15/combined.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m15/_gap.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m15/cache/d11871848784af7d.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m15/cache",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m15",
+    "语言学习/德语/AI对话数据/训练记录/语音/s02-m15.json",
+    "语言学习/德语/AI对话数据/语法错题/词汇搭配/词汇-waiter与Kellner.md",
+    "语言学习/德语/AI对话数据/词汇与表达/MARKET_001_取款与摊点表达.md",
+    "语言学习/德语/AI对话数据/覆盖率与复习计划/待复习队列.md",
+    "语言学习/德语/AI对话数据/角色数据库/临时人物/TILL_001.md",
+    "语言学习/德语/AI对话数据/角色数据库/临时人物/BUERGER_BRUECKNER_001.md",
+    "语言学习/德语/AI对话数据/覆盖率与复习计划/复习队列.md",
+    "语言学习/德语/AI对话数据/角色数据库/临时人物/CLAUDIA_001.md",
+    "语言学习/德语/AI对话数据/场景数据库/已训练场景/MARKET_001_圣诞市集热红酒摊.md",
+    "语言学习/德语/AI对话数据/角色数据库/临时人物/BUERGER_BRUECKNER_001_Brueckner.md",
+    "语言学习/德语/AI对话数据/角色数据库/长期人物/TILL_001_Till.md",
+    "语言学习/德语/AI对话数据/角色数据库/长期人物/CLAUDIA_001_Claudia.md",
+    "语言学习/德语/AI对话数据/语法错题/词汇搭配/语用-称呼与衔接.md",
+    "语言学习/德语/AI对话数据/语法错题/反复出现的错误/拼写错误-跨轮累计.md",
+    "语言学习/德语/AI对话数据/语法错题/词汇搭配/名词-不可数Hilfe.md",
+    "语言学习/德语/AI对话数据/语法错题/词汇搭配/介词-zu与bei.md",
+    "语言学习/德语/AI对话数据/语法错题/词汇搭配/词汇-abholen与abheben.md",
     "语言学习/德语/学习记录日记-技巧/德语场景学习法.md",
-    "Excalidraw/Scripts/Downloaded/Select Similar Elements.svg",
-    "Excalidraw/Scripts/Downloaded/Select Similar Elements.md",
-    "Excalidraw/Scripts/Downloaded/Select Elements of Type.svg",
-    "Excalidraw/Scripts/Downloaded/Select Elements of Type.md",
+    "语言学习/德语/AI对话数据/语法错题/语法错误/情态动词-sollen与brauchen.md",
+    "语言学习/德语/AI对话数据/语法错题/语法错误/动词-helfen三格.md",
+    "语言学习/德语/AI对话数据/语法错题/语法错误/动词-可分动词.md",
+    "语言学习/德语/AI对话数据/语法错题/语法错误/名词-弱变化.md",
+    "语言学习/德语/AI对话数据/语法错题/语法错误/谓语缺失-sein变位.md",
+    "语言学习/德语/AI对话数据/语法错题/语法错误/语序-动词第二位.md",
+    "语言学习/德语/AI对话数据/训练记录/2026-12-11_SESSION_002_MARKET_001.md",
+    "语言学习/德语/AI对话数据/训练记录/语音/player_server.py.bak",
     "语言学习/德语/公共知识语法/10句型/疑问句/各种疑问句区别.md",
-    "思想思维心理哲学/爱情/摄影/学习图景评价：国家地和摄影图片评赏博主.md",
-    "语言学习/德语/公共知识语法/动词.md",
-    "语言学习/德语/公共知识语法/10句型/疑问句/知识地图.md",
-    "语言学习/德语/公共知识语法/10句型/疑问句/Drawing 2026-12-10 22.05.40.excalidraw.md",
-    "语言学习/德语/公共知识语法/10句型/疑问句/疑问词.md",
-    "语言学习/德语/公共知识语法/10句型/疑问句/间接疑问句 - 礼貌.md",
-    "语言学习/德语/公共知识语法/10句型/疑问句/6 补充疑问句及句子的语序.md",
-    "电脑、软件、系统/ps-tang.md",
-    "语言学习/德语/AI对话数据/训练记录/语音/LobeHub接入说明.md",
-    "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/DW关系代词逻辑图.md",
-    "语言学习/德语/公共知识语法/从句.md",
-    "语言学习/德语/单词/生词/26-9.md",
+    "Excalidraw/Scripts/Downloaded/Select Similar Elements.svg",
+    "Excalidraw/Scripts/Downloaded/Select Elements of Type.svg",
     "assets/file-20261210163009421.png",
-    "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/关系从句.md",
-    "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/关系代词大全.md",
-    "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/超齐全版系统讲解关系从句.md",
-    "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/MP 关系从句.md",
-    "语言学习/德语/柏林广场视频笔记/A1/81 形容词和比较级 最高级 与 第一格.md",
-    "语言学习/德语/柏林广场视频笔记/B1/30 形容词比较级和最高级.md",
-    "语言学习/德语/公共知识语法/3形容词/格的变化和比较级最高级变化是否重合.md",
-    "Diary/2026/20261205.md",
     "语言学习/德语/AI对话数据/训练记录/语音/_dev.png",
     "语言学习/德语/AI对话数据/训练记录/语音/_zoom.png",
     "语言学习/德语/AI对话数据/训练记录/语音/_right.png",
     "语言学习/德语/AI对话数据/训练记录/语音/_crop.png",
-    "语言学习/德语/AI对话数据/训练记录/语音/_screen.png",
-    "语言学习/德语/AI对话数据/训练记录/语音/语音助手使用说明.md",
-    "语言学习/德语/AI对话数据/场景数据库/已训练场景/2026-12-10_冬夜站台.png"
+    "语言学习/德语/AI对话数据/训练记录/语音/_screen.png"
   ]
 }

@@ -5321,21 +5321,21 @@
   },
   "语言学习/德语/公共知识语法/10句型/疑问句/各种疑问句区别.md": {
     "scrollState": {
-      "top": 0,
+      "top": 2742,
       "left": 0,
-      "clientHeight": 1522,
-      "clientWidth": 686,
-      "height": 1522,
-      "width": 698
+      "clientHeight": 1474,
+      "clientWidth": 2083,
+      "height": 1474,
+      "width": 2095
     },
     "cursor": {
       "from": {
         "ch": 0,
-        "line": 0
+        "line": 94
       },
       "to": {
         "ch": 0,
-        "line": 0
+        "line": 94
       }
     }
   },
@@ -6216,6 +6216,46 @@
       "to": {
         "ch": 0,
         "line": 3
+      }
+    }
+  },
+  "语言学习/德语/AI对话数据/语法错题/反复出现的错误/拼写错误-跨轮累计.md": {
+    "scrollState": {
+      "top": 1080,
+      "left": 0,
+      "clientHeight": 1522,
+      "clientWidth": 2083,
+      "height": 1522,
+      "width": 2095
+    },
+    "cursor": {
+      "from": {
+        "ch": 0,
+        "line": 0
+      },
+      "to": {
+        "ch": 0,
+        "line": 0
+      }
+    }
+  },
+  "语言学习/德语/AI对话数据/语法错题/词汇搭配/词汇-waiter与Kellner.md": {
+    "scrollState": {
+      "top": 960,
+      "left": 0,
+      "clientHeight": 1522,
+      "clientWidth": 2083,
+      "height": 1522,
+      "width": 2095
+    },
+    "cursor": {
+      "from": {
+        "ch": 0,
+        "line": 0
+      },
+      "to": {
+        "ch": 0,
+        "line": 0
       }
     }
   }

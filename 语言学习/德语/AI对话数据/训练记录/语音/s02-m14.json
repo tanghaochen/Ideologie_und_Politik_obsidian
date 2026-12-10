@@ -1,0 +1,13 @@
+{
+  "meta": { "title": "MARKET_001 圣诞市集热红酒摊 · 取款机前求助", "target_language": "de" },
+  "cast": {
+    "user": {
+      "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "年轻男性，自然清晰，标准德语发音，语速适中"
+    }
+  },
+  "lines": [
+    { "speaker": "user", "text": "Keine Sorge, das dauert nur zwei Minuten. Wie hebe ich hier Bargeld ab?" }
+  ]
+}

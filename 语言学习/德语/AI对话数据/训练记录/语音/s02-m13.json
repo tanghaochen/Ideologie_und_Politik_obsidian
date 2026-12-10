@@ -1,0 +1,13 @@
+{
+  "meta": { "title": "MARKET_001 圣诞市集热红酒摊 · 取款机前求助", "target_language": "de" },
+  "cast": {
+    "brueckner": {
+      "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "45岁左右男性路人，语速偏快，中低音，略微不耐但不算冷漠，句子短、尾音往下压，赶时间口吻，句间气口很短，像边走边说"
+    }
+  },
+  "lines": [
+    { "speaker": "brueckner", "text": "Karte rein, Chip nach unten — der Rest steht doch auf dem Bildschirm. Und die PIN nicht dreimal falsch, sonst ist die Karte gesperrt. Tschuldigung, ich muss wirklich los." }
+  ]
+}
