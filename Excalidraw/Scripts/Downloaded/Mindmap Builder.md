@@ -216,7 +216,7 @@ const VERSION = "v26.11.04";
     LABEL_MULTICOLOR_BRANCHES: "Multicolor Branches",
     LABEL_MAX_WRAP_WIDTH: "Max Wrap Width",
     LABEL_CENTER_TEXT: "Center text",
-    DESC_CENTER_TEXT: "Toggle off: align nodes to right/left depending; Toggle on: center the text.",
+    DESC_CENTER_TEXT: "Toggle off: align all node text to the left; Toggle on: center the text.",
     LABEL_FONT_SIZES: "Font Sizes",
     HOTKEY_SECTION_TITLE: "Hotkey Configuration",
     HOTKEY_HINT: "These hotkeys may override some Obsidian defaults. They're Local (\u2328\uFE0F) by default, active only when the MindMap input field is focused. Use the \u{1F310}/\u{1F3A8}/\u2328\uFE0F toggle to change hotkey scope: \u{1F310} Overrides Obsidian hotkeys whenever an Excalidraw tab is visible, \u{1F3A8} Overrides Obsidian hotkeys whenever Excalidraw is focused, \u2328\uFE0F Local (input focused).",
@@ -531,7 +531,7 @@ const VERSION = "v26.11.04";
     LABEL_MULTICOLOR_BRANCHES: "\u591A\u8272\u5206\u652F",
     LABEL_MAX_WRAP_WIDTH: "\u6700\u5927\u6298\u884C\u5BBD\u5EA6",
     LABEL_CENTER_TEXT: "\u6587\u672C\u5C45\u4E2D",
-    DESC_CENTER_TEXT: "\u5173\u95ED\uFF1A\u6839\u636E\u4F4D\u7F6E\u5DE6/\u53F3\u5BF9\u9F50\uFF1B\u5F00\u542F\uFF1A\u6587\u672C\u5F3A\u5236\u5C45\u4E2D\u3002",
+    DESC_CENTER_TEXT: "\u5173\u95ED\uFF1A\u5168\u90E8\u5DE6\u5BF9\u9F50\uFF1B\u5F00\u542F\uFF1A\u6587\u672C\u5F3A\u5236\u5C45\u4E2D\u3002",
     LABEL_FONT_SIZES: "\u5B57\u4F53\u5927\u5C0F",
     HOTKEY_SECTION_TITLE: "\u70ED\u952E\u914D\u7F6E",
     HOTKEY_HINT: "\u8FD9\u4E9B\u70ED\u952E\u53EF\u80FD\u8986\u76D6 Obsidian \u9ED8\u8BA4\u8BBE\u7F6E\u3002\u70ED\u952E\u4F5C\u7528\u57DF\u9ED8\u8BA4\u4E3A\u5C40\u90E8\uFF08\u2328\uFE0F\uFF09\uFF0C\u4F7F\u7528 \u{1F310}/\u{1F3A8}/\u2328\uFE0F \u5207\u6362\u4F5C\u7528\u57DF\uFF1A\u{1F310} Excalidraw \u6807\u7B7E\u9875\u53EF\u89C1\u5373\u751F\u6548\uFF0C\u{1F3A8} Excalidraw \u805A\u7126\u65F6\u751F\u6548\uFF0C\u2328\uFE0F \u8F93\u5165\u6846\u805A\u7126\u65F6\u751F\u6548\u3002",
@@ -796,7 +796,7 @@ const VERSION = "v26.11.04";
     LABEL_MULTICOLOR_BRANCHES: "\u591A\u8272\u5206\u652F",
     LABEL_MAX_WRAP_WIDTH: "\u6700\u5927\u6298\u884C\u5BEC\u5EA6",
     LABEL_CENTER_TEXT: "\u6587\u5B57\u5C45\u4E2D",
-    DESC_CENTER_TEXT: "\u95DC\u9589\uFF1A\u6839\u64DA\u4F4D\u7F6E\u5DE6/\u53F3\u5C0D\u9F4A\uFF1B\u958B\u555F\uFF1A\u6587\u5B57\u5F37\u5236\u5C45\u4E2D\u3002",
+    DESC_CENTER_TEXT: "\u95DC\u9589\uFF1A\u5168\u90E8\u5DE6\u5C0D\u9F4A\uFF1B\u958B\u555F\uFF1A\u6587\u5B57\u5F37\u5236\u5C45\u4E2D\u3002",
     LABEL_FONT_SIZES: "\u5B57\u578B\u5927\u5C0F",
     HOTKEY_SECTION_TITLE: "\u71B1\u9375\u914D\u7F6E",
     HOTKEY_HINT: "\u9019\u4E9B\u71B1\u9375\u53EF\u80FD\u8986\u84CB Obsidian \u9810\u8A2D\u8A2D\u5B9A\u3002\u71B1\u9375\u4F5C\u7528\u57DF\u9810\u8A2D\u70BA\u5340\u57DF\u6027\uFF08\u2328\uFE0F\uFF09\uFF0C\u4F7F\u7528 \u{1F310}/\u{1F3A8}/\u2328\uFE0F \u5207\u63DB\u4F5C\u7528\u57DF\uFF1A\u{1F310} Excalidraw \u6A19\u7C64\u9801\u53EF\u898B\u5373\u751F\u6548\uFF0C\u{1F3A8} Excalidraw \u805A\u7126\u6642\u751F\u6548\uFF0C\u2328\uFE0F \u8F38\u5165\u6846\u805A\u7126\u6642\u751F\u6548\u3002",
@@ -1017,7 +1017,7 @@ const VERSION = "v26.11.04";
         roundedCorners: c.roundedCorners ?? false,
         maxWrapWidth: c.maxWrapWidth ?? 450,
         isSolidArrow: c.isSolidArrow ?? true,
-        centerText: c.centerText ?? true,
+        centerText: c.centerText ?? false,
         fillSweep: c.fillSweep ?? false,
         branchScale: c.branchScale ?? "Hierarchical",
         baseStrokeWidth: c.baseStrokeWidth ?? 6,
@@ -3686,8 +3686,15 @@ const VERSION = "v26.11.04";
         }
       }
       const textElement = runtimeContext.ea.getBoundTextElement(eaNode).eaElement;
-      if (textElement && !runtimeContext.centerText && textElement.textAlign !== "center") {
-        textElement.textAlign = effectiveSide === 1 ? "left" : "right";
+      if (textElement && !runtimeContext.centerText) {
+        textElement.textAlign = "left";
+        const scale = getTextAreaScale(eaNode);
+        const nativePadding = (eaNode.width - ExcalidrawLib.getBoundTextMaxWidth({ ...eaNode, type: "rectangle" })) / 2;
+        positionBoundText(eaNode, textElement, {
+          scale,
+          nativePadding,
+          availableWidth: ExcalidrawLib.getBoundTextMaxWidth(eaNode)
+        });
       }
       const children = childrenByParent?.get(nodeId) ?? runtimeContext.getChildrenNodes(nodeId, allElements);
       if (node.customData?.isAdditionalRoot === true) {
@@ -3875,8 +3882,15 @@ const VERSION = "v26.11.04";
         }
       }
       const textElement = runtimeContext.ea.getBoundTextElement(eaNode).eaElement;
-      if (textElement && !runtimeContext.centerText && textElement.textAlign !== "center") {
-        textElement.textAlign = "center";
+      if (textElement && !runtimeContext.centerText) {
+        textElement.textAlign = "left";
+        const scale = getTextAreaScale(eaNode);
+        const nativePadding = (eaNode.width - ExcalidrawLib.getBoundTextMaxWidth({ ...eaNode, type: "rectangle" })) / 2;
+        positionBoundText(eaNode, textElement, {
+          scale,
+          nativePadding,
+          availableWidth: ExcalidrawLib.getBoundTextMaxWidth(eaNode)
+        });
       }
       const children = childrenByParent?.get(nodeId) ?? runtimeContext.getChildrenNodes(nodeId, allElements);
       if (node.customData?.isAdditionalRoot === true) {
@@ -4610,6 +4624,18 @@ const VERSION = "v26.11.04";
             });
           }
           const rootBox = runtimeContext.getNodeBox(root2, allElements2);
+          const eaRoot = runtimeContext.ea.getElement(root2.id);
+          const eaRootText = eaRoot ? runtimeContext.ea.getBoundTextElement(eaRoot)?.eaElement : null;
+          if (eaRootText && !runtimeContext.centerText) {
+            eaRootText.textAlign = "left";
+            const rootTextScale = getTextAreaScale(eaRoot);
+            const rootNativePadding = (eaRoot.width - ExcalidrawLib.getBoundTextMaxWidth({ ...eaRoot, type: "rectangle" })) / 2;
+            positionBoundText(eaRoot, eaRootText, {
+              scale: rootTextScale,
+              nativePadding: rootNativePadding,
+              availableWidth: ExcalidrawLib.getBoundTextMaxWidth(eaRoot)
+            });
+          }
           const rootCenter = {
             x: rootBox.minX + rootBox.width / 2,
             y: rootBox.minY + rootBox.height / 2
@@ -5219,7 +5245,7 @@ const VERSION = "v26.11.04";
             {
               box: nodeShape ?? "rectangle",
               boxPadding: containerPadding,
-              textAlign: "center",
+              textAlign: runtimeContext.centerText ? "center" : "left",
               textVerticalAlign: "middle",
               // Use a distinct color representation so the frame can be recolored separately from text
               boxStrokeColor: runtimeContext.ea.getCM(runtimeContext.ea.style.strokeColor).stringRGB(),
@@ -5347,7 +5373,7 @@ const VERSION = "v26.11.04";
         const effectiveIsSolidArrow = rootCfgForAdd?.isSolidArrow ?? runtimeContext.isSolidArrow;
         const effectiveBranchScale = rootCfgForAdd?.branchScale ?? runtimeContext.branchScale;
         const effectiveBaseStrokeWidth = rootCfgForAdd?.baseStrokeWidth ?? runtimeContext.baseStrokeWidth;
-        const textAlign = effectiveCenterText ? "center" : isVerticalMode ? "center" : side === 1 ? "left" : "right";
+        const textAlign = effectiveCenterText ? "center" : "left";
         const boxShape = nodeShape ?? (effectiveBoxChildren ? "rectangle" : false);
         if (latexNode) {
           newNodeId = latexNode.id;
@@ -8590,7 +8616,7 @@ ${image.markdown}
         runtimeContext.setVal(runtimeContext.K_WIDTH, runtimeContext.maxWidth);
         runtimeContext.isSolidArrow = typeof cd.isSolidArrow === "boolean" ? cd.isSolidArrow : runtimeContext.getVal(runtimeContext.K_ARROWSTROKE, true);
         runtimeContext.setVal(runtimeContext.K_ARROWSTROKE, runtimeContext.isSolidArrow);
-        runtimeContext.centerText = typeof cd.centerText === "boolean" ? cd.centerText : runtimeContext.getVal(runtimeContext.K_CENTERTEXT, true);
+        runtimeContext.centerText = typeof cd.centerText === "boolean" ? cd.centerText : runtimeContext.getVal(runtimeContext.K_CENTERTEXT, false);
         runtimeContext.setVal(runtimeContext.K_CENTERTEXT, runtimeContext.centerText);
         runtimeContext.fillSweep = typeof cd.fillSweep === "boolean" ? cd.fillSweep : runtimeContext.getVal(runtimeContext.K_FILL_SWEEP, false);
         runtimeContext.setVal(runtimeContext.K_FILL_SWEEP, runtimeContext.fillSweep);
@@ -10188,9 +10214,11 @@ ${runtimeContext.t("INSTRUCTIONS")}
           runtimeContext.centerText = v;
           if (runtimeContext.disableTabEvents) return;
           runtimeContext.setVal(runtimeContext.K_CENTERTEXT, v);
-          await runtimeContext.updateRootNodeCustomData({
+          const info = await runtimeContext.updateRootNodeCustomData({
             centerText: v
           });
+          const layoutRoot = info ? runtimeContext.ea.getViewElements().find((el) => el.id === info.rootId) : null;
+          if (layoutRoot) await runtimeContext.refreshMapLayout(layoutRoot);
         });
       });
       new runtimeContext.ea.obsidian.Setting(runtimeContext.bodyContainer).setName(runtimeContext.t("LABEL_FONT_SIZES")).addDropdown((d) => {
@@ -15063,7 +15091,7 @@ ${runtimeContext.t("INSTRUCTIONS")}
     });
     let isUndocked = getVal(K_UNDOCKED, false);
     let isSolidArrow = getVal(K_ARROWSTROKE, true);
-    let centerText = getVal(K_CENTERTEXT, true);
+    let centerText = getVal(K_CENTERTEXT, false);
     let autoLayoutDisabled = false;
     let zoomLevel = getVal(K_ZOOM, {
       value: "Medium",

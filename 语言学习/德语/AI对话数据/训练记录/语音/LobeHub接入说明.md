@@ -13,6 +13,7 @@
 ## 二、开启
 
 - 开机自启已配置：启动文件夹里的 `DE Player.lnk` → `start_voice_stack.vbs`
+- 桌面快捷方式：`DE Player 语音播放器`（指向 `start_voice_stack.vbs`，自动确认 8790 并启动播放器，无终端）
 - 手动启动：双击 `player_launcher.vbs`（无终端；会自动拉起 8792）
 - 直接运行 `player_app.ps1` 也会自动隐藏控制台并脱离终端，关闭终端不会关闭播放器
 - 检查：

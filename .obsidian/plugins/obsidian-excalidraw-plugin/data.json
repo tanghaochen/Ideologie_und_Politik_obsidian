@@ -1278,7 +1278,7 @@
       },
       "Center text in nodes?": {
         "hidden": false,
-        "value": true
+        "value": false
       },
       "Custom Palette": {
         "hidden": true,
@@ -1638,7 +1638,7 @@
             "baseStrokeWidth": 2.3,
             "boxChildren": true,
             "branchScale": "Hierarchical",
-            "centerText": true,
+            "centerText": false,
             "customPalette": {
               "colors": [],
               "enabled": false,
@@ -1685,7 +1685,7 @@
             "baseStrokeWidth": 2.3,
             "boxChildren": true,
             "branchScale": "Hierarchical",
-            "centerText": true,
+            "centerText": false,
             "customPalette": {
               "colors": [],
               "enabled": false,

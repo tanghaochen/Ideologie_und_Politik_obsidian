@@ -34,10 +34,13 @@ if (-not $relayUp -and (Test-Path $pyw)) {
     } | Out-Null
 }
 
-# start the desktop player (it will auto-start player_server.py if needed)
-$launcher = Join-Path $here 'player_launcher.vbs'
-$cmd2 = 'wscript.exe "' + $launcher + '"'
-Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
-    CommandLine      = $cmd2
-    CurrentDirectory = $here
-} | Out-Null
+# start the desktop player only if it is not already running
+$player = Get-Process | Where-Object { $_.MainWindowTitle -like '*DE Player*' } | Select-Object -First 1
+if (-not $player) {
+    $launcher = Join-Path $here 'player_launcher.vbs'
+    $cmd2 = 'wscript.exe "' + $launcher + '"'
+    Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
+        CommandLine      = $cmd2
+        CurrentDirectory = $here
+    } | Out-Null
+}
