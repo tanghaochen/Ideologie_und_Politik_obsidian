@@ -1,15 +1,16 @@
 // Inline voice player for DS Bot chat messages.
 //
 // The assistant writes a fenced block whose language is `devoice` and whose body
-// is the audio path (or an audio id). This module registers a fence layer for that
-// language and replaces the code block with a player. The file is resolved through
-// DS Bot's own `workspace-read` channel, which returns the authenticated media URL
-// the desktop app already uses for its audio preview.
+// is the audio path (or an audio id). This module registers a fence layer for
+// that language and replaces the code block with a player.
 //
-// v1.1: the control is rendered and clickable immediately. Resolving the media URL
-// happens in the background; a click that lands before the URL is ready is queued
-// and playback starts as soon as the URL arrives. This removes the "wait a few
-// seconds before the player can be clicked" gap.
+// v1.2 playback path:
+//   1) play straight from the local media server (127.0.0.1:8794), which needs
+//      no token and answers in milliseconds;
+//   2) only if that fails (server down, file outside the workspace, CSP) fall
+//      back to DS Bot's authenticated `workspace-read` channel.
+// The control is rendered immediately and a click that lands before the audio
+// is ready is queued.
 window.__ModuleLoader__.load({
   id: '@local/chat-audio',
   factory(require) {
@@ -18,6 +19,7 @@ window.__ModuleLoader__.load({
 
     const AUDIO_EXT = /\.(mp3|wav|m4a|ogg|oga|opus|flac|aac)$/i
     const DEFAULT_DIR = '训练记录/语音/audio'
+    const LOCAL_MEDIA = 'http://127.0.0.1:8794/media?path='
     const MEDIA_CACHE = new Map()
     const MEDIA_CACHE_MS = 10 * 60 * 1000
 
@@ -73,9 +75,9 @@ window.__ModuleLoader__.load({
         return meta !== '' ? meta : '本轮语音'
       }, [props.meta])
 
-      const [status, setStatus] = React.useState('loading')
-      const [src, setSrc] = React.useState('')
-      const [name, setName] = React.useState('')
+      const [hostSrc, setHostSrc] = React.useState('')
+      const [hostName, setHostName] = React.useState('')
+      const [fallbackTried, setFallbackTried] = React.useState(false)
       const [error, setError] = React.useState('')
       const [playing, setPlaying] = React.useState(false)
       const [current, setCurrent] = React.useState(0)
@@ -85,52 +87,41 @@ window.__ModuleLoader__.load({
       const audioRef = React.useRef(null)
       const pendingRef = React.useRef(false)
 
-      // Resolve the media URL in the background; never block the control itself.
-      React.useEffect(() => {
-        if (!path || !sessionId || !AUDIO_EXT.test(path)) {
-          setStatus('error')
-          setError('路径不是音频')
-          return undefined
-        }
+      const localSrc = React.useMemo(() => {
+        if (!path || !AUDIO_EXT.test(path)) return ''
+        return LOCAL_MEDIA + encodeURIComponent(path)
+      }, [path])
+
+      const src = hostSrc || localSrc
+
+      // Fallback: ask the host for an authenticated media URL.
+      const resolveFromHost = React.useCallback(() => {
+        if (!sessionId || !path) return
         const key = cacheKeyOf(sessionId, path)
         const cached = MEDIA_CACHE.get(key)
         if (cached && Date.now() - cached.at < MEDIA_CACHE_MS) {
-          setSrc(cached.src)
-          setName(cached.name)
-          setStatus('ready')
-          return undefined
+          setHostSrc(cached.src)
+          setHostName(cached.name)
+          return
         }
-        let cancelled = false
-        const controller = new AbortController()
-        setStatus('loading')
-        setError('')
-        botCall('workspace-read', { sessionId, path }, controller.signal)
+        setFallbackTried(true)
+        botCall('workspace-read', { sessionId, path })
           .then((value) => {
-            if (cancelled) return
             if (!value || value.kind !== 'audio' || typeof value.mediaUrl !== 'string' || value.mediaUrl === '') {
               throw new Error('这个文件不是可播放的音频')
             }
             const next = { src: value.mediaUrl, name: value.name || fileLabel(path) }
             MEDIA_CACHE.set(key, { ...next, at: Date.now() })
-            setSrc(next.src)
-            setName(next.name)
-            setStatus('ready')
+            setHostSrc(next.src)
+            setHostName(next.name)
+            setError('')
           })
-          .catch((err) => {
-            if (cancelled) return
-            setStatus('error')
-            setError(String((err && err.message) || err))
-          })
-        return () => {
-          cancelled = true
-          controller.abort()
-        }
-      }, [path, sessionId, retry])
+          .catch((err) => setError(String((err && err.message) || err)))
+      }, [sessionId, path, retry])
 
-      // Build the audio element as soon as the URL is known; a click before that
-      // sets pendingRef and starts playback here.
+      // Build the audio element as soon as we have a source.
       React.useEffect(() => {
-        if (status !== 'ready' || !src) return undefined
+        if (!src) return undefined
         const el = new Audio(src)
         el.preload = 'auto'
         audioRef.current = el
@@ -142,12 +133,17 @@ window.__ModuleLoader__.load({
           setPlaying(false)
           setCurrent(0)
         }
+        const onError = () => {
+          setPlaying(false)
+          if (!hostSrc && !fallbackTried) resolveFromHost()
+        }
         el.addEventListener('timeupdate', onTime)
         el.addEventListener('loadedmetadata', onMeta)
         el.addEventListener('durationchange', onMeta)
         el.addEventListener('play', onPlay)
         el.addEventListener('pause', onPause)
         el.addEventListener('ended', onEnded)
+        el.addEventListener('error', onError)
         if (pendingRef.current) {
           pendingRef.current = false
           Promise.resolve().then(() => el.play().catch(() => {}))
@@ -160,28 +156,29 @@ window.__ModuleLoader__.load({
           el.removeEventListener('play', onPlay)
           el.removeEventListener('pause', onPause)
           el.removeEventListener('ended', onEnded)
+          el.removeEventListener('error', onError)
           el.src = ''
           audioRef.current = null
         }
-      }, [status, src])
+      }, [src, hostSrc, fallbackTried, resolveFromHost])
 
       if (path === '') return props.children
       if (!AUDIO_EXT.test(path)) return props.children
-      if (props.streaming && status === 'error') return props.children
+      if (props.streaming && error) return props.children
 
-      const ready = status === 'ready' && src !== ''
       const toggle = () => {
-        if (status === 'error') {
+        if (error) {
+          setError('')
           setRetry((n) => n + 1)
+          resolveFromHost()
           return
         }
-        if (!ready) {
+        const el = audioRef.current
+        if (!el) {
           pendingRef.current = true
           setPlaying(true)
           return
         }
-        const el = audioRef.current
-        if (!el) return
         if (el.paused) {
           el.play().catch(() => setPlaying(false))
         } else {
@@ -190,7 +187,7 @@ window.__ModuleLoader__.load({
       }
 
       const progress = duration > 0 ? Math.min(100, (current / duration) * 100) : 0
-      const hasError = status === 'error'
+      const name = hostName || fileLabel(path)
 
       return h('div', {
         className: 'dsb-voice-fence',
@@ -236,7 +233,7 @@ window.__ModuleLoader__.load({
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',
             },
-          }, hasError ? '加载失败' : (name || '')),
+          }, error ? '加载失败' : name),
         ]),
         h('div', {
           key: 'body',
@@ -246,7 +243,7 @@ window.__ModuleLoader__.load({
             key: 'toggle',
             type: 'button',
             onClick: toggle,
-            'aria-label': hasError ? '重试' : (playing ? '暂停' : '播放'),
+            'aria-label': error ? '重试' : (playing ? '暂停' : '播放'),
             style: {
               width: '30px',
               height: '30px',
@@ -260,7 +257,7 @@ window.__ModuleLoader__.load({
               padding: 0,
               cursor: 'pointer',
             },
-          }, hasError ? '↻' : (playing ? '❚❚' : '▶')),
+          }, error ? '↻' : (playing ? '❚❚' : '▶')),
           h('div', {
             key: 'track',
             style: {
@@ -282,7 +279,7 @@ window.__ModuleLoader__.load({
           h('span', {
             key: 'time',
             style: { fontSize: '11px', color: 'var(--bt-ink-3, #7f8aa3)', whiteSpace: 'nowrap' },
-          }, hasError ? '点击重试' : `${fmt(current)} / ${fmt(duration)}`),
+          }, error ? '点击重试' : `${fmt(current)} / ${fmt(duration)}`),
         ]),
       ])
     }

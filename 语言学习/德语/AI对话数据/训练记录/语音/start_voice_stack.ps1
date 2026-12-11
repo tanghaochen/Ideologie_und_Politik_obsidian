@@ -44,3 +44,19 @@ if (-not $player) {
         CurrentDirectory = $here
     } | Out-Null
 }
+
+# fast local media host (127.0.0.1:8794) for the inline chat player
+$mediaUp = $false
+try {
+    $probe = Invoke-WebRequest -Uri 'http://127.0.0.1:8794/media?path=x' -TimeoutSec 2 -UseBasicParsing
+    $mediaUp = $true
+} catch {
+    if ($_.Exception.Response -and [int]$_.Exception.Response.StatusCode -eq 404) { $mediaUp = $true }
+}
+if (-not $mediaUp -and (Test-Path $pyw -PathType Leaf)) {
+    $cmd3 = '"' + $pyw + '" media_server.py'
+    Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
+        CommandLine      = $cmd3
+        CurrentDirectory = $here
+    } | Out-Null
+}

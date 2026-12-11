@@ -1,0 +1,12 @@
+{
+  "cast": {
+    "till": {
+      "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "25岁男性帮工，随意口语、语速中等、语气轻松，句首吞音，句尾下沉放松，像侧着头随口交代一句。"
+    }
+  },
+  "lines": [
+    { "speaker": "till", "text": "Ich stell die Becher solang dahinten ab — sag dann einfach Bescheid." }
+  ]
+}
