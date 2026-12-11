@@ -1,0 +1,12 @@
+{
+  "cast": {
+    "till": {
+      "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "25岁男性帮工，背对镜头侧头压低声音说的，语速中等偏快，语气顺口带一点笑意，不训人。"
+    }
+  },
+  "lines": [
+    { "speaker": "till", "text": "Psst — sowas sagt man hier lieber leise." }
+  ]
+}

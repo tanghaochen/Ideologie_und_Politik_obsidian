@@ -1,0 +1,12 @@
+{
+  "cast": {
+    "till": {
+      "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "25岁男性帮工，随口一提的语气，语速中等，声音放松，句尾下沉，不催促。"
+    }
+  },
+  "lines": [
+    { "speaker": "till", "text": "Und dein Becher? Das Pfand hab ich ja vorgestreckt." }
+  ]
+}

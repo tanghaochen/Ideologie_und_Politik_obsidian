@@ -1,9 +1,9 @@
 {
   "name": "@local/chat-audio",
-  "version": "1.0.0",
+  "version": "1.3.1",
   "private": true,
   "type": "module",
-  "description": "Inline voice player for DS Bot messages: a devoice code fence becomes a playable audio control inside the chat bubble.",
+  "description": "Inline voice player for DS Bot messages: a devoice code fence becomes a playable audio control inside the chat bubble, prefetched from a same-origin route so the first click starts instantly.",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
