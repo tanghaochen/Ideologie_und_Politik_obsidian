@@ -1,0 +1,184 @@
+﻿{
+    "blocks":  [
+                   {
+                       "title":  "der Geldautomat",
+                       "lines":  [
+                                     "Er steckt in der Marmorwand."
+                                 ],
+                       "anchor":  [
+                                      430,
+                                      640
+                                  ]
+                   },
+                   {
+                       "title":  "der Kartenleser",
+                       "lines":  [
+                                     "Hier steckt man die Karte ein."
+                                 ],
+                       "anchor":  [
+                                      565,
+                                      560
+                                  ]
+                   },
+                   {
+                       "title":  "der Becher",
+                       "lines":  [
+                                     "Der Becher ist leer."
+                                 ],
+                       "anchor":  [
+                                      600,
+                                      530
+                                  ]
+                   },
+                   {
+                       "title":  "der Kunde",
+                       "lines":  [
+                                     "Er hat die Karte noch nicht eingesteckt."
+                                 ],
+                       "anchor":  [
+                                      700,
+                                      235
+                                  ]
+                   },
+                   {
+                       "title":  "der Rucksack",
+                       "lines":  [
+                                     "Er hängt an seiner Schulter."
+                                 ],
+                       "anchor":  [
+                                      940,
+                                      520
+                                  ]
+                   },
+                   {
+                       "title":  "der Mantel",
+                       "lines":  [
+                                     "Der Mantel ist dunkelgrau."
+                                 ],
+                       "anchor":  [
+                                      720,
+                                      620
+                                  ]
+                   },
+                   {
+                       "title":  "der junge Mann",
+                       "lines":  [
+                                     "Er kommt gerade vom Markt."
+                                 ],
+                       "anchor":  [
+                                      1330,
+                                      430
+                                  ]
+                   },
+                   {
+                       "title":  "die Mütze",
+                       "lines":  [
+                                     "Die Mütze ist aus Wolle."
+                                 ],
+                       "anchor":  [
+                                      1335,
+                                      285
+                                  ]
+                   },
+                   {
+                       "title":  "die Jacke",
+                       "lines":  [
+                                     "Die Jacke ist dunkelgrün."
+                                 ],
+                       "anchor":  [
+                                      1390,
+                                      470
+                                  ]
+                   },
+                   {
+                       "title":  "die Pappbecher",
+                       "lines":  [
+                                     "Die Becher sind leer."
+                                 ],
+                       "anchor":  [
+                                      1290,
+                                      550
+                                  ]
+                   },
+                   {
+                       "title":  "der Marktstand",
+                       "lines":  [
+                                     "Dort gibt es Glühwein."
+                                 ],
+                       "anchor":  [
+                                      1160,
+                                      400
+                                  ]
+                   },
+                   {
+                       "title":  "die Lichterkette",
+                       "lines":  [
+                                     "Sie hängt über den Ständen."
+                                 ],
+                       "anchor":  [
+                                      1300,
+                                      260
+                                  ]
+                   },
+                   {
+                       "title":  "die Straßenlaterne",
+                       "lines":  [
+                                     "Ihr Licht ist warm."
+                                 ],
+                       "anchor":  [
+                                      1405,
+                                      160
+                                  ]
+                   },
+                   {
+                       "title":  "das Kopfsteinpflaster",
+                       "lines":  [
+                                     "Der Boden ist nass."
+                                 ],
+                       "anchor":  [
+                                      1250,
+                                      700
+                                  ]
+                   },
+                   {
+                       "title":  "der Schnee",
+                       "lines":  [
+                                     "Er liegt neben dem Gehweg."
+                                 ],
+                       "anchor":  [
+                                      1150,
+                                      560
+                                  ]
+                   },
+                   {
+                       "title":  "der Dampf",
+                       "lines":  [
+                                     "Er steigt aus dem Gitter."
+                                 ],
+                       "anchor":  [
+                                      960,
+                                      950
+                                  ]
+                   },
+                   {
+                       "title":  "der Gitterrost",
+                       "lines":  [
+                                     "Aus ihm steigt warme Luft."
+                                 ],
+                       "anchor":  [
+                                      400,
+                                      1040
+                                  ]
+                   },
+                   {
+                       "title":  "die Marmorwand",
+                       "lines":  [
+                                     "Sie ist hell und glatt."
+                                 ],
+                       "anchor":  [
+                                      250,
+                                      300
+                                  ]
+                   }
+               ]
+}

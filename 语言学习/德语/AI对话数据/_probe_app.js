@@ -1,0 +1,1 @@
+﻿const fs=require("node:fs"),p=require("node:path");const r=process.env.DSH_INSTALL_DIR;for(const d of ["", "app", "src", "ui"]){const q=p.join(r,d);try{console.log("== "+d);console.log(fs.readdirSync(q).slice(0,60).join(" | "))}catch(e){console.log("ERR",d,e.message)}}

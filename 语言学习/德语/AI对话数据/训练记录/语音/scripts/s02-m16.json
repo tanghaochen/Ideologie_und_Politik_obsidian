@@ -1,0 +1,12 @@
+{
+  "cast": {
+    "till": {
+      "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "32岁男声，中低音偏暖，带一点晚间沙哑，不做播音腔；中速偏慢，句尾下沉、放松，不带催促感。"
+    }
+  },
+  "lines": [
+    { "speaker": "till", "text": "Ich muss auch noch an den Automaten — brauchst du noch lange?" }
+  ]
+}

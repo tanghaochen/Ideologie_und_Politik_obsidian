@@ -1,0 +1,1 @@
+﻿const fs=require("node:fs"),p=require("node:path");const r=p.join(process.env.DSH_INSTALL_DIR,"node_modules","ds-bot","src");for(const d of [r,p.join(r,"client")]){try{console.log("== "+d);console.log(fs.readdirSync(d).join(" | "))}catch(e){console.log("ERR",e.message)}}

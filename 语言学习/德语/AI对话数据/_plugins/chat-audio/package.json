@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Inline audio players in completed chat turns: click a presented voice file and listen without leaving the conversation.",
+  "description": "Inline voice player for DS Bot messages: a devoice code fence becomes a playable audio control inside the chat bubble.",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",

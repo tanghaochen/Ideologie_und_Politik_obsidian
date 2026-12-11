@@ -1,0 +1,12 @@
+{
+  "cast": {
+    "frau_neumann": {
+      "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "中年女性58岁，中低音，工作场景、礼貌但不亲切，语速中偏快，短句，句末干脆收住，不要拖腔、不要朗读腔"
+    }
+  },
+  "lines": [
+    { "speaker": "frau_neumann", "text": "Guten Abend." }
+  ]
+}

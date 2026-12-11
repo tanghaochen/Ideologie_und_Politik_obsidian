@@ -1,0 +1,12 @@
+{
+  "cast": {
+    "till": {
+      "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "25岁男性帮工，随意口语、语速中等、语气轻松带点玩笑，句首常吞音，句尾下沉不催促。"
+    }
+  },
+  "lines": [
+    { "speaker": "till", "text": "Passt, ich hab Zeit — muss aber auch noch ran, der schaltet gleich zurück." }
+  ]
+}

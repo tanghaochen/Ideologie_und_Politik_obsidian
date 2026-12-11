@@ -1,0 +1,1 @@
+﻿const fs=require("node:fs"),p=require("node:path");const r=p.join(process.env.DSH_INSTALL_DIR.replace("app.asar","app.asar.unpacked"),"node_modules","ds-bot","src","client");try{console.log(fs.readdirSync(r).join(" | "))}catch(e){console.log("ERR",e.message)}
