@@ -21157,5 +21157,43 @@
       }
     },
     "scroll": 0
+  },
+  "file:C:/Users/17741/AppData/Roaming/CherryStudio/Data/Agents/system/2026-12-11/fd2bbc76-c5c7-4eb3-8621-f2b040b7a47a/德语沉浸式训练-角色提示词/07-Agent 08 · Visual Director.md": {
+    "cursor": {
+      "from": {
+        "line": 11,
+        "ch": 0
+      },
+      "to": {
+        "line": 11,
+        "ch": 0
+      }
+    }
+  },
+  "file:C:/Users/17741/AppData/Roaming/CherryStudio/Data/Agents/system/2026-12-11/fd2bbc76-c5c7-4eb3-8621-f2b040b7a47a/德语沉浸式训练-角色提示词/全部提示词合集.md": {
+    "scroll": 0,
+    "cursor": {
+      "from": {
+        "line": 0,
+        "ch": 0
+      },
+      "to": {
+        "line": 2585,
+        "ch": 0
+      }
+    }
+  },
+  "file:C:/Users/17741/Downloads/DSBot_德语沉浸式训练团队_迁移与初始化提示词.md": {
+    "cursor": {
+      "from": {
+        "line": 0,
+        "ch": 0
+      },
+      "to": {
+        "line": 680,
+        "ch": 0
+      }
+    },
+    "scroll": 10.749862779481365
   }
 }

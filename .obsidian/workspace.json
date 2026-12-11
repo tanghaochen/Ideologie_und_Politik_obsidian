@@ -38,6 +38,51 @@
             }
           },
           {
+            "id": "1f2950a9b5059f71",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:C:/Users/17741/AppData/Roaming/CherryStudio/Data/Agents/system/2026-12-11/fd2bbc76-c5c7-4eb3-8621-f2b040b7a47a/德语沉浸式训练-角色提示词/07-Agent 08 · Visual Director.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "07-Agent 08 · Visual Director"
+            }
+          },
+          {
+            "id": "0887cb4586c6292f",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:C:/Users/17741/AppData/Roaming/CherryStudio/Data/Agents/system/2026-12-11/fd2bbc76-c5c7-4eb3-8621-f2b040b7a47a/德语沉浸式训练-角色提示词/全部提示词合集.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "全部提示词合集"
+            }
+          },
+          {
+            "id": "a278364c2cfbe687",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:C:/Users/17741/Downloads/DSBot_德语沉浸式训练团队_迁移与初始化提示词.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "DSBot_德语沉浸式训练团队_迁移与初始化提示词"
+            }
+          },
+          {
             "id": "3b584c5396a26448",
             "type": "leaf",
             "state": {
@@ -65,7 +110,7 @@
             }
           }
         ],
-        "currentTab": 1
+        "currentTab": 4
       }
     ],
     "direction": "vertical"
@@ -259,8 +304,7 @@
               "title": "Calendar"
             }
           }
-        ],
-        "currentTab": 1
+        ]
       },
       {
         "id": "28e75bfc7e894da7",
@@ -345,8 +389,13 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "b015ab1b7639e83f",
+  "active": "a278364c2cfbe687",
   "lastOpenFiles": [
+    "语言学习/德语/AI对话数据/场景数据库/场景图片",
+    "语言学习/德语/AI对话数据/00_团队总提示词_v1.0.md",
+    "file:C:/Users/17741/AppData/Roaming/CherryStudio/Data/Agents/system/2026-12-11/fd2bbc76-c5c7-4eb3-8621-f2b040b7a47a/德语沉浸式训练-角色提示词/全部提示词合集.md",
+    "file:C:/Users/17741/AppData/Roaming/CherryStudio/Data/Agents/system/2026-12-11/fd2bbc76-c5c7-4eb3-8621-f2b040b7a47a/德语沉浸式训练-角色提示词/07-Agent 08 · Visual Director.md",
+    "语言学习/德语/AI对话数据/对话概览/概览模板.md",
     "语言学习/德语/AI对话数据/scenes/visual-anchors.json",
     "语言学习/德语/AI对话数据/scenes/scene_bank_atm_area.png",
     "语言学习/德语/AI对话数据/scenes",
@@ -358,12 +407,10 @@
     "语言学习/德语/AI对话数据/训练记录/语音/out_s04-m01/cache",
     "语言学习/德语/AI对话数据/训练记录/语音/out_s04-m01",
     "语言学习/德语/AI对话数据/训练记录/语音/s04-m01.json",
-    "语言学习/德语/AI对话数据/训练记录/语音/audio/s03-m03.mp3",
     "语言学习/德语/AI对话数据/训练记录/scenes/s03-sbahnhof-ticket-machine-v3.png",
     "语言学习/德语/AI对话数据/训练记录/scenes/s03-sbahnhof-ticket-machine-v2.png",
     "语言学习/德语/AI对话数据/训练记录/scenes/s03-sbahnhof-ticket-machine.png",
     "语言学习/德语/学习记录日记-技巧/DW_德语场景学习法.md",
-    "语言学习/德语/AI对话数据/对话概览/概览模板.md",
     "电脑、软件、系统/obsidian plugin/obsidian样式技巧.md",
     "语言学习/德语/学习记录日记-技巧/德语学习规划.md",
     "语言学习/德语/公共知识语法/10句型/疑问句/各种疑问句区别.md",
@@ -389,9 +436,6 @@
     "语言学习/德语/AI对话数据/覆盖率与复习计划/复习队列.md",
     "语言学习/德语/AI对话数据/角色数据库/临时人物/CLAUDIA_001.md",
     "语言学习/德语/AI对话数据/场景数据库/已训练场景/MARKET_001_圣诞市集热红酒摊.md",
-    "语言学习/德语/AI对话数据/角色数据库/临时人物/BUERGER_BRUECKNER_001_Brueckner.md",
-    "语言学习/德语/AI对话数据/角色数据库/长期人物/TILL_001_Till.md",
-    "语言学习/德语/AI对话数据/角色数据库/长期人物/CLAUDIA_001_Claudia.md",
-    "语言学习/德语/AI对话数据/语法错题/词汇搭配/语用-称呼与衔接.md"
+    "语言学习/德语/AI对话数据/角色数据库/临时人物/BUERGER_BRUECKNER_001_Brueckner.md"
   ]
 }

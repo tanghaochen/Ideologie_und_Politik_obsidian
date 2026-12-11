@@ -1,6 +1,18 @@
 {
   "recentFiles": [
     {
+      "basename": "DSBot_德语沉浸式训练团队_迁移与初始化提示词",
+      "path": "file:C:/Users/17741/Downloads/DSBot_德语沉浸式训练团队_迁移与初始化提示词.md"
+    },
+    {
+      "basename": "全部提示词合集",
+      "path": "file:C:/Users/17741/AppData/Roaming/CherryStudio/Data/Agents/system/2026-12-11/fd2bbc76-c5c7-4eb3-8621-f2b040b7a47a/德语沉浸式训练-角色提示词/全部提示词合集.md"
+    },
+    {
+      "basename": "07-Agent 08 · Visual Director",
+      "path": "file:C:/Users/17741/AppData/Roaming/CherryStudio/Data/Agents/system/2026-12-11/fd2bbc76-c5c7-4eb3-8621-f2b040b7a47a/德语沉浸式训练-角色提示词/07-Agent 08 · Visual Director.md"
+    },
+    {
       "basename": "概览模板",
       "path": "语言学习/德语/AI对话数据/对话概览/概览模板.md"
     },
@@ -49,14 +61,6 @@
       "path": "语言学习/德语/AI对话数据/诊断截图/2026-12-10_诊断截图_034903.png"
     },
     {
-      "basename": "scene_bank_geldautomat_street",
-      "path": "语言学习/德语/AI对话数据/诊断截图/scene_bank_geldautomat_street.png"
-    },
-    {
-      "basename": "2026-12-10_二手自行车看车_Hinterhof_v2",
-      "path": "语言学习/德语/AI对话数据/场景数据库/已训练场景/2026-12-10_二手自行车看车_Hinterhof_v2.png"
-    },
-    {
       "basename": "词汇-waiter与Kellner",
       "path": "语言学习/德语/AI对话数据/语法错题/词汇搭配/词汇-waiter与Kellner.md"
     },
@@ -83,10 +87,6 @@
     {
       "basename": "ps-tang",
       "path": "电脑、软件、系统/ps-tang.md"
-    },
-    {
-      "basename": "s02-m01",
-      "path": "语言学习/德语/AI对话数据/训练记录/语音/audio/s02-m01.mp3"
     },
     {
       "basename": "DW关系代词逻辑图",
@@ -133,36 +133,8 @@
       "path": "语言学习/德语/AI对话数据/00_总索引与学习档案.md"
     },
     {
-      "basename": "_t_260_22",
-      "path": "语言学习/德语/AI对话数据/_t_260_22.jpg"
-    },
-    {
-      "basename": "_t_260_30",
-      "path": "语言学习/德语/AI对话数据/_t_260_30.jpg"
-    },
-    {
-      "basename": "德语对话练习-面包店点单",
-      "path": "语言学习/德语/AI对话数据/德语对话练习-面包店点单.png"
-    },
-    {
-      "basename": "德语对话练习-面包店点单-旗舰版",
-      "path": "语言学习/德语/AI对话数据/德语对话练习-面包店点单-旗舰版.png"
-    },
-    {
       "basename": "00_系统提示词",
       "path": "语言学习/德语/AI对话数据/00_系统提示词.md"
-    },
-    {
-      "basename": "_t_220_30",
-      "path": "语言学习/德语/AI对话数据/_t_220_30.jpg"
-    },
-    {
-      "basename": "_t_180_30",
-      "path": "语言学习/德语/AI对话数据/_t_180_30.jpg"
-    },
-    {
-      "basename": "2026-12-10_二手自行车看车",
-      "path": "语言学习/德语/AI对话数据/场景数据库/已训练场景/2026-12-10_二手自行车看车.png"
     },
     {
       "basename": "格; 限定词",
@@ -187,18 +159,6 @@
     {
       "basename": "PSR; Price-to-Sales Ratio; 市销率",
       "path": "经济学/术语/PSR; Price-to-Sales Ratio; 市销率.md"
-    },
-    {
-      "basename": "20261208",
-      "path": "Diary/2026/20261208.md"
-    },
-    {
-      "basename": "DW简单逻辑学",
-      "path": "思想思维心理哲学/阅读/简单逻辑学/DW简单逻辑学.md"
-    },
-    {
-      "basename": "2026-11",
-      "path": "语言学习/德语/单词/生词/2026-11.md"
     }
   ],
   "omittedPaths": [],
