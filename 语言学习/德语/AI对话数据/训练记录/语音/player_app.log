@@ -136,3 +136,12 @@
 [23:57:53] wav size=2585944
 [23:57:56] stt raw={"text":"Ja gern ich beim Automaten sie gibt und das.","duration":14659,"languages":[],"language":"de"}
 [23:57:56] stt text=Ja gern ich beim Automaten sie gibt und das.
+[15:20:26] start recording
+[15:20:26] mci open=0
+[15:20:26] mci record=0
+[15:20:59] stop recording
+[15:20:59] save cmd=save drec "C:\Users\17741\AppData\Local\Temp\de_stt.wav"
+[15:20:59] save ok
+[15:20:59] wav size=5803480
+[15:21:03] stt raw={"text":"Insgesamt sind die Vorteile größer als Nachteile und im Stich überwiegen für mich die Vorteile deutlich. Darüber werde schon lang diskutiert. Each Friend by the Sight and have A good Argument.","duration":32899,"languages":[],"language":"de"}
+[15:21:03] stt text=Insgesamt sind die Vorteile größer als Nachteile und im Stich überwiegen für mich die Vorteile deutlich. Darüber werde schon lang diskutiert. Each Friend by the Sight and have A good Argument.
