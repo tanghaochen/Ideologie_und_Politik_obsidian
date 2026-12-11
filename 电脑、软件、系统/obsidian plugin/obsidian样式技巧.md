@@ -6,8 +6,8 @@
 - [-] 已取消 / 删除线 (Canceled)
 - [>] 已推迟 / 延期 (Deferred)
 - [<] 提前 / 计划中 (Scheduling)
-- [?] 疑问 / 待确认 (Question)
-- [!] 重要 / 警告 (Important)
+- [x] 疑问 / 待确认 (Question)
+- [x] 重要 / 警告 (Important)
 - [*] 星标 / 关注 (Star)
 - ["] 引用 (Quote)
 - [l] 地点 / 坐标 (Location):  用于举例

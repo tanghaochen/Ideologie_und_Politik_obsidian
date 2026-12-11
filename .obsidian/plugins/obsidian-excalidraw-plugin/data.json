@@ -1278,7 +1278,7 @@
       },
       "Center text in nodes?": {
         "hidden": false,
-        "value": false
+        "value": true
       },
       "Custom Palette": {
         "hidden": true,
