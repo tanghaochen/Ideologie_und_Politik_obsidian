@@ -1,0 +1,9 @@
+{
+  "meta": { "title": "pipeline test", "target_language": "de" },
+  "cast": {
+    "tester": { "voice": "multi_male_yizhipiannan_v3_uranus_bigtts", "language": "de", "instructions": "中性、清楚" }
+  },
+  "lines": [
+    { "speaker": "tester", "text": "Guten Abend! Was kostet das Brot?" }
+  ]
+}

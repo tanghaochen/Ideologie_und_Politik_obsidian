@@ -1,0 +1,21 @@
+{
+  "canvas": {
+    "name": "德语对话练习场景",
+    "projectId": "07cc8a22-b9af-405e-a58f-bc0935deaa3f",
+    "webUrl": "https://jimeng.jianying.com/ai-tool/ai-canvas/07cc8a22-b9af-405e-a58f-bc0935deaa3f"
+  },
+  "anchors": [
+    {
+      "scene_id": "BANK_001",
+      "beat": "傍晚进店，柜员 Baumann 收尾当天业务，ATM 停用",
+      "location_key": "bank_atm_area",
+      "view": "入口内侧正视柜台与 ATM 区",
+      "image_url": "http://localhost:3210/f/7585690e-83a5-430a-a8c9-79dd74d15362",
+      "local_file": "scenes/scene_bank_atm_area.png",
+      "node_id": "node_b5d40yw2e6",
+      "resource_id": "75db6c35-3a86-4b0b-a2c2-657a03fecd8f",
+      "generated_at": "2026-12-11T19:14:00+08:00",
+      "description": "柏林 Sparkasse 网点内部，18:40，卷帘门半降，玻璃柜台后女柜员，右侧 ATM 屏显 Geldautomat außer Betrieb"
+    }
+  ]
+}

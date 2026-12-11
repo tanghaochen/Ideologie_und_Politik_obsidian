@@ -1,0 +1,13 @@
+{
+  "meta": { "title": "BANK_001 Sparkasse 网点傍晚开场 Baumann", "target_language": "de" },
+  "cast": {
+    "baumann": {
+      "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "50多岁女性柜员，语调平稳偏干，语速略快，公事公办但不失礼，收尾当天业务时抬眼对顾客说话，音量正常偏实"
+    }
+  },
+  "lines": [
+    { "speaker": "baumann", "text": "Guten Abend. Sie sind der Letzte, ich schließe in zwanzig Minuten. Was kann ich für Sie tun?" }
+  ]
+}

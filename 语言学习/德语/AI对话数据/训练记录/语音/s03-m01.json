@@ -1,0 +1,15 @@
+{
+  "meta": { "title": "BERLIN_STREET_002 S-Bahnhof 售票机前的 Reinhardt", "target_language": "de" },
+  "cast": {
+    "reinhardt": {
+      "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "50岁上下男性，柏林通勤者，略焦躁但热心，语速中等偏快，句尾略压低，对陌生人用Sie，口语中带na/doch/glaub ich"
+    }
+  },
+  "lines": [
+    { "speaker": "reinhardt", "text": "Na, großartig. Der Automat ist tot, und das Schild hängt trotzdem erst jetzt dran." },
+    { "speaker": "reinhardt", "text": "Wollen Sie auch 'ne Fahrkarte? Dann brauchen wir beide Glück." },
+    { "speaker": "reinhardt", "text": "Mein Zug fährt in zwei Minuten. Unten soll noch einer stehen, glaub ich." }
+  ]
+}

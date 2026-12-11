@@ -1,0 +1,9 @@
+{
+  "meta": { "title": "pipeline test 2", "target_language": "de" },
+  "cast": {
+    "tester": { "voice": "multi_female_xinlingjitang_v3_uranus_bigtts", "language": "de", "instructions": "清楚、自然" }
+  },
+  "lines": [
+    { "speaker": "tester", "text": "Guten Abend! Haben Sie noch Brot?" }
+  ]
+}

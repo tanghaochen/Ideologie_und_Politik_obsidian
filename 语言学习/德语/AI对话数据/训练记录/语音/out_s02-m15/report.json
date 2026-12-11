@@ -1,11 +1,11 @@
 [
   {
     "order": 1,
-    "speaker": "wartende_frau",
-    "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+    "speaker": "baumann",
+    "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
     "language": "de",
-    "cached": true,
-    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s02-m15\\cache\\d11871848784af7d.mp3",
-    "text": "Entschuldigen Sie … ich will wirklich nicht drängeln. Dauert das noch lange?"
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s02-m15\\cache\\5df2724d1a5a36d2.mp3",
+    "text": "Sind Sie fertig? Mein Zug fährt in fünf Minuten."
   }
 ]
