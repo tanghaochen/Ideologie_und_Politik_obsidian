@@ -14,11 +14,11 @@
 
 渲染结果是一个带播放键、标题、进度条和时间的内联播放器。
 
-- 路径可以是相对于 Session 工作区的路径，也可以是绝对路径；
+- 路径可以相对于会话工作区，也可以使用指向工作区内文件的绝对路径；
 - 如果只写 ID（例如 `s02-m15`），默认解析为 `训练记录/语音/audio/<ID>.mp3`；
 - 代码块后面的 info string（例如 `面包店 · 店员`）作为播放器标题；
 - 只显示 `.mp3/.wav/.m4a/.ogg/.oga/.opus/.flac/.aac`；
-- 流式输出期间显示原代码块，消息落定后替换为播放器。
+- DS Bot 将有效围栏交给插件后就显示可点的播放器；消息流式期间不自动预取尚在变化的路径。
 
 ## 为什么不用 `present` / HTML / 桌面播放器
 
@@ -26,36 +26,47 @@ DS Bot 桌面端不使用 DSH Web 的 `conversation.chat.turnTail` 插槽；它�
 
 `present` 的 mp3 卡片仍可用于下载/外部打开，但不是播放路径。
 
-## v1.3：同源路由 + 预取，组件一出现就能点播
+## 播放路径
 
-v1.2 的播放路径是 `http://127.0.0.1:8794/media?path=...`（外部 Python 媒体服务）。慢和卡的原因不在播放本身：
+- `index.js` 在 DS Bot 自己的 `/api` 上注册 `GET /api/chat-audio/media?path=<路径|ID>[&session=<id>]`，从本地磁盘读文件，支持 Range、ETag 和缓存。正常播放不需要额外进程。
+- 客户端只用一个 `<audio>`。围栏落定后在下一次任务中预取，悬停或键盘聚焦优先准备该条；同一时间只处理一个后台候选。最多缓存 4 个 blob，每条不超过 8 MiB。预取到字节和元素 `canplay` 是不同阶段。
+- 新候选可替换仅用于预加载的音频，不能打断用户加载中、播放中或暂停的语音。预加载只有 `load()`，不自动播放静音，也不会触发慢回退。
+- 热点击直接 `play()`；只有 blob 时先装入元素；没缓存时在同一次点击里设置同源 URL 并调用 `play()`。用户点播失败时才按「blob（若有）→ 同源直连 → `workspace-read` → 8794」尝试下一个来源。
+- 播放中可点击进度条跳转，进度只更新同一条音频的控件。旧 `media_server.py`（8794）仅为兼容兜底，不需要为插件启动它。
 
-- 每个 `devoice` 代码块挂载时都会 `new Audio(src)` 且 `preload='auto'`，即**每条语音各自**向 8794 发起跨源请求，多个播放器抢连接、抢解码器；
-- 8794 是另一个进程、另一个源，首包要经历跨源连接建立，外部服务没启动时还要先失败再回退到带 token 的 `workspace-read`；
-- 只有点击时才真正 `play()`，此前没有任何预取，所以"点下去要等几秒"。
-
-v1.3 改成：
-
-- **宿主半新增同源路由** `GET /api/chat-audio/media?path=<路径|ID>[&session=<id>]`（`index.js`），在 DS Bot 自己的 `/api` 表上注册，直接从本地磁盘读文件，无 token、无跨源、无外部进程依赖；支持 `Range`（可拖动进度）与 ETag/`max-age` 缓存；
-- **客户端只用一个 `<audio>` 实例**（模块级单例），不再给每个播放器建元素，也不再有 N 个并发请求；
-- **预取**：消息落定后（以及鼠标悬停在播放器上时）把音频字节 `fetch` 成 blob URL，最多缓存 4 条；点击时只是 `play()` 一个已在内存里的源，通常几十毫秒出声；
-- **保留用户手势**：没有预取命中时，点击处理函数里同步 `el.src = 同源 URL` 并同步 `play()`，不会因为等待 Promise 而丢掉浏览器的自动播放授权；
-- **三级回退**（只在同源路由不可用时）：`workspace-read` 的 `mediaUrl` → 8794 本地服务；
-- 进度条可点击跳转；`timeupdate` 只推给当前正在播放的那个播放器，其他播放器不重渲染。
-
-`media_server.py`（8794）仍可作为兜底，但已不是主路径，不再需要随语音栈启动。
-
-### 验证
+## 验证
 
 ```powershell
+node --check client.js
+node --check index.js
 node _selftest.cjs
 # OK client slot=conversation.chat.markdown.fence key=devoice
+# OK engine ...
 # OK host route=/api/chat-audio/media bytes=2048
+# OK store fallback reg=no
+# OK all
 ```
 
-需要看路由实际被调用了几次、耗时多少时，在插件目录放一个空文件 `_debug.on`，路由会把每次请求写进同目录的 `_debug.log`（`200 <文件名> <字节数> <耗时>`），排查完删掉 `_debug.on` 即可关闭。
+### 在实际 DS Bot 测点击延迟
 
-改完 `client.js` / `index.js` 需要重启 DS Bot 才会用上新版本。
+在 DS Bot 的 DevTools Console 中打开打点，然后刷新当前窗口：
+
+```js
+sessionStorage.setItem('chat-audio:trace', '1'); location.reload();
+```
+
+先用 `window.__chatAudioTrace?.version` 确认客户端已加载 v1.3.2。若没有加载且当前没有任务运行，再重启 DS Bot；重启后需重新启用打点。用鼠标或键盘实际点击，分别测打开会话后的第一次播放、已出现 `canplay` 的热点击，以及切换到另一条录音。查看：
+
+```js
+console.table(window.__chatAudioTrace.read());
+```
+
+- `commit` 表示控件已提交，不等于屏幕绘制；`streaming` 区分流式与落定。`blob-ready` 是字节可用，`canplay` 才是元素可开始播放。
+- `click` 的 `readiness` 区分 `canplay` / 已安装但未就绪 (`loaded`) / 只有 blob (`blob`) / 直连冷点击 (`cold`)。`first` 表示页面还没有成功开始过播放，用于单看首播样本。
+- 以同一 `click` 编号的 `playing.fromClickMs` 检查非首播是否 ≤100 ms。`playing.fromPlayMs` 只算实际成功的那次 `play()` 到 `playing`；若发生回退，可从该点击的多条 `play` 记录看出。正常 `via` 为 `blob` 或 `same-origin`。`playing` 是浏览器启动播放的信号，不是扬声器实际出声的测量。
+- 页面内只保留最近 256 条，默认关闭，不记录路径、来源 URL、会话 ID 或 token，不写入宿主日志。用 `window.__chatAudioTrace.clear()` 清空；用 `sessionStorage.removeItem('chat-audio:trace'); location.reload();` 关闭。
+
+宿主读盘时间另看 `_debug.log`：在插件目录放 `_debug.on` 并重载宿主插件后，路由会记录如 `200 <文件名> <字节数> <耗时>`，不能用这个耗时替代点击测试。排查完移除 `_debug.on`，下次重载宿主插件时生效。
 
 **根目录三级来源**（命中即停）：配置里的 `roots` → `ctx.get('workspaceRegistry').list()` → 只读解析 `%USERPROFILE%\.ds-bot\storages\workspace.json`（DS Bot 自己的持久化注册表）。第三级是 v1.3.1 加的兜底，即使 Cordis 服务对插件不可见也能解析出工作区，`_debug.on` 下日志里看 `roots=N`。
 
@@ -66,5 +77,6 @@ node _selftest.cjs
 - **v1.0** — 通过 `workspace-read` 拿 `mediaUrl` 再播放；控件先出、音频后到。
 - **v1.1** — 控件提前渲染，点击早于音频就绪时排队播放。
 - **v1.2** — 直连本地媒体服务 8794（35ms/整文件，2ms/Range），失败才回退 `workspace-read`。
-- **v1.3** — 同源路由 + 单例 `<audio>` + 悬停/落定预取，解决"组件出现后要等几秒才能点、点了还卡"。
-- **v1.3.1** — 修 v1.3.0 的致命回归：`ctx.workspaceRegistry` 取不到（Cordis 未注入的服务只能用 `ctx.get()` 读），导致 `roots=0`、路由 404、回退慢路径；同时优先用会话所属工作区做根，404 日志补 `reg=`/`services=` 便于定位。
+- **v1.3** — 同源路由 + 单例 `<audio>` + 落定预取。
+- **v1.3.1** — 修复 `workspaceRegistry` 不可见时同源路由找不到工作区的问题；增加持久化注册表兜底。
+- **v1.3.2** — 去掉预取固定 120 ms 等待，允许新候选替换纯预加载的旧音频，增加悬停/聚焦预取和 `点击 → playing` 诊断。

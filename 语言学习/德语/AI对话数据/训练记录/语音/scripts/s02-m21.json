@@ -1,0 +1,12 @@
+{
+  "cast": {
+    "till": {
+      "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "25岁男性帮工，接过杯子后随口说，语速中等，语气轻松但有一点点为难，句尾下沉。"
+    }
+  },
+  "lines": [
+    { "speaker": "till", "text": "Danke dir — aber so viel Kleingeld hab ich nicht, die Kasse hat Claudia." }
+  ]
+}

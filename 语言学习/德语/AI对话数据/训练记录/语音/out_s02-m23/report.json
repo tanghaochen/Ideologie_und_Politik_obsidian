@@ -1,0 +1,20 @@
+[
+  {
+    "order": 1,
+    "speaker": "learner",
+    "voice": "multi_male_m191_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s02-m23\\cache\\c1e575cd7493cb1e.mp3",
+    "text": "Alles klar, ich hab die Karte schon rausgenommen — das ist erledigt."
+  },
+  {
+    "order": 2,
+    "speaker": "till",
+    "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s02-m23\\cache\\b2f02202c2d423d3.mp3",
+    "text": "Gut, Karte is raus — dann kannste los. Ich komm gleich nach."
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "blocks": [
+    {"title": "die Verkäuferin", "lines": ["Sie steht hinter der Theke.", "Sie arbeitet heute Abend hier."], "anchor": [1010, 560]},
+    {"title": "die Theke", "lines": ["Die Theke ist aus Holz.", "Hier bezahlt man."], "anchor": [900, 810]},
+    {"title": "der Glühweinkessel", "lines": ["Im Kessel ist heißer Glühwein.", "Der Kessel ist aus Metall."], "anchor": [1150, 790]},
+    {"title": "der Dampf", "lines": ["Der Dampf steigt aus dem Kessel.", "Er ist warm."], "anchor": [1200, 620]},
+    {"title": "die Papierbecher", "lines": ["Sie stehen auf der Theke.", "Sie sind für den Glühwein."], "anchor": [765, 730]},
+    {"title": "die Tassen", "lines": ["Die Tassen sind aus Keramik.", "Sie stehen neben dem Kessel."], "anchor": [1020, 840]},
+    {"title": "das Kartengerät", "lines": ["Man kann hier mit Karte zahlen.", "Es steht links auf der Theke."], "anchor": [800, 760]},
+    {"title": "die Kasse", "lines": ["Die Kasse steht bei Claudia.", "Hier kommt das Geld hinein."], "anchor": [1200, 860]},
+    {"title": "die Lichterkette", "lines": ["Sie hängt unter dem Dach.", "Die Lampen sind warm."], "anchor": [1200, 350]},
+    {"title": "der Dachbalken", "lines": ["Der Balken ist aus Holz.", "Er trägt das Dach."], "anchor": [900, 240]},
+    {"title": "die Marktstände", "lines": ["Sie stehen auf dem Platz.", "Ihre Lichter sind an."], "anchor": [300, 420]},
+    {"title": "die Fußgänger", "lines": ["Sie laufen über den Platz.", "Sie sind unscharf im Hintergrund."], "anchor": [100, 600]},
+    {"title": "das Kopfsteinpflaster", "lines": ["Der Boden ist kalt und nass.", "Auf dem Pflaster liegt Schnee."], "anchor": [300, 800]},
+    {"title": "der Schnee", "lines": ["Der Schnee liegt auf dem Dach."], "anchor": [800, 360]},
+    {"title": "der Weihnachtsschmuck", "lines": ["Die Kugeln hängen an der Bude.", "Sie sind rot und violett."], "anchor": [1641, 219]},
+    {"title": "der Korb", "lines": ["Im Korb stehen viele Tassen.", "Der Korb ist aus Weide."], "anchor": [1780, 830]},
+    {"title": "das Regal", "lines": ["Auf dem Regal stehen Gläser.", "Das Regal steht rechts."], "anchor": [1700, 700]},
+    {"title": "die Holzbude", "lines": ["Der Stand ist aus dunklem Holz.", "Er steht am Rand des Marktes."], "anchor": [1360, 600]}
+  ]
+}

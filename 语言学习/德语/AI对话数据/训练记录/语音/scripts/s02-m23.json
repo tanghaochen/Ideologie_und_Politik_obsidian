@@ -1,0 +1,18 @@
+{
+  "cast": {
+    "learner": {
+      "voice": "multi_male_m191_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "成年男性学习者，德语略慢、发音清楚但略带犹豫，不夸张、不做播音腔"
+    },
+    "till": {
+      "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "25岁男性帮工，随意口语、语速中等、语气轻松带点玩笑，句首常吞音"
+    }
+  },
+  "lines": [
+    { "speaker": "learner", "text": "Alles klar, ich hab die Karte schon rausgenommen — das ist erledigt." },
+    { "speaker": "till", "text": "Gut, Karte is raus — dann kannste los. Ich komm gleich nach." }
+  ]
+}

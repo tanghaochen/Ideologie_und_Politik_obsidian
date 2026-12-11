@@ -1,0 +1,12 @@
+{
+  "cast": {
+    "claudia": {
+      "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "50岁左右女性摊主，务实、语速偏快、音量足、少客套，句尾略带方言味，工作场景直接口吻"
+    }
+  },
+  "lines": [
+    { "speaker": "claudia", "text": "Na, wieder da. Wenn du mit dem Hunderter zahlst — dann muss ich erst klein machen, das Pfand läuft eh über Till." }
+  ]
+}
