@@ -145,3 +145,30 @@
 [15:20:59] wav size=5803480
 [15:21:03] stt raw={"text":"Insgesamt sind die Vorteile größer als Nachteile und im Stich überwiegen für mich die Vorteile deutlich. Darüber werde schon lang diskutiert. Each Friend by the Sight and have A good Argument.","duration":32899,"languages":[],"language":"de"}
 [15:21:03] stt text=Insgesamt sind die Vorteile größer als Nachteile und im Stich überwiegen für mich die Vorteile deutlich. Darüber werde schon lang diskutiert. Each Friend by the Sight and have A good Argument.
+[18:20:27] start recording
+[18:20:27] mci open=0
+[18:20:27] mci record=0
+[18:20:34] stop recording
+[18:20:34] save cmd=save drec "C:\Users\17741\AppData\Local\Temp\de_stt.wav"
+[18:20:34] save ok
+[18:20:34] wav size=1194148
+[18:20:36] stt raw={"error":{"message":"volcengine: 豆包识别返回 45000030 [resource_id=volc.seedasr.auc] requested resource not granted：{'header': {'reqid': '7952beaed3cb40acbd8fd10573b46332', 'code': 45000030, 'message': '[resource_id=volc.seedasr.auc] requested resource not granted'}}","type":"relay_provider_error"}}
+[18:20:36] stt error: STT: volcengine: 豆包识别返回 45000030 [resource_id=volc.seedasr.auc] requested resource not granted：{'header': {'reqid': '7952beaed3cb40acbd8fd10573b46332', 'code': 45000030, 'message': '[resource_id=volc.seedasr.auc] requested resource not granted'}}
+[18:20:41] start recording
+[18:20:41] mci open=0
+[18:20:41] mci record=0
+[18:20:45] stop recording
+[18:20:46] save cmd=save drec "C:\Users\17741\AppData\Local\Temp\de_stt.wav"
+[18:20:46] save ok
+[18:20:46] wav size=716104
+[18:20:48] stt raw={"error":{"message":"识别结果像是 en（英语）。本服务只识别德语，已拒绝这次转写。","type":"relay_provider_error"}}
+[18:20:48] stt error: STT: 识别结果像是 en（英语）。本服务只识别德语，已拒绝这次转写。
+[18:20:55] start recording
+[18:20:55] mci open=0
+[18:20:55] mci record=0
+[18:20:59] stop recording
+[18:20:59] save cmd=save drec "C:\Users\17741\AppData\Local\Temp\de_stt.wav"
+[18:20:59] save ok
+[18:20:59] wav size=749620
+[18:21:02] stt raw={"error":{"message":"识别结果像是 en（英语）。本服务只识别德语，已拒绝这次转写。","type":"relay_provider_error"}}
+[18:21:02] stt error: STT: 识别结果像是 en（英语）。本服务只识别德语，已拒绝这次转写。

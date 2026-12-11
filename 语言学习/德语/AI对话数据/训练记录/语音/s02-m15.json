@@ -1,13 +1,13 @@
 {
-  "meta": { "title": "MARKET_001 圣诞市集热红酒摊 · 取款机前排队者", "target_language": "de" },
+  "meta": { "title": "MARKET_001 Geldautomat 排队者", "target_language": "de" },
   "cast": {
-    "wartende_frau": {
-      "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+    "baumann": {
+      "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
       "language": "de",
-      "instructions": "50岁左右女性，声音偏轻、语速偏慢，句尾略上扬带犹豫，前半句音量更低近乎自言自语，日常口语，不带工作场合腔"
+      "instructions": "55岁左右男性，语速偏慢、音量压低、礼貌中透着赶时间的直率，公共场合不喊"
     }
   },
   "lines": [
-    { "speaker": "wartende_frau", "text": "Entschuldigen Sie … ich will wirklich nicht drängeln. Dauert das noch lange?" }
+    { "speaker": "baumann", "text": "Sind Sie fertig? Mein Zug fährt in fünf Minuten." }
   ]
 }
