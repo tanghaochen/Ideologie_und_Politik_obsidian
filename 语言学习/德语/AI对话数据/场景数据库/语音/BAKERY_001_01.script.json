@@ -1,0 +1,21 @@
+{
+  "meta": { "scene": "BAKERY_001", "beat": 1, "note": "Frau Krämer + learner slow demos" },
+  "cast": {
+    "frau_kraemer": {
+      "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "中年女声，略带沙哑，中速偏稳，干脆但有温度，面包店老板娘招呼顾客的语气"
+    },
+    "frau_kraemer_slow": {
+      "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "中年女声，略带沙哑，语速很慢、清晰、逐词分明的德语示范语气"
+    }
+  },
+  "lines": [
+    { "speaker": "frau_kraemer", "text": "Guten Morgen! Was darf's denn sein?" },
+    { "speaker": "frau_kraemer_slow", "text": "Ich hätte gern zwei Brötchen." },
+    { "speaker": "frau_kraemer_slow", "text": "Zum Mitnehmen." },
+    { "speaker": "frau_kraemer_slow", "text": "Was macht das?" }
+  ]
+}

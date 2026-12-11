@@ -1,0 +1,42 @@
+[
+  {
+    "order": 1,
+    "speaker": "frau_kraemer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": true,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_BAKERY_001_01\\cache\\f7022e11e884c3dc.mp3",
+    "text": "Guten Morgen! Was darf's denn sein?",
+    "asr": "Guten Morgen, was darf's denn sein."
+  },
+  {
+    "order": 2,
+    "speaker": "frau_kraemer_slow",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": true,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_BAKERY_001_01\\cache\\833bc56bff4ea030.mp3",
+    "text": "Ich hätte gern zwei Brötchen.",
+    "asr": "Ich hätte gern 2 Brötchen."
+  },
+  {
+    "order": 3,
+    "speaker": "frau_kraemer_slow",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": true,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_BAKERY_001_01\\cache\\c6c9cf2504eee55b.mp3",
+    "text": "Zum Mitnehmen.",
+    "asr": "Zum mitnehmen."
+  },
+  {
+    "order": 4,
+    "speaker": "frau_kraemer_slow",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": true,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_BAKERY_001_01\\cache\\8d9fddfeea37fc24.mp3",
+    "text": "Was macht das?",
+    "asr": "Was macht das."
+  }
+]

@@ -1,0 +1,29 @@
+[
+  {
+    "order": 1,
+    "speaker": "frau_kraemer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_BAKERY_001_02\\cache\\658491ef8b77cc7a.mp3",
+    "text": "Morgen! Was darf's denn für Sie sein?"
+  },
+  {
+    "order": 2,
+    "speaker": "learner",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_BAKERY_001_02\\cache\\6afbabe583ce1550.mp3",
+    "text": "Guten Morgen!"
+  },
+  {
+    "order": 3,
+    "speaker": "teacher_slow",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_BAKERY_001_02\\cache\\a73162d824865c4a.mp3",
+    "text": "Ich hätte gern vier Brötchen, bitte."
+  }
+]

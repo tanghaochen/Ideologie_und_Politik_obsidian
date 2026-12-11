@@ -27,13 +27,15 @@ $Tool = Join-Path $Relay 'tools\scene_voice.py'
 $Api = 'http://127.0.0.1:8792'
 
 $Here = $PSScriptRoot
+# Wrapper cleans the injected NO_PROXY "[::1]" entry before httpx parses it.
+$ToolRunner = Join-Path $Here 'run_scene_voice_clean.py'
 $Audio = Join-Path $Here 'audio'
 $OutDir = Join-Path $Here ('out_' + $Id)
 
 if (-not (Test-Path -LiteralPath $Audio)) { New-Item -ItemType Directory -Force -Path $Audio | Out-Null }
 if (-not (Test-Path -LiteralPath $Script)) { throw "script not found: $Script" }
 
-& $Py $Tool --script $Script --out $OutDir --gap $Gap | Out-Null
+& $Py $ToolRunner --script $Script --out $OutDir --gap $Gap | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "scene_voice.py failed, exit=$LASTEXITCODE" }
 
 $src = Join-Path $OutDir 'combined.mp3'

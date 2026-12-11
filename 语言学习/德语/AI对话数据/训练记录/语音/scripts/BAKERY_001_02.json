@@ -1,0 +1,25 @@
+{
+  "meta": { "scene": "BAKERY_001", "beat": 2 },
+  "cast": {
+    "frau_kraemer": {
+      "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "中年女性，略沙哑，中速偏稳，面包店招呼顾客，干脆但有温度"
+    },
+    "learner": {
+      "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "清晰自然的德语问候，礼貌、简短"
+    },
+    "teacher_slow": {
+      "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "清晰、逐词分明的德语示范语气"
+    }
+  },
+  "lines": [
+    { "speaker": "frau_kraemer", "text": "Morgen! Was darf's denn für Sie sein?" },
+    { "speaker": "learner", "text": "Guten Morgen!" },
+    { "speaker": "teacher_slow", "text": "Ich hätte gern vier Brötchen, bitte." }
+  ]
+}

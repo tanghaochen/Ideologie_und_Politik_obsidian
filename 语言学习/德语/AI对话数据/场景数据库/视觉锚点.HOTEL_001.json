@@ -1,0 +1,15 @@
+﻿{
+  "scene_id": "HOTEL_001",
+  "beats": [
+    {
+      "beat": "reception_checkin",
+      "location_key": "hotel_reception",
+      "view": "front_desk",
+      "image": "场景数据库/场景图片/HOTEL_001_reception.png",
+      "generated_at": "2026-12-11T20:20+08:00",
+      "dreamina_node_id": "node_k2emk33s91",
+      "dreamina_resource_id": "24521966-5879-4125-845e-58f709c12954",
+      "description": "德国小城火车站附近家庭式 Pension 前台，12 月傍晚天色已黑、窗外小雪与街灯；老旧木质前台、铜铃、登记簿、身后墙上挂钥匙板；右侧窄楼梯与楼梯口堆放的行李箱；墙上褪色城市老照片、暖黄台灯。前台后 Frau Neumann（约55岁，短发、深色开衫、细框眼镜）；前景学习者侧背影（深色大衣，手持护照与打印预订单）。"
+    }
+  ]
+}

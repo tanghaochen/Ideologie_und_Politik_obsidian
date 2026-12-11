@@ -1,0 +1,15 @@
+{
+  "scene_id": "BAKERY_001",
+  "beats": [
+    {
+      "beat": "counter",
+      "location_key": "bakery_counter",
+      "view": "front_counter_morning",
+      "image": "场景数据库/场景图片/BAKERY_001_counter.png",
+      "generated_at": "2026-12-11T21:12+08:00",
+      "dreamina_node_id": "node_63qgpb4mvy",
+      "dreamina_resource_id": "aafea9c5-f253-4614-82fb-fd75049ad0c4",
+      "description": "德国小镇面包店清晨内景（写实摄影）。左侧 L 形玻璃展示柜摆满 Brötchen 与 Brezel，柜前一位二十多岁亚裔男顾客侧身站立（深灰羊毛大衣、斜挎包）；柜后约 50 岁女店主（棕色头发、白衬衫、深色围裙）面向顾客；柜后左侧不锈钢咖啡机与咖啡杯架；后墙黑板粉笔价目；右侧三张圆形小桌与靠窗长条木桌；窗外石板街与半木结构老房，冷蓝晨光与店内暖黄吊灯对比。已去除即梦角标水印，叠加 8 条德语标注（白色粗体、深灰描边、引线）。"
+    }
+  ]
+}
