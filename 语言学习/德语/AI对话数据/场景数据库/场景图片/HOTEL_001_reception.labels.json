@@ -1,0 +1,24 @@
+{
+  "labels": [
+    {"text": "der Tresen", "anchor": [1012, 809]},
+    {"text": "das Schlüsselbrett", "anchor": [922, 281]},
+    {"text": "das Gästebuch", "anchor": [700, 632]},
+    {"text": "die Glocke", "anchor": [950, 618]},
+    {"text": "die Tischlampe", "anchor": [1220, 337]},
+    {"text": "die Treppe", "anchor": [1798, 584]},
+    {"text": "der Koffer", "anchor": [1444, 877]},
+    {"text": "der Türrahmen", "anchor": [1436, 337]},
+    {"text": "die Tapete", "anchor": [1079, 169]},
+    {"text": "das Fenster", "anchor": [112, 169]},
+    {"text": "die Straßenlaterne", "anchor": [133, 287]},
+    {"text": "der Mantel", "anchor": [371, 674]},
+    {"text": "der Pass", "anchor": [714, 719]},
+    {"text": "das Papier", "anchor": [837, 753]},
+    {"text": "die Strickjacke", "anchor": [1124, 540]},
+    {"text": "die Vase", "anchor": [1293, 472]},
+    {"text": "das Bild", "anchor": [1619, 90]},
+    {"text": "die Decke", "anchor": [787, 22]},
+    {"text": "der Notizzettel", "anchor": [944, 444]},
+    {"text": "die Kommode", "anchor": [1304, 562]}
+  ]
+}

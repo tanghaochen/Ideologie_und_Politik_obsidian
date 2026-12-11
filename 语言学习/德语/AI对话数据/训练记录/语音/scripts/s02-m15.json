@@ -1,0 +1,12 @@
+{
+  "cast": {
+    "till": {
+      "voice": "multi_male_m191_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "32岁左右的男性，中低音偏暖，略带晚间沙哑，中速偏慢，句尾放松不上扬，熟人随口一问的语气"
+    }
+  },
+  "lines": [
+    { "speaker": "till", "text": "Du bist doch der von heute Mittag — alles klar, oder klemmt's?" }
+  ]
+}

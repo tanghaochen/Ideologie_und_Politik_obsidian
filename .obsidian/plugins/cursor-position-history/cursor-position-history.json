@@ -6338,5 +6338,45 @@
         "line": 680
       }
     }
+  },
+  "file:C:/Users/17741/Downloads/DSBot_Agent08_Visual_Director_快速版.md": {
+    "scrollState": {
+      "top": 4074,
+      "left": 0,
+      "clientHeight": 1522,
+      "clientWidth": 2105,
+      "height": 1522,
+      "width": 2117
+    },
+    "cursor": {
+      "from": {
+        "ch": 6,
+        "line": 31
+      },
+      "to": {
+        "ch": 59,
+        "line": 34
+      }
+    }
+  },
+  "file:C:/Users/17741/Downloads/DSBot_Agent08_Visual_Director_%E5%BF%AB%E9%80%9F%E7%89%88_v5.2_%E4%BF%9D%E7%95%99%E7%BB%86%E8%8A%82%E7%89%88.md": {
+    "scrollState": {
+      "top": 2607.60009765625,
+      "left": 0,
+      "clientHeight": 1522,
+      "clientWidth": 2105,
+      "height": 1522,
+      "width": 2117
+    },
+    "cursor": {
+      "from": {
+        "ch": 0,
+        "line": 121
+      },
+      "to": {
+        "ch": 0,
+        "line": 121
+      }
+    }
   }
 }

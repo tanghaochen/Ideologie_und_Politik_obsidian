@@ -1,0 +1,1 @@
+﻿const fs=require("node:fs"),p=require("node:path");for(const n of ["dsh-api-workspace-files","dsh-client-connection"]){const f=p.join(process.env.DSH_INSTALL_DIR,"node_modules","@deepseek-ai",n,"package.json");try{const j=JSON.parse(fs.readFileSync(f,"utf8"));console.log(n, JSON.stringify(j.dsh&&j.dsh.client||null))}catch(e){console.log(n,"ERR",e.message)}}

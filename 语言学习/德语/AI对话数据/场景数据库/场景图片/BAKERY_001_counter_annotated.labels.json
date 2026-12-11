@@ -1,0 +1,30 @@
+﻿{"labels":[
+ {"text":"die Hängelampe","anchor":[169,107]},
+ {"text":"die Tafel","anchor":[348,292]},
+ {"text":"das Regal","anchor":[34,337]},
+ {"text":"das Roggenbrot","anchor":[67,382]},
+ {"text":"die Kaffeemaschine","anchor":[129,612]},
+ {"text":"die Kasse","anchor":[691,568]},
+ {"text":"die Glasvitrine","anchor":[719,674]},
+ {"text":"die Theke","anchor":[697,877]},
+ {"text":"die Brötchen","anchor":[674,826]},
+ {"text":"die Brezel","anchor":[208,1012]},
+ {"text":"der Kunde","anchor":[483,360]},
+ {"text":"die Verkäuferin","anchor":[910,517]},
+ {"text":"die Schürze","anchor":[888,562]},
+ {"text":"das Fenster","anchor":[1012,281]},
+ {"text":"die Straße","anchor":[1214,506]},
+ {"text":"das Fachwerkhaus","anchor":[1293,281]},
+ {"text":"der Tisch","anchor":[1349,719]},
+ {"text":"der Stuhl","anchor":[1237,764]},
+ {"text":"die Fensterbank","anchor":[1551,731]},
+ {"text":"die Pflanze","anchor":[1652,776]}
+],
+"phrases":[
+ "Guten Morgen! Was darf es sein?",
+ "Ich hätte gern zwei Brötchen und eine Brezel.",
+ "Was kostet das?",
+ "Zum Mitnehmen, bitte.",
+ "Die Brötchen sind noch warm.",
+ "Draußen ist es noch dunkel."
+]}

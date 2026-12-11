@@ -83,6 +83,36 @@
             }
           },
           {
+            "id": "88c315cb01a3be14",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:C:/Users/17741/Downloads/DSBot_Agent08_Visual_Director_快速版.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "DSBot_Agent08_Visual_Director_快速版"
+            }
+          },
+          {
+            "id": "3eba28ec19b0ef86",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:C:/Users/17741/Downloads/DSBot_Agent08_Visual_Director_%E5%BF%AB%E9%80%9F%E7%89%88_v5.2_%E4%BF%9D%E7%95%99%E7%BB%86%E8%8A%82%E7%89%88.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "DSBot_Agent08_Visual_Director_%E5%BF%AB%E9%80%9F%E7%89%88_v5.2_%E4%BF%9D%E7%95%99%E7%BB%86%E8%8A%82%E7%89%88"
+            }
+          },
+          {
             "id": "3b584c5396a26448",
             "type": "leaf",
             "state": {
@@ -110,7 +140,7 @@
             }
           }
         ],
-        "currentTab": 4
+        "currentTab": 6
       }
     ],
     "direction": "vertical"
@@ -389,29 +419,33 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "a278364c2cfbe687",
+  "active": "3eba28ec19b0ef86",
   "lastOpenFiles": [
-    "语言学习/德语/AI对话数据/训练记录/语音/out_BAKERY_001_02/asr_final.json",
-    "语言学习/德语/AI对话数据/场景数据库/语音/BAKERY_001_02.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_BAKERY_001_02/final/BAKERY_001_02.final.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_BAKERY_001_02/final/gap.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_BAKERY_001_02/final/l3.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_BAKERY_001_02/final/l2.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_BAKERY_001_02/final/l1.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_BAKERY_001_02/final",
-    "语言学习/德语/AI对话数据/训练记录/语音/audio/BAKERY_001_02.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_BAKERY_001_02/report.json",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_BAKERY_001_02/combined.mp3",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/chk_board.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/BAKERY_001_counter.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/labeled_draft2.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/labeled_draft.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/grid.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/base_clean.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/chk_br.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/chk_tl.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/wm_removed.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/c_mid2.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/BAKERY_001_counter_blocks.json",
+    "语言学习/德语/AI对话数据/_probe_list6.js",
+    "语言学习/德语/AI对话数据/_plugins/chat-audio/README.md",
+    "语言学习/德语/AI对话数据/_plugins/chat-audio/icon.svg",
+    "语言学习/德语/AI对话数据/_plugins/chat-audio/locale/en.json",
+    "语言学习/德语/AI对话数据/_plugins/chat-audio/locale/zh.json",
+    "语言学习/德语/AI对话数据/_plugins/chat-audio/locale",
+    "语言学习/德语/AI对话数据/_plugins/chat-audio/client.js",
+    "语言学习/德语/AI对话数据/_plugins/chat-audio/cordis.patch.yml",
+    "语言学习/德语/AI对话数据/_plugins/chat-audio/index.js",
+    "语言学习/德语/AI对话数据/_plugins/chat-audio/package.json",
+    "语言学习/德语/AI对话数据/_plugins/chat-audio",
+    "语言学习/德语/AI对话数据/_plugins",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/BAKERY_001_counter_annotated.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/PERF_TEST_03_grid.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/PERF_TEST_03_raw.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/PERF_TEST_03.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/hotel_chk3.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/hotel_chk2.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/hotel_chk_woman.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/hotel_chk_desk.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/PERF_TEST_02.png",
+    "语言学习/德语/AI对话数据/00_输出规范.md",
+    "file:C:/Users/17741/Downloads/DSBot_Agent08_Visual_Director_快速版.md",
+    "file:C:/Users/17741/Downloads/DSBot_德语沉浸式训练团队_迁移与初始化提示词.md",
     "语言学习/德语/AI对话数据/00_团队总提示词_v1.0.md",
     "file:C:/Users/17741/AppData/Roaming/CherryStudio/Data/Agents/system/2026-12-11/fd2bbc76-c5c7-4eb3-8621-f2b040b7a47a/德语沉浸式训练-角色提示词/全部提示词合集.md",
     "file:C:/Users/17741/AppData/Roaming/CherryStudio/Data/Agents/system/2026-12-11/fd2bbc76-c5c7-4eb3-8621-f2b040b7a47a/德语沉浸式训练-角色提示词/07-Agent 08 · Visual Director.md",
@@ -432,10 +466,6 @@
     "语言学习/德语/AI对话数据/词汇与表达/MARKET_001_取款与摊点表达.md",
     "语言学习/德语/AI对话数据/覆盖率与复习计划/待复习队列.md",
     "语言学习/德语/AI对话数据/角色数据库/临时人物/TILL_001.md",
-    "语言学习/德语/AI对话数据/角色数据库/临时人物/BUERGER_BRUECKNER_001.md",
-    "语言学习/德语/AI对话数据/覆盖率与复习计划/复习队列.md",
-    "语言学习/德语/AI对话数据/角色数据库/临时人物/CLAUDIA_001.md",
-    "语言学习/德语/AI对话数据/场景数据库/已训练场景/MARKET_001_圣诞市集热红酒摊.md",
-    "语言学习/德语/AI对话数据/角色数据库/临时人物/BUERGER_BRUECKNER_001_Brueckner.md"
+    "语言学习/德语/AI对话数据/角色数据库/临时人物/BUERGER_BRUECKNER_001.md"
   ]
 }

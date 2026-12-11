@@ -1,0 +1,15 @@
+{
+  "scene_id": "BANK_001",
+  "beats": [
+    {
+      "beat": "atm_dusk",
+      "location_key": "bank_atm_porch",
+      "view": "porch_atm_evening_market",
+      "image": "场景数据库/场景图片/BANK_001_atm_dusk.png",
+      "generated_at": "2026-12-11T21:31+08:00",
+      "dreamina_node_id": "node_f29rc5qy3b",
+      "dreamina_resource_id": "d9614bd5-f9c9-47c2-902e-08d3aaf6d1b8",
+      "description": "德国小城傍晚天已黑，人行道凹入式门廊内银行外墙嵌 Geldautomat，屏幕冷白蓝发光、右侧读卡器、下方键盘区微亮；门廊外侧约五米是圣诞市集木屋、成串暖黄灯饰与热红酒摊橙色暖光，远处几个冬装人影；地面湿滑带薄雪水反光，冷蓝夜色与暖黄灯光对比。一名中年男子深色大衣背对镜头站在机器前，一只手停在口袋处找卡，看不到正脸。35mm 浅景深写实纪实。已去除即梦角标，无品牌 logo，无教学标注。尺寸 1460×1095（4:3）。"
+    }
+  ]
+}

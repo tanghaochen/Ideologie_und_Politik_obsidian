@@ -21195,5 +21195,31 @@
       }
     },
     "scroll": 10.749862779481365
+  },
+  "file:C:/Users/17741/Downloads/DSBot_Agent08_Visual_Director_快速版.md": {
+    "cursor": {
+      "from": {
+        "line": 31,
+        "ch": 6
+      },
+      "to": {
+        "line": 34,
+        "ch": 59
+      }
+    },
+    "scroll": 116.64677550575949
+  },
+  "file:C:/Users/17741/Downloads/DSBot_Agent08_Visual_Director_%E5%BF%AB%E9%80%9F%E7%89%88_v5.2_%E4%BF%9D%E7%95%99%E7%BB%86%E8%8A%82%E7%89%88.md": {
+    "cursor": {
+      "from": {
+        "line": 121,
+        "ch": 0
+      },
+      "to": {
+        "line": 121,
+        "ch": 0
+      }
+    },
+    "scroll": 72.90018965981223
   }
 }
