@@ -1,0 +1,29 @@
+[
+  {
+    "order": 1,
+    "speaker": "Frau Berger",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s1212-m09\\cache\\ec0002a11990b8fc.mp3",
+    "text": "Guten Morgen! Was darf es sein?"
+  },
+  {
+    "order": 2,
+    "speaker": "Frau Berger",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s1212-m09\\cache\\8d36009e861ebf48.mp3",
+    "text": "Die Brezeln sind heute Morgen erst gebacken, noch ganz warm."
+  },
+  {
+    "order": 3,
+    "speaker": "Herr Kessler",
+    "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s1212-m09\\cache\\340ea9eafcf84f19.mp3",
+    "text": "Entschuldigung, ich bin in Eile. Lassen Sie mich bitte kurz vor?"
+  }
+]

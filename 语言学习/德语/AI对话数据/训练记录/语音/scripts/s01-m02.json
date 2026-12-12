@@ -1,0 +1,24 @@
+{
+ "cast": {
+  "Frau Berger": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  },
+  "Herr Krause": {
+   "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Frau Berger",
+   "text": "Gern. Welche Sorte möchten Sie - Körnerbrötchen oder normale?"
+  },
+  {
+   "speaker": "Herr Krause",
+   "text": "Alles gut. Aber beeilen Sie sich bitte, mein Bus!"
+  }
+ ]
+}

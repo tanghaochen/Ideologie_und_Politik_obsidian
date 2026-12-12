@@ -1,0 +1,28 @@
+{
+ "cast": {
+  "Herr Lindner": {
+   "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  },
+  "Frau Neumann": {
+   "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Herr Lindner",
+   "text": "Entschuldigung, der Automat nimmt meine Karte nicht. Können Sie mir helfen?"
+  },
+  {
+   "speaker": "Frau Neumann",
+   "text": "Sind Sie gleich fertig? Mein Zug fährt in zehn Minuten."
+  },
+  {
+   "speaker": "Frau Neumann",
+   "text": "Der Automat drüben funktioniert noch."
+  }
+ ]
+}

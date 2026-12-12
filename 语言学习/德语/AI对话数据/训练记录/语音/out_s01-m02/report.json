@@ -1,0 +1,20 @@
+[
+  {
+    "order": 1,
+    "speaker": "Frau Berger",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m02\\cache\\09bce8ab1427ba45.mp3",
+    "text": "Gern. Welche Sorte möchten Sie - Körnerbrötchen oder normale?"
+  },
+  {
+    "order": 2,
+    "speaker": "Herr Krause",
+    "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m02\\cache\\a5618f8870dd5539.mp3",
+    "text": "Alles gut. Aber beeilen Sie sich bitte, mein Bus!"
+  }
+]

@@ -1,0 +1,24 @@
+{
+ "cast": {
+  "Frau Berger": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  },
+  "Herr Weiss": {
+   "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Frau Berger",
+   "text": "Guten Morgen! Was darf es denn sein?"
+  },
+  {
+   "speaker": "Herr Weiss",
+   "text": "Zwei Brezn, bitte, und einen Kaffee, schwarz."
+  }
+ ]
+}

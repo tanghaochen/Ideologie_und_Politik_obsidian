@@ -1,22 +1,288 @@
-﻿{"blocks":[
- {"title":"die Hängelampe","lines":["Sie hängt über der Theke."],"anchor":[170,110]},
- {"title":"die Tafel","lines":["Dort stehen die Preise."],"anchor":[350,290]},
- {"title":"das Regal","lines":["Im Regal liegt Brot."],"anchor":[60,330]},
- {"title":"das Roggenbrot","lines":["Es kostet 3,90 Euro."],"anchor":[80,390]},
- {"title":"die Kaffeemaschine","lines":["Sie ist schon an."],"anchor":[135,600]},
- {"title":"der Kunde","lines":["Er möchte zwei Brötchen.","Ich hätte gern zwei Brötchen."],"anchor":[480,330]},
- {"title":"die Verkäuferin","lines":["Sie steht hinter der Theke.","Guten Morgen! Was darf es sein?"],"anchor":[905,470]},
- {"title":"die Schürze","lines":["Sie trägt eine Schürze."],"anchor":[885,570]},
- {"title":"die Kasse","lines":["Hier bezahlt man.","Kann ich mit Karte zahlen?"],"anchor":[690,570]},
- {"title":"die Glasvitrine","lines":["Darin liegen Brötchen und Gebäck."],"anchor":[700,700]},
- {"title":"die Brötchen","lines":["Sie sind noch warm."],"anchor":[680,830]},
- {"title":"die Theke","lines":["Die Theke ist aus Holz.","Zum Mitnehmen, bitte."],"anchor":[690,880]},
- {"title":"die Brezel","lines":["Eine Brezel kostet 0,85 Euro."],"anchor":[200,940]},
- {"title":"das Fenster","lines":["Draußen ist es noch dunkel."],"anchor":[1010,280]},
- {"title":"die Straße","lines":["Die Straße ist leer."],"anchor":[1210,500]},
- {"title":"das Fachwerkhaus","lines":["Gegenüber steht ein Fachwerkhaus."],"anchor":[1290,280]},
- {"title":"der Tisch","lines":["Am Fenster stehen Tische."],"anchor":[1350,720]},
- {"title":"der Stuhl","lines":["Die Stühle sind aus Holz."],"anchor":[1230,770]},
- {"title":"die Fensterbank","lines":["Dort steht eine Pflanze."],"anchor":[1550,730]},
- {"title":"die Pflanze","lines":["Sie steht auf der Fensterbank."],"anchor":[1650,780]}
-]}
+{
+ "blocks": [
+  {
+   "title": "die Hängelampe",
+   "lines": [
+    "Sie hängt über der Theke."
+   ],
+   "anchor": [
+    170,
+    110
+   ]
+  },
+  {
+   "title": "die Tafel",
+   "lines": [
+    "Dort stehen die Preise."
+   ],
+   "anchor": [
+    350,
+    290
+   ]
+  },
+  {
+   "title": "das Regal",
+   "lines": [
+    "Im Regal liegt Brot."
+   ],
+   "anchor": [
+    60,
+    330
+   ]
+  },
+  {
+   "title": "das Roggenbrot",
+   "lines": [
+    "Es kostet 3,90 Euro."
+   ],
+   "anchor": [
+    80,
+    390
+   ]
+  },
+  {
+   "title": "die Kaffeemaschine",
+   "lines": [
+    "Sie ist schon an."
+   ],
+   "anchor": [
+    135,
+    600
+   ]
+  },
+  {
+   "title": "der Kunde",
+   "lines": [
+    "Er möchte zwei Brötchen.",
+    "Ich hätte gern zwei Brötchen."
+   ],
+   "anchor": [
+    480,
+    330
+   ]
+  },
+  {
+   "title": "die Verkäuferin",
+   "lines": [
+    "Sie steht hinter der Theke.",
+    "Guten Morgen! Was darf es sein?"
+   ],
+   "anchor": [
+    905,
+    470
+   ]
+  },
+  {
+   "title": "die Schürze",
+   "lines": [
+    "Sie trägt eine Schürze."
+   ],
+   "anchor": [
+    885,
+    570
+   ]
+  },
+  {
+   "title": "die Kasse",
+   "lines": [
+    "Hier bezahlt man.",
+    "Kann ich mit Karte zahlen?"
+   ],
+   "anchor": [
+    690,
+    570
+   ]
+  },
+  {
+   "title": "die Glasvitrine",
+   "lines": [
+    "Darin liegen Brötchen und Gebäck."
+   ],
+   "anchor": [
+    700,
+    700
+   ]
+  },
+  {
+   "title": "die Brötchen",
+   "lines": [
+    "Sie sind noch warm."
+   ],
+   "anchor": [
+    680,
+    830
+   ]
+  },
+  {
+   "title": "die Theke",
+   "lines": [
+    "Die Theke ist aus Holz.",
+    "Zum Mitnehmen, bitte."
+   ],
+   "anchor": [
+    690,
+    880
+   ]
+  },
+  {
+   "title": "die Brezel",
+   "lines": [
+    "Eine Brezel kostet 0,85 Euro."
+   ],
+   "anchor": [
+    200,
+    940
+   ]
+  },
+  {
+   "title": "das Fenster",
+   "lines": [
+    "Draußen ist es noch dunkel."
+   ],
+   "anchor": [
+    1010,
+    280
+   ]
+  },
+  {
+   "title": "die Straße",
+   "lines": [
+    "Die Straße ist leer."
+   ],
+   "anchor": [
+    1210,
+    500
+   ]
+  },
+  {
+   "title": "das Fachwerkhaus",
+   "lines": [
+    "Gegenüber steht ein Fachwerkhaus."
+   ],
+   "anchor": [
+    1290,
+    280
+   ]
+  },
+  {
+   "title": "der Tisch",
+   "lines": [
+    "Am Fenster stehen Tische."
+   ],
+   "anchor": [
+    1350,
+    720
+   ]
+  },
+  {
+   "title": "der Stuhl",
+   "lines": [
+    "Die Stühle sind aus Holz."
+   ],
+   "anchor": [
+    1230,
+    770
+   ]
+  },
+  {
+   "title": "die Fensterbank",
+   "lines": [
+    "Dort steht eine Pflanze."
+   ],
+   "anchor": [
+    1550,
+    730
+   ]
+  },
+  {
+   "title": "die Pflanze",
+   "lines": [
+    "Sie steht auf der Fensterbank."
+   ],
+   "anchor": [
+    1650,
+    780
+   ]
+  },
+  {
+   "title": "die Tassen",
+   "lines": [
+    "Sie stehen auf der Maschine."
+   ],
+   "anchor": [
+    70,
+    590
+   ]
+  },
+  {
+   "title": "das Brot",
+   "lines": [
+    "Es ist frisch gebacken."
+   ],
+   "anchor": [
+    235,
+    795
+   ]
+  },
+  {
+   "title": "der Mantel",
+   "lines": [
+    "Der Kunde trägt einen Mantel."
+   ],
+   "anchor": [
+    705,
+    500
+   ]
+  },
+  {
+   "title": "die Umhängetasche",
+   "lines": [
+    "Sie hängt über der Schulter."
+   ],
+   "anchor": [
+    620,
+    700
+   ]
+  },
+  {
+   "title": "das Kartengerät",
+   "lines": [
+    "Kann ich mit Karte zahlen?"
+   ],
+   "anchor": [
+    1085,
+    625
+   ]
+  },
+  {
+   "title": "das Kopfsteinpflaster",
+   "lines": [
+    "Draußen ist es nass."
+   ],
+   "anchor": [
+    960,
+    455
+   ]
+  },
+  {
+   "title": "die Heizung",
+   "lines": [
+    "Sie steht unter dem Fenster."
+   ],
+   "anchor": [
+    1350,
+    752
+   ]
+  },
+  {
+   "title": "das Preisschild",
+   "lines": [
+    "Dort steht der Preis."
+   ],
+   "anchor": [
+    350,
+    432
+   ]
+  }
+ ]
+}

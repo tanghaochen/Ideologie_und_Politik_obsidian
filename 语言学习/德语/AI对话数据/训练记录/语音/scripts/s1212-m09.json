@@ -1,0 +1,28 @@
+{
+ "cast": {
+  "Frau Berger": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  },
+  "Herr Kessler": {
+   "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Frau Berger",
+   "text": "Guten Morgen! Was darf es sein?"
+  },
+  {
+   "speaker": "Frau Berger",
+   "text": "Die Brezeln sind heute Morgen erst gebacken, noch ganz warm."
+  },
+  {
+   "speaker": "Herr Kessler",
+   "text": "Entschuldigung, ich bin in Eile. Lassen Sie mich bitte kurz vor?"
+  }
+ ]
+}

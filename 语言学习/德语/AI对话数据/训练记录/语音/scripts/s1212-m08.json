@@ -1,0 +1,15 @@
+{
+ "cast": {
+  "Herr Lindner": {
+   "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Herr Lindner",
+   "text": "Guten Tag."
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "order": 1,
+    "speaker": "Frau Berger",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s1212-m01\\cache\\302eb1290c2ec5d9.mp3",
+    "text": "Guten Morgen! Was darf es denn sein?"
+  },
+  {
+    "order": 2,
+    "speaker": "Herr Weiss",
+    "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s1212-m01\\cache\\a21bc97a0e47a34f.mp3",
+    "text": "Zwei Brezn, bitte, und einen Kaffee, schwarz."
+  }
+]

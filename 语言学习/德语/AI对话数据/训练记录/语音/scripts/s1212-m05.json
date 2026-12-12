@@ -1,0 +1,15 @@
+{
+ "cast": {
+  "Frau Berger": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Frau Berger",
+   "text": "Guten Tag! Haben Sie eine Reservierung?"
+  }
+ ]
+}

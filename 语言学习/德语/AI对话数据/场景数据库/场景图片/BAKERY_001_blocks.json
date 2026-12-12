@@ -1,0 +1,280 @@
+{
+ "blocks": [
+  {
+   "title": "die Verkäuferin",
+   "lines": [
+    "Sie steht hinter der Theke.",
+    "Sie trägt ein braunes Kleid."
+   ],
+   "anchor": [
+    560,
+    260
+   ]
+  },
+  {
+   "title": "die Schürze",
+   "lines": [
+    "Die Schürze ist schwarz.",
+    "Sie bindet sie gerade um."
+   ],
+   "anchor": [
+    515,
+    455
+   ]
+  },
+  {
+   "title": "das Holzregal",
+   "lines": [
+    "Das Regal ist aus Holz.",
+    "Oben liegen viele Brote."
+   ],
+   "anchor": [
+    250,
+    120
+   ]
+  },
+  {
+   "title": "das Brot",
+   "lines": [
+    "Das Brot ist frisch.",
+    "Es liegt im Regal."
+   ],
+   "anchor": [
+    140,
+    175
+   ]
+  },
+  {
+   "title": "das Roggenbrot",
+   "lines": [
+    "Der Laib ist groß und dunkel."
+   ],
+   "anchor": [
+    345,
+    470
+   ]
+  },
+  {
+   "title": "die Brötchen",
+   "lines": [
+    "Die Brötchen sind noch warm.",
+    "Sie liegen im Regal."
+   ],
+   "anchor": [
+    330,
+    150
+   ]
+  },
+  {
+   "title": "die Brezel",
+   "lines": [
+    "Die Brezel ist mit Salz bestreut."
+   ],
+   "anchor": [
+    505,
+    790
+   ]
+  },
+  {
+   "title": "die Glasvitrine",
+   "lines": [
+    "Darin liegen Brötchen und Gebäck.",
+    "Das Glas ist sauber."
+   ],
+   "anchor": [
+    690,
+    660
+   ]
+  },
+  {
+   "title": "die Theke",
+   "lines": [
+    "Die Theke ist aus Holz.",
+    "Hier bezahlt man."
+   ],
+   "anchor": [
+    930,
+    560
+   ]
+  },
+  {
+   "title": "die Kaffeemaschine",
+   "lines": [
+    "Sie ist aus Metall.",
+    "Sie steht links auf dem Tresen."
+   ],
+   "anchor": [
+    70,
+    360
+   ]
+  },
+  {
+   "title": "die Tassen",
+   "lines": [
+    "Die Tassen stehen auf der Maschine."
+   ],
+   "anchor": [
+    30,
+    270
+   ]
+  },
+  {
+   "title": "die Kasse",
+   "lines": [
+    "Hier bezahlt man.",
+    "Sie steht rechts auf dem Tresen."
+   ],
+   "anchor": [
+    1000,
+    470
+   ]
+  },
+  {
+   "title": "das Kartengerät",
+   "lines": [
+    "Kann ich mit Karte zahlen?"
+   ],
+   "anchor": [
+    1040,
+    520
+   ]
+  },
+  {
+   "title": "die Papiertüte",
+   "lines": [
+    "Sie steht neben der Kasse.",
+    "Die Tüte ist aus Papier."
+   ],
+   "anchor": [
+    1065,
+    435
+   ]
+  },
+  {
+   "title": "das Fenster",
+   "lines": [
+    "Durch das Fenster sieht man die Straße."
+   ],
+   "anchor": [
+    1310,
+    150
+   ]
+  },
+  {
+   "title": "die Straße",
+   "lines": [
+    "Draußen ist es noch früh am Morgen."
+   ],
+   "anchor": [
+    1430,
+    190
+   ]
+  },
+  {
+   "title": "das Fachwerkhaus",
+   "lines": [
+    "Gegenüber steht ein Fachwerkhaus."
+   ],
+   "anchor": [
+    1530,
+    140
+   ]
+  },
+  {
+   "title": "das Kopfsteinpflaster",
+   "lines": [
+    "Die Straße ist mit Kopfsteinen gepflastert.",
+    "Draußen ist es nass."
+   ],
+   "anchor": [
+    1600,
+    430
+   ]
+  },
+  {
+   "title": "der Übertopf",
+   "lines": [
+    "Der Topf ist aus Ton."
+   ],
+   "anchor": [
+    1155,
+    455
+   ]
+  },
+  {
+   "title": "der Tisch",
+   "lines": [
+    "Der Tisch ist aus Holz.",
+    "Er steht am Fenster."
+   ],
+   "anchor": [
+    1450,
+    530
+   ]
+  },
+  {
+   "title": "der Stuhl",
+   "lines": [
+    "Die Stühle sind aus Holz."
+   ],
+   "anchor": [
+    1230,
+    570
+   ]
+  },
+  {
+   "title": "die Tafel",
+   "lines": [
+    "Die Tafel ist leer.",
+    "Sie hängt an der Wand."
+   ],
+   "anchor": [
+    880,
+    125
+   ]
+  },
+  {
+   "title": "die Fliesen",
+   "lines": [
+    "Die Wand ist gefliest.",
+    "Die Fliesen sind grau."
+   ],
+   "anchor": [
+    975,
+    285
+   ]
+  },
+  {
+   "title": "das Fensterbrett",
+   "lines": [
+    "Dort steht eine Pflanze."
+   ],
+   "anchor": [
+    1180,
+    487
+   ]
+  },
+  {
+   "title": "der Boden",
+   "lines": [
+    "Der Boden ist aus Stein.",
+    "Er ist grau."
+   ],
+   "anchor": [
+    1300,
+    840
+   ]
+  },
+  {
+   "title": "die Tür",
+   "lines": [
+    "Die Tür ist aus Glas.",
+    "Sie führt nach draußen."
+   ],
+   "anchor": [
+    1800,
+    330
+   ]
+  }
+ ]
+}
