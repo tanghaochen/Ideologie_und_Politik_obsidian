@@ -1,0 +1,29 @@
+[
+  {
+    "order": 1,
+    "speaker": "Du",
+    "voice": "multi_male_qingcang_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m15\\cache\\d81989fa03b3c271.mp3",
+    "text": "Was ist der Unterschied zwischen den beiden Broten?"
+  },
+  {
+    "order": 2,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m15\\cache\\df528abe163a4734.mp3",
+    "text": "Das Bauernbrot ist weicher, weil es aus Weizenmehl ist. Das Roggenbrot hält länger."
+  },
+  {
+    "order": 3,
+    "speaker": "Jonas",
+    "voice": "multi_male_shenyeboke_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m15\\cache\\bd3c5eb0147f798c.mp3",
+    "text": "Das Roggenbrot schmeckt kräftiger, weil es mehr Roggen hat."
+  }
+]

@@ -10812,12 +10812,12 @@
     "scroll": 114.10498782494264,
     "cursor": {
       "from": {
-        "line": 132,
-        "ch": 30
+        "line": 118,
+        "ch": 43
       },
       "to": {
-        "line": 132,
-        "ch": 30
+        "line": 118,
+        "ch": 43
       }
     },
     "expandedKeys": [
