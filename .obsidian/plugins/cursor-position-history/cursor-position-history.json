@@ -341,12 +341,12 @@
   },
   "语言学习/德语/学习记录日记-技巧/德语学习规划.md": {
     "scrollState": {
-      "top": 3850.56005859375,
+      "top": 2949.60009765625,
       "left": 0,
-      "clientHeight": 1331,
-      "clientWidth": 1491,
-      "height": 1331,
-      "width": 1502
+      "clientHeight": 1522,
+      "clientWidth": 2105,
+      "height": 1522,
+      "width": 2117
     },
     "cursor": {
       "from": {
@@ -443,19 +443,19 @@
     "scrollState": {
       "top": 0,
       "left": 0,
-      "clientHeight": 1331,
-      "clientWidth": 958,
-      "height": 1331,
-      "width": 969
+      "clientHeight": 1522,
+      "clientWidth": 2105,
+      "height": 1522,
+      "width": 2117
     },
     "cursor": {
       "from": {
         "ch": 5,
-        "line": 10
+        "line": 12
       },
       "to": {
-        "ch": 5,
-        "line": 10
+        "ch": 2,
+        "line": 12
       }
     }
   },
@@ -6270,12 +6270,12 @@
     },
     "cursor": {
       "from": {
-        "ch": 0,
-        "line": 66
+        "ch": 6,
+        "line": 14
       },
       "to": {
-        "ch": 0,
-        "line": 66
+        "ch": 6,
+        "line": 14
       }
     }
   },
@@ -6421,21 +6421,41 @@
   },
   "语言学习/德语/AI对话数据/对话概览/2026-12-12_SESSION_002_BAKERY_001.md": {
     "scrollState": {
-      "top": 600,
+      "top": 2822.400146484375,
       "left": 0,
-      "clientHeight": 1331,
-      "clientWidth": 1491,
-      "height": 1331,
-      "width": 1502
+      "clientHeight": 1522,
+      "clientWidth": 2105,
+      "height": 1522,
+      "width": 2117
     },
     "cursor": {
       "from": {
         "ch": 0,
-        "line": 0
+        "line": 8
       },
       "to": {
         "ch": 0,
-        "line": 0
+        "line": 8
+      }
+    }
+  },
+  "语言学习/德语/⭐必背所有知识点整理考察整理.md": {
+    "scrollState": {
+      "top": 2418,
+      "left": 0,
+      "clientHeight": 1522,
+      "clientWidth": 2105,
+      "height": 1522,
+      "width": 2117
+    },
+    "cursor": {
+      "from": {
+        "ch": 9,
+        "line": 88
+      },
+      "to": {
+        "ch": 9,
+        "line": 88
       }
     }
   }
