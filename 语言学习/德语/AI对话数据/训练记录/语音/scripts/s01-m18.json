@@ -1,0 +1,33 @@
+{
+ "cast": {
+  "Du": {
+   "voice": "multi_male_qingcang_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": "Lernende, korrigierte Fassung"
+  },
+  "Frau Krämer": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": "Bäckereiverkäuferin, ruhig, freundlich, ohne Eile"
+  },
+  "Jonas": {
+   "voice": "multi_male_shenyeboke_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": "Auszubildender, freundlich, stolz auf das neue Brot"
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Du",
+   "text": "Vielen Dank. Ich möchte die Brotsorten kennenlernen."
+  },
+  {
+   "speaker": "Frau Krämer",
+   "text": "Sagen Sie einfach Frau Krämer. Wir haben drei Sorten: Bauernbrot, Roggenbrot und Dinkelbrot."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Das Dinkelbrot ist neu bei uns. Es ist milder und ein bisschen süß."
+  }
+ ]
+}

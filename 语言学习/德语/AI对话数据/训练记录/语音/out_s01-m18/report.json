@@ -1,0 +1,29 @@
+[
+  {
+    "order": 1,
+    "speaker": "Du",
+    "voice": "multi_male_qingcang_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m18\\cache\\43a1f98c21bc8a84.mp3",
+    "text": "Vielen Dank. Ich möchte die Brotsorten kennenlernen."
+  },
+  {
+    "order": 2,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m18\\cache\\31c3a9c3e43adfed.mp3",
+    "text": "Sagen Sie einfach Frau Krämer. Wir haben drei Sorten: Bauernbrot, Roggenbrot und Dinkelbrot."
+  },
+  {
+    "order": 3,
+    "speaker": "Jonas",
+    "voice": "multi_male_shenyeboke_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m18\\cache\\3110ce491b7b80e0.mp3",
+    "text": "Das Dinkelbrot ist neu bei uns. Es ist milder und ein bisschen süß."
+  }
+]
