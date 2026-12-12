@@ -7,7 +7,7 @@ Usage:
 Spec (anchors are pixel coordinates on the image):
 {
   "blocks": [
-    {"title": "der Tresen", "pos": "noun",
+    {"title": "der Tresen", "pos": "noun", "genus": "m",
      "lines": ["Der Tresen, an dem man bezahlt, besteht aus massivem Holz."],
      "anchor": [1012, 697]}
   ]
@@ -15,29 +15,31 @@ Spec (anchors are pixel coordinates on the image):
 
 COLOUR RULE (hard-coded, no options)
 ------------------------------------
-The word entry (title) is coloured word by word according to its part of
-speech; everything else (the example sentences) stays near-white.  The
-palette follows the colour coding German classrooms use for Wortarten:
+The word entry (title) is drawn in ONE colour according to its category; the
+example sentences underneath never change colour (near-white).
 
-    noun  Nomen/Substantiv    red
-    verb  Verb                green
-    adj   Adjektiv            yellow
-    art   Artikel/Begleiter   blue
-    pron  Pronomen            cyan
-    adv   Adverb              violet
-    prep  Präposition         orange
-    conj  Konjunktion         pink
-    num   Numerale            ochre
-    intj  Interjektion        off-white
-    other phrase / unknown    white
+Nouns are coloured by grammatical gender (Genus):
+    der / maskulin      red
+    das / neutrum       brown
+    die / feminin       blue
+Every other part of speech keeps its own colour:
+    verb   Verb                green
+    adj    Adjektiv            yellow
+    adv    Adverb              violet
+    prep   Präposition         orange
+    pron   Pronomen            cyan
+    conj   Konjunktion         pink
+    num    Numerale            ochre
+    art    Artikel (alone)     grey-blue
+    other  phrase / unknown    white
 
-A block may declare "pos" for its head word; when it does not, the colour is
-inferred: article -> blue, capitalised word (German nouns are capitalised)
--> red, everything else -> white.  A phrase is coloured per word, so
-"hinter der Theke" renders orange + blue + red.
+A noun block declares "genus": "m" | "n" | "f"; for a plural entry use the
+gender of the singular lemma ("das Brötchen" -> "n", even though the label may
+be "die Brötchen").  Without "genus" the leading article decides (der/die/das);
+if neither works the renderer warns, so the block can be fixed.
 
 FONT RULE (hard-coded): 10 px <= size <= 16 px on the original canvas
-(title 16 px bold, examples 13 px regular).
+(title 16 px bold, examples 14 px regular).
 
 Labels are placed next to their anchor with collision avoidance; each gets a
 thin white leader line and a small dot so it is clear what it points at.
@@ -73,24 +75,28 @@ INK = (18, 18, 18)
 LINE_COLOR = (255, 255, 255, 235)
 TEXT_COLOR = (243, 243, 243)  # example sentences
 
-# --------------------------------------------------------- POS colour table
+# --------------------------------------------- colour table (fixed, no options)
 POS_COLORS = {
-    "noun": (255, 82, 82),      # Nomen        rot
-    "verb": (88, 214, 120),     # Verb         grün
-    "adj": (255, 209, 59),      # Adjektiv     gelb
-    "art": (90, 169, 255),      # Artikel      blau
-    "pron": (94, 224, 230),     # Pronomen     türkis
-    "adv": (186, 140, 255),     # Adverb       violett
-    "prep": (255, 159, 67),     # Präposition  orange
-    "conj": (255, 126, 182),    # Konjunktion  pink
-    "num": (214, 166, 92),      # Numerale     ocker
-    "intj": (236, 236, 236),    # Interjektion weiß
+    "noun_m": (255, 82, 82),    # maskulin  (der)  rot
+    "noun_n": (196, 124, 72),   # neutrum   (das)  braun
+    "noun_f": (77, 155, 255),   # feminin   (die)  blau
+    "noun": (255, 82, 82),      # Genus unbekannt -> Warnung, sieht wie maskulin aus
+    "verb": (88, 214, 120),     # Verb             grün
+    "adj": (255, 209, 59),      # Adjektiv         gelb
+    "adv": (186, 140, 255),     # Adverb           violett
+    "prep": (255, 140, 45),     # Präposition      orange
+    "pron": (94, 224, 230),     # Pronomen         türkis
+    "conj": (255, 126, 182),    # Konjunktion      pink
+    "num": (228, 182, 104),     # Numerale         ocker
+    "art": (150, 172, 205),     # Artikel allein   graublau
+    "intj": (236, 236, 236),    # Interjektion     weiß
     "other": (246, 246, 246),   # Phrase / unbekannt
 }
 
 POS_ALIASES = {
     "n": "noun", "nn": "noun", "noun": "noun", "nomen": "noun", "subst": "noun",
     "substantiv": "noun", "namenwort": "noun", "sachwort": "noun",
+    "noun_m": "noun_m", "noun_n": "noun_n", "noun_f": "noun_f",
     "v": "verb", "vb": "verb", "verb": "verb", "tunwort": "verb", "tätigkeitswort": "verb",
     "adj": "adj", "adjektiv": "adj", "wiewort": "adj", "eigenschaftswort": "adj",
     "art": "art", "artikel": "art", "begleiter": "art",
@@ -102,6 +108,33 @@ POS_ALIASES = {
     "num": "num", "numerale": "num", "zahlwort": "num",
     "intj": "intj", "interjektion": "intj", "ausrufewort": "intj",
     "other": "other", "phrase": "other", "x": "other", "": "other",
+}
+
+GENUS_KEYS = {"m": "noun_m", "n": "noun_n", "f": "noun_f"}
+GENUS_ALIASES = {
+    "m": "m", "mask": "m", "maskulin": "m", "männlich": "m", "maennlich": "m",
+    "der": "m", "1": "m",
+    "n": "n", "neutrum": "n", "neutral": "n", "sächlich": "n", "saechlich": "n",
+    "das": "n", "2": "n",
+    "f": "f", "fem": "f", "feminin": "f", "weiblich": "f", "die": "f", "3": "f",
+}
+# leading article -> Genus; ambiguous forms (ein/kein/mein...) stay unknown
+GENUS_BY_ARTICLE = {
+    "der": "m", "den": "m", "dem": "m", "des": "m",
+    "einen": "m", "einem": "m", "eines": "m",
+    "keinen": "m", "keinem": "m", "keines": "m",
+    "meinen": "m", "meinem": "m", "meines": "m",
+    "deinen": "m", "deinem": "m", "deines": "m",
+    "seinen": "m", "seinem": "m", "seines": "m",
+    "ihren": "m", "ihrem": "m", "ihres": "m",
+    "unseren": "m", "unserem": "m", "unseres": "m",
+    "euren": "m", "eurem": "m", "eures": "m",
+    "die": "f", "eine": "f", "einer": "f",
+    "keine": "f", "keiner": "f",
+    "meine": "f", "meiner": "f", "deine": "f", "deiner": "f",
+    "seine": "f", "seiner": "f", "ihre": "f", "ihrer": "f",
+    "unsere": "f", "unserer": "f", "eure": "f", "eurer": "f",
+    "das": "n",
 }
 
 ARTICLE_TOKENS = {
@@ -131,18 +164,43 @@ def load_font(size: int, bold: bool = True):
     return ImageFont.load_default()
 
 
+def declared_genus(item: dict, title: str) -> str | None:
+    """Genus of a noun block: explicit "genus" first, then the leading article."""
+    raw = str(item.get("genus") or item.get("geschlecht") or "").strip().lower()
+    if raw:
+        g = GENUS_ALIASES.get(raw)
+        if g:
+            return g
+    words = str(title).split()
+    for w in words:
+        tok = w.strip("„“\"'()[]{}.,;:!?…").lower()
+        if not tok:
+            continue
+        if tok in GENUS_BY_ARTICLE:
+            return GENUS_BY_ARTICLE[tok]
+        if tok in ARTICLE_TOKENS:      # ein / kein / mein ... -> ambiguous
+            return None
+        break
+    return None
+
+
 def declared_pos(item: dict) -> str:
-    """One entry -> one colour. `pos` wins; otherwise infer from the head word."""
+    """One entry -> one colour key. `pos` wins; nouns resolve to their Genus."""
+    title = str(item.get("title") or "")
     raw = str(item.get("pos") or "").strip().lower()
     if raw:
-        return POS_ALIASES.get(raw, "other")
-    title = str(item.get("title") or "")
+        key = POS_ALIASES.get(raw, "other")
+        if key == "noun":
+            return GENUS_KEYS.get(declared_genus(item, title), "noun")
+        return key
     words = title.split()
     if not words:
         return "other"
     core = [w for w in words if w.strip("„“\"'()[]{}.,;:!?…").lower() not in ARTICLE_TOKENS]
     head = core[0] if core else words[0]
-    return "noun" if head[:1].isupper() else "other"
+    if head[:1].isupper():
+        return GENUS_KEYS.get(declared_genus(item, title), "noun")
+    return "other"
 
 
 def title_runs(title: str, key: str) -> list[tuple[str, str]]:
@@ -298,7 +356,7 @@ def render_blocks(im, blocks):
         bw = max(widths) + pad * 2
         bh = pad * 2 + th + len(lines) * line_h
         cards.append({"item": item, "w": int(bw), "h": int(bh), "lines": lines,
-                      "th": int(th)})
+                      "th": int(th), "key": declared_pos(item)})
 
     # small luminance map: white text needs a darker spot underneath
     lum = im.convert("L").resize((max(1, w // 8), max(1, h // 8)), Image.BILINEAR)
@@ -375,7 +433,7 @@ def render_blocks(im, blocks):
 
         x, y, bw, bh = chosen
         draw_title(d, (x + pad, y + pad), card["item"]["title"], title_font,
-                   declared_pos(card["item"]), STROKE_TITLE)
+                   card["key"], STROKE_TITLE)
         ty = y + pad + card["th"] + gap
         for s in card["lines"]:
             d.text((x + pad, ty), s, font=line_font, fill=TEXT_COLOR,
@@ -400,6 +458,10 @@ def render_blocks(im, blocks):
                   outline=(0, 0, 0, 255), width=1)
 
     im.paste(Image.alpha_composite(base, layer).convert("RGB"), (0, 0))
+    missing = [c["item"]["title"] for c in cards if c["key"] == "noun"]
+    if missing:
+        print("WARN kein Genus erkannt (der/die/das oder \"genus\" ergänzen): "
+              + ", ".join(missing))
     return len(blocks)
 
 
