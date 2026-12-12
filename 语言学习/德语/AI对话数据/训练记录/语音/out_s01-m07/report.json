@@ -1,0 +1,29 @@
+[
+  {
+    "order": 1,
+    "speaker": "Du",
+    "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m07\\cache\\319dc5571cd1c79b.mp3",
+    "text": "Ich hätte gern zwei Brötchen, bitte."
+  },
+  {
+    "order": 2,
+    "speaker": "Frau Berger",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m07\\cache\\d29d9aca49e86fd4.mp3",
+    "text": "Zwei Brötchen, gerne. Das macht eins zwanzig. Barzahlung, bitte, und haben Sie es klein? Hundert Euro kann ich Ihnen so früh nicht wechseln."
+  },
+  {
+    "order": 3,
+    "speaker": "Jonas",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m07\\cache\\1a26a01f811c6f86.mp3",
+    "text": "Dann schaue ich gleich in die Kasse, vielleicht habe ich genug Kleingeld."
+  }
+]

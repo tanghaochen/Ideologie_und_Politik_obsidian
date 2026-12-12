@@ -1,0 +1,29 @@
+[
+  {
+    "order": 1,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m10\\cache\\b8c7cf6647f940fd.mp3",
+    "text": "Zwei Brötchen — das macht zusammen eins zwanzig. Zahlen Sie bar?"
+  },
+  {
+    "order": 2,
+    "speaker": "Herr Kessler",
+    "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m10\\cache\\266de25417002131.mp3",
+    "text": "Dann halte ich Sie nicht auf. Aber um acht muss ich wirklich am Bahnhof sein."
+  },
+  {
+    "order": 3,
+    "speaker": "Du",
+    "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m10\\cache\\3cdd4533700e8e08.mp3",
+    "text": "Ich hätte gern zwei Brötchen. Wie viel kostet das zusammen?"
+  }
+]

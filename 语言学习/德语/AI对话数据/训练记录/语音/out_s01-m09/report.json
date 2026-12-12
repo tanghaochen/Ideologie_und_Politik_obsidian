@@ -1,0 +1,20 @@
+[
+  {
+    "order": 1,
+    "speaker": "Herr Kessler",
+    "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+    "language": "de",
+    "cached": true,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m09\\cache\\b91017eb76a632c0.mp3",
+    "text": "Entschuldigung, sind Sie schon dran? Mein Zug fährt um acht."
+  },
+  {
+    "order": 2,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": true,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m09\\cache\\5ecff964bac484dc.mp3",
+    "text": "Der Nächste bitte! Die Brötchen sind noch warm — was darf es für Sie sein?"
+  }
+]

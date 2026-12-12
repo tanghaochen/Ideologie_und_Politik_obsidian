@@ -1,0 +1,20 @@
+[
+  {
+    "order": 1,
+    "speaker": "Du",
+    "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m04\\cache\\a38e030fa168c27f.mp3",
+    "text": "Guten Morgen! Ich hätte gern zwei Brötchen, aber ich habe keinen Hunger."
+  },
+  {
+    "order": 2,
+    "speaker": "Frau Berger",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m04\\cache\\8da389d667e545a2.mp3",
+    "text": "Keinen Hunger, aber zwei Brötchen? Na, gut. Zum Mitnehmen oder hier essen?"
+  }
+]

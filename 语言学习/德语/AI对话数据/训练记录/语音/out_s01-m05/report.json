@@ -1,0 +1,29 @@
+[
+  {
+    "order": 1,
+    "speaker": "Frau Berger",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m05\\cache\\ec0002a11990b8fc.mp3",
+    "text": "Guten Morgen! Was darf es sein?"
+  },
+  {
+    "order": 2,
+    "speaker": "Herr Weber",
+    "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m05\\cache\\4cf8106611c97a78.mp3",
+    "text": "Entschuldigung, ich muss um acht beim Arzt sein. Geht das noch schnell?"
+  },
+  {
+    "order": 3,
+    "speaker": "Frau Berger",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m05\\cache\\4b0efcdf99a3dd8c.mp3",
+    "text": "Die Brezel sind noch warm, gerade aus dem Ofen."
+  }
+]

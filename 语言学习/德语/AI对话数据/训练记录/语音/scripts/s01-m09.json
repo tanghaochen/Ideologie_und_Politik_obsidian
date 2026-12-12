@@ -1,0 +1,24 @@
+{
+ "cast": {
+  "Herr Kessler": {
+   "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  },
+  "Frau Krämer": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Herr Kessler",
+   "text": "Entschuldigung, sind Sie schon dran? Mein Zug fährt um acht."
+  },
+  {
+   "speaker": "Frau Krämer",
+   "text": "Der Nächste bitte! Die Brötchen sind noch warm — was darf es für Sie sein?"
+  }
+ ]
+}

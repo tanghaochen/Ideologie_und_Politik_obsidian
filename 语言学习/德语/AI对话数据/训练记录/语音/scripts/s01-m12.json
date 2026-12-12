@@ -1,0 +1,24 @@
+{
+ "cast": {
+  "Frau Krämer": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": "Bäckereiverkäuferin, ruhig und sachlich"
+  },
+  "Herr Kessler": {
+   "voice": "multi_male_taocheng_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": "Kunde, leicht ungeduldig, höflich"
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Frau Krämer",
+   "text": "Eins zwanzig, bitte. Bar oder mit Karte?"
+  },
+  {
+   "speaker": "Herr Kessler",
+   "text": "Dann nehme ich nur schnell zwei Brötchen, ich muss um acht am Bahnhof sein."
+  }
+ ]
+}

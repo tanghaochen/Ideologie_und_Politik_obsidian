@@ -1,0 +1,33 @@
+{
+ "cast": {
+  "Du": {
+   "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": "Lernende"
+  },
+  "Frau Berger": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  },
+  "Jonas": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Du",
+   "text": "Ich hätte gern zwei Brötchen, bitte."
+  },
+  {
+   "speaker": "Frau Berger",
+   "text": "Zwei Brötchen, gerne. Das macht eins zwanzig. Barzahlung, bitte, und haben Sie es klein? Hundert Euro kann ich Ihnen so früh nicht wechseln."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Dann schaue ich gleich in die Kasse, vielleicht habe ich genug Kleingeld."
+  }
+ ]
+}

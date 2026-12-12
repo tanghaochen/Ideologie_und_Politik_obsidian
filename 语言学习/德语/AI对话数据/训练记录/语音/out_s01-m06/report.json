@@ -1,0 +1,29 @@
+[
+  {
+    "order": 1,
+    "speaker": "Frau Berger",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m06\\cache\\8f33cdadcefb2ef7.mp3",
+    "text": "Guten Morgen! Was darf es für Sie sein?"
+  },
+  {
+    "order": 2,
+    "speaker": "Jonas",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m06\\cache\\a2f539989f6df453.mp3",
+    "text": "Die Brötchen sind noch warm. Ich helfe Ihnen gleich, ich muss nur kurz zur Kasse."
+  },
+  {
+    "order": 3,
+    "speaker": "Herr Kessler",
+    "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m06\\cache\\68b6d5dc5c640619.mp3",
+    "text": "Dann lassen Sie mich bitte kurz vor, ich muss um acht am Bahnhof sein."
+  }
+]

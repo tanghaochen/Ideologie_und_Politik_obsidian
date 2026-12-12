@@ -1,0 +1,24 @@
+{
+ "cast": {
+  "Frau Krämer": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  },
+  "Herr Kessler": {
+   "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Frau Krämer",
+   "text": "So, der Nächste bitte — was darf es für Sie sein? Die Brezeln sind noch warm."
+  },
+  {
+   "speaker": "Herr Kessler",
+   "text": "Entschuldigung, mein Zug fährt in zwanzig Minuten. Darf ich bitte kurz vorgehen?"
+  }
+ ]
+}

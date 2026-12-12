@@ -1,0 +1,20 @@
+[
+  {
+    "order": 1,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": true,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m11\\cache\\f38e701cc30e004f.mp3",
+    "text": "So, der Nächste bitte — was darf es für Sie sein? Die Brezeln sind noch warm."
+  },
+  {
+    "order": 2,
+    "speaker": "Herr Kessler",
+    "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m11\\cache\\03dcb9e14f16f81e.mp3",
+    "text": "Entschuldigung, mein Zug fährt in zwanzig Minuten. Darf ich bitte kurz vorgehen?"
+  }
+]

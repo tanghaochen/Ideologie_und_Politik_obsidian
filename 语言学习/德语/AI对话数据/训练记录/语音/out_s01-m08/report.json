@@ -1,0 +1,32 @@
+[
+  {
+    "order": 1,
+    "speaker": "frau_kraemer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": true,
+    "file": "out_s01-m08\\cache\\44fe5364344ba1a3.mp3",
+    "text": "So, ein Stück Apfelkuchen — und sonst noch etwas?",
+    "asr": "So 1 Stück Apfelkuchen und sonst noch etwas."
+  },
+  {
+    "order": 2,
+    "speaker": "herr_kessler",
+    "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+    "language": "de",
+    "cached": true,
+    "file": "out_s01-m08\\cache\\674195c4cd34208a.mp3",
+    "text": "Entschuldigung, stehen Sie auch an?",
+    "asr": "Entschuldigung, stehen sie auch an."
+  },
+  {
+    "order": 3,
+    "speaker": "frau_kraemer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": true,
+    "file": "out_s01-m08\\cache\\fa9894a790c0d42e.mp3",
+    "text": "Der Nächste bitte — was darf es für Sie sein?",
+    "asr": "Der nächste bitte, was darf es für sie sein."
+  }
+]

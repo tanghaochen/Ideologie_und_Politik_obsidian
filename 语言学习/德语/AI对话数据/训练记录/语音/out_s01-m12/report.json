@@ -1,0 +1,20 @@
+[
+  {
+    "order": 1,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m12\\cache\\0c2b01aa41a8843d.mp3",
+    "text": "Eins zwanzig, bitte. Bar oder mit Karte?"
+  },
+  {
+    "order": 2,
+    "speaker": "Herr Kessler",
+    "voice": "multi_male_taocheng_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m12\\cache\\ab04280f88be434a.mp3",
+    "text": "Dann nehme ich nur schnell zwei Brötchen, ich muss um acht am Bahnhof sein."
+  }
+]

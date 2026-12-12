@@ -1,0 +1,28 @@
+{
+ "cast": {
+  "Frau Berger": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  },
+  "Herr Weber": {
+   "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Frau Berger",
+   "text": "Guten Morgen! Was darf es sein?"
+  },
+  {
+   "speaker": "Herr Weber",
+   "text": "Entschuldigung, ich muss um acht beim Arzt sein. Geht das noch schnell?"
+  },
+  {
+   "speaker": "Frau Berger",
+   "text": "Die Brezel sind noch warm, gerade aus dem Ofen."
+  }
+ ]
+}

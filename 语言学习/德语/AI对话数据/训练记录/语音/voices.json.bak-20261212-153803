@@ -1,0 +1,27 @@
+{
+  "frau_kraemer": {
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "role": "Bäckerei 店主 Frau Krämer",
+    "gender": "女",
+    "note": "权威：与已交付 BAKERY_001_01/02、s01-m06/m07/m08 一致"
+  },
+  "herr_kessler": {
+    "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+    "role": "顾客 Herr Kessler",
+    "gender": "男",
+    "note": "与 s01-m06/m08 一致"
+  },
+  "jonas": {
+    "voice": "multi_male_shenyeboke_v3_uranus_bigtts",
+    "role": "学徒 Jonas",
+    "gender": "男",
+    "note": "修正：早期误配女声 xinlingjitang；不得与 Kessler 同条出现（若需同条，Jonas 改 shenyeboke+降速说明）"
+  },
+  "learner": {
+    "voice": "multi_male_shenyeboke_v3_uranus_bigtts",
+    "role": "学习者（男）",
+    "gender": "男",
+    "note": "修正：早期误配女声 xinlingjitang；若与 Jonas 同条冲突，学习者改用 yizhipiannan 并避与 Kessler 同条"
+  },
+  "rule": "同一 mp3 内不得出现两个使用同一音色的角色；旁白/中文/批改不出声"
+}

@@ -1,0 +1,110 @@
+{
+  "version": 2,
+  "authority": "音色表唯一权威（预设与团队都以本文件为准；脚本里的 cast.voice 必须取自本文件）",
+  "rules": [
+    "同一性别多角色：音色不得重复；按 approx_age/气质从 pool 里挑未用音色",
+    "旁白/中文提示/批改 不出声",
+    "一条消息=一个 mp3=一个 ID；同轮多角色同音色视为错误",
+    "新角色先查已用音色，再挑同性别库里未用的",
+    "生成前 voice 必须写进 cast 的 speaker 条目；生成后把新分配回写到 人物数据库/NPC档案.jsonl 的 voice 字段"
+  ],
+  "pool": [
+    {
+      "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+      "gender": "女",
+      "style": "成熟干练"
+    },
+    {
+      "voice": "multi_female_wenroushunv_v3_uranus_bigtts",
+      "gender": "女",
+      "style": "温柔知性"
+    },
+    {
+      "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+      "gender": "女",
+      "style": "温暖疗愈"
+    },
+    {
+      "voice": "multi_female_xiaoxue_v3_uranus_bigtts",
+      "gender": "女",
+      "style": "年轻学生"
+    },
+    {
+      "voice": "multi_female_chunribu_v3_uranus_bigtts",
+      "gender": "女",
+      "style": "元气少女"
+    },
+    {
+      "voice": "multi_female_tuanzi_v3_uranus_bigtts",
+      "gender": "女",
+      "style": "软萌"
+    },
+    {
+      "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+      "gender": "男",
+      "style": "中低男声，广播腔"
+    },
+    {
+      "voice": "multi_male_taocheng_v3_uranus_bigtts",
+      "gender": "男",
+      "style": "厚重中年男声"
+    },
+    {
+      "voice": "multi_male_shenyeboke_v3_uranus_bigtts",
+      "gender": "男",
+      "style": "年轻男声，清亮"
+    },
+    {
+      "voice": "multi_male_qingcang_v3_uranus_bigtts",
+      "gender": "男",
+      "style": "清朗青年"
+    },
+    {
+      "voice": "multi_male_yangguangqingnian_v3_uranus_bigtts",
+      "gender": "男",
+      "style": "阳光青年"
+    },
+    {
+      "voice": "multi_male_kailangdidi_v3_uranus_bigtts",
+      "gender": "男",
+      "style": "开朗少年"
+    },
+    {
+      "voice": "multi_male_ruyayichen_v3_uranus_bigtts",
+      "gender": "男",
+      "style": "儒雅低沉"
+    },
+    {
+      "voice": "multi_male_m191_v3_uranus_bigtts",
+      "gender": "男",
+      "style": "沉稳低音"
+    }
+  ],
+  "assigned": {
+    "frau_kraemer": {
+      "npc": "BAKERY_001_OWNER_001",
+      "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+      "gender": "女",
+      "desc": "Bäckereiverkäuferin Frau Krämer"
+    },
+    "herr_kessler": {
+      "npc": "BAKERY_001_REG_001",
+      "voice": "multi_male_taocheng_v3_uranus_bigtts",
+      "gender": "男",
+      "desc": "Kunde Herr Kessler"
+    },
+    "jonas": {
+      "npc": "BAKERY_001_APPRENTICE_001",
+      "voice": "multi_male_shenyeboke_v3_uranus_bigtts",
+      "gender": "男",
+      "desc": "Auszubildender Jonas"
+    },
+    "du_learner": {
+      "npc": "learner",
+      "voice": "multi_male_qingcang_v3_uranus_bigtts",
+      "gender": "男",
+      "desc": "学习者本人（复述/朗读用）"
+    }
+  },
+  "updated_at": "2026-12-12"
+}

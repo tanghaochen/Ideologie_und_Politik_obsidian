@@ -1,0 +1,24 @@
+{
+ "cast": {
+  "Du": {
+   "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": "Lernende"
+  },
+  "Frau Berger": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Du",
+   "text": "Guten Morgen! Ich hätte gern zwei Brötchen, aber ich habe keinen Hunger."
+  },
+  {
+   "speaker": "Frau Berger",
+   "text": "Keinen Hunger, aber zwei Brötchen? Na, gut. Zum Mitnehmen oder hier essen?"
+  }
+ ]
+}

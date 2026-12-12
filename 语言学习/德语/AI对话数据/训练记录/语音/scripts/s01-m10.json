@@ -1,0 +1,33 @@
+{
+ "cast": {
+  "Frau Krämer": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  },
+  "Herr Kessler": {
+   "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  },
+  "Du": {
+   "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": "Lernende"
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Frau Krämer",
+   "text": "Zwei Brötchen — das macht zusammen eins zwanzig. Zahlen Sie bar?"
+  },
+  {
+   "speaker": "Herr Kessler",
+   "text": "Dann halte ich Sie nicht auf. Aber um acht muss ich wirklich am Bahnhof sein."
+  },
+  {
+   "speaker": "Du",
+   "text": "Ich hätte gern zwei Brötchen. Wie viel kostet das zusammen?"
+  }
+ ]
+}

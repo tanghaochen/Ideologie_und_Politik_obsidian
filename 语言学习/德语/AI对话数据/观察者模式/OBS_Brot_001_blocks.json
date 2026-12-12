@@ -1,0 +1,30 @@
+{
+ "blocks": [
+  {"title": "das Mehl", "lines": ["Weizenmehl ist hell, Roggenmehl dunkel.", "500 g Mehl für ein Brot."], "anchor": [300, 545]},
+  {"title": "die Zutaten", "lines": ["Mehl, Wasser, Salz, Hefe: mehr braucht man nicht."], "anchor": [560, 640]},
+  {"title": "das Wasser", "lines": ["Lauwarmes Wasser macht den Teig geschmeidig."], "anchor": [470, 400]},
+  {"title": "das Salz", "lines": ["Eine Prise Salz gibt Geschmack."], "anchor": [1112, 412]},
+  {"title": "die Hefe", "lines": ["Hefe lässt den Teig aufgehen."], "anchor": [1247, 455]},
+  {"title": "der Sauerteig", "lines": ["Sauerteig macht das Brot haltbar.", "Er riecht leicht sauer."], "anchor": [1665, 390]},
+  {"title": "die Kruste", "lines": ["Die Kruste ist dick und knusprig."], "anchor": [640, 420]},
+  {"title": "die Krume", "lines": ["Die Krume ist locker und noch feucht."], "anchor": [955, 555]},
+  {"title": "die Luftblasen", "lines": ["Große Blasen kommen von langer Ruhezeit."], "anchor": [1035, 600]},
+  {"title": "das Bauernbrot", "lines": ["Ein Laib wiegt etwa ein Kilo."], "anchor": [1080, 430]},
+  {"title": "die Laugenbrezel", "lines": ["Mit grobem Salz bestreut."], "anchor": [1490, 520]},
+  {"title": "die Brötchen", "lines": ["Sie kommen morgens um sechs aus dem Ofen."], "anchor": [1245, 690]},
+  {"title": "kneten", "lines": ["Man knetet den Teig zehn Minuten lang."], "anchor": [1225, 155]},
+  {"title": "der Teig", "lines": ["Der Teig ist weich und elastisch."], "anchor": [1300, 262]},
+  {"title": "formen", "lines": ["Danach formt man runde Laibe."], "anchor": [1405, 190]},
+  {"title": "gehen lassen", "lines": ["Eine Stunde gehen lassen, dann backen."], "anchor": [900, 320]},
+  {"title": "das Tuch", "lines": ["Das Tuch hält den Teig warm."], "anchor": [700, 258]},
+  {"title": "der Korb", "lines": ["Im Korb reift der Teig."], "anchor": [690, 345]},
+  {"title": "das Holzbrett", "lines": ["Das Brett ist mit Mehl bestäubt."], "anchor": [1120, 320]},
+  {"title": "der Steinofen", "lines": ["Im Steinofen wird das Brot besonders knusprig."], "anchor": [175, 175]},
+  {"title": "die Glut", "lines": ["Die Glut hat noch 250 Grad."], "anchor": [330, 120]},
+  {"title": "backen", "lines": ["Das Brot backt etwa eine Stunde."], "anchor": [245, 215]},
+  {"title": "die Ziegel", "lines": ["Der alte Ofen besteht aus Ziegeln."], "anchor": [85, 265]},
+  {"title": "der Bäcker", "lines": ["Er steht seit vier Uhr in der Backstube."], "anchor": [1700, 85]},
+  {"title": "die Arbeitsfläche", "lines": ["Auf dem Holztisch wird geformt und geschnitten."], "anchor": [450, 780]},
+  {"title": "abkühlen", "lines": ["Erst abkühlen lassen, dann anschneiden."], "anchor": [860, 690]}
+ ]
+}

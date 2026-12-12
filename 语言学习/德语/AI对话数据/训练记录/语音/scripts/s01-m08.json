@@ -1,0 +1,28 @@
+{
+ "cast": {
+  "frau_kraemer": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": "中年女声，略带沙哑，中速偏稳，干脆但有温度，面包店老板娘招呼顾客的语气"
+  },
+  "herr_kessler": {
+   "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": "中年男声，礼貌清楚，略带赶时间的语气，排队顾客的问话"
+  }
+ },
+ "lines": [
+  {
+   "speaker": "frau_kraemer",
+   "text": "So, ein Stück Apfelkuchen — und sonst noch etwas?"
+  },
+  {
+   "speaker": "herr_kessler",
+   "text": "Entschuldigung, stehen Sie auch an?"
+  },
+  {
+   "speaker": "frau_kraemer",
+   "text": "Der Nächste bitte — was darf es für Sie sein?"
+  }
+ ]
+}

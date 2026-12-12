@@ -1,0 +1,33 @@
+{
+ "cast": {
+  "Frau Berger": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  },
+  "Jonas": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  },
+  "Herr Kessler": {
+   "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Frau Berger",
+   "text": "Guten Morgen! Was darf es für Sie sein?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Die Brötchen sind noch warm. Ich helfe Ihnen gleich, ich muss nur kurz zur Kasse."
+  },
+  {
+   "speaker": "Herr Kessler",
+   "text": "Dann lassen Sie mich bitte kurz vor, ich muss um acht am Bahnhof sein."
+  }
+ ]
+}
