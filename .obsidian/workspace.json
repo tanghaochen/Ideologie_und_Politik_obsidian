@@ -188,6 +188,21 @@
             }
           },
           {
+            "id": "2f9ed009b3b00615",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "语言学习/德语/单词/生词/26-9.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "26-9"
+            }
+          },
+          {
             "id": "ca77053bdfa75720",
             "type": "leaf",
             "state": {
@@ -224,7 +239,7 @@
             }
           }
         ],
-        "currentTab": 13
+        "currentTab": 14
       }
     ],
     "direction": "vertical"
@@ -503,8 +518,9 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "8265465743bddb81",
+  "active": "2f9ed009b3b00615",
   "lastOpenFiles": [
+    "语言学习/德语/AI对话数据/对话概览/2026-12-11_SESSION_002_MARKET_001.md",
     "语言学习/德语/AI对话数据/角色数据库/长期人物/CLAUDIA_001_Claudia.md",
     "语言学习/德语/AI对话数据/训练记录/2026-12-12_SESSION_002_BAKERY_001.md",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/BANK_clean.png",
@@ -549,7 +565,6 @@
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/snapshot/memory/groups/session-974ad6a6-0b22-40b1-9eb7-55ec21e300f5/文件路径.md",
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/snapshot/memory/groups/session-974ad6a6-0b22-40b1-9eb7-55ec21e300f5/德语学习.md",
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/snapshot/memory/groups/session-974ad6a6-0b22-40b1-9eb7-55ec21e300f5/MEMORY.md",
-    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/snapshot/memory/bots/session-6befce44-a7c8-4fe0-bc4d-5c892d60b364/MEMORY.md",
-    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/snapshot/memory/bots/session-45ab9d76-75ae-4aed-b473-da16323e650a/MEMORY.md"
+    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/snapshot/memory/bots/session-6befce44-a7c8-4fe0-bc4d-5c892d60b364/MEMORY.md"
   ]
 }
