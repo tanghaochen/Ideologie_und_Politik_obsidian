@@ -1,0 +1,29 @@
+[
+  {
+    "order": 1,
+    "speaker": "Du",
+    "voice": "multi_male_qingcang_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m17\\cache\\0ad0123cc4b4281b.mp3",
+    "text": "Wie essen die Menschen so hartes Roggenbrot? Ich habe gehört, das Brot ist so hart wie eine Waffe."
+  },
+  {
+    "order": 2,
+    "speaker": "Jonas",
+    "voice": "multi_male_shenyeboke_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m17\\cache\\54e7aa56f8ab2446.mp3",
+    "text": "Fast! Manche Brote sind wirklich hart. Mit Butter und Salz geht es aber gut."
+  },
+  {
+    "order": 3,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m17\\cache\\e3b1a0cbb65e0a08.mp3",
+    "text": "Nehmen Sie sich Zeit. Ich schneide es Ihnen gern auf, dann wird es weicher."
+  }
+]
