@@ -1,0 +1,99 @@
+{
+  "unit": {
+    "name": "workspace",
+    "version": 2
+  },
+  "global": {
+    "initialized": true,
+    "workspaceIds": [
+      "aed79e3b-31ef-4327-b427-c0ecbc4d1a29",
+      "e8570153-6e48-4355-bebd-b464e4cacd22"
+    ],
+    "archivedSessionIds": [
+      "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "session-c6a26142-dff3-4108-b4f1-9f064febf31f",
+      "session-e1bda84b-86c7-4723-94f6-fbe61e22c7ea",
+      "session-67fa17d8-c43c-4d79-a052-7f71361448fa",
+      "session-9a9ffbd4-5b88-4b20-b751-2e52cefd6064",
+      "session-767af926-c4f3-4590-af44-3ec9e996182f",
+      "session-0d6e3b4e-eede-49cd-aa5b-d46ba1ce53e6",
+      "session-2a5b4f40-3719-4541-b668-41a0057667c4",
+      "session-1bda64ee-a77f-49b1-bdd5-7ff22603c5e5",
+      "session-e7153a06-c691-4ade-85ed-c4aa3e82cfde",
+      "session-62842081-b2ec-44d6-b5db-943366702799",
+      "session-f9c00e03-ba05-4aed-95a7-59c94a4dc23e",
+      "session-dfd538ec-4a96-4424-b8cd-fc68141e0f57",
+      "session-39b4e455-c62b-447a-813c-7b0aa9b043da",
+      "session-21cf9876-2ff9-4543-a01d-ef2f6bfa0ec5",
+      "session-974ad6a6-0b22-40b1-9eb7-55ec21e300f5",
+      "session-82f0c660-ce21-4098-a9a9-7c4b7262e0d5",
+      "session-327f684b-a5a8-44cc-b5a6-ec5297f13b1f",
+      "session-6befce44-a7c8-4fe0-bc4d-5c892d60b364",
+      "session-02724398-b6b8-4382-8cca-d75c592ad8ad",
+      "session-b1c16711-3769-40f3-9844-805f6bdd87d1",
+      "session-d3935552-7abf-4ccb-a59d-34144e81fbb9"
+    ],
+    "pinnedSessionIds": []
+  },
+  "tables": {
+    "workspaces": {
+      "e8570153-6e48-4355-bebd-b464e4cacd22": {
+        "path": "C:\\Users\\17741\\DS Bot",
+        "title": "DS Bot",
+        "sessionIds": [
+          "session-9e719380-ec52-4eef-9040-c01dd55be19b",
+          "session-974ad6a6-0b22-40b1-9eb7-55ec21e300f5",
+          "session-c6a26142-dff3-4108-b4f1-9f064febf31f",
+          "session-1bda64ee-a77f-49b1-bdd5-7ff22603c5e5",
+          "session-0d6e3b4e-eede-49cd-aa5b-d46ba1ce53e6",
+          "session-767af926-c4f3-4590-af44-3ec9e996182f",
+          "session-9a9ffbd4-5b88-4b20-b751-2e52cefd6064",
+          "session-2a5b4f40-3719-4541-b668-41a0057667c4",
+          "session-e7153a06-c691-4ade-85ed-c4aa3e82cfde",
+          "session-62842081-b2ec-44d6-b5db-943366702799",
+          "session-f9c00e03-ba05-4aed-95a7-59c94a4dc23e",
+          "session-dfd538ec-4a96-4424-b8cd-fc68141e0f57",
+          "session-39b4e455-c62b-447a-813c-7b0aa9b043da",
+          "session-21cf9876-2ff9-4543-a01d-ef2f6bfa0ec5",
+          "session-45ab9d76-75ae-4aed-b473-da16323e650a"
+        ],
+        "createdAt": "2026-12-09T18:14:04.860Z",
+        "updatedAt": "2026-12-11T14:05:18.712Z"
+      },
+      "aed79e3b-31ef-4327-b427-c0ecbc4d1a29": {
+        "path": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+        "title": "AI对话数据",
+        "sessionIds": [
+          "session-a6fd8f15-6621-4d59-9903-12e0c6d67c85",
+          "session-702472b4-08d6-43d0-8fe8-dbd5c8ff0ada",
+          "session-b1c16711-3769-40f3-9844-805f6bdd87d1",
+          "session-64a34502-c1e0-46ce-817e-b4ba3e162b35",
+          "session-1ccb899d-0fdd-4c66-8738-f549aed93080",
+          "session-02724398-b6b8-4382-8cca-d75c592ad8ad",
+          "session-62abe088-bd0e-4f6e-85bb-e217c803590d",
+          "session-327f684b-a5a8-44cc-b5a6-ec5297f13b1f",
+          "session-6befce44-a7c8-4fe0-bc4d-5c892d60b364",
+          "session-ae334a79-1dd7-47b7-a349-08158cc25a07",
+          "session-2bab38a6-8228-4f90-a699-f700aa734bee",
+          "session-1655e1d2-5251-41a5-9475-89ad44e3cedc",
+          "session-532ccbfa-7a55-4a86-b2d1-d1df6cac8fa0",
+          "session-1fcffea2-4ac7-49fd-a25c-52c72a6882ba",
+          "session-de1227e5-2b1d-4c5b-99e7-f06215c8c8cd",
+          "session-dcdbf440-4388-43fb-8c92-bf8efb26eb31",
+          "session-d7e698e5-cf9c-4eb1-9dc1-4da2b34b6c88",
+          "session-10725a2c-dfb2-42e9-ab45-c295e1de5022",
+          "session-51c1bb08-a7a9-4a74-b6e2-42a4ef0a557f",
+          "session-8b23441c-9c23-4439-b2ec-737c5608a5a4",
+          "session-c8cab989-ba27-4077-8df9-b753cc03c9fb",
+          "session-dcdfcc18-383e-4d7e-bfc2-bfa122eb645f",
+          "session-7ccfdc6e-d9aa-4e4c-b38a-f68042a4f475",
+          "session-a0b0cf00-3928-4223-9bb2-df4fb9c53e19",
+          "session-e5e0b39b-ec72-43fc-897c-6b78bc9c60ed",
+          "session-82f0c660-ce21-4098-a9a9-7c4b7262e0d5"
+        ],
+        "createdAt": "2026-12-11T11:09:13.915Z",
+        "updatedAt": "2026-12-11T17:27:57.947Z"
+      }
+    }
+  }
+}

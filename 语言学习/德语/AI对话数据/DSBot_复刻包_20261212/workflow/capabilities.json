@@ -1,0 +1,34 @@
+{
+  "count": 2,
+  "items": [
+    {
+      "name": "dsbot-chat-audio-embed",
+      "kind": "skill",
+      "description": "在 DS Bot 桌面端聊天窗口实现或修正“点击即播”的内联语音播放器（含 Markdown 语法、插件插槽、文件读取通道、延迟优化）时使用。",
+      "chars": 1620,
+      "bytes": 3602,
+      "createdAt": 1797001888612,
+      "createdAtLocal": "2026-12-11 23:11:28+0800",
+      "createdBy": "session-327f684b-a5a8-44cc-b5a6-ec5297f13b1f",
+      "updatedAt": 1797001888612,
+      "updatedAtLocal": "2026-12-11 23:11:28+0800",
+      "sha256": "cb22b1db2b9180454bd8c5b2e79961f51ddf272e5ae9e370adee4940ce39c748",
+      "file": "workflow/capabilities/dsbot-chat-audio-embed.md"
+    },
+    {
+      "name": "dsbot-team-pipeline-maintenance",
+      "kind": "skill",
+      "description": "当维护 DS Bot 的多角色团队（角色指令、整合者排版、语音/出图链路、插件与本地媒体服务）或用户询问流程与修改位置时使用。",
+      "chars": 1375,
+      "bytes": 3607,
+      "createdAt": 1797001950494,
+      "createdAtLocal": "2026-12-11 23:12:30+0800",
+      "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "updatedAt": 1797001950494,
+      "updatedAtLocal": "2026-12-11 23:12:30+0800",
+      "sha256": "5e22a15e58a2bf05f564b402f84b3664a726ba4ddf7977d5424d6d9ecd9cf133",
+      "file": "workflow/capabilities/dsbot-team-pipeline-maintenance.md"
+    }
+  ],
+  "source": "^bot/state.json:capabilities.items"
+}

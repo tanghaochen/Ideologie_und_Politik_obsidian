@@ -1,0 +1,498 @@
+{
+  "state_json": {
+    "path": "C:\\Users\\17741\\.ds-bot\\bot\\state.json",
+    "bytes": 111355,
+    "sha256": "477abb4f5ebf1462c2fd8f612ca4d51052655d83731b75f0e6ac7ffbf48d3e88",
+    "revision": 677,
+    "workspaceId": "e8570153-6e48-4355-bebd-b464e4cacd22"
+  },
+  "pass": true,
+  "checks": [
+    {
+      "check": "bots/index.json 可解析且 11 条",
+      "status": "passed",
+      "detail": "len=11"
+    },
+    {
+      "check": "room/room.json 可解析",
+      "status": "passed",
+      "detail": "keys=20"
+    },
+    {
+      "check": "prompts/skills/index.json 可解析且 2 条",
+      "status": "passed",
+      "detail": "len=2"
+    },
+    {
+      "check": "bots 下 11 个子目录",
+      "status": "passed",
+      "detail": "01_Supervisor、02_训练规划、03_剧情导演、04_人物管理、05_旁白、06_德语指导、07_记忆管理、08_语音导演、09_视觉导演、10_整合者、11_Supervisor_copy"
+    },
+    {
+      "check": "config.json 字段原样：01_Supervisor",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "instructions 非空：01_Supervisor（507 字符）",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "instructions 逐字一致：01_Supervisor",
+      "status": "passed",
+      "detail": "sha=fd68315bbefff10b"
+    },
+    {
+      "check": "config.json 字段原样：02_训练规划",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "instructions 非空：02_训练规划（1064 字符）",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "instructions 逐字一致：02_训练规划",
+      "status": "passed",
+      "detail": "sha=08608478ceeccbaf"
+    },
+    {
+      "check": "config.json 字段原样：03_剧情导演",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "instructions 非空：03_剧情导演（901 字符）",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "instructions 逐字一致：03_剧情导演",
+      "status": "passed",
+      "detail": "sha=dc472400023db5d8"
+    },
+    {
+      "check": "config.json 字段原样：04_人物管理",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "instructions 非空：04_人物管理（1144 字符）",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "instructions 逐字一致：04_人物管理",
+      "status": "passed",
+      "detail": "sha=c27379778b8091dc"
+    },
+    {
+      "check": "config.json 字段原样：05_旁白",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "instructions 非空：05_旁白（794 字符）",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "instructions 逐字一致：05_旁白",
+      "status": "passed",
+      "detail": "sha=f9b304fba45234f6"
+    },
+    {
+      "check": "config.json 字段原样：06_德语指导",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "instructions 非空：06_德语指导（1247 字符）",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "instructions 逐字一致：06_德语指导",
+      "status": "passed",
+      "detail": "sha=877a92cec74361cf"
+    },
+    {
+      "check": "config.json 字段原样：07_记忆管理",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "instructions 非空：07_记忆管理（1214 字符）",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "instructions 逐字一致：07_记忆管理",
+      "status": "passed",
+      "detail": "sha=1347ed1c2224acc9"
+    },
+    {
+      "check": "config.json 字段原样：08_语音导演",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "instructions 非空：08_语音导演（1769 字符）",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "instructions 逐字一致：08_语音导演",
+      "status": "passed",
+      "detail": "sha=1f1c7ddbcbafb204"
+    },
+    {
+      "check": "config.json 字段原样：09_视觉导演",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "instructions 非空：09_视觉导演（1296 字符）",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "instructions 逐字一致：09_视觉导演",
+      "status": "passed",
+      "detail": "sha=6c842435540b37b4"
+    },
+    {
+      "check": "config.json 字段原样：10_整合者",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "instructions 非空：10_整合者（1609 字符）",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "instructions 逐字一致：10_整合者",
+      "status": "passed",
+      "detail": "sha=2b7a2bf7bc9b117e"
+    },
+    {
+      "check": "config.json 字段原样：11_Supervisor_copy",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "instructions 非空：11_Supervisor_copy（507 字符）",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "instructions 逐字一致：11_Supervisor_copy",
+      "status": "passed",
+      "detail": "sha=fd68315bbefff10b"
+    },
+    {
+      "check": "11 个 config.json 全部解析",
+      "status": "passed",
+      "detail": "parsed=11"
+    },
+    {
+      "check": "room.json 不含 log 原数组",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "room.json logCount=37 / logSeq=44",
+      "status": "passed",
+      "detail": "logCount=37 logSeq=44"
+    },
+    {
+      "check": "room-notice.md 与 notice 字节一致",
+      "status": "passed",
+      "detail": "sha=7de315bed70ebec0"
+    },
+    {
+      "check": "room-log.md 37 条编号",
+      "status": "passed",
+      "detail": "headings=37"
+    },
+    {
+      "check": "room-log.md 正文原文可检索（非空 37 条中的非空正文）",
+      "status": "passed",
+      "detail": "缺少=[]"
+    },
+    {
+      "check": "room-log.md 时间/发送者齐全",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "workspace 字节一致：00_团队总提示词_v1.0.md",
+      "status": "passed",
+      "detail": "sha=36d8daff6bb17b09"
+    },
+    {
+      "check": "workspace 字节一致：00_系统提示词.md",
+      "status": "passed",
+      "detail": "sha=9199393db7622e77"
+    },
+    {
+      "check": "workspace 字节一致：00_输出规范.md",
+      "status": "passed",
+      "detail": "sha=8e42f7511b578566"
+    },
+    {
+      "check": "workspace 字节一致：00_总索引与学习档案.md",
+      "status": "passed",
+      "detail": "sha=336ab3d9a7476b6e"
+    },
+    {
+      "check": "plugin README 字节一致：devoice-click",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "plugin README 字节一致：chat-audio",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "plugin README 字节一致：devoice",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "check": "skill 原文一致：dsbot-chat-audio-embed",
+      "status": "passed",
+      "detail": "chars=1620 sha=cb22b1db2b918045"
+    },
+    {
+      "check": "skill 原文一致：dsbot-team-pipeline-maintenance",
+      "status": "passed",
+      "detail": "chars=1375 sha=5e22a15e58a2bf05"
+    },
+    {
+      "check": "INDEX.md 表格行数=21",
+      "status": "passed",
+      "detail": "rows=21"
+    },
+    {
+      "check": "INDEX.md sha256 与非 instructions 文件一致",
+      "status": "passed",
+      "detail": "不一致=[]"
+    },
+    {
+      "check": "包内无 .credentials.yaml",
+      "status": "passed",
+      "detail": "found=[]"
+    }
+  ],
+  "failed": [],
+  "fileCount": 40,
+  "totalBytes": 236417,
+  "files": [
+    {
+      "path": "bots/01_Supervisor/config.json",
+      "bytes": 1262,
+      "sha256": "94628954d41af50e54f32e32a003cc702f417df911f5029fccdff4aaa7196264"
+    },
+    {
+      "path": "bots/01_Supervisor/instructions.md",
+      "bytes": 1318,
+      "sha256": "5c24839885e6d08eec95a5f89f832cbcf03f12e150ce1e3bc8e60b22c3dcb7eb"
+    },
+    {
+      "path": "bots/02_训练规划/config.json",
+      "bytes": 622,
+      "sha256": "f24db7425b8069f7c8e800a9530050c5852ec2f3809206b8a8f7f15c1c48d3e0"
+    },
+    {
+      "path": "bots/02_训练规划/instructions.md",
+      "bytes": 2565,
+      "sha256": "6dc0c58a8318942d90c7ebf72c87f7dd9bbed89b53bb225f94aaaea3858a6a49"
+    },
+    {
+      "path": "bots/03_剧情导演/config.json",
+      "bytes": 612,
+      "sha256": "8554a72b1dce30353fcf94a5e9475e70c81525f44744b3caaa13ea0facaa0a0e"
+    },
+    {
+      "path": "bots/03_剧情导演/instructions.md",
+      "bytes": 2446,
+      "sha256": "b9d51e9c6a2128c1a9a16f7df90668c56d807fbcaa59a3ac62cb23297010b6b5"
+    },
+    {
+      "path": "bots/04_人物管理/config.json",
+      "bytes": 617,
+      "sha256": "14cd3b0d8f6ede0e496f8f7823787a7733f657e9c17117052db3e3e59936abb4"
+    },
+    {
+      "path": "bots/04_人物管理/instructions.md",
+      "bytes": 2759,
+      "sha256": "9063bc8149d48bd41e96eeda4e352adfcadee02c222de49c1973b2e98011f69a"
+    },
+    {
+      "path": "bots/05_旁白/config.json",
+      "bytes": 606,
+      "sha256": "cd6a96b6a11d84912b5d98ebf5ab0ba3f9444e4c0617283d911f2586017d0a7e"
+    },
+    {
+      "path": "bots/05_旁白/instructions.md",
+      "bytes": 2111,
+      "sha256": "7c22b1e738b5b83df8658daccaeefb1c70c859ede0290e9b73fc10a85bdc4b19"
+    },
+    {
+      "path": "bots/06_德语指导/config.json",
+      "bytes": 616,
+      "sha256": "7413127c5f7a83ca2ca26e7d5c52518036ac9bb0721042fba659f0fb8c39ee28"
+    },
+    {
+      "path": "bots/06_德语指导/instructions.md",
+      "bytes": 3369,
+      "sha256": "d46dde0dd73aac4a92d4bbbc8c7751f75b11349702e80d479d7b474189b4df64"
+    },
+    {
+      "path": "bots/07_记忆管理/config.json",
+      "bytes": 658,
+      "sha256": "d40d4f825eb2440896991ade823710df9e3bcc97ecccf09cba18c52b1d057fcc"
+    },
+    {
+      "path": "bots/07_记忆管理/instructions.md",
+      "bytes": 3115,
+      "sha256": "cd4e9d8af33d90bdab559d314c18ae4cd99e72dd29bfbfda93b927c19eebb090"
+    },
+    {
+      "path": "bots/08_语音导演/config.json",
+      "bytes": 654,
+      "sha256": "28d83444b298889f6bf5d461ba33aacdd4820e53972ae20998841a4901cb0fac"
+    },
+    {
+      "path": "bots/08_语音导演/instructions.md",
+      "bytes": 2996,
+      "sha256": "c6be30055c9243d691ff665a9d29ac7123f9a2da77e6e4dd9c26181712d4d70a"
+    },
+    {
+      "path": "bots/09_视觉导演/config.json",
+      "bytes": 721,
+      "sha256": "3ff42093676ffbe337c73ebe8b0e09f46592da9625cbd08b6199b4e0f212ca76"
+    },
+    {
+      "path": "bots/09_视觉导演/instructions.md",
+      "bytes": 3091,
+      "sha256": "b6afa470bbd5352246076ad272ce45256fbbfdee92d3e6f016ba4154cc981c43"
+    },
+    {
+      "path": "bots/10_整合者/config.json",
+      "bytes": 1265,
+      "sha256": "7b3231fcac24455a6c5a111a9a934163bf7a80ea8b3fb6709d82700bb0f69865"
+    },
+    {
+      "path": "bots/10_整合者/instructions.md",
+      "bytes": 4404,
+      "sha256": "f9f648de6e4ab99b00e0fe296fa1f700db83e8007db5ba3f6dda64b6d030bb66"
+    },
+    {
+      "path": "bots/11_Supervisor_copy/config.json",
+      "bytes": 934,
+      "sha256": "69f423e1c9575c51efb372f144f658dcf20001b98c650347b7c2677359ab0c2d"
+    },
+    {
+      "path": "bots/11_Supervisor_copy/instructions.md",
+      "bytes": 1323,
+      "sha256": "240cf7f006b5b4eeac07e32d8e82b95ecd7d76bb8c0954965ddd66421f1ba107"
+    },
+    {
+      "path": "bots/README.md",
+      "bytes": 5312,
+      "sha256": "1b674711ba239e5211f97b3ef92232a43be44d2ce32326bf81ff142c2593d489"
+    },
+    {
+      "path": "bots/index.json",
+      "bytes": 7563,
+      "sha256": "a5e982dc4fe5dd11f7cefefb7fd2da70541e27edfe30a3a2a310b685fb226817"
+    },
+    {
+      "path": "room/README.md",
+      "bytes": 2179,
+      "sha256": "349dd5cd4d288648c11c520fbb66d3f3bda7211cda6ab8f02c6d5e7548ba5e96"
+    },
+    {
+      "path": "room/room-log.md",
+      "bytes": 35965,
+      "sha256": "31c4a68d286aa0fea01e05e72e6e023a5284394d69e1cb35e47a153802c281cc"
+    },
+    {
+      "path": "room/room-notice.md",
+      "bytes": 695,
+      "sha256": "7de315bed70ebec0b46d85f82851faa57e5638657b167e06a1223522bc47bf26"
+    },
+    {
+      "path": "room/room.json",
+      "bytes": 3482,
+      "sha256": "3f74f0629c9a7ad1a4fe2d2d3aae3f3df4dd72cedc6cf00c0c9c4d27cbdac49d"
+    },
+    {
+      "path": "prompts/INDEX.md",
+      "bytes": 6986,
+      "sha256": "1fd7d3c538347e04256cb109140f3d616217c5d10c1bf9c6d4a9cc0549bc50b5"
+    },
+    {
+      "path": "prompts/plugins/chat-audio/README.md",
+      "bytes": 5691,
+      "sha256": "b708efe51d7c7d5b464d884891dacba8478a72c499652e4a1f33e19450e2ffdb"
+    },
+    {
+      "path": "prompts/plugins/devoice-click/README.md",
+      "bytes": 2679,
+      "sha256": "d5bfea0d138265f8ec560da3d0adf2958f96e65fa69439f8a012aee29882bfc9"
+    },
+    {
+      "path": "prompts/plugins/devoice/README.md",
+      "bytes": 880,
+      "sha256": "ad4549d437ca2248e805d11f81ecac8f37a92c1898a66bcbee2eeec91689d23b"
+    },
+    {
+      "path": "prompts/skills/dsbot-chat-audio-embed.md",
+      "bytes": 3602,
+      "sha256": "cb22b1db2b9180454bd8c5b2e79961f51ddf272e5ae9e370adee4940ce39c748"
+    },
+    {
+      "path": "prompts/skills/dsbot-team-pipeline-maintenance.md",
+      "bytes": 3607,
+      "sha256": "5e22a15e58a2bf05f564b402f84b3664a726ba4ddf7977d5424d6d9ecd9cf133"
+    },
+    {
+      "path": "prompts/skills/index.json",
+      "bytes": 1091,
+      "sha256": "8349913e3cd540ebb9c8242589b09314e1ff682aafb9673dc6ffb0018f84560f"
+    },
+    {
+      "path": "prompts/workspace/00_团队总提示词_v1.0.md",
+      "bytes": 41469,
+      "sha256": "36d8daff6bb17b0965ac8bd7dea9a78989a9e9c1b3f7c09ade2b1928908a05d9"
+    },
+    {
+      "path": "prompts/workspace/00_总索引与学习档案.md",
+      "bytes": 6928,
+      "sha256": "336ab3d9a7476b6eb16ce956fe904c92788e44791ce9f66d9a5604def50b5827"
+    },
+    {
+      "path": "prompts/workspace/00_系统提示词.md",
+      "bytes": 47638,
+      "sha256": "9199393db7622e77e876f9e25f9b639e27ee2157590a64764af3f79afdca9e0d"
+    },
+    {
+      "path": "prompts/workspace/00_输出规范.md",
+      "bytes": 9536,
+      "sha256": "8e42f7511b578566b237dd476bdd7e3af2ee24478d930919858173f6faf0b760"
+    },
+    {
+      "path": "01_助手清单.md",
+      "bytes": 13050,
+      "sha256": "8b54fd04d29b5f8a92bfc5624203e698ff483022b2822ed56c1ca2a541996086"
+    }
+  ],
+  "generatedAt": "2026-12-12 12:38:48"
+}

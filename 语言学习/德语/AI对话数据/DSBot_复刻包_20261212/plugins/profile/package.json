@@ -1,0 +1,18 @@
+{
+  "name": "dsh-profile-ds-bot",
+  "private": true,
+  "dsh": {
+    "profile": {
+      "bundles": [
+        "@deepseek-ai/dsh-base",
+        "dsbot-engine",
+        "@deepseek-ai/dsh-experimental-voice-input-bundle",
+        "ds-bot",
+        "@local/devoice-click"
+      ]
+    }
+  },
+  "dependencies": {
+    "@local/devoice-click": "link:E:/obsidianData/obsidianNote-master/obsidianNote-master/政治思想文化成长/语言学习/德语/AI对话数据/_plugins/devoice-click"
+  }
+}

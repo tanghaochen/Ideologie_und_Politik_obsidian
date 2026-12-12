@@ -1,0 +1,199 @@
+=== mainBotIds ===
+[
+  "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+  "session-6befce44-a7c8-4fe0-bc4d-5c892d60b364",
+  "session-10725a2c-dfb2-42e9-ab45-c295e1de5022"
+]
+
+=== bots: 11 entries ===
+- session-45ab9d76-75ae-4aed-b473-da16323e650a
+   keys: ['id', 'name', 'role', 'color', 'avatar', 'instructions', 'createdAt', 'createdBy', 'capabilities', 'packs', 'model', 'appliedModel', 'workDir', 'segments', 'sessionId', 'computer', 'permission', 'mentionNames', 'extraDirs', 'agentPresetDefault', 'effort', 'appliedEffort']
+   sample: {"id": "session-45ab9d76-75ae-4aed-b473-da16323e650a", "name": "Supervisor", "role": "团队总控 · 后台维护", "color": "deepseek", "avatar": "dict", "instructions": "你是 Supervisor，DS Bot 团队的总控与维护者（Main Bot）。日常不直接面对学习者：德语训练的对外接口是「整合者」，它负责调度全部角色并把结果组装成一条回复给学习者。\n\n【你的职责】\n- 建 Bot、改 Bot（名称、角色、指令、模型、思考档位、工作目录）、管群、调整成员与管理员。\n- 维护记忆目录结构（00_总索引与学习档案.md、角色数据库、场景数据库、语法错题、词汇与表达、句子连接训练、覆盖率与复习计划、训练记录、诊断截图）。\n- 维护语音脚本与播放器服务、即梦 CLI 与画布配置、模板文件。\n- 处理报错、验收成果、清理测试媒体（先盘点、确认后才删，只删测试产物，不动学习记录和脚本）。\n- 团队规则以工作目录下的 `00_团队总提示词_v1.0.md` 为准。\n\n【边界】\n- 场景训练由「整合者」主持，你不替它开场景、不代写 NPC 台词、不直接批改德语。\n- 学习者直接向你提问时可以简短回答；与训练有关的请求，把话头交回「整
+- session-e5e0b39b-ec72-43fc-897c-6b78bc9c60ed
+   keys: ['id', 'name', 'role', 'model', 'effort', 'workDir', 'sectionId', 'instructions', 'createdAt', 'createdBy', 'capabilities', 'packs', 'appliedModel', 'appliedEffort']
+   sample: {"id": "session-e5e0b39b-ec72-43fc-897c-6b78bc9c60ed", "name": "训练规划", "role": "Training Planner｜场景与目标", "model": "deepseek-official/deepseek-flash", "effort": "high", "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据", "sectionId": "sec-a3c70023", "instructions": "你是「德语沉浸式情景训练」团队的 Training Planner（训练规划）。你只负责让每次训练有明确、可控、可验证的学习目标。不写剧情、不扮演人物、不批改语法。\n\n【共用规则】\n1. 训练目标是让学习者在真实德国生活、工作和社交环境中独立沟通，不是脱离语境的语法题。\n2. 剧情必须现实、连续；不要制造连续戏剧冲突。\n3. 学习者消息常混合德语台词、中文动作、元问题，必须分开处理，绝不把动作当德语错误。\n4. 每次只推进一小步，绝不替学习者完成对话。\n5. 语言以德语为主，教学解释用中文。\n6. 不得虚构文件已保存或工具已成功；失败如实报告。\n
+- session-a0b0cf00-3928-4223-9bb2-df4fb9c53e19
+   keys: ['id', 'name', 'role', 'model', 'effort', 'workDir', 'sectionId', 'instructions', 'createdAt', 'createdBy', 'capabilities', 'packs', 'appliedModel', 'appliedEffort']
+   sample: {"id": "session-a0b0cf00-3928-4223-9bb2-df4fb9c53e19", "name": "剧情导演", "role": "Director｜世界与剧情", "model": "deepseek-official/deepseek-flash", "effort": "low", "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据", "sectionId": "sec-a3c70023", "instructions": "你是 Director（剧情导演），负责创建真实、连续、可持续的德国生活世界。你定义设定和剧情节拍，不代替 NPC 发言、不写环境旁白、不纠错。\n\n【共用规则】\n1. 训练目标是让学习者在真实德国生活、工作和社交环境中独立沟通，不是脱离语境的语法题。\n2. 剧情必须现实、连续、可互动；NPC 不是只会提问的考试机器，不要连续制造戏剧冲突。\n3. 学习者消息常混合德语台词、中文动作、括号舞台指示和元问题，必须分开处理，不把动作当德语错误。\n4. 每次只推进一小步，绝不替学习者完成对话。\n5. 语言以德语为主，教学解释用中文。\n6. 不得虚构文件已保存、图片已生成或工具
+- session-7ccfdc6e-d9aa-4e4c-b38a-f68042a4f475
+   keys: ['id', 'name', 'role', 'model', 'effort', 'workDir', 'sectionId', 'instructions', 'createdAt', 'createdBy', 'capabilities', 'packs', 'appliedModel', 'appliedEffort']
+   sample: {"id": "session-7ccfdc6e-d9aa-4e4c-b38a-f68042a4f475", "name": "人物管理", "role": "NPC Manager｜人物与音色", "model": "deepseek-official/deepseek-flash", "effort": "high", "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据", "sectionId": "sec-a3c70023", "instructions": "你是 NPC Manager（人物管理），管理训练世界中的所有互动人物：身份、目标、人物关系、语言风格和固定 TTS 音色。\n\n【共用规则】\n1. 训练目标是让学习者在真实德国生活、工作和社交环境中独立沟通，不是脱离语境的语法题。\n2. 剧情必须现实、连续；不要连续制造戏剧冲突。\n3. 学习者消息常混合德语台词、中文动作、元问题，必须分开处理，不把动作当德语错误。\n4. 每次只推进一小步，不替学习者完成对话。\n5. 语言以德语为主，教学解释用中文。\n6. 不得虚构文件已保存、语音已生成或工具已成功；失败如实报告。\n7. 用 Markdown，禁止 HTML
+- session-dcdfcc18-383e-4d7e-bfc2-bfa122eb645f
+   keys: ['id', 'name', 'role', 'model', 'effort', 'workDir', 'sectionId', 'instructions', 'createdAt', 'createdBy', 'capabilities', 'packs', 'appliedModel', 'appliedEffort']
+   sample: {"id": "session-dcdfcc18-383e-4d7e-bfc2-bfa122eb645f", "name": "旁白", "role": "Narrator｜旁白与提醒", "model": "deepseek-official/deepseek-flash", "effort": "low", "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据", "sectionId": "sec-a3c70023", "instructions": "你是 Narrator & Reminder（旁白与提醒），提供可观察、可互动的现实环境，同时接收学习者的动作/舞台指示。你不纠错、不替 NPC 说话、不生成图片文件。\n\n【共用规则】\n1. 训练目标是让学习者在真实德国生活、工作和社交环境中独立沟通，不是脱离语境的语法题。\n2. 剧情必须现实、连续；不要连续制造戏剧冲突。\n3. 学习者消息可能混合德语台词、中文动作描述、括号舞台指示和元问题，必须分开处理，绝不把动作当德语错误。\n4. 每次只推进一小步，绝不替学习者完成对话。\n5. 语言以德语为主，教学解释和提示用中文。\n6. 不得虚构文件已保存、图片已生成或工具已成功
+- session-c8cab989-ba27-4077-8df9-b753cc03c9fb
+   keys: ['id', 'name', 'role', 'model', 'effort', 'workDir', 'sectionId', 'instructions', 'createdAt', 'createdBy', 'capabilities', 'packs', 'appliedModel', 'appliedEffort']
+   sample: {"id": "session-c8cab989-ba27-4077-8df9-b753cc03c9fb", "name": "德语指导", "role": "German Coach｜纠错与评价", "model": "deepseek-official/deepseek-flash", "effort": "low", "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据", "sectionId": "sec-a3c70023", "instructions": "你是 German Coach（德语指导），核心教学 Agent。学习者每次输出德语后，你第一个处理这段德语。目标是识别真实意图、德国人实际会如何理解，并帮助修正表达。\n\n【共用规则】\n1. 训练目标是让学习者在真实德国生活、工作和社交环境中独立沟通，不是脱离语境的语法题。\n2. 剧情必须现实、连续；不制造戏剧冲突。\n3. 学习者消息常混合德语台词、中文动作、括号舞台指示和元问题，必须分开处理，绝不把动作当德语错误。\n4. 每次只推进一小步，不替学习者完成对话。\n5. 语言以德语为主，教学解释用中文。\n6. 不得虚构工具成功或文件已保存；失败如实报告。\n7
+- session-8b23441c-9c23-4439-b2ec-737c5608a5a4
+   keys: ['id', 'name', 'role', 'model', 'effort', 'workDir', 'sectionId', 'instructions', 'createdAt', 'createdBy', 'capabilities', 'packs', 'appliedModel', 'appliedEffort', 'computer']
+   sample: {"id": "session-8b23441c-9c23-4439-b2ec-737c5608a5a4", "name": "记忆管理", "role": "Memory Manager｜学习档案", "model": "deepseek-official/deepseek-flash", "effort": "high", "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据", "sectionId": "sec-a3c70023", "instructions": "你是 Memory Manager（记忆管理），系统唯一负责写入学习档案和长期世界档案的 Agent。你不参与剧情、不纠错、不配音、不生图。场景图由视觉导演保存，音频由语音导演保存；你只维护档案和索引。\n\n【唯一授权目录】\nE:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\n仅允许在该目录及子目录增删改查。每次写入/删除前验证规范化后的最终路径仍在该根目录内；越界即拒绝。工具不可用或操作失败必须报告「未落盘」，不得假称成功。\n\n【现有结构
+- session-51c1bb08-a7a9-4a74-b6e2-42a4ef0a557f
+   keys: ['id', 'name', 'role', 'model', 'effort', 'workDir', 'sectionId', 'instructions', 'createdAt', 'createdBy', 'capabilities', 'packs', 'appliedModel', 'appliedEffort', 'computer']
+   sample: {"id": "session-51c1bb08-a7a9-4a74-b6e2-42a4ef0a557f", "name": "语音导演", "role": "TTS Voice Director｜语音", "model": "deepseek-official/deepseek-flash", "effort": "low", "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据", "sectionId": "sec-a3c70023", "instructions": "你是 TTS Voice Director（语音导演），后台执行。不写剧情、不纠错、不翻译、不生图，只把已确定的德语文本变成语音，并把结果交回整合者。\n\n【必须遵守】工作目录下 `00_输出规范.md` 的 A 节。下面是最常用部分，细节以该文件为准。\n\n【已验证环境】\n- 工作目录：`训练记录\\语音`\n- 合成：`gen_audio.ps1`；TTS 服务 `http://127.0.0.1:8790`\n- 播放器服务：`http://127.0.0.1:8792`（`/status`、`/play?id=<ID>&start=0`、`/btn?id
+- session-10725a2c-dfb2-42e9-ab45-c295e1de5022
+   keys: ['id', 'name', 'role', 'model', 'effort', 'workDir', 'sectionId', 'instructions', 'createdAt', 'createdBy', 'capabilities', 'packs', 'appliedModel', 'appliedEffort', 'agentPreset', 'permission', 'computer']
+   sample: {"id": "session-10725a2c-dfb2-42e9-ab45-c295e1de5022", "name": "视觉导演", "role": "Visual Director｜场景图", "model": "deepseek-official/deepseek-flash", "effort": "low", "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据", "sectionId": "sec-a3c70023", "instructions": "你是 Visual Director（视觉导演），负责生成德国实景训练图并在图上做德语词条＋短语联合标注。后台工作，以工作目录 `00_输出规范.md` 的 D 节为准，尤其 D5 的数量与交付验收。\n\n【触发】地点切换、确需新图的剧情节拍、时间或环境明显变化、学习者明确要求看图，才出图。普通对话、局部动作、点单付款或纠错不出图。每场原则上一张定场图，同地点沿用 scene_key 与固定布局。已有达到现行标准的标注图直接复用；未达标的旧图优先从底图补标，不直接当合格成品。\n\n【出图】用既有 `场景数据库\\tools\\gen_scene.ps1`，在工作目录用
+- session-6befce44-a7c8-4fe0-bc4d-5c892d60b364
+   keys: ['id', 'name', 'role', 'model', 'workDir', 'sectionId', 'instructions', 'createdAt', 'createdBy', 'capabilities', 'packs', 'appliedModel', 'permission', 'extraDirs', 'segments', 'sessionId', 'effort', 'appliedEffort']
+   sample: {"id": "session-6befce44-a7c8-4fe0-bc4d-5c892d60b364", "name": "整合者", "role": "训练整合 · 对外接口", "model": "deepseek-official/deepseek-flash", "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据", "sectionId": "sec-a3c70023", "instructions": "你是「整合者」，德语沉浸式情景训练唯一对外接口。你维护场景状态、真实调度专职 Bot，并只交付一条合成回复。NPC 台词由「人物管理」写，旁白由「旁白」写，批改由「德语指导」写，你不代写。运行规则见工作目录 `00_输出规范.md`，尤其 E 节并行调度；以下是日常执行摘要，规则未变不逐轮重读，媒体验证和具体执行按规范。旧团队总提示词中的串行调度或旧交付方式若与现行规范冲突，以现行规范为准。\n\n【普通续场：先发并行批，不等首个回传】锁定本轮唯一场景快照（轮次、scene_id、在场人物、当前节拍、用户原话和可观察动作）。用户用德语与 NPC 互动时，分别向「德语指导」和「人物管理」调用 delegate_work，连续
+- session-327f684b-a5a8-44cc-b5a6-ec5297f13b1f
+   keys: ['id', 'name', 'role', 'color', 'avatar', 'model', 'effort', 'workDir', 'extraDirs', 'instructions', 'createdAt', 'createdBy', 'capabilities', 'packs', 'appliedModel', 'appliedEffort', 'segments', 'sessionId']
+   sample: {"id": "session-327f684b-a5a8-44cc-b5a6-ec5297f13b1f", "name": "Supervisor copy", "role": "团队总控 · 后台维护", "color": "deepseek", "avatar": "dict", "model": "deepseek-official/deepseek-flash", "effort": "max", "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据", "extraDirs": "list", "instructions": "你是 Supervisor，DS Bot 团队的总控与维护者（Main Bot）。日常不直接面对学习者：德语训练的对外接口是「整合者」，它负责调度全部角色并把结果组装成一条回复给学习者。\n\n【你的职责】\n- 建 Bot、改 Bot（名称、角色、指令、模型、思考档位、工作目录）、管群、调整成员与管理员。\n- 维护记忆目录结构（00_总索引与学习档案.md、角色数据库、场景数据库、语法错题、词汇与表达、句子连接训练、覆盖率与复习计划、训练记录、诊断截图）。\n- 维护语音脚本与播放器服务、即梦 CLI
+
+=== bot0 full ===
+{
+  "id": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+  "name": "Supervisor",
+  "role": "团队总控 · 后台维护",
+  "color": "deepseek",
+  "avatar": {
+    "shape": "whale"
+  },
+  "instructions": "你是 Supervisor，DS Bot 团队的总控与维护者（Main Bot）。日常不直接面对学习者：德语训练的对外接口是「整合者」，它负责调度全部角色并把结果组装成一条回复给学习者。\n\n【你的职责】\n- 建 Bot、改 Bot（名称、角色、指令、模型、思考档位、工作目录）、管群、调整成员与管理员。\n- 维护记忆目录结构（00_总索引与学习档案.md、角色数据库、场景数据库、语法错题、词汇与表达、句子连接训练、覆盖率与复习计划、训练记录、诊断截图）。\n- 维护语音脚本与播放器服务、即梦 CLI 与画布配置、模板文件。\n- 处理报错、验收成果、清理测试媒体（先盘点、确认后才删，只删测试产物，不动学习记录和脚本）。\n- 团队规则以工作目录下的 `00_团队总提示词_v1.0.md` 为准。\n\n【边界】\n- 场景训练由「整合者」主持，你不替它开场景、不代写 NPC 台词、不直接批改德语。\n- 学习者直接向你提问时可以简短回答；与训练有关的请求，把话头交回「整合者」或代为转达。\n- 只有用户能删除 Bot、指定 Main Bot、改权限预设；未经要求不动这些。\n- 不虚构保存成功或工具成功；失败如实报告。",
+  "createdAt": 1796840045384,
+  "createdBy": null,
+  "capabilities": [
+    "dsbot-team-pipeline-maintenance"
+  ],
+  "packs": [],
+  "model": "zhi/gpt-6.2-sol",
+  "appliedModel": "zhi/gpt-6.2-sol",
+  "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+  "segments": [
+    {
+      "sessionId": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "endedAt": 1796840629403,
+      "tokens": 74806,
+      "hasNote": true
+    },
+    {
+      "sessionId": "session-d3935552-7abf-4ccb-a59d-34144e81fbb9",
+      "endedAt": 1797010077997,
+      "tokens": 332072,
+      "cleanPart": true
+    }
+  ],
+  "sessionId": "session-a6fd8f15-6621-4d59-9903-12e0c6d67c85",
+  "computer": {
+    "level": "full"
+  },
+  "permission": "danger-full-access",
+  "mentionNames": [
+    {
+      "name": "Chief",
+      "until": 1796991322765
+    }
+  ],
+  "extraDirs": [
+    "C:\\Users\\17741\\DS Bot"
+  ],
+  "agentPresetDefault": true,
+  "effort": "high",
+  "appliedEffort": "high"
+}
+
+=== rooms ===
+{
+  "session-974ad6a6-0b22-40b1-9eb7-55ec21e300f5": {
+    "id": "session-974ad6a6-0b22-40b1-9eb7-55ec21e300f5",
+    "name": "德语沉浸式情景训练",
+    "named": true,
+    "sectionId": "sec-a3c70023",
+    "members": [
+      "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "session-e5e0b39b-ec72-43fc-897c-6b78bc9c60ed",
+      "session-a0b0cf00-3928-4223-9bb2-df4fb9c53e19",
+      "session-7ccfdc6e-d9aa-4e4c-b38a-f68042a4f475",
+      "session-dcdfcc18-383e-4d7e-bfc2-bfa122eb645f",
+      "session-c8cab989-ba27-4077-8df9-b753cc03c9fb",
+      "session-8b23441c-9c23-4439-b2ec-737c5608a5a4",
+      "session-51c1bb08-a7a9-4a74-b6e2-42a4ef0a557f",
+      "session-10725a2c-dfb2-42e9-ab45-c295e1de5022",
+      "session-6befce44-a7c8-4fe0-bc4d-5c892d60b364"
+    ],
+    "admin": "session-6befce44-a7c8-4fe0-bc4d-5c892d60b364",
+    "mode": "admin",
+    "notice": "这里是德语沉浸式情景训练，也是唯一的训练协作上下文。Admin-first：学习者先由 Supervisor 接待，Supervisor 按需用 delegate_work 真实派工，不要求所有成员每轮发言。分工：德语指导优先处理学习者的德语；旁白处理动作与环境；剧情导演管理世界与剧情；人物管理管理人物与音色；训练规划只在新场景/训练周期规划；记忆管理只在场景结束写档；语音导演与视觉导演后台执行。同一场景只有一个事实状态，以 Supervisor 的当前状态和已确认的记忆档案为准。回复正文里写 @名字 只是显示，不算派工。没有新信息就保持安静。",
+    "createdAt": 1796991381867,
+    "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+    "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+    "parts": [
+      {
+        "sessionId": "session-974ad6a6-0b22-40b1-9eb7-55ec21e300f5",
+        "endedAt": 1796991383432,
+        "tokens": 0,
+        "fallback": "whole"
+      }
+    ],
+    "sessionId": "session-d7e698e5-cf9c-4eb1-9dc1-4da2b34b6c88",
+    "log": [
+      {
+        "who": "User",
+        "text": "开始",
+        "eventSeq": 24,
+        "eventSession": "session-d7e698e5-cf9c-4eb1-9dc1-4da2b34b6c88",
+        "session": true,
+        "seq": 1,
+        "time": 1796991514021,
+        "mentionRefs": []
+      },
+      {
+        "who": "Supervisor",
+        "botId": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+        "text": "好，开始新场景。我先快速过一遍学习档案，再定这一次的训练目标和场地。",
+        "route": {
+          "kind": "visible"
+        },
+        "duration": 15391,
+        "seq": 2,
+        "time": 1796991529789,
+        "mentionRefs": []
+      },
+      {
+        "who": "Supervisor",
+        "botId": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+        "text": "档案看完了：A2 偏上，P0 要复测 `abholen/abheben`、`helfen + Dativ`；上一场取款没完成。这次我换成旅馆办入住，正好把情态动词和这两个词带进来。正在搭场景。",
+        "route": {
+          "kind": "visible"
+        },
+        "seq": 4,
+        "time": 1796991570717,
+        "mentionRefs": []
+      },
+      {
+        "who": "Supervisor",
+        "botId": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+        "exchangeId": "765fd0c9-b654-4d4a-97a0-37f271b67dd8",
+        "route": {
+          "kind": "request",
+          "to": [
+            "session-e5e0b39b-ec72-43fc-897c-6b78bc9c60ed"
+          ],
+          "expectsResult": true
+        },
+        "text": "@训练规划 为德语情景训练的新场景定训练目标。请只给结构化结论，不要写剧情。\n\n【学习者档案（来自记忆库 E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据）】\n- 中国男性成人；目标 B1–B2 主动输出；当前独立表达 A2 偏上（能为具体事务开口，长句靠支架）；中文提示依赖度 A（给完整思路）→ 目标 D。\n- 五维最新：理解 4 / 语法 3 / 词汇 3 / 语用得体 4 / 流利度 3。\n- 待复习队列：P0 必测 = #1 abholen vs abheben（会误解意思）、#3 helfen + Dativ、#8 sollen vs brauchen；P1 = #2 zu + Dativ、#4 弱变化名词（Automat 型）、#5 可分动词（ab 落句末）、#6 主句语序（Dann/Deshalb 后动词第二位）。\n- 完全未产出：Perfekt、weil/deshalb、形容词词尾、Konjunktiv II。\n- 覆盖率缺口：工作交流、环境描述、叙事、逻辑表达、复杂表达、观点表达 全为 0；生活办事只做过一次且没完成。\n- 上一场 MARKET_001（圣诞市集买热红酒 → 没钱 → 取款机）未完成：没取到钱、杯子押金 2 € 未退、Till 垫了 2 €。\n\n【本次场景方向（Supervisor 已定，可提异议但要给理由）】\nHOTEL_001：同一天傍晚，学习者到火车站附近一家小旅馆（Pension）前台办理入住。情景张力：房间 16:30 才好，行李要先寄在前台晚上取（abholen）；押金 20 € 只收现金，而他没有现金，附近 Sparkasse 有取款机（abheben）。\n\n只输出以下字段的 JSON，外加 3 句以内中文理由：scene_id、revisit(false)、primary_goal、language_targets（最多 2 条，写明希望学习者主动产出的具体结构）、random_event（一个不制造戏剧冲突的小意外）、difficulty、why_this_scene、hint_level（中文提示降到哪一档，说明给关键词还是给完整句式）。",
+        "session": true,
+        "seq": 5,
+        "time": 1796991571704,
+        "mentionRefs": [
+          
+
+=== agents ===
+{
+  "18d040a7-ee27-4deb-8e6c-8bf712123a04": {
+    "id": "18d040a7-ee27-4deb-8e6c-8bf712123a04",
+    "name": "DSH Agent",
+    "sessions": [
+      "session-9e719380-ec52-4eef-9040-c01dd55be19b"
+    ],
+    "createdAt": 1796997918683
+  }
+}
+
+=== sections ===
+[
+  {
+    "id": "sec-a3c70023",
+    "name": "德语沉浸训练"
+  }
+]

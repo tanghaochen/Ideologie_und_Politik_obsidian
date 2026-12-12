@@ -1,0 +1,13 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: false
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      '@local/devoice-click':
+        specifier: link:E:/obsidianData/obsidianNote-master/obsidianNote-master/政治思想文化成长/语言学习/德语/AI对话数据/_plugins/devoice-click
+        version: link:E:/obsidianData/obsidianNote-master/obsidianNote-master/政治思想文化成长/语言学习/德语/AI对话数据/_plugins/devoice-click

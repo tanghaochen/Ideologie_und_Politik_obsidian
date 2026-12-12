@@ -1,0 +1,98 @@
+=== bots summary (11) ===
+session-45ab9d76-75ae-4aed-b473-da16323e650a       | name=Supervisor   | role=团队总控 · 后台维护                  | model=zhi/gpt-6.2-sol                  | perm=danger-full-access | cap=['dsbot-team-pipeline-maintenance'] | createdBy=None | createdAt=1796840045384
+     extra keys: ['color', 'avatar', 'segments', 'sessionId', 'computer', 'permission', 'mentionNames', 'extraDirs', 'agentPresetDefault']
+session-e5e0b39b-ec72-43fc-897c-6b78bc9c60ed       | name=训练规划         | role=Training Planner｜场景与目标       | model=deepseek-official/deepseek-flash | perm=None | cap=[] | createdBy=session-45ab9d76-75ae-4aed-b473-da16323e650a | createdAt=1796991337569
+     extra keys: []
+session-a0b0cf00-3928-4223-9bb2-df4fb9c53e19       | name=剧情导演         | role=Director｜世界与剧情               | model=deepseek-official/deepseek-flash | perm=None | cap=[] | createdBy=session-45ab9d76-75ae-4aed-b473-da16323e650a | createdAt=1796991340637
+     extra keys: []
+session-7ccfdc6e-d9aa-4e4c-b38a-f68042a4f475       | name=人物管理         | role=NPC Manager｜人物与音色            | model=deepseek-official/deepseek-flash | perm=None | cap=[] | createdBy=session-45ab9d76-75ae-4aed-b473-da16323e650a | createdAt=1796991344337
+     extra keys: []
+session-dcdfcc18-383e-4d7e-bfc2-bfa122eb645f       | name=旁白           | role=Narrator｜旁白与提醒               | model=deepseek-official/deepseek-flash | perm=None | cap=[] | createdBy=session-45ab9d76-75ae-4aed-b473-da16323e650a | createdAt=1796991347403
+     extra keys: []
+session-c8cab989-ba27-4077-8df9-b753cc03c9fb       | name=德语指导         | role=German Coach｜纠错与评价           | model=deepseek-official/deepseek-flash | perm=None | cap=[] | createdBy=session-45ab9d76-75ae-4aed-b473-da16323e650a | createdAt=1796991354055
+     extra keys: []
+session-8b23441c-9c23-4439-b2ec-737c5608a5a4       | name=记忆管理         | role=Memory Manager｜学习档案          | model=deepseek-official/deepseek-flash | perm=None | cap=[] | createdBy=session-45ab9d76-75ae-4aed-b473-da16323e650a | createdAt=1796991362782
+     extra keys: ['computer']
+session-51c1bb08-a7a9-4a74-b6e2-42a4ef0a557f       | name=语音导演         | role=TTS Voice Director｜语音        | model=deepseek-official/deepseek-flash | perm=None | cap=[] | createdBy=session-45ab9d76-75ae-4aed-b473-da16323e650a | createdAt=1796991367087
+     extra keys: ['computer']
+session-10725a2c-dfb2-42e9-ab45-c295e1de5022       | name=视觉导演         | role=Visual Director｜场景图          | model=deepseek-official/deepseek-flash | perm=danger-full-access | cap=[] | createdBy=session-45ab9d76-75ae-4aed-b473-da16323e650a | createdAt=1796991373494
+     extra keys: ['agentPreset', 'permission', 'computer']
+session-6befce44-a7c8-4fe0-bc4d-5c892d60b364       | name=整合者          | role=训练整合 · 对外接口                  | model=deepseek-official/deepseek-flash | perm=danger-full-access | cap=[] | createdBy=session-45ab9d76-75ae-4aed-b473-da16323e650a | createdAt=1796991892088
+     extra keys: ['permission', 'extraDirs', 'segments', 'sessionId']
+session-327f684b-a5a8-44cc-b5a6-ec5297f13b1f       | name=Supervisor copy | role=团队总控 · 后台维护                  | model=deepseek-official/deepseek-flash | perm=None | cap=['dsbot-chat-audio-embed'] | createdBy=None | createdAt=1796993964713
+     extra keys: ['color', 'avatar', 'extraDirs', 'segments', 'sessionId']
+
+=== capabilities ===
+keys: ['items']
+items type: dict len: 2
+  - dsbot-chat-audio-embed => keys: ['name', 'kind', 'description', 'createdBy', 'createdAt', 'updatedAt', 'content']
+     createdAt=1797001888612 createdBy=session-327f684b-a5a8-44cc-b5a6-ec5297f13b1f chars=1620
+  - dsbot-team-pipeline-maintenance => keys: ['name', 'kind', 'description', 'createdBy', 'createdAt', 'updatedAt', 'content']
+     createdAt=1797001950494 createdBy=session-45ab9d76-75ae-4aed-b473-da16323e650a chars=1375
+
+=== plugins ===
+  - slots => {"browser": "builtin:task"}
+  - enabled => {}
+  - offFor => {}
+  - custom => {}
+  - snapshots => {}
+  - sources => []
+  - knownPrefixes => {}
+  - consent => {"dsh:@local/devoice-click": {"fingerprint": "afd1999c6f77da9ed51fd41e504968db59945f1f14cd51dead7d53b5cd69c64f", "grantedAt": "2026-12-11T17:51:58.026Z"}}
+
+=== exchangeTurns (14) ===
+  - session-d3935552-7abf-4ccb-a59d-34144e81fbb9 => [1, 6, 7]
+  - session-d7e698e5-cf9c-4eb1-9dc1-4da2b34b6c88 => [1]
+  - session-e5e0b39b-ec72-43fc-897c-6b78bc9c60ed => [2, 3, 4, 5]
+  - session-a0b0cf00-3928-4223-9bb2-df4fb9c53e19 => [2, 4, 5, 6, 7]
+  - session-7ccfdc6e-d9aa-4e4c-b38a-f68042a4f475 => [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+  - session-dcdfcc18-383e-4d7e-bfc2-bfa122eb645f => [2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+  - session-c8cab989-ba27-4077-8df9-b753cc03c9fb => [2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+  - session-8b23441c-9c23-4439-b2ec-737c5608a5a4 => [2, 3, 4]
+  - session-51c1bb08-a7a9-4a74-b6e2-42a4ef0a557f => [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+  - session-10725a2c-dfb2-42e9-ab45-c295e1de5022 => [2, 3, 4, 5, 6, 7, 8, 9]
+  - session-6befce44-a7c8-4fe0-bc4d-5c892d60b364 => [3, 4, 5, 10, 11]
+  - session-02724398-b6b8-4382-8cca-d75c592ad8ad => [2, 3, 4, 5, 6]
+  - session-b1c16711-3769-40f3-9844-805f6bdd87d1 => [2, 3, 4, 10, 15, 18, 24, 25, 29, 34, 35, 37, 38]
+  - session-702472b4-08d6-43d0-8fe8-dbd5c8ff0ada => [2, 3, 6, 7, 8, 11, 13, 14, 16]
+
+=== prefs ===
+{
+  "deepseekServices": {
+    "ocr": true
+  },
+  "defaultBotPreset": "standard"
+}
+
+=== privateArchives === []
+
+=== localAgents ===
+  - custom => []
+  - profiles => []
+  - retiredProfiles => []
+  - sessions => {}
+  - windows => {}
+
+=== im ===
+{"connections": {}}
+
+=== sessionModelSelections sample ===
+count: 28
+  - session-45ab9d76-75ae-4aed-b473-da16323e650a => {"requested": {"provider": "deepseek-official", "model": "deepseek-flash", "reasoningEffort": "max"}, "resolved": {"provider": "deepseek-official", "model": "deepseek-flash", "reasoningEffort": "max"}
+  - session-d3935552-7abf-4ccb-a59d-34144e81fbb9 => {"requested": {"provider": "zhi", "model": "gpt-6.2-sol", "reasoningEffort": "high"}, "resolved": {"provider": "zhi", "model": "gpt-6.2-sol", "reasoningEffort": "high"}}
+  - session-e5e0b39b-ec72-43fc-897c-6b78bc9c60ed => {"requested": {"provider": "deepseek-official", "model": "deepseek-flash", "reasoningEffort": "high"}, "resolved": {"provider": "deepseek-official", "model": "deepseek-flash", "reasoningEffort": "high
+  - session-a0b0cf00-3928-4223-9bb2-df4fb9c53e19 => {"requested": {"provider": "deepseek-official", "model": "deepseek-flash", "reasoningEffort": "low"}, "resolved": {"provider": "deepseek-official", "model": "deepseek-flash", "reasoningEffort": "low"}
+distinct values: ['{"requested": {"model": "deepseek-flash", "provider": "deepseek-official", "reasoningEffort": "high"}, "resolved": {"model": "deepseek-flash", "provider": "deepseek-official", "reasoningEffort": "high"}}', '{"requested": {"model": "deepseek-flash", "provider": "deepseek-official", "reasoningEffort": "low"}, "resolved": {"model": "deepseek-flash", "provider": "deepseek-official", "reasoningEffort": "low"}}', '{"requested": {"model": "deepseek-flash", "provider": "deepseek-official", "reasoningEffort": "max"}, "resolved": {"model": "deepseek-flash", "provider": "deepseek-official", "reasoningEffort": "max"}}', '{"requested": {"model": "deepseek-flash", "provider": "deepseek-official"}, "resolved": {"model": "deepseek-flash", "provider": "deepseek-official"}}', '{"requested": {"model": "gpt-6.2-sol", "provider": "zhi", "reasoningEffort": "high"}, "resolved": {"model": "gpt-6.2-sol", "provider": "zhi", "reasoningEffort": "high"}}']
+
+=== contextParts sample keys ===
+count: 10
+  - session-d7e698e5-cf9c-4eb1-9dc1-4da2b34b6c88 => {"epoch": 0, "partBase": 367}
+  - session-dcdbf440-4388-43fb-8c92-bf8efb26eb31 => {"epoch": 0, "groupMeta": {"hash": "04e2ce1a7c64662c", "epoch": 0, "full": true, "hasCallRules": true, "membersList": "Members: the user, 训练规划, 剧情导演, 人物管理, 旁白, 德语指导, 记忆管理, 语音导演, 视觉导演 and you (admin).", "notice": "这里是德语沉浸式情景训练，也是唯一的训练协作上下文。Admin-first：学习者先由 Supervisor 接待，Supervisor 按需用 delegate_work 
+
+=== closedCards ===
+{"session-327f684b-a5a8-44cc-b5a6-ec5297f13b1f": {"call_00_62QSi9tJZLTzEv0Oabg70962": "dismissed"}}
+
+=== rooms log count ===
+session-974ad6a6-0b22-40b1-9eb7-55ec21e300f5 log entries: 37
+room keys: ['id', 'name', 'named', 'sectionId', 'members', 'admin', 'mode', 'notice', 'createdAt', 'createdBy', 'workDir', 'parts', 'sessionId', 'log', 'seq', 'seen', 'sessions', 'tasks', 'permission']
+members: 10

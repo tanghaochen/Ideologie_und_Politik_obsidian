@@ -1,0 +1,21 @@
+{
+  "id": "session-10725a2c-dfb2-42e9-ab45-c295e1de5022",
+  "name": "视觉导演",
+  "role": "Visual Director｜场景图",
+  "model": "deepseek-official/deepseek-flash",
+  "effort": "low",
+  "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+  "sectionId": "sec-a3c70023",
+  "instructionsFile": "instructions.md",
+  "createdAt": 1796991373494,
+  "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+  "capabilities": [],
+  "packs": [],
+  "appliedModel": "deepseek-official/deepseek-flash",
+  "appliedEffort": "low",
+  "agentPreset": "standard",
+  "permission": "danger-full-access",
+  "computer": {
+    "level": "full"
+  }
+}

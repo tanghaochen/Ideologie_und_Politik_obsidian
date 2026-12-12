@@ -1,0 +1,16 @@
+{
+  "id": "session-c8cab989-ba27-4077-8df9-b753cc03c9fb",
+  "name": "德语指导",
+  "role": "German Coach｜纠错与评价",
+  "model": "deepseek-official/deepseek-flash",
+  "effort": "low",
+  "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+  "sectionId": "sec-a3c70023",
+  "instructionsFile": "instructions.md",
+  "createdAt": 1796991354055,
+  "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+  "capabilities": [],
+  "packs": [],
+  "appliedModel": "deepseek-official/deepseek-flash",
+  "appliedEffort": "low"
+}

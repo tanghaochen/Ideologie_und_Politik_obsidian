@@ -1,0 +1,33 @@
+{
+  "id": "session-327f684b-a5a8-44cc-b5a6-ec5297f13b1f",
+  "name": "Supervisor copy",
+  "role": "团队总控 · 后台维护",
+  "color": "deepseek",
+  "avatar": {
+    "shape": "whale"
+  },
+  "model": "deepseek-official/deepseek-flash",
+  "effort": "max",
+  "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+  "extraDirs": [
+    "C:\\Users\\17741\\DS Bot"
+  ],
+  "instructionsFile": "instructions.md",
+  "createdAt": 1796993964713,
+  "createdBy": null,
+  "capabilities": [
+    "dsbot-chat-audio-embed"
+  ],
+  "packs": [],
+  "appliedModel": "deepseek-official/deepseek-flash",
+  "appliedEffort": "max",
+  "segments": [
+    {
+      "sessionId": "session-327f684b-a5a8-44cc-b5a6-ec5297f13b1f",
+      "endedAt": 1796995507498,
+      "tokens": 55846,
+      "cleanPart": true
+    }
+  ],
+  "sessionId": "session-62abe088-bd0e-4f6e-85bb-e217c803590d"
+}

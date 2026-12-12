@@ -1,0 +1,302 @@
+{
+  "generatedAt": "2026-12-12T12:40:39+0800",
+  "source": "bot/coordination.sqlite（只读打开，未写入；副本见 snapshot/coordination.sqlite）",
+  "purpose": "state.json 里的协作队列（exchanges/works/pairLoops/roomBatches/roomReports）当前全为空，它们是**待处理**队列；本文件导出的才是**已执行**的历史记录。两者互补，不能互相替代。",
+  "timeRange": {
+    "firstWorkAt": "2026-12-10T02:17:17+0800",
+    "lastUpdateAt": "2026-12-12T01:52:03+0800"
+  },
+  "counts": {
+    "works": 132,
+    "calls": 100,
+    "inbox": 271,
+    "waits": 133,
+    "ready": 0,
+    "distinctBotsInvolved": 18,
+    "worksStillActive": 0,
+    "callsStillOpen": 0
+  },
+  "worksByKindStatus": [
+    {
+      "kind": "foreground",
+      "status": "idle",
+      "count": 11
+    },
+    {
+      "kind": "foreground",
+      "status": "stopped",
+      "count": 7
+    },
+    {
+      "kind": "room_work",
+      "status": "done",
+      "count": 21
+    },
+    {
+      "kind": "room_work",
+      "status": "idle",
+      "count": 1
+    },
+    {
+      "kind": "room_work",
+      "status": "stopped",
+      "count": 3
+    },
+    {
+      "kind": "task",
+      "status": "done",
+      "count": 89
+    }
+  ],
+  "worksByVisibility": [
+    {
+      "visibility": "direct",
+      "count": 105
+    },
+    {
+      "visibility": "private",
+      "count": 2
+    },
+    {
+      "visibility": "room",
+      "count": 25
+    }
+  ],
+  "worksByOriginKind": [
+    {
+      "origin_kind": "bot",
+      "count": 87
+    },
+    {
+      "origin_kind": "group",
+      "count": 25
+    },
+    {
+      "origin_kind": "foreground",
+      "count": 18
+    },
+    {
+      "origin_kind": "request_dedup",
+      "count": 2
+    }
+  ],
+  "worksByRoom": [
+    {
+      "roomId": null,
+      "works": 107,
+      "sampleTitle": null
+    },
+    {
+      "roomId": "session-974ad6a6-0b22-40b1-9eb7-55ec21e300f5",
+      "works": 15,
+      "sampleTitle": null
+    },
+    {
+      "roomId": "session-2a5b4f40-3719-4541-b668-41a0057667c4",
+      "works": 10,
+      "sampleTitle": null
+    }
+  ],
+  "callsByStatus": [
+    {
+      "status": "done",
+      "count": 99
+    },
+    {
+      "status": "stopped",
+      "count": 1
+    }
+  ],
+  "callsByVisibleScope": [
+    {
+      "visible_scope": "direct",
+      "count": 87
+    },
+    {
+      "visible_scope": "room",
+      "count": 13
+    }
+  ],
+  "callsByMetaKind": {
+    "room_call": 13,
+    "other:fromPart,when": 87
+  },
+  "inboxByKind": [
+    {
+      "kind": "result",
+      "count": 100
+    },
+    {
+      "kind": "request",
+      "count": 88
+    },
+    {
+      "kind": "note",
+      "count": 60
+    },
+    {
+      "kind": "answer",
+      "count": 23
+    }
+  ],
+  "waitsByKindStatus": [
+    {
+      "kind": "approval",
+      "status": "resolved",
+      "count": 23
+    },
+    {
+      "kind": "call",
+      "status": "cancelled",
+      "count": 1
+    },
+    {
+      "kind": "call",
+      "status": "resolved",
+      "count": 99
+    },
+    {
+      "kind": "user_question",
+      "status": "cancelled",
+      "count": 1
+    },
+    {
+      "kind": "user_question",
+      "status": "resolved",
+      "count": 9
+    }
+  ],
+  "topCallerCalleePairs": [
+    {
+      "caller": "session-6befce44-a7c8-4fe0-bc4d-5c892d60b364",
+      "callee": "session-7ccfdc6e-d9aa-4e4c-b38a-f68042a4f475",
+      "calls": 16
+    },
+    {
+      "caller": "session-6befce44-a7c8-4fe0-bc4d-5c892d60b364",
+      "callee": "session-51c1bb08-a7a9-4a74-b6e2-42a4ef0a557f",
+      "calls": 13
+    },
+    {
+      "caller": "session-6befce44-a7c8-4fe0-bc4d-5c892d60b364",
+      "callee": "session-dcdfcc18-383e-4d7e-bfc2-bfa122eb645f",
+      "calls": 13
+    },
+    {
+      "caller": "session-6befce44-a7c8-4fe0-bc4d-5c892d60b364",
+      "callee": "session-c8cab989-ba27-4077-8df9-b753cc03c9fb",
+      "calls": 10
+    },
+    {
+      "caller": "session-6befce44-a7c8-4fe0-bc4d-5c892d60b364",
+      "callee": "session-10725a2c-dfb2-42e9-ab45-c295e1de5022",
+      "calls": 6
+    },
+    {
+      "caller": "session-67fa17d8-c43c-4d79-a052-7f71361448fa",
+      "callee": "session-f9c00e03-ba05-4aed-95a7-59c94a4dc23e",
+      "calls": 5
+    },
+    {
+      "caller": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "callee": "session-10725a2c-dfb2-42e9-ab45-c295e1de5022",
+      "calls": 4
+    },
+    {
+      "caller": "session-67fa17d8-c43c-4d79-a052-7f71361448fa",
+      "callee": "session-dfd538ec-4a96-4424-b8cd-fc68141e0f57",
+      "calls": 4
+    },
+    {
+      "caller": "session-6befce44-a7c8-4fe0-bc4d-5c892d60b364",
+      "callee": "session-a0b0cf00-3928-4223-9bb2-df4fb9c53e19",
+      "calls": 4
+    },
+    {
+      "caller": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "callee": "session-51c1bb08-a7a9-4a74-b6e2-42a4ef0a557f",
+      "calls": 3
+    },
+    {
+      "caller": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "callee": "session-c8cab989-ba27-4077-8df9-b753cc03c9fb",
+      "calls": 3
+    },
+    {
+      "caller": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "callee": "session-dcdfcc18-383e-4d7e-bfc2-bfa122eb645f",
+      "calls": 3
+    }
+  ],
+  "sampleWorkTitles": [
+    "批改学习者刚说出的一句德语。 【场景】德国老城住宅楼后院，学习者是卖旧自行车的年轻人（卖家），买家 Thomas（45岁左右，务实、爱压价）正弯腰检查车况，刚问",
+    "扮演买家 Thomas，说 1-2 句德语台词（可带极短动作/表情），不批改、不解释、不旁白。 【人物卡】 姓名：Thomas 身份：本地人，40 多岁，上班族",
+    "学习者卡在\"回答车况\"这一步：买家问变速器还能不能正常换挡、前叉那道划痕是表层掉漆还是已经生锈，学习者连续两轮都没正面回答，只说愿意降价。 【场景】德国老城院子",
+    "批改学习者刚说的一句德语，短句但也有评价价值。 【场景】德国老城院子，学习者是卖家（旧自行车开价 80 欧，Festpreis），买家 Thomas 压价并追问",
+    "扮演买家 Thomas，说 1-3 句德语台词（可带极短动作/表情），不批改、不解释、不旁白。 【人物卡】 姓名：Thomas 身份：本地上班族，40 多岁，通",
+    "批改学习者刚说的一句德语。 【场景】德国老城院子，学习者是卖家，旧自行车挂牌 Festpreis 80 欧；买家 Thomas 刚报了 60 欧、要求试骑，并再",
+    "扮演买家 Thomas，说 2-3 句德语台词（可带极短动作/表情），不批改、不解释、不旁白。 【人物卡】 姓名：Thomas 身份：本地上班族，40 多岁，二",
+    "初始化确认。用一两句话回答：你的职责是什么，你向 Supervisor 交付什么格式的结果。不要写剧情，不要创建或修改任何文件，不要调用其他 Bot。",
+    "初始化确认。用一两句话回答：你的职责是什么，你在一个场景里负责定义哪些字段。不要写正式剧情，不要创建或修改任何文件。",
+    "初始化确认。用一两句话回答：你的职责是什么，你管理哪些人物字段。不要写台词，不要创建或修改任何文件。",
+    "初始化确认。用一两句话回答：你的职责是什么，你每轮最多输出多少旁白和提示。不要写正式场景，不要创建或修改任何文件。",
+    "初始化确认。用一两句话回答：你的职责是什么，以及你处理学习者德语时的固定输出结构有哪三行（第一行 / 中间 / 最后）。不要批改任何真实句子，不要创建或修改任何",
+    "只读自检，不要写入任何文件。读取工作目录下的 00_总索引与学习档案.md，回两句话：①能否正常读到这个文件；②文件里目前记录了几场训练、几条错题（读不到就说读",
+    "只做环境自检，不要生成任何音频。检查工作目录 训练记录\\语音 下 gen_audio.ps1、player_server.py、start_voice_stac",
+    "只做环境自检，不要生成任何图片。确认 C:\\Users\\17741\\bin\\dreamina-canvas.exe 是否存在、能否返回版本号，以及画布 proj",
+    "为续场 MARKET_001 写开场旁白。只返回 2-3 句中文旁白 + 1 句中文任务提示；不要德语台词，不要批改，不要提示德语词，不要解释调度。 场景：德国",
+    "只回答一句话，不要做别的：在取款机前，学习者要用德语一句话同时说清「卡怎么处理/要做什么」和「要取多少钱」，一句德语的语法最低要求是什么（只需指出必须命中的结构",
+    "新建场景 BAKERY_001。世界延续：德国小镇，Pension „Zur Linde“ 所在镇上，时间 2026-12-12 周六 07:45，冬日清晨，气",
+    "场景 BAKERY_001（Bäckerei Krämer，德国小镇，周六 07:45 清晨，A2 偏上学习者刚站到柜台前，前面的顾客刚离开）。请设计本场核心 ",
+    "场景 BAKERY_001 开场。地点 Bäckerei Krämer（德国小镇面包店），2026-12-12 周六 07:45，冬晨约 2°C，门外街灯还亮着",
+    "为场景 BAKERY_001（德国小镇面包店，清晨，A2 偏上学习者买早餐并结账）设定本场训练目标。学习者档案：A2 偏上；待测 P0：brauchen/sol",
+    "为场景 BAKERY_001 生成一张场景图并真实保存。画面：德国小镇面包店清晨，写实摄影风格；L 形玻璃展示柜里摆着 Brötchen 和 Brezel；柜台",
+    "为场景 BAKERY_001 第一拍配音（只处理已确定的德语文本，不写剧情、不纠错）：① 人物台词 Frau Krämer，中年女声、略沙哑、中速偏稳、干脆但有",
+    "端到端测试，只做这一次，别做多余的事。用固定音色 multi_female_zhixingnv_v3_uranus_bigtts（instructions：中年",
+    "学习者德语原文：„Guten morgen“。语境：清晨走进德国小镇面包店 Bäckerei Krämer，对柜台后的女店主 Frau Krämer 打招呼；学",
+    "场景 BAKERY_001 重跑第一拍。已确定不变：Bäckerei Krämer，Dorfstraße 12，2026-12-12 周六 07:45，约 2°",
+    "场景 BAKERY_001：Frau Krämer（约 50 岁，Bäckerei Krämer 店主，对陌生顾客用 Sie，干脆但温和）听到学习者进门打招呼 ",
+    "重写场景 BAKERY_001 的开场环境。此刻：学习者已推门进店，风铃响过，对柜台后的 Frau Krämer 打了招呼，她正在柜台后抬头回应。请返回中文 2",
+    "重试为场景 BAKERY_001 生成场景图。上次你报告：即梦所有图像模型在报价阶段被拒（code 5006 generation_vip_required）。",
+    "为场景 BAKERY_001 重跑的这一拍配音（只处理已确定的德语文本）：① Frau Krämer 的台词，中年女声、略沙哑、中速偏稳：„Morgen! Wa",
+    "按工作目录下 00_输出规范.md 的 A 节做一次端到端测试，只做这一次。 用音色 multi_female_zhixingnv_v3_uranus_bigt",
+    "场景开场前给档案摘要，供整合者开场使用。已知事实：上一场景 MARKET_001 未结案，学习者停在同一台 Geldautomat 前（屏幕停在语言选择），杯子",
+    "为德语沉浸训练的新场景定学习目标（只给规划，不写剧情、不写台词）。 场景背景：同一世界（德国小城圣诞市集旁），同一天傍晚，灯亮、更冷。学习者独自站在银行门廊的 ",
+    "新场景开拍，请定 Scene ID、布局与开场节拍（不写人物台词、不写环境旁白）。 延续 `场景数据库\\已训练场景\\MARKET_001_圣诞市集热红酒摊.md",
+    "生成一张新场景图（训练开场用）。 画面内容：德国小城的傍晚，天已黑；人行道凹入式门廊里，银行外墙嵌着一台 Geldautomat，屏幕亮着、读卡器在右侧；门廊外",
+    "场景 `ATM_001`（傍晚的 Geldautomat am Markt）需要 Till 的开场台词。 设定（已由剧情导演固定）：同一天 17:40 前后，圣",
+    "场景 `ATM_001`（傍晚的 Geldautomat am Markt）开场旁白，请按输出规范写。 必须遵守的固定设定（不得改写）： - 同一天 17:40",
+    "场景 `ATM_001`（傍晚的 Geldautomat am Markt）开场语音，本轮只有一个说话人、一句台词。请按 `00_输出规范.md` A 节执行：",
+    "给已生成的定场图补德语标注，不要重新生成图片。 目标图：E:\\obsidianData\\obsidianNote-master\\obsidianNote-mas",
+    "任务：为「MARKET_001 续接训练」定本轮（开场第 1 轮，SESSION_003）的明确目标。只输出目标，不写剧情、不写台词、不旁白。 已知现场（你必须",
+    "任务：续接场景 MARKET_001，定本轮节拍。不要写 NPC 台词，不要写旁白成稿，不要写纠错。 世界事实（必须沿用，不许改地点）： - 地点：德国小城圣诞",
+    "任务：为 MARKET_001 续接训练安排本轮出场人物，并给出他/她的第一句德语台词。不要写旁白、不要纠错、不要写剧情梗概。 现场： - 德国小城圣诞市集旁的",
+    "任务：为 MARKET_001 续接训练写本轮【旁白】。不要写 NPC 台词，不要纠错，不要教学解释。 现场事实： - 12 月傍晚 18:40，德国小城圣诞市",
+    "任务：按 `00_输出规范.md` A 节，把「人物管理」刚定下的 Till 台词做成一条语音。只做语音，不写剧情、不改一个字。 ID：`s02-m16` 剧本",
+    "任务：为 MARKET_001 续接训练生成一张定场图（这是本轮真正的场景图，学习者正在等）。 一、出图（一条命令，不要拆步骤） `powershell -Ex",
+    "任务：批改学习者刚说出的一句德语（他原话照抄，不要美化）： > Eine Moment, bitte Sie warten. 现场语境：德国小城圣诞市集旁银行门",
+    "任务：为 MARKET_001 续接训练的【旁白】补一拍。只写旁白，不要 NPC 台词，不要纠错。 刚发生的事：Till（25 岁，热红酒摊帮工，抱着一摞回收空",
+    "任务：给 MARKET_001 这一拍的 Till 写**一句**德语台词（不要两条，不要中文台词）。 刚才的经过： - Till（25 岁，热红酒摊帮工，抱着",
+    "任务：按 `00_输出规范.md` A 节，把「人物管理」刚写好的 Till 台词做成一条语音。只做语音，不许改字、不许加台词。 ID：`s02-m17` 剧本",
+    "任务：批改学习者刚说的这句德语（原话照抄，不要美化、不要替他补全）： > Ok, ich habe bereite der Geld abheben, Gehe",
+    "任务：为 MARKET_001 续接训练写这一拍的【旁白】。只写旁白，不要 NPC 台词，不要纠错。 刚发生的事：Till 说他有时间、但也要用这台机器、机器马",
+    "任务：批改学习者这句德语（原话照抄，不要美化）： > Oha, ich steckt der Karte im Kartenleser und clicke d",
+    "任务：为 MARKET_001 续接训练写这一拍的【旁白】。只写旁白，不要 NPC 台词，不要纠错。 这一拍的动作：学习者终于开始操作机器——把卡插进读卡器，在",
+    "任务：给 MARKET_001 这一拍的 Till 写**一句**德语台词。 此刻的现场：卡已被读卡器吸进去，屏幕变成 `Bitte Geheimzahl ei",
+    "任务：上一版台词主语错了，请给最终版（这是要直接配音给学习者听的，德语必须干净）。 上一版：„Stell die Becher solang dahinten ",
+    "任务：按 `00_输出规范.md` A 节生成一条语音，只做语音，不许改字。 ID：`s02-m18` 剧本 JSON 写入 `训练记录\\语音\\scripts\\",
+    "任务：批改学习者这句德语（原话照抄，不要美化）： > eine neun neun neun vier eine neun, und tippe Bestäti",
+    "任务：为 MARKET_001 这一拍写【旁白】。只写旁白，不要 NPC 台词，不要纠错。 动作：学习者对着机器报出一串数字并按确认。键盘上限是 4 位（旁白上",
+    "任务：给 MARKET_001 这一拍写**一句** Till 的德语台词（≤10 词）。 此刻：Till 把杯子放到门廊边、两手空了，仍背对取款机站着（他知道",
+    "任务：按 `00_输出规范.md` A 节生成一条语音。只做语音，不许改字，不许加任何数字。 ID：`s02-m19` 剧本 JSON 写入 `训练记录\\语音\\"
+  ],
+  "fieldNotes": {
+    "works.kind": "foreground（学习者/用户在前台的会话工作项）| task（bot 内部任务）| room_work（房间广播工作项）",
+    "works.status": "idle|queued|running|waiting|paused|needs_verification|stopping|done|failed|stopped",
+    "works.visibility": "private|direct|room —— 决定结果回传到哪：仅自己、原调用方、还是整个房间",
+    "calls": "一次 bot→bot 委派：parent_work_id 属调用方，child_work_id 属被调方，return_address 指定结果回传地址，visible_scope 决定房间可见性",
+    "inbox.kind": "request|revise|ask|answer|result|note —— 每个 work 一个按 seq 递增的消息队列",
+    "waits.kind": "call|ask|approval|user_question|secret —— work 在等什么；approval 为工具审批",
+    "ready": "按 priority(foreground/interactive/background) 排序的就绪队列；当前 0 条 = 所有 work 都已终结"
+  }
+}

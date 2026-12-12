@@ -1,0 +1,206 @@
+{
+  "generated_at": "2026-12-12T12:41:19+0800",
+  "source_root": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音",
+  "note": "只登记文件名/大小/时长/sha256，音频本体不入包（体积大且可再生产）。duration_sec 来自 .wavcache 旁的 .durations.json（ffprobe 量得）；null 表示尚无缓存记录。",
+  "audio": {
+    "dir": "audio",
+    "count": 15,
+    "bytes": 1510532,
+    "files": [
+      {
+        "name": "BAKERY_001_01.mp3",
+        "size_bytes": 209546,
+        "duration_sec": 10.417098,
+        "sha256": "f98d054cb487e1005ff5b4e29e59ae5b3aaacd8124f6e342b1debc58bc8809dc"
+      },
+      {
+        "name": "BAKERY_001_02.mp3",
+        "size_bytes": 157301,
+        "duration_sec": 7.791043,
+        "sha256": "ab89cc0cc35b9ab0e20e8579dc42c30d2d1cc931f05c4fbe4f72d20bf41fdfb7"
+      },
+      {
+        "name": "s02-m15.mp3",
+        "size_bytes": 78411,
+        "duration_sec": 3.864014,
+        "sha256": "2d7733622ea6c07b71dcbfddc30fda70cd0381daa1ccb3578c6cfe4471719c64"
+      },
+      {
+        "name": "s02-m16.mp3",
+        "size_bytes": 86770,
+        "duration_sec": 4.272018,
+        "sha256": "c9e885b27b8ead64389186fa3e74ef3a0489899a40db3e147a9ac046d9f9446c"
+      },
+      {
+        "name": "s02-m17.mp3",
+        "size_bytes": 90427,
+        "duration_sec": 4.464014,
+        "sha256": "5a04f74e74cbe02c63a3141d725adcd3d064ff919a41c45726599ecf60a934cd"
+      },
+      {
+        "name": "s02-m18.mp3",
+        "size_bytes": 74754,
+        "duration_sec": 3.672018,
+        "sha256": "431177a599dfc2dacaf17418ca931d2a2605e00fa9a821d11b3bfb1640bcadb6"
+      },
+      {
+        "name": "s02-m19.mp3",
+        "size_bytes": 54378,
+        "duration_sec": 2.664014,
+        "sha256": "902f2ac774a5003af177ffea4bb1cdd3f95bdead5ff83db9ee4c4dc40dc61280"
+      },
+      {
+        "name": "s02-m20.mp3",
+        "size_bytes": 66395,
+        "duration_sec": 3.264014,
+        "sha256": "8bcb7aa32ccd13aaaf0e916ee11f5c57abecb08ae9dbb51efe695cc49628ead1"
+      },
+      {
+        "name": "s02-m21.mp3",
+        "size_bytes": 90427,
+        "duration_sec": 4.464014,
+        "sha256": "45251c86d810832ba186f9461fa79eac100fd04778d9dbc98f4b4018a1d2411c"
+      },
+      {
+        "name": "s02-m22.mp3",
+        "size_bytes": 162525,
+        "duration_sec": 8.064014,
+        "sha256": "954eb0624289c6e7d5327c5a389f52633cd33c18898d84efc01562b0d73181ac"
+      },
+      {
+        "name": "s02-m23.mp3",
+        "size_bytes": 178199,
+        "duration_sec": 8.852018,
+        "sha256": "5e2f77455dfe45c09cfa9e69204b0c7354e2d461962c5db288c3b020563fd01d"
+      },
+      {
+        "name": "s02-m25.mp3",
+        "size_bytes": 137970,
+        "duration_sec": 6.84,
+        "sha256": "5b560cd8ac14c04e40f8b0c8fea9fd233205f0d2d1894e1a743b5ed0e4570ebd"
+      },
+      {
+        "name": "s03-m01.mp3",
+        "size_bytes": 26166,
+        "duration_sec": 1.248005,
+        "sha256": "618b7c71567a670bfbd129c3e8b2117202bc2e180d6125f99cdf34b120c75037"
+      },
+      {
+        "name": "TEST_2026-12-11_02.mp3",
+        "size_bytes": 50721,
+        "duration_sec": 2.472018,
+        "sha256": "b07b78a74d214cccae15f9a5464e95e8ace7be699ef5f60fce7ec2f49988e9e5"
+      },
+      {
+        "name": "TEST_2026-12-12_01.mp3",
+        "size_bytes": 46542,
+        "duration_sec": 2.256009,
+        "sha256": "47069fcf4dda7d9489322848e16298b0396d5c9c4d08ec2aaef235c5981512b1"
+      }
+    ]
+  },
+  "wavcache": {
+    "dir": ".wavcache",
+    "count": 15,
+    "bytes": 6581270,
+    "files": [
+      {
+        "name": "BAKERY_001_01-209546-1796992414.wav",
+        "size_bytes": 918866,
+        "duration_sec": 10.417098,
+        "sha256": "3d6222c1c9bd1c844341630e6a0bbfd63fdcb3799e60b144f07c801af5603d0f"
+      },
+      {
+        "name": "BAKERY_001_02-157301-1796994577.wav",
+        "size_bytes": 687248,
+        "duration_sec": 7.791043,
+        "sha256": "7754a1bee549150ebac347752dda05cfb323abd33e0622cce027700dc4970e9c"
+      },
+      {
+        "name": "s02-m15-78411-1796995638.wav",
+        "size_bytes": 340884,
+        "duration_sec": 3.864014,
+        "sha256": "39a71b82b22559d2ae06766c4caa9a7310109ae69b99d1de3da3d3b15a4d07be"
+      },
+      {
+        "name": "s02-m16-86770-1796999186.wav",
+        "size_bytes": 376870,
+        "duration_sec": 4.272018,
+        "sha256": "7be8b94f92965c58280d2d539a90ac08bce522170ec3ada713b07f7a410225f4"
+      },
+      {
+        "name": "s02-m17-90427-1797000025.wav",
+        "size_bytes": 393804,
+        "duration_sec": 4.464014,
+        "sha256": "4bcd55a56bf90ba03455db62304caafc340d4ef620440dd3f9a74b0a152855e1"
+      },
+      {
+        "name": "s02-m18-74754-1797002435.wav",
+        "size_bytes": 323950,
+        "duration_sec": 3.672018,
+        "sha256": "88455282da6bd9fb25b7f232e6774e7cc6a74ec112391bd4df00fbf67fd0a75a"
+      },
+      {
+        "name": "s02-m19-54378-1797004786.wav",
+        "size_bytes": 235044,
+        "duration_sec": 2.664014,
+        "sha256": "603757874f3b8fbba6260b9b88e9db593178556e24a98f1b1ab36a5731653902"
+      },
+      {
+        "name": "s02-m20-66395-1797005133.wav",
+        "size_bytes": 287964,
+        "duration_sec": 3.264014,
+        "sha256": "f07d830368d32504eeeb8b2a0649645868655266b2e28be0828d189cb2dd6031"
+      },
+      {
+        "name": "s02-m21-90427-1797006819.wav",
+        "size_bytes": 393804,
+        "duration_sec": 4.464014,
+        "sha256": "73e9870e18e590baafd2aaa7763963abe7b30628ac2041818219860fc5dbabfc"
+      },
+      {
+        "name": "s02-m22-162525-1797007382.wav",
+        "size_bytes": 711324,
+        "duration_sec": 8.064014,
+        "sha256": "89d6c5419369d0cbe940f8663053baa07ab38730222d7aa5f09e8a57caade302"
+      },
+      {
+        "name": "s02-m23-178199-1797007759.wav",
+        "size_bytes": 780826,
+        "duration_sec": 8.852018,
+        "sha256": "196870f12718891aafd261624e187c07321f90ab8840b76e2d598dae0eb2e7f8"
+      },
+      {
+        "name": "s02-m25-137970-1797008457.wav",
+        "size_bytes": 603366,
+        "duration_sec": 6.84,
+        "sha256": "c9f5fb0c2fafc4e10a1b1a31ee815cb92453f7d0be7d4ae3602475f592aaa4df"
+      },
+      {
+        "name": "s03-m01-26166-1796997663.wav",
+        "size_bytes": 110152,
+        "duration_sec": 1.248005,
+        "sha256": "929b391a81871e66c069d3ace959cc9f0eaed19abd93dac0393b716182ef50b0"
+      },
+      {
+        "name": "TEST_2026-12-11_02-50721-1796995417.wav",
+        "size_bytes": 218110,
+        "duration_sec": 2.472018,
+        "sha256": "95f10fcad0a20c67d37f7036ebd44f5e7e95ceffb43550eaf092dd4e4211aba0"
+      },
+      {
+        "name": "TEST_2026-12-12_01-46542-1796992764.wav",
+        "size_bytes": 199058,
+        "duration_sec": 2.256009,
+        "sha256": "06216a77f4b3941e2577b131d9f0122dc69f81860046a6ae0e50c0b3060c82d0"
+      }
+    ]
+  },
+  "excluded_dirs": [
+    "out_*（每 ID 的分句合成中间产物）",
+    "dsb-player（MCI 镜像）",
+    "_试听测试",
+    "组件",
+    "scripts"
+  ]
+}

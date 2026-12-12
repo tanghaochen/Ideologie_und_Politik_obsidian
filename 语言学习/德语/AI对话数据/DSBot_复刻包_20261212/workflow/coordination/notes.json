@@ -1,0 +1,50 @@
+{
+  "generatedAt": "2026-12-12T12:40:35+0800",
+  "source": "^bot/state.json（只读）",
+  "summary": "state.json 里的 5 个协作集合（exchanges / works / pairLoops / roomBatches / roomReports）当前全为空，它们记录的是**还没消费完**的协作事务；历次真实发生的派工已经终结并被清理，完整历史落在 snapshot/coordination.sqlite（works 132 条、calls 100 条、inbox 271 条、waits 133 条）与 bot/ledger/*.jsonl（421 条事件）里。因此本目录的 6 个 json 为空既是事实，也**不代表这套流程没被用过**。",
+  "files": {
+    "exchanges.json": {
+      "stateKey": "exchanges",
+      "count": 0,
+      "meaning": "待处理的 exchange（一轮跨 bot 请求/回传的会话级事务）。空 = 当前没有未完成的 exchange。",
+      "note": "历史上真实发生过的委派已被消费并归档到 bot/ledger/*.jsonl 与房间 log，不在队列里。 已执行的历史 exchange 可从 coordination.sqlite 的 calls/inbox 复原。"
+    },
+    "exchangeTurns.json": {
+      "stateKey": "exchangeTurns",
+      "count": 14,
+      "unit": "键=LLM session id，值=该 session 已消费的 turn 序号数组",
+      "note": "14 个 session 有记录；这是“哪些轮已经被 exchange 流程接管”的游标，不是排队任务。"
+    },
+    "works.json": {
+      "stateKey": "works",
+      "count": 0,
+      "meaning": "works = delegate_work 派出的后台工作项（workSeq=0 表示从未开过工单）。空 = 没有在跑或待领的后台 work。",
+      "note": "works 是 state.json 里的**待处理**工单集合；workSeq=0 说明没有未结算的工单序号。coordination.sqlite 的 works 表存的是**已执行**的工单（132 条，含 89 条 task/done、21 条 room_work/done），两者不是同一份数据。"
+    },
+    "pairLoops.json": {
+      "stateKey": "pairLoops",
+      "count": 0,
+      "meaning": "pairLoops = 两个 bot 之间互相唤醒的自动循环（A→B→A）保护器。空 = 没有活跃的自激循环。",
+      "confidence": "字段名推断（state.json 未含实例，无法实测其结构）"
+    },
+    "roomBatches.json": {
+      "stateKey": "roomBatches",
+      "count": 0,
+      "meaning": "roomBatches = 房间里按批并行派工（一次 delegate 给多个成员）的批次登记。空 = 当前没有进行中的批次。",
+      "confidence": "字段名推断（state.json 未含实例，无法实测其结构）",
+      "observed": "房间 log 中可见一次并行派工：Supervisor 连续发出 4 个 request（训练规划/剧情导演/人物管理/视觉导演），随后各自 result 回传 —— 这正是一次 roomBatch 的形态。"
+    },
+    "roomReports.json": {
+      "stateKey": "roomReports",
+      "count": 0,
+      "meaning": "roomReports = 房间成员回传给派工方（admin）的结果登记。空 = 没有待领取的回传。",
+      "confidence": "字段名推断（state.json 未含实例，无法实测其结构）",
+      "observed": "房间 log 中每条 result 的 to 字段即派工方（Supervisor 或整合者），说明回传是定向的。"
+    }
+  },
+  "crossCheck": {
+    "sqlite-history-summary.json": "从 coordination.sqlite 只读统计出的历史协作数据（works/calls/inbox/waits 的分布、房间归属、调用对）",
+    "snapshot/coordination.sqlite": "协作历史库原文副本",
+    "snapshot/ledger/": "会话事件台账（group-* 房间广播 / pair-* bot 两两私聊 / mentions-* 被 @ 记录）"
+  }
+}

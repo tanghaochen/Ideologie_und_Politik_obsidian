@@ -1,0 +1,50 @@
+{
+  "id": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+  "name": "Supervisor",
+  "role": "团队总控 · 后台维护",
+  "color": "deepseek",
+  "avatar": {
+    "shape": "whale"
+  },
+  "instructionsFile": "instructions.md",
+  "createdAt": 1796840045384,
+  "createdBy": null,
+  "capabilities": [
+    "dsbot-team-pipeline-maintenance"
+  ],
+  "packs": [],
+  "model": "zhi/gpt-6.2-sol",
+  "appliedModel": "zhi/gpt-6.2-sol",
+  "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+  "segments": [
+    {
+      "sessionId": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "endedAt": 1796840629403,
+      "tokens": 74806,
+      "hasNote": true
+    },
+    {
+      "sessionId": "session-d3935552-7abf-4ccb-a59d-34144e81fbb9",
+      "endedAt": 1797010077997,
+      "tokens": 332072,
+      "cleanPart": true
+    }
+  ],
+  "sessionId": "session-a6fd8f15-6621-4d59-9903-12e0c6d67c85",
+  "computer": {
+    "level": "full"
+  },
+  "permission": "danger-full-access",
+  "mentionNames": [
+    {
+      "name": "Chief",
+      "until": 1796991322765
+    }
+  ],
+  "extraDirs": [
+    "C:\\Users\\17741\\DS Bot"
+  ],
+  "agentPresetDefault": true,
+  "effort": "high",
+  "appliedEffort": "high"
+}

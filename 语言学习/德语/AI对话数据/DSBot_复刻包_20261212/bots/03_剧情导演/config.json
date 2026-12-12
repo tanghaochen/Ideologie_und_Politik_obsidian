@@ -1,0 +1,16 @@
+{
+  "id": "session-a0b0cf00-3928-4223-9bb2-df4fb9c53e19",
+  "name": "剧情导演",
+  "role": "Director｜世界与剧情",
+  "model": "deepseek-official/deepseek-flash",
+  "effort": "low",
+  "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+  "sectionId": "sec-a3c70023",
+  "instructionsFile": "instructions.md",
+  "createdAt": 1796991340637,
+  "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+  "capabilities": [],
+  "packs": [],
+  "appliedModel": "deepseek-official/deepseek-flash",
+  "appliedEffort": "low"
+}

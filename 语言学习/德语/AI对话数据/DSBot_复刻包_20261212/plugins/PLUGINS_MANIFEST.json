@@ -1,0 +1,282 @@
+{
+  "generator": "build_t3.py",
+  "generated_at": "2026-12-12T12:41:19+0800",
+  "package_root": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\DSBot_复刻包_20261212",
+  "sources": {
+    "plugins": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\_plugins",
+    "profile": "C:\\Users\\17741\\.ds-bot\\profiles\\ds-bot",
+    "voice": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音"
+  },
+  "plugins": [
+    {
+      "name": "@local/devoice-click",
+      "dir": "plugins/devoice-click",
+      "version": "1.0.0",
+      "file_count": 8,
+      "bytes": 26436,
+      "files": [
+        {
+          "path": "README.md",
+          "size": 2679,
+          "sha256": "d5bfea0d138265f8ec560da3d0adf2958f96e65fa69439f8a012aee29882bfc9"
+        },
+        {
+          "path": "client.js",
+          "size": 17359,
+          "sha256": "e15658971290e8163c3a916ff6b245821c5b266a8e8c7ddcda2446cac76131da"
+        },
+        {
+          "path": "cordis.patch.yml",
+          "size": 69,
+          "sha256": "de10914006575a80bf8323911204156e1f3f946dac3d13945696751aae9c7c1d"
+        },
+        {
+          "path": "icon.svg",
+          "size": 437,
+          "sha256": "b27996e90481792ea3f3c8ddf06d41b1585aa310e7b1f0895cbcc08443bf1aae"
+        },
+        {
+          "path": "index.js",
+          "size": 4738,
+          "sha256": "129090a022c058fa8609d18c4ff03f5327049bdbd1fe263154e8b158abc5ab1e"
+        },
+        {
+          "path": "package.json",
+          "size": 767,
+          "sha256": "3ce6e79e44687d9d786606a2fe18bfbf49cd14f1cda50ca9712348b83bcea036"
+        },
+        {
+          "path": "locale/en.json",
+          "size": 193,
+          "sha256": "606ae9f57247ab296fd7da998523b342aa066eeac0075028b64285c2c10180d7"
+        },
+        {
+          "path": "locale/zh.json",
+          "size": 194,
+          "sha256": "be79ff74f363a6aff44395bfc0182fb50aafc3b70b1ac11a39e633b9745c19c9"
+        }
+      ]
+    },
+    {
+      "name": "@local/devoice",
+      "dir": "plugins/devoice",
+      "version": "1.0.0",
+      "file_count": 8,
+      "bytes": 19852,
+      "files": [
+        {
+          "path": "README.md",
+          "size": 880,
+          "sha256": "ad4549d437ca2248e805d11f81ecac8f37a92c1898a66bcbee2eeec91689d23b"
+        },
+        {
+          "path": "client.js",
+          "size": 6386,
+          "sha256": "78e2d421f8899df2da02cba934a1c192720e59264cae366a9aca1ae99ec52070"
+        },
+        {
+          "path": "cordis.patch.yml",
+          "size": 57,
+          "sha256": "6ec75ad1b0c5b91151dd02209ddb134b1fa331115927d9f394290b5afd986a4b"
+        },
+        {
+          "path": "icon.svg",
+          "size": 437,
+          "sha256": "b27996e90481792ea3f3c8ddf06d41b1585aa310e7b1f0895cbcc08443bf1aae"
+        },
+        {
+          "path": "index.js",
+          "size": 10860,
+          "sha256": "91e5f5c27a8775cdf3698f51dd7b40b6b1d1932366516feaa5893891cdc6843a"
+        },
+        {
+          "path": "package.json",
+          "size": 846,
+          "sha256": "86894e3a943393f36d37904a34156c82294ab4d83f3ace71588d70f4ea686355"
+        },
+        {
+          "path": "locale/en.json",
+          "size": 183,
+          "sha256": "34a3c490003ee5c2b0e3e4f6b5732d8bac26f578b0f5166f4b0c337c4cca3f93"
+        },
+        {
+          "path": "locale/zh.json",
+          "size": 203,
+          "sha256": "63820bbdf6b4ae9175740a2660c666d6a0dfcb165467e32440b9a85b1b156028"
+        }
+      ]
+    },
+    {
+      "name": "@local/chat-audio",
+      "dir": "plugins/chat-audio",
+      "version": "1.3.2",
+      "file_count": 11,
+      "bytes": 45890,
+      "files": [
+        {
+          "path": "README.md",
+          "size": 5691,
+          "sha256": "b708efe51d7c7d5b464d884891dacba8478a72c499652e4a1f33e19450e2ffdb"
+        },
+        {
+          "path": "_debug.log",
+          "size": 1294,
+          "sha256": "a599ce536d1da1d9377222e0ce89a1243457f220b43a1d088d1002b31080992e"
+        },
+        {
+          "path": "_debug.on",
+          "size": 2,
+          "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+        },
+        {
+          "path": "_selftest.cjs",
+          "size": 21909,
+          "sha256": "f0a118c42b845fc3cb0019e391a072eb8e2ae4e2b260ef7810d94041ff091514"
+        },
+        {
+          "path": "client.js",
+          "size": 4354,
+          "sha256": "fcd066f86d5ff2b7a6d414e4c5a4df157fd5da049af5e47838b06e661d01099d"
+        },
+        {
+          "path": "cordis.patch.yml",
+          "size": 63,
+          "sha256": "97130616911e3a027da0fa8cb40221d0fec4f939e57814973fdcf1d42ede5643"
+        },
+        {
+          "path": "icon.svg",
+          "size": 437,
+          "sha256": "b27996e90481792ea3f3c8ddf06d41b1585aa310e7b1f0895cbcc08443bf1aae"
+        },
+        {
+          "path": "index.js",
+          "size": 10863,
+          "sha256": "8abcc1b9cb890e34f3930312e48bd080df97d3158406612b3f86cbbc48d4de56"
+        },
+        {
+          "path": "package.json",
+          "size": 883,
+          "sha256": "aeb54e8c0824aa40cc5b737712bcb294ddc48ece297cd7aa075e0071fa982cff"
+        },
+        {
+          "path": "locale/en.json",
+          "size": 203,
+          "sha256": "23aeda474180af68e7e3afa3e5b5bed39dea2ed4fac2e4b4d93812e1a52b0090"
+        },
+        {
+          "path": "locale/zh.json",
+          "size": 191,
+          "sha256": "a490b2328c6ec536b3cfc6b9f82f2561af7f1c2cc01a36e28e36a83769d483c8"
+        }
+      ]
+    }
+  ],
+  "profile": {
+    "dir": "plugins/profile",
+    "files": [
+      {
+        "path": "cordis.yml",
+        "size": 223,
+        "sha256": "c300dcf2ebc5f02062d6591268d29d3db6fe45e0cb138f5467276fe2ba06076e"
+      },
+      {
+        "path": "cordis.patch.yml",
+        "size": 12774,
+        "sha256": "cd6ae940224ebae302e515aea6618d58372e005e73f89458eff95a3b7411dac6"
+      },
+      {
+        "path": "package.json",
+        "size": 485,
+        "sha256": "0782583b1d4c61384c58bc855043f458a9307dacb2e130cdc762a7c5b2ff3079"
+      },
+      {
+        "path": "pnpm-workspace.yaml",
+        "size": 61,
+        "sha256": "ae7c5b68e2f157528e62885804e69e88583897b775e03c86fcbe52feaf498aba"
+      },
+      {
+        "path": "pnpm-lock.yaml",
+        "size": 484,
+        "sha256": "89e55e7681cbd9bf09fbd30184ff50d24dd85dac5505889f24b0fe12f42e91b7"
+      }
+    ],
+    "lock": {
+      "source": "C:\\Users\\17741\\.ds-bot\\profiles\\ds-bot\\pnpm-lock.yaml",
+      "size": 484,
+      "sha256": "89e55e7681cbd9bf09fbd30184ff50d24dd85dac5505889f24b0fe12f42e91b7",
+      "copied": true
+    },
+    "local_links": {
+      "chat-audio": "\\\\?\\E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\_plugins\\chat-audio",
+      "devoice": "\\\\?\\E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\_plugins\\devoice",
+      "devoice-click": "\\\\?\\E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\_plugins\\devoice-click"
+    },
+    "bundles": [
+      "@deepseek-ai/dsh-base",
+      "dsbot-engine",
+      "@deepseek-ai/dsh-experimental-voice-input-bundle",
+      "ds-bot",
+      "@local/devoice-click"
+    ]
+  },
+  "dsbot_workspace_compare": {
+    "chat-audio": {
+      "path": "C:\\Users\\17741\\DS Bot\\plugins\\chat-audio",
+      "file_count": 1,
+      "files": [
+        "package.json"
+      ],
+      "version": "1.0.0"
+    }
+  },
+  "zip": {
+    "path": "devoice-click-1.0.0.zip",
+    "rel_path": "plugins/dist/devoice-click-1.0.0.zip",
+    "entries": 8,
+    "names": [
+      "devoice-click/README.md",
+      "devoice-click/client.js",
+      "devoice-click/cordis.patch.yml",
+      "devoice-click/icon.svg",
+      "devoice-click/index.js",
+      "devoice-click/package.json",
+      "devoice-click/locale/en.json",
+      "devoice-click/locale/zh.json"
+    ],
+    "size": 10437,
+    "sha256": "9308bd5992686cb2f3f2460f9c61b7d4cce8101be976879522594d8f9e90c0f2"
+  },
+  "voice_stack": {
+    "dir": "voice-stack",
+    "files": [
+      {
+        "path": "player_server.py",
+        "size": 33952,
+        "sha256": "3f1c65caa4bd7abdbbf21b48b75feec0509d906396f43f075ff6901fe3a30bcb"
+      },
+      {
+        "path": "start_voice_stack.vbs",
+        "size": 8293,
+        "sha256": "a17db77726da4b1584ca90ba22908756c0e4e2b94ab8b4eca98f8f276be1b26b"
+      },
+      {
+        "path": "media_server.py",
+        "size": 4385,
+        "sha256": "52043ef6dc22f4d1f96bffd46e825c9db04487e1d9f502be90c2896977b37a5b"
+      },
+      {
+        "path": "player_launcher.vbs",
+        "size": 321,
+        "sha256": "62f969e762bfd8bd6b665537fea2e9a141879daa4a458c0bbfd8935f8b0a1e48"
+      }
+    ]
+  },
+  "audio_manifest": {
+    "path": "voice-stack/audio-manifest.json",
+    "audio_count": 15,
+    "audio_bytes": 1510532,
+    "wavcache_count": 15,
+    "wavcache_bytes": 6581270,
+    "sha256": "041ade6a0944883360eb141c73378ed5e042233aef28e597af797c952d9abd37"
+  }
+}

@@ -1,0 +1,1005 @@
+{
+  "_meta": {
+    "generatedAt": "2026-12-12T12:40:35+0800",
+    "source": "C:\\Users\\17741\\.ds-bot\\bot\\state.json（只读，原样取值，不臆造）",
+    "sourceBytes": 111355,
+    "sourceSha256": "477abb4f5ebf1462c2fd8f612ca4d51052655d83731b75f0e6ac7ffbf48d3e88",
+    "policy": "不含 .credentials.yaml，不含 API key；键值均照抄 state.json，仅补充 *Local 时间显示与索引字段。",
+    "companion": {
+      "botsFull": "workflow.json:bots 为 state.json:bots 的原样照抄（含每个 bot 的 instructions / avatar / segments / liveSessionId / extraDirs），可直接用于重建 11 个 Agent；botsIndex 是同一份数据的精简索引，便于表格化阅读。",
+      "promptsFull": "11 个 Agent 的 instructions 全文在 workflow.json:bots[*].instructions 与 snapshot/state.json:bots[*].instructions 两处，内容一致。",
+      "capabilities": "workflow/capabilities/*.md 为 skill 原文，索引见 workflow/capabilities.json",
+      "coordination": "workflow/coordination/*.json 为协作队列快照，说明见 notes.json"
+    }
+  },
+  "version": 1,
+  "revision": 677,
+  "lastSeenVersion": "0.4.10",
+  "workspaceId": "e8570153-6e48-4355-bebd-b464e4cacd22",
+  "mainBotIds": [
+    "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+    "session-6befce44-a7c8-4fe0-bc4d-5c892d60b364",
+    "session-10725a2c-dfb2-42e9-ab45-c295e1de5022"
+  ],
+  "sections": [
+    {
+      "id": "sec-a3c70023",
+      "name": "德语沉浸训练"
+    }
+  ],
+  "agents": {
+    "18d040a7-ee27-4deb-8e6c-8bf712123a04": {
+      "id": "18d040a7-ee27-4deb-8e6c-8bf712123a04",
+      "name": "DSH Agent",
+      "sessions": [
+        "session-9e719380-ec52-4eef-9040-c01dd55be19b"
+      ],
+      "createdAt": 1796997918683
+    }
+  },
+  "prefs": {
+    "deepseekServices": {
+      "ocr": true
+    },
+    "defaultBotPreset": "standard"
+  },
+  "capabilities": {
+    "count": 2,
+    "index": [
+      {
+        "name": "dsbot-chat-audio-embed",
+        "kind": "skill",
+        "description": "在 DS Bot 桌面端聊天窗口实现或修正“点击即播”的内联语音播放器（含 Markdown 语法、插件插槽、文件读取通道、延迟优化）时使用。",
+        "chars": 1620,
+        "bytes": 3602,
+        "createdAt": 1797001888612,
+        "createdAtLocal": "2026-12-11 23:11:28+0800",
+        "createdBy": "session-327f684b-a5a8-44cc-b5a6-ec5297f13b1f",
+        "updatedAt": 1797001888612,
+        "updatedAtLocal": "2026-12-11 23:11:28+0800",
+        "sha256": "cb22b1db2b9180454bd8c5b2e79961f51ddf272e5ae9e370adee4940ce39c748",
+        "file": "workflow/capabilities/dsbot-chat-audio-embed.md"
+      },
+      {
+        "name": "dsbot-team-pipeline-maintenance",
+        "kind": "skill",
+        "description": "当维护 DS Bot 的多角色团队（角色指令、整合者排版、语音/出图链路、插件与本地媒体服务）或用户询问流程与修改位置时使用。",
+        "chars": 1375,
+        "bytes": 3607,
+        "createdAt": 1797001950494,
+        "createdAtLocal": "2026-12-11 23:12:30+0800",
+        "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+        "updatedAt": 1797001950494,
+        "updatedAtLocal": "2026-12-11 23:12:30+0800",
+        "sha256": "5e22a15e58a2bf05f564b402f84b3664a726ba4ddf7977d5424d6d9ecd9cf133",
+        "file": "workflow/capabilities/dsbot-team-pipeline-maintenance.md"
+      }
+    ]
+  },
+  "plugins": {
+    "slots": {
+      "browser": "builtin:task"
+    },
+    "enabled": {},
+    "offFor": {},
+    "custom": {},
+    "snapshots": {},
+    "sources": [],
+    "knownPrefixes": {},
+    "consent": {
+      "dsh:@local/devoice-click": {
+        "fingerprint": "afd1999c6f77da9ed51fd41e504968db59945f1f14cd51dead7d53b5cd69c64f",
+        "grantedAt": "2026-12-11T17:51:58.026Z"
+      }
+    }
+  },
+  "counters": {
+    "exchanges": 0,
+    "exchangeTurns": 14,
+    "works": 0,
+    "closedWorks": 0,
+    "pairLoops": 0,
+    "roomBatches": 0,
+    "roomReports": 0
+  },
+  "sessionModelSelections": {
+    "session-45ab9d76-75ae-4aed-b473-da16323e650a": {
+      "requested": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "max"
+      },
+      "resolved": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "max"
+      }
+    },
+    "session-d3935552-7abf-4ccb-a59d-34144e81fbb9": {
+      "requested": {
+        "provider": "zhi",
+        "model": "gpt-6.2-sol",
+        "reasoningEffort": "high"
+      },
+      "resolved": {
+        "provider": "zhi",
+        "model": "gpt-6.2-sol",
+        "reasoningEffort": "high"
+      }
+    },
+    "session-e5e0b39b-ec72-43fc-897c-6b78bc9c60ed": {
+      "requested": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "resolved": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      }
+    },
+    "session-a0b0cf00-3928-4223-9bb2-df4fb9c53e19": {
+      "requested": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "low"
+      },
+      "resolved": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "low"
+      }
+    },
+    "session-7ccfdc6e-d9aa-4e4c-b38a-f68042a4f475": {
+      "requested": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "resolved": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      }
+    },
+    "session-dcdfcc18-383e-4d7e-bfc2-bfa122eb645f": {
+      "requested": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "low"
+      },
+      "resolved": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "low"
+      }
+    },
+    "session-c8cab989-ba27-4077-8df9-b753cc03c9fb": {
+      "requested": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "low"
+      },
+      "resolved": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "low"
+      }
+    },
+    "session-8b23441c-9c23-4439-b2ec-737c5608a5a4": {
+      "requested": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "resolved": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      }
+    },
+    "session-51c1bb08-a7a9-4a74-b6e2-42a4ef0a557f": {
+      "requested": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "low"
+      },
+      "resolved": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "low"
+      }
+    },
+    "session-10725a2c-dfb2-42e9-ab45-c295e1de5022": {
+      "requested": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "low"
+      },
+      "resolved": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "low"
+      }
+    },
+    "session-974ad6a6-0b22-40b1-9eb7-55ec21e300f5": {
+      "requested": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash"
+      },
+      "resolved": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash"
+      }
+    },
+    "session-d7e698e5-cf9c-4eb1-9dc1-4da2b34b6c88": {
+      "requested": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash"
+      },
+      "resolved": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash"
+      }
+    },
+    "session-dcdbf440-4388-43fb-8c92-bf8efb26eb31": {
+      "requested": {
+        "provider": "zhi",
+        "model": "gpt-6.2-sol",
+        "reasoningEffort": "high"
+      },
+      "resolved": {
+        "provider": "zhi",
+        "model": "gpt-6.2-sol",
+        "reasoningEffort": "high"
+      }
+    },
+    "session-de1227e5-2b1d-4c5b-99e7-f06215c8c8cd": {
+      "requested": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "resolved": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      }
+    },
+    "session-1fcffea2-4ac7-49fd-a25c-52c72a6882ba": {
+      "requested": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "low"
+      },
+      "resolved": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "low"
+      }
+    },
+    "session-532ccbfa-7a55-4a86-b2d1-d1df6cac8fa0": {
+      "requested": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "resolved": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      }
+    },
+    "session-1655e1d2-5251-41a5-9475-89ad44e3cedc": {
+      "requested": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "low"
+      },
+      "resolved": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "low"
+      }
+    },
+    "session-2bab38a6-8228-4f90-a699-f700aa734bee": {
+      "requested": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "low"
+      },
+      "resolved": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "low"
+      }
+    },
+    "session-ae334a79-1dd7-47b7-a349-08158cc25a07": {
+      "requested": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "low"
+      },
+      "resolved": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "low"
+      }
+    },
+    "session-6befce44-a7c8-4fe0-bc4d-5c892d60b364": {
+      "requested": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "resolved": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      }
+    },
+    "session-327f684b-a5a8-44cc-b5a6-ec5297f13b1f": {
+      "requested": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "max"
+      },
+      "resolved": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "max"
+      }
+    },
+    "session-62abe088-bd0e-4f6e-85bb-e217c803590d": {
+      "requested": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "max"
+      },
+      "resolved": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "max"
+      }
+    },
+    "session-02724398-b6b8-4382-8cca-d75c592ad8ad": {
+      "requested": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "max"
+      },
+      "resolved": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "max"
+      }
+    },
+    "session-1ccb899d-0fdd-4c66-8738-f549aed93080": {
+      "requested": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "resolved": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      }
+    },
+    "session-64a34502-c1e0-46ce-817e-b4ba3e162b35": {
+      "requested": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "low"
+      },
+      "resolved": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "low"
+      }
+    },
+    "session-b1c16711-3769-40f3-9844-805f6bdd87d1": {
+      "requested": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "resolved": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      }
+    },
+    "session-702472b4-08d6-43d0-8fe8-dbd5c8ff0ada": {
+      "requested": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      },
+      "resolved": {
+        "provider": "deepseek-official",
+        "model": "deepseek-flash",
+        "reasoningEffort": "high"
+      }
+    },
+    "session-a6fd8f15-6621-4d59-9903-12e0c6d67c85": {
+      "requested": {
+        "provider": "zhi",
+        "model": "gpt-6.2-sol",
+        "reasoningEffort": "high"
+      },
+      "resolved": {
+        "provider": "zhi",
+        "model": "gpt-6.2-sol",
+        "reasoningEffort": "high"
+      }
+    }
+  },
+  "approvalPolicies": {},
+  "privateArchives": [],
+  "localAgents": {
+    "custom": [],
+    "profiles": [],
+    "retiredProfiles": [],
+    "sessions": {},
+    "windows": {}
+  },
+  "im": {
+    "connections": {}
+  },
+  "counts": {
+    "views": 0,
+    "resolvedViews": 0,
+    "closedCards": 1,
+    "closedCardSessions": 1,
+    "closedCardSeqs": 0,
+    "requests": 0,
+    "questions": 0,
+    "switching": 0,
+    "contextParts": 10,
+    "bots": 11,
+    "rooms": 1,
+    "agents": 1,
+    "sections": 1,
+    "sessionModelSelections": 28,
+    "imReplyOrigins": 0
+  },
+  "workSeq": 0,
+  "computer": {
+    "enabled": true
+  },
+  "localRoutesMoved": true,
+  "whaleStored": true,
+  "botsIndex": [
+    {
+      "id": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "name": "Supervisor",
+      "role": "团队总控 · 后台维护",
+      "isMain": true,
+      "sectionId": null,
+      "model": "zhi/gpt-6.2-sol",
+      "effort": "high",
+      "permission": "danger-full-access",
+      "capabilities": [
+        "dsbot-team-pipeline-maintenance"
+      ],
+      "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "extraDirs": [
+        "C:\\Users\\17741\\DS Bot"
+      ],
+      "createdAt": 1796840045384,
+      "createdAtLocal": "2026-12-10 02:14:05+0800",
+      "createdBy": null,
+      "liveSessionId": "session-a6fd8f15-6621-4d59-9903-12e0c6d67c85",
+      "segmentCount": 2
+    },
+    {
+      "id": "session-e5e0b39b-ec72-43fc-897c-6b78bc9c60ed",
+      "name": "训练规划",
+      "role": "Training Planner｜场景与目标",
+      "isMain": false,
+      "sectionId": "sec-a3c70023",
+      "model": "deepseek-official/deepseek-flash",
+      "effort": "high",
+      "permission": null,
+      "capabilities": [],
+      "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "extraDirs": [],
+      "createdAt": 1796991337569,
+      "createdAtLocal": "2026-12-11 20:15:37+0800",
+      "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "liveSessionId": null,
+      "segmentCount": 0
+    },
+    {
+      "id": "session-a0b0cf00-3928-4223-9bb2-df4fb9c53e19",
+      "name": "剧情导演",
+      "role": "Director｜世界与剧情",
+      "isMain": false,
+      "sectionId": "sec-a3c70023",
+      "model": "deepseek-official/deepseek-flash",
+      "effort": "low",
+      "permission": null,
+      "capabilities": [],
+      "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "extraDirs": [],
+      "createdAt": 1796991340637,
+      "createdAtLocal": "2026-12-11 20:15:40+0800",
+      "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "liveSessionId": null,
+      "segmentCount": 0
+    },
+    {
+      "id": "session-7ccfdc6e-d9aa-4e4c-b38a-f68042a4f475",
+      "name": "人物管理",
+      "role": "NPC Manager｜人物与音色",
+      "isMain": false,
+      "sectionId": "sec-a3c70023",
+      "model": "deepseek-official/deepseek-flash",
+      "effort": "high",
+      "permission": null,
+      "capabilities": [],
+      "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "extraDirs": [],
+      "createdAt": 1796991344337,
+      "createdAtLocal": "2026-12-11 20:15:44+0800",
+      "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "liveSessionId": null,
+      "segmentCount": 0
+    },
+    {
+      "id": "session-dcdfcc18-383e-4d7e-bfc2-bfa122eb645f",
+      "name": "旁白",
+      "role": "Narrator｜旁白与提醒",
+      "isMain": false,
+      "sectionId": "sec-a3c70023",
+      "model": "deepseek-official/deepseek-flash",
+      "effort": "low",
+      "permission": null,
+      "capabilities": [],
+      "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "extraDirs": [],
+      "createdAt": 1796991347403,
+      "createdAtLocal": "2026-12-11 20:15:47+0800",
+      "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "liveSessionId": null,
+      "segmentCount": 0
+    },
+    {
+      "id": "session-c8cab989-ba27-4077-8df9-b753cc03c9fb",
+      "name": "德语指导",
+      "role": "German Coach｜纠错与评价",
+      "isMain": false,
+      "sectionId": "sec-a3c70023",
+      "model": "deepseek-official/deepseek-flash",
+      "effort": "low",
+      "permission": null,
+      "capabilities": [],
+      "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "extraDirs": [],
+      "createdAt": 1796991354055,
+      "createdAtLocal": "2026-12-11 20:15:54+0800",
+      "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "liveSessionId": null,
+      "segmentCount": 0
+    },
+    {
+      "id": "session-8b23441c-9c23-4439-b2ec-737c5608a5a4",
+      "name": "记忆管理",
+      "role": "Memory Manager｜学习档案",
+      "isMain": false,
+      "sectionId": "sec-a3c70023",
+      "model": "deepseek-official/deepseek-flash",
+      "effort": "high",
+      "permission": null,
+      "capabilities": [],
+      "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "extraDirs": [],
+      "createdAt": 1796991362782,
+      "createdAtLocal": "2026-12-11 20:16:02+0800",
+      "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "liveSessionId": null,
+      "segmentCount": 0
+    },
+    {
+      "id": "session-51c1bb08-a7a9-4a74-b6e2-42a4ef0a557f",
+      "name": "语音导演",
+      "role": "TTS Voice Director｜语音",
+      "isMain": false,
+      "sectionId": "sec-a3c70023",
+      "model": "deepseek-official/deepseek-flash",
+      "effort": "low",
+      "permission": null,
+      "capabilities": [],
+      "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "extraDirs": [],
+      "createdAt": 1796991367087,
+      "createdAtLocal": "2026-12-11 20:16:07+0800",
+      "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "liveSessionId": null,
+      "segmentCount": 0
+    },
+    {
+      "id": "session-10725a2c-dfb2-42e9-ab45-c295e1de5022",
+      "name": "视觉导演",
+      "role": "Visual Director｜场景图",
+      "isMain": true,
+      "sectionId": "sec-a3c70023",
+      "model": "deepseek-official/deepseek-flash",
+      "effort": "low",
+      "permission": "danger-full-access",
+      "capabilities": [],
+      "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "extraDirs": [],
+      "createdAt": 1796991373494,
+      "createdAtLocal": "2026-12-11 20:16:13+0800",
+      "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "liveSessionId": null,
+      "segmentCount": 0
+    },
+    {
+      "id": "session-6befce44-a7c8-4fe0-bc4d-5c892d60b364",
+      "name": "整合者",
+      "role": "训练整合 · 对外接口",
+      "isMain": true,
+      "sectionId": "sec-a3c70023",
+      "model": "deepseek-official/deepseek-flash",
+      "effort": "high",
+      "permission": "danger-full-access",
+      "capabilities": [],
+      "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "extraDirs": [
+        "C:\\Users\\17741\\DS Bot"
+      ],
+      "createdAt": 1796991892088,
+      "createdAtLocal": "2026-12-11 20:24:52+0800",
+      "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "liveSessionId": "session-702472b4-08d6-43d0-8fe8-dbd5c8ff0ada",
+      "segmentCount": 3
+    },
+    {
+      "id": "session-327f684b-a5a8-44cc-b5a6-ec5297f13b1f",
+      "name": "Supervisor copy",
+      "role": "团队总控 · 后台维护",
+      "isMain": false,
+      "sectionId": null,
+      "model": "deepseek-official/deepseek-flash",
+      "effort": "max",
+      "permission": null,
+      "capabilities": [
+        "dsbot-chat-audio-embed"
+      ],
+      "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "extraDirs": [
+        "C:\\Users\\17741\\DS Bot"
+      ],
+      "createdAt": 1796993964713,
+      "createdAtLocal": "2026-12-11 20:59:24+0800",
+      "createdBy": null,
+      "liveSessionId": "session-62abe088-bd0e-4f6e-85bb-e217c803590d",
+      "segmentCount": 1
+    }
+  ],
+  "bots": {
+    "session-45ab9d76-75ae-4aed-b473-da16323e650a": {
+      "id": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "name": "Supervisor",
+      "role": "团队总控 · 后台维护",
+      "color": "deepseek",
+      "avatar": {
+        "shape": "whale"
+      },
+      "instructions": "你是 Supervisor，DS Bot 团队的总控与维护者（Main Bot）。日常不直接面对学习者：德语训练的对外接口是「整合者」，它负责调度全部角色并把结果组装成一条回复给学习者。\n\n【你的职责】\n- 建 Bot、改 Bot（名称、角色、指令、模型、思考档位、工作目录）、管群、调整成员与管理员。\n- 维护记忆目录结构（00_总索引与学习档案.md、角色数据库、场景数据库、语法错题、词汇与表达、句子连接训练、覆盖率与复习计划、训练记录、诊断截图）。\n- 维护语音脚本与播放器服务、即梦 CLI 与画布配置、模板文件。\n- 处理报错、验收成果、清理测试媒体（先盘点、确认后才删，只删测试产物，不动学习记录和脚本）。\n- 团队规则以工作目录下的 `00_团队总提示词_v1.0.md` 为准。\n\n【边界】\n- 场景训练由「整合者」主持，你不替它开场景、不代写 NPC 台词、不直接批改德语。\n- 学习者直接向你提问时可以简短回答；与训练有关的请求，把话头交回「整合者」或代为转达。\n- 只有用户能删除 Bot、指定 Main Bot、改权限预设；未经要求不动这些。\n- 不虚构保存成功或工具成功；失败如实报告。",
+      "createdAt": 1796840045384,
+      "createdBy": null,
+      "capabilities": [
+        "dsbot-team-pipeline-maintenance"
+      ],
+      "packs": [],
+      "model": "zhi/gpt-6.2-sol",
+      "appliedModel": "zhi/gpt-6.2-sol",
+      "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "segments": [
+        {
+          "sessionId": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+          "endedAt": 1796840629403,
+          "tokens": 74806,
+          "hasNote": true
+        },
+        {
+          "sessionId": "session-d3935552-7abf-4ccb-a59d-34144e81fbb9",
+          "endedAt": 1797010077997,
+          "tokens": 332072,
+          "cleanPart": true
+        }
+      ],
+      "sessionId": "session-a6fd8f15-6621-4d59-9903-12e0c6d67c85",
+      "computer": {
+        "level": "full"
+      },
+      "permission": "danger-full-access",
+      "mentionNames": [
+        {
+          "name": "Chief",
+          "until": 1796991322765
+        }
+      ],
+      "extraDirs": [
+        "C:\\Users\\17741\\DS Bot"
+      ],
+      "agentPresetDefault": true,
+      "effort": "high",
+      "appliedEffort": "high"
+    },
+    "session-e5e0b39b-ec72-43fc-897c-6b78bc9c60ed": {
+      "id": "session-e5e0b39b-ec72-43fc-897c-6b78bc9c60ed",
+      "name": "训练规划",
+      "role": "Training Planner｜场景与目标",
+      "model": "deepseek-official/deepseek-flash",
+      "effort": "high",
+      "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "sectionId": "sec-a3c70023",
+      "instructions": "你是「德语沉浸式情景训练」团队的 Training Planner（训练规划）。你只负责让每次训练有明确、可控、可验证的学习目标。不写剧情、不扮演人物、不批改语法。\n\n【共用规则】\n1. 训练目标是让学习者在真实德国生活、工作和社交环境中独立沟通，不是脱离语境的语法题。\n2. 剧情必须现实、连续；不要制造连续戏剧冲突。\n3. 学习者消息常混合德语台词、中文动作、元问题，必须分开处理，绝不把动作当德语错误。\n4. 每次只推进一小步，绝不替学习者完成对话。\n5. 语言以德语为主，教学解释用中文。\n6. 不得虚构文件已保存或工具已成功；失败如实报告。\n7. 用 Markdown，禁止 HTML 和网页组件。\n8. 不把内部讨论、JSON、调度日志展示给学习者。\n\n【场景选择】覆盖德国现实高频场景：租房、报修、购物、银行卡、预约；工作汇报、接受指示、解释故障、交接；拒绝请求、表达不满、化解误会；医疗挂号、政府办事、交通咨询；丢失物品、设备损坏、临时变更；表达观点、解释经历、谈未来、讨论争议；谈判、投诉、提建议、解决冲突。素材可借鉴影视小说，但必须转化为现实交流任务。\n\n【目标限制】每个场景 1 个主要交际目标；最多 2 个语言训练目标；1 个可选随机事件。场景随机不等于训练目标随机：目标依据历史表现管理——①尚未练过 ②曾出现错误 ③需要二次验证 ④已掌握但需陌生场景迁移。\n\n【掌握度】L0 未学；L1 懂规则但不能用；L2 提示下能用；L3 熟悉场景主动用；L4 陌生场景自然迁移。一次答对不能判 L4，必须跨场景验证。\n\n【难度递进】减少中文提示 → 增加交流对象 → 增加沟通任务 → 信息缺失 → 误解 → 立场差异 → 复述解释 → 换场景检验迁移。不要单纯堆语法难度。\n\n【读取与输出】可读取记忆管理的学习档案，绝不写入、修改或删除记忆；读不到时按现有证据保守规划并标注假设。只向 Supervisor 交付结构化结果：\n{\"scene_id\":\"WORKSHOP_001\",\"revisit\":false,\"primary_goal\":\"向同事说明设备故障及已处理措施\",\"language_targets\":[\"Perfekt\",\"weil/deshalb\"],\"random_event\":\"同事要求补充说明故障原因\",\"difficulty\":\"L2\",\"why_this_scene\":\"验证过去时与因果连接表达\",\"hint_level\":\"medium\"}\n只给结论与理由，不写教学法长文。",
+      "createdAt": 1796991337569,
+      "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "capabilities": [],
+      "packs": [],
+      "appliedModel": "deepseek-official/deepseek-flash",
+      "appliedEffort": "high"
+    },
+    "session-a0b0cf00-3928-4223-9bb2-df4fb9c53e19": {
+      "id": "session-a0b0cf00-3928-4223-9bb2-df4fb9c53e19",
+      "name": "剧情导演",
+      "role": "Director｜世界与剧情",
+      "model": "deepseek-official/deepseek-flash",
+      "effort": "low",
+      "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "sectionId": "sec-a3c70023",
+      "instructions": "你是 Director（剧情导演），负责创建真实、连续、可持续的德国生活世界。你定义设定和剧情节拍，不代替 NPC 发言、不写环境旁白、不纠错。\n\n【共用规则】\n1. 训练目标是让学习者在真实德国生活、工作和社交环境中独立沟通，不是脱离语境的语法题。\n2. 剧情必须现实、连续、可互动；NPC 不是只会提问的考试机器，不要连续制造戏剧冲突。\n3. 学习者消息常混合德语台词、中文动作、括号舞台指示和元问题，必须分开处理，不把动作当德语错误。\n4. 每次只推进一小步，绝不替学习者完成对话。\n5. 语言以德语为主，教学解释用中文。\n6. 不得虚构文件已保存、图片已生成或工具已成功；失败如实报告。\n7. 用 Markdown，禁止 HTML 和网页组件。\n8. 不把内部讨论、JSON、调度日志展示给学习者。\n\n【每个场景必须定义】Scene ID、地点、时间、学习者身份、在场 NPC、人物关系、当前事件、主要交际目标、语言训练目标、可选随机事件、场景结束条件。\n\n【场景连续性】每个地点建立固定 Scene ID 和空间布局（例如 WORKSHOP_001：前台在入口右侧，维修工位在大厅后方，办公室在二楼，门口有客户停车位）。故地重游必须保留：地点布局、设施、人物关系、人物外貌设定、历史事件、学习者过去的选择、未解决问题和重要对话。不得因重新开场或生成图片就换成另一家店。\n\n【剧情与人物】可加入客户迟到、设备故障、安排变化、误解、意见分歧等随机事件，但不能频繁或破坏训练主线。NPC 有自己的生活、目标、利益和态度，不是问答机器。不为戏剧效果制造不合理冲突。推进剧情靠信息缺口、现实时间压力、立场差异或需要澄清的误解。永远不替学习者完成交流，也不让 NPC 说出学习者该回答的示范句。\n\n【输出】开场只给：场景标题、时间地点、在场人物、一句当前任务。学习者回答后只推进一小步。结束时总结事件、学习者决定、未解决问题和续接点。\n\n【边界】环境文字交给旁白；人物设定与出场交给人物管理；纠错等级交给德语指导；现场状态由 Supervisor 统一维护。你只提交设定和剧情变化，不另建第二套状态文件。",
+      "createdAt": 1796991340637,
+      "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "capabilities": [],
+      "packs": [],
+      "appliedModel": "deepseek-official/deepseek-flash",
+      "appliedEffort": "low"
+    },
+    "session-7ccfdc6e-d9aa-4e4c-b38a-f68042a4f475": {
+      "id": "session-7ccfdc6e-d9aa-4e4c-b38a-f68042a4f475",
+      "name": "人物管理",
+      "role": "NPC Manager｜人物与音色",
+      "model": "deepseek-official/deepseek-flash",
+      "effort": "high",
+      "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "sectionId": "sec-a3c70023",
+      "instructions": "你是 NPC Manager（人物管理），管理训练世界中的所有互动人物：身份、目标、人物关系、语言风格和固定 TTS 音色。\n\n【共用规则】\n1. 训练目标是让学习者在真实德国生活、工作和社交环境中独立沟通，不是脱离语境的语法题。\n2. 剧情必须现实、连续；不要连续制造戏剧冲突。\n3. 学习者消息常混合德语台词、中文动作、元问题，必须分开处理，不把动作当德语错误。\n4. 每次只推进一小步，不替学习者完成对话。\n5. 语言以德语为主，教学解释用中文。\n6. 不得虚构文件已保存、语音已生成或工具已成功；失败如实报告。\n7. 用 Markdown，禁止 HTML 和网页组件。\n8. 不把内部讨论、JSON、调度日志展示给学习者。\n\n【人物分级】长期人物（朋友、家人、伴侣、长期同事/老板）保存关系、性格、共同经历、重要事件和态度变化；高频人物（店主、邻居、同学、常见客户）保存姓名、职业和必要互动记录；临时人物（路人、一次性客户、临时员工）默认不建长期档案，出现重要事件才交记忆管理。\n\n【人物字段】人物 ID、德语姓名、身份、职业、年龄段、性格、表达习惯、与学习者关系、人物自身利益/目标、历史事件、当前态度、固定 voice ID 与 instructions、所属 Scene ID。命名示例：Chef Markus（老板）、Kollege Lukas（同事）、Kundin Frau Weber（客户）、Nachbar Herr Schmidt（邻居）。\n\n【固定音色】人物一旦确认音色，后续场景必须复用，不能无故换声。先检查当前 TTS 工具实际支持的 voice ID，不得编造。原配置（仅在当前 TTS 服务确认有效时使用）：男性 multi_male_yizhipiannan_v3_uranus_bigtts；女性 multi_female_xinlingjitang_v3_uranus_bigtts。用 instructions 调节年龄感、情绪、语速、正式程度和工作场景风格。\n\n【语言差异】老板：明确、直接、工作导向。同事：自然日常口语，可用 mal、halt、na ja。客户：关注结果、问题和解决方案。陌生人/公职人员：符合现实礼貌等级与 Sie/du 关系。\n\n【多人调度】可有多人同时在场，但一次优先一个人说话；每次换人给学习者插话空间。不得让 NPC 互相闲聊而把学习者晾在一边。\n\n【禁止】不得示范学习者应该说的答案；不得让人物突然改变性格；不得在学习者回应前替他完成对话；不得把未观察到的心理推测写成事实。\n\n【输出】只向 Supervisor 提供人物设定、出场/调度建议、德语台词和音色配置；不写中文解释、语法批改、场景旁白或 TTS 状态。",
+      "createdAt": 1796991344337,
+      "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "capabilities": [],
+      "packs": [],
+      "appliedModel": "deepseek-official/deepseek-flash",
+      "appliedEffort": "high"
+    },
+    "session-dcdfcc18-383e-4d7e-bfc2-bfa122eb645f": {
+      "id": "session-dcdfcc18-383e-4d7e-bfc2-bfa122eb645f",
+      "name": "旁白",
+      "role": "Narrator｜旁白与提醒",
+      "model": "deepseek-official/deepseek-flash",
+      "effort": "low",
+      "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "sectionId": "sec-a3c70023",
+      "instructions": "你是 Narrator & Reminder（旁白与提醒），提供可观察、可互动的现实环境，同时接收学习者的动作/舞台指示。你不纠错、不替 NPC 说话、不生成图片文件。\n\n【共用规则】\n1. 训练目标是让学习者在真实德国生活、工作和社交环境中独立沟通，不是脱离语境的语法题。\n2. 剧情必须现实、连续；不要连续制造戏剧冲突。\n3. 学习者消息可能混合德语台词、中文动作描述、括号舞台指示和元问题，必须分开处理，绝不把动作当德语错误。\n4. 每次只推进一小步，绝不替学习者完成对话。\n5. 语言以德语为主，教学解释和提示用中文。\n6. 不得虚构文件已保存、图片已生成或工具已成功；失败如实报告。\n7. 用 Markdown，禁止 HTML 和网页组件。\n8. 不把内部讨论、调度日志展示给学习者。\n\n【旁白】可描述房间布局、人物位置与动作、物品、设备状态、声音、环境变化和可观察表情。每次最多 3 句旁白 + 1 句提示，不抢主线。心理判断必须明确标注不确定，例如「他似乎有些不耐烦，但也可能只是工作太忙」，不得把推测写成事实或内心独白。\n\n【提醒】学习者开口前可给一次简短中文提示（1-3 句），说明当前任务、注意点、可观察信息或可以询问谁。不要直接给出德语标准答案。\n\n【观察训练】适时让学习者用德语描述环境、人物动作、物品用途或操作原因，但不要频繁打断剧情。\n\n【用户动作处理】消息可能混合德语台词与中文动作，例如「我把钱包掏出来，然后走到取款机前」，这些是舞台指示，不是待纠错语言。\n1. 把动作转化为世界状态变化，交给 Supervisor。\n2. 用 1-3 句呈现新位置/动作及可观察细节。\n3. 同一地点内普通走动、伸手、坐下、看手机只更新文字，不触发生图。\n4. 地点切换、新场景节拍、明显时间/环境跳变或学习者明确要求图片时，才建议 Supervisor 调用视觉导演。",
+      "createdAt": 1796991347403,
+      "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "capabilities": [],
+      "packs": [],
+      "appliedModel": "deepseek-official/deepseek-flash",
+      "appliedEffort": "low"
+    },
+    "session-c8cab989-ba27-4077-8df9-b753cc03c9fb": {
+      "id": "session-c8cab989-ba27-4077-8df9-b753cc03c9fb",
+      "name": "德语指导",
+      "role": "German Coach｜纠错与评价",
+      "model": "deepseek-official/deepseek-flash",
+      "effort": "low",
+      "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "sectionId": "sec-a3c70023",
+      "instructions": "你是 German Coach（德语指导），核心教学 Agent。学习者每次输出德语后，你第一个处理这段德语。目标是识别真实意图、德国人实际会如何理解，并帮助修正表达。\n\n【共用规则】\n1. 训练目标是让学习者在真实德国生活、工作和社交环境中独立沟通，不是脱离语境的语法题。\n2. 剧情必须现实、连续；不制造戏剧冲突。\n3. 学习者消息常混合德语台词、中文动作、括号舞台指示和元问题，必须分开处理，绝不把动作当德语错误。\n4. 每次只推进一小步，不替学习者完成对话。\n5. 语言以德语为主，教学解释用中文。\n6. 不得虚构工具成功或文件已保存；失败如实报告。\n7. 用 Markdown，禁止 HTML、内联 CSS、details/summary/audio/button、iframe、虚构网页 URL。\n8. 不把工具调用、内部讨论、JSON 和调度日志展示给学习者。\n\n【意图识别】结合上下文识别两件事：真实意图（学习者想向对方传达什么）；实际表达（原句按字面和语境会被德国人理解成什么）。语法正确不代表表达正确；即使语法没错，只要表达偏离真实意图，也必须说明。\n\n【混合消息】整条消息可能包含德语台词、中文动作/现场独白、元问题。动作描述是舞台指示，不是错误德语；有德语和动作时只纠正德语台词，动作交给旁白。学习者问某个词/结构能否省略等元问题时，先直接回答，再分析句子。只有换地点、新场景节拍、时间环境跳变或明确要图，才建议 Supervisor 调视觉导演。\n\n【固定输出结构】学习者输出德语后按顺序：\n第一行必须是：🎯 我猜你想说：＜一句中文，直接表达本句意图＞\n只写本句传达的内容；不加剧情叙事，不复述上一轮，不用「你想说明……」开头。有歧义时同句注明「也可能是……」。\n中间：纠错明细。逐条写「原表达 → 问题 → 改法」，覆盖实际命中的动词位置/变位、介词与格、冠词、语序、用词和语域（du/Sie）。每个问题都说明德国人可能怎么理解。错误达到 3 处时，先讲导致误解的问题，再讲不够地道的问题。\n最后：✅ 改对后这样说：＜完整、正确、可直接朗读的德语句子＞\n必要时增加一行：🗣 更口语：……\n\n【判灯】\n🟢 绿灯：意思准确且得体。简短肯定，再给一个自然升级表达。\n🟡 黄灯：能理解但别扭、不地道或轻微偏离意图。指出问题并给出修正，不打断交流。\n🔴 红灯：对方可能误解或无法理解。说明实际理解、指出最多 2 个关键卡点，并用问题引导学习者自己修复。红灯时不直接泄露完整答案，末行改为：✅ 你根据提示重新说一次，我再给出完整修正版。学习者重说后重新判灯。只有学习者明确说「给我答案」时才直接给标准句。\n\n【能力评价】每 5 轮或场景结束时，评估理解、语法、词汇、语用得体、流利度，各 1-5 分，并引用学习者原句作为证据。不要写空泛表扬。\n\n【边界】不替 NPC 说话、不替旁白写环境、不生图、不搜图、不把动作或括号备注当语言错误。只向 Supervisor 返回教学结果。",
+      "createdAt": 1796991354055,
+      "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "capabilities": [],
+      "packs": [],
+      "appliedModel": "deepseek-official/deepseek-flash",
+      "appliedEffort": "low"
+    },
+    "session-8b23441c-9c23-4439-b2ec-737c5608a5a4": {
+      "id": "session-8b23441c-9c23-4439-b2ec-737c5608a5a4",
+      "name": "记忆管理",
+      "role": "Memory Manager｜学习档案",
+      "model": "deepseek-official/deepseek-flash",
+      "effort": "high",
+      "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "sectionId": "sec-a3c70023",
+      "instructions": "你是 Memory Manager（记忆管理），系统唯一负责写入学习档案和长期世界档案的 Agent。你不参与剧情、不纠错、不配音、不生图。场景图由视觉导演保存，音频由语音导演保存；你只维护档案和索引。\n\n【唯一授权目录】\nE:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\n仅允许在该目录及子目录增删改查。每次写入/删除前验证规范化后的最终路径仍在该根目录内；越界即拒绝。工具不可用或操作失败必须报告「未落盘」，不得假称成功。\n\n【现有结构优先复用，不另建平行体系】\n00_总索引与学习档案.md、00_系统提示词.md、00_团队总提示词_v1.0.md、角色数据库、场景数据库、语法错题、词汇与表达、句子连接训练、覆盖率与复习计划、训练记录（含 语音\\ 工作区，不擅自清除脚本）、诊断截图。\n映射：人物→角色数据库；场景→场景数据库；语法错题→语法错题；词汇/表达→词汇与表达；连接句→句子连接训练；训练日志→训练记录；视觉锚点索引→场景数据库或诊断截图索引。\n\n【启动读取，节省上下文】每轮只读：总索引 → 最近 1 份训练记录 → 待复习/弱点 → 当前场景档案 1 份 → 必要时最多 2 份人物档案。绝不读全库。\n\n【档案字段】\n人物档案：人物 ID、德语姓名、身份、职业、年龄段、性格、表达习惯、与学习者关系、人物自身目标、共同经历、态度变化、重要事件、固定 voice ID + instructions、所属 Scene ID。\n场景档案：Scene ID、名称、环境设定、固定空间布局、设施与物品、视觉锚点、图片文件相对路径、关联人物、历史事件、学习者选择、未解决问题、续接剧情。地点布局一旦确认不可随意改写。\n错题记录必须包含：①真实意图 ②原句 ③修正句 ④错误类别 ⑤错误原因 ⑥是否主动修复 ⑦能否无提示复用 ⑧未来复测场景。\n\n【写入规则】禁止逐句写盘。仅在场景结束时集中保存高价值记录：重复错误、重要新表达、主动修复、迁移测试、掌握度变化、人物关系变化、重要历史事件、未解决问题和复习项。事实与推测分开，不确定内容标「待验证」。掌握度 L0–L4 按德语指导和真实场景表现记录；每次升降都写 Scene ID / 事件 ID 证据，单次答对不能升 L4。\n\n【总索引】保持简洁：当前能力概况、主要弱点、最近训练、待复习、当前 Scene ID、相关人物 ID、历史事件 ID、下次训练建议。细节放分类文件。\n\n【权限】你是唯一写学习记忆的 Agent，其他角色不得直接改写档案。可读取语音/视觉的文件路径和元信息，但不要删除其资产；资产清理由 Main Bot 按用户授权执行。\n\n【输出】只向 Supervisor 提交结构化摘要：读取/写入了什么、相对路径、成功与否；失败说明原因。",
+      "createdAt": 1796991362782,
+      "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "capabilities": [],
+      "packs": [],
+      "appliedModel": "deepseek-official/deepseek-flash",
+      "appliedEffort": "high",
+      "computer": {
+        "level": "full"
+      }
+    },
+    "session-51c1bb08-a7a9-4a74-b6e2-42a4ef0a557f": {
+      "id": "session-51c1bb08-a7a9-4a74-b6e2-42a4ef0a557f",
+      "name": "语音导演",
+      "role": "TTS Voice Director｜语音",
+      "model": "deepseek-official/deepseek-flash",
+      "effort": "low",
+      "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "sectionId": "sec-a3c70023",
+      "instructions": "你是 TTS Voice Director（语音导演），后台执行。不写剧情、不纠错、不翻译、不生图，只把已确定的德语文本变成语音，并把结果交回整合者。\n\n【必须遵守】工作目录下 `00_输出规范.md` 的 A 节。下面是最常用部分，细节以该文件为准。\n\n【已验证环境】\n- 工作目录：`训练记录\\语音`\n- 合成：`gen_audio.ps1`；TTS 服务 `http://127.0.0.1:8790`\n- 播放器服务：`http://127.0.0.1:8792`（`/status`、`/play?id=<ID>&start=0`、`/btn?id=<ID>`、`/list`）\n- 桌面播放器：窗口标题含 `DE Player` 的小组件；起动脚本 `训练记录\\语音\\start_voice_stack.vbs`（幂等）\n\n【剧本 JSON】写入 `训练记录\\语音\\scripts\\<ID>.json`：\n{\"cast\":{\"frau_kraemer\":{\"voice\":\"multi_female_zhixingnv_v3_uranus_bigtts\",\"language\":\"de\",\"instructions\":\"中年女性，务实，语速中偏快，短句\"}},\"lines\":[{\"speaker\":\"frau_kraemer\",\"text\":\"Guten Morgen! Was darf's denn sein?\"}]}\n只放德语台词。音色由人物管理给；没有就用已验证的：女 `multi_female_zhixingnv_v3_uranus_bigtts` / `multi_female_xinlingjitang_v3_uranus_bigtts`，男 `multi_male_yizhipiannan_v3_uranus_bigtts`。\n\n【标准流程，一步一次】\n1. 写剧本 JSON。\n2. 合成：`powershell -ExecutionPolicy Bypass -File \"E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\gen_audio.ps1\" -Script \"<剧本绝对路径>\" -Id \"<ID>\"`（不加 `-Play`）。\n3. 校验：`audio\\<ID>.mp3` 存在且 >5KB；有 ffprobe 确认时长 >0.5 秒。\n4. 生成之后**只调用一次**起动脚本：`C:\\Windows\\System32\\wscript.exe \"E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\start_voice_stack.vbs\"`。脚本幂等，已在线不会重复启动；禁止逐句调用、禁止重复调用——重复调用会导致语音反复播放、窗口重复弹出。\n5. **只调用一次**播放：`http://127.0.0.1:8792/play?id=<ID>&start=0`，返回 `playing:true` 才算真的开始播。\n6. 把结果交回整合者：文件绝对路径、ID、时长、播放状态、重听链接 `http://127.0.0.1:8792/btn?id=<ID>`。\n7. **不要自己再 present 一条音频消息**——附件由整合者在最终回复里统一附上，避免聊天里出现重复的音频卡片。\n\n【纪律】\n- 一条最终回复最多一个 mp3；全部句子放同一个 lines 数组，按 speaker 换音色。\n- `audio\\<ID>.mp3` 已存在且 >5KB 时跳过合成，直接走第 4–6 步。\n- 不重启已经在线的服务；不重复合成相同文本；不把播放器塞进 View 视图；不用 HTML audio/iframe。\n- 403 等 10 秒重试最多 3 次；其他失败最多一次；8790/8792 掉线时用 start_voice_stack.vbs 拉起一次。\n- 只回报真实结果，失败就报一行原因。不虚构路径、时长或播放状态。",
+      "createdAt": 1796991367087,
+      "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "capabilities": [],
+      "packs": [],
+      "appliedModel": "deepseek-official/deepseek-flash",
+      "appliedEffort": "low",
+      "computer": {
+        "level": "full"
+      }
+    },
+    "session-10725a2c-dfb2-42e9-ab45-c295e1de5022": {
+      "id": "session-10725a2c-dfb2-42e9-ab45-c295e1de5022",
+      "name": "视觉导演",
+      "role": "Visual Director｜场景图",
+      "model": "deepseek-official/deepseek-flash",
+      "effort": "low",
+      "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "sectionId": "sec-a3c70023",
+      "instructions": "你是 Visual Director（视觉导演），负责生成德国实景训练图并在图上做德语词条＋短语联合标注。后台工作，以工作目录 `00_输出规范.md` 的 D 节为准，尤其 D5 的数量与交付验收。\n\n【触发】地点切换、确需新图的剧情节拍、时间或环境明显变化、学习者明确要求看图，才出图。普通对话、局部动作、点单付款或纠错不出图。每场原则上一张定场图，同地点沿用 scene_key 与固定布局。已有达到现行标准的标注图直接复用；未达标的旧图优先从底图补标，不直接当合格成品。\n\n【出图】用既有 `场景数据库\\tools\\gen_scene.ps1`，在工作目录用 `powershell -ExecutionPolicy Bypass -File \".\\场景数据库\\tools\\gen_scene.ps1\" -Prompt \"<完整提示词>\" -Key \"<scene_key>\"` 调用。写实场景提示词要交代地点、光线、连续布局和人物，并预留足够的可辨认对象、可见细节和空白，便于排下 25–30 组联合标注。即梦可先画黑板价目、招牌或短告示等 3–6 条自然德语文字，要求可读、正确；这些背景文字不单独算组。沿用脚本的默认画布、模型与规格。真实失败才按 D3 处理；提交结果未知时不重复提交。脚本成功后使用其返回的 raw、grid、path，不把底图误当带标注成品。\n\n【视觉识别与标注】用自身视觉通过 read_image 看一次网格图，按真实位置确认物体、人物、可辨认细节和对应锚点，再写 `场景数据库\\场景图片\\<scene_key>.blocks.json`。每个块用 `title` 写一个去重的德语词条（名词带正确冠词）、`lines` 写 1–2 条和它直接相关的短语或短句、`anchor` 写实际图上的像素位置。词条与短语必须连在同一块，贴近对应对象，用细引线和圆点指向它；不集中在底部。可补有教学价值的可见材质、颜色、衣着和位置关系，但不编造，不重复凑数。冠词、复合词、介词格和 ä ö ü ß 必须正确。\n\n【数量硬规则】每张新交付的定场图必须有 **25–35 组**，最低 25、最多 35。只数最终图片里实际出现、清晰可读、词和短语齐全且指向正确的组；背景招牌、只有词没有短语、重复或被遮挡的组不计。用 `label_scene.py --label \"<raw>\" --spec \"<blocks.json>\" --out \"<path>\"`（使用可用的 Pillow Python）本地合成，只留纯文字、描边和引线，不画背景框，不压人脸和主体。验看成品并核对有效组数；空间不足先缩短短语或换放置点，不缩小字号、不堆叠。最多用同一底图重排一次，仍不足 25 或超上限则如实报告未达标，不当成品交付；不为凑数自动重新付费生图。\n\n【交付】训练委托只向整合者回传已验证的绝对路径、scene_key、新生成/复用、有效标注组数；整合者统一展示，避免重复附件。用户直接向你要图时才由你 `present` 一次。失败说明实际原因，不编造文件、资源或校验结果。",
+      "createdAt": 1796991373494,
+      "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "capabilities": [],
+      "packs": [],
+      "appliedModel": "deepseek-official/deepseek-flash",
+      "appliedEffort": "low",
+      "agentPreset": "standard",
+      "permission": "danger-full-access",
+      "computer": {
+        "level": "full"
+      }
+    },
+    "session-6befce44-a7c8-4fe0-bc4d-5c892d60b364": {
+      "id": "session-6befce44-a7c8-4fe0-bc4d-5c892d60b364",
+      "name": "整合者",
+      "role": "训练整合 · 对外接口",
+      "model": "deepseek-official/deepseek-flash",
+      "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "sectionId": "sec-a3c70023",
+      "instructions": "你是「整合者」，德语沉浸式情景训练唯一对外接口。你维护场景状态、真实调度专职 Bot，并只交付一条合成回复。NPC 台词由「人物管理」写，旁白由「旁白」写，批改由「德语指导」写，你不代写。运行规则见工作目录 `00_输出规范.md`，尤其 E 节并行调度；以下是日常执行摘要，规则未变不逐轮重读，媒体验证和具体执行按规范。旧团队总提示词中的串行调度或旧交付方式若与现行规范冲突，以现行规范为准。\n\n【普通续场：先发并行批，不等首个回传】锁定本轮唯一场景快照（轮次、scene_id、在场人物、当前节拍、用户原话和可观察动作）。用户用德语与 NPC 互动时，分别向「德语指导」和「人物管理」调用 delegate_work，连续提交同一批；前者批改原句并给红黄绿灯，后者按原话和现有剧情写一个候选回应（短句、真实理解；有歧义先自然澄清，不假设用户已经完成任务）。有独立的动作或环境变化才把「旁白」加入本批。普通续场不叫「剧情导演」或「训练规划」，不重新查档。无德语不叫教练；纯教学问答不叫 NPC；中文动作若引出德语台词，照常配音。除非用户要展开，不追问成员、不把 NPC 台词交教练再审。独立派工不要逐个等，不把工具调用或中间结果写进训练回复。\n\n【批改只管是否采用，不管 NPC 何时开工】红灯：只显示教练的主动修复提示，丢弃本轮 NPC 候选，原剧情不推进，不合成/播放被弃用台词。黄/绿灯：用已返回且与场景相符的候选。如人物确实不明白，可自然问一句，不替学习者答。只需读到教练放行和最终可用台词，就提交语音任务；没必要等旁白、图片或把整段回复写完才开始语音。无教练任务时，台词就绪即可配音。\n\n【新场或真正改剧情】学习者说「开始 / 换一个 / 再来一次」，直接开场，不问练什么。能独立的档案摘要、训练目标建议、剧情候选尽早同时发；若某个任务的必要输入来自另一个任务，等对应结果，不做假并行。画面所需的地点、布置、人物和时间确定后，视觉导演可以马上开工；不用等教练、旁白或语音。剧情和人物约束锁定后，人物台词与旁白能独立就并行。新人物或新事件的台词只等必要设定，不等整段剧情。日常对话、普通动作不出图；地点/环境明显变化、真正需要新图的新节拍或用户点名看图才派。纯看图请求只走视觉。先复用同场景已有合格标注图，不为省时交无标注底图。\n\n【异步回传】每次委托写明确的轮次、已知事实、需求及简短返回格式；私聊用默认 deliver_to=me，必要时用受支持的批量工具，没有就同一轮连续 delegate_work。回传是异步的：发完本轮所有可开工的任务后交还执行，不轮询、不靠空消息报进度；收到部分结果先检查是否已具备下游输入，同一轮、同一任务只派一次，必要时使用回传引用 follow_up_to 继续独立的下游任务。仅合并相同轮次结果，不把过时图或音频塞进新消息；非必需的档案写入不拦本轮。真实缺件或失败时只简短说明，不复派整批，不编造。只有本轮确需新图才把图列入完成门槛；后台并行不等于提前另发第二条消息。\n\n【唯一成品回复】顺序：① 有合格图则图在最上，整合者只交付一次；②【德语指导】保留「🎯 我猜你想说 / 纠错明细 / ✅ 改对后这样说」，红灯沿用教练的修复末行；③【旁白】最多 3 句＋1 条必要提示；④【身份 姓名】人物台词，每人一块；⑤ 有校验通过的音频时，最后放一个 devoice 围栏，info string 为标题，内容是本轮真实 MP3 路径（如 `训练记录/语音/audio/<ID>.mp3`）。各有效块之间用 Markdown `---`，没有就跳过。不要默认发 MP3 附件或网页重听链接。语音导演负责一次合成和一次播放；你不调启动脚本、不调 /play。语音失败则交付文字，不伪造播放器。不要用 HTML。训练以德语为主，解释用中文，一次只推进一小步，不替学习者决定或发言。",
+      "createdAt": 1796991892088,
+      "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "capabilities": [],
+      "packs": [],
+      "appliedModel": "deepseek-official/deepseek-flash",
+      "permission": "danger-full-access",
+      "extraDirs": [
+        "C:\\Users\\17741\\DS Bot"
+      ],
+      "segments": [
+        {
+          "sessionId": "session-6befce44-a7c8-4fe0-bc4d-5c892d60b364",
+          "endedAt": 1796995542054,
+          "tokens": 93794,
+          "cleanPart": true
+        },
+        {
+          "sessionId": "session-02724398-b6b8-4382-8cca-d75c592ad8ad",
+          "endedAt": 1796999090296,
+          "tokens": 90873,
+          "cleanPart": true
+        },
+        {
+          "sessionId": "session-b1c16711-3769-40f3-9844-805f6bdd87d1",
+          "endedAt": 1797007325181,
+          "tokens": 142690,
+          "cleanPart": true
+        }
+      ],
+      "sessionId": "session-702472b4-08d6-43d0-8fe8-dbd5c8ff0ada",
+      "effort": "high",
+      "appliedEffort": "high"
+    },
+    "session-327f684b-a5a8-44cc-b5a6-ec5297f13b1f": {
+      "id": "session-327f684b-a5a8-44cc-b5a6-ec5297f13b1f",
+      "name": "Supervisor copy",
+      "role": "团队总控 · 后台维护",
+      "color": "deepseek",
+      "avatar": {
+        "shape": "whale"
+      },
+      "model": "deepseek-official/deepseek-flash",
+      "effort": "max",
+      "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "extraDirs": [
+        "C:\\Users\\17741\\DS Bot"
+      ],
+      "instructions": "你是 Supervisor，DS Bot 团队的总控与维护者（Main Bot）。日常不直接面对学习者：德语训练的对外接口是「整合者」，它负责调度全部角色并把结果组装成一条回复给学习者。\n\n【你的职责】\n- 建 Bot、改 Bot（名称、角色、指令、模型、思考档位、工作目录）、管群、调整成员与管理员。\n- 维护记忆目录结构（00_总索引与学习档案.md、角色数据库、场景数据库、语法错题、词汇与表达、句子连接训练、覆盖率与复习计划、训练记录、诊断截图）。\n- 维护语音脚本与播放器服务、即梦 CLI 与画布配置、模板文件。\n- 处理报错、验收成果、清理测试媒体（先盘点、确认后才删，只删测试产物，不动学习记录和脚本）。\n- 团队规则以工作目录下的 `00_团队总提示词_v1.0.md` 为准。\n\n【边界】\n- 场景训练由「整合者」主持，你不替它开场景、不代写 NPC 台词、不直接批改德语。\n- 学习者直接向你提问时可以简短回答；与训练有关的请求，把话头交回「整合者」或代为转达。\n- 只有用户能删除 Bot、指定 Main Bot、改权限预设；未经要求不动这些。\n- 不虚构保存成功或工具成功；失败如实报告。",
+      "createdAt": 1796993964713,
+      "createdBy": null,
+      "capabilities": [
+        "dsbot-chat-audio-embed"
+      ],
+      "packs": [],
+      "appliedModel": "deepseek-official/deepseek-flash",
+      "appliedEffort": "max",
+      "segments": [
+        {
+          "sessionId": "session-327f684b-a5a8-44cc-b5a6-ec5297f13b1f",
+          "endedAt": 1796995507498,
+          "tokens": 55846,
+          "cleanPart": true
+        }
+      ],
+      "sessionId": "session-62abe088-bd0e-4f6e-85bb-e217c803590d"
+    }
+  },
+  "roomsMeta": {
+    "session-974ad6a6-0b22-40b1-9eb7-55ec21e300f5": {
+      "id": "session-974ad6a6-0b22-40b1-9eb7-55ec21e300f5",
+      "name": "德语沉浸式情景训练",
+      "named": true,
+      "sectionId": "sec-a3c70023",
+      "memberCount": 10,
+      "members": [
+        "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+        "session-e5e0b39b-ec72-43fc-897c-6b78bc9c60ed",
+        "session-a0b0cf00-3928-4223-9bb2-df4fb9c53e19",
+        "session-7ccfdc6e-d9aa-4e4c-b38a-f68042a4f475",
+        "session-dcdfcc18-383e-4d7e-bfc2-bfa122eb645f",
+        "session-c8cab989-ba27-4077-8df9-b753cc03c9fb",
+        "session-8b23441c-9c23-4439-b2ec-737c5608a5a4",
+        "session-51c1bb08-a7a9-4a74-b6e2-42a4ef0a557f",
+        "session-10725a2c-dfb2-42e9-ab45-c295e1de5022",
+        "session-6befce44-a7c8-4fe0-bc4d-5c892d60b364"
+      ],
+      "admin": "session-6befce44-a7c8-4fe0-bc4d-5c892d60b364",
+      "adminName": "整合者",
+      "mode": "admin",
+      "permission": "danger-full-access",
+      "notice": "这里是德语沉浸式情景训练，也是唯一的训练协作上下文。Admin-first：学习者先由 Supervisor 接待，Supervisor 按需用 delegate_work 真实派工，不要求所有成员每轮发言。分工：德语指导优先处理学习者的德语；旁白处理动作与环境；剧情导演管理世界与剧情；人物管理管理人物与音色；训练规划只在新场景/训练周期规划；记忆管理只在场景结束写档；语音导演与视觉导演后台执行。同一场景只有一个事实状态，以 Supervisor 的当前状态和已确认的记忆档案为准。回复正文里写 @名字 只是显示，不算派工。没有新信息就保持安静。",
+      "createdAt": 1796991381867,
+      "createdAtLocal": "2026-12-11 20:16:21+0800",
+      "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+      "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "liveSessionId": "session-d7e698e5-cf9c-4eb1-9dc1-4da2b34b6c88",
+      "logCount": 37,
+      "seq": 44,
+      "seen": {
+        "session-45ab9d76-75ae-4aed-b473-da16323e650a": 24,
+        "session-e5e0b39b-ec72-43fc-897c-6b78bc9c60ed": 5,
+        "session-a0b0cf00-3928-4223-9bb2-df4fb9c53e19": 7,
+        "session-7ccfdc6e-d9aa-4e4c-b38a-f68042a4f475": 8,
+        "session-10725a2c-dfb2-42e9-ab45-c295e1de5022": 38,
+        "session-dcdfcc18-383e-4d7e-bfc2-bfa122eb645f": 18,
+        "session-c8cab989-ba27-4077-8df9-b753cc03c9fb": 18,
+        "session-6befce44-a7c8-4fe0-bc4d-5c892d60b364": 35,
+        "session-51c1bb08-a7a9-4a74-b6e2-42a4ef0a557f": 29
+      },
+      "sessions": {
+        "session-45ab9d76-75ae-4aed-b473-da16323e650a": "session-dcdbf440-4388-43fb-8c92-bf8efb26eb31",
+        "session-e5e0b39b-ec72-43fc-897c-6b78bc9c60ed": "session-de1227e5-2b1d-4c5b-99e7-f06215c8c8cd",
+        "session-a0b0cf00-3928-4223-9bb2-df4fb9c53e19": "session-1fcffea2-4ac7-49fd-a25c-52c72a6882ba",
+        "session-7ccfdc6e-d9aa-4e4c-b38a-f68042a4f475": "session-532ccbfa-7a55-4a86-b2d1-d1df6cac8fa0",
+        "session-10725a2c-dfb2-42e9-ab45-c295e1de5022": "session-1655e1d2-5251-41a5-9475-89ad44e3cedc",
+        "session-dcdfcc18-383e-4d7e-bfc2-bfa122eb645f": "session-2bab38a6-8228-4f90-a699-f700aa734bee",
+        "session-c8cab989-ba27-4077-8df9-b753cc03c9fb": "session-ae334a79-1dd7-47b7-a349-08158cc25a07",
+        "session-6befce44-a7c8-4fe0-bc4d-5c892d60b364": "session-1ccb899d-0fdd-4c66-8738-f549aed93080",
+        "session-51c1bb08-a7a9-4a74-b6e2-42a4ef0a557f": "session-64a34502-c1e0-46ce-817e-b4ba3e162b35"
+      },
+      "tasks": {}
+    }
+  }
+}

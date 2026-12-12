@@ -1,0 +1,1 @@
+{ "meta": { "title": "Chat voice button", "description": "Renders a devoice fence as a play button; clicking sends one audio id to the local voice service and starts playback immediately." } }

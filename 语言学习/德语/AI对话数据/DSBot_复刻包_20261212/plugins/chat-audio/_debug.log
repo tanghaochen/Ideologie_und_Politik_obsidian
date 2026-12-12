@@ -1,0 +1,18 @@
+2026-12-11T16:05:22.939Z 404 训练记录/语音/audio/s02-m18.mp3 roots=0 1ms
+2026-12-11T16:05:52.255Z 404 训练记录/语音/audio/s02-m20.mp3 roots=0 0ms
+2026-12-11T16:05:56.450Z 404 训练记录/语音/audio/s02-m20.mp3 roots=0 0ms
+2026-12-11T16:05:57.094Z 404 训练记录/语音/audio/s02-m18.mp3 roots=0 0ms
+2026-12-11T16:06:15.499Z 404 训练记录/语音/audio/s02-m20.mp3 roots=0 0ms
+2026-12-11T16:06:45.543Z route registered /api/chat-audio/media reg=no roots=2
+2026-12-11T16:07:03.535Z 200 s02-m20.mp3 66395b 3ms s=session-
+2026-12-11T16:07:09.151Z 200 s02-m18.mp3 74754b 1ms s=session-
+2026-12-11T16:07:41.963Z 206 s02-m19.mp3 0-54377/54378 2ms
+2026-12-11T16:30:03.400Z 200 s02-m15.mp3 78411b 2ms s=session-
+2026-12-11T16:34:24.498Z 200 s02-m21.mp3 90427b 2ms s=session-
+2026-12-11T16:43:20.530Z 200 s02-m22.mp3 162525b 3ms s=session-
+2026-12-11T16:44:18.539Z route registered /api/chat-audio/media reg=no roots=2
+2026-12-11T17:25:37.363Z route registered /api/chat-audio/media reg=no roots=2
+2026-12-11T17:25:54.104Z 200 s02-m25.mp3 137970b 2ms s=session-
+2026-12-11T17:25:54.294Z 200 s02-m23.mp3 178199b 3ms s=session-
+2026-12-11T17:37:10.942Z route registered /api/chat-audio/media reg=no roots=2
+2026-12-11T17:39:38.963Z route registered /api/chat-audio/media reg=yes roots=2

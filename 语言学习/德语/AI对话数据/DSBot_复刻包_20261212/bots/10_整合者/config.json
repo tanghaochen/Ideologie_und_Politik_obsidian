@@ -1,0 +1,41 @@
+{
+  "id": "session-6befce44-a7c8-4fe0-bc4d-5c892d60b364",
+  "name": "整合者",
+  "role": "训练整合 · 对外接口",
+  "model": "deepseek-official/deepseek-flash",
+  "workDir": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+  "sectionId": "sec-a3c70023",
+  "instructionsFile": "instructions.md",
+  "createdAt": 1796991892088,
+  "createdBy": "session-45ab9d76-75ae-4aed-b473-da16323e650a",
+  "capabilities": [],
+  "packs": [],
+  "appliedModel": "deepseek-official/deepseek-flash",
+  "permission": "danger-full-access",
+  "extraDirs": [
+    "C:\\Users\\17741\\DS Bot"
+  ],
+  "segments": [
+    {
+      "sessionId": "session-6befce44-a7c8-4fe0-bc4d-5c892d60b364",
+      "endedAt": 1796995542054,
+      "tokens": 93794,
+      "cleanPart": true
+    },
+    {
+      "sessionId": "session-02724398-b6b8-4382-8cca-d75c592ad8ad",
+      "endedAt": 1796999090296,
+      "tokens": 90873,
+      "cleanPart": true
+    },
+    {
+      "sessionId": "session-b1c16711-3769-40f3-9844-805f6bdd87d1",
+      "endedAt": 1797007325181,
+      "tokens": 142690,
+      "cleanPart": true
+    }
+  ],
+  "sessionId": "session-702472b4-08d6-43d0-8fe8-dbd5c8ff0ada",
+  "effort": "high",
+  "appliedEffort": "high"
+}
