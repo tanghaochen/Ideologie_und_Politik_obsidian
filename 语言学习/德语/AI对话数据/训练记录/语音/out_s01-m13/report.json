@@ -1,0 +1,29 @@
+[
+  {
+    "order": 1,
+    "speaker": "Du",
+    "voice": "multi_male_qingcang_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m13\\cache\\0533e9a71eb2559c.mp3",
+    "text": "Dann warte ich, bis Sie fertig sind."
+  },
+  {
+    "order": 2,
+    "speaker": "Herr Kessler",
+    "voice": "multi_male_taocheng_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m13\\cache\\544dcc656c39ed39.mp3",
+    "text": "Danke, sehr freundlich. Zwei Brötchen, bitte, ich habe es eilig."
+  },
+  {
+    "order": 3,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m13\\cache\\f3e76ba38eabad24.mp3",
+    "text": "Oh, Sie kennen mich? Ich habe heute viel zu tun. Also, eins zwanzig, bar oder mit Karte?"
+  }
+]

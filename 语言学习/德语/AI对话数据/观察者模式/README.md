@@ -47,6 +47,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "E:\obsidianData\obsidianNot
 ]}
 ```
 锚点必须是**该图真实像素**；渲染后自查：无重叠、无遮脸、贴边文字不出界。
+着色与字号（`label_scene.py` 写死，勿改）：词条按词性上色——名词红 / 动词绿 / 形容词黄 / 冠词蓝 / 代词青 / 副词紫 / 介词橙 / 连词粉 / 数词赭；整个词条同色（含冠词，不分拆），`pos` 指定词性，缺省去掉冠词后首字母大写判名词（需要例句时用 `blocks` 写法：`{"title":…,"pos":…,"lines":[…],"anchor":[…]}`）；字号 10–16px（标题 16、例句 14）。
 
 ## 边界（硬性）
 - 不写记忆、不更新队列、不改 scene_status / SESSION_ID / 训练记录。

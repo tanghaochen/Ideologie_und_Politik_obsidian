@@ -1,0 +1,33 @@
+{
+ "cast": {
+  "Du": {
+   "voice": "multi_male_qingcang_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": "Lernende, korrigierte Fassung"
+  },
+  "Herr Kessler": {
+   "voice": "multi_male_taocheng_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": "Kunde, eilig, höflich"
+  },
+  "Frau Krämer": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": "Bäckereiverkäuferin, kurz und sachlich"
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Du",
+   "text": "Dann warte ich, bis Sie fertig sind."
+  },
+  {
+   "speaker": "Herr Kessler",
+   "text": "Danke, sehr freundlich. Zwei Brötchen, bitte, ich habe es eilig."
+  },
+  {
+   "speaker": "Frau Krämer",
+   "text": "Oh, Sie kennen mich? Ich habe heute viel zu tun. Also, eins zwanzig, bar oder mit Karte?"
+  }
+ ]
+}

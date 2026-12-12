@@ -2,279 +2,245 @@
  "blocks": [
   {
    "title": "die Verkäuferin",
+   "pos": "noun",
    "lines": [
-    "Sie steht hinter der Theke.",
-    "Sie trägt ein braunes Kleid."
+    "Sie bedient gerade einen Kunden, der nach Roggenbrot fragt.",
+    "Obwohl es noch früh ist, hat sie schon viel zu tun."
    ],
-   "anchor": [
-    560,
-    260
-   ]
+   "anchor": [560, 260]
   },
   {
    "title": "die Schürze",
+   "pos": "noun",
    "lines": [
-    "Die Schürze ist schwarz.",
-    "Sie bindet sie gerade um."
+    "Die Schürze, die sie umgebunden hat, ist aus schwarzem Leinen."
    ],
-   "anchor": [
-    515,
-    455
-   ]
+   "anchor": [515, 455]
   },
   {
    "title": "das Holzregal",
+   "pos": "noun",
    "lines": [
-    "Das Regal ist aus Holz.",
-    "Oben liegen viele Brote."
+    "In dem Regal, das aus dunklem Holz gebaut wurde, liegen die frischen Brote."
    ],
-   "anchor": [
-    250,
-    120
-   ]
+   "anchor": [250, 120]
   },
   {
    "title": "das Brot",
+   "pos": "noun",
    "lines": [
-    "Das Brot ist frisch.",
-    "Es liegt im Regal."
+    "Das Brot duftet nach Roggen, weil es gerade aus dem Ofen gekommen ist.",
+    "Man sollte es erst anschneiden, wenn es abgekühlt ist."
    ],
-   "anchor": [
-    140,
-    175
-   ]
+   "anchor": [140, 175]
   },
   {
    "title": "das Roggenbrot",
+   "pos": "noun",
    "lines": [
-    "Der Laib ist groß und dunkel."
+    "Der Laib besteht aus reinem Roggenmehl, weshalb er so dunkel ist."
    ],
-   "anchor": [
-    345,
-    470
-   ]
+   "anchor": [345, 470]
   },
   {
    "title": "die Brötchen",
+   "pos": "noun",
    "lines": [
-    "Die Brötchen sind noch warm.",
-    "Sie liegen im Regal."
+    "Sie sind noch warm, weil sie vor einer halben Stunde gebacken wurden."
    ],
-   "anchor": [
-    330,
-    150
-   ]
+   "anchor": [330, 150]
+  },
+  {
+   "title": "frisch gebacken",
+   "pos": "adj",
+   "lines": [
+    "Die Brötchen sind frisch gebacken und deshalb noch warm."
+   ],
+   "anchor": [400, 205]
   },
   {
    "title": "die Brezel",
+   "pos": "noun",
    "lines": [
-    "Die Brezel ist mit Salz bestreut."
+    "Die Brezel, die mit grobem Salz bestreut ist, gehört zu den Klassikern."
    ],
-   "anchor": [
-    505,
-    790
-   ]
+   "anchor": [505, 790]
+  },
+  {
+   "title": "knusprig",
+   "pos": "adj",
+   "lines": [
+    "Die Brezel schmeckt am besten, wenn sie noch knusprig ist."
+   ],
+   "anchor": [640, 830]
   },
   {
    "title": "die Glasvitrine",
+   "pos": "noun",
    "lines": [
-    "Darin liegen Brötchen und Gebäck.",
-    "Das Glas ist sauber."
+    "In der Vitrine, die von innen beleuchtet wird, liegen Gebäck und Pralinen."
    ],
-   "anchor": [
-    690,
-    660
-   ]
+   "anchor": [690, 660]
   },
   {
    "title": "die Theke",
+   "pos": "noun",
    "lines": [
-    "Die Theke ist aus Holz.",
-    "Hier bezahlt man."
+    "An der Theke werden die Bestellungen aufgenommen und gleich bezahlt."
    ],
-   "anchor": [
-    930,
-    560
-   ]
+   "anchor": [930, 560]
+  },
+  {
+   "title": "hinter",
+   "pos": "prep",
+   "lines": [
+    "Hinter der Theke arbeitet die Verkäuferin, die gerade Brötchen einpackt."
+   ],
+   "anchor": [870, 510]
+  },
+  {
+   "title": "bedienen",
+   "pos": "verb",
+   "lines": [
+    "Sie bedient die Kunden freundlich, obwohl morgens viel los ist."
+   ],
+   "anchor": [620, 430]
   },
   {
    "title": "die Kaffeemaschine",
+   "pos": "noun",
    "lines": [
-    "Sie ist aus Metall.",
-    "Sie steht links auf dem Tresen."
+    "Die Maschine mahlt die Bohnen frisch, sobald sie aufgeheizt ist."
    ],
-   "anchor": [
-    70,
-    360
-   ]
+   "anchor": [70, 360]
   },
   {
    "title": "die Tassen",
+   "pos": "noun",
    "lines": [
-    "Die Tassen stehen auf der Maschine."
+    "Sie stehen bereit, damit der Kaffee sofort serviert werden kann."
    ],
-   "anchor": [
-    30,
-    270
-   ]
+   "anchor": [30, 270]
   },
   {
    "title": "die Kasse",
+   "pos": "noun",
    "lines": [
-    "Hier bezahlt man.",
-    "Sie steht rechts auf dem Tresen."
+    "Ob man bar oder mit Karte zahlt, entscheidet man erst an der Kasse."
    ],
-   "anchor": [
-    1000,
-    470
-   ]
+   "anchor": [1000, 470]
+  },
+  {
+   "title": "bezahlen",
+   "pos": "verb",
+   "lines": [
+    "Man kann bar oder mit Karte bezahlen, je nachdem, was einem lieber ist."
+   ],
+   "anchor": [1080, 560]
   },
   {
    "title": "das Kartengerät",
+   "pos": "noun",
    "lines": [
-    "Kann ich mit Karte zahlen?"
+    "Falls das Gerät die Karte nicht erkennt, muss man bar bezahlen."
    ],
-   "anchor": [
-    1040,
-    520
-   ]
+   "anchor": [1040, 520]
   },
   {
    "title": "die Papiertüte",
+   "pos": "noun",
    "lines": [
-    "Sie steht neben der Kasse.",
-    "Die Tüte ist aus Papier."
+    "Die Tüte, in die das Gebäck gefüllt wird, besteht aus recyceltem Papier."
    ],
-   "anchor": [
-    1065,
-    435
-   ]
+   "anchor": [1065, 435]
   },
   {
    "title": "das Fenster",
+   "pos": "noun",
    "lines": [
-    "Durch das Fenster sieht man die Straße."
+    "Durch das Fenster, das zur Straße zeigt, fällt das Morgenlicht herein."
    ],
-   "anchor": [
-    1310,
-    150
-   ]
+   "anchor": [1310, 150]
+  },
+  {
+   "title": "draußen",
+   "pos": "adv",
+   "lines": [
+    "Draußen ist es noch kühl, deshalb bleiben viele Gäste drinnen."
+   ],
+   "anchor": [1420, 255]
   },
   {
    "title": "die Straße",
+   "pos": "noun",
    "lines": [
-    "Draußen ist es noch früh am Morgen."
+    "Die Straße ist noch nass, weil es in der Nacht geregnet hat."
    ],
-   "anchor": [
-    1430,
-    190
-   ]
+   "anchor": [1430, 190]
   },
   {
    "title": "das Fachwerkhaus",
+   "pos": "noun",
    "lines": [
-    "Gegenüber steht ein Fachwerkhaus."
+    "Gegenüber steht ein Fachwerkhaus, das aus dem 18. Jahrhundert stammt."
    ],
-   "anchor": [
-    1530,
-    140
-   ]
+   "anchor": [1530, 140]
   },
   {
    "title": "das Kopfsteinpflaster",
+   "pos": "noun",
    "lines": [
-    "Die Straße ist mit Kopfsteinen gepflastert.",
-    "Draußen ist es nass."
+    "Das Pflaster, das die Straße bedeckt, wird bei Regen schnell rutschig."
    ],
-   "anchor": [
-    1600,
-    430
-   ]
+   "anchor": [1600, 430]
   },
   {
    "title": "der Übertopf",
+   "pos": "noun",
    "lines": [
-    "Der Topf ist aus Ton."
+    "Der Übertopf, in dem die Pflanze steht, ist aus gebranntem Ton."
    ],
-   "anchor": [
-    1155,
-    455
-   ]
+   "anchor": [1155, 455]
   },
   {
    "title": "der Tisch",
+   "pos": "noun",
    "lines": [
-    "Der Tisch ist aus Holz.",
-    "Er steht am Fenster."
+    "An dem Tisch, der direkt am Fenster steht, kann man in Ruhe Kaffee trinken."
    ],
-   "anchor": [
-    1450,
-    530
-   ]
+   "anchor": [1450, 530]
   },
   {
    "title": "der Stuhl",
+   "pos": "noun",
    "lines": [
-    "Die Stühle sind aus Holz."
+    "Die Stühle wurden aus Holz gefertigt und passen zur Einrichtung."
    ],
-   "anchor": [
-    1230,
-    570
-   ]
+   "anchor": [1230, 570]
   },
   {
    "title": "die Tafel",
+   "pos": "noun",
    "lines": [
-    "Die Tafel ist leer.",
-    "Sie hängt an der Wand."
+    "Sie ist noch leer, weil die Preise erst später eingetragen werden."
    ],
-   "anchor": [
-    880,
-    125
-   ]
-  },
-  {
-   "title": "die Fliesen",
-   "lines": [
-    "Die Wand ist gefliest.",
-    "Die Fliesen sind grau."
-   ],
-   "anchor": [
-    975,
-    285
-   ]
-  },
-  {
-   "title": "das Fensterbrett",
-   "lines": [
-    "Dort steht eine Pflanze."
-   ],
-   "anchor": [
-    1180,
-    487
-   ]
+   "anchor": [880, 125]
   },
   {
    "title": "der Boden",
+   "pos": "noun",
    "lines": [
-    "Der Boden ist aus Stein.",
-    "Er ist grau."
+    "Er besteht aus Steinplatten, die bei Nässe rutschig werden."
    ],
-   "anchor": [
-    1300,
-    840
-   ]
+   "anchor": [1300, 840]
   },
   {
    "title": "die Tür",
+   "pos": "noun",
    "lines": [
-    "Die Tür ist aus Glas.",
-    "Sie führt nach draußen."
+    "Durch die Glastür, die nach draußen führt, sieht man die Straße."
    ],
-   "anchor": [
-    1800,
-    330
-   ]
+   "anchor": [1800, 330]
   }
  ]
 }
