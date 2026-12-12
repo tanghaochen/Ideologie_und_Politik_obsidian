@@ -21,8 +21,210 @@
               "icon": "lucide-file",
               "title": "德语学习规划"
             }
+          },
+          {
+            "id": "60c253482713b4da",
+            "type": "leaf",
+            "state": {
+              "type": "image",
+              "state": {
+                "file": "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/OBS_Brot_001_grid.png"
+              },
+              "icon": "lucide-image",
+              "title": "OBS_Brot_001_grid"
+            }
+          },
+          {
+            "id": "c5abc06cefd5a6b9",
+            "type": "leaf",
+            "state": {
+              "type": "image",
+              "state": {
+                "file": "语言学习/德语/AI对话数据/场景数据库/场景图片/OBS_Brot_001.png"
+              },
+              "icon": "lucide-image",
+              "title": "OBS_Brot_001"
+            }
+          },
+          {
+            "id": "4b2b3f3ae8c3d16b",
+            "type": "leaf",
+            "state": {
+              "type": "image",
+              "state": {
+                "file": "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/OBS_Brot_001_raw.png"
+              },
+              "icon": "lucide-image",
+              "title": "OBS_Brot_001_raw"
+            }
+          },
+          {
+            "id": "9db671a856b52998",
+            "type": "leaf",
+            "state": {
+              "type": "image",
+              "state": {
+                "file": "语言学习/德语/AI对话数据/场景数据库/场景图片/BAKERY_001_annotated.png"
+              },
+              "icon": "lucide-image",
+              "title": "BAKERY_001_annotated"
+            }
+          },
+          {
+            "id": "a3e6b237fc879da9",
+            "type": "leaf",
+            "state": {
+              "type": "image",
+              "state": {
+                "file": "语言学习/德语/AI对话数据/场景数据库/场景图片/BAKERY_001.png"
+              },
+              "icon": "lucide-image",
+              "title": "BAKERY_001"
+            }
+          },
+          {
+            "id": "c3d61bd8d8402eb9",
+            "type": "leaf",
+            "state": {
+              "type": "image",
+              "state": {
+                "file": "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/BAKERY_001_counter_v2_grid.png"
+              },
+              "icon": "lucide-image",
+              "title": "BAKERY_001_counter_v2_grid"
+            }
+          },
+          {
+            "id": "92b0c69a8fb35c85",
+            "type": "leaf",
+            "state": {
+              "type": "image",
+              "state": {
+                "file": "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/BAKERY_001_counter_v2_raw.png"
+              },
+              "icon": "lucide-image",
+              "title": "BAKERY_001_counter_v2_raw"
+            }
+          },
+          {
+            "id": "b7a1feb3e0cbe778",
+            "type": "leaf",
+            "state": {
+              "type": "image",
+              "state": {
+                "file": "语言学习/德语/AI对话数据/场景数据库/场景图片/BAKERY_001_counter_annotated.png"
+              },
+              "icon": "lucide-image",
+              "title": "BAKERY_001_counter_annotated"
+            }
+          },
+          {
+            "id": "5b8685266a04225a",
+            "type": "leaf",
+            "state": {
+              "type": "image",
+              "state": {
+                "file": "语言学习/德语/AI对话数据/场景数据库/场景图片/BAKERY_001_counter.png"
+              },
+              "icon": "lucide-image",
+              "title": "BAKERY_001_counter"
+            }
+          },
+          {
+            "id": "481354715afb5849",
+            "type": "leaf",
+            "state": {
+              "type": "image",
+              "state": {
+                "file": "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/BANK_clean.png"
+              },
+              "icon": "lucide-image",
+              "title": "BANK_clean"
+            }
+          },
+          {
+            "id": "23de669565f90317",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "语言学习/德语/AI对话数据/训练记录/2026-12-12_SESSION_002_BAKERY_001.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "2026-12-12_SESSION_002_BAKERY_001"
+            }
+          },
+          {
+            "id": "034ff82432907cb3",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "语言学习/德语/AI对话数据/角色数据库/长期人物/CLAUDIA_001_Claudia.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "CLAUDIA_001_Claudia"
+            }
+          },
+          {
+            "id": "8265465743bddb81",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "语言学习/德语/AI对话数据/对话概览/2026-12-11_SESSION_002_MARKET_001.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "2026-12-11_SESSION_002_MARKET_001"
+            }
+          },
+          {
+            "id": "ca77053bdfa75720",
+            "type": "leaf",
+            "state": {
+              "type": "image",
+              "state": {
+                "file": "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/BANK_001_atm_dusk_raw.png"
+              },
+              "icon": "lucide-image",
+              "title": "BANK_001_atm_dusk_raw"
+            }
+          },
+          {
+            "id": "b7f7b007862c8d6a",
+            "type": "leaf",
+            "state": {
+              "type": "image",
+              "state": {
+                "file": "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/BAKERY_001_counter_raw.png"
+              },
+              "icon": "lucide-image",
+              "title": "BAKERY_001_counter_raw"
+            }
+          },
+          {
+            "id": "bbc02d7aeea3e40f",
+            "type": "leaf",
+            "state": {
+              "type": "image",
+              "state": {
+                "file": "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/base_clean.png"
+              },
+              "icon": "lucide-image",
+              "title": "base_clean"
+            }
           }
-        ]
+        ],
+        "currentTab": 13
       }
     ],
     "direction": "vertical"
@@ -297,11 +499,25 @@
       "daily-notes:打开/创建今天的日记": false,
       "obsidian-excalidraw-plugin:新建绘图文件": false,
       "realclaudian:Open Claudian": false,
-      "tech-tree-companion:科技树模板中心": false
+      "tech-tree-companion:科技树模板中心": false,
+      "periodic-notes:Open today": false
     }
   },
-  "active": "e4d9b37325003558",
+  "active": "8265465743bddb81",
   "lastOpenFiles": [
+    "语言学习/德语/AI对话数据/角色数据库/长期人物/CLAUDIA_001_Claudia.md",
+    "语言学习/德语/AI对话数据/训练记录/2026-12-12_SESSION_002_BAKERY_001.md",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/BANK_clean.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/BAKERY_001_counter.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/base_clean.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/BAKERY_001_counter_raw.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/BANK_001_atm_dusk_raw.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/BAKERY_001_counter_annotated.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/BAKERY_001_counter_v2_raw.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/BAKERY_001_counter_v2_grid.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/BAKERY_001.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/BAKERY_001_annotated.png",
+    "语言学习/德语/学习记录日记-技巧/德语学习规划.md",
     "语言学习/德语/AI对话数据/观察者模式/README.md",
     "语言学习/德语/AI对话数据/观察者模式",
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/bots/README.md",
@@ -314,11 +530,6 @@
     "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m05/cache/ec0002a11990b8fc.mp3",
     "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m05/cache",
     "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m05",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/BAKERY_001_annotated.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/BAKERY_001.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/BAKERY_001_counter_v2_grid.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/BAKERY_001_counter_v2_raw.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/BAKERY_001_counter_v2.png",
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/restore/EXTRAS.md",
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/extras/README.md",
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/extras/bot/segment-notes/session-45ab9d76-75ae-4aed-b473-da16323e650a.md",
@@ -329,11 +540,8 @@
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/plugins/profile/README.md",
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/02_工作流说明.md",
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/plugins/devoice-click/README.md",
-    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/plugins/devoice-click/icon.svg",
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/plugins/devoice/README.md",
-    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/plugins/devoice/icon.svg",
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/plugins/chat-audio/README.md",
-    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/plugins/chat-audio/icon.svg",
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/01_助手清单.md",
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/snapshot/README.md",
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/snapshot/memory/bots/session-dcdfcc18-383e-4d7e-bfc2-bfa122eb645f/德语学习.md",
@@ -342,11 +550,6 @@
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/snapshot/memory/groups/session-974ad6a6-0b22-40b1-9eb7-55ec21e300f5/德语学习.md",
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/snapshot/memory/groups/session-974ad6a6-0b22-40b1-9eb7-55ec21e300f5/MEMORY.md",
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/snapshot/memory/bots/session-6befce44-a7c8-4fe0-bc4d-5c892d60b364/MEMORY.md",
-    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/snapshot/memory/bots/session-45ab9d76-75ae-4aed-b473-da16323e650a/MEMORY.md",
-    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/snapshot/memory/bots/session-327f684b-a5a8-44cc-b5a6-ec5297f13b1f/MEMORY.md",
-    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/snapshot/memory/team/shared.md",
-    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/snapshot/memory/team/MEMORY.md",
-    "语言学习/德语/AI对话数据/_plugins/devoice-click/icon.svg",
-    "语言学习/德语/AI对话数据/_plugins/devoice/icon.svg"
+    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/snapshot/memory/bots/session-45ab9d76-75ae-4aed-b473-da16323e650a/MEMORY.md"
   ]
 }

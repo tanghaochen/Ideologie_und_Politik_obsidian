@@ -1,6 +1,70 @@
 {
   "recentFiles": [
     {
+      "basename": "2026-12-11_SESSION_002_MARKET_001",
+      "path": "语言学习/德语/AI对话数据/对话概览/2026-12-11_SESSION_002_MARKET_001.md"
+    },
+    {
+      "basename": "CLAUDIA_001_Claudia",
+      "path": "语言学习/德语/AI对话数据/角色数据库/长期人物/CLAUDIA_001_Claudia.md"
+    },
+    {
+      "basename": "2026-12-12_SESSION_002_BAKERY_001",
+      "path": "语言学习/德语/AI对话数据/训练记录/2026-12-12_SESSION_002_BAKERY_001.md"
+    },
+    {
+      "basename": "BANK_clean",
+      "path": "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/BANK_clean.png"
+    },
+    {
+      "basename": "BAKERY_001_counter",
+      "path": "语言学习/德语/AI对话数据/场景数据库/场景图片/BAKERY_001_counter.png"
+    },
+    {
+      "basename": "base_clean",
+      "path": "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/base_clean.png"
+    },
+    {
+      "basename": "BAKERY_001_counter_raw",
+      "path": "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/BAKERY_001_counter_raw.png"
+    },
+    {
+      "basename": "BANK_001_atm_dusk_raw",
+      "path": "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/BANK_001_atm_dusk_raw.png"
+    },
+    {
+      "basename": "BAKERY_001_counter_annotated",
+      "path": "语言学习/德语/AI对话数据/场景数据库/场景图片/BAKERY_001_counter_annotated.png"
+    },
+    {
+      "basename": "BAKERY_001_counter_v2_raw",
+      "path": "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/BAKERY_001_counter_v2_raw.png"
+    },
+    {
+      "basename": "BAKERY_001_counter_v2_grid",
+      "path": "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/BAKERY_001_counter_v2_grid.png"
+    },
+    {
+      "basename": "BAKERY_001",
+      "path": "语言学习/德语/AI对话数据/场景数据库/场景图片/BAKERY_001.png"
+    },
+    {
+      "basename": "BAKERY_001_annotated",
+      "path": "语言学习/德语/AI对话数据/场景数据库/场景图片/BAKERY_001_annotated.png"
+    },
+    {
+      "basename": "OBS_Brot_001_raw",
+      "path": "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/OBS_Brot_001_raw.png"
+    },
+    {
+      "basename": "OBS_Brot_001",
+      "path": "语言学习/德语/AI对话数据/场景数据库/场景图片/OBS_Brot_001.png"
+    },
+    {
+      "basename": "OBS_Brot_001_grid",
+      "path": "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/OBS_Brot_001_grid.png"
+    },
+    {
       "basename": "德语学习规划",
       "path": "语言学习/德语/学习记录日记-技巧/德语学习规划.md"
     },
@@ -11,10 +75,6 @@
     {
       "basename": "DW_德语场景学习法",
       "path": "语言学习/德语/学习记录日记-技巧/DW_德语场景学习法.md"
-    },
-    {
-      "basename": "2026-12-11_SESSION_002_MARKET_001",
-      "path": "语言学习/德语/AI对话数据/对话概览/2026-12-11_SESSION_002_MARKET_001.md"
     },
     {
       "basename": "DSBot_Agent08_Visual_Director_%E5%BF%AB%E9%80%9F%E7%89%88_v5.2_%E4%BF%9D%E7%95%99%E7%BB%86%E8%8A%82%E7%89%88",
@@ -139,38 +199,6 @@
     {
       "basename": "20261205",
       "path": "Diary/2026/20261205.md"
-    },
-    {
-      "basename": "00_总索引与学习档案",
-      "path": "语言学习/德语/AI对话数据/00_总索引与学习档案.md"
-    },
-    {
-      "basename": "00_系统提示词",
-      "path": "语言学习/德语/AI对话数据/00_系统提示词.md"
-    },
-    {
-      "basename": "格; 限定词",
-      "path": "语言学习/德语/公共知识语法/格; 限定词.md"
-    },
-    {
-      "basename": "20261203",
-      "path": "Diary/2026/20261203.md"
-    },
-    {
-      "basename": "20261130",
-      "path": "Diary/2026/20261130.md"
-    },
-    {
-      "basename": "20261201",
-      "path": "Diary/2026/20261201.md"
-    },
-    {
-      "basename": "破解软件下载站",
-      "path": "电脑、软件、系统/创业项目/电商/破解软件下载站.md"
-    },
-    {
-      "basename": "PSR; Price-to-Sales Ratio; 市销率",
-      "path": "经济学/术语/PSR; Price-to-Sales Ratio; 市销率.md"
     }
   ],
   "omittedPaths": [],
