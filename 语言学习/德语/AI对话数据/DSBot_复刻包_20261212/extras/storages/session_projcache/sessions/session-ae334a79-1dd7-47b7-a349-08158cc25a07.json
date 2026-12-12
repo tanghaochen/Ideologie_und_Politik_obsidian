@@ -1,0 +1,325 @@
+{
+  "version": 7,
+  "record": {
+    "identity": {
+      "formatVersion": 4,
+      "createdAt": 1796991621734,
+      "cwd": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "isSeeded": false,
+      "inheritedEventCount": 0
+    },
+    "rows": {
+      "turnBoundary": {
+        "ver": 2,
+        "seq": 26,
+        "val": {
+          "openTurnStartSeq": null,
+          "lastStepStartSeq": 8,
+          "lastStepBoundary": {
+            "kind": "end",
+            "seq": 20
+          },
+          "lastTurn": 1
+        }
+      },
+      "sandboxMode": {
+        "ver": 1,
+        "seq": 26,
+        "val": "danger-full-access"
+      },
+      "approvalState": {
+        "ver": 1,
+        "seq": 26,
+        "val": {
+          "policy": "never",
+          "turnOpen": false
+        }
+      },
+      "tokenMeasurement": {
+        "ver": 2,
+        "seq": 26,
+        "val": {
+          "headerSeq": 17,
+          "stepStart": null,
+          "anchor": {
+            "headerSeq": 17,
+            "assistantTokens": 1419,
+            "usage": {
+              "inputTokens": 21248,
+              "outputTokens": 2459,
+              "cacheReadTokens": 34688,
+              "cacheWriteTokens": 0,
+              "totalTokens": 58395
+            }
+          },
+          "invalidSeq": null
+        }
+      },
+      "sessionStats": {
+        "ver": 1,
+        "seq": 26,
+        "val": {
+          "turns": 1,
+          "steps": 1,
+          "llmMs": 14944,
+          "toolMs": 0,
+          "ttftMs": 908,
+          "ttftSteps": 1,
+          "decodeMs": 14036,
+          "decodeTokens": 2459,
+          "lastTurn": 1,
+          "openStep": null,
+          "pendingCalls": {}
+        }
+      },
+      "turnOutline": {
+        "ver": 2,
+        "seq": 26,
+        "val": {
+          "turns": [
+            {
+              "turn": 1,
+              "seq": 6,
+              "prompt": "",
+              "response": "【HOTEL_001 · 第一拍任务要求与判定】 **1. 核心结构与必备成分（3 条，按优先级）** - **姓名**：报姓即可（前台按姓查预订本）；结构上必须让 aus…… 但不必提示。德语处：`auf den Namen + 姓`（…"
+            }
+          ],
+          "draft": ""
+        }
+      },
+      "subagentModelSelectionPolicy": {
+        "ver": 1,
+        "seq": 26,
+        "val": null
+      },
+      "userQuestions": {
+        "ver": 2,
+        "seq": 26,
+        "val": {
+          "inheritedEventCount": 0,
+          "timed": false,
+          "questions": {
+            "active": [],
+            "settled": []
+          }
+        }
+      },
+      "tokenUsage": {
+        "ver": 2,
+        "seq": 26,
+        "val": {
+          "totals": {
+            "uncachedInputTokens": 21248,
+            "outputTokens": 2459,
+            "cacheReadTokens": 34688,
+            "cacheWriteTokens": 0
+          },
+          "last": {
+            "turn": 1,
+            "step": 1,
+            "buckets": {
+              "uncachedInputTokens": 21248,
+              "outputTokens": 2459,
+              "cacheReadTokens": 34688,
+              "cacheWriteTokens": 0
+            }
+          }
+        }
+      },
+      "contextPressure": {
+        "ver": 5,
+        "seq": 26,
+        "val": {
+          "surfaceTokens": 12245,
+          "contextWindow": 1048576,
+          "pressureTokens": 55936,
+          "sampledSurfaceTokens": 10826
+        }
+      },
+      "title": {
+        "ver": 1,
+        "seq": 26,
+        "val": "德语指导 · 德语沉浸式情景训练"
+      },
+      "llmRetry": {
+        "ver": 1,
+        "seq": 26,
+        "val": {}
+      },
+      "goal": {
+        "ver": 6,
+        "seq": 26,
+        "val": {
+          "current": null,
+          "seenGoalIds": [],
+          "failure": null
+        }
+      },
+      "agentPreset": {
+        "ver": 1,
+        "seq": 26,
+        "val": "standard"
+      },
+      "modelSelection": {
+        "ver": 3,
+        "seq": 26,
+        "val": {
+          "lastUsed": {
+            "provider": "deepseek-official",
+            "model": "deepseek-flash",
+            "reasoningEffort": "high"
+          },
+          "pending": {
+            "provider": "deepseek-official",
+            "model": "deepseek-flash",
+            "reasoningEffort": "low"
+          }
+        }
+      },
+      "workingDirectory": {
+        "ver": 1,
+        "seq": 26,
+        "val": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据"
+      },
+      "contextBreakdown": {
+        "ver": 6,
+        "seq": 26,
+        "val": {
+          "systems": [
+            {
+              "seq": 9,
+              "tokens": 4841
+            }
+          ],
+          "surfaceTokens": 12245,
+          "breakdown": {
+            "systemTokens": 4841,
+            "toolsTokens": 41418,
+            "messageTokens": 7404
+          }
+        }
+      },
+      "titleInput": {
+        "ver": 3,
+        "seq": 26,
+        "val": {
+          "first": null,
+          "count": 0,
+          "lastSeq": null
+        }
+      },
+      "inbox": {
+        "ver": 1,
+        "seq": 26,
+        "val": {
+          "next-turn": [],
+          "next-step": []
+        }
+      },
+      "permissions": {
+        "ver": 2,
+        "seq": 26,
+        "val": {
+          "preset": "danger-full-access",
+          "sandbox": "danger-full-access",
+          "approval": "never",
+          "seeded": true
+        }
+      },
+      "subagentCatalog": {
+        "ver": 6,
+        "seq": 26,
+        "val": {
+          "inheritedEventCount": 0
+        }
+      },
+      "subagentTiming": {
+        "ver": 3,
+        "seq": 26,
+        "val": {
+          "descriptorSeen": false,
+          "settledMs": 0
+        }
+      },
+      "subagent": {
+        "ver": 2,
+        "seq": 26,
+        "val": {}
+      },
+      "agentTeam": {
+        "ver": 7,
+        "seq": 26,
+        "val": {
+          "inheritedEventCount": 0,
+          "id": "session-ae334a79-1dd7-47b7-a349-08158cc25a07",
+          "tasks": [],
+          "nextTaskNumber": 1
+        }
+      },
+      "timeContext": {
+        "ver": 3,
+        "seq": 26,
+        "val": {
+          "lastMessageTime": 1796991637442,
+          "lastInjectionTime": 1796991622502,
+          "lastTurnInjectionTime": null,
+          "browserTurn": 1,
+          "browserTimeZones": []
+        }
+      },
+      "todos": {
+        "ver": 2,
+        "seq": 26,
+        "val": null
+      },
+      "plan": {
+        "ver": 4,
+        "seq": 26,
+        "val": {
+          "active": false,
+          "wanted": null,
+          "running": null,
+          "activeAtLastHeader": false,
+          "entered": false
+        }
+      },
+      "conversationContinuation": {
+        "ver": 4,
+        "seq": 26,
+        "val": {
+          "admitted": false,
+          "failedAttempt": false,
+          "ending": null
+        }
+      },
+      "sessionListMetadata": {
+        "ver": 1,
+        "seq": 26,
+        "val": {
+          "blank": false,
+          "lastPromptAt": null
+        }
+      },
+      "imageLimits": {
+        "ver": 1,
+        "seq": 26,
+        "val": null
+      },
+      "dsBotAnchor": {
+        "ver": 1,
+        "seq": 26,
+        "val": {
+          "turnStartSeq": 6,
+          "turn": 1,
+          "messageSeq": 21,
+          "starts": [
+            {
+              "seq": 6,
+              "turn": 1
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "cast": {
+    "frau_berger": {
+      "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "面包店女店员，40岁左右，明亮亲切的女中音，语速中偏快，招呼顾客时带笑意，句尾轻快收住"
+    },
+    "herr_weiss": {
+      "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+      "language": "de",
+      "instructions": "60岁左右男性，低音略显沙哑，语速偏慢，邻里间随意插话的语气，句尾下沉"
+    }
+  },
+  "lines": [
+    { "speaker": "frau_berger", "text": "Guten Morgen! Was darf es für Sie sein?" },
+    { "speaker": "frau_berger", "text": "Die Brezen sind noch warm, gerade aus dem Ofen." },
+    { "speaker": "herr_weiss", "text": "Entschuldigung, ich bin gleich dran — nur noch die Zeitung." }
+  ]
+}

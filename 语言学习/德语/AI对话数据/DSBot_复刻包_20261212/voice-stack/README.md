@@ -39,7 +39,7 @@ wscript start_voice_stack.vbs --play s02-m20
 
 | 路径 | 关键参数 | 说明 |
 | --- | --- | --- |
-| `/play` | `id` 或 `path`、`engine=auto\|fast\|ffplay\|mci`、`start=秒` | 起播；`auto` = 从 0 秒起用 `fast`，需中途定位用 `ffplay` |
+| `/play` | `id` 或 `path`、`engine=auto/fast/ffplay/mci`、`start=秒` | 起播；`auto` = 从 0 秒起用 `fast`，需中途定位用 `ffplay` |
 | `/warm` | `id` / `path` | 预转 WAV + 预量时长（命中 0.3ms，首次转码 150–180ms） |
 | `/status` | 可带 `id` | 返回 `ok / id / playing / paused / seekable / position / duration / engine / mci_mode / mci_ready / finished / mci_err`；带 `id` 时附 `found` |
 | `/pause` `/resume` `/toggle` `/stop` | — | 暂停/继续/切换/停止（`fast` 引擎不支持暂停） |
@@ -56,7 +56,7 @@ wscript start_voice_stack.vbs --play s02-m20
 
 | 引擎 | 实现 | 首次出声 | 暂停 | 定位/seek | 备注 |
 | --- | --- | ---: | :---: | :---: | --- |
-| `fast` | `winsound.PlaySound(SND_ASYNC \| SND_FILENAME \| SND_NODEFAULT)`（WinMM，进程内） | **2–19 ms** | ❌ | ❌ | 服务内直接播放，最快；必须先是 WAV（见 `.wavcache`）；同一时刻只能播一个（再一次调 `PlaySound` 会顶掉上一段） |
+| `fast` | `winsound.PlaySound(..., SND_FILENAME + SND_ASYNC + SND_NODEFAULT)`（WinMM，进程内） | **2–19 ms** | ❌ | ❌ | 服务内直接播放，最快；必须先是 WAV（见 `.wavcache`）；同一时刻只能播一个（再一次调 `PlaySound` 会顶掉上一段） |
 | `mci` | `mciSendString`（waveaudio 设备，别名 `dsbwav`） | 首开约 40–60 ms | ✅ | **✅ 40–57 ms** | 支持 `seek/pause/resume`；中文路径下 MCI 打不开，所以 WAV 会**镜像**到 `%TEMP%\dsb-player\`；MCI 设备与线程绑定，全部调用串行提交到单线程执行器 |
 | `ffplay` | 子进程 `ffplay -nodisp -autoexit -ss` | 200–350 ms | ✅ | ✅ | 兜底：`fast`/MCI 都不可用时用；启动慢 |
 
@@ -77,9 +77,10 @@ wscript start_voice_stack.vbs --play s02-m20
 ```
 
 - **ID 规则**：`s<场景号>-m<消息序号>`（如 `s02-m20`），另允许 `[A-Za-z0-9_-]{1,64}`；`devoice-click` 宿主半用同一正则校验，不合法直接 400。
-- 文件名就是 ID，不带扩展名出现在 `devoice` 围栏里；服务端优先在 `audio\` 下找 `<id>.mp3`。
+- 文件名就是 ID，不带扩展名出现在 `devoice` 围栏里；`id=` 只解析 `audio\<id>.mp3`（要别的格式用 `path=`）。
 - `.wavcache` **没有自动清理**，只按 key 累积；本次清单收录 15 条，共 6,581,270 B。
-- 去重窗口 `DEDUPE_WINDOW = 3.0` 秒：同一 ID 3 秒内重复请求不会重播（`/play` 显式 `dedupe=False`，但客户端卡片有防抖）。
+- 去重窗口 `DEDUPE_WINDOW = 3.0` 秒：同一 ID 3 秒内重复请求不会重播（只有 `/autoplay` 带 `dedupe=True`；`/play`、`/playimg` 显式 `dedupe=False`，点了就播）。
+- `id` 只认 `audio\<id>.mp3`（`ID_RE = ^[A-Za-z0-9_\-]{1,64}$`）；其他扩展名/任意路径要走 `path=`（绝对路径、相对 ROOT，或 audio 目录下的文件名；允许 mp3/wav/m4a/ogg/opus/flac/aac）。
 
 ## 6 与 devoice-click 的关系（路由 + 回退）
 
@@ -137,18 +138,33 @@ curl -o nul -w "%%{http_code}\n" http://127.0.0.1:8792/online.png
 
 ## 9 audio-manifest.json
 
-结构（JSON 缩进 2）：
+结构（JSON 缩进 2，`audio` / `wavcache` 都是“分组对象”，不是裸数组）：
 
 ```json
 {
-  "generated_at": "2026-12-12T...",
-  "source_dir": "...\\训练记录\\语音",
-  "audio": [{"file":"s02-m20.mp3","size":48213,"duration_sec":6.84,"sha256":"..."}],
-  "wavcache": [{"file":"s02-m20-48213-1765432100.wav","size":...,"duration_sec":6.84,"sha256":"..."}],
-  "summary": {"audio_count":15,"audio_bytes":1510532,"wavcache_count":15,"wavcache_bytes":6581270},
-  "excluded_dirs": ["out_*","dsb-player","scripts","组件","_试听测试","__pycache__","..."]
+  "generated_at": "2026-12-12T12:44:34+0800",
+  "source_root": "E:\\...\\训练记录\\语音",
+  "note": "只登记文件名/大小/时长/sha256，音频本体不入包（体积大且可再生产）。…",
+  "audio": {
+    "dir": "audio",
+    "count": 15,
+    "bytes": 1510532,
+    "files": [
+      {"name": "s02-m20.mp3", "size_bytes": 66395, "duration_sec": 3.264014, "sha256": "8bcb7aa3…"}
+    ]
+  },
+  "wavcache": {
+    "dir": ".wavcache",
+    "count": 15,
+    "bytes": 6581270,
+    "files": [
+      {"name": "s02-m15-78411-1796995638.wav", "size_bytes": 340884, "duration_sec": 3.864014, "sha256": "39a71b82…"}
+    ]
+  },
+  "excluded_dirs": ["out_*（每 ID 的分句合成中间产物）", "dsb-player（MCI 镜像）", "_试听测试", "组件", "scripts"]
 }
 ```
 
-- `duration_sec` 来自 `.durations.json`（找不到则为 `null`，不调用 ffprobe，避免打包时跑外部进程）。
-- `sha256` 用于恢复后核对音频是否同一份；音频本体**不复制**，恢复时按文件名从原目录拷回 `audio\` 即可。
+- `duration_sec` 来自 `.durations.json`（找不到则为 `null`，不在打包时调用 ffprobe，避免跑外部进程）。
+- `sha256` 用于恢复后核对音频是否同一份；音频本体**不复制**，恢复时按文件名从原目录拷回 `audio\` 即可（`count` / `bytes` 可用来快速比对总量）。
+- 本包实测：`audio` 15 条 / 1,510,532 B；`.wavcache` 15 条 / 6,581,270 B；两者 `duration_sec` 全部非空。

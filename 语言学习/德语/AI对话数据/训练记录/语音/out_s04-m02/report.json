@@ -1,0 +1,29 @@
+[
+  {
+    "order": 1,
+    "speaker": "frau_berger",
+    "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s04-m02\\cache\\feea8028b351e228.mp3",
+    "text": "Guten Morgen! Was darf's denn sein? Die Brezn sind noch warm."
+  },
+  {
+    "order": 2,
+    "speaker": "herr_weiss",
+    "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s04-m02\\cache\\c5f672ec999ee2f8.mp3",
+    "text": "Zwei Brezn, bitte. Und einen Kaffee, schwarz."
+  },
+  {
+    "order": 3,
+    "speaker": "frau_berger",
+    "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s04-m02\\cache\\fe468ae4513f3d3d.mp3",
+    "text": "Kommt sofort. Möchten Sie sonst noch etwas?"
+  }
+]

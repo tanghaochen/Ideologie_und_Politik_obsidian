@@ -1,0 +1,36 @@
+PASS  JSON 全部可解析 (51 个)  []
+PASS  workflow.json 11 bots + 3 mainBotIds + 1 room  bots=11 main=3 rooms=1
+PASS  workflow.json capabilities 索引 = 2
+PASS  workflow.json exchangeTurns = 14
+PASS  capabilities.json 条目 2  <class 'list'>
+PASS  coordination/exchanges.json 存在且可解析
+PASS  coordination/exchangeTurns.json 存在且可解析
+PASS  coordination/works.json 存在且可解析
+PASS  coordination/pairLoops.json 存在且可解析
+PASS  coordination/roomBatches.json 存在且可解析
+PASS  coordination/roomReports.json 存在且可解析
+PASS  snapshot/chat-index.sqlite 只读打开，15 张表  expect 15
+PASS  snapshot/coordination.sqlite 只读打开，5 张表  expect 5
+PASS  snapshot/usage.sqlite 只读打开，5 张表  expect 5
+PASS  sessions 文件数一致  src=44 dst=44
+PASS  sessions 字节数一致  src=16439020 dst=16439020
+PASS  manifest allMatch = true  [{"group": "single-files", "files": 6, "srcBytes": 6781645, "dstBytes": 6781645, "match": true, "problems": []}, {"group": "memory", "files": 43, "srcBytes": 51
+PASS  源 state.json sha256 仍为 477abb…  477abb4f5ebf1462
+PASS  快照 state.json 与源同 hash
+PASS  包内无 credentials/pem/key 文件  []
+PASS  包内无真密钥形态（sk-长串 / apiKey=<值> / Bearer <值>）  []
+PASS  cordis.patch.yml 用 apiKeyEnv 而非明文  apiKeyEnv 出现
+
+=== 交付清单 ===
+  02_工作流说明.md                                         28938 B  
+  workflow/workflow.json                              65234 B  
+  workflow/capabilities.json                           1510 B  
+  workflow/coordination/notes.json                     3526 B  
+  workflow/coordination/sqlite-history-summary.json      17120 B  
+  snapshot/README.md                                   7371 B  
+  snapshot/SNAPSHOT_MANIFEST.json                     54852 B  
+  snapshot/state.json                                111355 B  
+  顶层文件数: {"01_助手清单.md": 1, "02_工作流说明.md": 1, "bots": 24, "plugins": 35, "prompts": 11, "restore": 7, "room": 4, "snapshot": 123, "voice-stack": 6, "workflow": 12}
+  包内总字节(含 _build): 24639585
+
+RESULT: ALL PASS

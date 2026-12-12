@@ -1,0 +1,29 @@
+[
+  {
+    "order": 1,
+    "speaker": "frau_berger",
+    "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s04-m01\\cache\\3369b10435c8e190.mp3",
+    "text": "Guten Morgen! Was darf es für Sie sein?"
+  },
+  {
+    "order": 2,
+    "speaker": "frau_berger",
+    "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s04-m01\\cache\\e6884bcde771c3eb.mp3",
+    "text": "Die Brezen sind noch warm, gerade aus dem Ofen."
+  },
+  {
+    "order": 3,
+    "speaker": "herr_weiss",
+    "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s04-m01\\cache\\0409c92a8d9e53cc.mp3",
+    "text": "Entschuldigung, ich bin gleich dran — nur noch die Zeitung."
+  }
+]

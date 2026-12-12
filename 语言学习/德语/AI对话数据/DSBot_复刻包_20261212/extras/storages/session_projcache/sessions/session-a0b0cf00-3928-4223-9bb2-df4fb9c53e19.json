@@ -1,0 +1,389 @@
+{
+  "version": 7,
+  "record": {
+    "identity": {
+      "formatVersion": 4,
+      "createdAt": 1796991340604,
+      "cwd": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "isSeeded": false,
+      "inheritedEventCount": 0
+    },
+    "rows": {
+      "turnBoundary": {
+        "ver": 2,
+        "seq": 125,
+        "val": {
+          "openTurnStartSeq": null,
+          "lastStepStartSeq": 114,
+          "lastStepBoundary": {
+            "kind": "end",
+            "seq": 122
+          },
+          "lastTurn": 7
+        }
+      },
+      "sandboxMode": {
+        "ver": 1,
+        "seq": 125,
+        "val": "workspace-write"
+      },
+      "approvalState": {
+        "ver": 1,
+        "seq": 125,
+        "val": {
+          "policy": "ask",
+          "turnOpen": false
+        }
+      },
+      "tokenMeasurement": {
+        "ver": 2,
+        "seq": 125,
+        "val": {
+          "headerSeq": 119,
+          "stepStart": null,
+          "anchor": {
+            "headerSeq": 119,
+            "assistantTokens": 900,
+            "usage": {
+              "inputTokens": 37976,
+              "outputTokens": 1586,
+              "cacheReadTokens": 35328,
+              "cacheWriteTokens": 0,
+              "totalTokens": 74890
+            }
+          },
+          "invalidSeq": null
+        }
+      },
+      "sessionStats": {
+        "ver": 1,
+        "seq": 125,
+        "val": {
+          "turns": 7,
+          "steps": 12,
+          "llmMs": 55827,
+          "toolMs": 2377,
+          "ttftMs": 10569,
+          "ttftSteps": 12,
+          "decodeMs": 45258,
+          "decodeTokens": 8882,
+          "lastTurn": 7,
+          "openStep": null,
+          "pendingCalls": {}
+        }
+      },
+      "turnOutline": {
+        "ver": 2,
+        "seq": 125,
+        "val": {
+          "turns": [
+            {
+              "turn": 1,
+              "seq": 6,
+              "prompt": "",
+              "response": "你好，我是剧情导演（Director）。我负责搭建一个真实、连续、不会反复开新环境的德国生活世界：固定地点、固定人物关系、真实的时间与未了的事。剧情里有客户迟到、机器坏了、意见不合，但系统不会故意制造戏剧冲突。 我先问一句：**你想从哪里…"
+            },
+            {
+              "turn": 2,
+              "seq": 29,
+              "prompt": "",
+              "response": "职责：只为训练搭建并保持一个连续的德国生活世界，掌握设定与剧情节拍；不扮演 NPC、不写环境旁白、不纠正德语。 场景内我定义的字段：Scene ID、地点与固定空间布局、时间、学习者身份、在场 NPC、人物关系、当前事件、主要交际目标、语…"
+            },
+            {
+              "turn": 3,
+              "seq": 39,
+              "prompt": "",
+              "response": "好，那就接着上次那场戏。设定我按原档案保留，一处都没改： **MARKET_001 · Vor dem Geldautomaten（续）** - **时间**：同一天白天，市集营业中，天冷 - **地点**：银行外墙门廊里的取款机前；这里…"
+            },
+            {
+              "turn": 4,
+              "seq": 78,
+              "prompt": "",
+              "response": "**BAKERY_001 · Bäckerei Krämer · Samstagsfrühstück** | 场景字段 | 值 | |---|---| | Scene ID | `BAKERY_001`（新场景，场地固定在 Bäckere…"
+            },
+            {
+              "turn": 5,
+              "seq": 89,
+              "prompt": "",
+              "response": "**BAKERY_001 第一拍** - **当前节拍**：学习者已进门打过招呼，风铃响过、暖气扑脸、玻璃门起雾，他站在柜台前；轮到他说要买什么。 - **NPC 下一动作方向**：Frau Krämer 抬头应一声问候，放下手里的活（擦…"
+            },
+            {
+              "turn": 6,
+              "seq": 101,
+              "prompt": "",
+              "response": "**ATM_001 · Geldautomat am Markt（Abend）** **1) Scene ID 与场景名** `ATM_001` · 傍晚的取款机（Geldautomat am Markt，圣诞市集同城，17:40 前后）…"
+            },
+            {
+              "turn": 7,
+              "seq": 112,
+              "prompt": "",
+              "response": "1. Scene ID：`MARKET_001`（沿用，地点不变） 2. 地点：老银行楼玻璃门廊内的 Geldautomat 前，门廊朝街，外面是热红酒摊与烤肠摊所在的市集主通道 时间：12 月傍晚 18:40 前后，天黑，市集灯串亮着…"
+            }
+          ],
+          "draft": ""
+        }
+      },
+      "subagentModelSelectionPolicy": {
+        "ver": 1,
+        "seq": 125,
+        "val": null
+      },
+      "userQuestions": {
+        "ver": 2,
+        "seq": 125,
+        "val": {
+          "inheritedEventCount": 0,
+          "timed": false,
+          "questions": {
+            "active": [],
+            "settled": []
+          }
+        }
+      },
+      "tokenUsage": {
+        "ver": 2,
+        "seq": 125,
+        "val": {
+          "totals": {
+            "uncachedInputTokens": 95467,
+            "outputTokens": 8882,
+            "cacheReadTokens": 599424,
+            "cacheWriteTokens": 0
+          },
+          "last": {
+            "turn": 7,
+            "step": 1,
+            "buckets": {
+              "uncachedInputTokens": 37976,
+              "outputTokens": 1586,
+              "cacheReadTokens": 35328,
+              "cacheWriteTokens": 0
+            }
+          }
+        }
+      },
+      "contextPressure": {
+        "ver": 5,
+        "seq": 125,
+        "val": {
+          "surfaceTokens": 24479,
+          "contextWindow": 1048576,
+          "pressureTokens": 73304,
+          "sampledSurfaceTokens": 23579
+        }
+      },
+      "title": {
+        "ver": 1,
+        "seq": 125,
+        "val": "剧情导演"
+      },
+      "llmRetry": {
+        "ver": 1,
+        "seq": 125,
+        "val": {}
+      },
+      "goal": {
+        "ver": 6,
+        "seq": 125,
+        "val": {
+          "current": null,
+          "seenGoalIds": [],
+          "failure": null
+        }
+      },
+      "agentPreset": {
+        "ver": 1,
+        "seq": 125,
+        "val": "standard"
+      },
+      "modelSelection": {
+        "ver": 3,
+        "seq": 125,
+        "val": {
+          "lastUsed": {
+            "provider": "deepseek-official",
+            "model": "deepseek-flash",
+            "reasoningEffort": "high"
+          },
+          "pending": {
+            "provider": "deepseek-official",
+            "model": "deepseek-flash",
+            "reasoningEffort": "low"
+          }
+        }
+      },
+      "workingDirectory": {
+        "ver": 1,
+        "seq": 125,
+        "val": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据"
+      },
+      "contextBreakdown": {
+        "ver": 6,
+        "seq": 125,
+        "val": {
+          "systems": [
+            {
+              "seq": 9,
+              "tokens": 4752
+            },
+            {
+              "seq": 115,
+              "tokens": 4859
+            }
+          ],
+          "surfaceTokens": 24479,
+          "breakdown": {
+            "systemTokens": 4859,
+            "toolsTokens": 42146,
+            "messageTokens": 19620
+          }
+        }
+      },
+      "titleInput": {
+        "ver": 3,
+        "seq": 125,
+        "val": {
+          "first": null,
+          "count": 0,
+          "lastSeq": null
+        }
+      },
+      "inbox": {
+        "ver": 1,
+        "seq": 125,
+        "val": {
+          "next-turn": [],
+          "next-step": []
+        }
+      },
+      "permissions": {
+        "ver": 2,
+        "seq": 125,
+        "val": {
+          "preset": "workspace-write",
+          "sandbox": "workspace-write",
+          "approval": "ask",
+          "seeded": true
+        }
+      },
+      "subagentCatalog": {
+        "ver": 6,
+        "seq": 125,
+        "val": {
+          "inheritedEventCount": 0
+        }
+      },
+      "subagentTiming": {
+        "ver": 3,
+        "seq": 125,
+        "val": {
+          "descriptorSeen": false,
+          "settledMs": 0
+        }
+      },
+      "subagent": {
+        "ver": 2,
+        "seq": 125,
+        "val": {}
+      },
+      "agentTeam": {
+        "ver": 7,
+        "seq": 125,
+        "val": {
+          "inheritedEventCount": 0,
+          "id": "session-a0b0cf00-3928-4223-9bb2-df4fb9c53e19",
+          "tasks": [],
+          "nextTaskNumber": 1
+        }
+      },
+      "timeContext": {
+        "ver": 3,
+        "seq": 125,
+        "val": {
+          "lastMessageTime": 1796999147755,
+          "lastInjectionTime": 1796999137544,
+          "lastTurnInjectionTime": null,
+          "browserTurn": 7,
+          "browserTimeZones": []
+        }
+      },
+      "todos": {
+        "ver": 2,
+        "seq": 125,
+        "val": null
+      },
+      "plan": {
+        "ver": 4,
+        "seq": 125,
+        "val": {
+          "active": false,
+          "wanted": null,
+          "running": null,
+          "activeAtLastHeader": false,
+          "entered": false
+        }
+      },
+      "conversationContinuation": {
+        "ver": 4,
+        "seq": 125,
+        "val": {
+          "admitted": false,
+          "failedAttempt": false,
+          "ending": null
+        }
+      },
+      "sessionListMetadata": {
+        "ver": 1,
+        "seq": 125,
+        "val": {
+          "blank": false,
+          "lastPromptAt": null
+        }
+      },
+      "imageLimits": {
+        "ver": 1,
+        "seq": 125,
+        "val": null
+      },
+      "dsBotAnchor": {
+        "ver": 1,
+        "seq": 125,
+        "val": {
+          "turnStartSeq": 112,
+          "turn": 7,
+          "messageSeq": 123,
+          "starts": [
+            {
+              "seq": 6,
+              "turn": 1
+            },
+            {
+              "seq": 29,
+              "turn": 2
+            },
+            {
+              "seq": 39,
+              "turn": 3
+            },
+            {
+              "seq": 78,
+              "turn": 4
+            },
+            {
+              "seq": 89,
+              "turn": 5
+            },
+            {
+              "seq": 101,
+              "turn": 6
+            },
+            {
+              "seq": 112,
+              "turn": 7
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,334 @@
+{
+  "version": 7,
+  "record": {
+    "identity": {
+      "formatVersion": 4,
+      "createdAt": 1796987353935,
+      "cwd": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "isSeeded": false,
+      "inheritedEventCount": 0
+    },
+    "rows": {
+      "turnBoundary": {
+        "ver": 2,
+        "seq": 245,
+        "val": {
+          "openTurnStartSeq": null,
+          "lastStepStartSeq": 237,
+          "lastStepBoundary": {
+            "kind": "end",
+            "seq": 244
+          },
+          "lastTurn": 2
+        }
+      },
+      "sandboxMode": {
+        "ver": 1,
+        "seq": 245,
+        "val": "danger-full-access"
+      },
+      "approvalState": {
+        "ver": 1,
+        "seq": 245,
+        "val": {
+          "policy": "never",
+          "turnOpen": false
+        }
+      },
+      "tokenMeasurement": {
+        "ver": 2,
+        "seq": 245,
+        "val": {
+          "headerSeq": 22,
+          "stepStart": null,
+          "anchor": {
+            "headerSeq": 22,
+            "assistantTokens": 575,
+            "usage": {
+              "inputTokens": 219,
+              "outputTokens": 789,
+              "cacheReadTokens": 105472,
+              "cacheWriteTokens": 0,
+              "totalTokens": 106480
+            }
+          },
+          "invalidSeq": null
+        }
+      },
+      "sessionStats": {
+        "ver": 1,
+        "seq": 245,
+        "val": {
+          "turns": 2,
+          "steps": 26,
+          "llmMs": 137899,
+          "toolMs": 23111,
+          "ttftMs": 15316,
+          "ttftSteps": 26,
+          "decodeMs": 122583,
+          "decodeTokens": 26332,
+          "lastTurn": 2,
+          "openStep": null,
+          "pendingCalls": {}
+        }
+      },
+      "turnOutline": {
+        "ver": 2,
+        "seq": 245,
+        "val": {
+          "turns": [
+            {
+              "turn": 1,
+              "seq": 11,
+              "prompt": "",
+              "response": "已按你的授权实际执行了能执行的部分，先把结论说清楚： **清理已完成；建队建群在这个会话里做不了——本会话没有 Bot 管理工具。** 下面是证据、已完成的数据，以及唯一能落地的下一步。 --- ## 一、已执行：测试媒体清理（真实删除，…"
+            },
+            {
+              "turn": 2,
+              "seq": 235,
+              "prompt": "如果我不想在群聊接收所有人的消息，只跟一个人agent聊，那个人应该是谁？",
+              "response": "**现在：和「导演」单聊。迁移完成后：和 Supervisor（Chief 改名后）单聊。** 理由很直接： - **导演**是当前群里唯一的调度者和管理员，场景状态、派活和最终合成都由它一个人掌握。你只跟它说话，它再用 `delegat…"
+            }
+          ],
+          "draft": ""
+        }
+      },
+      "subagentModelSelectionPolicy": {
+        "ver": 1,
+        "seq": 245,
+        "val": null
+      },
+      "userQuestions": {
+        "ver": 2,
+        "seq": 245,
+        "val": {
+          "inheritedEventCount": 0,
+          "timed": false,
+          "questions": {
+            "active": [],
+            "settled": []
+          }
+        }
+      },
+      "tokenUsage": {
+        "ver": 2,
+        "seq": 245,
+        "val": {
+          "totals": {
+            "uncachedInputTokens": 81726,
+            "outputTokens": 26332,
+            "cacheReadTokens": 1738752,
+            "cacheWriteTokens": 0
+          },
+          "last": {
+            "turn": 2,
+            "step": 1,
+            "buckets": {
+              "uncachedInputTokens": 219,
+              "outputTokens": 789,
+              "cacheReadTokens": 105472,
+              "cacheWriteTokens": 0
+            }
+          }
+        }
+      },
+      "contextPressure": {
+        "ver": 5,
+        "seq": 245,
+        "val": {
+          "surfaceTokens": 55794,
+          "contextWindow": 1048576,
+          "pressureTokens": 105691,
+          "sampledSurfaceTokens": 55219
+        }
+      },
+      "title": {
+        "ver": 1,
+        "seq": 245,
+        "val": "群聊中只与单个 agent 对话"
+      },
+      "llmRetry": {
+        "ver": 1,
+        "seq": 245,
+        "val": {}
+      },
+      "goal": {
+        "ver": 6,
+        "seq": 245,
+        "val": {
+          "current": null,
+          "seenGoalIds": [],
+          "failure": null
+        }
+      },
+      "agentPreset": {
+        "ver": 1,
+        "seq": 245,
+        "val": "standard"
+      },
+      "modelSelection": {
+        "ver": 3,
+        "seq": 245,
+        "val": {
+          "lastUsed": {
+            "provider": "deepseek-official",
+            "model": "deepseek-flash",
+            "reasoningEffort": "max"
+          },
+          "pending": null
+        }
+      },
+      "workingDirectory": {
+        "ver": 1,
+        "seq": 245,
+        "val": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据"
+      },
+      "contextBreakdown": {
+        "ver": 6,
+        "seq": 245,
+        "val": {
+          "systems": [
+            {
+              "seq": 15,
+              "tokens": 1118
+            }
+          ],
+          "surfaceTokens": 55794,
+          "breakdown": {
+            "systemTokens": 1118,
+            "toolsTokens": 7769,
+            "messageTokens": 54676
+          }
+        }
+      },
+      "titleInput": {
+        "ver": 3,
+        "seq": 245,
+        "val": {
+          "first": {
+            "seq": 238,
+            "text": "如果我不想在群聊接收所有人的消息，只跟一个人agent聊，那个人应该是谁？"
+          },
+          "count": 1,
+          "lastSeq": 238
+        }
+      },
+      "inbox": {
+        "ver": 1,
+        "seq": 245,
+        "val": {
+          "next-turn": [],
+          "next-step": []
+        }
+      },
+      "permissions": {
+        "ver": 2,
+        "seq": 245,
+        "val": {
+          "preset": "danger-full-access",
+          "sandbox": "danger-full-access",
+          "approval": "never",
+          "seeded": false
+        }
+      },
+      "subagentCatalog": {
+        "ver": 6,
+        "seq": 245,
+        "val": {
+          "inheritedEventCount": 0
+        }
+      },
+      "subagentTiming": {
+        "ver": 3,
+        "seq": 245,
+        "val": {
+          "descriptorSeen": false,
+          "settledMs": 0
+        }
+      },
+      "subagent": {
+        "ver": 2,
+        "seq": 245,
+        "val": {}
+      },
+      "agentTeam": {
+        "ver": 7,
+        "seq": 245,
+        "val": {
+          "inheritedEventCount": 0,
+          "id": "session-82f0c660-ce21-4098-a9a9-7c4b7262e0d5",
+          "tasks": [],
+          "nextTaskNumber": 1
+        }
+      },
+      "timeContext": {
+        "ver": 3,
+        "seq": 245,
+        "val": {
+          "lastMessageTime": 1796991488928,
+          "lastInjectionTime": 1796991484116,
+          "lastTurnInjectionTime": null,
+          "browserTurn": 2,
+          "browserTimeZones": []
+        }
+      },
+      "todos": {
+        "ver": 2,
+        "seq": 245,
+        "val": null
+      },
+      "plan": {
+        "ver": 4,
+        "seq": 245,
+        "val": {
+          "active": false,
+          "wanted": null,
+          "running": null,
+          "activeAtLastHeader": false,
+          "entered": false
+        }
+      },
+      "conversationContinuation": {
+        "ver": 4,
+        "seq": 245,
+        "val": {
+          "admitted": false,
+          "failedAttempt": false,
+          "ending": null
+        }
+      },
+      "sessionListMetadata": {
+        "ver": 1,
+        "seq": 245,
+        "val": {
+          "blank": false,
+          "lastPromptAt": 1796991484116
+        }
+      },
+      "imageLimits": {
+        "ver": 1,
+        "seq": 245,
+        "val": null
+      },
+      "dsBotAnchor": {
+        "ver": 1,
+        "seq": 245,
+        "val": {
+          "turnStartSeq": 235,
+          "turn": 2,
+          "messageSeq": 245,
+          "starts": [
+            {
+              "seq": 11,
+              "turn": 1
+            },
+            {
+              "seq": 235,
+              "turn": 2
+            }
+          ]
+        }
+      }
+    }
+  }
+}

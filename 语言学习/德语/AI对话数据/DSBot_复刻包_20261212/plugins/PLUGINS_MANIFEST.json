@@ -1,6 +1,6 @@
 {
   "generator": "build_t3.py",
-  "generated_at": "2026-12-12T12:41:19+0800",
+  "generated_at": "2026-12-12T12:47:10+0800",
   "package_root": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\DSBot_复刻包_20261212",
   "sources": {
     "plugins": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\_plugins",
@@ -277,6 +277,6 @@
     "audio_bytes": 1510532,
     "wavcache_count": 15,
     "wavcache_bytes": 6581270,
-    "sha256": "041ade6a0944883360eb141c73378ed5e042233aef28e597af797c952d9abd37"
+    "sha256": "9cc14f9e262c7c5d9455e05b2f132fcc881e7ddfdca66fd519104669d886a8db"
   }
 }

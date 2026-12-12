@@ -1,0 +1,6 @@
+{"time":1796840137789,"level":"error","source":"turn","text":"the model call failed","code":"AUTH","status":401,"requestId":"178bc70a-45ec-4cc9-b37e-4353c2a05e8e","bot":"Chief","where":"own chat","sessionId":"session-45ab9d76-75ae-4aed-b473-da16323e650a"}
+{"time":1797006243657,"level":"error","source":"turn","text":"the model call failed","code":"AUTH","status":403,"bot":"Supervisor","where":"own chat","sessionId":"session-d3935552-7abf-4ccb-a59d-34144e81fbb9"}
+{"time":1797006355521,"level":"error","source":"turn","text":"the model call failed","code":"AUTH","status":403,"bot":"Supervisor","where":"own chat","sessionId":"session-d3935552-7abf-4ccb-a59d-34144e81fbb9"}
+{"time":1797006617839,"level":"warn","source":"host","text":"IM reply withheld: turn origin was dropped or mixed (session=session-d3935552-7abf-4ccb-a59d-34144e81fbb9 turn=39 source=unknown)"}
+{"time":1797010779225,"level":"warn","source":"host","text":"disabling plugin bundle @local/chat-audio in the profile: its content changed since it was approved. It will not run at the next startup; approve it again in Settings → Plugins to re-enable."}
+{"time":1797011518393,"level":"warn","source":"host","text":"disabling plugin bundle @local/devoice in the profile: its content changed since it was approved. It will not run at the next startup; approve it again in Settings → Plugins to re-enable."}

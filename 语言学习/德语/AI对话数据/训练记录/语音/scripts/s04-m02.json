@@ -1,0 +1,28 @@
+{
+ "cast": {
+  "frau_berger": {
+   "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": "Bäckereiverkäuferin, freundlich, etwas müde vom frühen Morgen"
+  },
+  "herr_weiss": {
+   "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": "älterer Stammgast, ruhig, leicht brummig"
+  }
+ },
+ "lines": [
+  {
+   "speaker": "frau_berger",
+   "text": "Guten Morgen! Was darf's denn sein? Die Brezn sind noch warm."
+  },
+  {
+   "speaker": "herr_weiss",
+   "text": "Zwei Brezn, bitte. Und einen Kaffee, schwarz."
+  },
+  {
+   "speaker": "frau_berger",
+   "text": "Kommt sofort. Möchten Sie sonst noch etwas?"
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T12:41:19+0800",
+  "generated_at": "2026-12-12T12:47:10+0800",
   "source_root": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音",
   "note": "只登记文件名/大小/时长/sha256，音频本体不入包（体积大且可再生产）。duration_sec 来自 .wavcache 旁的 .durations.json（ffprobe 量得）；null 表示尚无缓存记录。",
   "audio": {

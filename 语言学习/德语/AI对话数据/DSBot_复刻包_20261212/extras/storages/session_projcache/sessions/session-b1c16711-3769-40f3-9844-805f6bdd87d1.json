@@ -1,0 +1,738 @@
+{
+  "version": 7,
+  "record": {
+    "identity": {
+      "formatVersion": 4,
+      "createdAt": 1796999090212,
+      "cwd": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "isSeeded": false,
+      "inheritedEventCount": 0
+    },
+    "rows": {
+      "turnBoundary": {
+        "ver": 2,
+        "seq": 625,
+        "val": {
+          "openTurnStartSeq": null,
+          "lastStepStartSeq": 622,
+          "lastStepBoundary": {
+            "kind": "end",
+            "seq": 624
+          },
+          "lastTurn": 42
+        }
+      },
+      "sandboxMode": {
+        "ver": 1,
+        "seq": 625,
+        "val": "danger-full-access"
+      },
+      "approvalState": {
+        "ver": 1,
+        "seq": 625,
+        "val": {
+          "policy": "never",
+          "turnOpen": false
+        }
+      },
+      "tokenMeasurement": {
+        "ver": 2,
+        "seq": 625,
+        "val": {
+          "headerSeq": 593,
+          "stepStart": null,
+          "anchor": {
+            "headerSeq": 593,
+            "assistantTokens": 97,
+            "usage": {
+              "inputTokens": 155,
+              "outputTokens": 199,
+              "cacheReadTokens": 142336,
+              "cacheWriteTokens": 0,
+              "totalTokens": 142690
+            }
+          },
+          "invalidSeq": null
+        }
+      },
+      "sessionStats": {
+        "ver": 1,
+        "seq": 625,
+        "val": {
+          "turns": 42,
+          "steps": 82,
+          "llmMs": 314577,
+          "toolMs": 11094,
+          "ttftMs": 82948,
+          "ttftSteps": 82,
+          "decodeMs": 231629,
+          "decodeTokens": 50025,
+          "lastTurn": 42,
+          "openStep": null,
+          "pendingCalls": {}
+        }
+      },
+      "turnOutline": {
+        "ver": 2,
+        "seq": 625,
+        "val": {
+          "turns": [
+            {
+              "turn": 1,
+              "seq": 6,
+              "prompt": "开机",
+              "response": "四个角色已经派下去了：训练规划定目标、剧情导演定节拍、人物管理出第一句台词、旁白铺现场。等他们回来我就拼成一条给你。"
+            },
+            {
+              "turn": 2,
+              "seq": 82,
+              "prompt": "",
+              "response": "[PASS]"
+            },
+            {
+              "turn": 3,
+              "seq": 91,
+              "prompt": "",
+              "response": "[PASS]"
+            },
+            {
+              "turn": 4,
+              "seq": 99,
+              "prompt": "",
+              "response": "[PASS]"
+            },
+            {
+              "turn": 5,
+              "seq": 108,
+              "prompt": "",
+              "response": "语音已经在合成。这一轮我先把台词和现场给你，音频一到我就补上。"
+            },
+            {
+              "turn": 6,
+              "seq": 128,
+              "prompt": "",
+              "response": "【旁白】 灯串把街面照得一块亮一块暗，呼出的白气贴在门廊玻璃上，外面飘着热红酒和烤肠的味道。蓝屏停在 `Bitte wählen Sie Ihre Sprache`，下面是 Deutsch 和 English 两个按钮，屏幕底边的时间条正…"
+            },
+            {
+              "turn": 7,
+              "seq": 136,
+              "prompt": "图片呢",
+              "response": "出图大约要半分钟，叠完德语标注我就把图放上来。"
+            },
+            {
+              "turn": 8,
+              "seq": 156,
+              "prompt": "",
+              "response": "![场景](<E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\场景数据库\\场景图片\\MARKET_001_atm_night.…"
+            },
+            {
+              "turn": 9,
+              "seq": 176,
+              "prompt": "Eine Moment, bitte Sie warten.",
+              "response": "两句都派出去了——批改先出，旁白只写 Till 的动作，不让他替你解围。"
+            },
+            {
+              "turn": 10,
+              "seq": 193,
+              "prompt": "",
+              "response": "[PASS]"
+            },
+            {
+              "turn": 11,
+              "seq": 201,
+              "prompt": "",
+              "response": "Till 的回应在写，台词一到我配成语音一起给你。"
+            },
+            {
+              "turn": 12,
+              "seq": 216,
+              "prompt": "",
+              "response": "批改和 Till 的台词都齐了，语音在合成。"
+            },
+            {
+              "turn": 13,
+              "seq": 229,
+              "prompt": "",
+              "response": "【德语指导】 **🎯 我猜你想说**：稍等一下，我马上就好 —— 你在拖时间，让对方等你先用完机器。 **纠错明细** | 你的写法 | 问题 | 对方听到的 | 改成 | |---|---|---|---| | Eine Moment…"
+            },
+            {
+              "turn": 14,
+              "seq": 238,
+              "prompt": "Ok, ich habe bereite der Geld abheben, Gehen wir…",
+              "response": "等批改结果，我同时让旁白把机器屏幕的真实状态摆出来——钱其实还没取。"
+            },
+            {
+              "turn": 15,
+              "seq": 255,
+              "prompt": "",
+              "response": "[PASS]"
+            },
+            {
+              "turn": 16,
+              "seq": 263,
+              "prompt": "",
+              "response": "【德语指导】 **🎯 我猜你想说**：字面更像 **(a)「我已经取完钱了，我们回去吧」**——`habe … abheben` 是在搭 Perfekt，`bereite` 应是 `bereits`。可现场卡还没插，Till 会先看机器…"
+            },
+            {
+              "turn": 17,
+              "seq": 272,
+              "prompt": "Oha, ich steckt der Karte im Kartenleser und clic…",
+              "response": "卡进去了，机器要密码了。等批改，旁白这条我特意让它把输密码和吞卡的规矩写清楚。"
+            },
+            {
+              "turn": 18,
+              "seq": 288,
+              "prompt": "",
+              "response": "[PASS]"
+            },
+            {
+              "turn": 19,
+              "seq": 296,
+              "prompt": "",
+              "response": "Till 那句在写，写完整条回复给你。"
+            },
+            {
+              "turn": 20,
+              "seq": 309,
+              "prompt": "",
+              "response": "改完就配音，稍等两分钟。"
+            },
+            {
+              "turn": 21,
+              "seq": 332,
+              "prompt": "",
+              "response": "台词定稿，语音在合成。"
+            },
+            {
+              "turn": 22,
+              "seq": 345,
+              "prompt": "",
+              "response": "【德语指导】 **🎯 我猜你想说**：我把卡插进读卡器，然后点“取款”。 **纠错明细** | 你的写法 | 问题 | 对方听到的 | 改成 | |---|---|---|---| | ich steckt | 人称变位错（`steck…"
+            },
+            {
+              "turn": 23,
+              "seq": 355,
+              "prompt": "eine neun neun neun vier eine neun, und tippe Bes…",
+              "response": "三路都在跑：批改、机器的真实反馈、Till 那句提醒。"
+            },
+            {
+              "turn": 24,
+              "seq": 377,
+              "prompt": "",
+              "response": "[PASS]"
+            },
+            {
+              "turn": 25,
+              "seq": 385,
+              "prompt": "",
+              "response": "[PASS]"
+            },
+            {
+              "turn": 26,
+              "seq": 393,
+              "prompt": "",
+              "response": "密码别念出声——这句提醒已经在配音了。"
+            },
+            {
+              "turn": 27,
+              "seq": 417,
+              "prompt": "",
+              "response": "【德语指导】 **🎯 我猜你想说**：你在报密码数字，然后按“确认”。 **纠错明细** | 你的写法 | 问题 | 对方听到的 | 改成 | |---|---|---|---| | eine neun | 数字 1 念 **eins*…"
+            },
+            {
+              "turn": 28,
+              "seq": 427,
+              "prompt": "Ich wälne einhundert Euro, dann ich drücken auf '…",
+              "response": "批改和机器出钞这一拍都在跑。"
+            },
+            {
+              "turn": 29,
+              "seq": 444,
+              "prompt": "",
+              "response": "[PASS]"
+            },
+            {
+              "turn": 30,
+              "seq": 452,
+              "prompt": "",
+              "response": "台词在写，写完整条给你。"
+            },
+            {
+              "turn": 31,
+              "seq": 470,
+              "prompt": "",
+              "response": "改好这句我就配音，然后整条回复一次给你。"
+            },
+            {
+              "turn": 32,
+              "seq": 488,
+              "prompt": "",
+              "response": "语音在合成。"
+            },
+            {
+              "turn": 33,
+              "seq": 502,
+              "prompt": "",
+              "response": "【德语指导】 **🎯 我猜你想说**：我选一百欧，然后按“确认”。 **纠错明细** | 你的写法 | 问题 | 对方听到的 | 改成 | |---|---|---|---| | wälne | 拼写走形：**wählen** → ic…"
+            },
+            {
+              "turn": 34,
+              "seq": 513,
+              "prompt": "",
+              "response": "两条已提交：#W67 德语指导、#W68 人物管理。等两份都回来我一次性回传，不轮询。"
+            },
+            {
+              "turn": 35,
+              "seq": 534,
+              "prompt": "",
+              "response": "验收报告 · PERF_DRY_A（隔离轮次，未改任何场景状态，未出图/配音/播音） **1. 两个工作引用** - #W67 → 德语指导 - #W68 → 人物管理 **2. 是否在首个回传前都已提交：是** 两条 delegate_…"
+            },
+            {
+              "turn": 36,
+              "seq": 542,
+              "prompt": "Das ist selbstverständlich, hier hast du es.",
+              "response": "三个一起发了：#W69 批改、#W70 Till 的回应、#W71 递杯子的动作。"
+            },
+            {
+              "turn": 37,
+              "seq": 559,
+              "prompt": "",
+              "response": "[PASS]"
+            },
+            {
+              "turn": 38,
+              "seq": 567,
+              "prompt": "",
+              "response": "[PASS]"
+            },
+            {
+              "turn": 39,
+              "seq": 575,
+              "prompt": "",
+              "response": "语音在合成。"
+            },
+            {
+              "turn": 40,
+              "seq": 589,
+              "prompt": "",
+              "response": "【德语指导】 **🎯 我猜你想说**：那当然，给你——把杯子（和垫的押金）还回去。 **纠错明细** | 你的写法 | 问题 | 对方听到的 | 改成 | |---|---|---|---| | hier hast du **es**…"
+            },
+            {
+              "turn": 41,
+              "seq": 598,
+              "prompt": "今天就练到这里",
+              "response": "今天这场就停在这儿。取款机那段走完了：卡插进去、钱取出来（一张 100 €）、杯子也还回 Till 手上了。 **先记住三件事** 1. `dann` 放句首，动词必须紧跟——`Dann drücke ich …`。这条你以前是稳的，今天…"
+            },
+            {
+              "turn": 42,
+              "seq": 611,
+              "prompt": "",
+              "response": "归档确实写好了，四个文件都在： - [结案报告](训练记录/2026-12-11_SESSION_002_MARKET_001.md)：16724 字节，保留 m01–m14，后面加了 m16–m21 这段 - [对话概览](对话概览/2…"
+            }
+          ],
+          "draft": ""
+        }
+      },
+      "subagentModelSelectionPolicy": {
+        "ver": 1,
+        "seq": 625,
+        "val": null
+      },
+      "userQuestions": {
+        "ver": 2,
+        "seq": 625,
+        "val": {
+          "inheritedEventCount": 0,
+          "timed": false,
+          "questions": {
+            "active": [],
+            "settled": []
+          }
+        }
+      },
+      "tokenUsage": {
+        "ver": 2,
+        "seq": 625,
+        "val": {
+          "totals": {
+            "uncachedInputTokens": 328538,
+            "outputTokens": 50025,
+            "cacheReadTokens": 8316544,
+            "cacheWriteTokens": 0
+          },
+          "last": {
+            "turn": 42,
+            "step": 2,
+            "buckets": {
+              "uncachedInputTokens": 155,
+              "outputTokens": 199,
+              "cacheReadTokens": 142336,
+              "cacheWriteTokens": 0
+            }
+          }
+        }
+      },
+      "contextPressure": {
+        "ver": 5,
+        "seq": 625,
+        "val": {
+          "surfaceTokens": 68233,
+          "contextWindow": 1048576,
+          "pressureTokens": 142491,
+          "sampledSurfaceTokens": 68136
+        }
+      },
+      "title": {
+        "ver": 1,
+        "seq": 625,
+        "val": "整合者"
+      },
+      "llmRetry": {
+        "ver": 1,
+        "seq": 625,
+        "val": {}
+      },
+      "goal": {
+        "ver": 6,
+        "seq": 625,
+        "val": {
+          "current": null,
+          "seenGoalIds": [],
+          "failure": null
+        }
+      },
+      "agentPreset": {
+        "ver": 1,
+        "seq": 625,
+        "val": "standard"
+      },
+      "modelSelection": {
+        "ver": 3,
+        "seq": 625,
+        "val": {
+          "lastUsed": {
+            "provider": "deepseek-official",
+            "model": "deepseek-flash",
+            "reasoningEffort": "high"
+          },
+          "pending": null
+        }
+      },
+      "workingDirectory": {
+        "ver": 1,
+        "seq": 625,
+        "val": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据"
+      },
+      "contextBreakdown": {
+        "ver": 6,
+        "seq": 625,
+        "val": {
+          "systems": [
+            {
+              "seq": 9,
+              "tokens": 6202
+            },
+            {
+              "seq": 516,
+              "tokens": 6187
+            }
+          ],
+          "surfaceTokens": 68233,
+          "breakdown": {
+            "systemTokens": 6187,
+            "toolsTokens": 43070,
+            "messageTokens": 62046
+          }
+        }
+      },
+      "titleInput": {
+        "ver": 3,
+        "seq": 625,
+        "val": {
+          "first": {
+            "seq": 11,
+            "text": "开机"
+          },
+          "count": 9,
+          "lastSeq": 601
+        }
+      },
+      "inbox": {
+        "ver": 1,
+        "seq": 625,
+        "val": {
+          "next-turn": [],
+          "next-step": []
+        }
+      },
+      "permissions": {
+        "ver": 2,
+        "seq": 625,
+        "val": {
+          "preset": "danger-full-access",
+          "sandbox": "danger-full-access",
+          "approval": "never",
+          "seeded": true
+        }
+      },
+      "subagentCatalog": {
+        "ver": 6,
+        "seq": 625,
+        "val": {
+          "inheritedEventCount": 0
+        }
+      },
+      "subagentTiming": {
+        "ver": 3,
+        "seq": 625,
+        "val": {
+          "descriptorSeen": false,
+          "settledMs": 0
+        }
+      },
+      "subagent": {
+        "ver": 2,
+        "seq": 625,
+        "val": {}
+      },
+      "agentTeam": {
+        "ver": 7,
+        "seq": 625,
+        "val": {
+          "inheritedEventCount": 0,
+          "id": "session-b1c16711-3769-40f3-9844-805f6bdd87d1",
+          "tasks": [],
+          "nextTaskNumber": 1
+        }
+      },
+      "timeContext": {
+        "ver": 3,
+        "seq": 625,
+        "val": {
+          "lastMessageTime": 1797006949278,
+          "lastInjectionTime": 1797006574763,
+          "lastTurnInjectionTime": null,
+          "browserTurn": 42,
+          "browserTimeZones": []
+        }
+      },
+      "todos": {
+        "ver": 2,
+        "seq": 625,
+        "val": null
+      },
+      "plan": {
+        "ver": 4,
+        "seq": 625,
+        "val": {
+          "active": false,
+          "wanted": null,
+          "running": null,
+          "activeAtLastHeader": false,
+          "entered": false
+        }
+      },
+      "conversationContinuation": {
+        "ver": 4,
+        "seq": 625,
+        "val": {
+          "admitted": false,
+          "failedAttempt": false,
+          "ending": null
+        }
+      },
+      "sessionListMetadata": {
+        "ver": 1,
+        "seq": 625,
+        "val": {
+          "blank": false,
+          "lastPromptAt": 1797006879776
+        }
+      },
+      "imageLimits": {
+        "ver": 1,
+        "seq": 625,
+        "val": null
+      },
+      "dsBotAnchor": {
+        "ver": 1,
+        "seq": 625,
+        "val": {
+          "turnStartSeq": 611,
+          "turn": 42,
+          "messageSeq": 625,
+          "starts": [
+            {
+              "seq": 6,
+              "turn": 1
+            },
+            {
+              "seq": 82,
+              "turn": 2
+            },
+            {
+              "seq": 91,
+              "turn": 3
+            },
+            {
+              "seq": 99,
+              "turn": 4
+            },
+            {
+              "seq": 108,
+              "turn": 5
+            },
+            {
+              "seq": 128,
+              "turn": 6
+            },
+            {
+              "seq": 136,
+              "turn": 7
+            },
+            {
+              "seq": 156,
+              "turn": 8
+            },
+            {
+              "seq": 176,
+              "turn": 9
+            },
+            {
+              "seq": 193,
+              "turn": 10
+            },
+            {
+              "seq": 201,
+              "turn": 11
+            },
+            {
+              "seq": 216,
+              "turn": 12
+            },
+            {
+              "seq": 229,
+              "turn": 13
+            },
+            {
+              "seq": 238,
+              "turn": 14
+            },
+            {
+              "seq": 255,
+              "turn": 15
+            },
+            {
+              "seq": 263,
+              "turn": 16
+            },
+            {
+              "seq": 272,
+              "turn": 17
+            },
+            {
+              "seq": 288,
+              "turn": 18
+            },
+            {
+              "seq": 296,
+              "turn": 19
+            },
+            {
+              "seq": 309,
+              "turn": 20
+            },
+            {
+              "seq": 332,
+              "turn": 21
+            },
+            {
+              "seq": 345,
+              "turn": 22
+            },
+            {
+              "seq": 355,
+              "turn": 23
+            },
+            {
+              "seq": 377,
+              "turn": 24
+            },
+            {
+              "seq": 385,
+              "turn": 25
+            },
+            {
+              "seq": 393,
+              "turn": 26
+            },
+            {
+              "seq": 417,
+              "turn": 27
+            },
+            {
+              "seq": 427,
+              "turn": 28
+            },
+            {
+              "seq": 444,
+              "turn": 29
+            },
+            {
+              "seq": 452,
+              "turn": 30
+            },
+            {
+              "seq": 470,
+              "turn": 31
+            },
+            {
+              "seq": 488,
+              "turn": 32
+            },
+            {
+              "seq": 502,
+              "turn": 33
+            },
+            {
+              "seq": 513,
+              "turn": 34
+            },
+            {
+              "seq": 534,
+              "turn": 35
+            },
+            {
+              "seq": 542,
+              "turn": 36
+            },
+            {
+              "seq": 559,
+              "turn": 37
+            },
+            {
+              "seq": 567,
+              "turn": 38
+            },
+            {
+              "seq": 575,
+              "turn": 39
+            },
+            {
+              "seq": 589,
+              "turn": 40
+            },
+            {
+              "seq": 598,
+              "turn": 41
+            },
+            {
+              "seq": 611,
+              "turn": 42
+            }
+          ]
+        }
+      }
+    }
+  }
+}

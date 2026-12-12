@@ -1,0 +1,354 @@
+{
+  "version": 7,
+  "record": {
+    "identity": {
+      "formatVersion": 4,
+      "createdAt": 1796840529365,
+      "cwd": "C:\\Users\\17741\\DS Bot",
+      "isSeeded": false,
+      "inheritedEventCount": 0
+    },
+    "rows": {
+      "turnBoundary": {
+        "ver": 2,
+        "seq": 51,
+        "val": {
+          "openTurnStartSeq": null,
+          "lastStepStartSeq": 45,
+          "lastStepBoundary": {
+            "kind": "end",
+            "seq": 50
+          },
+          "lastTurn": 4
+        }
+      },
+      "sandboxMode": {
+        "ver": 1,
+        "seq": 51,
+        "val": "workspace-write"
+      },
+      "approvalState": {
+        "ver": 1,
+        "seq": 51,
+        "val": {
+          "policy": "ask",
+          "turnOpen": false
+        }
+      },
+      "tokenMeasurement": {
+        "ver": 2,
+        "seq": 51,
+        "val": {
+          "headerSeq": 48,
+          "stepStart": null,
+          "anchor": {
+            "headerSeq": 48,
+            "assistantTokens": 68,
+            "usage": {
+              "inputTokens": 433,
+              "outputTokens": 80,
+              "cacheReadTokens": 53888,
+              "cacheWriteTokens": 0,
+              "totalTokens": 54401
+            }
+          },
+          "invalidSeq": null
+        }
+      },
+      "sessionStats": {
+        "ver": 1,
+        "seq": 51,
+        "val": {
+          "turns": 4,
+          "steps": 4,
+          "llmMs": 5128,
+          "toolMs": 0,
+          "ttftMs": 2057,
+          "ttftSteps": 4,
+          "decodeMs": 3071,
+          "decodeTokens": 536,
+          "lastTurn": 4,
+          "openStep": null,
+          "pendingCalls": {}
+        }
+      },
+      "turnOutline": {
+        "ver": 2,
+        "seq": 51,
+        "val": {
+          "turns": [
+            {
+              "turn": 1,
+              "seq": 6,
+              "prompt": "",
+              "response": "你好，我是演员甲，负责在德语情景训练里扮演场景人物。想先从哪儿开始？"
+            },
+            {
+              "turn": 2,
+              "seq": 22,
+              "prompt": "",
+              "response": "*（他直起腰，用手套抹了一下前叉上的划痕）* „Also, wie viel Nachlass denn — konkret, in Euro? Und die Kratzer hier: Ist das schon Rost oder…"
+            },
+            {
+              "turn": 3,
+              "seq": 34,
+              "prompt": "",
+              "response": "*（他表情放松了一点，轻轻拍了两下车把）* „Also gut, ich sag's direkt: sechzig. Wegen der Kratzer und weil ich die Schaltung noch nicht ken…"
+            },
+            {
+              "turn": 4,
+              "seq": 43,
+              "prompt": "",
+              "response": "*（他一只脚撑在地上，回头看挂牌）* „Moment — im Inserat standen achtzig, nicht fünfundsiebzig. Das ist jetzt ein bisschen was anderes,…"
+            }
+          ],
+          "draft": ""
+        }
+      },
+      "subagentModelSelectionPolicy": {
+        "ver": 1,
+        "seq": 51,
+        "val": null
+      },
+      "userQuestions": {
+        "ver": 2,
+        "seq": 51,
+        "val": {
+          "inheritedEventCount": 0,
+          "timed": false,
+          "questions": {
+            "active": [],
+            "settled": []
+          }
+        }
+      },
+      "tokenUsage": {
+        "ver": 2,
+        "seq": 51,
+        "val": {
+          "totals": {
+            "uncachedInputTokens": 51291,
+            "outputTokens": 536,
+            "cacheReadTokens": 129152,
+            "cacheWriteTokens": 0
+          },
+          "last": {
+            "turn": 4,
+            "step": 1,
+            "buckets": {
+              "uncachedInputTokens": 433,
+              "outputTokens": 80,
+              "cacheReadTokens": 53888,
+              "cacheWriteTokens": 0
+            }
+          }
+        }
+      },
+      "contextPressure": {
+        "ver": 5,
+        "seq": 51,
+        "val": {
+          "surfaceTokens": 14306,
+          "contextWindow": 1048576,
+          "pressureTokens": 54321,
+          "sampledSurfaceTokens": 14238
+        }
+      },
+      "title": {
+        "ver": 1,
+        "seq": 51,
+        "val": "演员甲"
+      },
+      "llmRetry": {
+        "ver": 1,
+        "seq": 51,
+        "val": {}
+      },
+      "goal": {
+        "ver": 6,
+        "seq": 51,
+        "val": {
+          "current": null,
+          "seenGoalIds": [],
+          "failure": null
+        }
+      },
+      "agentPreset": {
+        "ver": 1,
+        "seq": 51,
+        "val": "standard"
+      },
+      "modelSelection": {
+        "ver": 3,
+        "seq": 51,
+        "val": {
+          "lastUsed": {
+            "provider": "deepseek-official",
+            "model": "deepseek-flash"
+          },
+          "pending": null
+        }
+      },
+      "workingDirectory": {
+        "ver": 1,
+        "seq": 51,
+        "val": "C:\\Users\\17741\\DS Bot"
+      },
+      "contextBreakdown": {
+        "ver": 6,
+        "seq": 51,
+        "val": {
+          "systems": [
+            {
+              "seq": 9,
+              "tokens": 4059
+            },
+            {
+              "seq": 25,
+              "tokens": 4600
+            }
+          ],
+          "surfaceTokens": 14306,
+          "breakdown": {
+            "systemTokens": 4600,
+            "toolsTokens": 41125,
+            "messageTokens": 9706
+          }
+        }
+      },
+      "titleInput": {
+        "ver": 3,
+        "seq": 51,
+        "val": {
+          "first": null,
+          "count": 0,
+          "lastSeq": null
+        }
+      },
+      "inbox": {
+        "ver": 1,
+        "seq": 51,
+        "val": {
+          "next-turn": [],
+          "next-step": []
+        }
+      },
+      "permissions": {
+        "ver": 2,
+        "seq": 51,
+        "val": {
+          "preset": "workspace-write",
+          "sandbox": "workspace-write",
+          "approval": "ask",
+          "seeded": true
+        }
+      },
+      "subagentCatalog": {
+        "ver": 6,
+        "seq": 51,
+        "val": {
+          "inheritedEventCount": 0
+        }
+      },
+      "subagentTiming": {
+        "ver": 3,
+        "seq": 51,
+        "val": {
+          "descriptorSeen": false,
+          "settledMs": 0
+        }
+      },
+      "subagent": {
+        "ver": 2,
+        "seq": 51,
+        "val": {}
+      },
+      "agentTeam": {
+        "ver": 7,
+        "seq": 51,
+        "val": {
+          "inheritedEventCount": 0,
+          "id": "session-f9c00e03-ba05-4aed-95a7-59c94a4dc23e",
+          "tasks": [],
+          "nextTaskNumber": 1
+        }
+      },
+      "timeContext": {
+        "ver": 3,
+        "seq": 51,
+        "val": {
+          "lastMessageTime": 1796842689269,
+          "lastInjectionTime": 1796842688325,
+          "lastTurnInjectionTime": null,
+          "browserTurn": 4,
+          "browserTimeZones": []
+        }
+      },
+      "todos": {
+        "ver": 2,
+        "seq": 51,
+        "val": null
+      },
+      "plan": {
+        "ver": 4,
+        "seq": 51,
+        "val": {
+          "active": false,
+          "wanted": null,
+          "running": null,
+          "activeAtLastHeader": false,
+          "entered": false
+        }
+      },
+      "conversationContinuation": {
+        "ver": 4,
+        "seq": 51,
+        "val": {
+          "admitted": false,
+          "failedAttempt": false,
+          "ending": null
+        }
+      },
+      "sessionListMetadata": {
+        "ver": 1,
+        "seq": 51,
+        "val": {
+          "blank": false,
+          "lastPromptAt": null
+        }
+      },
+      "imageLimits": {
+        "ver": 1,
+        "seq": 51,
+        "val": null
+      },
+      "dsBotAnchor": {
+        "ver": 1,
+        "seq": 51,
+        "val": {
+          "turnStartSeq": 43,
+          "turn": 4,
+          "messageSeq": 51,
+          "starts": [
+            {
+              "seq": 6,
+              "turn": 1
+            },
+            {
+              "seq": 22,
+              "turn": 2
+            },
+            {
+              "seq": 34,
+              "turn": 3
+            },
+            {
+              "seq": 43,
+              "turn": 4
+            }
+          ]
+        }
+      }
+    }
+  }
+}

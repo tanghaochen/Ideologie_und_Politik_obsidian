@@ -1,0 +1,374 @@
+{
+  "version": 7,
+  "record": {
+    "identity": {
+      "formatVersion": 4,
+      "createdAt": 1796840720063,
+      "cwd": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "isSeeded": false,
+      "inheritedEventCount": 0
+    },
+    "rows": {
+      "turnBoundary": {
+        "ver": 2,
+        "seq": 105,
+        "val": {
+          "openTurnStartSeq": null,
+          "lastStepStartSeq": 94,
+          "lastStepBoundary": {
+            "kind": "end",
+            "seq": 97
+          },
+          "lastTurn": 6
+        }
+      },
+      "sandboxMode": {
+        "ver": 1,
+        "seq": 105,
+        "val": "workspace-write"
+      },
+      "approvalState": {
+        "ver": 1,
+        "seq": 105,
+        "val": {
+          "policy": "ask",
+          "turnOpen": false
+        }
+      },
+      "tokenMeasurement": {
+        "ver": 2,
+        "seq": 105,
+        "val": {
+          "headerSeq": 80,
+          "stepStart": null,
+          "anchor": {
+            "headerSeq": 80,
+            "assistantTokens": 316,
+            "usage": {
+              "inputTokens": 624,
+              "outputTokens": 466,
+              "cacheReadTokens": 76032,
+              "cacheWriteTokens": 0,
+              "totalTokens": 77122
+            }
+          },
+          "invalidSeq": null
+        }
+      },
+      "sessionStats": {
+        "ver": 1,
+        "seq": 105,
+        "val": {
+          "turns": 6,
+          "steps": 10,
+          "llmMs": 42768,
+          "toolMs": 2579,
+          "ttftMs": 6653,
+          "ttftSteps": 10,
+          "decodeMs": 36115,
+          "decodeTokens": 7651,
+          "lastTurn": 6,
+          "openStep": null,
+          "pendingCalls": {}
+        }
+      },
+      "turnOutline": {
+        "ver": 2,
+        "seq": 105,
+        "val": {
+          "turns": [
+            {
+              "turn": 1,
+              "seq": 6,
+              "prompt": "",
+              "response": "场景里的人在动，我收到各人的结果后就组装成一条。"
+            },
+            {
+              "turn": 2,
+              "seq": 50,
+              "prompt": "",
+              "response": "[PASS]"
+            },
+            {
+              "turn": 3,
+              "seq": 58,
+              "prompt": "",
+              "response": "[PASS]"
+            },
+            {
+              "turn": 4,
+              "seq": 66,
+              "prompt": "",
+              "response": "![二手自行车看车](场景数据库/已训练场景/2026-12-10_二手自行车看车.png) 【旁白】 傍晚的老城院子，天阴着，风贴着车棚檐口灌进来，几张广告纸在地上一寸寸擦着砖缝滑。Thomas 蹲在车前，左手的手机屏幕还亮着，右手食指…"
+            },
+            {
+              "turn": 5,
+              "seq": 75,
+              "prompt": "",
+              "response": "[PASS]"
+            },
+            {
+              "turn": 6,
+              "seq": 92,
+              "prompt": "",
+              "response": "【批改指导者】 **当前表达**：„Ja, deine Meinung ist richtig, aber ich hatte auch gedenken und hatte den Preis reduzieren.\" **你的意思**…"
+            }
+          ],
+          "draft": ""
+        }
+      },
+      "subagentModelSelectionPolicy": {
+        "ver": 1,
+        "seq": 105,
+        "val": null
+      },
+      "userQuestions": {
+        "ver": 2,
+        "seq": 105,
+        "val": {
+          "inheritedEventCount": 0,
+          "timed": false,
+          "questions": {
+            "active": [],
+            "settled": []
+          }
+        }
+      },
+      "tokenUsage": {
+        "ver": 2,
+        "seq": 105,
+        "val": {
+          "totals": {
+            "uncachedInputTokens": 67641,
+            "outputTokens": 7651,
+            "cacheReadTokens": 635648,
+            "cacheWriteTokens": 0
+          },
+          "last": {
+            "turn": 6,
+            "step": 1,
+            "buckets": {
+              "uncachedInputTokens": 624,
+              "outputTokens": 466,
+              "cacheReadTokens": 76032,
+              "cacheWriteTokens": 0
+            }
+          }
+        }
+      },
+      "contextPressure": {
+        "ver": 5,
+        "seq": 105,
+        "val": {
+          "surfaceTokens": 23743,
+          "contextWindow": 1048576,
+          "pressureTokens": 76656,
+          "sampledSurfaceTokens": 23427
+        }
+      },
+      "title": {
+        "ver": 1,
+        "seq": 105,
+        "val": "导演 · 德语情景训练营"
+      },
+      "llmRetry": {
+        "ver": 1,
+        "seq": 105,
+        "val": {}
+      },
+      "goal": {
+        "ver": 6,
+        "seq": 105,
+        "val": {
+          "current": null,
+          "seenGoalIds": [],
+          "failure": null
+        }
+      },
+      "agentPreset": {
+        "ver": 1,
+        "seq": 105,
+        "val": "standard"
+      },
+      "modelSelection": {
+        "ver": 3,
+        "seq": 105,
+        "val": {
+          "lastUsed": {
+            "provider": "deepseek-official",
+            "model": "deepseek-flash"
+          },
+          "pending": {
+            "provider": "deepseek-official",
+            "model": "deepseek-flash",
+            "reasoningEffort": "max"
+          }
+        }
+      },
+      "workingDirectory": {
+        "ver": 1,
+        "seq": 105,
+        "val": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据"
+      },
+      "contextBreakdown": {
+        "ver": 6,
+        "seq": 105,
+        "val": {
+          "systems": [
+            {
+              "seq": 9,
+              "tokens": 4810
+            }
+          ],
+          "surfaceTokens": 23743,
+          "breakdown": {
+            "systemTokens": 4810,
+            "toolsTokens": 41323,
+            "messageTokens": 18933
+          }
+        }
+      },
+      "titleInput": {
+        "ver": 3,
+        "seq": 105,
+        "val": {
+          "first": null,
+          "count": 0,
+          "lastSeq": null
+        }
+      },
+      "inbox": {
+        "ver": 1,
+        "seq": 105,
+        "val": {
+          "next-turn": [],
+          "next-step": []
+        }
+      },
+      "permissions": {
+        "ver": 2,
+        "seq": 105,
+        "val": {
+          "preset": "workspace-write",
+          "sandbox": "workspace-write",
+          "approval": "ask",
+          "seeded": true
+        }
+      },
+      "subagentCatalog": {
+        "ver": 6,
+        "seq": 105,
+        "val": {
+          "inheritedEventCount": 0
+        }
+      },
+      "subagentTiming": {
+        "ver": 3,
+        "seq": 105,
+        "val": {
+          "descriptorSeen": false,
+          "settledMs": 0
+        }
+      },
+      "subagent": {
+        "ver": 2,
+        "seq": 105,
+        "val": {}
+      },
+      "agentTeam": {
+        "ver": 7,
+        "seq": 105,
+        "val": {
+          "inheritedEventCount": 0,
+          "id": "session-e1bda84b-86c7-4723-94f6-fbe61e22c7ea",
+          "tasks": [],
+          "nextTaskNumber": 1
+        }
+      },
+      "timeContext": {
+        "ver": 3,
+        "seq": 105,
+        "val": {
+          "lastMessageTime": 1796841423472,
+          "lastInjectionTime": 1796841397475,
+          "lastTurnInjectionTime": null,
+          "browserTurn": 6,
+          "browserTimeZones": []
+        }
+      },
+      "todos": {
+        "ver": 2,
+        "seq": 105,
+        "val": null
+      },
+      "plan": {
+        "ver": 4,
+        "seq": 105,
+        "val": {
+          "active": false,
+          "wanted": null,
+          "running": null,
+          "activeAtLastHeader": false,
+          "entered": false
+        }
+      },
+      "conversationContinuation": {
+        "ver": 4,
+        "seq": 105,
+        "val": {
+          "admitted": false,
+          "failedAttempt": false,
+          "ending": null
+        }
+      },
+      "sessionListMetadata": {
+        "ver": 1,
+        "seq": 105,
+        "val": {
+          "blank": false,
+          "lastPromptAt": null
+        }
+      },
+      "imageLimits": {
+        "ver": 1,
+        "seq": 105,
+        "val": null
+      },
+      "dsBotAnchor": {
+        "ver": 1,
+        "seq": 105,
+        "val": {
+          "turnStartSeq": 92,
+          "turn": 6,
+          "messageSeq": 98,
+          "starts": [
+            {
+              "seq": 6,
+              "turn": 1
+            },
+            {
+              "seq": 50,
+              "turn": 2
+            },
+            {
+              "seq": 58,
+              "turn": 3
+            },
+            {
+              "seq": 66,
+              "turn": 4
+            },
+            {
+              "seq": 75,
+              "turn": 5
+            },
+            {
+              "seq": 92,
+              "turn": 6
+            }
+          ]
+        }
+      }
+    }
+  }
+}

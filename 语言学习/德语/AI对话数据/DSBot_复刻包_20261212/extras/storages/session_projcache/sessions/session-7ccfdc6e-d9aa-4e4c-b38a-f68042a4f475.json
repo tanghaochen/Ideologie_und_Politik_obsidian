@@ -1,0 +1,495 @@
+{
+  "version": 7,
+  "record": {
+    "identity": {
+      "formatVersion": 4,
+      "createdAt": 1796991344294,
+      "cwd": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据",
+      "isSeeded": false,
+      "inheritedEventCount": 0
+    },
+    "rows": {
+      "turnBoundary": {
+        "ver": 2,
+        "seq": 201,
+        "val": {
+          "openTurnStartSeq": null,
+          "lastStepStartSeq": 197,
+          "lastStepBoundary": {
+            "kind": "end",
+            "seq": 200
+          },
+          "lastTurn": 18
+        }
+      },
+      "sandboxMode": {
+        "ver": 1,
+        "seq": 201,
+        "val": "workspace-write"
+      },
+      "approvalState": {
+        "ver": 1,
+        "seq": 201,
+        "val": {
+          "policy": "ask",
+          "turnOpen": false
+        }
+      },
+      "tokenMeasurement": {
+        "ver": 2,
+        "seq": 201,
+        "val": {
+          "headerSeq": 190,
+          "stepStart": null,
+          "anchor": {
+            "headerSeq": 190,
+            "assistantTokens": 483,
+            "usage": {
+              "inputTokens": 667,
+              "outputTokens": 531,
+              "cacheReadTokens": 73856,
+              "cacheWriteTokens": 0,
+              "totalTokens": 75054
+            }
+          },
+          "invalidSeq": null
+        }
+      },
+      "sessionStats": {
+        "ver": 1,
+        "seq": 201,
+        "val": {
+          "turns": 18,
+          "steps": 18,
+          "llmMs": 81660,
+          "toolMs": 0,
+          "ttftMs": 16419,
+          "ttftSteps": 18,
+          "decodeMs": 65241,
+          "decodeTokens": 12408,
+          "lastTurn": 18,
+          "openStep": null,
+          "pendingCalls": {}
+        }
+      },
+      "turnOutline": {
+        "ver": 2,
+        "seq": 201,
+        "val": {
+          "turns": [
+            {
+              "turn": 1,
+              "seq": 6,
+              "prompt": "",
+              "response": "你好！我是人物管理，负责训练世界里所有 NPC 的身份、关系、语言风格和固定音色。 你想从哪儿开始：先建一个老板/同事/客户角色，还是先梳理已有的人物档案？"
+            },
+            {
+              "turn": 2,
+              "seq": 22,
+              "prompt": "",
+              "response": "我负责管理训练世界中所有互动 NPC 的身份、关系、语言风格与固定 TTS 音色，并按长期/高频/临时分级维护档案。 管理字段：人物 ID、德语姓名、身份职业、年龄段、性格、表达习惯、与学习者关系、人物自身利益/目标、历史事件、当前态度、…"
+            },
+            {
+              "turn": 3,
+              "seq": 33,
+              "prompt": "",
+              "response": "**① 身份与背景** Frau Krämer，约 50 岁，Bäckerei Krämer 店主，本人看店，小镇熟客都认识她。语速正常，说话干脆但温和；对陌生顾客用 Sie，对熟客转 du。性格务实、不罗嗦，愿意等顾客慢慢说完。 **②…"
+            },
+            {
+              "turn": 4,
+              "seq": 44,
+              "prompt": "",
+              "response": "**① 德语台词** „Morgen! Was darf's denn für Sie sein?\" **② 中文说明** 她一边应下问候一边把话头推向点单，只问这一句，等学习者报品类和数量。 **③ 音色** 沿用 `multi_fem…"
+            },
+            {
+              "turn": 5,
+              "seq": 56,
+              "prompt": "",
+              "response": "**1) 身份、用意、情绪与称呼** Till，约 32 岁，圣诞市集热红酒摊的帮工，正抱着一摞回收空杯去后仓。他认出了白天来过的学习者，也记得自己替对方垫过 2 € 押金；此刻只是顺手搭一句话，不催、不围着人转。情绪是松弛、略带笑意的“…"
+            },
+            {
+              "turn": 6,
+              "seq": 67,
+              "prompt": "",
+              "response": "【人物】Till / 32 岁 / 圣诞市集热红酒摊帮工 / 与学习者：当天早些时候在摊上见过，他替学习者垫过 2 € 杯子押金，已建立 du / 此刻目的：抱着一摞回收空杯穿门廊去后仓，自己也要用这台机器换零钱找给顾客，于是顺口问一句…"
+            },
+            {
+              "turn": 7,
+              "seq": 81,
+              "prompt": "",
+              "response": "【台词】„Passt, ich hab Zeit — muss aber auch noch ran, der schaltet gleich zurück.\" 【中文】他接受了“稍等”，不再问时长，只把压力交给机器倒计时和自己的换零钱需…"
+            },
+            {
+              "turn": 8,
+              "seq": 93,
+              "prompt": "",
+              "response": "【台词】„Stell die Becher solang dahinten ab — sag dann einfach Bescheid.\" 【中文】他侧身挪开、把背和视线都留给学习者输密码，顺带交代自己那摞杯子还没放下，最后把话停在“你…"
+            },
+            {
+              "turn": 9,
+              "seq": 103,
+              "prompt": "",
+              "response": "【最终台词】„Ich stell die Becher solang dahinten ab — sag dann einfach Bescheid.\" 【中文】选 (A)：杯子本来就在 Till 自己怀里，他侧身让开键盘、顺手把自己的那…"
+            },
+            {
+              "turn": 10,
+              "seq": 112,
+              "prompt": "",
+              "response": "【台词】„Psst — sowas sagt man hier lieber leise.\" 【中文】他背对着机器、侧头低声一句，把念出声的密码拦下来，语气是顺口提醒带点笑意，不点破内容、不训人。 【留白】学习者得自己闭嘴、在键盘上把密码…"
+            },
+            {
+              "turn": 11,
+              "seq": 124,
+              "prompt": "",
+              "response": "【台词】„Und dein Becher? Der Pfand liegt noch bei mir, fällt mir grad ein.\" 【中文】他半转身瞥到那叠钱，顺口把押金这条旧账提一句，只提到自己垫着押金，不催、不下命令、也…"
+            },
+            {
+              "turn": 12,
+              "seq": 134,
+              "prompt": "",
+              "response": "【最终台词】„Und dein Becher? Das Pfand hab ich ja vorgestreckt.\" 【中文】他把话头轻转向学习者的空杯，说明那笔押金当初是自己先垫的，用 „ja\" 把语气压成顺口一提，不催账、不下命令、…"
+            },
+            {
+              "turn": 13,
+              "seq": 143,
+              "prompt": "",
+              "response": "台词：„Zwei Brötchen, eine Brezel — zusammen eins sechzig, bitte.\" 人物：Frau Krämer｜multi_female_xinlingjitang_v3_uranus_big…"
+            },
+            {
+              "turn": 14,
+              "seq": 154,
+              "prompt": "",
+              "response": "台词：„Danke dir — aber so viel Kleingeld hab ich nicht, die Kasse hat Claudia.\" 人物：Till｜multi_male_yizhipiannan_v3_uranus…"
+            },
+            {
+              "turn": 15,
+              "seq": 163,
+              "prompt": "",
+              "response": "- 「Till 台词：Passt. Dann gehst du kurz rüber zu Claudia — links, gleich um die Ecke. Und deine Karte steckt noch drin, ni…"
+            },
+            {
+              "turn": 16,
+              "seq": 175,
+              "prompt": "",
+              "response": "- 「Till 台词：Gut, Karte is raus — dann kannste los. Ich komm gleich nach.」 - 「中文一句：先用 „Gut, Karte is raus\" 确认卡到手，再用 „dann…"
+            },
+            {
+              "turn": 17,
+              "seq": 185,
+              "prompt": "",
+              "response": "- 「Claudia 台词：Ah, wieder da. Dann brauch ich für den Hunderter erst Kleingeld — das Pfand läuft eh über Till, gell?」 -…"
+            },
+            {
+              "turn": 18,
+              "seq": 195,
+              "prompt": "",
+              "response": "- 「Claudia 台词：Na, wieder da. Wenn du mit dem Hunderter zahlst — dann muss ich erst klein machen, das Pfand läuft eh übe…"
+            }
+          ],
+          "draft": ""
+        }
+      },
+      "subagentModelSelectionPolicy": {
+        "ver": 1,
+        "seq": 201,
+        "val": null
+      },
+      "userQuestions": {
+        "ver": 2,
+        "seq": 201,
+        "val": {
+          "inheritedEventCount": 0,
+          "timed": false,
+          "questions": {
+            "active": [],
+            "settled": []
+          }
+        }
+      },
+      "tokenUsage": {
+        "ver": 2,
+        "seq": 201,
+        "val": {
+          "totals": {
+            "uncachedInputTokens": 77833,
+            "outputTokens": 12408,
+            "cacheReadTokens": 1041024,
+            "cacheWriteTokens": 0
+          },
+          "last": {
+            "turn": 18,
+            "step": 1,
+            "buckets": {
+              "uncachedInputTokens": 667,
+              "outputTokens": 531,
+              "cacheReadTokens": 73856,
+              "cacheWriteTokens": 0
+            }
+          }
+        }
+      },
+      "contextPressure": {
+        "ver": 5,
+        "seq": 201,
+        "val": {
+          "surfaceTokens": 27462,
+          "contextWindow": 1048576,
+          "pressureTokens": 74523,
+          "sampledSurfaceTokens": 26979
+        }
+      },
+      "title": {
+        "ver": 1,
+        "seq": 201,
+        "val": "人物管理"
+      },
+      "llmRetry": {
+        "ver": 1,
+        "seq": 201,
+        "val": {}
+      },
+      "goal": {
+        "ver": 6,
+        "seq": 201,
+        "val": {
+          "current": null,
+          "seenGoalIds": [],
+          "failure": null
+        }
+      },
+      "agentPreset": {
+        "ver": 1,
+        "seq": 201,
+        "val": "standard"
+      },
+      "modelSelection": {
+        "ver": 3,
+        "seq": 201,
+        "val": {
+          "lastUsed": {
+            "provider": "deepseek-official",
+            "model": "deepseek-flash",
+            "reasoningEffort": "high"
+          },
+          "pending": null
+        }
+      },
+      "workingDirectory": {
+        "ver": 1,
+        "seq": 201,
+        "val": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据"
+      },
+      "contextBreakdown": {
+        "ver": 6,
+        "seq": 201,
+        "val": {
+          "systems": [
+            {
+              "seq": 9,
+              "tokens": 4814
+            },
+            {
+              "seq": 70,
+              "tokens": 4920
+            }
+          ],
+          "surfaceTokens": 27462,
+          "breakdown": {
+            "systemTokens": 4920,
+            "toolsTokens": 42146,
+            "messageTokens": 22542
+          }
+        }
+      },
+      "titleInput": {
+        "ver": 3,
+        "seq": 201,
+        "val": {
+          "first": null,
+          "count": 0,
+          "lastSeq": null
+        }
+      },
+      "inbox": {
+        "ver": 1,
+        "seq": 201,
+        "val": {
+          "next-turn": [],
+          "next-step": []
+        }
+      },
+      "permissions": {
+        "ver": 2,
+        "seq": 201,
+        "val": {
+          "preset": "workspace-write",
+          "sandbox": "workspace-write",
+          "approval": "ask",
+          "seeded": true
+        }
+      },
+      "subagentCatalog": {
+        "ver": 6,
+        "seq": 201,
+        "val": {
+          "inheritedEventCount": 0
+        }
+      },
+      "subagentTiming": {
+        "ver": 3,
+        "seq": 201,
+        "val": {
+          "descriptorSeen": false,
+          "settledMs": 0
+        }
+      },
+      "subagent": {
+        "ver": 2,
+        "seq": 201,
+        "val": {}
+      },
+      "agentTeam": {
+        "ver": 7,
+        "seq": 201,
+        "val": {
+          "inheritedEventCount": 0,
+          "id": "session-7ccfdc6e-d9aa-4e4c-b38a-f68042a4f475",
+          "tasks": [],
+          "nextTaskNumber": 1
+        }
+      },
+      "timeContext": {
+        "ver": 3,
+        "seq": 201,
+        "val": {
+          "lastMessageTime": 1797008443257,
+          "lastInjectionTime": 1797008263790,
+          "lastTurnInjectionTime": null,
+          "browserTurn": 18,
+          "browserTimeZones": []
+        }
+      },
+      "todos": {
+        "ver": 2,
+        "seq": 201,
+        "val": null
+      },
+      "plan": {
+        "ver": 4,
+        "seq": 201,
+        "val": {
+          "active": false,
+          "wanted": null,
+          "running": null,
+          "activeAtLastHeader": false,
+          "entered": false
+        }
+      },
+      "conversationContinuation": {
+        "ver": 4,
+        "seq": 201,
+        "val": {
+          "admitted": false,
+          "failedAttempt": false,
+          "ending": null
+        }
+      },
+      "sessionListMetadata": {
+        "ver": 1,
+        "seq": 201,
+        "val": {
+          "blank": false,
+          "lastPromptAt": null
+        }
+      },
+      "imageLimits": {
+        "ver": 1,
+        "seq": 201,
+        "val": null
+      },
+      "dsBotAnchor": {
+        "ver": 1,
+        "seq": 201,
+        "val": {
+          "turnStartSeq": 195,
+          "turn": 18,
+          "messageSeq": 201,
+          "starts": [
+            {
+              "seq": 6,
+              "turn": 1
+            },
+            {
+              "seq": 22,
+              "turn": 2
+            },
+            {
+              "seq": 33,
+              "turn": 3
+            },
+            {
+              "seq": 44,
+              "turn": 4
+            },
+            {
+              "seq": 56,
+              "turn": 5
+            },
+            {
+              "seq": 67,
+              "turn": 6
+            },
+            {
+              "seq": 81,
+              "turn": 7
+            },
+            {
+              "seq": 93,
+              "turn": 8
+            },
+            {
+              "seq": 103,
+              "turn": 9
+            },
+            {
+              "seq": 112,
+              "turn": 10
+            },
+            {
+              "seq": 124,
+              "turn": 11
+            },
+            {
+              "seq": 134,
+              "turn": 12
+            },
+            {
+              "seq": 143,
+              "turn": 13
+            },
+            {
+              "seq": 154,
+              "turn": 14
+            },
+            {
+              "seq": 163,
+              "turn": 15
+            },
+            {
+              "seq": 175,
+              "turn": 16
+            },
+            {
+              "seq": 185,
+              "turn": 17
+            },
+            {
+              "seq": 195,
+              "turn": 18
+            }
+          ]
+        }
+      }
+    }
+  }
+}
