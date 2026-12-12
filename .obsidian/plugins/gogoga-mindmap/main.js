@@ -232,7 +232,8 @@ var MENU_ITEMS = [
   { id: "nodeLink", place: "more", label: "menu.copyNodeLink" },
   { id: "reveal", place: "more", label: "menu.revealInMarkdown" },
   { id: "textColor", place: "more", label: "menu.textColor" },
-  { id: "fontSize", place: "more", label: "menu.fontSize" }
+  { id: "fontSize", place: "more", label: "menu.fontSize" },
+  { id: "applyStyle", place: "more", label: "menu.applyStyle" }
 ];
 var DEFS = new Map(MENU_ITEMS.map((d) => [d.id, d]));
 function placeOf(id, layout) {
@@ -2336,7 +2337,8 @@ function pushRecent(list, color) {
 }
 function createPalette(doc, o) {
   const root = doc.createElement("div");
-  root.className = "mm-palette";
+  const ns = o.ns ?? "mm";
+  root.className = `${ns}-palette`;
   root.addEventListener("pointerdown", (ev) => {
     ev.preventDefault();
     ev.stopPropagation();
@@ -2344,9 +2346,9 @@ function createPalette(doc, o) {
   root.addEventListener("mousedown", (ev) => ev.preventDefault());
   let alpha = o.defaultAlpha;
   const preview2 = doc.createElement("span");
-  preview2.className = "mm-palette-preview";
+  preview2.className = `${ns}-palette-preview`;
   const hexOut = doc.createElement("span");
-  hexOut.className = "mm-palette-hex";
+  hexOut.className = `${ns}-palette-hex`;
   const show = (c) => {
     preview2.style.background = c ?? "transparent";
     hexOut.textContent = c ?? "";
@@ -2354,7 +2356,7 @@ function createPalette(doc, o) {
   const swatch = (parent, title, paint2, pick, hover) => {
     const b = doc.createElement("button");
     b.type = "button";
-    b.className = "mm-palette-swatch";
+    b.className = `${ns}-palette-swatch`;
     b.setAttribute("aria-label", title);
     o.tip?.(b, title);
     paint2(b);
@@ -2363,25 +2365,30 @@ function createPalette(doc, o) {
       pick();
     });
     if (hover) b.addEventListener("pointerenter", () => show(hover()));
+    const hv = hover?.();
+    if (hv) b.dataset.color = hv;
+    if (o.current && hv && hv.toLowerCase() === o.current.toLowerCase()) b.classList.add("is-current");
     parent.append(b);
     return b;
   };
   const section = (title) => {
     const h = doc.createElement("div");
-    h.className = "mm-palette-title";
+    h.className = `${ns}-palette-title`;
     h.textContent = title;
     root.append(h);
     const row = doc.createElement("div");
-    row.className = "mm-palette-row";
+    row.className = `${ns}-palette-row`;
     root.append(row);
     return row;
   };
-  const common = section(o.text.common);
-  swatch(common, o.noneLabel, (b) => b.classList.add("is-none"), () => o.onPick(null));
-  for (const x of o.extras ?? []) swatch(common, x.label, x.paint, () => o.onPick(x.value));
-  for (const c of o.common) swatch(common, o.label(c), (b) => o.paint(b, c), () => o.onPick(c), () => c);
+  if (o.noneLabel !== void 0 || o.extras?.length || o.common.length) {
+    const common = section(o.text.common);
+    if (o.noneLabel !== void 0) swatch(common, o.noneLabel, (b) => b.classList.add("is-none"), () => o.onPick(null));
+    for (const x of o.extras ?? []) swatch(common, x.label, x.paint, () => o.onPick(x.value));
+    for (const c of o.common) swatch(common, o.label(c), (b) => o.paint(b, c), () => o.onPick(c), () => c);
+  }
   const grid = doc.createElement("div");
-  grid.className = "mm-palette-grid";
+  grid.className = `${ns}-palette-grid`;
   root.append(grid);
   for (let r3 = 0; r3 < GRID[0].length; r3++)
     for (const col of GRID) {
@@ -2400,18 +2407,18 @@ function createPalette(doc, o) {
   }
   if (o.alpha) {
     const line = doc.createElement("div");
-    line.className = "mm-palette-alpha";
+    line.className = `${ns}-palette-alpha`;
     const name = doc.createElement("span");
     name.textContent = o.text.alpha;
     const track = doc.createElement("div");
-    track.className = "mm-palette-track";
+    track.className = `${ns}-palette-track`;
     const fill = doc.createElement("div");
-    fill.className = "mm-palette-fill";
+    fill.className = `${ns}-palette-fill`;
     const thumb = doc.createElement("div");
-    thumb.className = "mm-palette-thumb";
+    thumb.className = `${ns}-palette-thumb`;
     track.append(fill, thumb);
     const val = doc.createElement("span");
-    val.className = "mm-palette-alpha-val";
+    val.className = `${ns}-palette-alpha-val`;
     const set = (a) => {
       alpha = Math.max(0, Math.min(100, Math.round(a)));
       fill.style.width = `${alpha}%`;
@@ -2443,20 +2450,21 @@ function createPalette(doc, o) {
     root.append(line);
   }
   const foot = doc.createElement("div");
-  foot.className = "mm-palette-foot";
+  foot.className = `${ns}-palette-foot`;
   const left = doc.createElement("span");
-  left.className = "mm-palette-current";
+  left.className = `${ns}-palette-current`;
   left.append(preview2, hexOut);
   const custom = doc.createElement("button");
   custom.type = "button";
-  custom.className = "mm-palette-custom";
+  custom.className = `${ns}-palette-custom`;
   custom.textContent = o.text.custom;
   custom.addEventListener("click", (ev) => {
     ev.stopPropagation();
     const apply = o.onCustom?.() ?? ((c) => o.onPick(c));
     const input = doc.createElement("input");
     input.type = "color";
-    input.className = "mm-palette-native";
+    input.className = `${ns}-palette-native`;
+    if (o.current && /^#[0-9a-f]{6}$/i.test(o.current)) input.value = o.current;
     doc.body.append(input);
     const done = () => {
       input.remove();
@@ -2470,7 +2478,7 @@ function createPalette(doc, o) {
   });
   foot.append(left, custom);
   root.append(foot);
-  show(null);
+  show(o.current ?? null);
   return root;
 }
 function createColorSplit(o) {
@@ -6038,6 +6046,26 @@ function showUpdateNotice(plugin, opts, version2, notes) {
 // src/whatsnew-data.ts
 var WHATS_NEW = [
   {
+    "version": "1.28.0",
+    "date": "2026-12-11",
+    "zh": "### \u6539\u8FDB\n- \u8282\u70B9\u8868\u683C\u7C98\u8D34\u5E26\u56FE\u7247\u3001\u5E26\u5408\u5E76\u5355\u5143\u683C\u7684\u8868\u683C\uFF1A\u4ECE Excel\u3001\u98DE\u4E66\u3001\u7F51\u9875\u590D\u5236\u7684\u8868\u683C\uFF0C\u56FE\u7247\u4E0D\u518D\u4E22\uFF08\u7F51\u4E0A\u7684\u56FE\u5199\u6210 `![](\u7F51\u5740)`\uFF0C\u5D4C\u5728\u7F51\u9875\u91CC\u6216\u7535\u8111\u4E0A\u7684\u56FE\u5B58\u6210\u9644\u4EF6\uFF09\uFF0C\u539F\u8868\u91CC\u5408\u5E76\u7684\u5355\u5143\u683C\u8D34\u8FC7\u6765\u4E5F\u662F\u5408\u5E76\u7684\u3002",
+    "en": "### Improved\n- Pasting into node tables keeps images and merged cells: tables copied from Excel, Feishu or web pages no longer lose their images (web images become `![](url)`, embedded or local images are saved as attachments), and merged cells stay merged."
+  },
+  {
+    "version": "1.27.0",
+    "date": "2026-12-11",
+    "zh": "### \u65B0\u589E\n- \u6807\u9898\u680F\u6539\u540D\uFF08#82\uFF09\uFF1A\u8111\u56FE\u89C6\u56FE\u9876\u90E8\u7684\u6807\u9898\u548C Markdown \u89C6\u56FE\u4E00\u6837\uFF0C\u70B9\u8FDB\u53BB\u5C31\u80FD\u6539\u6587\u4EF6\u540D\uFF0C\u56DE\u8F66\u6216\u70B9\u522B\u5904\u4FDD\u5B58\uFF0CEsc \u53D6\u6D88\u3002\u5173\u4E86\u300C\u7528\u6587\u4EF6\u540D\u4F5C\u4E3A\u4E2D\u5FC3\u4E3B\u9898\u300D\u4E5F\u80FD\u6539\uFF0C\u4E0D\u7528\u518D\u5207\u56DE Markdown\u3002\u540D\u5B57\u91CC\u6709 / \u4E4B\u7C7B\u7684\u5B57\u7B26\u3001\u6216\u8005\u5DF2\u6709\u540C\u540D\u6587\u4EF6\u65F6\u4F1A\u63D0\u793A\uFF0C\u4E0D\u6539\u540D\u3002\n- \u6837\u5F0F\u5E94\u7528\u5230\u540C\u4E00\u5C42 / \u6574\u4E2A\u5206\u652F\uFF08B \u7AD9\u53CD\u9988\uFF09\uFF1A\u53F3\u952E\u8282\u70B9 \u2192\u300C\u66F4\u591A\u300D\u2192\u300C\u6837\u5F0F\u5E94\u7528\u5230\u300D\uFF0C\u9009\u300C\u540C\u4E00\u5C42\u7684\u6240\u6709\u4E3B\u9898\u300D\u6216\u300C\u6574\u4E2A\u5206\u652F\u300D\uFF0C\u628A\u8FD9\u4E2A\u8282\u70B9\u7684\u8282\u70B9\u989C\u8272\u3001\u6574\u6BB5\u6587\u5B57\u989C\u8272\u548C\u6587\u5B57\u5927\u5C0F\u5957\u5230\u5B83\u4EEC\u8EAB\u4E0A\uFF08\u8FD9\u4E2A\u8282\u70B9\u6CA1\u8BBE\u7684\uFF0C\u522B\u7684\u8282\u70B9\u4E0A\u4E5F\u53BB\u6389\uFF09\uFF0C\u2318Z \u4E00\u6B21\u64A4\u56DE\u3002\u5BBD\u5EA6\u3001\u6298\u53E0\u3001\u7F16\u53F7\u3001\u5916\u6846\u8FD9\u4E9B\u4E0D\u52A8\u3002",
+    "en": `### Added
+- Rename from the title bar (#82): the title at the top of the mind map view works like the Markdown view's. Click it to rename the file, press Enter or click elsewhere to save, Esc to cancel. It works with "Use the file name as the central topic" off, so you no longer need to switch back to Markdown. A name with / and similar characters, or one already taken, shows a notice and isn't used.
+- Apply a topic's style to its level or branch (user feedback): right-click a topic \u2192 More \u2192 Apply style to, then pick "Every topic at this level" or "The whole branch". Its node color, whole-text color and text size are copied over (what it doesn't set is cleared on the others), and one \u2318Z undoes it. Width, folding, numbering and boundaries stay as they are.`
+  },
+  {
+    "version": "1.26.0",
+    "date": "2026-12-11",
+    "zh": "### \u65B0\u589E\n- \u770B\u5927\u56FE\u80FD\u5207\u6362\uFF1A\u8111\u56FE\u91CC\u6709\u51E0\u5F20\u56FE\u65F6\uFF0C\u6309 \u2190 / \u2192\u3001\u70B9\u4E24\u8FB9\u7684\u7BAD\u5934\u6216\u5DE6\u53F3\u6ED1\uFF0C\u5207\u5230\u4E0A\u4E00\u5F20\u3001\u4E0B\u4E00\u5F20\uFF0C\u53F3\u4E0B\u89D2\u663E\u793A\u300C3 / 7\u300D\u3002",
+    "en": '### Added\n- The image viewer can switch images: when the mind map has several images, press \u2190 / \u2192, click the arrows on either side or swipe to go to the previous or next one. The bottom right shows "3 / 7".'
+  },
+  {
     "version": "1.25.0",
     "date": "2026-12-10",
     "zh": "### \u65B0\u589E\n- \u7F16\u8F91\u8282\u70B9\u65F6\u53EF\u4EE5\u5728\u5149\u6807\u5904\u62C6\u5F00\uFF1A\u5149\u6807\u505C\u5728\u6587\u5B57\u4E2D\u95F4\u6309 Tab\uFF0C\u5149\u6807\u540E\u9762\u7684\u5B57\u53D8\u6210\u8FD9\u4E2A\u8282\u70B9\u7684\u5B50\u8282\u70B9\uFF1B\u6309 \u2318\u21B5\uFF08Windows \u4E0A\u662F Ctrl+Enter\uFF09\uFF0C\u53D8\u6210\u4E0B\u4E00\u4E2A\u5144\u5F1F\u8282\u70B9\u3002\u62C6\u5B8C\u63A5\u7740\u7F16\u8F91\u65B0\u8282\u70B9\uFF0C\u2318Z \u4E00\u6B21\u64A4\u56DE\u3002\u5149\u6807\u5728\u5F00\u5934\u3001\u672B\u5C3E\u6216\u9009\u4E2D\u4E86\u4E00\u6BB5\u5B57\u65F6\u7167\u65E7\uFF1ATab \u65B0\u5EFA\u7A7A\u7684\u5B50\u8282\u70B9\uFF0C\u2318\u21B5 \u63D2\u5165\u7236\u8282\u70B9\u3002\u5149\u6807\u843D\u5728\u94FE\u63A5\u3001\u516C\u5F0F\u91CC\u65F6\u4F1A\u632A\u5230\u5B83\u540E\u9762\u518D\u62C6\uFF0C\u989C\u8272\u3001\u7C97\u4F53\u8FD9\u4E9B\u683C\u5F0F\u4E24\u6BB5\u90FD\u4FDD\u7559\uFF08\u5C0F\u7EA2\u4E66\u53CD\u9988\uFF09\u3002\n\n### \u4FEE\u590D\n- \u8BBE\u7F6E\u300C\u6253 1. \u5F00\u59CB\u7F16\u53F7\u300D\u4F1A\u628A\u6B63\u6587\u91CC\u7684\u6570\u5B57\u5F53\u6210\u5E8F\u53F7\u6084\u6084\u5220\u6389\uFF1A\u6BD4\u5982\u5728\u7B2C 2 \u4E2A\u8282\u70B9\u5199\u300C1\u30012\u30013\u53F7\u697C\u300D\uFF0C\u5F00\u5934\u7684\u300C1\u3001\u300D\u6CA1\u4E86\uFF0C\u6574\u7EC4\u53D8\u6210\u7F16\u53F7\uFF1B\u7B14\u8BB0\u91CC\u672C\u6765\u5C31\u4EE5\u300C1\u3001\u300D\u5F00\u5934\u7684\u8282\u70B9\uFF0C\u8FDB\u7F16\u8F91\u4E0D\u6539\u5B57\u76F4\u63A5\u56DE\u8F66\u4E5F\u4F1A\u88AB\u5220\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u73B0\u5728\u53EA\u6709\u8FD9\u6B21\u65B0\u6253\u7684\u3001\u548C\u4F4D\u7F6E\u5BF9\u5F97\u4E0A\u7684\u5E8F\u53F7\u624D\u4F1A\u5F00\u59CB\u7F16\u53F7\uFF08\u7B2C 1 \u4E2A\u6253\u300C1. \u300D\u6216\u300C1\u3001\u300D\uFF0C\u7B2C 3 \u4E2A\u6253\u300C3. \u300D\uFF09\uFF0C\u5E8F\u53F7\u540E\u9762\u7D27\u8DDF\u6570\u5B57\u7684\uFF08\u300C1\u30012\u30013\u53F7\u697C\u300D\u300C1. 2023 \u5E74\u300D\uFF09\u4E0D\u7B97\uFF1B\u5F00\u59CB\u7F16\u53F7\u65F6\u4F1A\u63D0\u793A\uFF0C\u2318Z \u4E00\u6B21\u64A4\u56DE\u3002",
@@ -6123,36 +6151,6 @@ var WHATS_NEW = [
 ### Fixed
 - Embedded mind maps now export correctly (#75): with Obsidian's "Export to PDF", Better Export PDF and Export Image, an embedded map used to come out shifted to one side, with the toolbar showing, or missing. It's now exported as a picture of the whole map, centered, shrunk to fit the page width when it's too wide, without the toolbar.
 - Embedded mind maps remember their notes (#75): with "Expand notes" on, a note you collapse in an embedded map stays collapsed after switching between reading and editing view or reopening the note, and so does the note button on its toolbar. A map embedded with ![[note]] shares this with the mind map note itself, and every copy that's open updates together. Embedded maps also get "Keep shown" for a note now (with "Expand notes" off): the note stays under its node and the nodes around it move out of the way.`
-  },
-  {
-    "version": "1.19.0",
-    "date": "2026-12-08",
-    "zh": '### \u65B0\u589E\n- \u8BBE\u7F6E\u300C\u60AC\u505C\u9884\u89C8\u91CC\u7684\u8111\u56FE\u7B14\u8BB0\u663E\u793A\u4E3A\u300D\u548C\u300C\u5D4C\u5165\u7684\u8111\u56FE\u7B14\u8BB0\u663E\u793A\u4E3A\u300D\uFF08#74\uFF09\uFF1A\u6309\u4F4F Ctrl\uFF08Mac \u4E0A\u662F \u2318\uFF09\u60AC\u505C\u6307\u5411\u8111\u56FE\u7B14\u8BB0\u7684\u94FE\u63A5\u65F6\uFF0C\u4EE5\u53CA\u5728\u522B\u7684\u7B14\u8BB0\u91CC\u7528 ![[\u7B14\u8BB0]] \u5D4C\u5165\u8111\u56FE\u7B14\u8BB0\u65F6\uFF0C\u53EF\u4EE5\u9009\u62E9\u7167 Obsidian \u539F\u6837\u663E\u793A Markdown \u6587\u5B57\uFF0C\u4E0D\u753B\u6210\u8111\u56FE\u3002\u90FD\u5728\u8BBE\u7F6E\u7684\u300C\u5D4C\u5165\u300D\u4E00\u7EC4\u91CC\uFF0C\u9ED8\u8BA4\u4ECD\u662F\u8111\u56FE\uFF1B\u4E24\u4E2A\u5404\u7BA1\u5404\u7684\uFF0C\u6539\u4E86\u5D4C\u5165\u7684\u8BBE\u7F6E\uFF0C\u6253\u5F00\u7740\u7684\u7B14\u8BB0\u9A6C\u4E0A\u6362\u3002\n\n### \u4FEE\u590D\n- \u6298\u53E0\u6309\u94AE\u88AB\u5B50\u8282\u70B9\u6321\u4F4F\uFF08zhiqiang \u53CD\u9988\uFF09\uFF1A\u628A\u300C\u95F4\u8DDD\u300D\u8C03\u5C0F\u540E\uFF0C\u5B50\u8282\u70B9\u79BB\u5F97\u8FD1\uFF0C\u6309\u94AE\u4F1A\u538B\u5230\u5B50\u8282\u70B9\u4E0A\u3001\u88AB\u6321\u4F4F\u4E00\u5757\u3002\u73B0\u5728\u653E\u4E0D\u4E0B\u65F6\u6309\u94AE\u843D\u5728\u8282\u70B9\u548C\u5B50\u8282\u70B9\u4E4B\u95F4\u7684\u7A7A\u5F53\u6B63\u4E2D\uFF0C\u5E76\u4E14\u59CB\u7EC8\u663E\u793A\u5728\u5B50\u8282\u70B9\u4E0A\u9762\uFF1B\u95F4\u8DDD\u6B63\u5E38\u65F6\u4F4D\u7F6E\u4E0D\u53D8\u3002\n- \u641C\u7D22\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\uFF1A\u547D\u4E2D\u5728\u5907\u6CE8\u91CC\u65F6\uFF0C\u547D\u4E2D\u5217\u8868\u7684\u6458\u8981\u4E0D\u518D\u9732\u51FA `<span style="color:\u2026">` \u8FD9\u7C7B\u6807\u7B7E\u3001\u8868\u683C\u5206\u9694\u884C\u548C\u8868\u683C\u6CE8\u91CA\uFF0C\u6309\u770B\u5230\u7684\u5B57\u663E\u793A\uFF1B\u6807\u7B7E\u5C5E\u6027\u91CC\u7684\u5B57\uFF08\u6BD4\u5982 style\uFF09\u4E0D\u518D\u7B97\u547D\u4E2D\u3002\u547D\u4E2D\u7684\u5B57\u73B0\u5728\u4F1A\u5728\u8282\u70B9\u6587\u5B57\u3001\u5C55\u5F00\u7684\u5907\u6CE8\u5361\u7247\uFF08\u542B\u5907\u6CE8\u91CC\u7684\u8868\u683C\uFF09\u3001\u5907\u6CE8\u67E5\u770B\u7A97\u53E3\u91CC\u6807\u51FA\u6765\uFF0C\u5F53\u524D\u8FD9\u4E00\u4E2A\u989C\u8272\u66F4\u6DF1\uFF0C\u5173\u6389\u641C\u7D22\u5C31\u6E05\u6389\u3002',
-    "en": '### Added\n- Settings "Mind map notes in hover previews" and "Embedded mind map notes" (#74): when you hold Ctrl (\u2318 on Mac) and hover a link to a mind map note, or embed one with ![[note]] in another note, you can choose to show the note\'s Markdown text as Obsidian does instead of a mind map. Both are in the Embed group and still default to Mind map; they work independently, and changing the embed setting updates open notes right away.\n\n### Fixed\n- The fold button no longer gets partly hidden behind child nodes when Spacing is turned down: if the default position doesn\'t fit, it sits in the middle of the gap between the node and its children, and always stays on top of them. Nothing changes at normal spacing.\n- Search: when a hit is in a note, the snippet in the result list no longer shows tags such as `<span style="color:\u2026">`, table divider rows or table comments, only the text you see; words inside tag attributes (such as style) no longer count as hits. Matching words are now highlighted in node text, expanded note cards (including tables in notes) and the note viewer, with the current one in a darker color; closing search clears them.'
-  },
-  {
-    "version": "1.18.0",
-    "date": "2026-12-08",
-    "zh": "### \u65B0\u589E\n- \u652F\u6301 Extended Headings \u63D2\u4EF6\u7684 H7\uFF5EH12 \u6807\u9898\uFF08\u7231\u53D1\u7535\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u5F00\u7740\u5B83\u65F6\uFF0C7\uFF5E12 \u4E2A # \u5F00\u5934\u7684\u884C\u4E5F\u662F\u6807\u9898\u8282\u70B9\uFF0C\u6700\u6DF1\u5230\u5B83\u8BBE\u7F6E\u7684\u7EA7\u6570\u3002\u65B0\u5EFA\u5B50\u8282\u70B9\u3001\u300C\u672C\u7EA7\u8F6C\u4E3A\u6807\u9898\u300D\u90FD\u80FD\u5199\u51FA H7 \u4EE5\u4E0B\u7684\u6807\u9898\uFF0C\u300C\u6807\u9898\u7684\u6700\u6DF1\u7EA7\u522B\u300D\u80FD\u9009\u5230 H12\uFF0C\u300C\u6309\u5C42\u7EA7\u7740\u8272\u300D\u8DDF\u968F\u6807\u9898\u989C\u8272\u65F6\u7B2C 7 \u5C42\u4EE5\u4E0B\u7528\u5B83\u7684\u6807\u9898\u989C\u8272\u3002\u6CA1\u88C5\u6216\u505C\u7528\u5B83\u65F6\uFF0C7 \u4E2A # \u5F00\u5934\u7684\u884C\u548C\u4EE5\u524D\u4E00\u6837\u662F\u666E\u901A\u6587\u5B57\uFF0C\u7B14\u8BB0\u4E0D\u53D7\u5F71\u54CD\uFF1B\u542F\u7528\u3001\u505C\u7528\u5B83\u6216\u8005\u6539\u5B83\u7684\u6700\u5927\u7EA7\u6570\u540E\uFF0C\u5F00\u7740\u7684\u8111\u56FE\u4F1A\u81EA\u5DF1\u66F4\u65B0\u3002\n\n### \u6539\u8FDB\n- \u6539\u300C\u6807\u9898\u7684\u6700\u6DF1\u7EA7\u522B\u300D\u540E\uFF0C\u5F00\u7740\u7684\u8111\u56FE\u9A6C\u4E0A\u6309\u65B0\u7684\u7EA7\u522B\u65B0\u5EFA\u8282\u70B9\uFF0C\u4E0D\u7528\u518D\u91CD\u5F00\u3002",
-    "en": `### Added
-- Support for H7\u2013H12 headings from the Extended Headings plugin (user feedback): while it's enabled, lines starting with 7\u201312 # are heading topics too, up to the maximum level set there. Adding child topics and "Convert level to headings" can write headings below H6, "Deepest heading level" goes up to H12, and "Color by level" with heading colors uses its heading colors for levels 7 and below. Without the plugin (or with it disabled) lines starting with 7 # stay plain text as before, so notes aren't affected; open mind maps update by themselves when you enable or disable it or change its maximum level.
-
-### Changed
-- Changing "Deepest heading level" now applies to open mind maps right away, without reopening them.`
-  },
-  {
-    "version": "1.17.2",
-    "date": "2026-12-08",
-    "zh": "### \u6539\u8FDB\n- \u300C\u6309\u5C42\u7EA7\u7740\u8272\u300D\u65B0\u589E\u8BBE\u7F6E\u300C\u5C42\u7EA7\u989C\u8272\u7528\u5728\u300D\uFF08#72\uFF09\uFF1A\u53EF\u4EE5\u9009\u300C\u80CC\u666F\u548C\u8FDE\u7EBF\u300D\uFF08\u539F\u6765\u7684\u6837\u5B50\uFF09\u3001\u300C\u6587\u5B57\u300D\u6216\u300C\u90FD\u7528\u300D\u3002\u9009\u300C\u6587\u5B57\u300D\u65F6\u4E3B\u9898\u6587\u5B57\u7528\u8FD9\u4E00\u5C42\u7684\u989C\u8272\uFF0C\u914D\u5408\u300C\u8DDF\u968F Obsidian \u6807\u9898\u989C\u8272\u300D\uFF0C\u8282\u70B9\u6587\u5B57\u5C31\u548C\u7B14\u8BB0\u91CC H1\uFF5EH6 \u6807\u9898\u540C\u8272\u3002\u5B9E\u5FC3\u5E95\u8272\u7684\u4E2D\u5FC3\u4E3B\u9898\u4FDD\u7559\u539F\u6765\u7684\u6587\u5B57\u989C\u8272\u3002\n- \u683C\u5F0F\u680F\u5728 B I S U \u540E\u9762\u52A0\u4E86\u300C\u9AD8\u4EAE\u300D\u6309\u94AE\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\uFF0C\u5199\u6210 Markdown \u81EA\u5DF1\u7684 `==\u6587\u5B57==`\uFF0C\u4E0D\u662F HTML \u6807\u7B7E\uFF1B\u518D\u70B9\u4E00\u6B21\u53BB\u6389\u3002\u7B14\u8BB0\u91CC\u7684\u683C\u5F0F\u680F\u3001\u8282\u70B9\u548C\u5907\u6CE8\u7684\u683C\u5F0F\u680F\u90FD\u6709\u3002\n- \u5927\u7EB2\u9762\u677F\u52A0\u4E86\u7F29\u8FDB\u7AD6\u7EBF\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\uFF1A\u50CF Obsidian \u81EA\u5E26\u7684\u5927\u7EB2\u90A3\u6837\uFF0C\u6BCF\u4E00\u7EA7\u4E0A\u7EA7\u7684\u7BAD\u5934\u4E0B\u9762\u753B\u4E00\u6761\u7AD6\u7EBF\uFF0C\u5C42\u7EA7\u770B\u5F97\u66F4\u6E05\u695A\u3002\u9ED8\u8BA4\u6253\u5F00\uFF0C\u4E0D\u60F3\u8981\u53EF\u4EE5\u5728\u8BBE\u7F6E\u300C\u5927\u7EB2\u663E\u793A\u7F29\u8FDB\u7AD6\u7EBF\u300D\u91CC\u5173\u6389\u3002\n- \u5927\u7EB2\u9762\u677F\u7684\u5C55\u5F00 / \u6298\u53E0\u7BAD\u5934\u6362\u6210\u548C gogoga Outline \u4E00\u6837\u7684\u56FE\u6807\uFF0C\u6BD4\u539F\u6765\u5927\u3001\u597D\u70B9\uFF0C\u9F20\u6807\u79FB\u4E0A\u53BB\u6709\u5E95\u8272\uFF1B\u624B\u673A\u4E0A\u70B9\u51FB\u533A\u66F4\u5927\u3002\n- \u5927\u7EB2\u9762\u677F\u91CC\u5907\u6CE8\u7684\u6807\u8BB0\u6362\u6210\u4FBF\u7B7E\u56FE\u6807\uFF0C\u6807\u9898\u680F\u300C\u663E\u793A\u5C42\u7EA7\u300D\u6309\u94AE\u6362\u6210\u6811\u72B6\u56FE\u6807\uFF0C\u4E24\u4E2A\u4E0D\u518D\u957F\u5F97\u4E00\u6837\uFF1B\u5173\u95ED\u6309\u94AE\u4E5F\u6362\u6210\u56FE\u6807\u3002\n\n### \u4FEE\u590D\n- \u53EA\u653E\u4E86\u4E00\u5F20\u8868\u683C\u3001\u6CA1\u5199\u6587\u5B57\u7684\u8282\u70B9\uFF0C\u5728\u5927\u7EB2\u9762\u677F\u91CC\u662F\u4E00\u884C\u7A7A\u767D\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\uFF1B\u73B0\u5728\u663E\u793A\u6210\u300C\u8868\u683C\uFF1A\u8868\u5934\u51E0\u5217\u300D\uFF0C\u989C\u8272\u6DE1\u4E00\u70B9\u3002\u5907\u6CE8\u91CC\u53EA\u6709\u8FD9\u5F20\u8868\u65F6\uFF0C\u4E5F\u4E0D\u518D\u753B\u5907\u6CE8\u6807\u8BB0\u3002",
-    "en": `### Changed
-- "Color by level" has a new setting, "Use level colors for" (#72): "Background and lines" (as before), "Text", or "Both". With "Text", topic text takes its level's color, so together with "Follow Obsidian heading colors" topics match your note's H1\u2013H6 headings. A central topic with a filled background keeps its own text color.
-- The format bar has a Highlight button after B I S U (user feedback). It writes Markdown's own \`==text==\`, not an HTML tag; click again to remove it. It's in the format bar for notes as well as for topics and topic notes.
-- The outline panel now has indentation guides (user feedback): like Obsidian's own outline, a vertical line runs under each parent's arrow so the levels are easier to tell apart. On by default; turn off "Indentation guides in the outline" in settings if you don't want them.
-- The expand / collapse arrows in the outline panel now use the same icon as gogoga Outline: larger and easier to click, with a hover background, and a bigger tap area on phones.
-- In the outline panel, the note marker is now a sticky-note icon and the "Show levels" button a tree icon, so the two no longer look alike; the close button is an icon too.
-
-### Fixed
-- A topic holding only a table and no text showed up as a blank row in the outline panel (user feedback). It now reads "Table: " followed by the header cells, in a lighter color, and no longer shows a note marker when the note holds nothing but that table.`
   }
 ];
 
@@ -6551,6 +6549,9 @@ var en = {
   "menu.editNote": "Edit note",
   "menu.addNote": "Add note",
   "menu.foldSameLevel": "Fold every topic at this level",
+  "menu.applyStyle": "Apply style to",
+  "menu.applyStyleLevel": "Every topic at this level",
+  "menu.applyStyleBranch": "The whole branch",
   "menu.deleteNote": "Delete note",
   "menu.pinNote": "Keep note shown",
   "menu.unpinNote": "Collapse note",
@@ -7070,6 +7071,8 @@ var en = {
   "why.rootParent": "The central topic can't get a parent",
   "why.leaf": "This node has no children",
   "why.rootSameLevel": "The central topic has no other nodes on its level",
+  "why.applyStyleLevel": "No other topics on this level",
+  "why.applyStyleBranch": "This topic has no subtopics",
   "why.numberHeadings": "The central topic has heading-level children; headings can't be numbered",
   "why.numberStyleFileRoot": "The central topic is the file name and has no line of its own to store the numbering style",
   "why.noNumberChildren": "This node has no children",
@@ -7730,6 +7733,9 @@ var zh3 = {
   "menu.editNote": "\u7F16\u8F91\u5907\u6CE8",
   "menu.addNote": "\u6DFB\u52A0\u5907\u6CE8",
   "menu.foldSameLevel": "\u6298\u53E0\u540C\u4E00\u5C42\u7684\u6240\u6709\u4E3B\u9898",
+  "menu.applyStyle": "\u6837\u5F0F\u5E94\u7528\u5230",
+  "menu.applyStyleLevel": "\u540C\u4E00\u5C42\u7684\u6240\u6709\u4E3B\u9898",
+  "menu.applyStyleBranch": "\u6574\u4E2A\u5206\u652F",
   "menu.deleteNote": "\u5220\u9664\u5907\u6CE8",
   "menu.pinNote": "\u56FA\u5B9A\u663E\u793A\u5907\u6CE8",
   "menu.unpinNote": "\u6536\u8D77\u5907\u6CE8",
@@ -8245,6 +8251,8 @@ var zh3 = {
   "why.rootParent": "\u4E2D\u5FC3\u4E3B\u9898\u4E0D\u80FD\u518D\u63D2\u4E0A\u7EA7",
   "why.leaf": "\u8FD9\u4E2A\u8282\u70B9\u6CA1\u6709\u5B50\u8282\u70B9",
   "why.rootSameLevel": "\u4E2D\u5FC3\u4E3B\u9898\u8FD9\u4E00\u5C42\u6CA1\u6709\u522B\u7684\u8282\u70B9",
+  "why.applyStyleLevel": "\u8FD9\u4E00\u5C42\u6CA1\u6709\u522B\u7684\u4E3B\u9898",
+  "why.applyStyleBranch": "\u8FD9\u4E2A\u4E3B\u9898\u4E0B\u9762\u6CA1\u6709\u5B50\u4E3B\u9898",
   "why.numberHeadings": "\u4E2D\u5FC3\u4E3B\u9898\u4E0B\u6709\u6807\u9898\u7EA7\u7684\u5B50\u8282\u70B9\uFF0C\u6807\u9898\u4E0D\u80FD\u52A0\u7F16\u53F7",
   "why.numberStyleFileRoot": "\u4E2D\u5FC3\u4E3B\u9898\u662F\u6587\u4EF6\u540D\uFF0C\u6CA1\u6709\u81EA\u5DF1\u7684\u4E00\u884C\uFF0C\u8BB0\u4E0D\u4E0B\u7F16\u53F7\u6837\u5F0F",
   "why.noNumberChildren": "\u8FD9\u4E2A\u8282\u70B9\u6CA1\u6709\u5B50\u8282\u70B9",
@@ -12387,7 +12395,16 @@ function wheelFactor(deltaY, deltaMode, ctrl) {
   const pinch = ctrl && Math.abs(px) < 40;
   return Math.exp(-Math.min(100, Math.max(-100, px)) * (pinch ? 0.01 : 18e-4));
 }
-function openImageViewer(img, cls, closeLabel, onClose) {
+function navKey(key) {
+  if (key === "ArrowLeft" || key === "ArrowUp" || key === "PageUp") return -1;
+  if (key === "ArrowRight" || key === "ArrowDown" || key === "PageDown") return 1;
+  return 0;
+}
+function swipeDir(dx, dy) {
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return 0;
+  return dx < 0 ? 1 : -1;
+}
+function openImageViewer(img, cls, closeLabel, onClose, gallery) {
   const doc = img.ownerDocument;
   const win = doc.defaultView;
   const box = doc.body.appendChild(doc.createElement("div"));
@@ -12401,12 +12418,27 @@ function openImageViewer(img, cls, closeLabel, onClose) {
   x.className = `${cls}-close`;
   x.textContent = "\xD7";
   x.setAttribute("aria-label", closeLabel);
+  const items = gallery && gallery.items.length > 1 ? gallery.items : null;
+  let index = items ? Math.min(items.length - 1, Math.max(0, gallery.index)) : 0;
+  const navBtn = (dir) => {
+    const b = box.appendChild(doc.createElement("button"));
+    b.type = "button";
+    b.className = `${cls}-nav ${cls}-${dir < 0 ? "prev" : "next"}`;
+    b.textContent = dir < 0 ? "\u2039" : "\u203A";
+    return b;
+  };
+  const prev = items ? navBtn(-1) : null;
+  const next = items ? navBtn(1) : null;
+  const count = items ? box.appendChild(doc.createElement("div")) : null;
+  if (count) count.className = `${cls}-count`;
+  const isButton = (t3) => [x, prev, next].some((b) => b && b.contains(t3));
   let view = null;
   let closed = false;
   const opened = win.performance.now();
   const points = /* @__PURE__ */ new Map();
   let moved = false;
   let start = { x: 0, y: 0 };
+  let multi = false;
   let lastTap = { t: -Infinity, x: 0, y: 0 };
   const size = () => ({ iw: big.naturalWidth, ih: big.naturalHeight, vw: box.clientWidth || win.innerWidth, vh: box.clientHeight || win.innerHeight });
   const show = (v) => {
@@ -12428,7 +12460,32 @@ function openImageViewer(img, cls, closeLabel, onClose) {
     win.removeEventListener("resize", onResize);
     onClose?.();
   };
+  const go = (dir) => {
+    if (!items) return;
+    const i = Math.min(items.length - 1, Math.max(0, index + dir));
+    if (i === index) return;
+    index = i;
+    view = null;
+    box.classList.remove("is-ready", "is-pannable", "is-dragging");
+    big.alt = items[i].alt;
+    big.src = items[i].src;
+    syncNav();
+    if (big.complete) ready();
+  };
+  const syncNav = () => {
+    if (!items) return;
+    prev.disabled = index === 0;
+    next.disabled = index === items.length - 1;
+    count.textContent = `${index + 1} / ${items.length}`;
+  };
   const onKey = (ev) => {
+    const dir = navKey(ev.key);
+    if (dir && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      go(dir);
+      return;
+    }
     if (ev.key !== "Escape") return;
     ev.preventDefault();
     ev.stopPropagation();
@@ -12451,12 +12508,16 @@ function openImageViewer(img, cls, closeLabel, onClose) {
   box.addEventListener("pointerdown", (ev) => {
     ev.stopPropagation();
     if (ev.button !== 0) return;
-    if (x.contains(ev.target)) return;
+    if (isButton(ev.target)) return;
     if (ev.isPrimary) {
       points.clear();
       moved = false;
+      multi = false;
       start = { x: ev.clientX, y: ev.clientY };
-    } else moved = true;
+    } else {
+      moved = true;
+      multi = true;
+    }
     points.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     box.setPointerCapture(ev.pointerId);
   });
@@ -12497,7 +12558,15 @@ function openImageViewer(img, cls, closeLabel, onClose) {
     points.delete(ev.pointerId);
     if (!points.size) box.classList.remove("is-dragging");
   };
-  box.addEventListener("pointerup", up);
+  box.addEventListener("pointerup", (ev) => {
+    const had = points.has(ev.pointerId);
+    up(ev);
+    if (!items || !had || points.size || multi || !moved || !view) return;
+    const s = size();
+    if (s.iw * view.k > s.vw * FILL + 1) return;
+    const dir = swipeDir(ev.clientX - start.x, ev.clientY - start.y);
+    if (dir) go(dir);
+  });
   box.addEventListener("pointercancel", (ev) => {
     moved = true;
     up(ev);
@@ -12508,6 +12577,10 @@ function openImageViewer(img, cls, closeLabel, onClose) {
     if (now - opened < OPEN_GUARD) return;
     if (x.contains(ev.target)) {
       close();
+      return;
+    }
+    if (prev?.contains(ev.target) || next?.contains(ev.target)) {
+      go(prev.contains(ev.target) ? -1 : 1);
       return;
     }
     if (moved) return;
@@ -12528,7 +12601,8 @@ function openImageViewer(img, cls, closeLabel, onClose) {
   doc.addEventListener("keydown", onKey, true);
   win.addEventListener("resize", onResize);
   big.addEventListener("load", ready);
-  big.src = img.currentSrc || img.src;
+  big.src = img.dataset.full || img.currentSrc || img.src;
+  syncNav();
   if (big.complete) ready();
   return { el: box, close };
 }
@@ -13064,14 +13138,11 @@ function colorNamesNow() {
 }
 
 // src/format-bar.ts
-function colorTitle(color, kind) {
-  const base = color === THEME_HIGHLIGHT ? t("palette.themeHighlight") : color;
-  const name = kind === "text" ? colorName("text", color) : "";
-  return name ? t("color.named", { name, color: base }) : base;
-}
 function createFormatBar(doc, o) {
   const bar = doc.createElement("div");
-  bar.className = "mm-format-bar";
+  const ns = o.ns ?? "mm";
+  const tx = o.text;
+  bar.className = `${ns}-format-bar`;
   bar.addEventListener("pointerdown", (ev) => {
     ev.preventDefault();
     ev.stopPropagation();
@@ -13079,7 +13150,7 @@ function createFormatBar(doc, o) {
   bar.addEventListener("mousedown", (ev) => ev.preventDefault());
   const btn = (cls, title, fmt2, fill) => {
     const b = doc.createElement("button");
-    b.className = `mm-format-btn ${cls}`;
+    b.className = `${ns}-format-btn ${cls}`;
     b.type = "button";
     b.setAttribute("aria-label", title);
     o.tip(b, title);
@@ -13093,14 +13164,14 @@ function createFormatBar(doc, o) {
   };
   const sep = () => {
     const s = doc.createElement("span");
-    s.className = "mm-format-sep";
+    s.className = `${ns}-format-sep`;
     bar.append(s);
   };
-  btn("is-bold", t("format.bold"), { kind: "bold" }, (b) => b.textContent = "B");
-  btn("is-italic", t("format.italic"), { kind: "italic" }, (b) => b.textContent = "I");
-  btn("is-strike", t("format.strike"), { kind: "strike" }, (b) => b.textContent = "S");
-  btn("is-underline", t("format.underline", { key: o.underlineKey }), { kind: "underline" }, (b) => b.textContent = "U");
-  btn("is-mark", t("format.highlight"), { kind: "highlight" }, (b) => b.append(Object.assign(doc.createElement("mark"), { textContent: "H" })));
+  btn("is-bold", tx.bold, { kind: "bold" }, (b) => b.textContent = "B");
+  btn("is-italic", tx.italic, { kind: "italic" }, (b) => b.textContent = "I");
+  btn("is-strike", tx.strike, { kind: "strike" }, (b) => b.textContent = "S");
+  btn("is-underline", tx.underline, { kind: "underline" }, (b) => b.textContent = "U");
+  btn("is-mark", tx.highlight, { kind: "highlight" }, (b) => b.append(Object.assign(doc.createElement("mark"), { textContent: "H" })));
   sep();
   const local = {};
   const mem = o.memory ?? {
@@ -13119,8 +13190,8 @@ function createFormatBar(doc, o) {
     const el = createColorSplit({
       doc,
       cls: kind === "text" ? "is-text-color" : "is-highlighter",
-      title: kind === "text" ? t("bar.textColor") : t("bar.highlight"),
-      caretTitle: kind === "text" ? t("palette.textMore") : t("palette.bgMore"),
+      title: kind === "text" ? tx.textColor : tx.highlightColor,
+      caretTitle: kind === "text" ? tx.textMore : tx.bgMore,
       face: (f) => {
         if (kind === "text") f.textContent = "A";
         else f.append(o.icon("highlighter"));
@@ -13147,15 +13218,15 @@ function createFormatBar(doc, o) {
           apply(colorFormat(kind, c));
         };
         const pal = createPalette(doc, {
-          text: paletteText(),
+          text: tx.palette,
           common: common(kind),
           recent: mem.recent(kind),
           alpha: true,
           defaultAlpha: kind === "text" ? 100 : 60,
           paint: (b, c) => paintColor(b, c, kind),
-          label: (c) => colorTitle(c, kind),
-          noneLabel: kind === "text" ? t("palette.noText") : t("palette.noHighlight"),
-          extras: kind === "bg" && !common("bg").includes(THEME_HIGHLIGHT) ? [{ value: THEME_HIGHLIGHT, label: t("palette.themeHighlight"), paint: (b) => paintColor(b, THEME_HIGHLIGHT, "bg") }] : [],
+          label: (c) => o.colorLabel ? o.colorLabel(c, kind) : c === THEME_HIGHLIGHT ? tx.themeHighlight : c,
+          noneLabel: kind === "text" ? tx.noText : tx.noHighlight,
+          extras: kind === "bg" && !common("bg").includes(THEME_HIGHLIGHT) ? [{ value: THEME_HIGHLIGHT, label: tx.themeHighlight, paint: (b) => paintColor(b, THEME_HIGHLIGHT, "bg") }] : [],
           onPick: (c) => pick(c),
           onCustom: () => {
             const apply = o.onCustom?.() ?? o.onFormat;
@@ -13163,7 +13234,7 @@ function createFormatBar(doc, o) {
           },
           tip: o.tip
         });
-        pal.classList.add("mm-format-palette");
+        pal.classList.add(`${ns}-format-palette`);
         bar.append(pal);
         pal.style.left = `${Math.max(0, anchor.offsetLeft)}px`;
         open = { kind, el: pal };
@@ -13177,9 +13248,9 @@ function createFormatBar(doc, o) {
   if (o.onLink) {
     const onLink = o.onLink;
     const b = doc.createElement("button");
-    b.className = "mm-format-btn is-link";
+    b.className = `${ns}-format-btn is-link`;
     b.type = "button";
-    const title = t("format.link", { key: o.linkKey ?? "" });
+    const title = tx.link ?? "";
     b.setAttribute("aria-label", title);
     o.tip(b, title);
     b.append(o.icon("link"));
@@ -13189,12 +13260,12 @@ function createFormatBar(doc, o) {
     });
     bar.append(b);
   }
-  btn("is-clear", t("format.clear"), { kind: "clear" }, (b) => b.append(o.icon("eraser")));
+  btn("is-clear", tx.clear, { kind: "clear" }, (b) => b.append(o.icon("eraser")));
   if (o.split?.items.length) {
     const split2 = o.split;
     sep();
     const b = doc.createElement("button");
-    b.className = "mm-format-btn is-split";
+    b.className = `${ns}-format-btn is-split`;
     b.type = "button";
     b.setAttribute("aria-label", split2.title);
     o.tip(b, split2.title);
@@ -13204,7 +13275,7 @@ function createFormatBar(doc, o) {
       if (open?.kind === "split") return closePalette();
       closePalette();
       const menu = doc.createElement("div");
-      menu.className = "mm-palette mm-format-palette mm-split-menu";
+      menu.className = `mm-palette ${ns}-format-palette mm-split-menu`;
       menu.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -13229,6 +13300,32 @@ function createFormatBar(doc, o) {
     bar.append(b);
   }
   return bar;
+}
+
+// src/format-bar-text.ts
+function colorTitle(color, kind) {
+  const base = color === THEME_HIGHLIGHT ? t("palette.themeHighlight") : color;
+  const name = kind === "text" ? colorName("text", color) : "";
+  return name ? t("color.named", { name, color: base }) : base;
+}
+function formatBarText(underlineKey, linkKey = "") {
+  return {
+    bold: t("format.bold"),
+    italic: t("format.italic"),
+    strike: t("format.strike"),
+    underline: t("format.underline", { key: underlineKey }),
+    highlight: t("format.highlight"),
+    clear: t("format.clear"),
+    textColor: t("bar.textColor"),
+    highlightColor: t("bar.highlight"),
+    textMore: t("palette.textMore"),
+    bgMore: t("palette.bgMore"),
+    noText: t("palette.noText"),
+    noHighlight: t("palette.noHighlight"),
+    themeHighlight: t("palette.themeHighlight"),
+    link: t("format.link", { key: linkKey }),
+    palette: paletteText()
+  };
 }
 
 // src/recite-punct.ts
@@ -14156,7 +14253,8 @@ function withAlpha2(hex, alpha) {
 }
 function createPalette2(doc, o) {
   const root = doc.createElement("div");
-  root.className = "mm-palette";
+  const ns = o.ns ?? "mm";
+  root.className = `${ns}-palette`;
   root.addEventListener("pointerdown", (ev) => {
     ev.preventDefault();
     ev.stopPropagation();
@@ -14164,9 +14262,9 @@ function createPalette2(doc, o) {
   root.addEventListener("mousedown", (ev) => ev.preventDefault());
   let alpha = o.defaultAlpha;
   const preview2 = doc.createElement("span");
-  preview2.className = "mm-palette-preview";
+  preview2.className = `${ns}-palette-preview`;
   const hexOut = doc.createElement("span");
-  hexOut.className = "mm-palette-hex";
+  hexOut.className = `${ns}-palette-hex`;
   const show = (c) => {
     preview2.style.background = c ?? "transparent";
     hexOut.textContent = c ?? "";
@@ -14174,7 +14272,7 @@ function createPalette2(doc, o) {
   const swatch = (parent, title, paint2, pick, hover) => {
     const b = doc.createElement("button");
     b.type = "button";
-    b.className = "mm-palette-swatch";
+    b.className = `${ns}-palette-swatch`;
     b.setAttribute("aria-label", title);
     o.tip?.(b, title);
     paint2(b);
@@ -14183,25 +14281,30 @@ function createPalette2(doc, o) {
       pick();
     });
     if (hover) b.addEventListener("pointerenter", () => show(hover()));
+    const hv = hover?.();
+    if (hv) b.dataset.color = hv;
+    if (o.current && hv && hv.toLowerCase() === o.current.toLowerCase()) b.classList.add("is-current");
     parent.append(b);
     return b;
   };
   const section = (title) => {
     const h = doc.createElement("div");
-    h.className = "mm-palette-title";
+    h.className = `${ns}-palette-title`;
     h.textContent = title;
     root.append(h);
     const row = doc.createElement("div");
-    row.className = "mm-palette-row";
+    row.className = `${ns}-palette-row`;
     root.append(row);
     return row;
   };
-  const common = section(o.text.common);
-  swatch(common, o.noneLabel, (b) => b.classList.add("is-none"), () => o.onPick(null));
-  for (const x of o.extras ?? []) swatch(common, x.label, x.paint, () => o.onPick(x.value));
-  for (const c of o.common) swatch(common, o.label(c), (b) => o.paint(b, c), () => o.onPick(c), () => c);
+  if (o.noneLabel !== void 0 || o.extras?.length || o.common.length) {
+    const common = section(o.text.common);
+    if (o.noneLabel !== void 0) swatch(common, o.noneLabel, (b) => b.classList.add("is-none"), () => o.onPick(null));
+    for (const x of o.extras ?? []) swatch(common, x.label, x.paint, () => o.onPick(x.value));
+    for (const c of o.common) swatch(common, o.label(c), (b) => o.paint(b, c), () => o.onPick(c), () => c);
+  }
   const grid = doc.createElement("div");
-  grid.className = "mm-palette-grid";
+  grid.className = `${ns}-palette-grid`;
   root.append(grid);
   for (let r3 = 0; r3 < GRID2[0].length; r3++)
     for (const col of GRID2) {
@@ -14220,18 +14323,18 @@ function createPalette2(doc, o) {
   }
   if (o.alpha) {
     const line = doc.createElement("div");
-    line.className = "mm-palette-alpha";
+    line.className = `${ns}-palette-alpha`;
     const name = doc.createElement("span");
     name.textContent = o.text.alpha;
     const track = doc.createElement("div");
-    track.className = "mm-palette-track";
+    track.className = `${ns}-palette-track`;
     const fill = doc.createElement("div");
-    fill.className = "mm-palette-fill";
+    fill.className = `${ns}-palette-fill`;
     const thumb = doc.createElement("div");
-    thumb.className = "mm-palette-thumb";
+    thumb.className = `${ns}-palette-thumb`;
     track.append(fill, thumb);
     const val = doc.createElement("span");
-    val.className = "mm-palette-alpha-val";
+    val.className = `${ns}-palette-alpha-val`;
     const set = (a) => {
       alpha = Math.max(0, Math.min(100, Math.round(a)));
       fill.style.width = `${alpha}%`;
@@ -14263,20 +14366,21 @@ function createPalette2(doc, o) {
     root.append(line);
   }
   const foot = doc.createElement("div");
-  foot.className = "mm-palette-foot";
+  foot.className = `${ns}-palette-foot`;
   const left = doc.createElement("span");
-  left.className = "mm-palette-current";
+  left.className = `${ns}-palette-current`;
   left.append(preview2, hexOut);
   const custom = doc.createElement("button");
   custom.type = "button";
-  custom.className = "mm-palette-custom";
+  custom.className = `${ns}-palette-custom`;
   custom.textContent = o.text.custom;
   custom.addEventListener("click", (ev) => {
     ev.stopPropagation();
     const apply = o.onCustom?.() ?? ((c) => o.onPick(c));
     const input = doc.createElement("input");
     input.type = "color";
-    input.className = "mm-palette-native";
+    input.className = `${ns}-palette-native`;
+    if (o.current && /^#[0-9a-f]{6}$/i.test(o.current)) input.value = o.current;
     doc.body.append(input);
     const done = () => {
       input.remove();
@@ -14290,7 +14394,7 @@ function createPalette2(doc, o) {
   });
   foot.append(left, custom);
   root.append(foot);
-  show(null);
+  show(o.current ?? null);
   return root;
 }
 function createColorSplit2(o) {
@@ -14331,6 +14435,171 @@ function createColorSplit2(o) {
 }
 function refreshColorSplit2(el) {
   el?.refreshColor?.();
+}
+
+// src/table/core/format-bar.ts
+function createFormatBar2(doc, o) {
+  const bar = doc.createElement("div");
+  const ns = o.ns ?? "mm";
+  const tx = o.text;
+  bar.className = `${ns}-format-bar`;
+  bar.addEventListener("pointerdown", (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+  });
+  bar.addEventListener("mousedown", (ev) => ev.preventDefault());
+  const btn = (cls, title, fmt2, fill) => {
+    const b = doc.createElement("button");
+    b.className = `${ns}-format-btn ${cls}`;
+    b.type = "button";
+    b.setAttribute("aria-label", title);
+    o.tip(b, title);
+    fill?.(b);
+    b.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      o.onFormat(fmt2);
+    });
+    bar.append(b);
+    return b;
+  };
+  const sep = () => {
+    const s = doc.createElement("span");
+    s.className = `${ns}-format-sep`;
+    bar.append(s);
+  };
+  btn("is-bold", tx.bold, { kind: "bold" }, (b) => b.textContent = "B");
+  btn("is-italic", tx.italic, { kind: "italic" }, (b) => b.textContent = "I");
+  btn("is-strike", tx.strike, { kind: "strike" }, (b) => b.textContent = "S");
+  btn("is-underline", tx.underline, { kind: "underline" }, (b) => b.textContent = "U");
+  btn("is-mark", tx.highlight, { kind: "highlight" }, (b) => b.append(Object.assign(doc.createElement("mark"), { textContent: "H" })));
+  sep();
+  const local = {};
+  const mem = o.memory ?? {
+    last: (k) => local[k] ?? null,
+    recent: () => [],
+    remember: (k, c) => local[k] = c
+  };
+  const common = (kind) => kind === "text" ? o.textColors : o.highlightColors;
+  const current2 = (kind) => mem.last(kind) ?? common(kind)[0] ?? (kind === "bg" ? THEME_HIGHLIGHT2 : null);
+  let open = null;
+  const closePalette = () => {
+    open?.el.remove();
+    open = null;
+  };
+  const split = (kind) => {
+    const el = createColorSplit2({
+      doc,
+      cls: kind === "text" ? "is-text-color" : "is-highlighter",
+      title: kind === "text" ? tx.textColor : tx.highlightColor,
+      caretTitle: kind === "text" ? tx.textMore : tx.bgMore,
+      face: (f) => {
+        if (kind === "text") f.textContent = "A";
+        else f.append(o.icon("highlighter"));
+      },
+      current: () => current2(kind),
+      paintBar: (b, c) => paintColor2(b, c, kind),
+      tip: o.tip,
+      onApply: () => {
+        const c = current2(kind);
+        if (!c) return;
+        closePalette();
+        o.onFormat(colorFormat2(kind, c));
+      },
+      onOpen: (anchor) => {
+        if (open?.kind === kind) {
+          closePalette();
+          return;
+        }
+        closePalette();
+        const pick = (c, apply = o.onFormat) => {
+          closePalette();
+          if (c !== null) mem.remember(kind, c);
+          refreshColorSplit2(anchor);
+          apply(colorFormat2(kind, c));
+        };
+        const pal = createPalette2(doc, {
+          text: tx.palette,
+          common: common(kind),
+          recent: mem.recent(kind),
+          alpha: true,
+          defaultAlpha: kind === "text" ? 100 : 60,
+          paint: (b, c) => paintColor2(b, c, kind),
+          label: (c) => o.colorLabel ? o.colorLabel(c, kind) : c === THEME_HIGHLIGHT2 ? tx.themeHighlight : c,
+          noneLabel: kind === "text" ? tx.noText : tx.noHighlight,
+          extras: kind === "bg" && !common("bg").includes(THEME_HIGHLIGHT2) ? [{ value: THEME_HIGHLIGHT2, label: tx.themeHighlight, paint: (b) => paintColor2(b, THEME_HIGHLIGHT2, "bg") }] : [],
+          onPick: (c) => pick(c),
+          onCustom: () => {
+            const apply = o.onCustom?.() ?? o.onFormat;
+            return (c) => pick(c, apply);
+          },
+          tip: o.tip
+        });
+        pal.classList.add(`${ns}-format-palette`);
+        bar.append(pal);
+        pal.style.left = `${Math.max(0, anchor.offsetLeft)}px`;
+        open = { kind, el: pal };
+      }
+    });
+    bar.append(el);
+  };
+  split("text");
+  split("bg");
+  sep();
+  if (o.onLink) {
+    const onLink = o.onLink;
+    const b = doc.createElement("button");
+    b.className = `${ns}-format-btn is-link`;
+    b.type = "button";
+    const title = tx.link ?? "";
+    b.setAttribute("aria-label", title);
+    o.tip(b, title);
+    b.append(o.icon("link"));
+    b.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      onLink();
+    });
+    bar.append(b);
+  }
+  btn("is-clear", tx.clear, { kind: "clear" }, (b) => b.append(o.icon("eraser")));
+  if (o.split?.items.length) {
+    const split2 = o.split;
+    sep();
+    const b = doc.createElement("button");
+    b.className = `${ns}-format-btn is-split`;
+    b.type = "button";
+    b.setAttribute("aria-label", split2.title);
+    o.tip(b, split2.title);
+    b.append(o.icon("split"));
+    b.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      if (open?.kind === "split") return closePalette();
+      closePalette();
+      const menu = doc.createElement("div");
+      menu.className = `mm-palette ${ns}-format-palette mm-split-menu`;
+      menu.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      menu.addEventListener("mousedown", (e) => e.preventDefault());
+      for (const it of split2.items) {
+        const item = doc.createElement("button");
+        item.type = "button";
+        item.className = "mm-split-item";
+        item.textContent = it.label;
+        item.addEventListener("click", (e) => {
+          e.stopPropagation();
+          closePalette();
+          it.run();
+        });
+        menu.append(item);
+      }
+      bar.append(menu);
+      menu.style.left = `${Math.max(0, b.offsetLeft)}px`;
+      open = { kind: "split", el: menu };
+    });
+    bar.append(b);
+  }
+  return bar;
 }
 
 // src/table/core/fill.ts
@@ -16264,7 +16533,16 @@ function wheelFactor2(deltaY, deltaMode, ctrl) {
   const pinch = ctrl && Math.abs(px) < 40;
   return Math.exp(-Math.min(100, Math.max(-100, px)) * (pinch ? 0.01 : 18e-4));
 }
-function openImageViewer2(img, cls, closeLabel, onClose) {
+function navKey2(key) {
+  if (key === "ArrowLeft" || key === "ArrowUp" || key === "PageUp") return -1;
+  if (key === "ArrowRight" || key === "ArrowDown" || key === "PageDown") return 1;
+  return 0;
+}
+function swipeDir2(dx, dy) {
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return 0;
+  return dx < 0 ? 1 : -1;
+}
+function openImageViewer2(img, cls, closeLabel, onClose, gallery) {
   const doc = img.ownerDocument;
   const win = doc.defaultView;
   const box = doc.body.appendChild(doc.createElement("div"));
@@ -16278,12 +16556,27 @@ function openImageViewer2(img, cls, closeLabel, onClose) {
   x.className = `${cls}-close`;
   x.textContent = "\xD7";
   x.setAttribute("aria-label", closeLabel);
+  const items = gallery && gallery.items.length > 1 ? gallery.items : null;
+  let index = items ? Math.min(items.length - 1, Math.max(0, gallery.index)) : 0;
+  const navBtn = (dir) => {
+    const b = box.appendChild(doc.createElement("button"));
+    b.type = "button";
+    b.className = `${cls}-nav ${cls}-${dir < 0 ? "prev" : "next"}`;
+    b.textContent = dir < 0 ? "\u2039" : "\u203A";
+    return b;
+  };
+  const prev = items ? navBtn(-1) : null;
+  const next = items ? navBtn(1) : null;
+  const count = items ? box.appendChild(doc.createElement("div")) : null;
+  if (count) count.className = `${cls}-count`;
+  const isButton = (t3) => [x, prev, next].some((b) => b && b.contains(t3));
   let view = null;
   let closed = false;
   const opened = win.performance.now();
   const points = /* @__PURE__ */ new Map();
   let moved = false;
   let start = { x: 0, y: 0 };
+  let multi = false;
   let lastTap = { t: -Infinity, x: 0, y: 0 };
   const size = () => ({ iw: big.naturalWidth, ih: big.naturalHeight, vw: box.clientWidth || win.innerWidth, vh: box.clientHeight || win.innerHeight });
   const show = (v) => {
@@ -16305,7 +16598,32 @@ function openImageViewer2(img, cls, closeLabel, onClose) {
     win.removeEventListener("resize", onResize);
     onClose?.();
   };
+  const go = (dir) => {
+    if (!items) return;
+    const i = Math.min(items.length - 1, Math.max(0, index + dir));
+    if (i === index) return;
+    index = i;
+    view = null;
+    box.classList.remove("is-ready", "is-pannable", "is-dragging");
+    big.alt = items[i].alt;
+    big.src = items[i].src;
+    syncNav();
+    if (big.complete) ready();
+  };
+  const syncNav = () => {
+    if (!items) return;
+    prev.disabled = index === 0;
+    next.disabled = index === items.length - 1;
+    count.textContent = `${index + 1} / ${items.length}`;
+  };
   const onKey = (ev) => {
+    const dir = navKey2(ev.key);
+    if (dir && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      go(dir);
+      return;
+    }
     if (ev.key !== "Escape") return;
     ev.preventDefault();
     ev.stopPropagation();
@@ -16328,12 +16646,16 @@ function openImageViewer2(img, cls, closeLabel, onClose) {
   box.addEventListener("pointerdown", (ev) => {
     ev.stopPropagation();
     if (ev.button !== 0) return;
-    if (x.contains(ev.target)) return;
+    if (isButton(ev.target)) return;
     if (ev.isPrimary) {
       points.clear();
       moved = false;
+      multi = false;
       start = { x: ev.clientX, y: ev.clientY };
-    } else moved = true;
+    } else {
+      moved = true;
+      multi = true;
+    }
     points.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     box.setPointerCapture(ev.pointerId);
   });
@@ -16374,7 +16696,15 @@ function openImageViewer2(img, cls, closeLabel, onClose) {
     points.delete(ev.pointerId);
     if (!points.size) box.classList.remove("is-dragging");
   };
-  box.addEventListener("pointerup", up);
+  box.addEventListener("pointerup", (ev) => {
+    const had = points.has(ev.pointerId);
+    up(ev);
+    if (!items || !had || points.size || multi || !moved || !view) return;
+    const s = size();
+    if (s.iw * view.k > s.vw * FILL2 + 1) return;
+    const dir = swipeDir2(ev.clientX - start.x, ev.clientY - start.y);
+    if (dir) go(dir);
+  });
   box.addEventListener("pointercancel", (ev) => {
     moved = true;
     up(ev);
@@ -16385,6 +16715,10 @@ function openImageViewer2(img, cls, closeLabel, onClose) {
     if (now - opened < OPEN_GUARD2) return;
     if (x.contains(ev.target)) {
       close();
+      return;
+    }
+    if (prev?.contains(ev.target) || next?.contains(ev.target)) {
+      go(prev.contains(ev.target) ? -1 : 1);
       return;
     }
     if (moved) return;
@@ -16405,7 +16739,8 @@ function openImageViewer2(img, cls, closeLabel, onClose) {
   doc.addEventListener("keydown", onKey, true);
   win.addEventListener("resize", onResize);
   big.addEventListener("load", ready);
-  big.src = img.currentSrc || img.src;
+  big.src = img.dataset.full || img.currentSrc || img.src;
+  syncNav();
   if (big.complete) ready();
   return { el: box, close };
 }
@@ -17791,6 +18126,8 @@ var TableEditor = class _TableEditor {
     this.cal = null;
     /** 这次编辑里打过字（日期列「自动识别日期写法」只换打过字的格子） */
     this.typed = false;
+    /** 上次结束编辑时光标在哪一格的第几个字（text 是那时存下的格子文字，对不上就不用）：命令面板里「插入脚注」插在这里 */
+    this.lastCaret = null;
     /** 上次弹菜单的位置（列类型的二级菜单在同一处打开） */
     this.menuAt = { x: 0, y: 0 };
     /** 关掉浮层前要做的事（编辑选项面板：提交没提交的改名）；换浮层时清掉 */
@@ -19555,7 +19892,10 @@ var TableEditor = class _TableEditor {
     const p = this.sel;
     this.editing = false;
     this.cellEl(p)?.classList.remove("is-editing");
+    const raw = this.input.value;
+    const caret = this.input.selectionEnd;
     const text = this.smartDate(p, this.finishedText(p));
+    this.lastCaret = text === raw ? { r: p.r, c: p.c, pos: caret, text } : null;
     this.input.reset("");
     const secret = this.isSecretCell(p) ? this.secretCommit(p, text) : "plain";
     if (secret !== "plain") {
@@ -19733,7 +20073,7 @@ var TableEditor = class _TableEditor {
       const link2 = ev.target.closest("a.internal-link");
       if (link2 && href(link2)) this.host.hoverLink?.(ev, href(link2), link2);
       const fn = ev.target.closest(".ggt-fn");
-      if (fn) this.host.hoverFootnote?.(fn);
+      if (fn) this.host.hoverFootnote?.(fn, ev);
     });
     this.on(el, "mouseout", (ev) => {
       const fn = ev.target.closest(".ggt-fn");
@@ -19852,7 +20192,7 @@ var TableEditor = class _TableEditor {
       const href = link2?.dataset.href ?? link2?.getAttribute("href");
       if (link2 && href) this.host.hoverLink?.(ev, href, link2);
       const fn = ev.target.closest(".ggt-fn");
-      if (fn?.closest(".ggt-cell")) this.host.hoverFootnote?.(fn);
+      if (fn?.closest(".ggt-cell")) this.host.hoverFootnote?.(fn, ev);
     });
     this.on(this.tableEl, "mouseout", (ev) => {
       const fn = ev.target.closest(".ggt-fn");
@@ -20282,6 +20622,30 @@ var TableEditor = class _TableEditor {
     const marks = { bold: "**", italic: "*", strike: "~~", highlight: "==" };
     return this.formatMark(kind === "link" ? null : marks[kind]);
   }
+  /**
+   * 宿主的命令往选中的这一格插一段文字（「插入脚注」，#27）：编辑中插在光标处、接着编辑；
+   * 只选中格子（比如开命令面板时编辑已经结束）插在上次离开编辑时光标的位置，没有就接在最后。
+   * 返回这一格的元素；只读、计算列、加密格做不了，返回 null
+   */
+  insertText(text) {
+    const p = this.sel;
+    if (!p || this.host.readonly || isCovered(this.table, p.r, p.c) || isFxCell(this.table, p.r, p.c) || this.isSecretCell(p)) return null;
+    if (this.editing) {
+      const el = this.input;
+      const { selectionStart: a, selectionEnd: b, value: v } = el;
+      el.value = v.slice(0, a) + text + v.slice(b);
+      el.setSelectionRange(a + text.length, a + text.length);
+      this.typed = true;
+      this.autosize();
+      return this.cellEl(p);
+    }
+    const cur = this.table.cells[p.r][p.c];
+    const lc = this.lastCaret;
+    const at = lc && lc.r === p.r && lc.c === p.c && lc.text === cur ? Math.min(lc.pos, cur.length) : cur.length;
+    this.lastCaret = null;
+    this.applyKeepRange(setCell(this.table, p.r, p.c, cur.slice(0, at) + text + cur.slice(at)));
+    return this.cellEl(p);
+  }
   /** mark 是 null 时插链接 */
   formatMark(mark) {
     if (!this.sel) return false;
@@ -20381,111 +20745,37 @@ var TableEditor = class _TableEditor {
   }
   buildFormatBar(colors) {
     const doc = this.root.ownerDocument;
-    const bar = doc.createElement("div");
-    bar.className = "ggt-format-bar";
-    bar.addEventListener("pointerdown", (ev) => {
-      ev.preventDefault();
-      ev.stopPropagation();
+    const bar = createFormatBar2(doc, {
+      ns: "ggt",
+      text: {
+        bold: t2("fmtBold"),
+        italic: t2("fmtItalic"),
+        strike: t2("fmtStrike"),
+        underline: t2("fmtUnderline"),
+        highlight: t2("fmtHighlight"),
+        clear: t2("fmtClear"),
+        textColor: t2("fmtTextColor"),
+        highlightColor: t2("fmtHighlightColor"),
+        textMore: t2("palTextMore"),
+        bgMore: t2("palBgMore"),
+        noText: t2("palNoText"),
+        noHighlight: t2("palNoHighlight"),
+        themeHighlight: t2("fmtHighlight"),
+        palette: { common: t2("palCommon"), recent: t2("palRecent"), alpha: t2("palAlpha"), custom: t2("palCustom") }
+      },
+      textColors: colors.text,
+      highlightColors: colors.highlight,
+      icon: (name) => {
+        const span = doc.createElement("span");
+        if (this.host.setIcon) this.host.setIcon(span, name);
+        else span.textContent = name === "highlighter" ? "H" : name === "eraser" ? "\u232B" : "";
+        return span;
+      },
+      tip: (el, text) => el.title = text,
+      onFormat: (fmt2) => this.applyFormat(fmt2),
+      memory: this.host.colorMemory?.(),
+      onCustom: () => this.customColorTarget()
     });
-    bar.addEventListener("mousedown", (ev) => ev.preventDefault());
-    const btn = (cls, title, fmt2, fill) => {
-      const b = doc.createElement("button");
-      b.type = "button";
-      b.className = `ggt-format-btn ${cls}`;
-      b.setAttribute("aria-label", title);
-      b.title = title;
-      fill(b);
-      b.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        this.applyFormat(fmt2);
-      });
-      bar.append(b);
-    };
-    const sep = () => {
-      const s = doc.createElement("span");
-      s.className = "ggt-format-sep";
-      bar.append(s);
-    };
-    const iconBtn = (name, fallback) => (b) => {
-      if (this.host.setIcon) this.host.setIcon(b, name);
-      else b.textContent = fallback;
-    };
-    btn("is-bold", t2("fmtBold"), { kind: "bold" }, (b) => b.textContent = "B");
-    btn("is-italic", t2("fmtItalic"), { kind: "italic" }, (b) => b.textContent = "I");
-    btn("is-strike", t2("fmtStrike"), { kind: "strike" }, (b) => b.textContent = "S");
-    btn("is-underline", t2("fmtUnderline"), { kind: "underline" }, (b) => b.textContent = "U");
-    sep();
-    const local = {};
-    const mem = this.host.colorMemory?.() ?? {
-      last: (k) => local[k] ?? null,
-      recent: () => [],
-      remember: (k, c) => local[k] = c
-    };
-    const common = (kind) => kind === "text" ? colors.text : colors.highlight;
-    const current2 = (kind) => mem.last(kind) ?? common(kind)[0] ?? (kind === "bg" ? THEME_HIGHLIGHT2 : null);
-    const tip = (el, text) => el.title = text;
-    let open = null;
-    const closePalette = () => {
-      open?.el.remove();
-      open = null;
-    };
-    const split = (kind) => {
-      const el = createColorSplit2({
-        doc,
-        cls: kind === "text" ? "is-text-color" : "is-highlighter",
-        title: kind === "text" ? t2("fmtTextColor") : t2("fmtHighlightColor"),
-        caretTitle: kind === "text" ? t2("palTextMore") : t2("palBgMore"),
-        face: (f) => {
-          if (kind === "text") f.textContent = "A";
-          else iconBtn("highlighter", "H")(f);
-        },
-        current: () => current2(kind),
-        paintBar: (b, c) => paintColor2(b, c, kind),
-        tip,
-        onApply: () => {
-          const c = current2(kind);
-          if (!c) return;
-          closePalette();
-          this.applyFormat(colorFormat2(kind, c));
-        },
-        onOpen: (anchor) => {
-          if (open?.kind === kind) return closePalette();
-          closePalette();
-          const pick = (c, apply = (f) => this.applyFormat(f)) => {
-            closePalette();
-            if (c !== null) mem.remember(kind, c);
-            refreshColorSplit2(anchor);
-            apply(colorFormat2(kind, c));
-          };
-          const pal = createPalette2(doc, {
-            text: { common: t2("palCommon"), recent: t2("palRecent"), alpha: t2("palAlpha"), custom: t2("palCustom") },
-            common: common(kind),
-            recent: mem.recent(kind),
-            alpha: true,
-            defaultAlpha: kind === "text" ? 100 : 60,
-            paint: (b, c) => paintColor2(b, c, kind),
-            label: (c) => c === THEME_HIGHLIGHT2 ? t2("fmtHighlight") : c,
-            noneLabel: kind === "text" ? t2("palNoText") : t2("palNoHighlight"),
-            extras: kind === "bg" && !common("bg").includes(THEME_HIGHLIGHT2) ? [{ value: THEME_HIGHLIGHT2, label: t2("fmtHighlight"), paint: (b) => paintColor2(b, THEME_HIGHLIGHT2, "bg") }] : [],
-            onPick: (c) => pick(c),
-            onCustom: () => {
-              const apply = this.customColorTarget();
-              return (c) => pick(c, apply);
-            },
-            tip
-          });
-          pal.classList.add("ggt-format-palette");
-          bar.append(pal);
-          pal.style.left = `${Math.max(0, anchor.offsetLeft)}px`;
-          open = { kind, el: pal };
-        }
-      });
-      bar.append(el);
-    };
-    split("text");
-    split("bg");
-    sep();
-    btn("is-clear", t2("fmtClear"), { kind: "clear" }, iconBtn("eraser", "\u232B"));
     doc.body.append(bar);
     return bar;
   }
@@ -21310,7 +21600,8 @@ var TableEditor = class _TableEditor {
         return;
       }
     }
-    const grid = this.editing ? null : gridFromClipboard(ev.clipboardData, this.root.ownerDocument);
+    const clip = this.editing ? null : tableFromClipboard(ev.clipboardData, this.root.ownerDocument, !!this.host.saveImage);
+    const grid = clip?.grid ?? null;
     const image2 = this.host.saveImage && !(grid && (grid.length > 1 || grid[0].length > 1)) ? imageFrom(ev.clipboardData) : null;
     if (image2) {
       ev.preventDefault();
@@ -21321,18 +21612,36 @@ var TableEditor = class _TableEditor {
     ev.preventDefault();
     const r3 = this.rangeRect() ?? { r1: this.sel.r, c1: this.sel.c, r2: this.sel.r, c2: this.sel.c };
     if (grid.length === 1 && grid[0].length === 1 && this.isMulti()) {
-      let next2 = this.table;
+      let next = this.table;
       for (const p of this.rangeCells()) {
-        const m = mergeAt(next2, p.r, p.c);
-        if (!m || m.r1 === p.r && m.c1 === p.c) next2 = setCell(next2, p.r, p.c, grid[0][0]);
+        const m = mergeAt(next, p.r, p.c);
+        if (!m || m.r1 === p.r && m.c1 === p.c) next = setCell(next, p.r, p.c, grid[0][0]);
       }
-      this.applyKeepRange(next2);
+      this.applyKeepRange(next);
       return;
     }
-    const next = pasteGrid(this.table, r3.r1, r3.c1, grid);
+    if (clip?.images.length) void this.pasteClipImages(clip, r3.r1, r3.c1);
+    else this.pasteClip(clip ?? { grid, merges: [], images: [] }, r3.r1, r3.c1);
+  }
+  /** 贴一张剪贴板里的表：格子、合并（#36） */
+  pasteClip(clip, r0, c0) {
+    const { grid } = clip;
+    let next = pasteGrid(this.table, r0, c0, grid);
+    for (const m of clip.merges) next = mergeCells(next, { r1: m.r1 + r0, c1: m.c1 + c0, r2: m.r2 + r0, c2: m.c2 + c0 });
     this.anchor = null;
-    this.apply(next, { r: r3.r1, c: r3.c1 });
-    if (grid.length > 1 || grid[0].length > 1) this.setSel({ r: r3.r1 + grid.length - 1, c: r3.c1 + Math.max(...grid.map((x) => x.length)) - 1 }, true, true);
+    this.apply(next, { r: r0, c: c0 });
+    if (grid.length > 1 || grid[0].length > 1) this.setSel({ r: r0 + grid.length - 1, c: c0 + Math.max(...grid.map((x) => x.length)) - 1 }, true, true);
+  }
+  /** 表里有嵌在网页里、在电脑上的图：先存成附件，再贴（#36） */
+  async pasteClipImages(clip, r0, c0) {
+    const links = [];
+    for (const src of clip.images) {
+      const file = await imageSrcToFile(src, this.host.localUrl?.bind(this.host));
+      links.push(file ? await this.host.saveImage?.(file).catch(() => null) ?? null : null);
+    }
+    if (this.destroyed) return;
+    if (this.editing) this.commit();
+    this.pasteClip({ ...clip, grid: fillImages(clip.grid, clip.images, links), images: [] }, r0, c0);
   }
   /** 从格子里去掉一张图的嵌入 ![[文件名]]（带 |100 这类尺寸的也算），前后多出的空格一起收掉 */
   removeEmbed(p, link2) {
@@ -21343,7 +21652,10 @@ var TableEditor = class _TableEditor {
   }
   /** 双击格子里的图片：看大图，能缩放、拖动，点空白处或按 Esc 关掉（见 core/image-viewer.ts） */
   openLightbox(img) {
-    if (!this.root.ownerDocument.querySelector(".ggt-lightbox")) openImageViewer2(img, "ggt-lightbox", t2("closeImage"));
+    if (this.root.ownerDocument.querySelector(".ggt-lightbox")) return;
+    const all = [...this.root.querySelectorAll(".ggt-cell img")];
+    const gallery = { items: all.map((x) => ({ src: x.dataset.full || x.currentSrc || x.src, alt: x.alt })), index: Math.max(0, all.indexOf(img)) };
+    openImageViewer2(img, "ggt-lightbox", t2("closeImage"), void 0, gallery);
   }
   /** 图片存好以后插进格子：编辑中插在光标处；只是选中就接在格子原有内容后面（不覆盖） */
   async pasteImage(file) {
@@ -23652,12 +23964,27 @@ function findTextRange(root, text, k) {
   range.setEnd(en3, eo);
   return range;
 }
-function htmlCellText(el) {
+var imgMark = (i) => `\uE011${i}\uE011`;
+var IMG_MARK_RE = /\uE011(\d+)\uE011/g;
+function mdImage(alt, src) {
+  const a = alt.replace(/[[\]\n]/g, " ").trim();
+  return `![${a}](${/[\s()<>]/.test(src) ? `<${src.replace(/>/g, "%3E")}>` : src})`;
+}
+function htmlCellText(el, images) {
   const parts = [];
   const walk2 = (n) => {
     if (n.nodeType === 3) parts.push(n.textContent ?? "");
     else if (n.nodeName === "BR") parts.push("\n");
-    else {
+    else if (n.nodeName === "IMG") {
+      const img = n;
+      const src = (img.getAttribute("src") ?? "").trim();
+      const alt = img.getAttribute("alt") ?? "";
+      if (/^https?:\/\//i.test(src)) parts.push(mdImage(alt, src));
+      else if (images && /^(data:image\/|file:)/i.test(src)) {
+        images.push(src);
+        parts.push(imgMark(images.length - 1));
+      }
+    } else {
       const block = /^(P|DIV|LI)$/.test(n.nodeName) && parts.length && !parts[parts.length - 1].endsWith("\n");
       if (block) parts.push("\n");
       n.childNodes.forEach(walk2);
@@ -23684,15 +24011,17 @@ function imageFrom(data) {
   }
   return null;
 }
-function gridFromClipboard(data, doc) {
+function tableFromClipboard(data, doc, keepImages = false) {
   const html = data.getData("text/html");
-  if (html && /data-ggt="1"/.test(html) && data.getData("text/plain")) return fromTSV(data.getData("text/plain"));
+  const plain2 = (grid) => ({ grid, merges: [], images: [] });
+  if (html && /data-ggt="1"/.test(html) && data.getData("text/plain")) return plain2(fromTSV(data.getData("text/plain")));
   if (html && /<table/i.test(html)) {
     const parsed = new (doc.defaultView ?? window).DOMParser().parseFromString(html, "text/html");
     const table = parsed.querySelector("table");
     if (table) {
-      const grid = Array.from(table.querySelectorAll("tr")).map((tr) => Array.from(tr.querySelectorAll("td, th")).map(htmlCellText));
-      if (grid.length && grid.some((r3) => r3.length)) return grid;
+      const images = [];
+      const t3 = htmlTableGrid(table, keepImages ? images : void 0);
+      if (t3.grid.length && t3.grid.some((r3) => r3.length)) return { ...t3, images };
     }
   }
   const text = data.getData("text/plain");
@@ -23700,9 +24029,60 @@ function gridFromClipboard(data, doc) {
   const lines = text.replace(/\r\n?/g, "\n").trim().split("\n");
   if (lines.length >= 2 && lines[0].includes("|") && isDelimiterRow(lines[1])) {
     const t3 = parseTable(lines);
-    if (t3) return t3.cells;
+    if (t3) return plain2(t3.cells);
   }
-  return fromTSV(text);
+  return plain2(fromTSV(text));
+}
+function htmlTableGrid(table, images) {
+  const rows = Array.from(table.querySelectorAll("tr")).filter((tr) => tr.closest("table") === table);
+  const grid = [];
+  const merges2 = [];
+  rows.forEach((tr, r3) => {
+    var _a;
+    const line = grid[r3] ?? (grid[r3] = []);
+    let c = 0;
+    for (const cell of Array.from(tr.children).filter((e) => e.nodeName === "TD" || e.nodeName === "TH")) {
+      while (line[c] !== void 0) c++;
+      const num2 = (name) => Math.floor(Number(cell.getAttribute(name) ?? 1));
+      const cs = Math.min(Math.max(1, num2("colspan") || 1), 100);
+      const rsRaw = num2("rowspan");
+      const rs = Math.min(rsRaw === 0 ? rows.length - r3 : Math.max(1, rsRaw || 1), rows.length - r3);
+      const text = htmlCellText(cell, images);
+      for (let dr = 0; dr < rs; dr++) for (let dc = 0; dc < cs; dc++) (grid[_a = r3 + dr] ?? (grid[_a] = []))[c + dc] = dr || dc ? "" : text;
+      if (cs > 1 || rs > 1) merges2.push({ r1: r3, c1: c, r2: r3 + rs - 1, c2: c + cs - 1 });
+      c += cs;
+    }
+  });
+  return { grid: grid.map((row) => Array.from(row, (v) => v ?? "")), merges: merges2 };
+}
+function fillImages(grid, images, links) {
+  return grid.map(
+    (row) => row.map(
+      (v) => v.replace(IMG_MARK_RE, (_m, i) => {
+        const k = Number(i);
+        return links[k] ?? (/^file:/i.test(images[k] ?? "") ? mdImage("", images[k]) : "");
+      })
+    )
+  );
+}
+async function imageSrcToFile(src, localUrl) {
+  try {
+    let blob;
+    if (/^data:/i.test(src)) blob = await (await fetch(src)).blob();
+    else {
+      const url = localUrl?.(src);
+      if (!url) return null;
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      blob = await res.blob();
+    }
+    if (!blob.type.startsWith("image/") && !/^file:/i.test(src)) return null;
+    const ext = /\.(png|jpe?g|gif|webp|bmp|svg)$/i.exec(src)?.[1].toLowerCase().replace("jpeg", "jpg") ?? (blob.type.split("/")[1] || "png").replace("jpeg", "jpg").replace(/\+.*$/, "");
+    const type = blob.type.startsWith("image/") ? blob.type : `image/${ext === "jpg" ? "jpeg" : ext === "svg" ? "svg+xml" : ext}`;
+    return new File([blob], `image.${ext}`, { type });
+  } catch {
+    return null;
+  }
 }
 
 // src/review/mindmap-cards.ts
@@ -31649,10 +32029,18 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
   /** 看大图：缩放、拖动，点空白处或按 Esc 关（见 image-viewer.ts） */
   openLightbox(img) {
     if (this.lightbox) return;
-    this.lightbox = openImageViewer(img, "mm-lightbox", t("canvas.closeImage"), () => {
-      this.lightbox = null;
-      if (this.el.classList.contains("gg-mm-root")) this.el.focus({ preventScroll: true });
-    });
+    const all = [...this.el.querySelectorAll("img.mm-img")];
+    const gallery = { items: all.map((x) => ({ src: x.dataset.full || x.currentSrc || x.src, alt: x.alt })), index: Math.max(0, all.indexOf(img)) };
+    this.lightbox = openImageViewer(
+      img,
+      "mm-lightbox",
+      t("canvas.closeImage"),
+      () => {
+        this.lightbox = null;
+        if (this.el.classList.contains("gg-mm-root")) this.el.focus({ preventScroll: true });
+      },
+      gallery
+    );
   }
   /**
    * 触屏双击在 pointerup 时就进了编辑，系统随后还会补发鼠标事件，落在刚出现的编辑框上当成「双击选词」，
@@ -34403,6 +34791,48 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     this.render();
     this.notify();
   }
+  /**
+   * 「样式应用到」的目标：同一层 = 整张图（聚焦时是聚焦的分支）里和它同一层的节点；整个分支 = 它下面所有节点。
+   * 都不含它自己；概要主题、用文件名当中心主题的不算（后者存不下标记）
+   */
+  styleTargets(node, scope) {
+    if (!this.doc) return [];
+    const out = [];
+    if (scope === "branch") {
+      walkMap(node, (n) => {
+        if (n !== node) out.push(n);
+      });
+    } else {
+      const top = this.focusRoot ?? this.doc.root;
+      if (node === top || !isAncestor(top, node)) return [];
+      walkMap(top, (n) => {
+        if (n !== node && n.depth === node.depth) out.push(n);
+      });
+    }
+    return out.filter((n) => !this.isFileRoot(n) && !isSummaryTopic(n));
+  }
+  /** 把 from 的节点颜色、整段文字颜色、文字大小原样套到 targets 上（from 没设的，targets 上也去掉）；一步撤销 */
+  applyStyle(from, targets) {
+    if (!this.opts.editable || !targets.length) return;
+    const m = /^<span style="color:\s*([^";]+?)\s*;?\s*">([\s\S]*)<\/span>$/.exec(splitMarkers(from.text).rest.trim());
+    const whole = m && !m[2].includes("<span") ? m[1] : /<span style="color/.test(from.text) ? null : "";
+    const fmt2 = whole === null ? null : whole ? { kind: "color", color: whole } : { kind: "nocolor" };
+    let changed = false;
+    for (const n of targets) {
+      if (n.color !== from.color) {
+        n.color = from.color;
+        changed = true;
+      }
+      if (n.textScale !== from.textScale) {
+        n.textScale = from.textScale;
+        changed = true;
+      }
+      if (fmt2 && this.formatNode(n, fmt2)) changed = true;
+    }
+    if (!changed) return;
+    this.render();
+    this.notify();
+  }
   /** 浮动工具栏的「文字大小」：一排大小不同的 A，点一个就换，再点按钮收起 */
   toggleSizeMenu(anchor) {
     const was = this.textColorMenu?.dataset.kind;
@@ -34797,6 +35227,17 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
         ...this.textScaleTargets().length ? {} : { disabled: true, why: t("why.fileRootSize") },
         submenu: !this.textScaleTargets().length ? void 0 : FONT_SIZES.map((v) => ({ title: t(`fontSize.${v}`), checked: size === v, run: () => this.setTextScale(v) }))
       });
+      const level = this.styleTargets(node, "level");
+      const branch = this.styleTargets(node, "branch");
+      more.push({
+        id: "applyStyle",
+        title: t("menu.applyStyle"),
+        icon: "paintbrush",
+        submenu: [
+          { title: t("menu.applyStyleLevel"), disabled: !level.length, why: t("why.applyStyleLevel"), run: () => this.applyStyle(node, level) },
+          { title: t("menu.applyStyleBranch"), disabled: !branch.length, why: t("why.applyStyleBranch"), run: () => this.applyStyle(node, branch) }
+        ]
+      });
     }
     const review = this.reviewMenu(node);
     if (review.length) more.unshift({ id: "review", title: t("menu.reviewGroup"), icon: "layers", submenu: review }, sep);
@@ -34889,21 +35330,22 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     const targets = [...this.selected].filter((n) => !this.isFileRoot(n));
     if (!targets.length) return this.fileRootNotice();
     let changed = false;
-    for (const n of targets) {
-      const editable = this.toEdit(n.text);
-      const { rest } = splitMarkers(n.text);
-      const body = rest.replace(/^\[( |x|X)\]\s+/, "");
-      const start = editable.length - this.toEdit(body).length;
-      if (start >= editable.length) continue;
-      const next = this.fromEdit(applyFormat(editable, start, editable.length, fmt2).text);
-      if (next !== n.text) {
-        n.text = next;
-        changed = true;
-      }
-    }
+    for (const n of targets) if (this.formatNode(n, fmt2)) changed = true;
     if (!changed) return;
     this.render();
     this.notify();
+  }
+  /** 给一个节点的整段文字加格式，改了返回 true（不重画、不存） */
+  formatNode(n, fmt2) {
+    const editable = this.toEdit(n.text);
+    const { rest } = splitMarkers(n.text);
+    const body = rest.replace(/^\[( |x|X)\]\s+/, "");
+    const start = editable.length - this.toEdit(body).length;
+    if (start >= editable.length) return false;
+    const next = this.fromEdit(applyFormat(editable, start, editable.length, fmt2).text);
+    if (next === n.text) return false;
+    n.text = next;
+    return true;
   }
   /** 用设置里第 index 个常用颜色上色；没有这一个就不动 */
   formatColor(kind, index) {
@@ -34954,7 +35396,8 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     const bar = createFormatBar(this.el.ownerDocument, {
       textColors: this.opts.textColors?.() ?? [],
       highlightColors: this.opts.highlightColors?.() ?? [],
-      underlineKey: sc("Mod", "U"),
+      text: formatBarText(sc("Mod", "U"), sc("Mod", "K")),
+      colorLabel: colorTitle,
       icon,
       tip: (el, text) => this.tip(el, text),
       onFormat: (fmt2) => this.formatText(fmt2),
@@ -34997,7 +35440,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
           this.notify();
         };
       },
-      ...this.opts.host?.pickNote ? { onLink: () => void this.linkEditSelection(), linkKey: sc("Mod", "K") } : {},
+      ...this.opts.host?.pickNote ? { onLink: () => void this.linkEditSelection() } : {},
       split: { title: t("bar.split"), items: this.splitRules().map((r3) => ({ label: r3.label, run: () => this.splitSelection(r3.rule) })) }
     });
     this.el.append(bar);
@@ -36767,7 +37210,8 @@ ${rest}` : source2, node.kind === "list");
           noteBar = createFormatBar(this.el.ownerDocument, {
             textColors: this.opts.textColors?.() ?? [],
             highlightColors: this.opts.highlightColors?.() ?? [],
-            underlineKey: sc("Mod", "U"),
+            text: formatBarText(sc("Mod", "U")),
+            colorLabel: colorTitle,
             icon,
             tip: (el, text) => this.tip(el, text),
             onFormat: (fmt2) => formatNote(fmt2),
@@ -42646,6 +43090,7 @@ var MindMapView = class extends import_obsidian17.TextFileView {
     this.outlineHost = this.contentEl.createDiv({ cls: "mm-outline-host" });
     const host = this.contentEl.createDiv({ cls: "mm-canvas-host" });
     this.buildInlineTitle(host);
+    this.editableHeaderTitle();
     this.registerEvent(
       this.app.workspace.on("active-leaf-change", (leaf) => {
         if (leaf === this.leaf) this.canvas?.regainFocus();
@@ -43382,26 +43827,83 @@ var MindMapView = class extends import_obsidian17.TextFileView {
   }
   async commitInlineTitle() {
     const input = this.titleInput;
+    if (!input) return;
+    await this.renameTo(input.value);
+    this.updateInlineTitle();
+  }
+  /** 画布左上角的标题、顶部标题栏改名都走这里：名字不能用、已有同名文件时提示并不改 */
+  async renameTo(raw) {
     const file = this.file;
-    if (!input || !file) return;
-    const name = input.value.trim();
-    const reset = () => this.updateInlineTitle();
-    if (!name || name === file.basename) return reset();
+    if (!file) return;
+    const name = raw.replace(/[\r\n]+/g, " ").trim();
+    if (!name || name === file.basename) return;
     if (/[\\/:*?"<>|]/.test(name)) {
       new import_obsidian17.Notice(t("notice.renameBadName"));
-      return reset();
+      return;
     }
     const path = (0, import_obsidian17.normalizePath)(`${file.parent && !file.parent.isRoot() ? file.parent.path + "/" : ""}${name}.${file.extension}`);
     if (this.app.vault.getAbstractFileByPath(path)) {
       new import_obsidian17.Notice(t("notice.renameExists", { name }));
-      return reset();
+      return;
     }
     try {
       await this.app.fileManager.renameFile(file, path);
     } catch (e) {
       new import_obsidian17.Notice(e.message);
     }
-    reset();
+  }
+  /**
+   * 顶部标题栏点进去就能改名（#82），和 Markdown 视图一样：回车保存、Esc 取消、点别处保存。
+   * Markdown 视图的这个功能是 Obsidian 内部的类做的，插件的视图用不上，这里照着做一份
+   */
+  editableHeaderTitle() {
+    const el = this.titleEl;
+    if (!el) return;
+    el.tabIndex = -1;
+    el.addClass("mm-header-title");
+    if (import_obsidian17.Platform.isMobileApp) this.registerDomEvent(el, "touchstart", () => el.contentEditable = "true");
+    else el.contentEditable = "true";
+    let cancelled = false;
+    this.registerDomEvent(el, "focus", () => {
+      cancelled = false;
+      el.spellcheck = false;
+    });
+    this.registerDomEvent(el, "keydown", (ev) => {
+      ev.stopPropagation();
+      if (ev.isComposing) return;
+      if (ev.key === "Enter" || ev.key === "Escape" || ev.key === "Tab") {
+        ev.preventDefault();
+        if (ev.key === "Escape") {
+          cancelled = true;
+          el.setText(this.file?.basename ?? "");
+        }
+        el.blur();
+        this.canvas?.regainFocus();
+      }
+    });
+    this.registerDomEvent(el, "paste", (ev) => {
+      ev.preventDefault();
+      const text = (ev.clipboardData?.getData("text/plain") ?? "").replace(/[\r\n]+/g, " ");
+      const sel = el.ownerDocument.getSelection();
+      const range = sel && sel.rangeCount ? sel.getRangeAt(0) : null;
+      if (!range || !el.contains(range.startContainer)) return;
+      range.deleteContents();
+      const node = el.ownerDocument.createTextNode(text);
+      range.insertNode(node);
+      range.setStartAfter(node);
+      range.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+    this.registerDomEvent(el, "blur", () => {
+      el.ownerDocument.getSelection()?.removeAllRanges();
+      if (import_obsidian17.Platform.isMobileApp) el.contentEditable = "false";
+      const text = el.getText();
+      void (cancelled ? Promise.resolve() : this.renameTo(text)).then(() => {
+        el.setText(this.file?.basename ?? "");
+        el.scrollLeft = 0;
+      });
+    });
   }
   /**
    * 笔记改名了（在哪改的都算）：中心主题是文件名时跟着变。
@@ -48497,7 +48999,8 @@ ${topics}`;
       textColors: parseColorList(this.settings.textColors),
       highlightColors: parseColorList(this.settings.highlightColors, true),
       memory: this.colorMemory,
-      underlineKey: import_obsidian23.Platform.isMacOS ? "\u2318U" : "Ctrl+U",
+      text: formatBarText(import_obsidian23.Platform.isMacOS ? "\u2318U" : "Ctrl+U"),
+      colorLabel: colorTitle,
       icon: (name) => {
         const span = createSpan({ cls: "mm-icon" });
         (0, import_obsidian23.setIcon)(span, name);

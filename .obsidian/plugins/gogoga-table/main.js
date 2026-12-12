@@ -23,7 +23,7 @@ __export(main_exports, {
   default: () => TablePlugin
 });
 module.exports = __toCommonJS(main_exports);
-var import_obsidian11 = require("obsidian");
+var import_obsidian12 = require("obsidian");
 
 // src/editor/i18n.ts
 var zh = {
@@ -1123,7 +1123,8 @@ function pushRecent(list, color) {
 }
 function createPalette(doc, o) {
   const root = doc.createElement("div");
-  root.className = "mm-palette";
+  const ns = o.ns ?? "mm";
+  root.className = `${ns}-palette`;
   root.addEventListener("pointerdown", (ev) => {
     ev.preventDefault();
     ev.stopPropagation();
@@ -1131,9 +1132,9 @@ function createPalette(doc, o) {
   root.addEventListener("mousedown", (ev) => ev.preventDefault());
   let alpha = o.defaultAlpha;
   const preview = doc.createElement("span");
-  preview.className = "mm-palette-preview";
+  preview.className = `${ns}-palette-preview`;
   const hexOut = doc.createElement("span");
-  hexOut.className = "mm-palette-hex";
+  hexOut.className = `${ns}-palette-hex`;
   const show = (c) => {
     preview.style.background = c ?? "transparent";
     hexOut.textContent = c ?? "";
@@ -1141,7 +1142,7 @@ function createPalette(doc, o) {
   const swatch = (parent, title, paint, pick, hover) => {
     const b = doc.createElement("button");
     b.type = "button";
-    b.className = "mm-palette-swatch";
+    b.className = `${ns}-palette-swatch`;
     b.setAttribute("aria-label", title);
     o.tip?.(b, title);
     paint(b);
@@ -1150,25 +1151,30 @@ function createPalette(doc, o) {
       pick();
     });
     if (hover) b.addEventListener("pointerenter", () => show(hover()));
+    const hv = hover?.();
+    if (hv) b.dataset.color = hv;
+    if (o.current && hv && hv.toLowerCase() === o.current.toLowerCase()) b.classList.add("is-current");
     parent.append(b);
     return b;
   };
   const section = (title) => {
     const h = doc.createElement("div");
-    h.className = "mm-palette-title";
+    h.className = `${ns}-palette-title`;
     h.textContent = title;
     root.append(h);
     const row = doc.createElement("div");
-    row.className = "mm-palette-row";
+    row.className = `${ns}-palette-row`;
     root.append(row);
     return row;
   };
-  const common = section(o.text.common);
-  swatch(common, o.noneLabel, (b) => b.classList.add("is-none"), () => o.onPick(null));
-  for (const x of o.extras ?? []) swatch(common, x.label, x.paint, () => o.onPick(x.value));
-  for (const c of o.common) swatch(common, o.label(c), (b) => o.paint(b, c), () => o.onPick(c), () => c);
+  if (o.noneLabel !== void 0 || o.extras?.length || o.common.length) {
+    const common = section(o.text.common);
+    if (o.noneLabel !== void 0) swatch(common, o.noneLabel, (b) => b.classList.add("is-none"), () => o.onPick(null));
+    for (const x of o.extras ?? []) swatch(common, x.label, x.paint, () => o.onPick(x.value));
+    for (const c of o.common) swatch(common, o.label(c), (b) => o.paint(b, c), () => o.onPick(c), () => c);
+  }
   const grid = doc.createElement("div");
-  grid.className = "mm-palette-grid";
+  grid.className = `${ns}-palette-grid`;
   root.append(grid);
   for (let r = 0; r < GRID[0].length; r++)
     for (const col of GRID) {
@@ -1187,18 +1193,18 @@ function createPalette(doc, o) {
   }
   if (o.alpha) {
     const line = doc.createElement("div");
-    line.className = "mm-palette-alpha";
+    line.className = `${ns}-palette-alpha`;
     const name = doc.createElement("span");
     name.textContent = o.text.alpha;
     const track = doc.createElement("div");
-    track.className = "mm-palette-track";
+    track.className = `${ns}-palette-track`;
     const fill = doc.createElement("div");
-    fill.className = "mm-palette-fill";
+    fill.className = `${ns}-palette-fill`;
     const thumb = doc.createElement("div");
-    thumb.className = "mm-palette-thumb";
+    thumb.className = `${ns}-palette-thumb`;
     track.append(fill, thumb);
     const val = doc.createElement("span");
-    val.className = "mm-palette-alpha-val";
+    val.className = `${ns}-palette-alpha-val`;
     const set = (a) => {
       alpha = Math.max(0, Math.min(100, Math.round(a)));
       fill.style.width = `${alpha}%`;
@@ -1230,20 +1236,21 @@ function createPalette(doc, o) {
     root.append(line);
   }
   const foot = doc.createElement("div");
-  foot.className = "mm-palette-foot";
+  foot.className = `${ns}-palette-foot`;
   const left = doc.createElement("span");
-  left.className = "mm-palette-current";
+  left.className = `${ns}-palette-current`;
   left.append(preview, hexOut);
   const custom = doc.createElement("button");
   custom.type = "button";
-  custom.className = "mm-palette-custom";
+  custom.className = `${ns}-palette-custom`;
   custom.textContent = o.text.custom;
   custom.addEventListener("click", (ev) => {
     ev.stopPropagation();
     const apply = o.onCustom?.() ?? ((c) => o.onPick(c));
     const input = doc.createElement("input");
     input.type = "color";
-    input.className = "mm-palette-native";
+    input.className = `${ns}-palette-native`;
+    if (o.current && /^#[0-9a-f]{6}$/i.test(o.current)) input.value = o.current;
     doc.body.append(input);
     const done = () => {
       input.remove();
@@ -1257,7 +1264,7 @@ function createPalette(doc, o) {
   });
   foot.append(left, custom);
   root.append(foot);
-  show(null);
+  show(o.current ?? null);
   return root;
 }
 function createColorSplit(o) {
@@ -1298,6 +1305,171 @@ function createColorSplit(o) {
 }
 function refreshColorSplit(el) {
   el?.refreshColor?.();
+}
+
+// src/core/format-bar.ts
+function createFormatBar(doc, o) {
+  const bar = doc.createElement("div");
+  const ns = o.ns ?? "mm";
+  const tx = o.text;
+  bar.className = `${ns}-format-bar`;
+  bar.addEventListener("pointerdown", (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+  });
+  bar.addEventListener("mousedown", (ev) => ev.preventDefault());
+  const btn = (cls, title, fmt2, fill) => {
+    const b = doc.createElement("button");
+    b.className = `${ns}-format-btn ${cls}`;
+    b.type = "button";
+    b.setAttribute("aria-label", title);
+    o.tip(b, title);
+    fill?.(b);
+    b.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      o.onFormat(fmt2);
+    });
+    bar.append(b);
+    return b;
+  };
+  const sep = () => {
+    const s = doc.createElement("span");
+    s.className = `${ns}-format-sep`;
+    bar.append(s);
+  };
+  btn("is-bold", tx.bold, { kind: "bold" }, (b) => b.textContent = "B");
+  btn("is-italic", tx.italic, { kind: "italic" }, (b) => b.textContent = "I");
+  btn("is-strike", tx.strike, { kind: "strike" }, (b) => b.textContent = "S");
+  btn("is-underline", tx.underline, { kind: "underline" }, (b) => b.textContent = "U");
+  btn("is-mark", tx.highlight, { kind: "highlight" }, (b) => b.append(Object.assign(doc.createElement("mark"), { textContent: "H" })));
+  sep();
+  const local = {};
+  const mem = o.memory ?? {
+    last: (k) => local[k] ?? null,
+    recent: () => [],
+    remember: (k, c) => local[k] = c
+  };
+  const common = (kind) => kind === "text" ? o.textColors : o.highlightColors;
+  const current = (kind) => mem.last(kind) ?? common(kind)[0] ?? (kind === "bg" ? THEME_HIGHLIGHT : null);
+  let open = null;
+  const closePalette = () => {
+    open?.el.remove();
+    open = null;
+  };
+  const split = (kind) => {
+    const el = createColorSplit({
+      doc,
+      cls: kind === "text" ? "is-text-color" : "is-highlighter",
+      title: kind === "text" ? tx.textColor : tx.highlightColor,
+      caretTitle: kind === "text" ? tx.textMore : tx.bgMore,
+      face: (f) => {
+        if (kind === "text") f.textContent = "A";
+        else f.append(o.icon("highlighter"));
+      },
+      current: () => current(kind),
+      paintBar: (b, c) => paintColor(b, c, kind),
+      tip: o.tip,
+      onApply: () => {
+        const c = current(kind);
+        if (!c) return;
+        closePalette();
+        o.onFormat(colorFormat(kind, c));
+      },
+      onOpen: (anchor) => {
+        if (open?.kind === kind) {
+          closePalette();
+          return;
+        }
+        closePalette();
+        const pick = (c, apply = o.onFormat) => {
+          closePalette();
+          if (c !== null) mem.remember(kind, c);
+          refreshColorSplit(anchor);
+          apply(colorFormat(kind, c));
+        };
+        const pal = createPalette(doc, {
+          text: tx.palette,
+          common: common(kind),
+          recent: mem.recent(kind),
+          alpha: true,
+          defaultAlpha: kind === "text" ? 100 : 60,
+          paint: (b, c) => paintColor(b, c, kind),
+          label: (c) => o.colorLabel ? o.colorLabel(c, kind) : c === THEME_HIGHLIGHT ? tx.themeHighlight : c,
+          noneLabel: kind === "text" ? tx.noText : tx.noHighlight,
+          extras: kind === "bg" && !common("bg").includes(THEME_HIGHLIGHT) ? [{ value: THEME_HIGHLIGHT, label: tx.themeHighlight, paint: (b) => paintColor(b, THEME_HIGHLIGHT, "bg") }] : [],
+          onPick: (c) => pick(c),
+          onCustom: () => {
+            const apply = o.onCustom?.() ?? o.onFormat;
+            return (c) => pick(c, apply);
+          },
+          tip: o.tip
+        });
+        pal.classList.add(`${ns}-format-palette`);
+        bar.append(pal);
+        pal.style.left = `${Math.max(0, anchor.offsetLeft)}px`;
+        open = { kind, el: pal };
+      }
+    });
+    bar.append(el);
+  };
+  split("text");
+  split("bg");
+  sep();
+  if (o.onLink) {
+    const onLink = o.onLink;
+    const b = doc.createElement("button");
+    b.className = `${ns}-format-btn is-link`;
+    b.type = "button";
+    const title = tx.link ?? "";
+    b.setAttribute("aria-label", title);
+    o.tip(b, title);
+    b.append(o.icon("link"));
+    b.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      onLink();
+    });
+    bar.append(b);
+  }
+  btn("is-clear", tx.clear, { kind: "clear" }, (b) => b.append(o.icon("eraser")));
+  if (o.split?.items.length) {
+    const split2 = o.split;
+    sep();
+    const b = doc.createElement("button");
+    b.className = `${ns}-format-btn is-split`;
+    b.type = "button";
+    b.setAttribute("aria-label", split2.title);
+    o.tip(b, split2.title);
+    b.append(o.icon("split"));
+    b.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      if (open?.kind === "split") return closePalette();
+      closePalette();
+      const menu = doc.createElement("div");
+      menu.className = `mm-palette ${ns}-format-palette mm-split-menu`;
+      menu.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      menu.addEventListener("mousedown", (e) => e.preventDefault());
+      for (const it of split2.items) {
+        const item = doc.createElement("button");
+        item.type = "button";
+        item.className = "mm-split-item";
+        item.textContent = it.label;
+        item.addEventListener("click", (e) => {
+          e.stopPropagation();
+          closePalette();
+          it.run();
+        });
+        menu.append(item);
+      }
+      bar.append(menu);
+      menu.style.left = `${Math.max(0, b.offsetLeft)}px`;
+      open = { kind: "split", el: menu };
+    });
+    bar.append(b);
+  }
+  return bar;
 }
 
 // src/core/table.ts
@@ -3606,7 +3778,16 @@ function wheelFactor(deltaY, deltaMode, ctrl) {
   const pinch = ctrl && Math.abs(px) < 40;
   return Math.exp(-Math.min(100, Math.max(-100, px)) * (pinch ? 0.01 : 18e-4));
 }
-function openImageViewer(img, cls, closeLabel, onClose) {
+function navKey(key) {
+  if (key === "ArrowLeft" || key === "ArrowUp" || key === "PageUp") return -1;
+  if (key === "ArrowRight" || key === "ArrowDown" || key === "PageDown") return 1;
+  return 0;
+}
+function swipeDir(dx, dy) {
+  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return 0;
+  return dx < 0 ? 1 : -1;
+}
+function openImageViewer(img, cls, closeLabel, onClose, gallery) {
   const doc = img.ownerDocument;
   const win = doc.defaultView;
   const box = doc.body.appendChild(doc.createElement("div"));
@@ -3620,12 +3801,27 @@ function openImageViewer(img, cls, closeLabel, onClose) {
   x.className = `${cls}-close`;
   x.textContent = "\xD7";
   x.setAttribute("aria-label", closeLabel);
+  const items = gallery && gallery.items.length > 1 ? gallery.items : null;
+  let index = items ? Math.min(items.length - 1, Math.max(0, gallery.index)) : 0;
+  const navBtn = (dir) => {
+    const b = box.appendChild(doc.createElement("button"));
+    b.type = "button";
+    b.className = `${cls}-nav ${cls}-${dir < 0 ? "prev" : "next"}`;
+    b.textContent = dir < 0 ? "\u2039" : "\u203A";
+    return b;
+  };
+  const prev = items ? navBtn(-1) : null;
+  const next = items ? navBtn(1) : null;
+  const count = items ? box.appendChild(doc.createElement("div")) : null;
+  if (count) count.className = `${cls}-count`;
+  const isButton = (t2) => [x, prev, next].some((b) => b && b.contains(t2));
   let view = null;
   let closed = false;
   const opened = win.performance.now();
   const points = /* @__PURE__ */ new Map();
   let moved = false;
   let start = { x: 0, y: 0 };
+  let multi = false;
   let lastTap = { t: -Infinity, x: 0, y: 0 };
   const size = () => ({ iw: big.naturalWidth, ih: big.naturalHeight, vw: box.clientWidth || win.innerWidth, vh: box.clientHeight || win.innerHeight });
   const show = (v) => {
@@ -3647,7 +3843,32 @@ function openImageViewer(img, cls, closeLabel, onClose) {
     win.removeEventListener("resize", onResize);
     onClose?.();
   };
+  const go = (dir) => {
+    if (!items) return;
+    const i = Math.min(items.length - 1, Math.max(0, index + dir));
+    if (i === index) return;
+    index = i;
+    view = null;
+    box.classList.remove("is-ready", "is-pannable", "is-dragging");
+    big.alt = items[i].alt;
+    big.src = items[i].src;
+    syncNav();
+    if (big.complete) ready();
+  };
+  const syncNav = () => {
+    if (!items) return;
+    prev.disabled = index === 0;
+    next.disabled = index === items.length - 1;
+    count.textContent = `${index + 1} / ${items.length}`;
+  };
   const onKey = (ev) => {
+    const dir = navKey(ev.key);
+    if (dir && !ev.metaKey && !ev.ctrlKey && !ev.altKey) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      go(dir);
+      return;
+    }
     if (ev.key !== "Escape") return;
     ev.preventDefault();
     ev.stopPropagation();
@@ -3670,12 +3891,16 @@ function openImageViewer(img, cls, closeLabel, onClose) {
   box.addEventListener("pointerdown", (ev) => {
     ev.stopPropagation();
     if (ev.button !== 0) return;
-    if (x.contains(ev.target)) return;
+    if (isButton(ev.target)) return;
     if (ev.isPrimary) {
       points.clear();
       moved = false;
+      multi = false;
       start = { x: ev.clientX, y: ev.clientY };
-    } else moved = true;
+    } else {
+      moved = true;
+      multi = true;
+    }
     points.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     box.setPointerCapture(ev.pointerId);
   });
@@ -3716,7 +3941,15 @@ function openImageViewer(img, cls, closeLabel, onClose) {
     points.delete(ev.pointerId);
     if (!points.size) box.classList.remove("is-dragging");
   };
-  box.addEventListener("pointerup", up);
+  box.addEventListener("pointerup", (ev) => {
+    const had = points.has(ev.pointerId);
+    up(ev);
+    if (!items || !had || points.size || multi || !moved || !view) return;
+    const s = size();
+    if (s.iw * view.k > s.vw * FILL + 1) return;
+    const dir = swipeDir(ev.clientX - start.x, ev.clientY - start.y);
+    if (dir) go(dir);
+  });
   box.addEventListener("pointercancel", (ev) => {
     moved = true;
     up(ev);
@@ -3727,6 +3960,10 @@ function openImageViewer(img, cls, closeLabel, onClose) {
     if (now - opened < OPEN_GUARD) return;
     if (x.contains(ev.target)) {
       close();
+      return;
+    }
+    if (prev?.contains(ev.target) || next?.contains(ev.target)) {
+      go(prev.contains(ev.target) ? -1 : 1);
       return;
     }
     if (moved) return;
@@ -3747,7 +3984,8 @@ function openImageViewer(img, cls, closeLabel, onClose) {
   doc.addEventListener("keydown", onKey, true);
   win.addEventListener("resize", onResize);
   big.addEventListener("load", ready);
-  big.src = img.currentSrc || img.src;
+  big.src = img.dataset.full || img.currentSrc || img.src;
+  syncNav();
   if (big.complete) ready();
   return { el: box, close };
 }
@@ -5270,6 +5508,8 @@ var TableEditor = class _TableEditor {
     this.cal = null;
     /** 这次编辑里打过字（日期列「自动识别日期写法」只换打过字的格子） */
     this.typed = false;
+    /** 上次结束编辑时光标在哪一格的第几个字（text 是那时存下的格子文字，对不上就不用）：命令面板里「插入脚注」插在这里 */
+    this.lastCaret = null;
     /** 上次弹菜单的位置（列类型的二级菜单在同一处打开） */
     this.menuAt = { x: 0, y: 0 };
     /** 关掉浮层前要做的事（编辑选项面板：提交没提交的改名）；换浮层时清掉 */
@@ -7034,7 +7274,10 @@ var TableEditor = class _TableEditor {
     const p = this.sel;
     this.editing = false;
     this.cellEl(p)?.classList.remove("is-editing");
+    const raw = this.input.value;
+    const caret = this.input.selectionEnd;
     const text = this.smartDate(p, this.finishedText(p));
+    this.lastCaret = text === raw ? { r: p.r, c: p.c, pos: caret, text } : null;
     this.input.reset("");
     const secret = this.isSecretCell(p) ? this.secretCommit(p, text) : "plain";
     if (secret !== "plain") {
@@ -7212,7 +7455,7 @@ var TableEditor = class _TableEditor {
       const link = ev.target.closest("a.internal-link");
       if (link && href(link)) this.host.hoverLink?.(ev, href(link), link);
       const fn = ev.target.closest(".ggt-fn");
-      if (fn) this.host.hoverFootnote?.(fn);
+      if (fn) this.host.hoverFootnote?.(fn, ev);
     });
     this.on(el, "mouseout", (ev) => {
       const fn = ev.target.closest(".ggt-fn");
@@ -7331,7 +7574,7 @@ var TableEditor = class _TableEditor {
       const href = link?.dataset.href ?? link?.getAttribute("href");
       if (link && href) this.host.hoverLink?.(ev, href, link);
       const fn = ev.target.closest(".ggt-fn");
-      if (fn?.closest(".ggt-cell")) this.host.hoverFootnote?.(fn);
+      if (fn?.closest(".ggt-cell")) this.host.hoverFootnote?.(fn, ev);
     });
     this.on(this.tableEl, "mouseout", (ev) => {
       const fn = ev.target.closest(".ggt-fn");
@@ -7761,6 +8004,30 @@ var TableEditor = class _TableEditor {
     const marks = { bold: "**", italic: "*", strike: "~~", highlight: "==" };
     return this.formatMark(kind === "link" ? null : marks[kind]);
   }
+  /**
+   * 宿主的命令往选中的这一格插一段文字（「插入脚注」，#27）：编辑中插在光标处、接着编辑；
+   * 只选中格子（比如开命令面板时编辑已经结束）插在上次离开编辑时光标的位置，没有就接在最后。
+   * 返回这一格的元素；只读、计算列、加密格做不了，返回 null
+   */
+  insertText(text) {
+    const p = this.sel;
+    if (!p || this.host.readonly || isCovered(this.table, p.r, p.c) || isFxCell(this.table, p.r, p.c) || this.isSecretCell(p)) return null;
+    if (this.editing) {
+      const el = this.input;
+      const { selectionStart: a, selectionEnd: b, value: v } = el;
+      el.value = v.slice(0, a) + text + v.slice(b);
+      el.setSelectionRange(a + text.length, a + text.length);
+      this.typed = true;
+      this.autosize();
+      return this.cellEl(p);
+    }
+    const cur = this.table.cells[p.r][p.c];
+    const lc = this.lastCaret;
+    const at = lc && lc.r === p.r && lc.c === p.c && lc.text === cur ? Math.min(lc.pos, cur.length) : cur.length;
+    this.lastCaret = null;
+    this.applyKeepRange(setCell(this.table, p.r, p.c, cur.slice(0, at) + text + cur.slice(at)));
+    return this.cellEl(p);
+  }
   /** mark 是 null 时插链接 */
   formatMark(mark) {
     if (!this.sel) return false;
@@ -7860,111 +8127,37 @@ var TableEditor = class _TableEditor {
   }
   buildFormatBar(colors) {
     const doc = this.root.ownerDocument;
-    const bar = doc.createElement("div");
-    bar.className = "ggt-format-bar";
-    bar.addEventListener("pointerdown", (ev) => {
-      ev.preventDefault();
-      ev.stopPropagation();
+    const bar = createFormatBar(doc, {
+      ns: "ggt",
+      text: {
+        bold: t("fmtBold"),
+        italic: t("fmtItalic"),
+        strike: t("fmtStrike"),
+        underline: t("fmtUnderline"),
+        highlight: t("fmtHighlight"),
+        clear: t("fmtClear"),
+        textColor: t("fmtTextColor"),
+        highlightColor: t("fmtHighlightColor"),
+        textMore: t("palTextMore"),
+        bgMore: t("palBgMore"),
+        noText: t("palNoText"),
+        noHighlight: t("palNoHighlight"),
+        themeHighlight: t("fmtHighlight"),
+        palette: { common: t("palCommon"), recent: t("palRecent"), alpha: t("palAlpha"), custom: t("palCustom") }
+      },
+      textColors: colors.text,
+      highlightColors: colors.highlight,
+      icon: (name) => {
+        const span = doc.createElement("span");
+        if (this.host.setIcon) this.host.setIcon(span, name);
+        else span.textContent = name === "highlighter" ? "H" : name === "eraser" ? "\u232B" : "";
+        return span;
+      },
+      tip: (el, text) => el.title = text,
+      onFormat: (fmt2) => this.applyFormat(fmt2),
+      memory: this.host.colorMemory?.(),
+      onCustom: () => this.customColorTarget()
     });
-    bar.addEventListener("mousedown", (ev) => ev.preventDefault());
-    const btn = (cls, title, fmt2, fill) => {
-      const b = doc.createElement("button");
-      b.type = "button";
-      b.className = `ggt-format-btn ${cls}`;
-      b.setAttribute("aria-label", title);
-      b.title = title;
-      fill(b);
-      b.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        this.applyFormat(fmt2);
-      });
-      bar.append(b);
-    };
-    const sep = () => {
-      const s = doc.createElement("span");
-      s.className = "ggt-format-sep";
-      bar.append(s);
-    };
-    const iconBtn = (name, fallback) => (b) => {
-      if (this.host.setIcon) this.host.setIcon(b, name);
-      else b.textContent = fallback;
-    };
-    btn("is-bold", t("fmtBold"), { kind: "bold" }, (b) => b.textContent = "B");
-    btn("is-italic", t("fmtItalic"), { kind: "italic" }, (b) => b.textContent = "I");
-    btn("is-strike", t("fmtStrike"), { kind: "strike" }, (b) => b.textContent = "S");
-    btn("is-underline", t("fmtUnderline"), { kind: "underline" }, (b) => b.textContent = "U");
-    sep();
-    const local = {};
-    const mem = this.host.colorMemory?.() ?? {
-      last: (k) => local[k] ?? null,
-      recent: () => [],
-      remember: (k, c) => local[k] = c
-    };
-    const common = (kind) => kind === "text" ? colors.text : colors.highlight;
-    const current = (kind) => mem.last(kind) ?? common(kind)[0] ?? (kind === "bg" ? THEME_HIGHLIGHT : null);
-    const tip = (el, text) => el.title = text;
-    let open = null;
-    const closePalette = () => {
-      open?.el.remove();
-      open = null;
-    };
-    const split = (kind) => {
-      const el = createColorSplit({
-        doc,
-        cls: kind === "text" ? "is-text-color" : "is-highlighter",
-        title: kind === "text" ? t("fmtTextColor") : t("fmtHighlightColor"),
-        caretTitle: kind === "text" ? t("palTextMore") : t("palBgMore"),
-        face: (f) => {
-          if (kind === "text") f.textContent = "A";
-          else iconBtn("highlighter", "H")(f);
-        },
-        current: () => current(kind),
-        paintBar: (b, c) => paintColor(b, c, kind),
-        tip,
-        onApply: () => {
-          const c = current(kind);
-          if (!c) return;
-          closePalette();
-          this.applyFormat(colorFormat(kind, c));
-        },
-        onOpen: (anchor) => {
-          if (open?.kind === kind) return closePalette();
-          closePalette();
-          const pick = (c, apply = (f) => this.applyFormat(f)) => {
-            closePalette();
-            if (c !== null) mem.remember(kind, c);
-            refreshColorSplit(anchor);
-            apply(colorFormat(kind, c));
-          };
-          const pal = createPalette(doc, {
-            text: { common: t("palCommon"), recent: t("palRecent"), alpha: t("palAlpha"), custom: t("palCustom") },
-            common: common(kind),
-            recent: mem.recent(kind),
-            alpha: true,
-            defaultAlpha: kind === "text" ? 100 : 60,
-            paint: (b, c) => paintColor(b, c, kind),
-            label: (c) => c === THEME_HIGHLIGHT ? t("fmtHighlight") : c,
-            noneLabel: kind === "text" ? t("palNoText") : t("palNoHighlight"),
-            extras: kind === "bg" && !common("bg").includes(THEME_HIGHLIGHT) ? [{ value: THEME_HIGHLIGHT, label: t("fmtHighlight"), paint: (b) => paintColor(b, THEME_HIGHLIGHT, "bg") }] : [],
-            onPick: (c) => pick(c),
-            onCustom: () => {
-              const apply = this.customColorTarget();
-              return (c) => pick(c, apply);
-            },
-            tip
-          });
-          pal.classList.add("ggt-format-palette");
-          bar.append(pal);
-          pal.style.left = `${Math.max(0, anchor.offsetLeft)}px`;
-          open = { kind, el: pal };
-        }
-      });
-      bar.append(el);
-    };
-    split("text");
-    split("bg");
-    sep();
-    btn("is-clear", t("fmtClear"), { kind: "clear" }, iconBtn("eraser", "\u232B"));
     doc.body.append(bar);
     return bar;
   }
@@ -8789,7 +8982,8 @@ var TableEditor = class _TableEditor {
         return;
       }
     }
-    const grid = this.editing ? null : gridFromClipboard(ev.clipboardData, this.root.ownerDocument);
+    const clip = this.editing ? null : tableFromClipboard(ev.clipboardData, this.root.ownerDocument, !!this.host.saveImage);
+    const grid = clip?.grid ?? null;
     const image = this.host.saveImage && !(grid && (grid.length > 1 || grid[0].length > 1)) ? imageFrom(ev.clipboardData) : null;
     if (image) {
       ev.preventDefault();
@@ -8800,18 +8994,36 @@ var TableEditor = class _TableEditor {
     ev.preventDefault();
     const r = this.rangeRect() ?? { r1: this.sel.r, c1: this.sel.c, r2: this.sel.r, c2: this.sel.c };
     if (grid.length === 1 && grid[0].length === 1 && this.isMulti()) {
-      let next2 = this.table;
+      let next = this.table;
       for (const p of this.rangeCells()) {
-        const m = mergeAt(next2, p.r, p.c);
-        if (!m || m.r1 === p.r && m.c1 === p.c) next2 = setCell(next2, p.r, p.c, grid[0][0]);
+        const m = mergeAt(next, p.r, p.c);
+        if (!m || m.r1 === p.r && m.c1 === p.c) next = setCell(next, p.r, p.c, grid[0][0]);
       }
-      this.applyKeepRange(next2);
+      this.applyKeepRange(next);
       return;
     }
-    const next = pasteGrid(this.table, r.r1, r.c1, grid);
+    if (clip?.images.length) void this.pasteClipImages(clip, r.r1, r.c1);
+    else this.pasteClip(clip ?? { grid, merges: [], images: [] }, r.r1, r.c1);
+  }
+  /** 贴一张剪贴板里的表：格子、合并（#36） */
+  pasteClip(clip, r0, c0) {
+    const { grid } = clip;
+    let next = pasteGrid(this.table, r0, c0, grid);
+    for (const m of clip.merges) next = mergeCells(next, { r1: m.r1 + r0, c1: m.c1 + c0, r2: m.r2 + r0, c2: m.c2 + c0 });
     this.anchor = null;
-    this.apply(next, { r: r.r1, c: r.c1 });
-    if (grid.length > 1 || grid[0].length > 1) this.setSel({ r: r.r1 + grid.length - 1, c: r.c1 + Math.max(...grid.map((x) => x.length)) - 1 }, true, true);
+    this.apply(next, { r: r0, c: c0 });
+    if (grid.length > 1 || grid[0].length > 1) this.setSel({ r: r0 + grid.length - 1, c: c0 + Math.max(...grid.map((x) => x.length)) - 1 }, true, true);
+  }
+  /** 表里有嵌在网页里、在电脑上的图：先存成附件，再贴（#36） */
+  async pasteClipImages(clip, r0, c0) {
+    const links = [];
+    for (const src of clip.images) {
+      const file = await imageSrcToFile(src, this.host.localUrl?.bind(this.host));
+      links.push(file ? await this.host.saveImage?.(file).catch(() => null) ?? null : null);
+    }
+    if (this.destroyed) return;
+    if (this.editing) this.commit();
+    this.pasteClip({ ...clip, grid: fillImages(clip.grid, clip.images, links), images: [] }, r0, c0);
   }
   /** 从格子里去掉一张图的嵌入 ![[文件名]]（带 |100 这类尺寸的也算），前后多出的空格一起收掉 */
   removeEmbed(p, link) {
@@ -8822,7 +9034,10 @@ var TableEditor = class _TableEditor {
   }
   /** 双击格子里的图片：看大图，能缩放、拖动，点空白处或按 Esc 关掉（见 core/image-viewer.ts） */
   openLightbox(img) {
-    if (!this.root.ownerDocument.querySelector(".ggt-lightbox")) openImageViewer(img, "ggt-lightbox", t("closeImage"));
+    if (this.root.ownerDocument.querySelector(".ggt-lightbox")) return;
+    const all = [...this.root.querySelectorAll(".ggt-cell img")];
+    const gallery = { items: all.map((x) => ({ src: x.dataset.full || x.currentSrc || x.src, alt: x.alt })), index: Math.max(0, all.indexOf(img)) };
+    openImageViewer(img, "ggt-lightbox", t("closeImage"), void 0, gallery);
   }
   /** 图片存好以后插进格子：编辑中插在光标处；只是选中就接在格子原有内容后面（不覆盖） */
   async pasteImage(file) {
@@ -11131,12 +11346,27 @@ function findTextRange(root, text, k) {
   range.setEnd(en2, eo);
   return range;
 }
-function htmlCellText(el) {
+var imgMark = (i) => `\uE011${i}\uE011`;
+var IMG_MARK_RE = /\uE011(\d+)\uE011/g;
+function mdImage(alt, src) {
+  const a = alt.replace(/[[\]\n]/g, " ").trim();
+  return `![${a}](${/[\s()<>]/.test(src) ? `<${src.replace(/>/g, "%3E")}>` : src})`;
+}
+function htmlCellText(el, images) {
   const parts = [];
   const walk = (n) => {
     if (n.nodeType === 3) parts.push(n.textContent ?? "");
     else if (n.nodeName === "BR") parts.push("\n");
-    else {
+    else if (n.nodeName === "IMG") {
+      const img = n;
+      const src = (img.getAttribute("src") ?? "").trim();
+      const alt = img.getAttribute("alt") ?? "";
+      if (/^https?:\/\//i.test(src)) parts.push(mdImage(alt, src));
+      else if (images && /^(data:image\/|file:)/i.test(src)) {
+        images.push(src);
+        parts.push(imgMark(images.length - 1));
+      }
+    } else {
       const block = /^(P|DIV|LI)$/.test(n.nodeName) && parts.length && !parts[parts.length - 1].endsWith("\n");
       if (block) parts.push("\n");
       n.childNodes.forEach(walk);
@@ -11163,15 +11393,17 @@ function imageFrom(data) {
   }
   return null;
 }
-function gridFromClipboard(data, doc) {
+function tableFromClipboard(data, doc, keepImages = false) {
   const html = data.getData("text/html");
-  if (html && /data-ggt="1"/.test(html) && data.getData("text/plain")) return fromTSV(data.getData("text/plain"));
+  const plain = (grid) => ({ grid, merges: [], images: [] });
+  if (html && /data-ggt="1"/.test(html) && data.getData("text/plain")) return plain(fromTSV(data.getData("text/plain")));
   if (html && /<table/i.test(html)) {
     const parsed = new (doc.defaultView ?? window).DOMParser().parseFromString(html, "text/html");
     const table = parsed.querySelector("table");
     if (table) {
-      const grid = Array.from(table.querySelectorAll("tr")).map((tr) => Array.from(tr.querySelectorAll("td, th")).map(htmlCellText));
-      if (grid.length && grid.some((r) => r.length)) return grid;
+      const images = [];
+      const t2 = htmlTableGrid(table, keepImages ? images : void 0);
+      if (t2.grid.length && t2.grid.some((r) => r.length)) return { ...t2, images };
     }
   }
   const text = data.getData("text/plain");
@@ -11179,9 +11411,60 @@ function gridFromClipboard(data, doc) {
   const lines = text.replace(/\r\n?/g, "\n").trim().split("\n");
   if (lines.length >= 2 && lines[0].includes("|") && isDelimiterRow(lines[1])) {
     const t2 = parseTable(lines);
-    if (t2) return t2.cells;
+    if (t2) return plain(t2.cells);
   }
-  return fromTSV(text);
+  return plain(fromTSV(text));
+}
+function htmlTableGrid(table, images) {
+  const rows = Array.from(table.querySelectorAll("tr")).filter((tr) => tr.closest("table") === table);
+  const grid = [];
+  const merges2 = [];
+  rows.forEach((tr, r) => {
+    var _a;
+    const line = grid[r] ?? (grid[r] = []);
+    let c = 0;
+    for (const cell of Array.from(tr.children).filter((e) => e.nodeName === "TD" || e.nodeName === "TH")) {
+      while (line[c] !== void 0) c++;
+      const num = (name) => Math.floor(Number(cell.getAttribute(name) ?? 1));
+      const cs = Math.min(Math.max(1, num("colspan") || 1), 100);
+      const rsRaw = num("rowspan");
+      const rs = Math.min(rsRaw === 0 ? rows.length - r : Math.max(1, rsRaw || 1), rows.length - r);
+      const text = htmlCellText(cell, images);
+      for (let dr = 0; dr < rs; dr++) for (let dc = 0; dc < cs; dc++) (grid[_a = r + dr] ?? (grid[_a] = []))[c + dc] = dr || dc ? "" : text;
+      if (cs > 1 || rs > 1) merges2.push({ r1: r, c1: c, r2: r + rs - 1, c2: c + cs - 1 });
+      c += cs;
+    }
+  });
+  return { grid: grid.map((row) => Array.from(row, (v) => v ?? "")), merges: merges2 };
+}
+function fillImages(grid, images, links) {
+  return grid.map(
+    (row) => row.map(
+      (v) => v.replace(IMG_MARK_RE, (_m, i) => {
+        const k = Number(i);
+        return links[k] ?? (/^file:/i.test(images[k] ?? "") ? mdImage("", images[k]) : "");
+      })
+    )
+  );
+}
+async function imageSrcToFile(src, localUrl2) {
+  try {
+    let blob;
+    if (/^data:/i.test(src)) blob = await (await fetch(src)).blob();
+    else {
+      const url = localUrl2?.(src);
+      if (!url) return null;
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      blob = await res.blob();
+    }
+    if (!blob.type.startsWith("image/") && !/^file:/i.test(src)) return null;
+    const ext = /\.(png|jpe?g|gif|webp|bmp|svg)$/i.exec(src)?.[1].toLowerCase().replace("jpeg", "jpg") ?? (blob.type.split("/")[1] || "png").replace("jpeg", "jpg").replace(/\+.*$/, "");
+    const type = blob.type.startsWith("image/") ? blob.type : `image/${ext === "jpg" ? "jpeg" : ext === "svg" ? "svg+xml" : ext}`;
+    return new File([blob], `image.${ext}`, { type });
+  } catch {
+    return null;
+  }
 }
 
 // src/obsidian/insert.ts
@@ -11545,10 +11828,16 @@ function pastedGrid(data, doc) {
     ok = tables.length === 1 && squash(body.textContent ?? "") === squash(tables[0].textContent ?? "");
   }
   if (!ok) return null;
-  const grid = gridFromClipboard(data, doc);
+  const clip = tableFromClipboard(data, doc, true);
+  const grid = clip?.grid;
   if (!grid || grid.length < 2) return null;
   const width2 = Math.max(...grid.map((r) => r.length));
-  return width2 >= 2 ? grid : null;
+  return width2 >= 2 ? clip : null;
+}
+function clipToTable(clip) {
+  let t2 = gridToTable(clip.grid);
+  for (const m of clip.merges) t2 = mergeCells(t2, m);
+  return t2;
 }
 function pastedSource(data) {
   const html = data.getData("text/html");
@@ -11617,7 +11906,7 @@ ${after}` : nextBlank ? "" : "\n";
 }
 
 // src/obsidian/host.ts
-var import_obsidian5 = require("obsidian");
+var import_obsidian7 = require("obsidian");
 
 // src/obsidian/footnote.ts
 var DEF_RE = /^ {0,3}\[\^([^\]\s]+)\]:[ \t]?(.*)$/;
@@ -11656,16 +11945,21 @@ function footnoteIndex(doc) {
     body.push([i, blankCode(line)]);
   });
   const ref = /* @__PURE__ */ new Map();
+  const occ = /* @__PURE__ */ new Map();
   const inline = [];
   let n = 0;
-  for (const [, line] of body) {
+  for (const [i, line] of body) {
     for (const m of line.matchAll(MARK_RE)) {
       if (m[1] !== void 0) {
-        if (def.has(m[1]) && !ref.has(m[1])) ref.set(m[1], ++n);
+        if (!def.has(m[1])) continue;
+        if (!ref.has(m[1])) ref.set(m[1], ++n);
+        const list = occ.get(m[1]) ?? [];
+        list.push(i);
+        occ.set(m[1], list);
       } else inline.push({ text: m[2], n: ++n });
     }
   }
-  return { ref, inline, def, defLine };
+  return { ref, inline, def, defLine, occ };
 }
 function esc2(s) {
   return s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -11708,9 +12002,1081 @@ function markFootnotes(md, idx) {
   }
   return last === 0 ? md : out + md.slice(last);
 }
+function nextFootnoteId(doc) {
+  const idx = footnoteIndex(doc);
+  let max = 0;
+  for (const id of [...idx.def.keys(), ...idx.ref.keys()]) if (/^\d+$/.test(id)) max = Math.max(max, Number(id));
+  for (const m of doc.matchAll(/\[\^(\d+)\]/g)) max = Math.max(max, Number(m[1]));
+  return String(max + 1);
+}
+function anchorFootnotes(el, idx, start, docId) {
+  const seen = /* @__PURE__ */ new Map();
+  for (const sup2 of Array.from(el.querySelectorAll(".ggt-cell .ggt-fn"))) {
+    const n = Number(sup2.dataset.fn);
+    if (!Number.isFinite(n)) continue;
+    const id = sup2.dataset.fnId;
+    let k = 0;
+    if (id !== void 0) {
+      if (!seen.has(id)) seen.set(id, (idx.occ.get(id) ?? []).filter((l) => l < start).length);
+      k = seen.get(id);
+      seen.set(id, k + 1);
+    }
+    const ref = `fnref-${n}${k ? `-${k}` : ""}-${docId}`;
+    sup2.id = ref;
+    sup2.setAttribute("data-footnote-id", ref);
+    sup2.querySelector("a.footnote-link")?.setAttribute("href", `#fn-${n}-${docId}`);
+  }
+}
 
 // src/obsidian/keys.ts
+var import_obsidian4 = require("obsidian");
+
+// src/obsidian/insert-footnote.ts
+var import_obsidian3 = require("obsidian");
+
+// src/obsidian/live-preview.ts
+var import_state4 = require("@codemirror/state");
+var import_view4 = require("@codemirror/view");
+var import_commands2 = require("@codemirror/commands");
 var import_obsidian2 = require("obsidian");
+
+// src/core/diff.ts
+var isHigh = (s, i) => {
+  const c = s.charCodeAt(i);
+  return c >= 55296 && c <= 56319;
+};
+var isLow = (s, i) => {
+  const c = s.charCodeAt(i);
+  return c >= 56320 && c <= 57343;
+};
+function diffOne(a, b) {
+  if (a === b) return null;
+  const max = Math.min(a.length, b.length);
+  let p = 0;
+  while (p < max && a.charCodeAt(p) === b.charCodeAt(p)) p++;
+  if (p > 0 && isHigh(a, p - 1)) p--;
+  let s = 0;
+  while (s < max - p && a.charCodeAt(a.length - 1 - s) === b.charCodeAt(b.length - 1 - s)) s++;
+  if (s > 0 && isLow(a, a.length - s)) s--;
+  return { from: p, to: a.length - s, insert: b.slice(p, b.length - s) };
+}
+function diffText(oldText, newText, base = 0) {
+  if (oldText === newText) return [];
+  const a = oldText.split("\n");
+  const b = newText.split("\n");
+  if (a.length !== b.length) {
+    const d = diffOne(oldText, newText);
+    return [{ from: base + d.from, to: base + d.to, insert: d.insert }];
+  }
+  const out = [];
+  let at = base;
+  for (let i = 0; i < a.length; i++) {
+    const d = diffOne(a[i], b[i]);
+    if (d) out.push({ from: at + d.from, to: at + d.to, insert: d.insert });
+    at += a[i].length + 1;
+  }
+  return out;
+}
+
+// src/core/indent.ts
+var LIST_RE2 = /^([ \t]*)((?:[-*+]|\d{1,9}[.)])(?:[ \t]+|$))/;
+function indentOf2(line) {
+  return /^[ \t]*/.exec(line)[0];
+}
+function width(ws) {
+  let w = 0;
+  for (const ch of ws) w += ch === "	" ? 4 : 1;
+  return w;
+}
+function itemAbove(lines, start) {
+  let j = start - 1;
+  while (j >= 0 && !lines[j].trim()) j--;
+  if (j < 0) return null;
+  for (let k = j; k >= 0; k--) {
+    const l = lines[k];
+    if (!l.trim()) continue;
+    if (LIST_RE2.test(l)) return k;
+    if (!width(indentOf2(l))) return null;
+  }
+  return null;
+}
+function unitFor(lines, item) {
+  const own = indentOf2(item);
+  if (own.includes("	")) return "	";
+  let spaces = 0;
+  for (const l of lines) {
+    const m = LIST_RE2.exec(l);
+    if (!m || !m[1]) continue;
+    if (m[1].includes("	")) return "	";
+    if (!spaces || m[1].length < spaces) spaces = m[1].length;
+  }
+  return spaces ? " ".repeat(spaces) : "	";
+}
+function canIndent(lines, block, dir) {
+  if (block.quote) return false;
+  if (dir < 0) return block.owner !== null;
+  const item = itemAbove(lines, block.start);
+  return item !== null && item !== block.owner;
+}
+function indentTable(lines, block, dir) {
+  if (!canIndent(lines, block, dir)) return null;
+  const table = blockTable(lines, block);
+  if (!table) return null;
+  if (dir > 0) {
+    const item = itemAbove(lines, block.start);
+    const indent = indentOf2(lines[item]) + unitFor(lines, lines[item]);
+    const body2 = writeBlock(table, { tail: block.tail, indent });
+    let from = block.start;
+    while (from - 1 > item && !lines[from - 1].trim()) from--;
+    const out = [...lines.slice(0, from), ...body2, ...lines.slice(block.stop)];
+    const next = from + body2.length;
+    if (next < out.length && out[next].trim() && !width(indentOf2(out[next])) && !LIST_RE2.test(out[next])) out.splice(next, 0, "");
+    return out;
+  }
+  const body = writeBlock(table, { tail: block.tail, indent: "" });
+  const rest = [...lines.slice(0, block.start), ...lines.slice(block.stop)];
+  let at = block.start;
+  if (at > 0 && at < rest.length && !rest[at - 1].trim() && !rest[at].trim()) rest.splice(at, 1);
+  let end = at;
+  for (; end < rest.length; end++) {
+    const l = rest[end];
+    if (l.trim() && !width(indentOf2(l)) && !LIST_RE2.test(l)) break;
+  }
+  while (end > 0 && !rest[end - 1].trim()) end--;
+  at = end;
+  const ins = [...body];
+  if (at > 0) ins.unshift("");
+  if (at < rest.length && rest[at].trim()) ins.push("");
+  rest.splice(at, 0, ...ins);
+  return rest;
+}
+
+// src/obsidian/cap-align.ts
+var import_state3 = require("@codemirror/state");
+var import_view3 = require("@codemirror/view");
+var CAP = ".ggt-cap-title, .ggt-cap-note";
+var HOLDER = ".ggt-lp, .ggt-reading";
+function blockOf(e) {
+  if (e.matches(".cm-line")) return e;
+  let b = e;
+  while (b && !b.parentElement?.matches(".markdown-preview-section, .markdown-rendered")) b = b.parentElement;
+  return b;
+}
+function holderIn(b) {
+  return b.matches(HOLDER) ? b : b.querySelector(HOLDER);
+}
+function tableFor(e) {
+  const b = blockOf(e);
+  if (!b) return null;
+  const down = e.matches(".ggt-cap-title");
+  let n = down ? b.nextElementSibling : b.previousElementSibling;
+  for (let i = 0; n && i < 60; i++) {
+    const h = holderIn(n);
+    if (h) return h;
+    const skip = !n.textContent?.trim() || !down && n.matches(CAP) || !down && n.querySelector(CAP);
+    if (!skip) return null;
+    n = down ? n.nextElementSibling : n.previousElementSibling;
+  }
+  return null;
+}
+function insets(e, holder) {
+  const root = holder.querySelector(".ggt");
+  const t2 = root?.querySelector("table");
+  if (!holder.classList.contains("ggt-center-host") || !root || !t2 || root.classList.contains("is-full")) return [0, 0];
+  const er = e.getBoundingClientRect(), tr = t2.getBoundingClientRect();
+  if (!er.width || !tr.width) return [0, 0];
+  const left = er.left, right = er.right;
+  return [Math.max(0, Math.round(tr.left - left)), Math.max(0, Math.round(right - tr.right))];
+}
+var setInsets = import_state3.StateEffect.define();
+var insetDeco = (l, r) => import_view3.Decoration.line({ attributes: { style: `--ggt-cap-l: ${l}px; --ggt-cap-r: ${r}px` } });
+var insetField = import_state3.StateField.define({
+  create: () => ({ list: [], deco: import_view3.Decoration.none }),
+  update(v, tr) {
+    for (const e of tr.effects) {
+      if (!e.is(setInsets)) continue;
+      const list2 = [...e.value].sort((a, b2) => a.pos - b2.pos);
+      const b = new import_state3.RangeSetBuilder();
+      for (const it of list2) b.add(it.pos, it.pos, insetDeco(it.l, it.r));
+      return { list: list2, deco: b.finish() };
+    }
+    if (!tr.docChanged || !v.list.length) return v;
+    const list = v.list.map((it) => ({ ...it, pos: tr.changes.mapPos(it.pos) }));
+    return { list, deco: v.deco.map(tr.changes) };
+  },
+  provide: (f) => import_view3.EditorView.decorations.from(f, (v) => v.deco)
+});
+var capInsetField = insetField;
+function alignCaptionsIn(scope) {
+  if (!scope) return;
+  const caps = Array.from(scope.querySelectorAll(CAP));
+  const view = scope.matches(".cm-content") ? import_view3.EditorView.findFromDOM(scope) : null;
+  if (view) {
+    if (!view.state.field(insetField, false)) return;
+    const list = [];
+    for (const e of caps) {
+      const h = tableFor(e);
+      const [l, r] = h ? insets(e, h) : [0, 0];
+      if (!l && !r) continue;
+      let pos;
+      try {
+        pos = view.state.doc.lineAt(view.posAtDOM(e)).from;
+      } catch {
+        continue;
+      }
+      list.push({ pos, l, r });
+    }
+    list.sort((a, b) => a.pos - b.pos);
+    const cur = view.state.field(insetField).list;
+    const same = cur.length === list.length && cur.every((c, i) => c.pos === list[i].pos && c.l === list[i].l && c.r === list[i].r);
+    if (!same) view.dispatch({ effects: setInsets.of(list) });
+    return;
+  }
+  if (!caps.length) return;
+  const todo = caps.map((e) => {
+    const h = tableFor(e);
+    return [e, h ? insets(e, h) : [0, 0]];
+  });
+  for (const [e, [l, r]] of todo) {
+    if (l || r) {
+      e.style.setProperty("--ggt-cap-l", `${l}px`);
+      e.style.setProperty("--ggt-cap-r", `${r}px`);
+    } else {
+      e.style.removeProperty("--ggt-cap-l");
+      e.style.removeProperty("--ggt-cap-r");
+    }
+  }
+}
+var scopeOf = (el) => el.closest(".cm-content, .markdown-preview-sizer, .markdown-rendered");
+var pending = /* @__PURE__ */ new Set();
+function queueAlign(el) {
+  const s = el && scopeOf(el);
+  if (!s || pending.has(s)) return;
+  pending.add(s);
+  window.requestAnimationFrame(() => {
+    pending.delete(s);
+    alignCaptionsIn(s);
+  });
+}
+function queueAlignAttached(el, tries = 10) {
+  if (el.isConnected) queueAlign(el);
+  else if (tries > 0) window.requestAnimationFrame(() => queueAlignAttached(el, tries - 1));
+}
+var ro = null;
+var watched = /* @__PURE__ */ new WeakSet();
+var shown = /* @__PURE__ */ new WeakSet();
+function watchTable(holder) {
+  queueAlign(holder);
+  const root = holder.querySelector(".ggt");
+  ro ?? (ro = new ResizeObserver((entries) => {
+    for (const en2 of entries) {
+      if (en2.target.isConnected) {
+        shown.add(en2.target);
+        queueAlign(en2.target);
+      } else if (shown.has(en2.target)) ro.unobserve(en2.target);
+    }
+  }));
+  for (const el of [holder, root]) {
+    if (el && !watched.has(el)) {
+      watched.add(el);
+      ro.observe(el);
+    }
+  }
+}
+
+// src/core/caption.ts
+function capHash(s) {
+  let h = 2166136261;
+  for (const ch of s.split("\n").map((l) => l.trim()).join("\n").trim()) {
+    h ^= ch.codePointAt(0);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h.toString(36);
+}
+function canCaption(b) {
+  return b.indent === "" && b.quote === 0 && b.owner === null && !b.callout;
+}
+var blank = (l) => l === void 0 || l.trim() === "";
+var capHashLines = (ls) => capHash(ls.join("\n"));
+function captionLines(lines, b) {
+  const out = { title: null, note: null, noteEnd: null };
+  if (!canCaption(b) || !b.meta) return out;
+  const { title, note } = b.meta;
+  const i = b.start - 2;
+  if (typeof title === "string" && i >= 0 && blank(lines[b.start - 1]) && (i === 0 || blank(lines[i - 1])) && capHash(lines[i]) === title) {
+    if (lines[i].trim() !== "" || title === capHash("")) out.title = i;
+  }
+  const j = b.metaLine === null ? -1 : b.metaLine + 1;
+  if (typeof note === "string" && j > 0 && j < lines.length) {
+    let end = j;
+    while (end + 1 < lines.length && !blank(lines[end + 1])) end++;
+    for (let e = blank(lines[j]) ? j : end; e >= j; e--) {
+      if (capHashLines(lines.slice(j, e + 1)) !== note) continue;
+      if (e > j || lines[j].trim() !== "" || note === capHash("")) {
+        out.note = j;
+        out.noteEnd = e;
+      }
+      break;
+    }
+  }
+  return out;
+}
+function setCaption(lines, b, kind, on, text) {
+  if (!canCaption(b)) return null;
+  const table = blockTable(lines, b);
+  if (!table) return null;
+  const cap = captionLines(lines, b);
+  const at = kind === "title" ? cap.title : cap.note;
+  if (on === (at !== null)) return null;
+  const meta = { ...table.meta };
+  if (on) meta[kind] = capHash(text);
+  else delete meta[kind];
+  const block = writeBlock({ ...table, meta }, b);
+  const before = lines.slice(0, b.start);
+  const after = lines.slice(b.stop);
+  if (kind === "title") {
+    if (on) {
+      const lead = before.length && !blank(before[before.length - 1]) ? [""] : [];
+      return { lines: [...before, ...lead, text, "", ...block, ...after], select: before.length + lead.length };
+    }
+    return { lines: [...before.slice(0, at), ...before.slice(at + 2), ...block, ...after], select: null };
+  }
+  if (on) {
+    const gap = after.length && !blank(after[0]) ? [""] : [];
+    const metaAt = before.length + block.length;
+    return { lines: [...before, ...block, text, ...gap, ...after], select: metaAt };
+  }
+  return { lines: [...before, ...block, ...after.slice(cap.noteEnd - at + 1)], select: null };
+}
+
+// src/obsidian/diag-ref.ts
+var diagRef = { diag: null };
+
+// src/obsidian/live-preview.ts
+var HOLD = "obsidian-search-match-highlight";
+function holdCallout(view, wrap) {
+  if (!wrap.ggtCallout) return;
+  const editor = view.state.field(import_obsidian2.editorInfoField, false)?.editor;
+  if (!editor?.addHighlights || !editor.removeHighlights) return;
+  if (wrap.ggtRelease) {
+    if (editor.hasHighlight?.(HOLD) ?? true) return;
+    wrap.ggtRelease();
+  }
+  let line;
+  try {
+    line = view.state.doc.lineAt(view.posAtDOM(wrap));
+  } catch {
+    return;
+  }
+  if (line.to <= line.from) return;
+  const theirs = editor.hasHighlight?.(HOLD) ?? false;
+  const n = line.number - 1;
+  try {
+    editor.addHighlights([{ from: { line: n, ch: 0 }, to: { line: n, ch: 1 } }], HOLD, false, false);
+  } catch {
+    return;
+  }
+  const doc = wrap.ownerDocument;
+  const onFocus = (e) => {
+    const t2 = e.target;
+    if (!t2 || !t2.closest || wrap.contains(t2)) return;
+    const away = t2.classList.contains("cm-content") || !!t2.closest(".ggt-lp, .ggt-reading") || !!t2.closest("input, textarea, [contenteditable='true']") && !t2.closest(".ggt-menu, .menu, .modal-container, .popover, .suggestion-container");
+    if (away) wrap.ggtRelease?.();
+  };
+  doc.addEventListener("focusin", onFocus, true);
+  wrap.ggtRelease = () => {
+    wrap.ggtRelease = null;
+    doc.removeEventListener("focusin", onFocus, true);
+    if (!theirs) editor.removeHighlights?.(HOLD);
+  };
+}
+function docLines(doc) {
+  const out = [];
+  for (let i = 1; i <= doc.lines; i++) out.push(doc.line(i).text);
+  return out;
+}
+var TableWidget = class extends import_view4.WidgetType {
+  constructor(table, source, factory, depth = 0, quote = 0, lastHeight = -1, callout = false) {
+    super();
+    this.table = table;
+    this.source = source;
+    this.factory = factory;
+    this.depth = depth;
+    this.quote = quote;
+    this.lastHeight = lastHeight;
+    this.callout = callout;
+    this.editor = null;
+    /** 画出来的元素（toDOM 新建或 updateDOM 沿用的那个） */
+    this.dom = null;
+  }
+  eq(other) {
+    return other.source === this.source && other.depth === this.depth && other.quote === this.quote && other.callout === this.callout;
+  }
+  toDOM(view) {
+    const wrap = document.createElement("div");
+    wrap.className = "ggt-lp";
+    this.dom = wrap;
+    this.place(wrap);
+    wrap.addEventListener("pointerdown", closeMenus, true);
+    for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "click", "dblclick", "contextmenu", "keydown", "keyup", "keypress", "beforeinput", "input", "compositionstart", "compositionupdate", "compositionend", "focusin", "focusout", "paste", "copy", "cut", "dragstart", "drop"]) {
+      wrap.addEventListener(type, (ev) => ev.stopPropagation());
+    }
+    wrap.addEventListener("focusin", () => holdCallout(view, wrap));
+    const owner = new import_obsidian2.Component();
+    owner.load();
+    wrap.ggtOwner = owner;
+    const editor = new TableEditor(wrap, this.table, this.factory.host(view.state.field(import_obsidian2.editorInfoField, false)?.file?.path ?? "", owner, {
+      onChange: (next) => writeBack(view, wrap, next),
+      undo: () => historyKeepingPlace(view, wrap, import_commands2.undo),
+      redo: () => historyKeepingPlace(view, wrap, import_commands2.redo),
+      onLeave: (where) => leave(view, wrap, where),
+      onDeleteTable: () => removeTable(view, wrap),
+      indentTable: (dir) => indentAt(view, wrap, dir),
+      canIndentTable: (dir) => {
+        const at = blockAt(view, wrap);
+        return !!at && canIndent(docLines(view.state.doc), at.block, dir);
+      },
+      captions: () => {
+        const at = blockAt(view, wrap);
+        if (!at || !canCaption(at.block)) return null;
+        const c = captionLines(docLines(view.state.doc), at.block);
+        return { title: c.title !== null, note: c.note !== null };
+      },
+      setCaption: (kind, on, text) => captionAt(view, wrap, kind, on, text)
+    }));
+    this.factory.style(editor.root);
+    wrap.ggtCleanup = this.factory.attach(editor);
+    this.editor = editor;
+    wrap.ggtEditor = editor;
+    return wrap;
+  }
+  /** 内容变了但还是这张表：沿用原来的编辑器，只换数据（不丢焦点、不闪） */
+  updateDOM(dom) {
+    const editor = dom.ggtEditor;
+    if (!editor) return false;
+    this.place(dom);
+    editor.update(this.table);
+    this.editor = editor;
+    this.dom = dom;
+    return true;
+  }
+  /** 列表里的往右挪，引用里的画竖线 */
+  place(dom) {
+    dom.classList.toggle("is-in-list", this.depth > 0);
+    if (this.depth) dom.style.setProperty("--ggt-depth", String(this.depth));
+    else dom.style.removeProperty("--ggt-depth");
+    dom.classList.toggle("is-in-quote", this.quote > 0);
+    dom.querySelectorAll(":scope > .ggt-quote-bar").forEach((x) => x.remove());
+    for (let i = 0; i < this.quote; i++) {
+      const bar = dom.createDiv({ cls: "ggt-quote-bar", prepend: true });
+      bar.style.setProperty("--ggt-bar", String(i));
+    }
+    if (this.quote) dom.style.setProperty("--ggt-quote", String(this.quote));
+    else dom.style.removeProperty("--ggt-quote");
+    dom.ggtCallout = this.callout;
+  }
+  destroy(dom) {
+    const d = dom;
+    const release = d.ggtRelease;
+    if (release) window.setTimeout(release, 0);
+    d.ggtCleanup?.();
+    d.ggtEditor?.destroy();
+    d.ggtOwner?.unload();
+  }
+  ignoreEvent() {
+    return true;
+  }
+  /** 现在画出来多高；还没画、已经拿下来的话用改动前量到的 */
+  measuredHeight() {
+    const h = this.dom?.isConnected ? this.dom.offsetHeight : 0;
+    return h > 0 ? h : this.lastHeight;
+  }
+  /**
+   * 编辑器按这个高度先排版，量到真实高度前都用它。改格子、勾选时表格会换成新的部件：只按行数估，多行格子的大表格会估得矮很多，
+   * 这时再来一次更新，编辑器按估矮的高度找滚动锚点，就锚到了表格下面的行，量完把那一行挪回原处，画面一下跳到笔记底部
+   * （群友反馈：表格在笔记最后、底下有反向链接时，改字、点勾选后跳到底部）。所以沿用改动前量到的高度
+   */
+  get estimatedHeight() {
+    return this.lastHeight > 0 ? this.lastHeight : 38 * this.table.cells.length + 40;
+  }
+};
+var revealEffect = import_state4.StateEffect.define();
+var rowEffect = import_state4.StateEffect.define();
+function scrollRowIntoView(view, tableFrom, r) {
+  let node = null;
+  try {
+    node = view.domAtPos(tableFrom + 1).node;
+  } catch {
+    return false;
+  }
+  const el = node.instanceOf(HTMLElement) ? node : node.parentElement;
+  const wrap = el?.closest(".ggt-lp") ?? el?.querySelector(".ggt-lp") ?? null;
+  const cell = wrap?.querySelector(`.ggt-cell[data-r="${r}"]`) ?? wrap?.querySelector(".ggt-cell");
+  if (!cell) return false;
+  const box = view.scrollDOM.getBoundingClientRect();
+  const c = cell.getBoundingClientRect();
+  const head = r > 0 ? wrap?.querySelector("thead")?.getBoundingClientRect().height ?? 0 : 0;
+  if (c.top < box.top + head) view.scrollDOM.scrollTop -= box.top + head - c.top + 8;
+  else if (c.bottom > box.bottom) view.scrollDOM.scrollTop += c.bottom - box.bottom + 8;
+  return true;
+}
+function cellOfRange(doc, tableFrom, from, to) {
+  const first = doc.lineAt(tableFrom).number;
+  const line = doc.lineAt(from);
+  if (to > line.to) return null;
+  const idx = line.number - first;
+  if (idx === 1) return null;
+  const r = idx === 0 ? 0 : idx - 1;
+  const t2 = line.text;
+  const off = from - line.from;
+  const lead = linePrefix(t2).length;
+  let pipes = 0;
+  let cellStart = lead;
+  for (let i = lead; i < off; i++) {
+    if (t2[i] === "\\") {
+      i++;
+      continue;
+    }
+    if (t2[i] === "|") {
+      pipes++;
+      cellStart = i + 1;
+    }
+  }
+  for (let i = off; i < to - line.from; i++) if (t2[i] === "|" && t2[i - 1] !== "\\") return null;
+  const c = t2.startsWith("|", lead) ? pipes - 1 : pipes;
+  if (c < 0) return null;
+  const text = doc.sliceString(from, to);
+  const before = t2.slice(cellStart, off);
+  let k = 0;
+  for (let i = before.indexOf(text); i >= 0; i = before.indexOf(text, i + text.length)) k++;
+  return { r, c, text, k };
+}
+function findBarOpen(view) {
+  const box = view.dom.closest(".workspace-leaf-content")?.querySelector(".document-search-container");
+  return !!box && box.offsetParent !== null;
+}
+function findBarMatch(view, tables) {
+  if (!tables || tables.size === 0) return null;
+  const want = findBarOpen(view) ? ["obsidian-search-match-highlight", "is-flashing"] : ["is-flashing"];
+  const sources = view.state.facet(import_view4.EditorView.decorations).map((d) => typeof d === "function" ? d(view) : d);
+  let out = null;
+  tables.between(0, view.state.doc.length, (tFrom, tTo, value) => {
+    if (!value.spec.widget) return void 0;
+    for (const set of sources) {
+      set.between(tFrom, tTo, (from, to, d) => {
+        const cls = d.spec.class ?? "";
+        if (from >= tFrom && to <= tTo && to > from && want.some((w) => cls.split(/\s+/).includes(w))) {
+          out = { tableFrom: tFrom, from, to };
+          return false;
+        }
+        return void 0;
+      });
+      if (out) return false;
+    }
+    return void 0;
+  });
+  return out;
+}
+function noteTableWrite(view, kind, changes) {
+  const d = diagRef.diag;
+  if (!d?.on) return;
+  d.log("table-write", { file: view.state.field(import_obsidian2.editorInfoField, false)?.file?.path, kind, changes, len: view.state.doc.length });
+}
+function writeDoc(view, spec) {
+  const info = view.state.field(import_obsidian2.editorInfoField, false);
+  const native = info?.editor?.editorComponent;
+  if (native?.tableCell) {
+    try {
+      native.destroyTableCell?.();
+    } catch (e) {
+      console.error("gogoga-table: close native table cell failed", e);
+    }
+  }
+  view.dispatch(native?.tableCell ? { ...spec, filter: false } : spec);
+}
+function appendToDoc(view, text) {
+  writeDoc(view, { changes: { from: view.state.doc.length, insert: text } });
+}
+function blockAt(view, dom) {
+  let pos;
+  try {
+    pos = view.posAtDOM(dom);
+  } catch {
+    return null;
+  }
+  const doc = view.state.doc;
+  const line = doc.lineAt(Math.min(pos, doc.length)).number - 1;
+  const block = findTables(docLines(doc), { quotes: true }).find((b) => b.start <= line && line < b.end);
+  if (!block) return null;
+  const from = doc.line(block.start + 1).from;
+  const to = doc.line(block.stop).to;
+  return { block, from, to };
+}
+function writeBack(view, dom, table) {
+  const at = blockAt(view, dom);
+  if (!at) return;
+  const text = writeBlock(table, at.block).join("\n");
+  const old = view.state.sliceDoc(at.from, at.to);
+  if (old === text) return;
+  cursorBesideTable(view, at);
+  const changes = diffText(old, text, at.from);
+  writeDoc(view, { changes, userEvent: "input.table" });
+  noteTableWrite(view, "cell", changes.length);
+}
+function stayInCallout(doc, tableFrom, pos, callout) {
+  if (!callout || tableFrom === 0) return null;
+  const depth = (l) => linePrefix(l).split(">").length - 1;
+  const below = pos <= doc.length ? doc.lineAt(pos).text : "";
+  return depth(below) < depth(doc.lineAt(tableFrom).text) ? tableFrom - 1 : null;
+}
+function besideTable(doc, tableFrom, pos) {
+  const line = doc.lineAt(pos);
+  if (!linePrefix(doc.lineAt(tableFrom).text).includes(">")) return line.from;
+  const p = linePrefix(line.text);
+  return p.includes(">") ? line.from + p.length : line.from;
+}
+function cursorBesideTable(view, at) {
+  const doc = view.state.doc;
+  const head = view.state.selection.main.head;
+  if (view.state.selection.ranges.length === 1 && head >= at.from - 1 && head <= at.to + 1) return;
+  const below = at.to < doc.length ? besideTable(doc, at.from, at.to + 1) : at.from > 0 ? at.from - 1 : -1;
+  const pos = below >= 0 ? stayInCallout(doc, at.from, below, !!at.block?.callout) ?? below : -1;
+  if (pos < 0) return;
+  view.dispatch({ selection: { anchor: pos }, annotations: import_state4.Transaction.addToHistory.of(false) });
+}
+function historyKeepingPlace(view, dom, cmd) {
+  const snap = typeof view.scrollSnapshot === "function" ? view.scrollSnapshot() : null;
+  if (!cmd(view) || !snap) return;
+  const at = blockAt(view, dom);
+  const head = view.state.selection.main.head;
+  if (at && head >= at.from - 1 && head <= at.to + 1) view.dispatch({ effects: snap });
+}
+function indentAt(view, dom, dir) {
+  const at = blockAt(view, dom);
+  if (!at) return;
+  const doc = view.state.doc;
+  const next = indentTable(docLines(doc), at.block, dir);
+  if (!next) return;
+  cursorBesideTable(view, at);
+  const changes = diffText(doc.toString(), next.join("\n"));
+  writeDoc(view, { changes, userEvent: "input.table" });
+  noteTableWrite(view, dir > 0 ? "indent" : "outdent", changes.length);
+}
+function captionAt(view, dom, kind, on, text) {
+  const at = blockAt(view, dom);
+  if (!at) return;
+  const doc = view.state.doc;
+  const next = setCaption(docLines(doc), at.block, kind, on, text);
+  if (!next) return;
+  const newText = next.lines.join("\n");
+  const changes = diffText(doc.toString(), newText);
+  let selection;
+  if (next.select !== null) {
+    let off = 0;
+    for (let i = 0; i < next.select; i++) off += next.lines[i].length + 1;
+    selection = { anchor: off, head: off + next.lines[next.select].length };
+  } else cursorBesideTable(view, at);
+  writeDoc(view, { changes, selection, scrollIntoView: !!selection, userEvent: "input.table" });
+  noteTableWrite(view, `caption-${kind}-${on ? "on" : "off"}`, changes.length);
+  if (selection) view.focus();
+}
+function syncCaptions(tr) {
+  if (!tr.docChanged || tr.isUserEvent("input.table") || tr.isUserEvent("delete.table")) return tr;
+  const old = tr.startState.doc;
+  const lines = docLines(old);
+  const touches = (from, to) => {
+    let hit = false;
+    tr.changes.iterChangedRanges((fa, ta) => {
+      if (fa <= to && ta >= from) hit = true;
+    });
+    return hit;
+  };
+  const extra = [];
+  for (const b of findTables(lines)) {
+    if (!b.meta || b.metaLine === null || b.meta.title === void 0 && b.meta.note === void 0) continue;
+    const cap = captionLines(lines, b);
+    const meta = { ...b.meta };
+    let changed = false;
+    for (const kind of ["title", "note"]) {
+      const at = cap[kind];
+      if (at === null) continue;
+      const l = old.line(at + 1);
+      let lTo = l.to;
+      if (kind === "note") {
+        lTo = old.line(cap.noteEnd + 1).to;
+        if (cap.noteEnd + 2 <= old.lines && old.line(cap.noteEnd + 2).text.trim() === "") lTo = old.line(cap.noteEnd + 2).to;
+      }
+      if (!touches(l.from, lTo)) continue;
+      const nl = tr.newDoc.lineAt(tr.changes.mapPos(l.from, -1));
+      const last = tr.newDoc.lineAt(tr.changes.mapPos(lTo, 1)).number;
+      let h;
+      if (kind === "title") {
+        if (last !== nl.number) continue;
+        h = capHash(nl.text);
+      } else {
+        const ls = [nl.text];
+        for (let n = nl.number + 1; n <= last; n++) {
+          const t2 = tr.newDoc.line(n).text;
+          if (t2.trim() === "") break;
+          ls.push(t2);
+        }
+        h = capHashLines(ls);
+      }
+      if (h !== meta[kind]) {
+        meta[kind] = h;
+        changed = true;
+      }
+    }
+    if (!changed) continue;
+    const ml = old.line(b.metaLine + 1);
+    if (touches(ml.from, ml.to)) continue;
+    extra.push({ from: tr.changes.mapPos(ml.from, 1), to: tr.changes.mapPos(ml.to, -1), insert: metaLine(meta) });
+  }
+  return extra.length ? [tr, { changes: extra, sequential: true }] : tr;
+}
+function emptyBeside(block, line) {
+  return block.quote ? blankLine(line) && line.includes(">") : line.trim() === "";
+}
+function removeTable(view, dom) {
+  const at = blockAt(view, dom);
+  if (!at) return;
+  const doc = view.state.doc;
+  let from = at.from;
+  let to = at.to;
+  if (to < doc.length) to += 1;
+  else if (from > 0) from -= 1;
+  const before = from > 0 ? doc.lineAt(from - 1) : null;
+  const after = to < doc.length ? doc.lineAt(to) : null;
+  if (before && after && emptyBeside(at.block, before.text) && emptyBeside(at.block, after.text)) to = Math.min(doc.length, after.to + 1);
+  writeDoc(view, { changes: { from, to, insert: "" }, selection: { anchor: from }, userEvent: "delete.table" });
+  noteTableWrite(view, "remove", 1);
+  view.focus();
+}
+function leave(view, dom, where) {
+  const at = blockAt(view, dom);
+  if (!at) return;
+  const doc = view.state.doc;
+  const pos = where === "above" ? Math.max(0, at.from - 1) : Math.min(doc.length, at.to + 1);
+  const stay = where === "escape" ? stayInCallout(doc, at.from, pos, !!at.block.callout) : null;
+  const anchor = stay ?? (where === "above" || at.block.quote && at.to < doc.length ? besideTable(doc, at.from, pos) : pos);
+  view.dispatch({ selection: { anchor }, scrollIntoView: true });
+  view.focus();
+}
+function depthOf(indent) {
+  let w = 0;
+  for (const ch of indent) w += ch === "	" ? 4 : 1;
+  return Math.round(w / 4);
+}
+function build2(state, factory, prev) {
+  if (!factory.enabled() || !state.field(import_obsidian2.editorLivePreviewField, false)) return import_view4.Decoration.none;
+  const doc = state.doc;
+  const lines = docLines(doc);
+  const builder = new import_state4.RangeSetBuilder();
+  for (const b of findTables(lines, { quotes: true })) {
+    const table = blockTable(lines, b);
+    if (!table) continue;
+    const from = doc.line(b.start + 1).from;
+    const to = doc.line(b.end).to;
+    const source = lines.slice(b.start, b.stop).join("\n");
+    let lastHeight = -1;
+    prev?.between(from, to, (_f, _t, value) => {
+      const w = value.spec.widget;
+      if (w instanceof TableWidget) {
+        lastHeight = w.measuredHeight();
+        return false;
+      }
+      return void 0;
+    });
+    const cap = canCaption(b) ? captionLines(lines, b) : { title: null, note: null, noteEnd: null };
+    if (cap.title !== null) builder.add(doc.line(cap.title + 1).from, doc.line(cap.title + 1).from, import_view4.Decoration.line({ class: "ggt-cap-title" }));
+    builder.add(from, to, import_view4.Decoration.replace({ block: true, widget: new TableWidget(table, source, factory, depthOf(/^[ \t]*/.exec(b.indent)[0]), b.quote, lastHeight, !!b.callout) }));
+    if (b.metaLine !== null) {
+      const m = doc.line(b.metaLine + 1);
+      builder.add(m.from, m.to, import_view4.Decoration.replace({ block: true }));
+    }
+    if (cap.note !== null) for (let n = cap.note; n <= cap.noteEnd; n++) builder.add(doc.line(n + 1).from, doc.line(n + 1).from, import_view4.Decoration.line({ class: "ggt-cap-note" }));
+  }
+  return builder.finish();
+}
+function livePreviewTables(factory) {
+  const field = import_state4.StateField.define({
+    create: (state) => build2(state, factory),
+    update(deco, tr) {
+      const lpChanged = tr.startState.field(import_obsidian2.editorLivePreviewField, false) !== tr.state.field(import_obsidian2.editorLivePreviewField, false);
+      if (tr.docChanged || lpChanged) return build2(tr.state, factory, lpChanged ? void 0 : deco.map(tr.changes));
+      return deco;
+    },
+    provide: (f) => import_state4.Prec.highest(import_view4.EditorView.decorations.from(f))
+  });
+  const keepCursorOut = import_state4.Prec.highest(
+    import_state4.EditorState.transactionFilter.of((tr) => {
+      if (!tr.selection && !tr.docChanged) return tr;
+      const deco = tr.state.field(field, false);
+      if (!deco || deco.size === 0) return tr;
+      const doc = tr.state.doc;
+      let moved = false;
+      let append = false;
+      const pointer = !tr.docChanged && tr.isUserEvent("select.pointer");
+      let reveal = null;
+      const main = tr.state.selection.main;
+      if (!tr.docChanged && !main.empty && !tr.annotation(import_state4.Transaction.userEvent)) {
+        deco.between(main.from, main.from, (from, to, value) => {
+          if (value.spec.widget && main.from >= from && main.to <= to) {
+            reveal = { tableFrom: from, from: main.from, to: main.to };
+            return false;
+          }
+          return void 0;
+        });
+      }
+      const ranges = tr.state.selection.ranges.map((r) => {
+        let head = r.head;
+        let anchor = r.anchor;
+        const out = (pos) => {
+          let res = pos;
+          let back = false;
+          let callout = false;
+          for (let guard = 0; guard < 8; guard++) {
+            let hit = null;
+            deco.between(res, res, (from, to, value) => {
+              if (res >= from && res <= to) {
+                const w = value.spec.widget;
+                hit = { from, to, callout: w instanceof TableWidget && w.callout };
+                return false;
+              }
+              return void 0;
+            });
+            if (!hit) break;
+            const h = hit;
+            moved = true;
+            callout || (callout = h.callout);
+            const inside = !back && h.to < doc.length ? stayInCallout(doc, h.from, h.to + 1, callout) : null;
+            if (inside !== null) {
+              back = true;
+              res = inside;
+            } else if (!back && h.to < doc.length) res = besideTable(doc, h.from, h.to + 1);
+            else {
+              if (!back && pointer && r.empty && pos >= h.from && !callout) {
+                append = true;
+                return doc.length + 1;
+              }
+              back = true;
+              if (h.from === 0) return 0;
+              res = h.from - 1;
+            }
+          }
+          return res;
+        };
+        head = out(head);
+        anchor = r.empty ? head : out(anchor);
+        return import_state4.EditorSelection.range(anchor, head);
+      });
+      if (!moved) return tr;
+      const scroll = [];
+      if (append || tr.scrollIntoView) {
+        deco.between(main.head, main.head, (from, to, value) => {
+          if (value.spec.widget && main.head >= from && main.head <= to) {
+            scroll.push(rowEffect.of({ tableFrom: from, pos: main.head }));
+            return false;
+          }
+          return void 0;
+        });
+      }
+      if (append) {
+        return {
+          changes: { from: doc.length, insert: "\n" },
+          selection: import_state4.EditorSelection.create(ranges, tr.state.selection.mainIndex),
+          effects: [...tr.effects, ...scroll],
+          annotations: [import_state4.Transaction.userEvent.of("input.table")]
+        };
+      }
+      return {
+        changes: tr.changes,
+        selection: import_state4.EditorSelection.create(ranges, tr.state.selection.mainIndex),
+        effects: reveal ? [...tr.effects, revealEffect.of(reveal), ...scroll] : [...tr.effects, ...scroll],
+        annotations: tr.annotation(import_state4.Transaction.userEvent) ? [import_state4.Transaction.userEvent.of(tr.annotation(import_state4.Transaction.userEvent))] : []
+      };
+    })
+  );
+  const blockReformat = import_state4.Prec.highest(
+    import_state4.EditorState.transactionFilter.of((tr) => {
+      if (!tr.docChanged || tr.isUserEvent("input.table") || tr.isUserEvent("undo") || tr.isUserEvent("redo")) return tr;
+      const deco = tr.startState.field(field, false);
+      if (!deco || deco.size === 0) return tr;
+      const oldDoc = tr.startState.doc;
+      const newDoc = tr.newDoc;
+      let reformat = false;
+      let other = false;
+      tr.changes.iterChangedRanges((fromA, toA) => {
+        let inTable = false;
+        deco.between(fromA, toA, (from, to, value) => {
+          if (!(value.spec.widget instanceof TableWidget)) return;
+          if (toA < from || fromA > to) return;
+          inTable = true;
+          if (fromA < from || toA > to) {
+            other = true;
+            return;
+          }
+          const before = parseAt(oldDoc, from, to);
+          const nf = tr.changes.mapPos(from, -1);
+          const nt = tr.changes.mapPos(to, 1);
+          const after = parseAt(newDoc, nf, nt);
+          if (before && after && before.prefix === after.prefix && sameTable(before.table, after.table)) reformat = true;
+          else other = true;
+        });
+        if (!inTable) other = true;
+      });
+      if (reformat && !other) return [];
+      return tr;
+    })
+  );
+  let shown2 = "";
+  let fromBar = false;
+  clearSearchMark();
+  const revealListener = import_view4.EditorView.updateListener.of((u) => {
+    let hit = null;
+    for (const tr of u.transactions) for (const e of tr.effects) if (e.is(revealEffect)) hit = e.value;
+    const bar = findBarOpen(u.view);
+    if (!hit) hit = findBarMatch(u.view, u.state.field(field, false));
+    if (!hit) {
+      if (shown2 && (u.selectionSet || u.docChanged || bar || fromBar)) {
+        shown2 = "";
+        clearSearchMark();
+      }
+      return;
+    }
+    const key = `${hit.from}:${hit.to}`;
+    if (key === shown2 && !u.docChanged) return;
+    shown2 = key;
+    fromBar = bar;
+    const where = cellOfRange(u.state.doc, hit.tableFrom, hit.from, hit.to);
+    if (!where) return;
+    const view = u.view;
+    const at = hit.tableFrom;
+    view.dom.win.requestAnimationFrame(() => {
+      let node = null;
+      try {
+        node = view.domAtPos(at + 1).node;
+      } catch {
+        return;
+      }
+      const el = node.instanceOf(HTMLElement) ? node : node.parentElement;
+      const wrap = el?.closest(".ggt-lp") ?? el?.querySelector(".ggt-lp") ?? null;
+      wrap?.ggtEditor?.showMatch(where.r, where.c, where.text, where.k);
+    });
+  });
+  const rowListener = import_view4.EditorView.updateListener.of((u) => {
+    let hit = null;
+    for (const tr of u.transactions) for (const e of tr.effects) if (e.is(rowEffect)) hit = e.value;
+    if (!hit) return;
+    const { tableFrom, pos } = hit;
+    const doc = u.state.doc;
+    const idx = doc.lineAt(pos).number - doc.lineAt(tableFrom).number;
+    const r = idx <= 1 ? 0 : idx - 1;
+    const view = u.view;
+    view.dom.win.requestAnimationFrame(() => {
+      if (scrollRowIntoView(view, tableFrom, r)) return;
+      view.dispatch({ effects: import_view4.EditorView.scrollIntoView(tableFrom, { y: "start" }) });
+      view.dom.win.requestAnimationFrame(() => view.dom.win.requestAnimationFrame(() => scrollRowIntoView(view, tableFrom, r)));
+    });
+  });
+  const nativeCellListener = import_view4.EditorView.updateListener.of((u) => {
+    const deco = u.state.field(field, false);
+    if (!deco || deco.size === 0) return;
+    const native = u.state.field(import_obsidian2.editorInfoField, false)?.editor?.editorComponent;
+    if (!native?.tableCell) return;
+    const view = u.view;
+    queueMicrotask(() => {
+      if (!native.tableCell || view.dom.querySelector(".cm-table-widget")) return;
+      try {
+        native.destroyTableCell?.();
+      } catch (e) {
+        console.error("gogoga-table: close native table cell failed", e);
+      }
+    });
+  });
+  const captionSync = import_state4.EditorState.transactionFilter.of((tr) => factory.enabled() ? syncCaptions(tr) : tr);
+  const capAlign = import_view4.EditorView.updateListener.of((u) => {
+    if (factory.enabled() && (u.docChanged || u.geometryChanged || u.viewportChanged)) queueAlign(u.view.contentDOM);
+  });
+  return [field, keepCursorOut, blockReformat, revealListener, rowListener, nativeCellListener, captionSync, capInsetField, capAlign];
+}
+function parseAt(doc, from, to) {
+  const a = doc.lineAt(Math.max(0, Math.min(from, doc.length))).number;
+  const b = doc.lineAt(Math.max(0, Math.min(to, doc.length))).number;
+  const lines = [];
+  const prefixes = [];
+  for (let i = a; i <= b; i++) {
+    const text = doc.line(i).text;
+    const prefix = linePrefix(text);
+    prefixes.push(prefix);
+    lines.push(text.slice(prefix.length));
+  }
+  const table = parseTable(lines, null);
+  return table && { table, prefix: prefixes.join("\n") };
+}
+
+// src/obsidian/insert-footnote.ts
+var COMMAND = "editor:insert-footnote";
+function patchInsertFootnote(app) {
+  const cmd = app.commands?.commands?.[COMMAND];
+  const orig = cmd?.editorCallback;
+  if (!cmd || !orig) return () => {
+  };
+  const wrapped = (editor, ctx) => {
+    const ed = activeTableEditor();
+    if (ed && ctx instanceof import_obsidian3.MarkdownView && ctx.containerEl.contains(ed.root) && insertInTable(app, editor, ctx, ed)) return;
+    return orig.call(cmd, editor, ctx);
+  };
+  cmd.editorCallback = wrapped;
+  return () => {
+    if (cmd.editorCallback === wrapped) cmd.editorCallback = orig;
+  };
+}
+function isInsertFootnote(command) {
+  return command === COMMAND;
+}
+function insertInTable(app, editor, view, ed) {
+  const cm = editor.cm;
+  if (!cm) return false;
+  const id = nextFootnoteId(editor.getValue());
+  const mark = `[^${id}]`;
+  const cell = ed.insertText(mark);
+  if (!cell) return false;
+  const tail = /\n*$/.exec(cm.state.doc.toString())?.[0].length ?? 0;
+  appendToDoc(cm, "\n".repeat(2 - Math.min(tail, 2)) + `${mark}: 
+`);
+  void showDefinition(app, view, cell, id);
+  return true;
+}
+async function showDefinition(app, view, cell, id) {
+  const file = view.file;
+  if (!file) return;
+  try {
+    await view.save();
+    const mc = app.metadataCache;
+    await mc.computeFileMetadataAsync?.(file);
+  } catch {
+    return;
+  }
+  const sup2 = Array.from(cell.querySelectorAll(".ggt-fn")).find((e) => e.dataset.fnId === id);
+  const target = sup2 ?? cell;
+  if (!target.isConnected) return;
+  const r = target.getBoundingClientRect();
+  const win = target.ownerDocument.defaultView ?? window;
+  const event = new win.MouseEvent("mouseover", { clientX: r.left, clientY: (r.top + r.bottom) / 2, bubbles: false });
+  const hoverParent = { hoverPopover: null };
+  app.workspace.trigger("hover-link", { event, source: "preview", hoverParent, targetEl: target, linktext: `#[^${id}]`, sourcePath: file.path, state: { mode: "source" } });
+  for (let i = 0; i < 20; i++) {
+    await new Promise((r2) => window.setTimeout(r2, 50));
+    const pop = hoverParent.hoverPopover?.hoverEl;
+    const cm = pop?.querySelector(".cm-content");
+    if (!cm) continue;
+    cm.focus();
+    return;
+  }
+}
+
+// src/obsidian/keys.ts
 var FORMAT_COMMANDS = {
   "editor:toggle-bold": "bold",
   "editor:toggle-italics": "italic",
@@ -11747,7 +13113,7 @@ function guardEditorHotkeys(app, editor) {
   let scope = null;
   const onIn = () => {
     if (scope) return;
-    scope = new import_obsidian2.Scope(app.scope);
+    scope = new import_obsidian4.Scope(app.scope);
     const list = editorHotkeys(app);
     const keys = [...list.length ? list : FALLBACK, ...OWN];
     const seen = /* @__PURE__ */ new Set();
@@ -11757,6 +13123,10 @@ function guardEditorHotkeys(app, editor) {
       seen.add(id);
       const format = hk.command ? FORMAT_COMMANDS[hk.command] : void 0;
       scope.register(hk.modifiers, hk.key, (ev) => {
+        if (isInsertFootnote(hk.command)) {
+          app.commands.executeCommandById(hk.command);
+          return false;
+        }
         if (!editor.formatKey(ev) && format) editor.formatCommand(format);
         return false;
       });
@@ -11788,8 +13158,8 @@ function guardEditorHotkeys(app, editor) {
 }
 
 // src/obsidian/daily.ts
-var import_obsidian3 = require("obsidian");
-var mo = import_obsidian3.moment;
+var import_obsidian5 = require("obsidian");
+var mo = import_obsidian5.moment;
 function noteFormat(app) {
   const internal = app.internalPlugins;
   const daily = internal?.getPluginById?.("daily-notes");
@@ -11807,7 +13177,7 @@ function dailyNote(app) {
 }
 
 // src/obsidian/secret.ts
-var import_obsidian4 = require("obsidian");
+var import_obsidian6 = require("obsidian");
 
 // src/core/secret-box.ts
 var CHECK_TEXT = "gogoga-table";
@@ -12046,7 +13416,7 @@ var SecretBox = class {
 };
 
 // src/obsidian/secret.ts
-var PasswordModal = class extends import_obsidian4.Modal {
+var PasswordModal = class extends import_obsidian6.Modal {
   constructor(app, mode, hint, verify, done, keychainWrong = false, onForgot) {
     super(app);
     this.mode = mode;
@@ -12107,7 +13477,7 @@ var PasswordModal = class extends import_obsidian4.Modal {
         ev.preventDefault();
         void submit();
       });
-    new import_obsidian4.Setting(contentEl).addButton((b) => b.setButtonText(t("encCancel")).onClick(() => this.close())).addButton((b) => b.setButtonText(t("encOk")).setCta().onClick(() => void submit()));
+    new import_obsidian6.Setting(contentEl).addButton((b) => b.setButtonText(t("encCancel")).onClick(() => this.close())).addButton((b) => b.setButtonText(t("encOk")).setCta().onClick(() => void submit()));
     window.setTimeout(() => pw.focus(), 0);
   }
   onClose() {
@@ -12118,9 +13488,9 @@ var PasswordModal = class extends import_obsidian4.Modal {
 function confirmBox(app, message, ok) {
   return new Promise((resolve) => {
     let yes = false;
-    const m = new import_obsidian4.Modal(app);
+    const m = new import_obsidian6.Modal(app);
     m.contentEl.createEl("p", { text: message });
-    new import_obsidian4.Setting(m.contentEl).addButton((b) => b.setButtonText(t("encCancel")).onClick(() => m.close())).addButton((b) => {
+    new import_obsidian6.Setting(m.contentEl).addButton((b) => b.setButtonText(t("encCancel")).onClick(() => m.close())).addButton((b) => {
       b.setButtonText(ok).onClick(() => {
         yes = true;
         m.close();
@@ -12190,7 +13560,7 @@ async function forgetMasterPassword(app, box, keychainUsed) {
   const msg = n ? t("encForgetConfirm").replace("{n}", String(n)).replace("{f}", String(files)) : t("encForgetConfirmEmpty");
   if (!await confirmBox(app, msg, t("encForgetGo"))) return;
   if (!await box.reset()) return;
-  new import_obsidian4.Notice(t("encForgetDone") + (keychainUsed ? " " + t("encRekeyKeychain") : ""), 1e4);
+  new import_obsidian6.Notice(t("encForgetDone") + (keychainUsed ? " " + t("encRekeyKeychain") : ""), 1e4);
 }
 async function changeMasterPassword(app, box, keychainUsed) {
   await saveOpenNotes(app);
@@ -12232,7 +13602,7 @@ async function changeMasterPassword(app, box, keychainUsed) {
   for (const x of await scan2()) {
     const pairs2 = await resealAll(x.text);
     if (!pairs2) {
-      new import_obsidian4.Notice(t("encRekeyFailed"));
+      new import_obsidian6.Notice(t("encRekeyFailed"));
       return;
     }
     if (pairs2.length) plan.push({ path: x.path, text: x.text, pairs: pairs2 });
@@ -12263,147 +13633,14 @@ async function changeMasterPassword(app, box, keychainUsed) {
   }
   rk.commit();
   const done = plan.reduce((a, x) => a + x.pairs.length, 0);
-  new import_obsidian4.Notice(t("encRekeyDone").replace("{n}", String(done)).replace("{f}", String(files)) + (keychainUsed ? " " + t("encRekeyKeychain") : ""), 1e4);
+  new import_obsidian6.Notice(t("encRekeyDone").replace("{n}", String(done)).replace("{f}", String(files)) + (keychainUsed ? " " + t("encRekeyKeychain") : ""), 1e4);
 }
 async function saveOpenNotes(app) {
   const jobs = [];
   app.workspace.iterateAllLeaves((leaf) => {
-    if (leaf.view instanceof import_obsidian4.TextFileView && leaf.view.file) jobs.push(leaf.view.save());
+    if (leaf.view instanceof import_obsidian6.TextFileView && leaf.view.file) jobs.push(leaf.view.save());
   });
   await Promise.all(jobs);
-}
-
-// src/obsidian/cap-align.ts
-var import_state3 = require("@codemirror/state");
-var import_view3 = require("@codemirror/view");
-var CAP = ".ggt-cap-title, .ggt-cap-note";
-var HOLDER = ".ggt-lp, .ggt-reading";
-function blockOf(e) {
-  if (e.matches(".cm-line")) return e;
-  let b = e;
-  while (b && !b.parentElement?.matches(".markdown-preview-section, .markdown-rendered")) b = b.parentElement;
-  return b;
-}
-function holderIn(b) {
-  return b.matches(HOLDER) ? b : b.querySelector(HOLDER);
-}
-function tableFor(e) {
-  const b = blockOf(e);
-  if (!b) return null;
-  const down = e.matches(".ggt-cap-title");
-  let n = down ? b.nextElementSibling : b.previousElementSibling;
-  for (let i = 0; n && i < 60; i++) {
-    const h = holderIn(n);
-    if (h) return h;
-    const skip = !n.textContent?.trim() || !down && n.matches(CAP) || !down && n.querySelector(CAP);
-    if (!skip) return null;
-    n = down ? n.nextElementSibling : n.previousElementSibling;
-  }
-  return null;
-}
-function insets(e, holder) {
-  const root = holder.querySelector(".ggt");
-  const t2 = root?.querySelector("table");
-  if (!holder.classList.contains("ggt-center-host") || !root || !t2 || root.classList.contains("is-full")) return [0, 0];
-  const er = e.getBoundingClientRect(), tr = t2.getBoundingClientRect();
-  if (!er.width || !tr.width) return [0, 0];
-  const left = er.left, right = er.right;
-  return [Math.max(0, Math.round(tr.left - left)), Math.max(0, Math.round(right - tr.right))];
-}
-var setInsets = import_state3.StateEffect.define();
-var insetDeco = (l, r) => import_view3.Decoration.line({ attributes: { style: `--ggt-cap-l: ${l}px; --ggt-cap-r: ${r}px` } });
-var insetField = import_state3.StateField.define({
-  create: () => ({ list: [], deco: import_view3.Decoration.none }),
-  update(v, tr) {
-    for (const e of tr.effects) {
-      if (!e.is(setInsets)) continue;
-      const list2 = [...e.value].sort((a, b2) => a.pos - b2.pos);
-      const b = new import_state3.RangeSetBuilder();
-      for (const it of list2) b.add(it.pos, it.pos, insetDeco(it.l, it.r));
-      return { list: list2, deco: b.finish() };
-    }
-    if (!tr.docChanged || !v.list.length) return v;
-    const list = v.list.map((it) => ({ ...it, pos: tr.changes.mapPos(it.pos) }));
-    return { list, deco: v.deco.map(tr.changes) };
-  },
-  provide: (f) => import_view3.EditorView.decorations.from(f, (v) => v.deco)
-});
-var capInsetField = insetField;
-function alignCaptionsIn(scope) {
-  if (!scope) return;
-  const caps = Array.from(scope.querySelectorAll(CAP));
-  const view = scope.matches(".cm-content") ? import_view3.EditorView.findFromDOM(scope) : null;
-  if (view) {
-    if (!view.state.field(insetField, false)) return;
-    const list = [];
-    for (const e of caps) {
-      const h = tableFor(e);
-      const [l, r] = h ? insets(e, h) : [0, 0];
-      if (!l && !r) continue;
-      let pos;
-      try {
-        pos = view.state.doc.lineAt(view.posAtDOM(e)).from;
-      } catch {
-        continue;
-      }
-      list.push({ pos, l, r });
-    }
-    list.sort((a, b) => a.pos - b.pos);
-    const cur = view.state.field(insetField).list;
-    const same = cur.length === list.length && cur.every((c, i) => c.pos === list[i].pos && c.l === list[i].l && c.r === list[i].r);
-    if (!same) view.dispatch({ effects: setInsets.of(list) });
-    return;
-  }
-  if (!caps.length) return;
-  const todo = caps.map((e) => {
-    const h = tableFor(e);
-    return [e, h ? insets(e, h) : [0, 0]];
-  });
-  for (const [e, [l, r]] of todo) {
-    if (l || r) {
-      e.style.setProperty("--ggt-cap-l", `${l}px`);
-      e.style.setProperty("--ggt-cap-r", `${r}px`);
-    } else {
-      e.style.removeProperty("--ggt-cap-l");
-      e.style.removeProperty("--ggt-cap-r");
-    }
-  }
-}
-var scopeOf = (el) => el.closest(".cm-content, .markdown-preview-sizer, .markdown-rendered");
-var pending = /* @__PURE__ */ new Set();
-function queueAlign(el) {
-  const s = el && scopeOf(el);
-  if (!s || pending.has(s)) return;
-  pending.add(s);
-  window.requestAnimationFrame(() => {
-    pending.delete(s);
-    alignCaptionsIn(s);
-  });
-}
-function queueAlignAttached(el, tries = 10) {
-  if (el.isConnected) queueAlign(el);
-  else if (tries > 0) window.requestAnimationFrame(() => queueAlignAttached(el, tries - 1));
-}
-var ro = null;
-var watched = /* @__PURE__ */ new WeakSet();
-var shown = /* @__PURE__ */ new WeakSet();
-function watchTable(holder) {
-  queueAlign(holder);
-  const root = holder.querySelector(".ggt");
-  ro ?? (ro = new ResizeObserver((entries) => {
-    for (const en2 of entries) {
-      if (en2.target.isConnected) {
-        shown.add(en2.target);
-        queueAlign(en2.target);
-      } else if (shown.has(en2.target)) ro.unobserve(en2.target);
-    }
-  }));
-  for (const el of [holder, root]) {
-    if (el && !watched.has(el)) {
-      watched.add(el);
-      ro.observe(el);
-    }
-  }
 }
 
 // src/obsidian/host.ts
@@ -12475,7 +13712,7 @@ async function copyImage(app, img, file) {
     let blob = null;
     if (file) blob = new Blob([await app.vault.readBinary(file)], { type: file.extension.toLowerCase() === "png" ? "image/png" : "" });
     else if (/^https?:/i.test(src)) {
-      const res = await (0, import_obsidian5.requestUrl)({ url: src });
+      const res = await (0, import_obsidian7.requestUrl)({ url: src });
       blob = new Blob([res.arrayBuffer], { type: res.headers["content-type"] ?? "" });
     }
     let png;
@@ -12490,7 +13727,7 @@ async function copyImage(app, img, file) {
     await win.navigator.clipboard.write([new win.ClipboardItem({ "image/png": png })]);
     return true;
   } catch (e) {
-    new import_obsidian5.Notice(e.message);
+    new import_obsidian7.Notice(e.message);
     return false;
   }
 }
@@ -12502,11 +13739,11 @@ function keepMenu(menu) {
   });
 }
 function viewOf(app, sourcePath) {
-  const active = app.workspace.getActiveViewOfType(import_obsidian5.MarkdownView);
+  const active = app.workspace.getActiveViewOfType(import_obsidian7.MarkdownView);
   if (active?.file?.path === sourcePath) return active;
   for (const leaf of app.workspace.getLeavesOfType("markdown")) {
     const v = leaf.view;
-    if (v instanceof import_obsidian5.MarkdownView && v.file?.path === sourcePath) return v;
+    if (v instanceof import_obsidian7.MarkdownView && v.file?.path === sourcePath) return v;
   }
   return null;
 }
@@ -12549,6 +13786,10 @@ function openFootnote(app, sourcePath, n, id) {
   v.editor.scrollIntoView({ from: { line, ch: 0 }, to: { line, ch: 0 } }, true);
   v.editor.focus();
 }
+function pagePreviewOn(app) {
+  const ip = app.internalPlugins;
+  return !!ip?.getEnabledPluginById?.("page-preview");
+}
 var fnPop = null;
 function hideFootnote() {
   if (!fnPop) return;
@@ -12557,7 +13798,14 @@ function hideFootnote() {
   fnPop.el.remove();
   fnPop = null;
 }
-function footnotePopover(app, sourcePath, sup2) {
+function footnotePopover(app, sourcePath, sup2, ev, hoverParent) {
+  const id = sup2?.dataset.fnId;
+  if (sup2 && id && ev && hoverParent && pagePreviewOn(app)) {
+    hideFootnote();
+    ev.stopPropagation();
+    app.workspace.trigger("hover-link", { event: ev, source: "preview", hoverParent, targetEl: sup2, linktext: `#[^${id}]`, sourcePath });
+    return;
+  }
   if (!sup2) {
     if (fnPop) {
       const p2 = fnPop;
@@ -12572,12 +13820,11 @@ function footnotePopover(app, sourcePath, sup2) {
   }
   hideFootnote();
   const n = Number(sup2.dataset.fn);
-  const id = sup2.dataset.fnId ?? null;
   const v = viewOf(app, sourcePath);
   const doc = sup2.ownerDocument;
   const el = doc.body.createDiv({ cls: "popover hover-popover ggt-fn-pop" });
   const body = el.createDiv({ cls: "markdown-preview-view markdown-rendered ggt-fn-pop-body" });
-  const comp = new import_obsidian5.Component();
+  const comp = new import_obsidian7.Component();
   comp.load();
   const li = v && v.getMode() === "preview" && Number.isFinite(n) ? v.containerEl.querySelectorAll(".markdown-reading-view .footnotes li")[n - 1] : void 0;
   if (li) {
@@ -12592,7 +13839,7 @@ function footnotePopover(app, sourcePath, sup2) {
       el.remove();
       return;
     }
-    void import_obsidian5.MarkdownRenderer.render(app, md, body, sourcePath, comp);
+    void import_obsidian7.MarkdownRenderer.render(app, md, body, sourcePath, comp);
   }
   const p = { el, anchor: sup2, comp, timer: 0 };
   fnPop = p;
@@ -12626,6 +13873,34 @@ function footnoteBackref(ev) {
   sup2.classList.add("is-flash");
   window.setTimeout(() => sup2.classList.remove("is-flash"), 1600);
 }
+async function saveClipImage(app, file, sourcePath) {
+  const image = app.plugins?.plugins?.["gogoga-image"];
+  const viaImage = await image?.api?.savePasted?.(file, sourcePath).catch(() => null);
+  if (viaImage) return viaImage;
+  try {
+    const ext = (file.type.split("/")[1] || "png").replace("jpeg", "jpg").replace(/\+.*$/, "");
+    const name = file.name && file.name !== "image.png" ? file.name : `Pasted image ${stamp()}.${ext}`;
+    const path = await app.fileManager.getAvailablePathForAttachment(name, sourcePath);
+    const saved = await app.vault.createBinary(path, await file.arrayBuffer());
+    return `![[${app.metadataCache.fileToLinktext(saved, sourcePath)}]]`;
+  } catch (e) {
+    new import_obsidian7.Notice(e.message);
+    return null;
+  }
+}
+function localUrl(fileUrl) {
+  if (!import_obsidian7.Platform.isDesktopApp) return null;
+  let path;
+  try {
+    path = decodeURIComponent(new URL(fileUrl).pathname);
+  } catch {
+    return null;
+  }
+  if (/^\/[A-Za-z]:\//.test(path)) path = path.slice(1);
+  const enc = encodeURI(path).replace(/#/g, "%23").replace(/\?/g, "%3F");
+  const prefix = import_obsidian7.Platform.resourcePathPrefix;
+  return prefix.endsWith("/") && enc.startsWith("/") ? prefix + enc.slice(1) : prefix + enc;
+}
 function stamp(d = /* @__PURE__ */ new Date()) {
   const p = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
@@ -12653,17 +13928,17 @@ function makeFactory(app, settings, persist = () => {
       return {
         // 卡片视图（#33）：笔记里的表格都认注释里的 view
         cards: true,
-        renderMarkdown: (el, md) => import_obsidian5.MarkdownRenderer.render(app, withFootnotes(app, sourcePath, md), el, sourcePath, owner),
+        renderMarkdown: (el, md) => import_obsidian7.MarkdownRenderer.render(app, withFootnotes(app, sourcePath, md), el, sourcePath, owner),
         openFootnote: (n, id) => {
           hideFootnote();
           openFootnote(app, sourcePath, n, id);
         },
-        hoverFootnote: (el) => footnotePopover(app, sourcePath, el),
-        setIcon: (el, name) => (0, import_obsidian5.setIcon)(el, name),
-        notice: (message) => new import_obsidian5.Notice(message),
+        hoverFootnote: (el, ev) => footnotePopover(app, sourcePath, el, ev, hoverParent),
+        setIcon: (el, name) => (0, import_obsidian7.setIcon)(el, name),
+        notice: (message) => new import_obsidian7.Notice(message),
         // 格子里的双链：照 Obsidian 的习惯，⌘/Ctrl 点在新标签打开，⌘⌥ 点在右侧分屏
         openLink: (href, ev) => {
-          void app.workspace.openLinkText(href, sourcePath, import_obsidian5.Keymap.isModEvent(ev));
+          void app.workspace.openLinkText(href, sourcePath, import_obsidian7.Keymap.isModEvent(ev));
         },
         // 悬停预览：和 Obsidian 自己的表格一样，格子里的链接按「预览模式」算（默认不用按 ⌘/Ctrl，按「页面预览」设置）。
         // Obsidian 在外层也会给渲染出来的链接弹一次，不拦住就弹出两个叠在一起
@@ -12682,17 +13957,17 @@ function makeFactory(app, settings, persist = () => {
         // 用 Menu.forEvent：这次右键只有一个菜单，别的插件（比如 adjustable-media）往同一个右键事件里加的项也进这个菜单。
         // 自己 new Menu() 的话，别的插件会另弹一个菜单把这个顶掉，开着「原生菜单」时就什么都看不到（#9）。它会在下一刻自己弹出来
         linkMenu: (ev, href) => {
-          const menu = import_obsidian5.Menu.forEvent(ev);
+          const menu = import_obsidian7.Menu.forEvent(ev);
           keepMenu(menu);
           linkContextMenu(app, menu, href, sourcePath);
         },
         // 右键格子里的图片：复制图片 + 原生的文件菜单 + 删除图片（删文件前用 Obsidian 自己的确认框，删了再把格子里的嵌入去掉）
         imageMenu: (ev, img, link, remove) => {
-          const menu = import_obsidian5.Menu.forEvent(ev);
+          const menu = import_obsidian7.Menu.forEvent(ev);
           keepMenu(menu);
           const file = link ? app.metadataCache.getFirstLinkpathDest(link, sourcePath) : null;
           menu.addItem(
-            (item) => item.setSection("action").setTitle(t("copyImage")).setIcon("copy").onClick(() => void copyImage(app, img, file).then((ok) => ok && new import_obsidian5.Notice(t("copiedImage"))))
+            (item) => item.setSection("action").setTitle(t("copyImage")).setIcon("copy").onClick(() => void copyImage(app, img, file).then((ok) => ok && new import_obsidian7.Notice(t("copiedImage"))))
           );
           if (link && file) linkContextMenu(app, menu, link, sourcePath);
           if (file && remove)
@@ -12706,28 +13981,15 @@ function makeFactory(app, settings, persist = () => {
         // 右键普通格子：表格弹的是自己画的菜单。别的插件用 Menu.forEvent 往这次右键里加项，Obsidian 会另弹一个只有那几项的菜单
         // （开着「原生菜单」时还盖在表格菜单上面，#9）。这里先认领这次右键的菜单，不让它弹，把里面的项交给表格菜单
         eventMenuItems: (ev, take) => {
-          const menu = import_obsidian5.Menu.forEvent(ev);
+          const menu = import_obsidian7.Menu.forEvent(ev);
           menu.showAtMouseEvent = () => {
             take(foreignMenuItems(menu));
             return menu;
           };
         },
-        // 粘贴的图片按 Obsidian 的附件设置存，名字和 Obsidian 自己粘贴的一样
-        saveImage: async (file) => {
-          const image = app.plugins?.plugins?.["gogoga-image"];
-          const viaImage = await image?.api?.savePasted?.(file, sourcePath).catch(() => null);
-          if (viaImage) return viaImage;
-          try {
-            const ext = (file.type.split("/")[1] || "png").replace("jpeg", "jpg").replace(/\+.*$/, "");
-            const name = file.name && file.name !== "image.png" ? file.name : `Pasted image ${stamp()}.${ext}`;
-            const path = await app.fileManager.getAvailablePathForAttachment(name, sourcePath);
-            const saved = await app.vault.createBinary(path, await file.arrayBuffer());
-            return `![[${app.metadataCache.fileToLinktext(saved, sourcePath)}]]`;
-          } catch (e) {
-            new import_obsidian5.Notice(e.message);
-            return null;
-          }
-        },
+        // 粘贴的图片：见 saveClipImage
+        saveImage: (file) => saveClipImage(app, file, sourcePath),
+        localUrl,
         richEdit: () => settings().richEdit,
         smartDate: () => settings().smartDate,
         secrets: () => secrets,
@@ -12750,7 +14012,7 @@ function makeFactory(app, settings, persist = () => {
         // [[笔记# 补全：标题从 Obsidian 的缓存里取，链接用它自己的方法生成，和正文里补全出来的一样
         suggestHeadings: (path) => {
           const file = app.metadataCache.getFirstLinkpathDest(path, sourcePath);
-          return headingCandidates((file && app.metadataCache.getFileCache(file)?.headings) ?? [], import_obsidian5.stripHeadingForLink);
+          return headingCandidates((file && app.metadataCache.getFileCache(file)?.headings) ?? [], import_obsidian7.stripHeadingForLink);
         },
         // # 补全：库里已有的标签
         suggestTags: (query) => {
@@ -12802,854 +14064,9 @@ function makeFactory(app, settings, persist = () => {
   return factory;
 }
 
-// src/obsidian/live-preview.ts
-var import_state4 = require("@codemirror/state");
-var import_view4 = require("@codemirror/view");
-var import_commands2 = require("@codemirror/commands");
-var import_obsidian6 = require("obsidian");
-
-// src/core/diff.ts
-var isHigh = (s, i) => {
-  const c = s.charCodeAt(i);
-  return c >= 55296 && c <= 56319;
-};
-var isLow = (s, i) => {
-  const c = s.charCodeAt(i);
-  return c >= 56320 && c <= 57343;
-};
-function diffOne(a, b) {
-  if (a === b) return null;
-  const max = Math.min(a.length, b.length);
-  let p = 0;
-  while (p < max && a.charCodeAt(p) === b.charCodeAt(p)) p++;
-  if (p > 0 && isHigh(a, p - 1)) p--;
-  let s = 0;
-  while (s < max - p && a.charCodeAt(a.length - 1 - s) === b.charCodeAt(b.length - 1 - s)) s++;
-  if (s > 0 && isLow(a, a.length - s)) s--;
-  return { from: p, to: a.length - s, insert: b.slice(p, b.length - s) };
-}
-function diffText(oldText, newText, base = 0) {
-  if (oldText === newText) return [];
-  const a = oldText.split("\n");
-  const b = newText.split("\n");
-  if (a.length !== b.length) {
-    const d = diffOne(oldText, newText);
-    return [{ from: base + d.from, to: base + d.to, insert: d.insert }];
-  }
-  const out = [];
-  let at = base;
-  for (let i = 0; i < a.length; i++) {
-    const d = diffOne(a[i], b[i]);
-    if (d) out.push({ from: at + d.from, to: at + d.to, insert: d.insert });
-    at += a[i].length + 1;
-  }
-  return out;
-}
-
-// src/core/indent.ts
-var LIST_RE2 = /^([ \t]*)((?:[-*+]|\d{1,9}[.)])(?:[ \t]+|$))/;
-function indentOf2(line) {
-  return /^[ \t]*/.exec(line)[0];
-}
-function width(ws) {
-  let w = 0;
-  for (const ch of ws) w += ch === "	" ? 4 : 1;
-  return w;
-}
-function itemAbove(lines, start) {
-  let j = start - 1;
-  while (j >= 0 && !lines[j].trim()) j--;
-  if (j < 0) return null;
-  for (let k = j; k >= 0; k--) {
-    const l = lines[k];
-    if (!l.trim()) continue;
-    if (LIST_RE2.test(l)) return k;
-    if (!width(indentOf2(l))) return null;
-  }
-  return null;
-}
-function unitFor(lines, item) {
-  const own = indentOf2(item);
-  if (own.includes("	")) return "	";
-  let spaces = 0;
-  for (const l of lines) {
-    const m = LIST_RE2.exec(l);
-    if (!m || !m[1]) continue;
-    if (m[1].includes("	")) return "	";
-    if (!spaces || m[1].length < spaces) spaces = m[1].length;
-  }
-  return spaces ? " ".repeat(spaces) : "	";
-}
-function canIndent(lines, block, dir) {
-  if (block.quote) return false;
-  if (dir < 0) return block.owner !== null;
-  const item = itemAbove(lines, block.start);
-  return item !== null && item !== block.owner;
-}
-function indentTable(lines, block, dir) {
-  if (!canIndent(lines, block, dir)) return null;
-  const table = blockTable(lines, block);
-  if (!table) return null;
-  if (dir > 0) {
-    const item = itemAbove(lines, block.start);
-    const indent = indentOf2(lines[item]) + unitFor(lines, lines[item]);
-    const body2 = writeBlock(table, { tail: block.tail, indent });
-    let from = block.start;
-    while (from - 1 > item && !lines[from - 1].trim()) from--;
-    const out = [...lines.slice(0, from), ...body2, ...lines.slice(block.stop)];
-    const next = from + body2.length;
-    if (next < out.length && out[next].trim() && !width(indentOf2(out[next])) && !LIST_RE2.test(out[next])) out.splice(next, 0, "");
-    return out;
-  }
-  const body = writeBlock(table, { tail: block.tail, indent: "" });
-  const rest = [...lines.slice(0, block.start), ...lines.slice(block.stop)];
-  let at = block.start;
-  if (at > 0 && at < rest.length && !rest[at - 1].trim() && !rest[at].trim()) rest.splice(at, 1);
-  let end = at;
-  for (; end < rest.length; end++) {
-    const l = rest[end];
-    if (l.trim() && !width(indentOf2(l)) && !LIST_RE2.test(l)) break;
-  }
-  while (end > 0 && !rest[end - 1].trim()) end--;
-  at = end;
-  const ins = [...body];
-  if (at > 0) ins.unshift("");
-  if (at < rest.length && rest[at].trim()) ins.push("");
-  rest.splice(at, 0, ...ins);
-  return rest;
-}
-
-// src/core/caption.ts
-function capHash(s) {
-  let h = 2166136261;
-  for (const ch of s.split("\n").map((l) => l.trim()).join("\n").trim()) {
-    h ^= ch.codePointAt(0);
-    h = Math.imul(h, 16777619) >>> 0;
-  }
-  return h.toString(36);
-}
-function canCaption(b) {
-  return b.indent === "" && b.quote === 0 && b.owner === null && !b.callout;
-}
-var blank = (l) => l === void 0 || l.trim() === "";
-var capHashLines = (ls) => capHash(ls.join("\n"));
-function captionLines(lines, b) {
-  const out = { title: null, note: null, noteEnd: null };
-  if (!canCaption(b) || !b.meta) return out;
-  const { title, note } = b.meta;
-  const i = b.start - 2;
-  if (typeof title === "string" && i >= 0 && blank(lines[b.start - 1]) && (i === 0 || blank(lines[i - 1])) && capHash(lines[i]) === title) {
-    if (lines[i].trim() !== "" || title === capHash("")) out.title = i;
-  }
-  const j = b.metaLine === null ? -1 : b.metaLine + 1;
-  if (typeof note === "string" && j > 0 && j < lines.length) {
-    let end = j;
-    while (end + 1 < lines.length && !blank(lines[end + 1])) end++;
-    for (let e = blank(lines[j]) ? j : end; e >= j; e--) {
-      if (capHashLines(lines.slice(j, e + 1)) !== note) continue;
-      if (e > j || lines[j].trim() !== "" || note === capHash("")) {
-        out.note = j;
-        out.noteEnd = e;
-      }
-      break;
-    }
-  }
-  return out;
-}
-function setCaption(lines, b, kind, on, text) {
-  if (!canCaption(b)) return null;
-  const table = blockTable(lines, b);
-  if (!table) return null;
-  const cap = captionLines(lines, b);
-  const at = kind === "title" ? cap.title : cap.note;
-  if (on === (at !== null)) return null;
-  const meta = { ...table.meta };
-  if (on) meta[kind] = capHash(text);
-  else delete meta[kind];
-  const block = writeBlock({ ...table, meta }, b);
-  const before = lines.slice(0, b.start);
-  const after = lines.slice(b.stop);
-  if (kind === "title") {
-    if (on) {
-      const lead = before.length && !blank(before[before.length - 1]) ? [""] : [];
-      return { lines: [...before, ...lead, text, "", ...block, ...after], select: before.length + lead.length };
-    }
-    return { lines: [...before.slice(0, at), ...before.slice(at + 2), ...block, ...after], select: null };
-  }
-  if (on) {
-    const gap = after.length && !blank(after[0]) ? [""] : [];
-    const metaAt = before.length + block.length;
-    return { lines: [...before, ...block, text, ...gap, ...after], select: metaAt };
-  }
-  return { lines: [...before, ...block, ...after.slice(cap.noteEnd - at + 1)], select: null };
-}
-
-// src/obsidian/diag-ref.ts
-var diagRef = { diag: null };
-
-// src/obsidian/live-preview.ts
-var HOLD = "obsidian-search-match-highlight";
-function holdCallout(view, wrap) {
-  if (!wrap.ggtCallout) return;
-  const editor = view.state.field(import_obsidian6.editorInfoField, false)?.editor;
-  if (!editor?.addHighlights || !editor.removeHighlights) return;
-  if (wrap.ggtRelease) {
-    if (editor.hasHighlight?.(HOLD) ?? true) return;
-    wrap.ggtRelease();
-  }
-  let line;
-  try {
-    line = view.state.doc.lineAt(view.posAtDOM(wrap));
-  } catch {
-    return;
-  }
-  if (line.to <= line.from) return;
-  const theirs = editor.hasHighlight?.(HOLD) ?? false;
-  const n = line.number - 1;
-  try {
-    editor.addHighlights([{ from: { line: n, ch: 0 }, to: { line: n, ch: 1 } }], HOLD, false, false);
-  } catch {
-    return;
-  }
-  const doc = wrap.ownerDocument;
-  const onFocus = (e) => {
-    const t2 = e.target;
-    if (!t2 || !t2.closest || wrap.contains(t2)) return;
-    const away = t2.classList.contains("cm-content") || !!t2.closest(".ggt-lp, .ggt-reading") || !!t2.closest("input, textarea, [contenteditable='true']") && !t2.closest(".ggt-menu, .menu, .modal-container, .popover, .suggestion-container");
-    if (away) wrap.ggtRelease?.();
-  };
-  doc.addEventListener("focusin", onFocus, true);
-  wrap.ggtRelease = () => {
-    wrap.ggtRelease = null;
-    doc.removeEventListener("focusin", onFocus, true);
-    if (!theirs) editor.removeHighlights?.(HOLD);
-  };
-}
-function docLines(doc) {
-  const out = [];
-  for (let i = 1; i <= doc.lines; i++) out.push(doc.line(i).text);
-  return out;
-}
-var TableWidget = class extends import_view4.WidgetType {
-  constructor(table, source, factory, depth = 0, quote = 0, lastHeight = -1, callout = false) {
-    super();
-    this.table = table;
-    this.source = source;
-    this.factory = factory;
-    this.depth = depth;
-    this.quote = quote;
-    this.lastHeight = lastHeight;
-    this.callout = callout;
-    this.editor = null;
-    /** 画出来的元素（toDOM 新建或 updateDOM 沿用的那个） */
-    this.dom = null;
-  }
-  eq(other) {
-    return other.source === this.source && other.depth === this.depth && other.quote === this.quote && other.callout === this.callout;
-  }
-  toDOM(view) {
-    const wrap = document.createElement("div");
-    wrap.className = "ggt-lp";
-    this.dom = wrap;
-    this.place(wrap);
-    wrap.addEventListener("pointerdown", closeMenus, true);
-    for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "click", "dblclick", "contextmenu", "keydown", "keyup", "keypress", "beforeinput", "input", "compositionstart", "compositionupdate", "compositionend", "focusin", "focusout", "paste", "copy", "cut", "dragstart", "drop"]) {
-      wrap.addEventListener(type, (ev) => ev.stopPropagation());
-    }
-    wrap.addEventListener("focusin", () => holdCallout(view, wrap));
-    const owner = new import_obsidian6.Component();
-    owner.load();
-    wrap.ggtOwner = owner;
-    const editor = new TableEditor(wrap, this.table, this.factory.host(view.state.field(import_obsidian6.editorInfoField, false)?.file?.path ?? "", owner, {
-      onChange: (next) => writeBack(view, wrap, next),
-      undo: () => historyKeepingPlace(view, wrap, import_commands2.undo),
-      redo: () => historyKeepingPlace(view, wrap, import_commands2.redo),
-      onLeave: (where) => leave(view, wrap, where),
-      onDeleteTable: () => removeTable(view, wrap),
-      indentTable: (dir) => indentAt(view, wrap, dir),
-      canIndentTable: (dir) => {
-        const at = blockAt(view, wrap);
-        return !!at && canIndent(docLines(view.state.doc), at.block, dir);
-      },
-      captions: () => {
-        const at = blockAt(view, wrap);
-        if (!at || !canCaption(at.block)) return null;
-        const c = captionLines(docLines(view.state.doc), at.block);
-        return { title: c.title !== null, note: c.note !== null };
-      },
-      setCaption: (kind, on, text) => captionAt(view, wrap, kind, on, text)
-    }));
-    this.factory.style(editor.root);
-    wrap.ggtCleanup = this.factory.attach(editor);
-    this.editor = editor;
-    wrap.ggtEditor = editor;
-    return wrap;
-  }
-  /** 内容变了但还是这张表：沿用原来的编辑器，只换数据（不丢焦点、不闪） */
-  updateDOM(dom) {
-    const editor = dom.ggtEditor;
-    if (!editor) return false;
-    this.place(dom);
-    editor.update(this.table);
-    this.editor = editor;
-    this.dom = dom;
-    return true;
-  }
-  /** 列表里的往右挪，引用里的画竖线 */
-  place(dom) {
-    dom.classList.toggle("is-in-list", this.depth > 0);
-    if (this.depth) dom.style.setProperty("--ggt-depth", String(this.depth));
-    else dom.style.removeProperty("--ggt-depth");
-    dom.classList.toggle("is-in-quote", this.quote > 0);
-    dom.querySelectorAll(":scope > .ggt-quote-bar").forEach((x) => x.remove());
-    for (let i = 0; i < this.quote; i++) {
-      const bar = dom.createDiv({ cls: "ggt-quote-bar", prepend: true });
-      bar.style.setProperty("--ggt-bar", String(i));
-    }
-    if (this.quote) dom.style.setProperty("--ggt-quote", String(this.quote));
-    else dom.style.removeProperty("--ggt-quote");
-    dom.ggtCallout = this.callout;
-  }
-  destroy(dom) {
-    const d = dom;
-    const release = d.ggtRelease;
-    if (release) window.setTimeout(release, 0);
-    d.ggtCleanup?.();
-    d.ggtEditor?.destroy();
-    d.ggtOwner?.unload();
-  }
-  ignoreEvent() {
-    return true;
-  }
-  /** 现在画出来多高；还没画、已经拿下来的话用改动前量到的 */
-  measuredHeight() {
-    const h = this.dom?.isConnected ? this.dom.offsetHeight : 0;
-    return h > 0 ? h : this.lastHeight;
-  }
-  /**
-   * 编辑器按这个高度先排版，量到真实高度前都用它。改格子、勾选时表格会换成新的部件：只按行数估，多行格子的大表格会估得矮很多，
-   * 这时再来一次更新，编辑器按估矮的高度找滚动锚点，就锚到了表格下面的行，量完把那一行挪回原处，画面一下跳到笔记底部
-   * （群友反馈：表格在笔记最后、底下有反向链接时，改字、点勾选后跳到底部）。所以沿用改动前量到的高度
-   */
-  get estimatedHeight() {
-    return this.lastHeight > 0 ? this.lastHeight : 38 * this.table.cells.length + 40;
-  }
-};
-var revealEffect = import_state4.StateEffect.define();
-var rowEffect = import_state4.StateEffect.define();
-function scrollRowIntoView(view, tableFrom, r) {
-  let node = null;
-  try {
-    node = view.domAtPos(tableFrom + 1).node;
-  } catch {
-    return false;
-  }
-  const el = node.instanceOf(HTMLElement) ? node : node.parentElement;
-  const wrap = el?.closest(".ggt-lp") ?? el?.querySelector(".ggt-lp") ?? null;
-  const cell = wrap?.querySelector(`.ggt-cell[data-r="${r}"]`) ?? wrap?.querySelector(".ggt-cell");
-  if (!cell) return false;
-  const box = view.scrollDOM.getBoundingClientRect();
-  const c = cell.getBoundingClientRect();
-  const head = r > 0 ? wrap?.querySelector("thead")?.getBoundingClientRect().height ?? 0 : 0;
-  if (c.top < box.top + head) view.scrollDOM.scrollTop -= box.top + head - c.top + 8;
-  else if (c.bottom > box.bottom) view.scrollDOM.scrollTop += c.bottom - box.bottom + 8;
-  return true;
-}
-function cellOfRange(doc, tableFrom, from, to) {
-  const first = doc.lineAt(tableFrom).number;
-  const line = doc.lineAt(from);
-  if (to > line.to) return null;
-  const idx = line.number - first;
-  if (idx === 1) return null;
-  const r = idx === 0 ? 0 : idx - 1;
-  const t2 = line.text;
-  const off = from - line.from;
-  const lead = linePrefix(t2).length;
-  let pipes = 0;
-  let cellStart = lead;
-  for (let i = lead; i < off; i++) {
-    if (t2[i] === "\\") {
-      i++;
-      continue;
-    }
-    if (t2[i] === "|") {
-      pipes++;
-      cellStart = i + 1;
-    }
-  }
-  for (let i = off; i < to - line.from; i++) if (t2[i] === "|" && t2[i - 1] !== "\\") return null;
-  const c = t2.startsWith("|", lead) ? pipes - 1 : pipes;
-  if (c < 0) return null;
-  const text = doc.sliceString(from, to);
-  const before = t2.slice(cellStart, off);
-  let k = 0;
-  for (let i = before.indexOf(text); i >= 0; i = before.indexOf(text, i + text.length)) k++;
-  return { r, c, text, k };
-}
-function findBarOpen(view) {
-  const box = view.dom.closest(".workspace-leaf-content")?.querySelector(".document-search-container");
-  return !!box && box.offsetParent !== null;
-}
-function findBarMatch(view, tables) {
-  if (!tables || tables.size === 0) return null;
-  const want = findBarOpen(view) ? ["obsidian-search-match-highlight", "is-flashing"] : ["is-flashing"];
-  const sources = view.state.facet(import_view4.EditorView.decorations).map((d) => typeof d === "function" ? d(view) : d);
-  let out = null;
-  tables.between(0, view.state.doc.length, (tFrom, tTo, value) => {
-    if (!value.spec.widget) return void 0;
-    for (const set of sources) {
-      set.between(tFrom, tTo, (from, to, d) => {
-        const cls = d.spec.class ?? "";
-        if (from >= tFrom && to <= tTo && to > from && want.some((w) => cls.split(/\s+/).includes(w))) {
-          out = { tableFrom: tFrom, from, to };
-          return false;
-        }
-        return void 0;
-      });
-      if (out) return false;
-    }
-    return void 0;
-  });
-  return out;
-}
-function noteTableWrite(view, kind, changes) {
-  const d = diagRef.diag;
-  if (!d?.on) return;
-  d.log("table-write", { file: view.state.field(import_obsidian6.editorInfoField, false)?.file?.path, kind, changes, len: view.state.doc.length });
-}
-function writeDoc(view, spec) {
-  const info = view.state.field(import_obsidian6.editorInfoField, false);
-  const native = info?.editor?.editorComponent;
-  if (native?.tableCell) {
-    try {
-      native.destroyTableCell?.();
-    } catch (e) {
-      console.error("gogoga-table: close native table cell failed", e);
-    }
-  }
-  view.dispatch(native?.tableCell ? { ...spec, filter: false } : spec);
-}
-function blockAt(view, dom) {
-  let pos;
-  try {
-    pos = view.posAtDOM(dom);
-  } catch {
-    return null;
-  }
-  const doc = view.state.doc;
-  const line = doc.lineAt(Math.min(pos, doc.length)).number - 1;
-  const block = findTables(docLines(doc), { quotes: true }).find((b) => b.start <= line && line < b.end);
-  if (!block) return null;
-  const from = doc.line(block.start + 1).from;
-  const to = doc.line(block.stop).to;
-  return { block, from, to };
-}
-function writeBack(view, dom, table) {
-  const at = blockAt(view, dom);
-  if (!at) return;
-  const text = writeBlock(table, at.block).join("\n");
-  const old = view.state.sliceDoc(at.from, at.to);
-  if (old === text) return;
-  cursorBesideTable(view, at);
-  const changes = diffText(old, text, at.from);
-  writeDoc(view, { changes, userEvent: "input.table" });
-  noteTableWrite(view, "cell", changes.length);
-}
-function stayInCallout(doc, tableFrom, pos, callout) {
-  if (!callout || tableFrom === 0) return null;
-  const depth = (l) => linePrefix(l).split(">").length - 1;
-  const below = pos <= doc.length ? doc.lineAt(pos).text : "";
-  return depth(below) < depth(doc.lineAt(tableFrom).text) ? tableFrom - 1 : null;
-}
-function besideTable(doc, tableFrom, pos) {
-  const line = doc.lineAt(pos);
-  if (!linePrefix(doc.lineAt(tableFrom).text).includes(">")) return line.from;
-  const p = linePrefix(line.text);
-  return p.includes(">") ? line.from + p.length : line.from;
-}
-function cursorBesideTable(view, at) {
-  const doc = view.state.doc;
-  const head = view.state.selection.main.head;
-  if (view.state.selection.ranges.length === 1 && head >= at.from - 1 && head <= at.to + 1) return;
-  const below = at.to < doc.length ? besideTable(doc, at.from, at.to + 1) : at.from > 0 ? at.from - 1 : -1;
-  const pos = below >= 0 ? stayInCallout(doc, at.from, below, !!at.block?.callout) ?? below : -1;
-  if (pos < 0) return;
-  view.dispatch({ selection: { anchor: pos }, annotations: import_state4.Transaction.addToHistory.of(false) });
-}
-function historyKeepingPlace(view, dom, cmd) {
-  const snap = typeof view.scrollSnapshot === "function" ? view.scrollSnapshot() : null;
-  if (!cmd(view) || !snap) return;
-  const at = blockAt(view, dom);
-  const head = view.state.selection.main.head;
-  if (at && head >= at.from - 1 && head <= at.to + 1) view.dispatch({ effects: snap });
-}
-function indentAt(view, dom, dir) {
-  const at = blockAt(view, dom);
-  if (!at) return;
-  const doc = view.state.doc;
-  const next = indentTable(docLines(doc), at.block, dir);
-  if (!next) return;
-  cursorBesideTable(view, at);
-  const changes = diffText(doc.toString(), next.join("\n"));
-  writeDoc(view, { changes, userEvent: "input.table" });
-  noteTableWrite(view, dir > 0 ? "indent" : "outdent", changes.length);
-}
-function captionAt(view, dom, kind, on, text) {
-  const at = blockAt(view, dom);
-  if (!at) return;
-  const doc = view.state.doc;
-  const next = setCaption(docLines(doc), at.block, kind, on, text);
-  if (!next) return;
-  const newText = next.lines.join("\n");
-  const changes = diffText(doc.toString(), newText);
-  let selection;
-  if (next.select !== null) {
-    let off = 0;
-    for (let i = 0; i < next.select; i++) off += next.lines[i].length + 1;
-    selection = { anchor: off, head: off + next.lines[next.select].length };
-  } else cursorBesideTable(view, at);
-  writeDoc(view, { changes, selection, scrollIntoView: !!selection, userEvent: "input.table" });
-  noteTableWrite(view, `caption-${kind}-${on ? "on" : "off"}`, changes.length);
-  if (selection) view.focus();
-}
-function syncCaptions(tr) {
-  if (!tr.docChanged || tr.isUserEvent("input.table") || tr.isUserEvent("delete.table")) return tr;
-  const old = tr.startState.doc;
-  const lines = docLines(old);
-  const touches = (from, to) => {
-    let hit = false;
-    tr.changes.iterChangedRanges((fa, ta) => {
-      if (fa <= to && ta >= from) hit = true;
-    });
-    return hit;
-  };
-  const extra = [];
-  for (const b of findTables(lines)) {
-    if (!b.meta || b.metaLine === null || b.meta.title === void 0 && b.meta.note === void 0) continue;
-    const cap = captionLines(lines, b);
-    const meta = { ...b.meta };
-    let changed = false;
-    for (const kind of ["title", "note"]) {
-      const at = cap[kind];
-      if (at === null) continue;
-      const l = old.line(at + 1);
-      let lTo = l.to;
-      if (kind === "note") {
-        lTo = old.line(cap.noteEnd + 1).to;
-        if (cap.noteEnd + 2 <= old.lines && old.line(cap.noteEnd + 2).text.trim() === "") lTo = old.line(cap.noteEnd + 2).to;
-      }
-      if (!touches(l.from, lTo)) continue;
-      const nl = tr.newDoc.lineAt(tr.changes.mapPos(l.from, -1));
-      const last = tr.newDoc.lineAt(tr.changes.mapPos(lTo, 1)).number;
-      let h;
-      if (kind === "title") {
-        if (last !== nl.number) continue;
-        h = capHash(nl.text);
-      } else {
-        const ls = [nl.text];
-        for (let n = nl.number + 1; n <= last; n++) {
-          const t2 = tr.newDoc.line(n).text;
-          if (t2.trim() === "") break;
-          ls.push(t2);
-        }
-        h = capHashLines(ls);
-      }
-      if (h !== meta[kind]) {
-        meta[kind] = h;
-        changed = true;
-      }
-    }
-    if (!changed) continue;
-    const ml = old.line(b.metaLine + 1);
-    if (touches(ml.from, ml.to)) continue;
-    extra.push({ from: tr.changes.mapPos(ml.from, 1), to: tr.changes.mapPos(ml.to, -1), insert: metaLine(meta) });
-  }
-  return extra.length ? [tr, { changes: extra, sequential: true }] : tr;
-}
-function emptyBeside(block, line) {
-  return block.quote ? blankLine(line) && line.includes(">") : line.trim() === "";
-}
-function removeTable(view, dom) {
-  const at = blockAt(view, dom);
-  if (!at) return;
-  const doc = view.state.doc;
-  let from = at.from;
-  let to = at.to;
-  if (to < doc.length) to += 1;
-  else if (from > 0) from -= 1;
-  const before = from > 0 ? doc.lineAt(from - 1) : null;
-  const after = to < doc.length ? doc.lineAt(to) : null;
-  if (before && after && emptyBeside(at.block, before.text) && emptyBeside(at.block, after.text)) to = Math.min(doc.length, after.to + 1);
-  writeDoc(view, { changes: { from, to, insert: "" }, selection: { anchor: from }, userEvent: "delete.table" });
-  noteTableWrite(view, "remove", 1);
-  view.focus();
-}
-function leave(view, dom, where) {
-  const at = blockAt(view, dom);
-  if (!at) return;
-  const doc = view.state.doc;
-  const pos = where === "above" ? Math.max(0, at.from - 1) : Math.min(doc.length, at.to + 1);
-  const stay = where === "escape" ? stayInCallout(doc, at.from, pos, !!at.block.callout) : null;
-  const anchor = stay ?? (where === "above" || at.block.quote && at.to < doc.length ? besideTable(doc, at.from, pos) : pos);
-  view.dispatch({ selection: { anchor }, scrollIntoView: true });
-  view.focus();
-}
-function depthOf(indent) {
-  let w = 0;
-  for (const ch of indent) w += ch === "	" ? 4 : 1;
-  return Math.round(w / 4);
-}
-function build2(state, factory, prev) {
-  if (!factory.enabled() || !state.field(import_obsidian6.editorLivePreviewField, false)) return import_view4.Decoration.none;
-  const doc = state.doc;
-  const lines = docLines(doc);
-  const builder = new import_state4.RangeSetBuilder();
-  for (const b of findTables(lines, { quotes: true })) {
-    const table = blockTable(lines, b);
-    if (!table) continue;
-    const from = doc.line(b.start + 1).from;
-    const to = doc.line(b.end).to;
-    const source = lines.slice(b.start, b.stop).join("\n");
-    let lastHeight = -1;
-    prev?.between(from, to, (_f, _t, value) => {
-      const w = value.spec.widget;
-      if (w instanceof TableWidget) {
-        lastHeight = w.measuredHeight();
-        return false;
-      }
-      return void 0;
-    });
-    const cap = canCaption(b) ? captionLines(lines, b) : { title: null, note: null, noteEnd: null };
-    if (cap.title !== null) builder.add(doc.line(cap.title + 1).from, doc.line(cap.title + 1).from, import_view4.Decoration.line({ class: "ggt-cap-title" }));
-    builder.add(from, to, import_view4.Decoration.replace({ block: true, widget: new TableWidget(table, source, factory, depthOf(/^[ \t]*/.exec(b.indent)[0]), b.quote, lastHeight, !!b.callout) }));
-    if (b.metaLine !== null) {
-      const m = doc.line(b.metaLine + 1);
-      builder.add(m.from, m.to, import_view4.Decoration.replace({ block: true }));
-    }
-    if (cap.note !== null) for (let n = cap.note; n <= cap.noteEnd; n++) builder.add(doc.line(n + 1).from, doc.line(n + 1).from, import_view4.Decoration.line({ class: "ggt-cap-note" }));
-  }
-  return builder.finish();
-}
-function livePreviewTables(factory) {
-  const field = import_state4.StateField.define({
-    create: (state) => build2(state, factory),
-    update(deco, tr) {
-      const lpChanged = tr.startState.field(import_obsidian6.editorLivePreviewField, false) !== tr.state.field(import_obsidian6.editorLivePreviewField, false);
-      if (tr.docChanged || lpChanged) return build2(tr.state, factory, lpChanged ? void 0 : deco.map(tr.changes));
-      return deco;
-    },
-    provide: (f) => import_state4.Prec.highest(import_view4.EditorView.decorations.from(f))
-  });
-  const keepCursorOut = import_state4.Prec.highest(
-    import_state4.EditorState.transactionFilter.of((tr) => {
-      if (!tr.selection && !tr.docChanged) return tr;
-      const deco = tr.state.field(field, false);
-      if (!deco || deco.size === 0) return tr;
-      const doc = tr.state.doc;
-      let moved = false;
-      let append = false;
-      const pointer = !tr.docChanged && tr.isUserEvent("select.pointer");
-      let reveal = null;
-      const main = tr.state.selection.main;
-      if (!tr.docChanged && !main.empty && !tr.annotation(import_state4.Transaction.userEvent)) {
-        deco.between(main.from, main.from, (from, to, value) => {
-          if (value.spec.widget && main.from >= from && main.to <= to) {
-            reveal = { tableFrom: from, from: main.from, to: main.to };
-            return false;
-          }
-          return void 0;
-        });
-      }
-      const ranges = tr.state.selection.ranges.map((r) => {
-        let head = r.head;
-        let anchor = r.anchor;
-        const out = (pos) => {
-          let res = pos;
-          let back = false;
-          let callout = false;
-          for (let guard = 0; guard < 8; guard++) {
-            let hit = null;
-            deco.between(res, res, (from, to, value) => {
-              if (res >= from && res <= to) {
-                const w = value.spec.widget;
-                hit = { from, to, callout: w instanceof TableWidget && w.callout };
-                return false;
-              }
-              return void 0;
-            });
-            if (!hit) break;
-            const h = hit;
-            moved = true;
-            callout || (callout = h.callout);
-            const inside = !back && h.to < doc.length ? stayInCallout(doc, h.from, h.to + 1, callout) : null;
-            if (inside !== null) {
-              back = true;
-              res = inside;
-            } else if (!back && h.to < doc.length) res = besideTable(doc, h.from, h.to + 1);
-            else {
-              if (!back && pointer && r.empty && pos >= h.from && !callout) {
-                append = true;
-                return doc.length + 1;
-              }
-              back = true;
-              if (h.from === 0) return 0;
-              res = h.from - 1;
-            }
-          }
-          return res;
-        };
-        head = out(head);
-        anchor = r.empty ? head : out(anchor);
-        return import_state4.EditorSelection.range(anchor, head);
-      });
-      if (!moved) return tr;
-      const scroll = [];
-      if (append || tr.scrollIntoView) {
-        deco.between(main.head, main.head, (from, to, value) => {
-          if (value.spec.widget && main.head >= from && main.head <= to) {
-            scroll.push(rowEffect.of({ tableFrom: from, pos: main.head }));
-            return false;
-          }
-          return void 0;
-        });
-      }
-      if (append) {
-        return {
-          changes: { from: doc.length, insert: "\n" },
-          selection: import_state4.EditorSelection.create(ranges, tr.state.selection.mainIndex),
-          effects: [...tr.effects, ...scroll],
-          annotations: [import_state4.Transaction.userEvent.of("input.table")]
-        };
-      }
-      return {
-        changes: tr.changes,
-        selection: import_state4.EditorSelection.create(ranges, tr.state.selection.mainIndex),
-        effects: reveal ? [...tr.effects, revealEffect.of(reveal), ...scroll] : [...tr.effects, ...scroll],
-        annotations: tr.annotation(import_state4.Transaction.userEvent) ? [import_state4.Transaction.userEvent.of(tr.annotation(import_state4.Transaction.userEvent))] : []
-      };
-    })
-  );
-  const blockReformat = import_state4.Prec.highest(
-    import_state4.EditorState.transactionFilter.of((tr) => {
-      if (!tr.docChanged || tr.isUserEvent("input.table") || tr.isUserEvent("undo") || tr.isUserEvent("redo")) return tr;
-      const deco = tr.startState.field(field, false);
-      if (!deco || deco.size === 0) return tr;
-      const oldDoc = tr.startState.doc;
-      const newDoc = tr.newDoc;
-      let reformat = false;
-      let other = false;
-      tr.changes.iterChangedRanges((fromA, toA) => {
-        let inTable = false;
-        deco.between(fromA, toA, (from, to, value) => {
-          if (!(value.spec.widget instanceof TableWidget)) return;
-          if (toA < from || fromA > to) return;
-          inTable = true;
-          if (fromA < from || toA > to) {
-            other = true;
-            return;
-          }
-          const before = parseAt(oldDoc, from, to);
-          const nf = tr.changes.mapPos(from, -1);
-          const nt = tr.changes.mapPos(to, 1);
-          const after = parseAt(newDoc, nf, nt);
-          if (before && after && before.prefix === after.prefix && sameTable(before.table, after.table)) reformat = true;
-          else other = true;
-        });
-        if (!inTable) other = true;
-      });
-      if (reformat && !other) return [];
-      return tr;
-    })
-  );
-  let shown2 = "";
-  let fromBar = false;
-  clearSearchMark();
-  const revealListener = import_view4.EditorView.updateListener.of((u) => {
-    let hit = null;
-    for (const tr of u.transactions) for (const e of tr.effects) if (e.is(revealEffect)) hit = e.value;
-    const bar = findBarOpen(u.view);
-    if (!hit) hit = findBarMatch(u.view, u.state.field(field, false));
-    if (!hit) {
-      if (shown2 && (u.selectionSet || u.docChanged || bar || fromBar)) {
-        shown2 = "";
-        clearSearchMark();
-      }
-      return;
-    }
-    const key = `${hit.from}:${hit.to}`;
-    if (key === shown2 && !u.docChanged) return;
-    shown2 = key;
-    fromBar = bar;
-    const where = cellOfRange(u.state.doc, hit.tableFrom, hit.from, hit.to);
-    if (!where) return;
-    const view = u.view;
-    const at = hit.tableFrom;
-    view.dom.win.requestAnimationFrame(() => {
-      let node = null;
-      try {
-        node = view.domAtPos(at + 1).node;
-      } catch {
-        return;
-      }
-      const el = node.instanceOf(HTMLElement) ? node : node.parentElement;
-      const wrap = el?.closest(".ggt-lp") ?? el?.querySelector(".ggt-lp") ?? null;
-      wrap?.ggtEditor?.showMatch(where.r, where.c, where.text, where.k);
-    });
-  });
-  const rowListener = import_view4.EditorView.updateListener.of((u) => {
-    let hit = null;
-    for (const tr of u.transactions) for (const e of tr.effects) if (e.is(rowEffect)) hit = e.value;
-    if (!hit) return;
-    const { tableFrom, pos } = hit;
-    const doc = u.state.doc;
-    const idx = doc.lineAt(pos).number - doc.lineAt(tableFrom).number;
-    const r = idx <= 1 ? 0 : idx - 1;
-    const view = u.view;
-    view.dom.win.requestAnimationFrame(() => {
-      if (scrollRowIntoView(view, tableFrom, r)) return;
-      view.dispatch({ effects: import_view4.EditorView.scrollIntoView(tableFrom, { y: "start" }) });
-      view.dom.win.requestAnimationFrame(() => view.dom.win.requestAnimationFrame(() => scrollRowIntoView(view, tableFrom, r)));
-    });
-  });
-  const nativeCellListener = import_view4.EditorView.updateListener.of((u) => {
-    const deco = u.state.field(field, false);
-    if (!deco || deco.size === 0) return;
-    const native = u.state.field(import_obsidian6.editorInfoField, false)?.editor?.editorComponent;
-    if (!native?.tableCell) return;
-    const view = u.view;
-    queueMicrotask(() => {
-      if (!native.tableCell || view.dom.querySelector(".cm-table-widget")) return;
-      try {
-        native.destroyTableCell?.();
-      } catch (e) {
-        console.error("gogoga-table: close native table cell failed", e);
-      }
-    });
-  });
-  const captionSync = import_state4.EditorState.transactionFilter.of((tr) => factory.enabled() ? syncCaptions(tr) : tr);
-  const capAlign = import_view4.EditorView.updateListener.of((u) => {
-    if (factory.enabled() && (u.docChanged || u.geometryChanged || u.viewportChanged)) queueAlign(u.view.contentDOM);
-  });
-  return [field, keepCursorOut, blockReformat, revealListener, rowListener, nativeCellListener, captionSync, capInsetField, capAlign];
-}
-function parseAt(doc, from, to) {
-  const a = doc.lineAt(Math.max(0, Math.min(from, doc.length))).number;
-  const b = doc.lineAt(Math.max(0, Math.min(to, doc.length))).number;
-  const lines = [];
-  const prefixes = [];
-  for (let i = a; i <= b; i++) {
-    const text = doc.line(i).text;
-    const prefix = linePrefix(text);
-    prefixes.push(prefix);
-    lines.push(text.slice(prefix.length));
-  }
-  const table = parseTable(lines, null);
-  return table && { table, prefix: prefixes.join("\n") };
-}
-
 // src/obsidian/reading.ts
-var import_obsidian7 = require("obsidian");
-var TableChild = class extends import_obsidian7.MarkdownRenderChild {
+var import_obsidian8 = require("obsidian");
+var TableChild = class extends import_obsidian8.MarkdownRenderChild {
   constructor() {
     super(...arguments);
     this.editor = null;
@@ -13727,15 +14144,15 @@ async function sectionText(app, ctx, text) {
   if (text) return text;
   let found = "";
   app.workspace.iterateAllLeaves((leaf) => {
-    if (!found && leaf.view instanceof import_obsidian7.MarkdownView && leaf.view.file?.path === ctx.sourcePath) found = leaf.view.data;
+    if (!found && leaf.view instanceof import_obsidian8.MarkdownView && leaf.view.file?.path === ctx.sourcePath) found = leaf.view.data;
   });
   if (found) return found;
   const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
-  return file instanceof import_obsidian7.TFile ? app.vault.cachedRead(file) : "";
+  return file instanceof import_obsidian8.TFile ? app.vault.cachedRead(file) : "";
 }
 async function embedSource(app, ctx, lines, blocks) {
   const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
-  if (!(file instanceof import_obsidian7.TFile)) return null;
+  if (!(file instanceof import_obsidian8.TFile)) return null;
   const sections = app.metadataCache.getFileCache(file)?.sections;
   const last = sections?.length ? sections[sections.length - 1].position.end.line : -1;
   if (last < lines.length) return null;
@@ -13781,7 +14198,7 @@ function domSize(tableEl) {
 }
 async function exportProcessor(app, factory, el, ctx, strict = false) {
   const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
-  if (!(file instanceof import_obsidian7.TFile)) return;
+  if (!(file instanceof import_obsidian8.TFile)) return;
   const tables = Array.from(el.querySelectorAll("table")).filter((t2) => !t2.closest(`blockquote, .callout, ${OTHERS}`));
   if (!el.querySelector("table")) return;
   const lines = (await app.vault.cachedRead(file)).split("\n");
@@ -13810,10 +14227,12 @@ async function exportProcessor(app, factory, el, ctx, strict = false) {
     }
     bi = hit + 1;
     if (caps) markExportCaption(el, tableEl, lines, blocks[hit]);
-    pairs2.push([tableEl, table]);
+    pairs2.push([tableEl, table, blocks[hit].start]);
   }
-  for (const [tableEl, block] of quoted) pairs2.push([tableEl, blockTable(lines, block)]);
-  for (const [tableEl, table] of pairs2) {
+  for (const [tableEl, block] of quoted) pairs2.push([tableEl, blockTable(lines, block), block.start]);
+  const docId = ctx.docId;
+  let fnIdx = null;
+  for (const [tableEl, table, start] of pairs2) {
     const holder = createDiv({ cls: "ggt-reading" });
     tableEl.replaceWith(holder);
     const child = new TableChild(holder);
@@ -13824,7 +14243,8 @@ async function exportProcessor(app, factory, el, ctx, strict = false) {
     }, readonly: true });
     if (host.renderMarkdown) {
       host.renderMarkdown = (cell, md) => {
-        const p = import_obsidian7.MarkdownRenderer.render(app, withFootnotes(app, ctx.sourcePath, md), cell, ctx.sourcePath, child);
+        let p = import_obsidian8.MarkdownRenderer.render(app, withFootnotes(app, ctx.sourcePath, md), cell, ctx.sourcePath, child);
+        if (docId && hasFootnote(md)) p = p.then(() => anchorFootnotes(holder, fnIdx ?? (fnIdx = footnoteIndex(lines.join("\n"))), start, docId));
         local.push(p);
         promises?.push(p);
         return p;
@@ -13943,7 +14363,7 @@ function liveCallout(app, factory, sec, ctx) {
   const box = sec.closest(".cm-callout");
   let view = null;
   app.workspace.iterateAllLeaves((leaf) => {
-    const cm = leaf.view instanceof import_obsidian7.MarkdownView ? leaf.view.editor.cm : void 0;
+    const cm = leaf.view instanceof import_obsidian8.MarkdownView ? leaf.view.editor.cm : void 0;
     if (box && cm?.contentDOM.contains(box)) view = cm;
   });
   const ev = view;
@@ -13997,7 +14417,7 @@ function offPageHost(el) {
 var BG_ALPHA = { gray: 0.07, red: 0.14, orange: 0.15, yellow: 0.18, green: 0.14, blue: 0.13, purple: 0.13 };
 async function patchOffPage(app, host, ctx) {
   const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
-  if (!(file instanceof import_obsidian7.TFile)) return;
+  if (!(file instanceof import_obsidian8.TFile)) return;
   const tables = Array.from(host.querySelectorAll("table")).filter(
     (t2) => !t2.closest(`blockquote, .callout, ${OTHERS}`) && !t2.dataset.ggtPatched
   );
@@ -14085,6 +14505,28 @@ function refreshAbove(el, lines, lineStart, lineEnd) {
   };
   run(10);
 }
+function anchored(host, holder, lines, start, ctx) {
+  const docId = ctx.docId;
+  const render = host.renderMarkdown?.bind(host);
+  if (!docId || !render) return host;
+  let idx = null;
+  let queued = false;
+  const run = () => {
+    queued = false;
+    anchorFootnotes(holder, idx ?? (idx = footnoteIndex(lines.join("\n"))), start, docId);
+  };
+  host.renderMarkdown = (cell, md) => {
+    const p = render(cell, md);
+    if (hasFootnote(md))
+      void Promise.resolve(p).then(() => {
+        if (queued) return;
+        queued = true;
+        queueMicrotask(run);
+      });
+    return p;
+  };
+  return host;
+}
 function readingProcessor(app, factory) {
   return async (el, ctx) => {
     if (!factory.enabled()) return;
@@ -14148,12 +14590,12 @@ function readingProcessor(app, factory) {
       markWrap(child, holder);
       child.extra = holder.ggtSplit ?? [];
       ctx.addChild(child);
-      const editor = new TableEditor(holder, table, factory.host(ctx.sourcePath, child, {
+      const editor = new TableEditor(holder, table, anchored(factory.host(ctx.sourcePath, child, {
         // 设置「阅读视图里表格只读」（默认开）：和 Obsidian 的阅读视图一致，点格子不进编辑、没有手柄和加号
         readonly: factory.readingReadonly(),
         onChange: (next, prev) => {
           const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
-          if (!(file instanceof import_obsidian7.TFile)) return;
+          if (!(file instanceof import_obsidian8.TFile)) return;
           const near = embed ? block.start : ctx.getSectionInfo(el)?.lineStart ?? block.start;
           let written = false;
           void app.vault.process(file, (data) => {
@@ -14176,7 +14618,7 @@ function readingProcessor(app, factory) {
         // 往里缩 / 移出列表：按现在显示的这张在文件里找到，算出新文件
         indentTable: (dir) => {
           const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
-          if (!(file instanceof import_obsidian7.TFile)) return;
+          if (!(file instanceof import_obsidian8.TFile)) return;
           const near = embed ? block.start : ctx.getSectionInfo(el)?.lineStart ?? block.start;
           const base = editor.getTable();
           void app.vault.process(file, (data) => {
@@ -14190,7 +14632,7 @@ function readingProcessor(app, factory) {
         // 删除整张表：按现在显示的这张在文件里找到，连同注释删掉；前后都是空行时多删一个
         onDeleteTable: () => {
           const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
-          if (!(file instanceof import_obsidian7.TFile)) return;
+          if (!(file instanceof import_obsidian8.TFile)) return;
           const near = embed ? block.start : ctx.getSectionInfo(el)?.lineStart ?? block.start;
           const base = editor.getTable();
           void app.vault.process(file, (data) => {
@@ -14204,7 +14646,7 @@ function readingProcessor(app, factory) {
             return all.join("\n");
           });
         }
-      }));
+      }), holder, lines, block.start, ctx));
       child.editor = editor;
       mounted.set(holder, editor);
       factory.style(editor.root);
@@ -14214,7 +14656,7 @@ function readingProcessor(app, factory) {
 }
 
 // src/core/diag-host.ts
-var import_obsidian8 = require("obsidian");
+var import_obsidian9 = require("obsidian");
 
 // src/core/diag.ts
 var DIAG_DEFAULTS = { blackbox: true, detailedUntil: 0, saveContent: true, notify: true };
@@ -14537,7 +14979,7 @@ var Diag = class {
 };
 
 // src/core/diag-host.ts
-var zh2 = () => (0, import_obsidian8.getLanguage)().toLowerCase().startsWith("zh");
+var zh2 = () => (0, import_obsidian9.getLanguage)().toLowerCase().startsWith("zh");
 var L = (c, e) => zh2() ? c : e;
 var REASON = {
   empty: ["\u53D8\u6210\u4E86\u7A7A\u7684", "became empty"],
@@ -14555,7 +14997,7 @@ function peerDiags(app, self) {
   return out;
 }
 function createDiag(app, plugin, src) {
-  if (!import_obsidian8.Platform.isDesktopApp) return null;
+  if (!import_obsidian9.Platform.isDesktopApp) return null;
   const basePath = app.vault.adapter.basePath ?? app.vault.getName();
   const key = `${app.vault.getName().replace(/[^\p{L}\p{N}_-]+/gu, "_").slice(0, 40)}-${hashText(basePath).slice(0, 6)}`;
   const env = () => {
@@ -14572,7 +15014,7 @@ function createDiag(app, plugin, src) {
     return {
       plugin: src,
       version: plugin.manifest.version,
-      obsidian: import_obsidian8.apiVersion,
+      obsidian: import_obsidian9.apiVersion,
       installer,
       platform: window.process?.platform,
       obsidianSync: !!sync?.enabled,
@@ -14626,7 +15068,7 @@ function incidentNotice(app, plugin, inc, before, diag) {
       ev.stopPropagation();
       diag.setConfig({ notify: false });
       notice?.hide();
-      new import_obsidian8.Notice(L("\u4EE5\u540E\u4E0D\u518D\u5F39\u51FA\u8FD9\u7C7B\u63D0\u793A\uFF0C\u526F\u672C\u7167\u6837\u4FDD\u5B58\u3002\u53EF\u4EE5\u5728\u8BBE\u7F6E\u7684\u300C\u8BCA\u65AD\u300D\u91CC\u91CD\u65B0\u6253\u5F00\u3002", "These notices won't show again; copies are still saved. You can turn them back on under Diagnostics in settings."), 8e3);
+      new import_obsidian9.Notice(L("\u4EE5\u540E\u4E0D\u518D\u5F39\u51FA\u8FD9\u7C7B\u63D0\u793A\uFF0C\u526F\u672C\u7167\u6837\u4FDD\u5B58\u3002\u53EF\u4EE5\u5728\u8BBE\u7F6E\u7684\u300C\u8BCA\u65AD\u300D\u91CC\u91CD\u65B0\u6253\u5F00\u3002", "These notices won't show again; copies are still saved. You can turn them back on under Diagnostics in settings."), 8e3);
     });
     const set = row.createEl("button", { text: L("\u8BCA\u65AD\u8BBE\u7F6E", "Diagnostics settings") });
     set.addEventListener("click", (ev) => {
@@ -14635,7 +15077,7 @@ function incidentNotice(app, plugin, inc, before, diag) {
       openDiagSettings(app, plugin);
     });
   });
-  notice = new import_obsidian8.Notice(frag, 0);
+  notice = new import_obsidian9.Notice(frag, 0);
 }
 function openDiagSettings(app, plugin) {
   const setting = app.setting;
@@ -14680,7 +15122,7 @@ function openFolder(dir) {
     const electron = req?.("electron");
     void electron?.shell?.openPath(dir);
   } catch {
-    new import_obsidian8.Notice(dir);
+    new import_obsidian9.Notice(dir);
   }
 }
 function watchMarkdown(app, plugin, diag, enabled) {
@@ -14704,7 +15146,7 @@ function watchMarkdown(app, plugin, diag, enabled) {
     for (const p of open) {
       if (last.has(p) || !inScope(p)) continue;
       const f = app.vault.getAbstractFileByPath(p);
-      if (!(f instanceof import_obsidian8.TFile)) continue;
+      if (!(f instanceof import_obsidian9.TFile)) continue;
       last.set(p, "");
       void app.vault.read(f).then((text) => {
         if (last.get(p) === "") last.set(p, text);
@@ -14729,7 +15171,7 @@ function watchMarkdown(app, plugin, diag, enabled) {
   );
   plugin.registerEvent(
     app.vault.on("modify", (f) => {
-      if (!(f instanceof import_obsidian8.TFile) || !enabled() || !diag.on) return;
+      if (!(f instanceof import_obsidian9.TFile) || !enabled() || !diag.on) return;
       const path = f.path;
       if (!inScope(path)) {
         last.delete(path);
@@ -14760,7 +15202,7 @@ function originOf(app, diag, path, text) {
   }
   return "external";
 }
-var ExportModal = class extends import_obsidian8.Modal {
+var ExportModal = class extends import_obsidian9.Modal {
   constructor(app, diag) {
     super(app);
     this.diag = diag;
@@ -14775,18 +15217,18 @@ var ExportModal = class extends import_obsidian8.Modal {
         "Bundles the diagnostics saved on this computer into one file (in the exports folder) to send to the developer. It contains plugin versions, the list of enabled plugins, read/write events and copies of notes that had a problem. You can open it to check before sending."
       )
     });
-    new import_obsidian8.Setting(this.contentEl).setName(L("\u5305\u542B\u7B14\u8BB0\u5185\u5BB9", "Include note content")).setDesc(L("\u51FA\u8FC7\u5F02\u5E38\u7684\u7B14\u8BB0\uFF0C\u53D8\u5316\u524D\u540E\u7684\u5168\u6587\u3002\u4E0D\u5E26\u7684\u8BDD\u53EA\u6709\u957F\u5EA6\u548C\u6458\u8981\uFF0C\u80FD\u770B\u51FA\u662F\u8C01\u6539\u7684\uFF0C\u4F46\u6CA1\u6CD5\u91CD\u653E\u3002", "Full text of affected notes before and after. Without it only lengths and hashes are included: enough to see who changed what, not to replay it.")).addToggle((t2) => t2.setValue(this.content).onChange((v) => this.content = v));
-    new import_obsidian8.Setting(this.contentEl).setName(L("\u9690\u85CF\u6587\u4EF6\u540D", "Hide file names")).setDesc(L("\u7B14\u8BB0\u8DEF\u5F84\u6362\u6210\u4E00\u4E32\u6458\u8981\u3002", "Replace note paths with hashes.")).addToggle((t2) => t2.setValue(this.hide).onChange((v) => this.hide = v));
-    new import_obsidian8.Setting(this.contentEl).addButton(
+    new import_obsidian9.Setting(this.contentEl).setName(L("\u5305\u542B\u7B14\u8BB0\u5185\u5BB9", "Include note content")).setDesc(L("\u51FA\u8FC7\u5F02\u5E38\u7684\u7B14\u8BB0\uFF0C\u53D8\u5316\u524D\u540E\u7684\u5168\u6587\u3002\u4E0D\u5E26\u7684\u8BDD\u53EA\u6709\u957F\u5EA6\u548C\u6458\u8981\uFF0C\u80FD\u770B\u51FA\u662F\u8C01\u6539\u7684\uFF0C\u4F46\u6CA1\u6CD5\u91CD\u653E\u3002", "Full text of affected notes before and after. Without it only lengths and hashes are included: enough to see who changed what, not to replay it.")).addToggle((t2) => t2.setValue(this.content).onChange((v) => this.content = v));
+    new import_obsidian9.Setting(this.contentEl).setName(L("\u9690\u85CF\u6587\u4EF6\u540D", "Hide file names")).setDesc(L("\u7B14\u8BB0\u8DEF\u5F84\u6362\u6210\u4E00\u4E32\u6458\u8981\u3002", "Replace note paths with hashes.")).addToggle((t2) => t2.setValue(this.hide).onChange((v) => this.hide = v));
+    new import_obsidian9.Setting(this.contentEl).addButton(
       (b) => b.setButtonText(L("\u5BFC\u51FA\u5E76\u6253\u5F00\u6587\u4EF6\u5939", "Export and open folder")).setCta().onClick(() => {
         const others = peerDiags(this.app, this.diag).flatMap((d) => d.events());
         const p = this.diag.exportBundle({ content: this.content, hideNames: this.hide }, others);
         this.close();
         if (!p) {
-          new import_obsidian8.Notice(L("\u5BFC\u51FA\u5931\u8D25", "Export failed"));
+          new import_obsidian9.Notice(L("\u5BFC\u51FA\u5931\u8D25", "Export failed"));
           return;
         }
-        new import_obsidian8.Notice(L(`\u5DF2\u5BFC\u51FA\uFF1A${p}`, `Exported: ${p}`), 8e3);
+        new import_obsidian9.Notice(L(`\u5DF2\u5BFC\u51FA\uFF1A${p}`, `Exported: ${p}`), 8e3);
         openFolder(p.replace(/[\\/][^\\/]+$/, ""));
       })
     );
@@ -14801,7 +15243,7 @@ function diagSettingDefinitions(app, diag) {
 }
 function renderDiagSettings(app, diag, el) {
   if (!diag) return;
-  for (const r of diagRows(app, diag)) r.render(new import_obsidian8.Setting(el).setName(r.name).setDesc(r.desc));
+  for (const r of diagRows(app, diag)) r.render(new import_obsidian9.Setting(el).setName(r.name).setDesc(r.desc));
 }
 function diagRows(app, diag) {
   const day = 24 * 3600 * 1e3;
@@ -14886,7 +15328,7 @@ function diagRows(app, diag) {
 }
 
 // src/core/whatsnew.ts
-var import_obsidian9 = require("obsidian");
+var import_obsidian10 = require("obsidian");
 
 // src/core/whatsnew-core.ts
 function cmpVersion(a, b) {
@@ -14931,14 +15373,14 @@ function highlights(notes, lang2) {
 }
 
 // src/core/whatsnew.ts
-var zh3 = () => (0, import_obsidian9.getLanguage)().toLowerCase().startsWith("zh");
+var zh3 = () => (0, import_obsidian10.getLanguage)().toLowerCase().startsWith("zh");
 var L2 = (c, e) => zh3() ? c : e;
-var WhatsNewModal = class extends import_obsidian9.Modal {
+var WhatsNewModal = class extends import_obsidian10.Modal {
   constructor(plugin, opts, notes) {
     super(plugin.app);
     this.opts = opts;
     this.notes = notes;
-    this.comp = new import_obsidian9.Component();
+    this.comp = new import_obsidian10.Component();
   }
   onOpen() {
     this.comp.load();
@@ -14949,7 +15391,7 @@ var WhatsNewModal = class extends import_obsidian9.Modal {
       const sec = body.createDiv({ cls: "gg-whatsnew-version" });
       sec.createEl("h2", { text: n.version }).createSpan({ cls: "gg-whatsnew-date", text: n.date });
       const md = sec.createDiv({ cls: "gg-whatsnew-body markdown-rendered" });
-      void import_obsidian9.MarkdownRenderer.render(this.app, zh3() ? n.zh : n.en, md, "", this.comp);
+      void import_obsidian10.MarkdownRenderer.render(this.app, zh3() ? n.zh : n.en, md, "", this.comp);
     }
     const foot = this.contentEl.createDiv({ cls: "gg-whatsnew-foot" });
     const link = foot.createEl("a", { text: L2("\u5B8C\u6574\u66F4\u65B0\u65E5\u5FD7", "Full changelog"), href: zh3() ? this.opts.changelogUrl.zh : this.opts.changelogUrl.en });
@@ -14965,7 +15407,7 @@ var WhatsNewModal = class extends import_obsidian9.Modal {
     const row = support.createDiv({ cls: "gg-whatsnew-support-actions" });
     if (fund) {
       const btn = row.createEl("button", { cls: "gg-whatsnew-fund" });
-      (0, import_obsidian9.setIcon)(btn.createSpan({ cls: "gg-whatsnew-fund-icon" }), "coffee");
+      (0, import_obsidian10.setIcon)(btn.createSpan({ cls: "gg-whatsnew-fund-icon" }), "coffee");
       btn.createSpan({ text: L2("\u8BF7\u6211\u559D\u676F\u5496\u5561", "Buy me a coffee") });
       btn.addEventListener("click", () => window.open(fund));
     }
@@ -15007,7 +15449,7 @@ function showUpdateNotice(plugin, opts, version, notes) {
   let notice = null;
   const frag = createFragment((f) => {
     const head = f.createDiv({ cls: "gg-update-notice-head" });
-    (0, import_obsidian9.setIcon)(head.createSpan({ cls: "gg-update-notice-icon" }), opts.icon);
+    (0, import_obsidian10.setIcon)(head.createSpan({ cls: "gg-update-notice-icon" }), opts.icon);
     head.createSpan({ cls: "gg-update-notice-name", text: opts.name });
     head.createSpan({ cls: "gg-update-notice-version", text: version });
     const line = highlights(notes, zh3() ? "zh" : "en");
@@ -15025,7 +15467,7 @@ function showUpdateNotice(plugin, opts, version, notes) {
       notice?.hide();
     });
   });
-  notice = new import_obsidian9.Notice(frag, 0);
+  notice = new import_obsidian10.Notice(frag, 0);
   const el = notice.containerEl;
   el.addClass("gg-update-notice");
   let timer = window.setTimeout(() => notice?.hide(), NOTICE_MS);
@@ -15039,6 +15481,24 @@ function showUpdateNotice(plugin, opts, version, notes) {
 
 // src/whatsnew-data.ts
 var WHATS_NEW = [
+  {
+    "version": "0.50.0",
+    "date": "2026-12-11",
+    "zh": "### \u6539\u8FDB\n- \u7C98\u8D34\u5E26\u56FE\u7247\u3001\u5E26\u5408\u5E76\u5355\u5143\u683C\u7684\u8868\u683C\uFF08GitHub #36\uFF09\uFF1A\u4ECE Excel\u3001\u98DE\u4E66\u3001\u7F51\u9875\u590D\u5236\u7684\u8868\u683C\uFF0C\u56FE\u7247\u4E0D\u518D\u4E22\u2014\u2014\u7F51\u4E0A\u7684\u56FE\u5199\u6210 `![](\u7F51\u5740)`\uFF0C\u5D4C\u5728\u7F51\u9875\u91CC\u6216\u7535\u8111\u4E0A\u7684\u56FE\u5B58\u6210\u9644\u4EF6\uFF08\u88C5\u4E86 gogoga Image \u65F6\u6309\u5B83\u7684\u547D\u540D\u548C\u538B\u7F29\u8BBE\u7F6E\u5B58\uFF09\uFF1B\u539F\u8868\u91CC\u5408\u5E76\u7684\u5355\u5143\u683C\u8D34\u8FC7\u6765\u4E5F\u662F\u5408\u5E76\u7684\u3002\u7C98\u8FDB\u5DF2\u6709\u8868\u683C\u3001\u5728\u6B63\u6587\u91CC\u7C98\u6210\u65B0\u8868\u683C\u90FD\u4E00\u6837\u3002",
+    "en": "### Improved\n- Pasting tables with images and merged cells (GitHub #36): tables copied from Excel, Feishu or web pages keep their images \u2014 web images become `![](url)`, and images embedded in the page or stored on your computer are saved as attachments (using gogoga Image's naming and compression when it is installed). Merged cells in the source stay merged. Works both when pasting into a table and when pasting a new table into a note."
+  },
+  {
+    "version": "0.49.0",
+    "date": "2026-12-11",
+    "zh": "### \u65B0\u589E\n- \u8868\u683C\u91CC\u4E5F\u80FD\u7528\u300C\u63D2\u5165\u811A\u6CE8\u300D\u4E86\uFF08GitHub #27\uFF09\uFF1A\u9009\u4E2D\u683C\u5B50\u540E\u6267\u884C\u8FD9\u6761\u547D\u4EE4\uFF08\u547D\u4EE4\u9762\u677F\u3001\u4F60\u8BBE\u7684\u5FEB\u6377\u952E\u3001\u624B\u673A\u5DE5\u5177\u680F\u90FD\u884C\uFF09\uFF0C`[^1]` \u63D2\u8FDB\u8FD9\u4E00\u683C\u2014\u2014\u6B63\u5728\u7F16\u8F91\u5C31\u63D2\u5728\u5149\u6807\u5904\uFF0C\u5426\u5219\u63D2\u5728\u4E0A\u6B21\u7F16\u8F91\u65F6\u5149\u6807\u505C\u7684\u4F4D\u7F6E\u3002\u811A\u6CE8\u5B9A\u4E49\u81EA\u52A8\u8865\u5728\u7B14\u8BB0\u6700\u540E\uFF0C\u5E76\u5F39\u51FA\u811A\u6CE8\u6D6E\u7A97\uFF0C\u76F4\u63A5\u63A5\u7740\u5199\u5B9A\u4E49\uFF0C\u548C\u6B63\u6587\u91CC\u4E00\u6837\u3002\n\n### \u6539\u8FDB\n- \u8868\u683C\u91CC\u7684\u811A\u6CE8\u60AC\u505C\u65F6\uFF0C\u5F39\u51FA\u7684\u662F Obsidian \u81EA\u5DF1\u7684\u811A\u6CE8\u6D6E\u7A97\uFF08GitHub #27\uFF09\uFF1A\u5B57\u53F7\u548C\u6B63\u6587\u811A\u6CE8\u4E00\u6837\u504F\u5C0F\uFF0C\u70B9\u8FDB\u53BB\u5C31\u80FD\u76F4\u63A5\u6539\u811A\u6CE8\u5B9A\u4E49\uFF0C\u7F16\u8F91\u548C\u9605\u8BFB\u89C6\u56FE\u90FD\u53EF\u4EE5\u3002\u884C\u5185\u811A\u6CE8 `^[\u2026]` \u4ECD\u662F\u53EA\u770B\u7684\u6D6E\u7A97\uFF0C\u5B57\u53F7\u4E5F\u6539\u6210\u4E00\u6837\u3002\n\n### \u4FEE\u590D\n- \u5BFC\u51FA PDF \u540E\uFF0C\u8868\u683C\u91CC\u7684\u811A\u6CE8\u80FD\u8DF3\u5230\u6587\u672B\u7684\u811A\u6CE8\uFF0C\u6587\u672B\u7684 \u21A9 \u4E5F\u80FD\u8DF3\u56DE\u8868\u683C\uFF08GitHub #27\uFF09\u3002\u4EE5\u524D\u53EA\u6709\u6B63\u6587\u91CC\u7684\u811A\u6CE8\u80FD\u4E92\u76F8\u8DF3\u3002",
+    "en": "### Added\n- \"Insert footnote\" now works inside tables (GitHub #27): with a cell selected, run the command (command palette, your hotkey, or the mobile toolbar) and `[^1]` goes into the cell \u2014 at the cursor while editing, otherwise where the cursor was when you stopped editing. The definition is added at the end of the note and the footnote popup opens so you can type it right away, just like in the note body.\n\n### Changed\n- Hovering a footnote in a table now opens Obsidian's own footnote popup (GitHub #27): the text is the same smaller size, and you can click into it to edit the footnote's definition, in both editing and reading view. Inline footnotes `^[\u2026]` keep the read-only popup, now at the same size.\n\n### Fixed\n- In PDFs exported from a note, footnotes in tables now link to the footnote at the end, and its \u21A9 links back to the table (GitHub #27). Previously only footnotes in the note body linked both ways."
+  },
+  {
+    "version": "0.48.0",
+    "date": "2026-12-11",
+    "zh": "### \u65B0\u589E\n- \u683C\u5B50\u7F16\u8F91\u7684\u683C\u5F0F\u680F\u52A0\u4E0A H \u6309\u94AE\uFF08Markdown \u9AD8\u4EAE `==\u6587\u5B57==`\uFF09\uFF0C\u548C\u8111\u56FE\u3001\u6B63\u6587\u7F16\u8F91\u4E00\u6837\u3002\n- \u770B\u5927\u56FE\u80FD\u5207\u6362\uFF1A\u8868\u683C\u91CC\u6709\u51E0\u5F20\u56FE\u65F6\uFF0C\u6309 \u2190 / \u2192\u3001\u70B9\u4E24\u8FB9\u7684\u7BAD\u5934\u6216\u5DE6\u53F3\u6ED1\uFF0C\u5207\u5230\u4E0A\u4E00\u5F20\u3001\u4E0B\u4E00\u5F20\uFF0C\u53F3\u4E0B\u89D2\u663E\u793A\u300C3 / 7\u300D\u3002",
+    "en": '### Added\n- The format bar for editing cells now has an H button (Markdown highlight `==text==`), the same as in mind maps and the note editor.\n- The image viewer can switch images: when the table has several images, press \u2190 / \u2192, click the arrows on either side or swipe to go to the previous or next one. The bottom right shows "3 / 7".'
+  },
   {
     "version": "0.47.0",
     "date": "2026-12-10",
@@ -15095,30 +15555,12 @@ var WHATS_NEW = [
 
 ### Changed
 - With gogoga Image installed and its paste handling on, images pasted into table cells are saved with gogoga Image's file name template, format and folder instead of "Pasted image \u2026". Needs gogoga Image 0.10.0 or later (user feedback).`
-  },
-  {
-    "version": "0.41.0",
-    "date": "2026-12-07",
-    "zh": "### \u65B0\u589E\n- \u8868\u6807\u9898\u548C\u8868\u6CE8\uFF08\u7528\u6237\u53CD\u9988\uFF09\u3002\u8868\u683C\u83DC\u5355\u300C\u8868\u5934\u884C\u6570\u300D\u540E\u9762\u70B9\u300C\u8868\u6807\u9898\u300D\u5728\u8868\u683C\u4E0A\u9762\u52A0\u4E00\u884C\uFF08\u4E2D\u95F4\u7A7A\u4E00\u884C\uFF09\uFF0C\u70B9\u300C\u8868\u6CE8\u300D\u5728\u8868\u683C\u4E0B\u9762\u52A0\u4E00\u884C\uFF0C\u9009\u4E2D\u5360\u4F4D\u6587\u5B57\u76F4\u63A5\u6253\u5B57\u6362\u6389\u3002\u90FD\u662F\u7B14\u8BB0\u91CC\u7684\u666E\u901A\u4E00\u884C\u5B57\uFF0C\u5173\u6389\u63D2\u4EF6\u3001\u7528\u522B\u7684\u8F6F\u4EF6\u6253\u5F00\u4E5F\u770B\u5F97\u5230\u3002\u5B9E\u65F6\u9884\u89C8\u3001\u9605\u8BFB\u89C6\u56FE\u548C\u5BFC\u51FA PDF \u91CC\u6807\u9898\u52A0\u7C97\u3001\u8868\u6CE8\u662F\u5C0F\u4E00\u53F7\u7684\u7070\u5B57\u3002\u50CF\u666E\u901A\u6587\u5B57\u4E00\u6837\u6539\uFF1B\u518D\u70B9\u4E00\u4E0B\u300C\u8868\u6807\u9898\u300D\u300C\u8868\u6CE8\u300D\u5C31\u8FDE\u540C\u90A3\u4E00\u884C\u5220\u6389\u3002\u53EA\u7BA1\u9876\u683C\u7684\u8868\u683C\uFF08\u5217\u8868\u3001\u5F15\u7528\u3001callout \u91CC\u7684\u4E0D\u7BA1\uFF09\u3002\u90A3\u4E00\u884C\u88AB\u5220\u6389\u6216\u6362\u6210\u522B\u7684\u6BB5\u843D\u65F6\uFF0C\u90A3\u6BB5\u5B57\u4E0D\u4F1A\u88AB\u5F53\u6210\u6807\u9898\u3001\u8868\u6CE8\uFF0C\u53BB\u6389\u65F6\u4E5F\u4E0D\u4F1A\u5220\u5B83\u3002",
-    "en": "### Added\n- Table titles and notes (user feedback). In the table menu, next to **Header rows**, click **Title** to put a line above the table (with an empty line in between) or **Note** to put one right below it; type over the selected placeholder. Both are plain lines in your note, so they still show without the plugin or in other apps. The title is shown in bold and the note in smaller, muted text in Live Preview, reading view and PDF export. Edit them like any text; click **Title** / **Note** again to delete that line. Only tables at the top level of a note (not in lists, quotes or callouts). If the line is deleted or replaced by other text, that text is never treated as a title or note, and removing never deletes it."
-  },
-  {
-    "version": "0.40.0",
-    "date": "2026-12-06",
-    "zh": "### \u65B0\u589E\n- callout \u91CC\u7684\u8868\u683C\u4E5F\u7531\u63D2\u4EF6\u63A5\u7BA1\u4E86\uFF08\u7528\u6237\u53CD\u9988\uFF09\u3002\u5149\u6807\u5728 callout \u5916\u9762\u65F6\uFF0Ccallout \u7167\u5E38\u663E\u793A\uFF0C\u91CC\u9762\u7684\u8868\u683C\u5E26\u7740\u5408\u5E76\u5355\u5143\u683C\u3001\u989C\u8272\u548C\u5217\u5BBD\uFF1B\u70B9\u8FDB callout \u5C31\u80FD\u50CF\u522B\u7684\u8868\u683C\u4E00\u6837\u7F16\u8F91\uFF0C\u5728\u8868\u683C\u91CC\u64CD\u4F5C\u65F6 callout \u4E0D\u4F1A\u6536\u8D77\u6765\u3002\u9605\u8BFB\u6A21\u5F0F\u548C\u5BFC\u51FA\u4E5F\u4F1A\u663E\u793A\u8FD9\u4E9B\u6548\u679C\u3002\u8868\u683C\u53EF\u4EE5\u7D27\u8DDF\u5728 callout \u6807\u9898\u4E0B\u9762\u3002",
-    "en": "### Added\n- Tables in callouts are now handled by the plugin too (user feedback). With the cursor outside the callout, Obsidian shows the callout as usual and the table inside it shows merged cells, colors and column widths. Click the callout to edit it: the table can be edited like any other, and the callout stays open while you work in the table. Reading view and exports show them too. A table can sit right under the callout title."
-  },
-  {
-    "version": "0.39.1",
-    "date": "2026-12-06",
-    "zh": "### \u4FEE\u590D\n- \u6570\u5B57\u5217\u7684\u5C0F\u6570\u4F4D\u6539\u5C0F\uFF08\u6BD4\u5982\u4ECE 3 \u4F4D\u6539\u6210 1 \u4F4D\uFF09\u540E\u6CA1\u6709\u53D8\u5316\uFF1A\u4E4B\u524D\u8865\u4E0A\u7684 0 \u8FD8\u7559\u7740\u3002\u73B0\u5728\u591A\u8865\u7684 0 \u4F1A\u6309\u65B0\u7684\u4F4D\u6570\u53BB\u6389\uFF1B\u81EA\u5DF1\u8F93\u5165\u7684\u6570\u5B57\u4E0D\u4F1A\u88AB\u56DB\u820D\u4E94\u5165\u6389\u3002\n- \u7528 Cupertino \u8FD9\u7C7B\u628A\u8868\u683C\u5B57\u53F7\u5199\u6210\u76F8\u5BF9\u5927\u5C0F\u7684\u4E3B\u9898\u65F6\uFF0C\u9605\u8BFB\u89C6\u56FE\u91CC\u8868\u683C\u7684\u5B57\u6BD4\u5B9E\u65F6\u9884\u89C8\u5C0F\u4E00\u53F7\u3001\u8868\u683C\u7A84\u4E00\u622A\uFF0C\u5207\u6362\u89C6\u56FE\u65F6\u8868\u683C\u4F1A\u53D8\u5BBD\u53D8\u7A84\u3002\u73B0\u5728\u4E24\u4E2A\u89C6\u56FE\u5B57\u53F7\u4E00\u6837\u3002",
-    "en": "### Fixed\n- Lowering a number column's decimal places (say from 3 to 1) didn't change anything: numbers kept the zeros padded in by the higher setting. Padded trailing zeros are now dropped down to the new setting. Digits you typed yourself are never rounded away.\n- With themes that set the table text size as a relative value (such as Cupertino), tables in reading view had smaller text and came out narrower than in Live Preview, so they changed width when you switched views. Both views now use the same text size."
   }
 ];
 
 // src/obsidian/presets.ts
-var import_obsidian10 = require("obsidian");
-var PresetModal = class extends import_obsidian10.Modal {
+var import_obsidian11 = require("obsidian");
+var PresetModal = class extends import_obsidian11.Modal {
   constructor(app, initial, save) {
     super(app);
     this.save = save;
@@ -15138,7 +15580,7 @@ var PresetModal = class extends import_obsidian10.Modal {
   }
   iconButton(parent, icon, label, run, cls = "") {
     const b = parent.createEl("button", { cls: `clickable-icon ggt-preset-icon ${cls}`.trim(), attr: { type: "button", "aria-label": label } });
-    (0, import_obsidian10.setIcon)(b, icon);
+    (0, import_obsidian11.setIcon)(b, icon);
     b.addEventListener("click", run);
     return b;
   }
@@ -15238,7 +15680,7 @@ var PresetModal = class extends import_obsidian10.Modal {
 };
 
 // src/main.ts
-var TablePlugin = class extends import_obsidian11.Plugin {
+var TablePlugin = class extends import_obsidian12.Plugin {
   constructor() {
     super(...arguments);
     this.settings = { ...DEFAULT_SETTINGS };
@@ -15283,7 +15725,7 @@ var TablePlugin = class extends import_obsidian11.Plugin {
     if (this.factory) void forgetMasterPassword(this.app, this.factory.secrets, !!this.settings.secretKeychain);
   }
   async onload() {
-    setLanguage((0, import_obsidian11.getLanguage)());
+    setLanguage((0, import_obsidian12.getLanguage)());
     this.diag = createDiag(this.app, this, "table");
     diagRef.diag = this.diag;
     this.register(() => diagRef.diag = null);
@@ -15350,14 +15792,24 @@ var TablePlugin = class extends import_obsidian11.Plugin {
       }
     });
     this.registerEvent(
-      this.app.workspace.on("editor-paste", (evt, editor) => {
+      this.app.workspace.on("editor-paste", (evt, editor, info) => {
         if (evt.defaultPrevented || !this.settings.enabled || !evt.clipboardData) return;
         const source = pastedSource(evt.clipboardData);
-        const grid = source ? null : pastedGrid(evt.clipboardData, activeDocument);
-        const lines = source ?? (grid ? serializeTable(gridToTable(grid)) : null);
-        if (!lines || !canPasteTableAt(editor)) return;
+        const clip = source ? null : pastedGrid(evt.clipboardData, activeDocument);
+        if (!(source ?? clip) || !canPasteTableAt(editor)) return;
         evt.preventDefault();
-        insertTableAtSelection(editor, lines);
+        if (source) return insertTableAtSelection(editor, source);
+        if (!clip) return;
+        if (!clip.images.length) return insertTableAtSelection(editor, serializeTable(clipToTable(clip)));
+        const sourcePath = info.file?.path ?? "";
+        void (async () => {
+          const links = [];
+          for (const src of clip.images) {
+            const file = await imageSrcToFile(src, localUrl);
+            links.push(file && sourcePath ? await saveClipImage(this.app, file, sourcePath) : null);
+          }
+          insertTableAtSelection(editor, serializeTable(clipToTable({ ...clip, grid: fillImages(clip.grid, clip.images, links) })));
+        })();
       })
     );
     this.addCommand({
@@ -15399,9 +15851,10 @@ var TablePlugin = class extends import_obsidian11.Plugin {
       });
     }
     this.app.workspace.onLayoutReady(() => {
+      this.register(patchInsertFootnote(this.app));
       this.refresh();
       const timer = window.setTimeout(() => {
-        if (!getComputedStyle(document.body).getPropertyValue("--ggt-styles-loaded").trim()) new import_obsidian11.Notice(t("stylesMissing").replace("{dir}", this.manifest.dir ?? ""), 0);
+        if (!getComputedStyle(document.body).getPropertyValue("--ggt-styles-loaded").trim()) new import_obsidian12.Notice(t("stylesMissing").replace("{dir}", this.manifest.dir ?? ""), 0);
       }, 3e3);
       this.register(() => window.clearTimeout(timer));
     });
@@ -15420,7 +15873,7 @@ var TablePlugin = class extends import_obsidian11.Plugin {
     if (this.settings.enabled && this.livePreview) this.extensions.push(this.livePreview);
     this.app.workspace.updateOptions();
     this.app.workspace.iterateAllLeaves((leaf) => {
-      if (!(leaf.view instanceof import_obsidian11.MarkdownView)) return;
+      if (!(leaf.view instanceof import_obsidian12.MarkdownView)) return;
       leaf.view.containerEl.querySelectorAll(".ggt").forEach((root) => this.factory?.style(root));
       if (leaf.view.getMode() === "preview") leaf.view.previewMode.rerender(true);
     });
@@ -15428,7 +15881,7 @@ var TablePlugin = class extends import_obsidian11.Plugin {
 };
 var ADD_EDGES = ["addTop", "addBottom", "addLeft", "addRight"];
 function settingSpecs(hasKeychain) {
-  const zh4 = (0, import_obsidian11.getLanguage)().startsWith("zh");
+  const zh4 = (0, import_obsidian12.getLanguage)().startsWith("zh");
   return [
     {
       key: "enabled",
@@ -15577,13 +16030,13 @@ function settingSpecs(hasKeychain) {
     ] : []
   ];
 }
-var TableSettingTab = class extends import_obsidian11.PluginSettingTab {
+var TableSettingTab = class extends import_obsidian12.PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
     this.plugin = plugin;
   }
   getSettingDefinitions() {
-    const items = settingSpecs(!!keychain(this.app) && (0, import_obsidian11.requireApiVersion)("1.13.2")).map((x) => ({
+    const items = settingSpecs(!!keychain(this.app) && (0, import_obsidian12.requireApiVersion)("1.13.2")).map((x) => ({
       name: x.name,
       desc: x.desc,
       ...x.type === "edges" ? { aliases: ["+", "add row", "add column", "\u52A0\u53F7", "\u52A0\u884C", "\u52A0\u5217", "\u8BEF\u89E6"], render: (row) => this.renderEdges(row) } : { control: x.type === "toggle" ? { type: "toggle", key: x.key } : x.type === "secret" ? { type: "secret", key: x.key } : { type: "dropdown", key: x.key, options: x.options ?? {} } }
@@ -15595,7 +16048,7 @@ var TableSettingTab = class extends import_obsidian11.PluginSettingTab {
     const f = this.forgetRow();
     items.push({ name: f.name, desc: f.desc, action: () => f.run(), disabled: () => !f.ready() });
     const diag = diagSettingDefinitions(this.app, this.plugin.diag);
-    if (diag.length) items.push({ type: "group", heading: (0, import_obsidian11.getLanguage)().toLowerCase().startsWith("zh") ? "\u8BCA\u65AD" : "Diagnostics", items: diag });
+    if (diag.length) items.push({ type: "group", heading: (0, import_obsidian12.getLanguage)().toLowerCase().startsWith("zh") ? "\u8BCA\u65AD" : "Diagnostics", items: diag });
     return items;
   }
   /** 「更改主密码」：命令面板里有，设置页也放一行（群友找不到）。还没设过主密码时不能点 */
@@ -15620,7 +16073,7 @@ var TableSettingTab = class extends import_obsidian11.PluginSettingTab {
   }
   /** 「上 下 左 右」四个按钮：亮着（mod-cta）的那边显示加号，点一下切换、马上存 */
   renderEdges(row) {
-    const zh4 = (0, import_obsidian11.getLanguage)().startsWith("zh");
+    const zh4 = (0, import_obsidian12.getLanguage)().startsWith("zh");
     const label = zh4 ? { addTop: "\u4E0A", addBottom: "\u4E0B", addLeft: "\u5DE6", addRight: "\u53F3" } : { addTop: "Top", addBottom: "Bottom", addLeft: "Left", addRight: "Right" };
     const seg = row.controlEl.createDiv({ cls: "ggt-edge-seg" });
     for (const key of ADD_EDGES) {
@@ -15654,8 +16107,8 @@ var TableSettingTab = class extends import_obsidian11.PluginSettingTab {
     containerEl.empty();
     for (const x of settingSpecs(!!keychain(this.app))) {
       if (x.key === "secretLock")
-        new import_obsidian11.Setting(containerEl).setName(t("presetSetting")).setDesc(t("presetSettingDesc")).addButton((b) => b.setButtonText(t("presetManage")).onClick(() => this.plugin.openPresets()));
-      const row = new import_obsidian11.Setting(containerEl).setName(x.name);
+        new import_obsidian12.Setting(containerEl).setName(t("presetSetting")).setDesc(t("presetSettingDesc")).addButton((b) => b.setButtonText(t("presetManage")).onClick(() => this.plugin.openPresets()));
+      const row = new import_obsidian12.Setting(containerEl).setName(x.name);
       if (x.desc) row.setDesc(x.desc);
       if (x.type === "edges") this.renderEdges(row);
       else if (x.type === "secret") row.addText((tx) => tx.setValue(this.getControlValue(x.key)).onChange((v) => this.setControlValue(x.key, v.trim())));
@@ -15663,11 +16116,11 @@ var TableSettingTab = class extends import_obsidian11.PluginSettingTab {
       else row.addDropdown((dd) => dd.addOptions(x.options ?? {}).setValue(this.getControlValue(x.key)).onChange((v) => this.setControlValue(x.key, v)));
     }
     const r = this.rekeyRow();
-    new import_obsidian11.Setting(containerEl).setName(r.name).setDesc(r.desc).addButton((b) => b.setButtonText(r.name).setDisabled(!r.ready()).onClick(() => r.run()));
+    new import_obsidian12.Setting(containerEl).setName(r.name).setDesc(r.desc).addButton((b) => b.setButtonText(r.name).setDisabled(!r.ready()).onClick(() => r.run()));
     const f = this.forgetRow();
-    new import_obsidian11.Setting(containerEl).setName(f.name).setDesc(f.desc).addButton((b) => b.setButtonText(t("encForgetGo")).setDisabled(!f.ready()).onClick(() => f.run()));
+    new import_obsidian12.Setting(containerEl).setName(f.name).setDesc(f.desc).addButton((b) => b.setButtonText(t("encForgetGo")).setDisabled(!f.ready()).onClick(() => f.run()));
     if (this.plugin.diag) {
-      new import_obsidian11.Setting(containerEl).setName((0, import_obsidian11.getLanguage)().toLowerCase().startsWith("zh") ? "\u8BCA\u65AD" : "Diagnostics").setHeading();
+      new import_obsidian12.Setting(containerEl).setName((0, import_obsidian12.getLanguage)().toLowerCase().startsWith("zh") ? "\u8BCA\u65AD" : "Diagnostics").setHeading();
       renderDiagSettings(this.app, this.plugin.diag, containerEl);
     }
   }

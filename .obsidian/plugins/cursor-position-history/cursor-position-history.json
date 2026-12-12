@@ -341,12 +341,12 @@
   },
   "语言学习/德语/学习记录日记-技巧/德语学习规划.md": {
     "scrollState": {
-      "top": 3591.60009765625,
+      "top": 3962.880126953125,
       "left": 0,
-      "clientHeight": 1522,
-      "clientWidth": 2591,
-      "height": 1522,
-      "width": 2603
+      "clientHeight": 1330,
+      "clientWidth": 1491,
+      "height": 1330,
+      "width": 1502
     },
     "cursor": {
       "from": {
@@ -443,10 +443,10 @@
     "scrollState": {
       "top": 0,
       "left": 0,
-      "clientHeight": 1522,
-      "clientWidth": 2105,
-      "height": 1522,
-      "width": 2117
+      "clientHeight": 1331,
+      "clientWidth": 958,
+      "height": 1331,
+      "width": 969
     },
     "cursor": {
       "from": {
@@ -6381,21 +6381,21 @@
   },
   "语言学习/德语/AI对话数据/对话概览/2026-12-11_SESSION_002_MARKET_001.md": {
     "scrollState": {
-      "top": 0,
+      "top": 1045.4400634765625,
       "left": 0,
-      "clientHeight": 1522,
-      "clientWidth": 2105,
-      "height": 1522,
-      "width": 2117
+      "clientHeight": 1331,
+      "clientWidth": 958,
+      "height": 1331,
+      "width": 969
     },
     "cursor": {
       "from": {
-        "ch": 0,
-        "line": 1
+        "ch": 105,
+        "line": 57
       },
       "to": {
-        "ch": 0,
-        "line": 1
+        "ch": 105,
+        "line": 57
       }
     }
   }

@@ -21,141 +21,8 @@
               "icon": "lucide-file",
               "title": "德语学习规划"
             }
-          },
-          {
-            "id": "b015ab1b7639e83f",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "语言学习/德语/AI对话数据/对话概览/概览模板.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "概览模板"
-            }
-          },
-          {
-            "id": "1f2950a9b5059f71",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "file:C:/Users/17741/AppData/Roaming/CherryStudio/Data/Agents/system/2026-12-11/fd2bbc76-c5c7-4eb3-8621-f2b040b7a47a/德语沉浸式训练-角色提示词/07-Agent 08 · Visual Director.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "07-Agent 08 · Visual Director"
-            }
-          },
-          {
-            "id": "0887cb4586c6292f",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "file:C:/Users/17741/AppData/Roaming/CherryStudio/Data/Agents/system/2026-12-11/fd2bbc76-c5c7-4eb3-8621-f2b040b7a47a/德语沉浸式训练-角色提示词/全部提示词合集.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "全部提示词合集"
-            }
-          },
-          {
-            "id": "a278364c2cfbe687",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "file:C:/Users/17741/Downloads/DSBot_德语沉浸式训练团队_迁移与初始化提示词.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "DSBot_德语沉浸式训练团队_迁移与初始化提示词"
-            }
-          },
-          {
-            "id": "88c315cb01a3be14",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "file:C:/Users/17741/Downloads/DSBot_Agent08_Visual_Director_快速版.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "DSBot_Agent08_Visual_Director_快速版"
-            }
-          },
-          {
-            "id": "3eba28ec19b0ef86",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "file:C:/Users/17741/Downloads/DSBot_Agent08_Visual_Director_%E5%BF%AB%E9%80%9F%E7%89%88_v5.2_%E4%BF%9D%E7%95%99%E7%BB%86%E8%8A%82%E7%89%88.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "DSBot_Agent08_Visual_Director_%E5%BF%AB%E9%80%9F%E7%89%88_v5.2_%E4%BF%9D%E7%95%99%E7%BB%86%E8%8A%82%E7%89%88"
-            }
-          },
-          {
-            "id": "5757b0333bd61a28",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "语言学习/德语/AI对话数据/对话概览/2026-12-11_SESSION_002_MARKET_001.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "2026-12-11_SESSION_002_MARKET_001"
-            }
-          },
-          {
-            "id": "3b584c5396a26448",
-            "type": "leaf",
-            "state": {
-              "type": "excalidraw",
-              "state": {
-                "file": "语言学习/德语/学习记录日记-技巧/DW_德语场景学习法.md"
-              },
-              "icon": "excalidraw-icon",
-              "title": "DW_德语场景学习法"
-            }
-          },
-          {
-            "id": "8b3fd1d342b2e4a2",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "电脑、软件、系统/obsidian plugin/obsidian样式技巧.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "obsidian样式技巧"
-            }
           }
-        ],
-        "currentTab": 7
+        ]
       }
     ],
     "direction": "vertical"
@@ -276,8 +143,8 @@
                   ]
                 }
               },
-              "icon": "bot",
-              "title": "Claudian"
+              "icon": "lucide-ghost",
+              "title": "claudian-view"
             }
           },
           {
@@ -430,36 +297,39 @@
       "daily-notes:打开/创建今天的日记": false,
       "obsidian-excalidraw-plugin:新建绘图文件": false,
       "realclaudian:Open Claudian": false,
-      "tech-tree-companion:科技树模板中心": false,
-      "periodic-notes:Open today": false
+      "tech-tree-companion:科技树模板中心": false
     }
   },
-  "active": "dd8c0de9236cf3b8",
+  "active": "e4d9b37325003558",
   "lastOpenFiles": [
+    "电脑、软件、系统/obsidian plugin/obsidian样式技巧.md",
+    "语言学习/德语/学习记录日记-技巧/DW_德语场景学习法.md",
+    "语言学习/德语/AI对话数据/训练记录/语音/player_server.py.v3bak",
+    "语言学习/德语/AI对话数据/_plugins/devoice-click/README.md",
+    "语言学习/德语/AI对话数据/_plugins/devoice-click/cordis.patch.yml",
+    "语言学习/德语/AI对话数据/_plugins/devoice-click/index.js",
+    "语言学习/德语/AI对话数据/_plugins/devoice-click/package.json",
+    "语言学习/德语/AI对话数据/_plugins/devoice-click/locale/zh.json",
+    "语言学习/德语/AI对话数据/_plugins/devoice-click/locale/en.json",
+    "语言学习/德语/AI对话数据/_plugins/devoice-click/locale",
+    "语言学习/德语/AI对话数据/_plugins/devoice-click/icon.svg",
+    "语言学习/德语/AI对话数据/_plugins/devoice-click/client.js",
+    "语言学习/德语/AI对话数据/_plugins/devoice-click",
+    "语言学习/德语/AI对话数据/对话概览/2026-12-11_SESSION_002_MARKET_001.md",
+    "语言学习/德语/AI对话数据/_plugins/devoice/README.md",
+    "语言学习/德语/AI对话数据/_plugins/devoice/cordis.patch.yml",
+    "语言学习/德语/AI对话数据/_plugins/devoice/icon.svg",
     "语言学习/德语/AI学习记录/2026-12-12 训练摘要.md",
-    "语言学习/德语/AI对话数据/训练记录/语音/audio/s02-m25.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m25/report.json",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m25/combined.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m25/_gap.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m25/cache/8a64abbb4565f53c.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m25/cache",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s02-m25",
-    "语言学习/德语/AI对话数据/训练记录/语音/scripts/s02-m25.json",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/MARKET_001_stall_night.blocks.json",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/MARKET_001_stall_night_grid.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/MARKET_001_stall_night_raw.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/MARKET_001_stall_night.png",
-    "语言学习/德语/AI对话数据/训练记录/语音/audio/s02-m23.mp3",
     "file:C:/Users/17741/Downloads/DSBot_Agent08_Visual_Director_%E5%BF%AB%E9%80%9F%E7%89%88_v5.2_%E4%BF%9D%E7%95%99%E7%BB%86%E8%8A%82%E7%89%88.md",
-    "语言学习/德语/AI对话数据/对话概览/2026-12-11_SESSION_002_MARKET_001.md",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/MARKET_001_atm_night_grid.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/MARKET_001_atm_night_raw.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/MARKET_001_atm_night.png",
     "语言学习/德语/AI对话数据/_plugins/chat-audio/README.md",
     "语言学习/德语/AI对话数据/_plugins/chat-audio/icon.svg",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/BAKERY_001_counter_annotated.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/PERF_TEST_03_grid.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/PERF_TEST_03_raw.png",
     "语言学习/德语/AI对话数据/00_输出规范.md",
     "file:C:/Users/17741/Downloads/DSBot_Agent08_Visual_Director_快速版.md",
     "file:C:/Users/17741/Downloads/DSBot_德语沉浸式训练团队_迁移与初始化提示词.md",
@@ -467,8 +337,6 @@
     "file:C:/Users/17741/AppData/Roaming/CherryStudio/Data/Agents/system/2026-12-11/fd2bbc76-c5c7-4eb3-8621-f2b040b7a47a/德语沉浸式训练-角色提示词/全部提示词合集.md",
     "file:C:/Users/17741/AppData/Roaming/CherryStudio/Data/Agents/system/2026-12-11/fd2bbc76-c5c7-4eb3-8621-f2b040b7a47a/德语沉浸式训练-角色提示词/07-Agent 08 · Visual Director.md",
     "语言学习/德语/AI对话数据/对话概览/概览模板.md",
-    "语言学习/德语/学习记录日记-技巧/DW_德语场景学习法.md",
-    "电脑、软件、系统/obsidian plugin/obsidian样式技巧.md",
     "语言学习/德语/学习记录日记-技巧/德语学习规划.md",
     "语言学习/德语/公共知识语法/10句型/疑问句/各种疑问句区别.md",
     "语言学习/德语/公共知识语法/10句型/疑问句/疑问词.md",
@@ -478,9 +346,6 @@
     "思想思维心理哲学/阅读/《认知天性》/未命名思维导图.md",
     "思想思维心理哲学/阅读/《认知天性》/元认知.md",
     "思想思维心理哲学/学习本身/《认知天性》.md",
-    "语言学习/德语/AI学习记录/2026-12-11 训练摘要.md",
-    "语言学习/德语/AI对话数据/语法错题/词汇搭配/词汇-waiter与Kellner.md",
-    "语言学习/德语/AI对话数据/词汇与表达/MARKET_001_取款与摊点表达.md",
-    "语言学习/德语/AI对话数据/覆盖率与复习计划/待复习队列.md"
+    "语言学习/德语/AI学习记录/2026-12-11 训练摘要.md"
   ]
 }

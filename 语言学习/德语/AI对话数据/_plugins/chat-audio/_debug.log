@@ -11,3 +11,8 @@
 2026-12-11T16:34:24.498Z 200 s02-m21.mp3 90427b 2ms s=session-
 2026-12-11T16:43:20.530Z 200 s02-m22.mp3 162525b 3ms s=session-
 2026-12-11T16:44:18.539Z route registered /api/chat-audio/media reg=no roots=2
+2026-12-11T17:25:37.363Z route registered /api/chat-audio/media reg=no roots=2
+2026-12-11T17:25:54.104Z 200 s02-m25.mp3 137970b 2ms s=session-
+2026-12-11T17:25:54.294Z 200 s02-m23.mp3 178199b 3ms s=session-
+2026-12-11T17:37:10.942Z route registered /api/chat-audio/media reg=no roots=2
+2026-12-11T17:39:38.963Z route registered /api/chat-audio/media reg=yes roots=2

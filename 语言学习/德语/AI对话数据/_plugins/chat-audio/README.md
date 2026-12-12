@@ -68,9 +68,7 @@ console.table(window.__chatAudioTrace.read());
 
 宿主读盘时间另看 `_debug.log`：在插件目录放 `_debug.on` 并重载宿主插件后，路由会记录如 `200 <文件名> <字节数> <耗时>`，不能用这个耗时替代点击测试。排查完移除 `_debug.on`，下次重载宿主插件时生效。
 
-**根目录三级来源**（命中即停）：配置里的 `roots` → `ctx.get('workspaceRegistry').list()` → 只读解析 `%USERPROFILE%\.ds-bot\storages\workspace.json`（DS Bot 自己的持久化注册表）。第三级是 v1.3.1 加的兜底，即使 Cordis 服务对插件不可见也能解析出工作区，`_debug.on` 下日志里看 `roots=N`。
-
-**坑：Cordis 服务不能当属性读。** 插件没有在 `inject` 里声明的服务，`ctx.xxx` 会直接抛错（被 try/catch 吞掉就等于"服务不存在"）。v1.3.0 就栽在这里：`ctx.workspaceRegistry` 读到的是 `undefined`，`roots=0`，路由一律 404，客户端只能回退到 `workspace-read` 慢路径 —— 表现和改之前一模一样。所以取服务统一走 `ctx.get(name)`（本文件里的 `service()` 就是干这个的），`_debug.log` 里也会打 `reg=yes/no` 和 `roots=N`，再排查先看这两个数。
+**工作区根目录**：先查配置的 `mediaRoot` / `roots`，再查会话所属工作区和其他登记工作区。`index.js` 优先用 `ctx.get('workspaceRegistry').list()` 取登记列表；服务不可见或列表为空时，只读解析 `%USERPROFILE%\.ds-bot\storages\workspace.json`。遇到 404 先看 `_debug.log` 的 `roots=N`；`reg=no` 并不代表兜底失败。
 
 ## 版本记录
 

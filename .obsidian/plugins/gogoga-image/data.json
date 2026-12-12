@@ -2,6 +2,8 @@
   "live": true,
   "reading": true,
   "captionAlt": false,
+  "captionItalic": false,
+  "centerDefault": false,
   "paste": true,
   "template": "{笔记名}-{日期}-{序号}",
   "conflictCheck": true,
@@ -16,7 +18,15 @@
   "annotRecent": [],
   "localize": true,
   "compress": "webp",
-  "quality": "high",
+  "quality": 92,
+  "lossy": false,
+  "limitMode": "off",
+  "limitPx": 1920,
+  "folder": "",
+  "pasteWidth": 0,
+  "pasteRow": true,
+  "pasteNotice": true,
   "thumbs": true,
-  "lastSeenVersion": ""
+  "whatsNew": true,
+  "lastSeenVersion": "0.21.0"
 }
