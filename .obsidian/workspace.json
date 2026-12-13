@@ -358,11 +358,13 @@
       "daily-notes:打开/创建今天的日记": false,
       "obsidian-excalidraw-plugin:新建绘图文件": false,
       "realclaudian:Open Claudian": false,
-      "tech-tree-companion:科技树模板中心": false
+      "tech-tree-companion:科技树模板中心": false,
+      "periodic-notes:Open today": false
     }
   },
   "active": "ebec0917376f2d18",
   "lastOpenFiles": [
+    "语言学习/德语/AI学习记录/2026-12-14 训练摘要.md",
     "语言学习/德语/AI对话数据/训练记录/2026-12-13_SESSION_003_BAKERY_001.md",
     "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m19.mp3",
     "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m19/report.json",
@@ -407,7 +409,6 @@
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/plugins/README.md",
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/03_插件清单.md",
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/04_恢复与测试说明.md",
-    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/voice-stack/README.md",
-    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/plugins/profile/README.md"
+    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/voice-stack/README.md"
   ]
 }
