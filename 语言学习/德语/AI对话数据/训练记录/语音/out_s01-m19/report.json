@@ -1,0 +1,29 @@
+[
+  {
+    "order": 1,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": true,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m19\\cache\\72292f5da4ecbcf0.mp3",
+    "text": "Guten Morgen! Sie waren gestern noch unentschieden. Das Dinkelbrot ist heute ganz frisch, möchten Sie es probieren?"
+  },
+  {
+    "order": 2,
+    "speaker": "Jonas",
+    "voice": "multi_male_shenyeboke_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m19\\cache\\c29fcf809374cd85.mp3",
+    "text": "Ich nehme es immer geschnitten, weil es dann besser in die Tüte passt."
+  },
+  {
+    "order": 3,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m19\\cache\\79e888d200b740a2.mp3",
+    "text": "Und Sie? Welches Brot möchten Sie, und warum gerade das?"
+  }
+]

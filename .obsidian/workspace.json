@@ -53,6 +53,21 @@
             }
           },
           {
+            "id": "60dd35f740f83f5a",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "语言学习/德语/AI对话数据/对话概览/2026-12-11_SESSION_002_MARKET_001.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "2026-12-11_SESSION_002_MARKET_001"
+            }
+          },
+          {
             "id": "ba9e8e0b84180472",
             "type": "leaf",
             "state": {
@@ -68,7 +83,7 @@
             }
           }
         ],
-        "currentTab": 2
+        "currentTab": 3
       }
     ],
     "direction": "vertical"
@@ -343,14 +358,24 @@
       "daily-notes:打开/创建今天的日记": false,
       "obsidian-excalidraw-plugin:新建绘图文件": false,
       "realclaudian:Open Claudian": false,
-      "tech-tree-companion:科技树模板中心": false,
-      "periodic-notes:Open today": false
+      "tech-tree-companion:科技树模板中心": false
     }
   },
-  "active": "bda1a34df547e95a",
+  "active": "ebec0917376f2d18",
   "lastOpenFiles": [
-    "语言学习/德语/AI对话数据/对话概览/概览模板.md",
+    "语言学习/德语/AI对话数据/训练记录/2026-12-13_SESSION_003_BAKERY_001.md",
+    "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m19.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m19/report.json",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m19/combined.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m19/_gap.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m19/cache/79e888d200b740a2.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m19/cache/c29fcf809374cd85.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m19/cache/72292f5da4ecbcf0.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m19/cache",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m19",
+    "语言学习/德语/AI对话数据/训练记录/语音/scripts/s01-m19.json",
     "语言学习/德语/AI对话数据/对话概览/2026-12-12_SESSION_002_BAKERY_001.md",
+    "语言学习/德语/AI对话数据/对话概览/概览模板.md",
     "语言学习/德语/学习记录日记-技巧/德语学习规划.md",
     "电脑、软件、系统/obsidian plugin/obsidian样式技巧.md",
     "语言学习/德语/⭐必背所有知识点整理考察整理.md",
@@ -360,16 +385,6 @@
     "语言学习/德语/AI对话数据/角色数据库/Herr_Kessler.md",
     "语言学习/德语/AI对话数据/角色数据库/Frau_Krämer.md",
     "语言学习/德语/AI对话数据/语法错题/语法错误/2026-12-12_BAKERY_001_错题合集.md",
-    "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m18.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m18/report.json",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m18/combined.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m18/_gap.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m18/cache/3110ce491b7b80e0.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m18/cache/31c3a9c3e43adfed.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m18/cache/43a1f98c21bc8a84.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m18/cache",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m18",
-    "语言学习/德语/AI对话数据/训练记录/语音/scripts/s01-m18.json",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/_try_c.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/_try_b.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/_try_a.png",
@@ -393,7 +408,6 @@
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/03_插件清单.md",
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/04_恢复与测试说明.md",
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/voice-stack/README.md",
-    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/plugins/profile/README.md",
-    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/02_工作流说明.md"
+    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/plugins/profile/README.md"
   ]
 }

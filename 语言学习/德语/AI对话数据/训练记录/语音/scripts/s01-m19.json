@@ -1,0 +1,28 @@
+{
+ "cast": {
+  "Frau Krämer": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  },
+  "Jonas": {
+   "voice": "multi_male_shenyeboke_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Frau Krämer",
+   "text": "Guten Morgen! Sie waren gestern noch unentschieden. Das Dinkelbrot ist heute ganz frisch, möchten Sie es probieren?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Ich nehme es immer geschnitten, weil es dann besser in die Tüte passt."
+  },
+  {
+   "speaker": "Frau Krämer",
+   "text": "Und Sie? Welches Brot möchten Sie, und warum gerade das?"
+  }
+ ]
+}
