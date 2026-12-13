@@ -8,51 +8,6 @@
         "type": "tabs",
         "children": [
           {
-            "id": "e4d9b37325003558",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "语言学习/德语/学习记录日记-技巧/德语学习规划.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "德语学习规划"
-            }
-          },
-          {
-            "id": "4a2aa2eb1a0363e6",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "语言学习/德语/AI对话数据/对话概览/概览模板.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "概览模板"
-            }
-          },
-          {
-            "id": "bda1a34df547e95a",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "语言学习/德语/AI对话数据/对话概览/2026-12-12_SESSION_002_BAKERY_001.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "2026-12-12_SESSION_002_BAKERY_001"
-            }
-          },
-          {
             "id": "60dd35f740f83f5a",
             "type": "leaf",
             "state": {
@@ -68,22 +23,34 @@
             }
           },
           {
-            "id": "ba9e8e0b84180472",
+            "id": "a44d365ea4afcc92",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "电脑、软件、系统/obsidian plugin/obsidian样式技巧.md",
+                "file": "语言学习/德语/AI对话数据/对话概览/2026-12-12_SESSION_002_BAKERY_001.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": false
               },
               "icon": "lucide-file",
-              "title": "obsidian样式技巧"
+              "title": "2026-12-12_SESSION_002_BAKERY_001"
+            }
+          },
+          {
+            "id": "1c98afb5b36e32ac",
+            "type": "leaf",
+            "state": {
+              "type": "excalidraw",
+              "state": {
+                "file": "思想思维心理哲学/阅读/《认知天性》/DW_EB_认知天性.md"
+              },
+              "icon": "excalidraw-icon",
+              "title": "DW_EB_认知天性"
             }
           }
         ],
-        "currentTab": 3
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -362,8 +329,12 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "ebec0917376f2d18",
+  "active": "a44d365ea4afcc92",
   "lastOpenFiles": [
+    "语言学习/德语/AI对话数据/对话概览/2026-12-11_SESSION_002_MARKET_001.md",
+    "思想思维心理哲学/阅读/《认知天性》/DW_EB_认知天性.md",
+    "assets/Gemini_Generated_Image_e3rhrme3rhrme3rh.jpeg",
+    "assets/Gemini_Generated_Image_ojavztojavztojav.jpeg",
     "语言学习/德语/AI学习记录/2026-12-14 训练摘要.md",
     "语言学习/德语/AI对话数据/训练记录/2026-12-13_SESSION_003_BAKERY_001.md",
     "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m19.mp3",
@@ -395,10 +366,7 @@
     "语言学习/德语/AI对话数据/场景数据库/场景图片/_z1.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/_cmp.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/_try14b.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_try14_mid.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_try14_left.png",
     "语言学习/德语/单词/生词/26-9.md",
-    "语言学习/德语/AI对话数据/对话概览/2026-12-11_SESSION_002_MARKET_001.md",
     "语言学习/德语/AI对话数据/角色数据库/长期人物/CLAUDIA_001_Claudia.md",
     "语言学习/德语/AI对话数据/训练记录/2026-12-12_SESSION_002_BAKERY_001.md",
     "语言学习/德语/AI对话数据/观察者模式/README.md",
@@ -408,7 +376,6 @@
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/extras/bot/segment-notes/session-45ab9d76-75ae-4aed-b473-da16323e650a.md",
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/plugins/README.md",
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/03_插件清单.md",
-    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/04_恢复与测试说明.md",
-    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/voice-stack/README.md"
+    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/04_恢复与测试说明.md"
   ]
 }
