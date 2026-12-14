@@ -29,7 +29,7 @@
               "type": "markdown",
               "state": {
                 "file": "语言学习/德语/AI对话数据/对话概览/2026-12-12_SESSION_002_BAKERY_001.md",
-                "mode": "source",
+                "mode": "preview",
                 "source": false,
                 "backlinks": false
               },
@@ -154,6 +154,7 @@
           {
             "id": "bb4a5eca95208790",
             "type": "leaf",
+            "pinned": true,
             "state": {
               "type": "claudian-view",
               "state": {
@@ -162,7 +163,7 @@
                   "openTabs": [
                     {
                       "tabId": "tab-1796562107618-ehixq8u",
-                      "conversationId": "conv-1796562156270-ly4v1vxza"
+                      "conversationId": "conv-1797237781908-widsijfis"
                     }
                   ],
                   "activeTabId": "tab-1796562107618-ehixq8u",
@@ -171,8 +172,9 @@
                   ]
                 }
               },
-              "icon": "lucide-ghost",
-              "title": "claudian-view"
+              "pinned": true,
+              "icon": "bot",
+              "title": "Claudian"
             }
           },
           {
@@ -244,7 +246,8 @@
               "title": "Calendar"
             }
           }
-        ]
+        ],
+        "currentTab": 2
       },
       {
         "id": "28e75bfc7e894da7",
@@ -325,12 +328,12 @@
       "daily-notes:打开/创建今天的日记": false,
       "obsidian-excalidraw-plugin:新建绘图文件": false,
       "realclaudian:Open Claudian": false,
-      "tech-tree-companion:科技树模板中心": false,
-      "periodic-notes:Open today": false
+      "tech-tree-companion:科技树模板中心": false
     }
   },
-  "active": "a44d365ea4afcc92",
+  "active": "ebec0917376f2d18",
   "lastOpenFiles": [
+    "语言学习/德语/AI对话数据/对话概览/2026-12-12_SESSION_002_BAKERY_001.md",
     "语言学习/德语/AI对话数据/对话概览/2026-12-11_SESSION_002_MARKET_001.md",
     "思想思维心理哲学/阅读/《认知天性》/DW_EB_认知天性.md",
     "assets/Gemini_Generated_Image_e3rhrme3rhrme3rh.jpeg",
@@ -347,7 +350,6 @@
     "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m19/cache",
     "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m19",
     "语言学习/德语/AI对话数据/训练记录/语音/scripts/s01-m19.json",
-    "语言学习/德语/AI对话数据/对话概览/2026-12-12_SESSION_002_BAKERY_001.md",
     "语言学习/德语/AI对话数据/对话概览/概览模板.md",
     "语言学习/德语/学习记录日记-技巧/德语学习规划.md",
     "电脑、软件、系统/obsidian plugin/obsidian样式技巧.md",

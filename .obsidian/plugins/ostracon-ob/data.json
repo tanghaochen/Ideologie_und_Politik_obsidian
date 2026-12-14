@@ -9734,6 +9734,12 @@
   ],
   "logs": [
     {
+      "id": "log-mxn1cdk5-185b9faaed92",
+      "level": "error",
+      "message": "listen EADDRINUSE: address already in use :::27123",
+      "at": "2026-12-14T08:53:26.309Z"
+    },
+    {
       "id": "log-mxljqz4q-472fb916057a",
       "level": "info",
       "message": "plugin loaded",
@@ -10326,12 +10332,6 @@
       "level": "warn",
       "message": "rejected additional MarginNote connection",
       "at": "2026-10-19T16:55:22.162Z"
-    },
-    {
-      "id": "log-mvfhvsmj-81dc56c161df",
-      "level": "warn",
-      "message": "rejected additional MarginNote connection",
-      "at": "2026-10-19T16:54:52.075Z"
     }
   ]
 }
