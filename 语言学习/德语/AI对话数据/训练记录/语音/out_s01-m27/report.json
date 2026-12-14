@@ -1,0 +1,47 @@
+[
+  {
+    "order": 1,
+    "speaker": "Du",
+    "voice": "multi_male_qingcang_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m27\\cache\\e723523f7cc9e38d.mp3",
+    "text": "Haben Sie vorhin die Öffnungszeit gesagt? Gilt sie montags bis freitags von sechs bis achtzehn Uhr? Die Öffnungszeit dauert länger als acht Stunden, dadurch wird die Achtstundengrenze überschritten."
+  },
+  {
+    "order": 2,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m27\\cache\\c633b9dc22bb1020.mp3",
+    "text": "Sie haben gut aufgepasst! Acht Stunden am Tag, das stimmt, und mehr als acht Stunden darf niemand von uns arbeiten."
+  },
+  {
+    "order": 3,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m27\\cache\\830c760a77c13361.mp3",
+    "text": "Aber die Öffnungszeit ist nicht die Arbeitszeit von einer Person. Wir arbeiten in Schichten: Ich fange um sechs an, Jonas kommt später, und unsere Aushilfe arbeitet nur samstags, weil sie unter der Woche zur Schule geht."
+  },
+  {
+    "order": 4,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m27\\cache\\501c9fe24309d4c0.mp3",
+    "text": "Deshalb bleibt der Laden zwölf Stunden offen, obwohl jeder von uns nur sechs oder acht Stunden arbeitet."
+  },
+  {
+    "order": 5,
+    "speaker": "Jonas",
+    "voice": "multi_male_shenyeboke_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m27\\cache\\0abc41c718d21571.mp3",
+    "text": "Und ich habe bald Berufsschule, weil ich den Beruf ja richtig lernen muss. Dann bin ich hier gar nicht im Laden."
+  }
+]

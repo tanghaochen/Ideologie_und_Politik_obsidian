@@ -112,10 +112,10 @@
       "presetPlugins": "",
       "cliPath": "",
       "cliPathsByHost": {
-        "device-ab326a8661d4f6bb0720f1fc894ed3b61c53771ba8700d41c553b29ba1d4a69f": "D:\\Users\\17741\\AppData\\Local\\Programs\\DeepSeek Harness"
+        "device-ab326a8661d4f6bb0720f1fc894ed3b61c53771ba8700d41c553b29ba1d4a69f": "D:\\Users\\17741\\AppData\\Local\\Programs\\DeepSeek Harness-Claudian"
       },
       "environmentVariables": "",
-      "environmentHash": "runtime-input:v1:6c0b292404ea93a5370d808e254a1338b57c83a3bb78400f66f478c5f113fc2d",
+      "environmentHash": "runtime-input:v1:9778c574b038cb4963a409caf4400a5b78e5c0c096966a1bab0724f1b14452bc",
       "visibleModels": [
         "deepseek:deepseek-official/deepseek-flash"
       ],
@@ -175,7 +175,8 @@
   "lastSelectedChatModel": null,
   "inlineEditModel": null,
   "savedProviderModel": {
-    "claude": "haiku"
+    "claude": "haiku",
+    "deepseek": "deepseek:deepseek-official/deepseek-flash"
   },
   "savedProviderEffort": {
     "claude": "high",

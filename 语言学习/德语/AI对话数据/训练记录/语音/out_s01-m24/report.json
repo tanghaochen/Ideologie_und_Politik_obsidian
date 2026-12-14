@@ -1,0 +1,29 @@
+[
+  {
+    "order": 1,
+    "speaker": "Du",
+    "voice": "multi_male_qingcang_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m24\\cache\\e8d1b58e417e674b.mp3",
+    "text": "Entschuldigung, bitte gehen Sie vor. Ich warte, bis Sie fertig sind."
+  },
+  {
+    "order": 2,
+    "speaker": "Herr Kessler",
+    "voice": "multi_male_taocheng_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m24\\cache\\f9148ee63b48990b.mp3",
+    "text": "Oh, danke schön, das ist sehr freundlich. Dann nehme ich ein Roggenbrot und einen Filterkaffee, weil ich es heute eilig habe."
+  },
+  {
+    "order": 3,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m24\\cache\\36ee30da83de39d3.mp3",
+    "text": "Natürlich, Herr Kessler. Und Sie sind gleich dran. Haben Sie sich schon entschieden?"
+  }
+]

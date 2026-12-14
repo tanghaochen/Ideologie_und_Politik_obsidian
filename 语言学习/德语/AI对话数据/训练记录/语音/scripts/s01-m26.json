@@ -1,0 +1,32 @@
+{
+ "cast": {
+  "Du": {
+   "voice": "multi_male_qingcang_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": "Lernende"
+  },
+  "Jonas": {
+   "voice": "multi_male_shenyeboke_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Du",
+   "text": "Frau Krämer, machen Sie bitte weiter. Ich rede mit Jonas. Jonas, warum hast du diesen Beruf gewählt? Wie ist die Bezahlung?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Im ersten Lehrjahr bekomme ich achthundert Euro im Monat. Das ist nicht viel, weil ich noch in der Ausbildung bin."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Aber ich habe mich für den Beruf entschieden, weil mir das Backen Spaß macht und weil ich früh aufstehen kann. Die Arbeit ist härter als man denkt, aber die Kruste am Morgen ist knuspriger als alles aus dem Supermarkt."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Und du? Was machst du von Beruf?"
+  }
+ ]
+}

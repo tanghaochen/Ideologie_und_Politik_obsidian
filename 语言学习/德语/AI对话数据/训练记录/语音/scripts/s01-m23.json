@@ -1,0 +1,37 @@
+{
+ "cast": {
+  "Du": {
+   "voice": "multi_male_qingcang_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": "Lernende"
+  },
+  "Frau Krämer": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  },
+  "Herr Kessler": {
+   "voice": "multi_male_taocheng_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Du",
+   "text": "Wie sind Ihre Öffnungszeiten?"
+  },
+  {
+   "speaker": "Frau Krämer",
+   "text": "Montag bis Freitag von sechs bis achtzehn Uhr, samstags von sechs bis dreizehn Uhr. Sonntags haben wir geschlossen, weil wir auch mal ausschlafen wollen."
+  },
+  {
+   "speaker": "Frau Krämer",
+   "text": "Aber das Dinkelbrot ist gleich weg. Wenn Sie es möchten, sagen Sie es jetzt."
+  },
+  {
+   "speaker": "Herr Kessler",
+   "text": "Entschuldigen Sie, ich muss gleich zur Arbeit. Nehmen Sie doch einfach das Roggenbrot, das ist kräftiger."
+  }
+ ]
+}

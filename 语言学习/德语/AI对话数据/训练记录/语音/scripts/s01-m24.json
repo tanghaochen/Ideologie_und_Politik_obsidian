@@ -1,0 +1,33 @@
+{
+ "cast": {
+  "Du": {
+   "voice": "multi_male_qingcang_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": "Lernende"
+  },
+  "Herr Kessler": {
+   "voice": "multi_male_taocheng_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  },
+  "Frau Krämer": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Du",
+   "text": "Entschuldigung, bitte gehen Sie vor. Ich warte, bis Sie fertig sind."
+  },
+  {
+   "speaker": "Herr Kessler",
+   "text": "Oh, danke schön, das ist sehr freundlich. Dann nehme ich ein Roggenbrot und einen Filterkaffee, weil ich es heute eilig habe."
+  },
+  {
+   "speaker": "Frau Krämer",
+   "text": "Natürlich, Herr Kessler. Und Sie sind gleich dran. Haben Sie sich schon entschieden?"
+  }
+ ]
+}

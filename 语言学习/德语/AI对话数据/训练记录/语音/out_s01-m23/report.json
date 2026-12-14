@@ -1,0 +1,38 @@
+[
+  {
+    "order": 1,
+    "speaker": "Du",
+    "voice": "multi_male_qingcang_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m23\\cache\\e007f4e9d9b17404.mp3",
+    "text": "Wie sind Ihre Öffnungszeiten?"
+  },
+  {
+    "order": 2,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m23\\cache\\bc3d64f5d47e3a48.mp3",
+    "text": "Montag bis Freitag von sechs bis achtzehn Uhr, samstags von sechs bis dreizehn Uhr. Sonntags haben wir geschlossen, weil wir auch mal ausschlafen wollen."
+  },
+  {
+    "order": 3,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m23\\cache\\2bc3afacc5f55f33.mp3",
+    "text": "Aber das Dinkelbrot ist gleich weg. Wenn Sie es möchten, sagen Sie es jetzt."
+  },
+  {
+    "order": 4,
+    "speaker": "Herr Kessler",
+    "voice": "multi_male_taocheng_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m23\\cache\\3f9a8674173ddeb9.mp3",
+    "text": "Entschuldigen Sie, ich muss gleich zur Arbeit. Nehmen Sie doch einfach das Roggenbrot, das ist kräftiger."
+  }
+]

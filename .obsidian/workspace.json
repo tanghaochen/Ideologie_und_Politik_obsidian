@@ -8,94 +8,56 @@
         "type": "tabs",
         "children": [
           {
-            "id": "60dd35f740f83f5a",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "语言学习/德语/AI对话数据/对话概览/2026-12-11_SESSION_002_MARKET_001.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "2026-12-11_SESSION_002_MARKET_001"
-            }
-          },
-          {
-            "id": "f1cc92939c38a90f",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "电脑、软件、系统/创业项目/电商/淘宝详情页工作流程.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "淘宝详情页工作流程"
-            }
-          },
-          {
-            "id": "f42a3ecc46e65ec1",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "电脑、软件、系统/创业项目/电商/未命名.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "未命名"
-            }
-          },
-          {
-            "id": "9d3079d77915f2ee",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "电脑、软件、系统/创业项目/电商/生图提示词.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "生图提示词"
-            }
-          },
-          {
-            "id": "a44d365ea4afcc92",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "语言学习/德语/AI对话数据/对话概览/2026-12-12_SESSION_002_BAKERY_001.md",
-                "mode": "preview",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "2026-12-12_SESSION_002_BAKERY_001"
-            }
-          },
-          {
-            "id": "1c98afb5b36e32ac",
+            "id": "f98af091b2d5bb07",
             "type": "leaf",
             "state": {
               "type": "excalidraw",
               "state": {
-                "file": "思想思维心理哲学/阅读/《认知天性》/DW_EB_认知天性.md"
+                "file": "语言学习/德语/公共知识语法/介词.md"
               },
               "icon": "excalidraw-icon",
-              "title": "DW_EB_认知天性"
+              "title": "介词"
+            }
+          },
+          {
+            "id": "260c996123a2d540",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "语言学习/德语/公共知识语法/副词.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "副词"
+            }
+          },
+          {
+            "id": "53c9744e778a96f3",
+            "type": "leaf",
+            "state": {
+              "type": "excalidraw",
+              "state": {
+                "file": "语言学习/德语/公共知识语法/从句.md"
+              },
+              "icon": "excalidraw-icon",
+              "title": "从句"
+            }
+          },
+          {
+            "id": "437f7967468dc6ee",
+            "type": "leaf",
+            "state": {
+              "type": "empty",
+              "state": {},
+              "icon": "lucide-file",
+              "title": "新标签页"
             }
           }
         ],
-        "currentTab": 2
+        "currentTab": 3
       }
     ],
     "direction": "vertical"
@@ -127,7 +89,7 @@
             "state": {
               "type": "search",
               "state": {
-                "query": "情景输出法",
+                "query": "方位副词",
                 "matchingCase": true,
                 "explainSearch": false,
                 "collapseAll": false,
@@ -159,7 +121,7 @@
             }
           }
         ],
-        "currentTab": 3
+        "currentTab": 1
       }
     ],
     "direction": "horizontal",
@@ -377,21 +339,23 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "f42a3ecc46e65ec1",
+  "active": "437f7967468dc6ee",
   "lastOpenFiles": [
-    "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m22.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m22/report.json",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m22/combined.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m22/_gap.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m22/cache/d2b5dd515f92c34d.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m22/cache/99ce8dbe7ac0a595.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m22/cache/273a0a0886e6ed70.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m22/cache/43e936d03c383e3e.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m22/cache",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m22",
-    "语言学习/德语/AI对话数据/训练记录/语音/scripts/s01-m22.json",
-    "电脑、软件、系统/创业项目/电商/生图提示词.md",
+    "语言学习/德语/公共知识语法/从句.md",
+    "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m25.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m25.mp3.part",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m25/report.json",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m25/combined.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m25/_gap.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m25/cache/18e3004b0b779dfa.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m25/cache/2f49bd0694cc93e8.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m25/cache/978d4251a27bd731.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m25/cache",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m25",
+    "语言学习/德语/公共知识语法/副词.md",
+    "语言学习/德语/公共知识语法/介词.md",
     "电脑、软件、系统/创业项目/电商/未命名.md",
+    "电脑、软件、系统/创业项目/电商/生图提示词.md",
     "电脑、软件、系统/创业项目/电商/淘宝详情页工作流程.md",
     "语言学习/德语/AI对话数据/对话概览/2026-12-11_SESSION_002_MARKET_001.md",
     "语言学习/德语/AI对话数据/观察者模式/_check_right.png",
@@ -422,8 +386,6 @@
     "语言学习/德语/AI对话数据/角色数据库/长期人物/CLAUDIA_001_Claudia.md",
     "语言学习/德语/AI对话数据/训练记录/2026-12-12_SESSION_002_BAKERY_001.md",
     "语言学习/德语/AI对话数据/观察者模式/README.md",
-    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/bots/README.md",
-    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/restore/EXTRAS.md",
-    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/extras/README.md"
+    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/bots/README.md"
   ]
 }

@@ -1,0 +1,38 @@
+[
+  {
+    "order": 1,
+    "speaker": "Du",
+    "voice": "multi_male_qingcang_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m28\\cache\\2d0cd654470bfd22.mp3",
+    "text": "Ach so. Ich danke Ihnen für Ihre Antworten. Ich nehme ein Bauernbrot und einen Filterkaffee, bitte."
+  },
+  {
+    "order": 2,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m28\\cache\\169f5283fa6ceea1.mp3",
+    "text": "Sehr gern! Ein Bauernbrot und ein Filterkaffee, das macht zusammen fünf Euro achtzig."
+  },
+  {
+    "order": 3,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m28\\cache\\972fb26f7093f401.mp3",
+    "text": "Gute Wahl, übrigens. Darf ich fragen, warum Sie das Bauernbrot nehmen?"
+  },
+  {
+    "order": 4,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m28\\cache\\eaedd55f84187927.mp3",
+    "text": "Und möchten Sie bar oder mit Karte bezahlen?"
+  }
+]

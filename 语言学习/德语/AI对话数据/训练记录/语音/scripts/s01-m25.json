@@ -1,0 +1,33 @@
+{
+ "cast": {
+  "Du": {
+   "voice": "multi_male_qingcang_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": "Lernende"
+  },
+  "Frau Krämer": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  },
+  "Jonas": {
+   "voice": "multi_male_shenyeboke_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Du",
+   "text": "Ich würde gern länger mit Ihnen reden. Ist das in Ordnung?"
+  },
+  {
+   "speaker": "Frau Krämer",
+   "text": "Gern, aber erst nach Feierabend, weil jetzt die Kunden kommen. Und jetzt die Frage: Welches Brot hätten Sie gern, und warum?"
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Die Brötchen sind fertig! Sie duften so gut, dass ich gleich eins essen könnte."
+  }
+ ]
+}

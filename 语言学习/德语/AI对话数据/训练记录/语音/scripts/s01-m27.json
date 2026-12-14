@@ -1,0 +1,41 @@
+{
+ "cast": {
+  "Du": {
+   "voice": "multi_male_qingcang_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": "Lernende"
+  },
+  "Frau Krämer": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  },
+  "Jonas": {
+   "voice": "multi_male_shenyeboke_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Du",
+   "text": "Haben Sie vorhin die Öffnungszeit gesagt? Gilt sie montags bis freitags von sechs bis achtzehn Uhr? Die Öffnungszeit dauert länger als acht Stunden, dadurch wird die Achtstundengrenze überschritten."
+  },
+  {
+   "speaker": "Frau Krämer",
+   "text": "Sie haben gut aufgepasst! Acht Stunden am Tag, das stimmt, und mehr als acht Stunden darf niemand von uns arbeiten."
+  },
+  {
+   "speaker": "Frau Krämer",
+   "text": "Aber die Öffnungszeit ist nicht die Arbeitszeit von einer Person. Wir arbeiten in Schichten: Ich fange um sechs an, Jonas kommt später, und unsere Aushilfe arbeitet nur samstags, weil sie unter der Woche zur Schule geht."
+  },
+  {
+   "speaker": "Frau Krämer",
+   "text": "Deshalb bleibt der Laden zwölf Stunden offen, obwohl jeder von uns nur sechs oder acht Stunden arbeitet."
+  },
+  {
+   "speaker": "Jonas",
+   "text": "Und ich habe bald Berufsschule, weil ich den Beruf ja richtig lernen muss. Dann bin ich hier gar nicht im Laden."
+  }
+ ]
+}

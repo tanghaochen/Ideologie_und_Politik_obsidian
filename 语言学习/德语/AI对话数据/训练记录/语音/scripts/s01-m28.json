@@ -1,0 +1,32 @@
+{
+ "cast": {
+  "Du": {
+   "voice": "multi_male_qingcang_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": "Lernende"
+  },
+  "Frau Krämer": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Du",
+   "text": "Ach so. Ich danke Ihnen für Ihre Antworten. Ich nehme ein Bauernbrot und einen Filterkaffee, bitte."
+  },
+  {
+   "speaker": "Frau Krämer",
+   "text": "Sehr gern! Ein Bauernbrot und ein Filterkaffee, das macht zusammen fünf Euro achtzig."
+  },
+  {
+   "speaker": "Frau Krämer",
+   "text": "Gute Wahl, übrigens. Darf ich fragen, warum Sie das Bauernbrot nehmen?"
+  },
+  {
+   "speaker": "Frau Krämer",
+   "text": "Und möchten Sie bar oder mit Karte bezahlen?"
+  }
+ ]
+}
