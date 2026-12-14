@@ -47,7 +47,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "E:\obsidianData\obsidianNot
 ]}
 ```
 锚点必须是**该图真实像素**；渲染后自查：无重叠、无遮脸、贴边文字不出界。
-着色与字号（`label_scene.py` 写死，勿改）：词条上色——名词按 Genus（der 红 / das 棕 / die 蓝），动词绿 / 形容词黄 / 副词紫 / 介词橙 / 代词青 / 连词粉 / 数词赭；整个词条同色（含冠词，不分拆），`pos` 指定词性、名词块加 `genus`（m/n/f，复数按单数词条属）（需要例句时用 `blocks` 写法：`{"title":…,"pos":…,"lines":[…],"anchor":[…]}`）；字号 10–16px（标题 16、例句 14）。
+着色与字号（`label_scene.py` 写死，勿改）：词条上色——名词按 Genus（阴性 die 绿 `#58D678` / 阳性 der 蓝 `#4D9BFF` / 中性 das 棕 `#B8703A`），动词红 `#FF5252` / 形容词黄 `#FFD13B` / 副词紫 `#BA8CFF` / 介词橙 `#FF8C2D` / 代词青 `#5EE0E6` / 连词粉 `#FF7EB6` / 数词钢灰 `#C8D0DA` / 单独冠词板岩灰蓝 `#9AA3B2`（其他词性各自一色，不与三性撞色）；整个词条同色（含冠词，不分拆），`pos` 指定词性、名词块加 `genus`（m/n/f，复数按单数词条属）（需要例句时用 `blocks` 写法：`{"title":…,"pos":…,"lines":[…],"anchor":[…]}`）；字号 10–16px（标题 16、例句 14）。
 
 ## 边界（硬性）
 - 不写记忆、不更新队列、不改 scene_status / SESSION_ID / 训练记录。

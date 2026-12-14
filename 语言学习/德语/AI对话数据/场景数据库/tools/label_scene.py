@@ -19,19 +19,22 @@ The word entry (title) is drawn in ONE colour according to its category; the
 example sentences underneath never change colour (near-white).
 
 Nouns are coloured by grammatical gender (Genus):
-    der / maskulin      red
-    das / neutrum       brown
-    die / feminin       blue
-Every other part of speech keeps its own colour:
-    verb   Verb                green
-    adj    Adjektiv            yellow
-    adv    Adverb              violet
-    prep   Präposition         orange
-    pron   Pronomen            cyan
-    conj   Konjunktion         pink
-    num    Numerale            ochre
-    art    Artikel (alone)     grey-blue
-    other  phrase / unknown    white
+    die / feminin       green    #58D678
+    der / maskulin      blue     #4D9BFF
+    das / neutrum       brown    #B8703A
+Every other part of speech keeps its own colour; none of them reuses a
+gender colour (in particular the verb is NO LONGER green, the numeral is no
+longer ochre and the article is no longer grey-blue):
+    verb   Verb                red       #FF5252
+    adj    Adjektiv            yellow    #FFD13B
+    adv    Adverb              violet    #BA8CFF
+    prep   Präposition         orange    #FF8C2D
+    pron   Pronomen            cyan      #5EE0E6
+    conj   Konjunktion         pink      #FF7EB6
+    num    Numerale            light steel grey  #C8D0DA
+    art    Artikel (alone)     slate grey-blue   #9AA3B2
+    intj   Interjektion        near-white
+    other  phrase / unknown    near-white
 
 A noun block declares "genus": "m" | "n" | "f"; for a plural entry use the
 gender of the singular lemma ("das Brötchen" -> "n", even though the label may
@@ -77,18 +80,20 @@ TEXT_COLOR = (243, 243, 243)  # example sentences
 
 # --------------------------------------------- colour table (fixed, no options)
 POS_COLORS = {
-    "noun_m": (255, 82, 82),    # maskulin  (der)  rot
-    "noun_n": (196, 124, 72),   # neutrum   (das)  braun
-    "noun_f": (77, 155, 255),   # feminin   (die)  blau
-    "noun": (255, 82, 82),      # Genus unbekannt -> Warnung, sieht wie maskulin aus
-    "verb": (88, 214, 120),     # Verb             grün
-    "adj": (255, 209, 59),      # Adjektiv         gelb
-    "adv": (186, 140, 255),     # Adverb           violett
-    "prep": (255, 140, 45),     # Präposition      orange
-    "pron": (94, 224, 230),     # Pronomen         türkis
-    "conj": (255, 126, 182),    # Konjunktion      pink
-    "num": (228, 182, 104),     # Numerale         ocker
-    "art": (150, 172, 205),     # Artikel allein   graublau
+    # --- Nomen: eine Farbe je Genus (Genuskennfarben)
+    "noun_m": (77, 155, 255),   # maskulin  (der)  blau     #4D9BFF
+    "noun_n": (184, 112, 58),   # neutrum   (das)  braun    #B8703A
+    "noun_f": (88, 214, 120),   # feminin   (die)  grün     #58D678
+    "noun": (214, 218, 224),    # Genus unbekannt -> Warnung, neutrales Hellgrau
+    # --- übrige Wortarten: eigene Farben, keine Kollision mit blau/grün/braun
+    "verb": (255, 82, 82),      # Verb             rot      #FF5252 (vorher grün)
+    "adj": (255, 209, 59),      # Adjektiv         gelb     #FFD13B
+    "adv": (186, 140, 255),     # Adverb           violett  #BA8CFF
+    "prep": (255, 140, 45),     # Präposition      orange   #FF8C2D
+    "pron": (94, 224, 230),     # Pronomen         türkis   #5EE0E6
+    "conj": (255, 126, 182),    # Konjunktion      pink     #FF7EB6
+    "num": (200, 208, 218),     # Numerale         stahlgrau #C8D0DA (vorher ocker)
+    "art": (154, 163, 178),     # Artikel allein   schiefergrau #9AA3B2 (vorher graublau)
     "intj": (236, 236, 236),    # Interjektion     weiß
     "other": (246, 246, 246),   # Phrase / unbekannt
 }
