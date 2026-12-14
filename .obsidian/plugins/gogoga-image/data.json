@@ -3,6 +3,7 @@
   "reading": true,
   "captionAlt": false,
   "captionItalic": false,
+  "captionSize": "small",
   "centerDefault": false,
   "paste": true,
   "template": "{笔记名}-{日期}-{序号}",
@@ -28,5 +29,5 @@
   "pasteNotice": true,
   "thumbs": true,
   "whatsNew": true,
-  "lastSeenVersion": "0.21.0"
+  "lastSeenVersion": "0.29.2"
 }

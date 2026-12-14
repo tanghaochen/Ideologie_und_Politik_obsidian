@@ -11,6 +11,7 @@
   "outlineGuides": true,
   "outlineFoldSync": true,
   "outlineWidth": 260,
+  "outlineSide": "left",
   "outlineReveal": "center",
   "outlineColors": "off",
   "toolbarPosition": "bottom",
@@ -90,6 +91,7 @@
   "fileNameAsRoot": false,
   "renameWithRoot": true,
   "headingsOnly": false,
+  "newMapFormat": "heading",
   "quoteListNotes": false,
   "followActiveNote": false,
   "spacingScale": 100,
@@ -143,5 +145,5 @@
   "customThemes": [],
   "listIcon": "lucide:mindmap-tree",
   "xmindTakenNoticed": true,
-  "lastSeenVersion": "1.28.0"
+  "lastSeenVersion": "1.39.0"
 }

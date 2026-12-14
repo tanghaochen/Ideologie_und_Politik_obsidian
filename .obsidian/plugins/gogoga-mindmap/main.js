@@ -219,6 +219,7 @@ var MENU_ITEMS = [
   { id: "copy", place: "top", label: "menu.copy" },
   { id: "copyImage", place: "top", label: "menu.copyImage" },
   { id: "editImage", place: "top", label: "menu.editImage" },
+  { id: "imagePos", place: "top", label: "menu.imagePos" },
   { id: "cut", place: "top", label: "menu.cut" },
   { id: "paste", place: "top", label: "menu.pasteChild" },
   { id: "delete", place: "top", label: "menu.delete", locked: true },
@@ -2130,7 +2131,7 @@ function estimateSize(text, m, measure) {
 }
 
 // src/main.ts
-var import_obsidian23 = require("obsidian");
+var import_obsidian24 = require("obsidian");
 
 // src/link-rank.ts
 var NAME_COLLATOR = new Intl.Collator("zh-Hans-u-co-pinyin", { numeric: true, sensitivity: "base" });
@@ -2573,7 +2574,7 @@ var CELL_COLORS = ["gray", "red", "orange", "yellow", "green", "blue", "purple"]
 var CALCS = ["sum", "avg", "count", "max", "min"];
 var VALIGNS = ["middle", "bottom"];
 var CURRENCIES = ["\xA5", "$", "\u20AC", "\xA3"];
-var TABLE_STYLES = ["default", "minimal", "academic"];
+var TABLE_STYLES = ["default", "minimal", "academic", "theme"];
 var TABLE_DENSITIES = ["comfortable", "compact"];
 var FONT_SIZES = [0.75, 0.85, 1, 1.15, 1.3];
 var fontSizeOk = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0.5 && v <= 3;
@@ -3123,7 +3124,7 @@ function blockTable(lines, b) {
 }
 
 // src/model.ts
-var BRANCH_LAYOUTS = ["logic-right", "logic-left", "mindmap", "org-down", "org-up", "tree-right", "timeline-h", "timeline-h-alt", "timeline-v-right", "timeline-v-left", "timeline-v-alt", "fishbone"];
+var BRANCH_LAYOUTS = ["logic-right", "logic-left", "mindmap", "org-down", "org-up", "tree-right", "timeline-h", "timeline-h-alt", "timeline-v-right", "timeline-v-left", "timeline-v-alt", "timeline-v-both", "fishbone"];
 function isBranchLayout(s) {
   return BRANCH_LAYOUTS.includes(s);
 }
@@ -3166,6 +3167,7 @@ function createNode(init) {
     summary: init.summary,
     width: init.width,
     textScale: init.textScale,
+    imgSide: init.imgSide,
     side: init.side,
     layout: init.layout,
     review: init.review,
@@ -3465,6 +3467,7 @@ function refreshDepth(node) {
 function kindForNewChild(parent, style) {
   const sibling = parent.children[0];
   if (sibling) return { kind: sibling.kind, level: sibling.level };
+  if (!parent.parent && style.listRoot) return { kind: "list", level: 0 };
   if (parent.kind === "heading" && parent.level + 1 <= Math.min(maxHeading(), style.maxHeadingLevel)) {
     return { kind: "heading", level: parent.level + 1 };
   }
@@ -3851,6 +3854,7 @@ function unifyFrames(root) {
 
 // src/markdown.ts
 var COLOR_NAMES = ["red", "orange", "yellow", "green", "teal", "blue", "purple", "pink", "gray"];
+var NO_FILL = "none";
 var LIST_RE2 = /^([ \t]*)([-*+]|\d{1,9}[.)])[ \t]+(.*)$/;
 var FENCE_RE2 = /^[ \t]{0,3}(`{3,}|~{3,})/;
 var MARKER_RE = /[ \t]*%%[ \t]*((?:[^%]|%(?!%))*?)[ \t]*%%[ \t]*$/;
@@ -3948,6 +3952,9 @@ function splitMarker(text) {
       marker.rels[marker.rels.length - 1].arrow = lower.slice(6);
     } else if (/^stroke=(dashed|solid)$/.test(lower) && marker.rels?.length) {
       marker.rels[marker.rels.length - 1].stroke = lower.slice(7);
+    } else if (/^rc=/.test(lower) && marker.rels?.length && (COLOR_NAMES.includes(lower.slice(3)) || HEX_RE.test(lower.slice(3)))) {
+      const c = lower.slice(3);
+      marker.rels[marker.rels.length - 1].color = COLOR_NAMES.includes(c) || c.startsWith("#") ? c : `#${c}`;
     } else if (/^id=/.test(lower) && REL_ID_RE.test(t3.slice(3))) {
       marker.anchor = t3.slice(3);
     } else if (tok[1] === "box") {
@@ -3971,6 +3978,8 @@ function splitMarker(text) {
       marker.width = Math.max(NODE_MIN_WIDTH, Math.min(NODE_MAX_WIDTH, Number(lower.slice(2))));
     } else if (/^fs=\d(\.\d{1,2})?$/.test(lower) && fontSizeOk(Number(lower.slice(3)))) {
       marker.textScale = Number(lower.slice(3));
+    } else if (lower === "img=side") {
+      marker.imgSide = true;
     } else if (lower === "left" || lower === "right") {
       marker.side = lower;
     } else if (/^layout=/.test(lower)) {
@@ -3993,7 +4002,7 @@ function splitMarker(text) {
     else if (/^num=/.test(lower) && isNumStyle(t3.slice(4))) {
       marker.num = true;
       marker.numStyle = t3.slice(4);
-    } else if (COLOR_NAMES.includes(lower)) marker.color = lower;
+    } else if (COLOR_NAMES.includes(lower) || lower === NO_FILL) marker.color = lower;
     else if (HEX_RE.test(t3)) marker.color = lower.startsWith("#") ? lower : `#${lower}`;
     else return { text: text.trimEnd(), marker: { folded: false } };
   }
@@ -4023,6 +4032,7 @@ function formatMarker(node, noTopic = false, frameTitle = true) {
   else if (node.numbered && !kids.length && !("parent" in node && inheritsHierarchy(node))) parts.push("num");
   if (node.width) parts.push(`w=${Math.round(node.width)}`);
   if (node.textScale) parts.push(`fs=${node.textScale}`);
+  if (node.imgSide) parts.push("img=side");
   if (node.side) parts.push(node.side);
   if (node.layout) parts.push(`layout=${node.layout}`);
   if (node.review) parts.push("review");
@@ -4062,6 +4072,7 @@ function formatMarker(node, noTopic = false, frameTitle = true) {
     if (r3.shape) parts.push(`line=${r3.shape}`);
     if (r3.arrow) parts.push(`arrow=${r3.arrow}`);
     if (r3.stroke) parts.push(`stroke=${r3.stroke}`);
+    if (r3.color) parts.push(`rc=${r3.color.startsWith("#") ? r3.color.slice(1) : r3.color}`);
   }
   return parts.length ? ` %%${parts.join(" ")}%%` : "";
 }
@@ -4315,6 +4326,7 @@ function parseMarkdown(src, opts = {}) {
   }
   const foldIds = isEnhancingFrontmatter(frontmatter);
   const tokens = tokenize(lines.slice(start));
+  const headingsOnly = !!opts.headingsOnly && (tokens.some((t3) => t3.t === "heading") || !tokens.some((t3) => t3.t === "list"));
   const root = createNode({ parent: null, kind: "heading", level: 0, text: opts.fallbackTitle ?? "" });
   const h1Count = tokens.filter((t3) => t3.t === "heading" && t3.level === 1).length;
   const firstHeading = tokens.find((t3) => t3.t === "heading");
@@ -4348,7 +4360,7 @@ function parseMarkdown(src, opts = {}) {
     if (tok.t === "list" && !listStack.length && cannotInterrupt(tok, tokens[ti - 1])) {
       tok = tokens[ti] = { t: "line", raw: tok.raw };
     }
-    if (tok.t === "list" && opts.headingsOnly) tok = tokens[ti] = { t: "line", raw: tok.raw };
+    if (tok.t === "list" && headingsOnly) tok = tokens[ti] = { t: "line", raw: tok.raw };
     const lineNo = start + ti;
     if (tok.t === "heading") {
       if (afterNode) {
@@ -4382,6 +4394,7 @@ function parseMarkdown(src, opts = {}) {
         root.summary = marker.summary;
         root.width = marker.width;
         root.textScale = marker.textScale;
+        root.imgSide = marker.imgSide;
         root.float = marker.float;
         root.frame = marker.frame;
         root.hidden = marker.hidden;
@@ -4404,7 +4417,7 @@ function parseMarkdown(src, opts = {}) {
       } else {
         while (headingStack.length > 1 && headingStack[headingStack.length - 1].level >= tok.level) headingStack.pop();
         const parent = headingStack[headingStack.length - 1];
-        const node = createNode({ parent, kind: "heading", level: tok.level, text, color: marker.color, folded: marker.folded, box: marker.box, summary: marker.summary, width: marker.width, textScale: marker.textScale, side: marker.side, layout: marker.layout, review: marker.review, reviewId: marker.reviewId, float: marker.float, frame: marker.frame, callout: marker.callout, calloutColor: marker.calloutColor, hidden: marker.hidden, table: marker.table, numbered: marker.num, numStyle: marker.numStyle, anchor: marker.anchor, rels: marker.rels, xsummary: marker.xsummary, topicSpan: marker.summaryTopic, foldId: fid.foldId });
+        const node = createNode({ parent, kind: "heading", level: tok.level, text, color: marker.color, folded: marker.folded, box: marker.box, summary: marker.summary, width: marker.width, textScale: marker.textScale, imgSide: marker.imgSide, side: marker.side, layout: marker.layout, review: marker.review, reviewId: marker.reviewId, float: marker.float, frame: marker.frame, callout: marker.callout, calloutColor: marker.calloutColor, hidden: marker.hidden, table: marker.table, numbered: marker.num, numStyle: marker.numStyle, anchor: marker.anchor, rels: marker.rels, xsummary: marker.xsummary, topicSpan: marker.summaryTopic, foldId: fid.foldId });
         if (markerGap) node.markerGap = markerGap;
         parent.children.push(node);
         headingStack.push(node);
@@ -4433,7 +4446,7 @@ function parseMarkdown(src, opts = {}) {
         blockId = void 0;
         marker.folded = true;
       }
-      const node = createNode({ parent, kind: "list", level: 0, text, color: marker.color, folded: marker.folded, box: marker.box, summary: marker.summary, width: marker.width, textScale: marker.textScale, side: marker.side, layout: marker.layout, review: marker.review, reviewId: marker.reviewId, float: marker.float, frame: marker.frame, callout: marker.callout, calloutColor: marker.calloutColor, hidden: marker.hidden, table: marker.table, numbered: marker.num, numStyle: marker.numStyle, anchor: marker.anchor, rels: marker.rels, xsummary: marker.xsummary, topicSpan: marker.summaryTopic, bullet: tok.bullet, blockId, foldId });
+      const node = createNode({ parent, kind: "list", level: 0, text, color: marker.color, folded: marker.folded, box: marker.box, summary: marker.summary, width: marker.width, textScale: marker.textScale, imgSide: marker.imgSide, side: marker.side, layout: marker.layout, review: marker.review, reviewId: marker.reviewId, float: marker.float, frame: marker.frame, callout: marker.callout, calloutColor: marker.calloutColor, hidden: marker.hidden, table: marker.table, numbered: marker.num, numStyle: marker.numStyle, anchor: marker.anchor, rels: marker.rels, xsummary: marker.xsummary, topicSpan: marker.summaryTopic, bullet: tok.bullet, blockId, foldId });
       if (/\S {2,}$/.test(tok.text)) node.hardBreak = true;
       const pending = tailBuf.get(parent);
       if (pending?.some((l) => l.trim() !== "")) {
@@ -4468,7 +4481,7 @@ function parseMarkdown(src, opts = {}) {
     if (listStack.length) {
       const indent = indentWidth2(leadingWs(raw));
       if (!prevWasBlank && lastListItem && !interruptsParagraph(raw)) {
-        push({ node: lastListItem, buf: noteBuf }, raw);
+        push(target, raw);
       } else {
         while (listStack.length && listStack[listStack.length - 1].indent >= indent) listStack.pop();
         if (listStack.length) {
@@ -4520,7 +4533,7 @@ function parseMarkdown(src, opts = {}) {
     blankBeforeList: blankBeforeList ?? opts.style?.blankBeforeList ?? DEFAULT_STYLE.blankBeforeList,
     // 一样多（或没有可比的）时保持插件原来的写法：空一行
     blankBeforeHeading: headingGaps + headingTight ? headingGaps >= headingTight : opts.style?.blankBeforeHeading ?? DEFAULT_STYLE.blankBeforeHeading,
-    headingsOnly: opts.headingsOnly || void 0,
+    headingsOnly: headingsOnly || void 0,
     quoteListNotes: opts.quoteListNotes || void 0,
     foldIds: foldIds || void 0
   };
@@ -4634,7 +4647,8 @@ function serializeMarkdown(doc) {
     const bullet = numberedBullet(node) ?? (node.bullet || style.bullet);
     const blockId = style.foldIds && node.folded ? foldSuffix(node) : node.blockId ? ` ^${node.blockId}` : "";
     const marker = node.text ? formatMarker(markerOf(node), false, frameTitle(node)) : formatMarker(markerOf(node), false, frameTitle(node)).trimStart();
-    out.push(`${style.indent.repeat(depth)}${bullet} ${node.text}${marker}${blockId}`.trimEnd() + (node.hardBreak ? "  " : ""));
+    const line = `${bullet} ${node.text}${marker}${blockId}`.trimEnd();
+    out.push(style.indent.repeat(depth) + (line === bullet ? `${bullet} ` : line) + (node.hardBreak ? "  " : ""));
     lastNode = node;
     nodeEnd = out.length;
     if (node.note) {
@@ -4715,6 +4729,69 @@ function convertLevelKind(node, kind, style) {
   } else {
     for (const c of parent.children) c.kind = "list";
   }
+  return true;
+}
+function headingFits(level, style) {
+  return level <= Math.min(maxHeading(), style.maxHeadingLevel);
+}
+function canConvertAll(doc, kind) {
+  let found2 = false;
+  const visit = (node) => {
+    for (const c of fileChildren(node)) {
+      if (kind === "list" ? c.kind === "heading" : c.kind === "list" && node.kind === "heading" && headingFits(node.level + 1, doc.style)) found2 = true;
+      if (!found2) visit(c);
+    }
+  };
+  visit(doc.root);
+  return found2;
+}
+function convertAllKinds(doc, kind) {
+  if (!canConvertAll(doc, kind)) return false;
+  const toList = (node) => {
+    const kids = fileChildren(node);
+    const first = kids.find((c) => c.kind === "heading");
+    if (first) {
+      if (node.tail) {
+        first.lead = node.tail;
+        node.tail = "";
+      }
+      for (const c of kids) {
+        if (c.kind !== "heading") continue;
+        c.kind = "list";
+        c.level = 0;
+        c.markerGap = void 0;
+        const id = splitBlockId(c.text);
+        c.text = id.text;
+        c.blockId = id.blockId;
+      }
+    }
+    kids.forEach(toList);
+  };
+  const toHeadings = (node) => {
+    const kids = fileChildren(node);
+    const level = node.level + 1;
+    const lists = node.kind === "heading" && headingFits(level, doc.style) ? kids.filter((c) => c.kind === "list") : [];
+    if (lists.length) {
+      if (node === doc.root && !doc.rootFromHeading && node.numbered) {
+        const labels = lists.map((c) => numberLabel(c));
+        lists.forEach((c, i) => {
+          if (labels[i]) c.text = `${labels[i]} ${c.text}`.trimEnd();
+        });
+        node.numbered = void 0;
+        node.numStyle = void 0;
+      }
+      const loose = [...lists.map((c) => c.lead), node.tail].filter(Boolean);
+      if (loose.length) node.note = [node.note, ...loose.map((l) => normalizeNote(l, false))].filter(Boolean).join("\n\n");
+      node.tail = "";
+      for (const c of lists) {
+        c.lead = "";
+        toHeading(c, level);
+        c.text = c.text.replace(/(^|[ \t])(#+)$/, "$1\\$2");
+      }
+    }
+    kids.forEach(toHeadings);
+  };
+  (kind === "list" ? toList : toHeadings)(doc.root);
   return true;
 }
 function frontmatterValue(frontmatter, key) {
@@ -6046,111 +6123,90 @@ function showUpdateNotice(plugin, opts, version2, notes) {
 // src/whatsnew-data.ts
 var WHATS_NEW = [
   {
-    "version": "1.28.0",
-    "date": "2026-12-11",
-    "zh": "### \u6539\u8FDB\n- \u8282\u70B9\u8868\u683C\u7C98\u8D34\u5E26\u56FE\u7247\u3001\u5E26\u5408\u5E76\u5355\u5143\u683C\u7684\u8868\u683C\uFF1A\u4ECE Excel\u3001\u98DE\u4E66\u3001\u7F51\u9875\u590D\u5236\u7684\u8868\u683C\uFF0C\u56FE\u7247\u4E0D\u518D\u4E22\uFF08\u7F51\u4E0A\u7684\u56FE\u5199\u6210 `![](\u7F51\u5740)`\uFF0C\u5D4C\u5728\u7F51\u9875\u91CC\u6216\u7535\u8111\u4E0A\u7684\u56FE\u5B58\u6210\u9644\u4EF6\uFF09\uFF0C\u539F\u8868\u91CC\u5408\u5E76\u7684\u5355\u5143\u683C\u8D34\u8FC7\u6765\u4E5F\u662F\u5408\u5E76\u7684\u3002",
-    "en": "### Improved\n- Pasting into node tables keeps images and merged cells: tables copied from Excel, Feishu or web pages no longer lose their images (web images become `![](url)`, embedded or local images are saved as attachments), and merged cells stay merged."
-  },
-  {
-    "version": "1.27.0",
-    "date": "2026-12-11",
-    "zh": "### \u65B0\u589E\n- \u6807\u9898\u680F\u6539\u540D\uFF08#82\uFF09\uFF1A\u8111\u56FE\u89C6\u56FE\u9876\u90E8\u7684\u6807\u9898\u548C Markdown \u89C6\u56FE\u4E00\u6837\uFF0C\u70B9\u8FDB\u53BB\u5C31\u80FD\u6539\u6587\u4EF6\u540D\uFF0C\u56DE\u8F66\u6216\u70B9\u522B\u5904\u4FDD\u5B58\uFF0CEsc \u53D6\u6D88\u3002\u5173\u4E86\u300C\u7528\u6587\u4EF6\u540D\u4F5C\u4E3A\u4E2D\u5FC3\u4E3B\u9898\u300D\u4E5F\u80FD\u6539\uFF0C\u4E0D\u7528\u518D\u5207\u56DE Markdown\u3002\u540D\u5B57\u91CC\u6709 / \u4E4B\u7C7B\u7684\u5B57\u7B26\u3001\u6216\u8005\u5DF2\u6709\u540C\u540D\u6587\u4EF6\u65F6\u4F1A\u63D0\u793A\uFF0C\u4E0D\u6539\u540D\u3002\n- \u6837\u5F0F\u5E94\u7528\u5230\u540C\u4E00\u5C42 / \u6574\u4E2A\u5206\u652F\uFF08B \u7AD9\u53CD\u9988\uFF09\uFF1A\u53F3\u952E\u8282\u70B9 \u2192\u300C\u66F4\u591A\u300D\u2192\u300C\u6837\u5F0F\u5E94\u7528\u5230\u300D\uFF0C\u9009\u300C\u540C\u4E00\u5C42\u7684\u6240\u6709\u4E3B\u9898\u300D\u6216\u300C\u6574\u4E2A\u5206\u652F\u300D\uFF0C\u628A\u8FD9\u4E2A\u8282\u70B9\u7684\u8282\u70B9\u989C\u8272\u3001\u6574\u6BB5\u6587\u5B57\u989C\u8272\u548C\u6587\u5B57\u5927\u5C0F\u5957\u5230\u5B83\u4EEC\u8EAB\u4E0A\uFF08\u8FD9\u4E2A\u8282\u70B9\u6CA1\u8BBE\u7684\uFF0C\u522B\u7684\u8282\u70B9\u4E0A\u4E5F\u53BB\u6389\uFF09\uFF0C\u2318Z \u4E00\u6B21\u64A4\u56DE\u3002\u5BBD\u5EA6\u3001\u6298\u53E0\u3001\u7F16\u53F7\u3001\u5916\u6846\u8FD9\u4E9B\u4E0D\u52A8\u3002",
+    "version": "1.39.0",
+    "date": "2026-12-14",
+    "zh": "### \u65B0\u589E\n- \u8111\u56FE\u53EF\u4EE5\u6574\u7BC7\u7528\u5217\u8868\u6765\u5199\uFF0C\u6539\u8D77\u6765\u50CF\u5927\u7EB2\u7B14\u8BB0\uFF0C\u5B57\u53F7\u7EDF\u4E00\u3001\u5C42\u7EA7\u4E0D\u9650\uFF08B \u7AD9 U092A\u30013C\u7535\u5B50\u9ED1\u79D1\u6280\u5EFA\u8BAE\uFF09\u3002\u8BBE\u7F6E\u300C\u65B0\u5EFA\u8111\u56FE\u9ED8\u8BA4\u7528\u300D\u9009\u300C\u5217\u8868\u300D\uFF0C\u65B0\u5EFA\u7684\u548C\u7A7A\u767D\u7684\u8111\u56FE\u5C31\u4ECE\u5217\u8868\u5199\u8D77\uFF0C\u9ED8\u8BA4\u8FD8\u662F\u6807\u9898\uFF1B\u5DF2\u7ECF\u6709\u8282\u70B9\u7684\u8111\u56FE\u7167\u539F\u6765\u7684\u5199\u6CD5\uFF0C\u4E0D\u53D7\u5F71\u54CD\u3002\n- \u6574\u7BC7\u5728\u6807\u9898\u548C\u5217\u8868\u4E4B\u95F4\u8F6C\u6362\uFF1A\u53F3\u952E\u4E2D\u5FC3\u4E3B\u9898 \u2192\u300C\u66F4\u591A\u300D\u2192\u300C\u6574\u7BC7\u8F6C\u4E3A\u5217\u8868\u300D\u6216\u300C\u6574\u7BC7\u8F6C\u4E3A\u6807\u9898\u300D\uFF0C\u4E5F\u6709\u5BF9\u5E94\u7684\u547D\u4EE4\uFF0C\u53EF\u4EE5\u64A4\u9500\u3002\u989C\u8272\u3001\u5907\u6CE8\u3001\u6982\u8981\u3001\u5173\u8054\u7EBF\u90FD\u8DDF\u7740\u8D70\u3002\u8F6C\u6210\u6807\u9898\u65F6\u53EA\u8F6C\u5230\u300C\u6807\u9898\u7684\u6700\u6DF1\u7EA7\u522B\u300D\uFF0C\u66F4\u6DF1\u7684\u8FD8\u662F\u5217\u8868\u3002\u522B\u7684\u7B14\u8BB0\u91CC\u6709\u94FE\u63A5\u6307\u5411\u8FD9\u7BC7\u7684\u6807\u9898\u65F6\uFF0C\u8F6C\u6210\u5217\u8868\u524D\u4F1A\u5148\u95EE\u4E00\u4E0B\u3002\n\n### \u6539\u8FDB\n- \u5F00\u7740\u300C\u53EA\u628A\u6807\u9898\u5F53\u8282\u70B9\u300D\u65F6\uFF0C\u6574\u7BC7\u6CA1\u6709\u6807\u9898\u3001\u53EA\u6709\u5217\u8868\u7684\u7B14\u8BB0\u4EE5\u524D\u6253\u5F00\u662F\u7A7A\u7684\uFF0C\u73B0\u5728\u5217\u8868\u7167\u6837\u662F\u8282\u70B9\u3002\n\n### \u4FEE\u590D\n- \u5217\u8868\u9879\u7684\u5B50\u5217\u8868\u540E\u9762\u518D\u5199\u51E0\u884C\u6587\u5B57\u6216\u4E00\u4E2A\u4EE3\u7801\u5757\uFF0C\u8111\u56FE\u4F1A\u628A\u5B83\u62C6\u6210\u4E24\u622A\uFF1B\u8FD9\u65F6\u5220\u6389\u90A3\u4E2A\u5B50\u8282\u70B9\uFF0C\u6216\u8005\u6539\u8FD9\u4E2A\u8282\u70B9\u7684\u5907\u6CE8\uFF0C\u4EE3\u7801\u5757\u4F1A\u7F3A\u884C\u3002\u73B0\u5728\u662F\u5B8C\u6574\u7684\u4E00\u6BB5\u3002\n- \u6CA1\u5199\u5B57\u7684\u5217\u8868\u8282\u70B9\u5B58\u8FDB\u7B14\u8BB0\u540E\uFF0C\u91CD\u65B0\u6253\u5F00\u5C31\u4E0D\u89C1\u4E86\u3002\n- \u88C5\u4E86 Outliner \u65F6\uFF0C\u5728 Markdown \u91CC\u5BF9\u5E26\u989C\u8272\u3001\u6298\u53E0\u8FD9\u4E9B\u6807\u8BB0\u7684\u5217\u8868\u9879\u884C\u5C3E\u6309\u56DE\u8F66\uFF0C\u6807\u8BB0\u4F1A\u8FDE\u540C\u5B50\u8282\u70B9\u4E00\u8D77\u8DD1\u5230\u65B0\u7684\u4E00\u884C\uFF1B\u5728\u4E0B\u4E00\u9879\u5F00\u5934\u9000\u683C\u63A5\u4E0A\u6765\uFF0C\u6807\u8BB0\u4F1A\u5939\u5728\u6587\u5B57\u4E2D\u95F4\u5931\u6548\u3002\u6807\u8BB0\u85CF\u8D77\u6765\u7684\u4E24\u79CD\u663E\u793A\u65B9\u5F0F\u4E0B\u90FD\u4FEE\u597D\u4E86\u3002",
     "en": `### Added
-- Rename from the title bar (#82): the title at the top of the mind map view works like the Markdown view's. Click it to rename the file, press Enter or click elsewhere to save, Esc to cancel. It works with "Use the file name as the central topic" off, so you no longer need to switch back to Markdown. A name with / and similar characters, or one already taken, shows a notice and isn't used.
-- Apply a topic's style to its level or branch (user feedback): right-click a topic \u2192 More \u2192 Apply style to, then pick "Every topic at this level" or "The whole branch". Its node color, whole-text color and text size are copied over (what it doesn't set is cleared on the others), and one \u2318Z undoes it. Width, folding, numbering and boundaries stay as they are.`
-  },
-  {
-    "version": "1.26.0",
-    "date": "2026-12-11",
-    "zh": "### \u65B0\u589E\n- \u770B\u5927\u56FE\u80FD\u5207\u6362\uFF1A\u8111\u56FE\u91CC\u6709\u51E0\u5F20\u56FE\u65F6\uFF0C\u6309 \u2190 / \u2192\u3001\u70B9\u4E24\u8FB9\u7684\u7BAD\u5934\u6216\u5DE6\u53F3\u6ED1\uFF0C\u5207\u5230\u4E0A\u4E00\u5F20\u3001\u4E0B\u4E00\u5F20\uFF0C\u53F3\u4E0B\u89D2\u663E\u793A\u300C3 / 7\u300D\u3002",
-    "en": '### Added\n- The image viewer can switch images: when the mind map has several images, press \u2190 / \u2192, click the arrows on either side or swipe to go to the previous or next one. The bottom right shows "3 / 7".'
-  },
-  {
-    "version": "1.25.0",
-    "date": "2026-12-10",
-    "zh": "### \u65B0\u589E\n- \u7F16\u8F91\u8282\u70B9\u65F6\u53EF\u4EE5\u5728\u5149\u6807\u5904\u62C6\u5F00\uFF1A\u5149\u6807\u505C\u5728\u6587\u5B57\u4E2D\u95F4\u6309 Tab\uFF0C\u5149\u6807\u540E\u9762\u7684\u5B57\u53D8\u6210\u8FD9\u4E2A\u8282\u70B9\u7684\u5B50\u8282\u70B9\uFF1B\u6309 \u2318\u21B5\uFF08Windows \u4E0A\u662F Ctrl+Enter\uFF09\uFF0C\u53D8\u6210\u4E0B\u4E00\u4E2A\u5144\u5F1F\u8282\u70B9\u3002\u62C6\u5B8C\u63A5\u7740\u7F16\u8F91\u65B0\u8282\u70B9\uFF0C\u2318Z \u4E00\u6B21\u64A4\u56DE\u3002\u5149\u6807\u5728\u5F00\u5934\u3001\u672B\u5C3E\u6216\u9009\u4E2D\u4E86\u4E00\u6BB5\u5B57\u65F6\u7167\u65E7\uFF1ATab \u65B0\u5EFA\u7A7A\u7684\u5B50\u8282\u70B9\uFF0C\u2318\u21B5 \u63D2\u5165\u7236\u8282\u70B9\u3002\u5149\u6807\u843D\u5728\u94FE\u63A5\u3001\u516C\u5F0F\u91CC\u65F6\u4F1A\u632A\u5230\u5B83\u540E\u9762\u518D\u62C6\uFF0C\u989C\u8272\u3001\u7C97\u4F53\u8FD9\u4E9B\u683C\u5F0F\u4E24\u6BB5\u90FD\u4FDD\u7559\uFF08\u5C0F\u7EA2\u4E66\u53CD\u9988\uFF09\u3002\n\n### \u4FEE\u590D\n- \u8BBE\u7F6E\u300C\u6253 1. \u5F00\u59CB\u7F16\u53F7\u300D\u4F1A\u628A\u6B63\u6587\u91CC\u7684\u6570\u5B57\u5F53\u6210\u5E8F\u53F7\u6084\u6084\u5220\u6389\uFF1A\u6BD4\u5982\u5728\u7B2C 2 \u4E2A\u8282\u70B9\u5199\u300C1\u30012\u30013\u53F7\u697C\u300D\uFF0C\u5F00\u5934\u7684\u300C1\u3001\u300D\u6CA1\u4E86\uFF0C\u6574\u7EC4\u53D8\u6210\u7F16\u53F7\uFF1B\u7B14\u8BB0\u91CC\u672C\u6765\u5C31\u4EE5\u300C1\u3001\u300D\u5F00\u5934\u7684\u8282\u70B9\uFF0C\u8FDB\u7F16\u8F91\u4E0D\u6539\u5B57\u76F4\u63A5\u56DE\u8F66\u4E5F\u4F1A\u88AB\u5220\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u73B0\u5728\u53EA\u6709\u8FD9\u6B21\u65B0\u6253\u7684\u3001\u548C\u4F4D\u7F6E\u5BF9\u5F97\u4E0A\u7684\u5E8F\u53F7\u624D\u4F1A\u5F00\u59CB\u7F16\u53F7\uFF08\u7B2C 1 \u4E2A\u6253\u300C1. \u300D\u6216\u300C1\u3001\u300D\uFF0C\u7B2C 3 \u4E2A\u6253\u300C3. \u300D\uFF09\uFF0C\u5E8F\u53F7\u540E\u9762\u7D27\u8DDF\u6570\u5B57\u7684\uFF08\u300C1\u30012\u30013\u53F7\u697C\u300D\u300C1. 2023 \u5E74\u300D\uFF09\u4E0D\u7B97\uFF1B\u5F00\u59CB\u7F16\u53F7\u65F6\u4F1A\u63D0\u793A\uFF0C\u2318Z \u4E00\u6B21\u64A4\u56DE\u3002",
-    "en": `### Added
-- Split a node at the cursor while editing: with the cursor inside the text, Tab turns the text after the cursor into a child of the node, and \u2318\u21B5 (Ctrl+Enter on Windows) turns it into the next sibling. You keep editing the new node, and one \u2318Z undoes the split. With the cursor at the start or end, or with text selected, nothing changes: Tab adds an empty child and \u2318\u21B5 inserts a parent. A cursor inside a link or formula moves past it before splitting, and colors, bold and other formatting carry over to both parts.
-
-### Fixed
-- The "Start numbering by typing 1." setting could silently remove numbers from your text: typing "1\u30012\u30013\u53F7\u697C" on the second sibling dropped the leading "1\u3001" and numbered the whole group, and a node that already started with "1\u3001" lost it when you entered and left editing without changes. Now numbering only starts for a number you just typed that matches the node's position (type "1. " on the first sibling, "3. " on the third), and not when a digit follows right after it ("1\u30012\u30013\u53F7\u697C", "1. 2023 report"). A notice tells you the group was numbered, and one \u2318Z undoes it.`
-  },
-  {
-    "version": "1.24.0",
-    "date": "2026-12-10",
-    "zh": "### \u65B0\u589E\n- \u8BBE\u7F6E\u300C\u5BFC\u51FA \u2192 \u5BFC\u51FA\u4F4D\u7F6E\u300D\uFF1A\u5BFC\u51FA PNG\u3001SVG\u3001PDF \u653E\u5728\u54EA\u3002\u9ED8\u8BA4\u6539\u6210\u6BCF\u6B21\u9009\u62E9\uFF0C\u548C Obsidian \u81EA\u5DF1\u5BFC\u51FA\u7B14\u8BB0\u7684 PDF \u4E00\u6837\uFF1A\u7535\u8111\u4E0A\u5F39\u300C\u5B58\u50A8\u4E3A\u300D\u5BF9\u8BDD\u6846\uFF0C\u53EF\u4EE5\u5B58\u5230\u5E93\u5916\u9762\uFF1B\u624B\u673A\u3001\u5E73\u677F\u4E0A\u5F39\u7CFB\u7EDF\u5206\u4EAB\u9762\u677F\uFF0C\u5B58\u5230\u300C\u6587\u4EF6\u300D\u6216\u53D1\u7ED9\u522B\u7684\u5E94\u7528\u3002\u4E5F\u53EF\u4EE5\u9009\u8DDF\u9644\u4EF6\u8D70\uFF08\u4EE5\u524D\u4E00\u76F4\u662F\u8FD9\u6837\uFF09\u3001\u548C\u8111\u56FE\u7B14\u8BB0\u540C\u4E00\u4E2A\u6587\u4EF6\u5939\u3001\u6307\u5B9A\u4E00\u4E2A\u6587\u4EF6\u5939\uFF0C\u8FD9\u51E0\u9879\u76F4\u63A5\u5B58\u8FDB\u5E93\u91CC\uFF0C\u624B\u673A\u4E0A\u4E5F\u4E0D\u7528\u6BCF\u6B21\u9009\u3002\n- \u624B\u673A\u3001\u5E73\u677F\u4E0A\u4E5F\u80FD\u5BFC\u51FA PDF \u4E86\uFF1A\u548C Obsidian \u624B\u673A\u7248\u5BFC\u51FA\u7B14\u8BB0\u4E00\u6837\u8D70\u7CFB\u7EDF\u6253\u5370\uFF0C\u5728\u90A3\u91CC\u5B58\u6210 PDF \u6216\u5206\u4EAB\uFF1B\u56FE\u6309\u7EB8\u5F20\u5927\u5C0F\u7F29\u653E\u3001\u5C45\u4E2D\uFF0C\u5BBD\u7684\u56FE\u7528\u6A2A\u5411\u7EB8\u3002\n\n### \u6539\u8FDB\n- \u300C\u8282\u70B9\u95F4\u8DDD\u300D\u80FD\u8C03\u7684\u8303\u56F4\u653E\u5BBD\u5230 25%\uFF5E300%\uFF08\u4EE5\u524D 50%\uFF5E200%\uFF09\uFF0C\u8BBE\u7F6E\u9875\u548C\u53F3\u952E\u300C\u7ED3\u6784\u300D\u6309\u94AE\u91CC\u90FD\u662F\u3002\n\n### \u4FEE\u590D\n- \u5728\u8111\u56FE\u91CC\u7F16\u8F91\u5907\u6CE8\u540E\u9A6C\u4E0A\u70B9\u522B\u5904\uFF0C\u6574\u5F20\u56FE\u5076\u5C14\u4F1A\u88AB\u6E05\u7A7A\uFF0C\u6216\u8005\u53EA\u5269\u5907\u6CE8\u91CC\u7684\u51E0\u4E2A\u5B57\u3002\u539F\u56E0\u662F\u8111\u56FE\u628A\u5907\u6CE8\u7F16\u8F91\u6846\u91CC\u7684\u6587\u5B57\u5F53\u6210\u4E86\u65C1\u8FB9 Markdown \u7F16\u8F91\u5668\u5BF9\u8FD9\u7BC7\u7B14\u8BB0\u7684\u4FEE\u6539\u3002\u73B0\u5728\u53EA\u63A5\u6536\u771F\u6B63\u7684 Markdown \u6807\u7B7E\u9875\u91CC\u7684\u4FEE\u6539\uFF0C\u800C\u4E14\u8FD9\u6761\u5B9E\u65F6\u8054\u52A8\u4E0D\u518D\u63A5\u6536\u7A7A\u5185\u5BB9\u3002",
-    "en": `### Added
-- Settings \u2192 Export \u2192 "Export location": where exported PNG, SVG and PDF files go. The default is now Ask each time, like Obsidian's own PDF export of notes: a Save As dialog on desktop (you can save outside the vault), the share sheet on phones and tablets (save to Files or send to another app). You can also pick the attachment folder (the previous behavior), the map's own folder, or a folder of your choice; these save straight into the vault, also on mobile without asking.
-- Export as PDF now works on phones and tablets too: like Obsidian's mobile PDF export of notes, it opens the system print dialog, where you save it as a PDF or share it. The map is scaled and centered to fit the paper, with landscape paper for wide maps.
-
-### Improved
-- "Node spacing" now goes from 25% to 300% (was 50% to 200%), in settings and when right-clicking the Structure button.
-
-### Fixed
-- Editing a note in the map and then clicking elsewhere right away could occasionally wipe the whole map, or replace it with just the few words in the note. The map mistook the note editor's text for an edit to the whole file from a Markdown editor. It now only follows real Markdown tabs, and that live sync never accepts empty content.`
-  },
-  {
-    "version": "1.23.0",
-    "date": "2026-12-10",
-    "zh": "### \u65B0\u589E\n- \u8BBE\u7F6E\u300C\u5927\u7EB2\u914D\u8272\u300D\uFF1A\u5927\u7EB2\u9762\u677F\u7684\u884C\u53EF\u4EE5\u6309\u4E3B\u9898\u7684\u6807\u9898\u6837\u5F0F\u4E0A\u8272\uFF08\u4E2D\u5FC3\u4E3B\u9898\u7528\u4E00\u7EA7\u6807\u9898\u7684\u989C\u8272\u548C\u7C97\u7EC6\u3001\u4E3B\u4E3B\u9898\u7528\u4E8C\u7EA7\uFF0C\u4F9D\u6B64\u7C7B\u63A8\uFF09\uFF0C\u6216\u6309\u8111\u56FE\u5206\u652F\u989C\u8272\u753B\u7F29\u8FDB\u7AD6\u7EBF\u548C\u6298\u53E0\u7BAD\u5934\uFF0C\u5C42\u7EA7\u3001\u5206\u652F\u66F4\u597D\u5206\u8FA8\u3002\u9ED8\u8BA4\u4E0D\u4E0A\u8272\u3002\n- \u62D6\u52A8\u8282\u70B9\u65F6\uFF0C\u677E\u624B\u524D\u5C31\u80FD\u770B\u5230\u843D\u70B9\uFF1A\u843D\u70B9\u5904\u51FA\u73B0\u548C\u8282\u70B9\u4E00\u6837\u5927\u7684\u865A\u7EBF\u5360\u4F4D\u5757\uFF0C\u5E76\u4ECE\u65B0\u7684\u7236\u8282\u70B9\u8FDE\u4E00\u6761\u7EBF\u8FC7\u53BB\uFF0C\u539F\u6765\u7684\u8FDE\u7EBF\u53D8\u6DE1\u3002\u538B\u5728\u8282\u70B9\u9760\u7236\u8282\u70B9\u90A3\u4E00\u4FA7\u7684\u4E0A / \u4E0B\u8FB9\u7F18\u4E00\u5C0F\u622A\uFF08\u7EC4\u7EC7\u7ED3\u6784\u56FE\u662F\u5DE6 / \u53F3\u8FB9\u7F18\uFF09\u677E\u624B\uFF0C\u63D2\u6210\u5B83\u7684\u524D / \u540E\u4E00\u4E2A\u5144\u5F1F\uFF1B\u538B\u5728\u5176\u4F59\u4F4D\u7F6E\u4ECD\u7136\u662F\u5B83\u7684\u672B\u5C3E\u5B50\u8282\u70B9\u3002\u601D\u7EF4\u5BFC\u56FE\u3001\u7EC4\u7EC7\u7ED3\u6784\u56FE\u3001\u65F6\u95F4\u8F74\u3001\u9C7C\u9AA8\u56FE\u90FD\u652F\u6301\uFF08#73\uFF0C\u611F\u8C22 selfdialog\uFF09\u3002\n- \u8282\u70B9\u91CC\u7684\u8868\u683C\u8DDF\u7740 gogoga Table 0.47.0 \u66F4\u65B0\uFF1A\u5355\u4E2A\u683C\u5B50\u4E5F\u80FD\u8BBE\u5DE6\u53F3\u5BF9\u9F50\uFF08\u53F3\u952E\u683C\u5B50\u70B9\u5DE6\u5BF9\u9F50\u3001\u5C45\u4E2D\u3001\u53F3\u5BF9\u9F50\uFF0C\u53EA\u6539\u9009\u4E2D\u7684\u683C\u5B50\uFF09\u3002\n\n### \u4FEE\u590D\n- \u7B14\u8BB0\u91CC\u7684 mindmap \u4EE3\u7801\u5757\uFF08\u8FD8\u6709\u5B83\u7684\u5927\u7A97\u53E3\u7F16\u8F91\uFF09\u5207\u6362\u4E3B\u9898\u540E\uFF0C\u4E3B\u9898\u6CA1\u5199\u8FDB\u5757\u91CC\u7684 `mindmap-theme`\uFF0C\u91CD\u65B0\u6253\u5F00\u5C31\u53D8\u56DE\u53BB\u4E86\uFF08#79\uFF09\u3002\u73B0\u5728\u4F1A\u5199\u8FDB\u53BB\uFF0C\u6362\u56DE\u9ED8\u8BA4\u4E3B\u9898\u65F6\u5220\u6389\u8FD9\u4E00\u884C\u3002\n- \u8BBE\u7F6E\u300C\u4E3B\u5DE5\u5177\u680F\u7684\u6309\u94AE\u300D\u91CC\uFF0C\u6309\u9700\u51FA\u73B0\u7684\u6309\u94AE\u6CE8\u660E\u4E86\u4EC0\u4E48\u65F6\u5019\u624D\u663E\u793A\uFF08#80\uFF09\uFF1A\u300C\u548C\u5206\u5C4F\u7684 Markdown \u8054\u52A8\u300D\u8981\u8FD9\u7BC7\u7B14\u8BB0\u7684 Markdown \u4E5F\u5728\u65C1\u8FB9\u6253\u5F00\u7740\uFF1B\u5907\u6CE8\u3001\u6807\u6CE8\u3001\u9690\u85CF\u7684\u8282\u70B9\u8981\u56FE\u91CC\u6709\uFF1B\u4E3B\u9898\u3001\u7ED3\u6784\u3001\u8FDE\u7EBF\u6837\u5F0F\u3001\u6DFB\u52A0\u5173\u8054\u7EBF\u8981\u80FD\u7F16\u8F91\u65F6\u3002\u4EE5\u524D\u5F00\u7740\u5F00\u5173\u5374\u5728\u5DE5\u5177\u680F\u4E0A\u627E\u4E0D\u5230\uFF0C\u50CF\u662F\u6CA1\u751F\u6548\u3002",
-    "en": `### Added
-- "Outline colors" setting: rows in the outline panel can follow your theme's heading styles (the central topic in H1 color and weight, main topics in H2, and so on), or draw their indentation guides and arrows in the map's branch colors, so levels and branches are easier to tell apart. Off by default.
-- Dragging a node now previews where it will land: a dashed placeholder the size of the node appears at the drop spot, with a line from its new parent, and its old connector fades. Dropping on a thin strip at the top / bottom of a node's parent-facing half (left / right in org charts) inserts it as the previous / next sibling; anywhere else still makes it the last child. Works in mind maps, org charts, timelines and fishbone diagrams (#73, thanks to selfdialog).
-- Tables in nodes follow gogoga Table 0.47.0: individual cells can now be aligned left, center or right (right-click a cell; only the selected cells change).
-
-### Fixed
-- Switching the theme of a mindmap code block (or in its large editing window) didn't write \`mindmap-theme\` into the block, so the theme was lost on reopen (#79). It is now saved, and removed again when you switch back to the default theme.
-- In "Main toolbar buttons" settings, buttons that only appear in some situations now say when (#80): "Sync with split Markdown" needs this note's Markdown open in another pane; notes, callouts and hidden nodes need the map to have them; theme, structure, branch lines and add relationship need the map to be editable. Before, such a button was switched on but missing from the toolbar, which looked like the switch didn't work.`
-  },
-  {
-    "version": "1.22.1",
-    "date": "2026-12-10",
-    "zh": "### \u4FEE\u590D\n- \u7528 ![[\u8111\u56FE]] \u5D4C\u5165\u7684\u8111\u56FE\u6253\u5F00\u65F6\u7F29\u5F97\u5F88\u5C0F\uFF08#77\uFF09\uFF1A\u8111\u56FE\u81EA\u5DF1\u7B2C\u4E00\u6B21\u9002\u5E94\u753B\u5E03\u65F6\u9884\u89C8\u6846\u53EF\u80FD\u8FD8\u6CA1\u6491\u5F00\uFF0C\u7B97\u51FA\u6765\u7684\u5F88\u5C0F\u7684\u7F29\u653E\u88AB\u5F53\u6210\u4F60\u9009\u7684\u8BB0\u4F4F\u4E86\uFF0C\u4E4B\u540E\u6BCF\u6B21\u6253\u5F00\u90FD\u7528\u5B83\u3002\u73B0\u5728\u53EA\u8BB0\u4F60\u4EB2\u624B\u7684\u7F29\u653E\uFF08\u6EDA\u8F6E\u3001\u634F\u5408\u3001\xB1 \u6309\u94AE\uFF09\uFF1B\u70B9\u5DE5\u5177\u680F\u300C\u9002\u5E94\u753B\u5E03\u300D\u4F1A\u5FD8\u6389\u8BB0\u4F4F\u7684\u7F29\u653E\u3001\u56DE\u5230\u81EA\u52A8\u9002\u5E94\u3002\u5347\u7EA7\u65F6\u4EE5\u524D\u8BB0\u4E0B\u7684\u5D4C\u5165\u7F29\u653E\u6E05\u4E00\u6B21\uFF0C\u94FE\u63A5\u91CC\u5199\u7684 ![[\u8111\u56FE|80%]] \u4E0D\u53D7\u5F71\u54CD\u3002\n- \u8BBE\u7F6E\u300C\u70B9\u5927\u7EB2\u5B9A\u4F4D\u8282\u70B9\u65F6\u653E\u5728\u54EA\u300D\u9009\u300C\u9760\u8FB9\u300D\u65F6\uFF0C\u65F6\u95F4\u8F74\u4E5F\u6309\u65B9\u5411\u9760\u8FB9\u4E86\uFF08#78\uFF09\uFF1A\u6A2A\u5411\u65F6\u95F4\u8F74\uFF08\u540C\u4FA7\u3001\u4EA4\u9519\uFF09\u9760\u5DE6\uFF0C\u7EB5\u5411\u65F6\u95F4\u8F74\u5411\u53F3\u7684\u9760\u5DE6\u3001\u5411\u5DE6\u7684\u9760\u53F3\uFF0C\u4EA4\u9519\u7684\u6309\u5404\u5206\u652F\u671D\u54EA\u8FB9\u3002\u4EE5\u524D\u65F6\u95F4\u8F74\u4E00\u5F8B\u5C45\u4E2D\u3002\n- \u624B\u673A\u3001\u5E73\u677F\u4E0A\u5907\u6CE8\u7A97\u53E3\u7684\u62D6\u52A8\u6761\u52A0\u9AD8\u4E86\uFF1A\u539F\u6765\u53EA\u6709 10 \u50CF\u7D20\uFF0CiPhone \u4E0A\u624B\u6307\u504F\u4E00\u70B9\u5C31\u62D6\u6210\u4E86\u5E73\u79FB\u753B\u5E03\u3002\u70B9\u4E24\u4E0B\u62D6\u52A8\u6761\u56DE\u5230\u8282\u70B9\u65C1\u8FB9\uFF0C\u4E4B\u524D iPhone \u4E0A\u53CC\u51FB\u6CA1\u53CD\u5E94\u3002\n- \u8282\u70B9\u91CC\u7684\u8868\u683C\u8DDF\u7740 gogoga Table 0.46.0 \u66F4\u65B0\uFF1A\u624B\u673A\u3001\u5E73\u677F\u4E0A\u70B9\u4E00\u683C\u540E\u4E0B\u8FB9\u7EBF\u4E2D\u95F4\u6709\u5706\u70B9\u628A\u624B\uFF0C\u62D6\u52A8\u8C03\u884C\u9AD8\uFF0C\u70B9\u4E24\u4E0B\u6062\u590D\u81EA\u52A8\uFF1BiPhone \u4E0A\u7F16\u8F91\u6A2A\u7740\u6EDA\u8FC7\u7684\u8868\u683C\u65F6\u7B14\u8BB0\u4E0D\u518D\u5F80\u5DE6\u504F\uFF1B\u8C03\u5217\u5BBD\u3001\u884C\u9AD8\u7684\u7EBF\u505C\u4E00\u4E0B\u624D\u6DE1\u5165\uFF0C\u9F20\u6807\u5212\u8FC7\u4E0D\u518D\u95EA\uFF0C\u8C03\u884C\u9AD8\u6539\u4E3A\u5728\u9996\u5217\u7684\u884C\u8FB9\u7EBF\u4E0A\u62D6\uFF1Bgogoga Table \u8BBE\u7F6E\u91CC\u5173\u6389\u67D0\u4E00\u8FB9\u52A0\u884C\u3001\u52A0\u5217\u7684\u300C+\u300D\u540E\uFF0C\u5907\u6CE8\u91CC\u7684\u8868\u683C\u4E5F\u8DDF\u7740\u4E0D\u663E\u793A\u3002",
-    "en": `### Fixed
-- Mind maps embedded with ![[map]] opened zoomed far out (#77). When the map first fitted itself, the preview box sometimes hadn't reached its full size yet, and that tiny zoom was remembered as if you had chosen it. Only zooming you do yourself (wheel, pinch, the \xB1 buttons) is remembered now, and the toolbar's Fit button forgets the remembered zoom and goes back to fitting automatically. Zoom levels remembered by earlier versions are cleared once on update; a zoom written in the link, such as ![[map|80%]], is unaffected.
-- With "Where the outline puts the node" set to Edge, timelines now follow the branch direction too (#78): horizontal timelines (same side and alternating) put the node on the left, vertical timelines on the left for right-growing branches and on the right for left-growing ones, and alternating ones by each branch. Timelines used to always center.
-- On phones and tablets the note window's drag bar is taller: it was 10 pixels, and on an iPhone a slightly-off touch panned the canvas instead. Tapping the bar twice puts the window back beside its topic; double-tapping did nothing on iPhone before.
-- Tables in nodes follow gogoga Table 0.46.0: on phones and tablets, tap a cell and drag the round handle on its bottom edge to change the row height; tap it twice to go back to automatic. Editing a sideways-scrolled table on iPhone no longer shifts the view left. The column and row resize lines fade in after the pointer rests on a border, so moving across a table no longer makes them flash, and row height is dragged from the first column. Turning off the + buttons for an edge in gogoga Table's settings hides them in tables in notes too.`
-  },
-  {
-    "version": "1.22.0",
-    "date": "2026-12-10",
-    "zh": '### \u65B0\u589E\n- \u80CC\u8BF5\u6A21\u5F0F\u9876\u4E0A\u591A\u4E86\u4E00\u6761\u300C\u53EA\u7559\u6807\u70B9\u300D\u300C\u52A0\u7C97\u4E5F\u906E\u300D\u300C\u9000\u51FA\u300D\uFF08B \u7AD9\u7528\u6237\u7684\u5EFA\u8BAE\uFF09\uFF0C\u70B9\u4E00\u4E0B\u5C31\u5207\u6362\uFF0C\u4E0B\u6B21\u8FDB\u80CC\u8BF5\u6A21\u5F0F\u8FD8\u8BB0\u5F97\uFF1B\u8BBE\u7F6E\u91CC\u300C\u6807\u8BB0\u300D\u4E00\u7EC4\u4E5F\u80FD\u5F00\u5173\u3002\n  - \u53EA\u7559\u6807\u70B9\uFF1A\u8282\u70B9\u6587\u5B57\u6309\u6807\u70B9\u5207\u5F00\uFF0C\u6BCF\u4E00\u6BB5\u906E\u6210\u4E00\u9053\u6A2A\u7EBF\uFF0C\u53EA\u9732\u51FA\u6807\u70B9\uFF0C\u7167\u7740\u9ED8\u5199\u3001\u80CC\u4E66\uFF1B\u70B9\u4E00\u6BB5\u63ED\u5F00\u4E00\u6BB5\uFF0C\u518D\u70B9\u76D6\u56DE\u3002\u53EA\u6539\u663E\u793A\uFF0C\u4E0D\u5199\u8FDB\u6587\u4EF6\u3002\u539F\u5730\u590D\u4E60\u65F6\u9898\u76EE\u7167\u5E38\u53EA\u906E\u9AD8\u4EAE\uFF0C\u9000\u51FA\u590D\u4E60\u56DE\u6765\u518D\u62C6\u3002\n  - \u52A0\u7C97\u4E5F\u906E\uFF1A\u52A0\u7C97\u7684\u6587\u5B57\u548C `==\u9AD8\u4EAE==` \u4E00\u6837\u906E\u4F4F\uFF0C\u70B9\u4E00\u4E0B\u63ED\u5F00\uFF1B\u590D\u4E60\u65F6\u52A0\u7C97\u4E5F\u51FA\u586B\u7A7A\u5361\u3002\u9ED8\u8BA4\u5173\uFF0C\u56E0\u4E3A\u52A0\u7C97\u5E38\u5E38\u53EA\u662F\u5F3A\u8C03\u3002\n- \u7F16\u53F7\u6837\u5F0F\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u53F3\u952E\u8282\u70B9 \u2192\u300C\u7F16\u53F7\u300D\u91CC\u53EF\u4EE5\u9009 1. 2. 3.\u3001A. B. C.\u3001a. b. c.\u3001I. II. III.\u3001i. ii. iii.\uFF0C\u8FD8\u6709\u5C42\u7EA7\u7F16\u53F7 1 / 1.1 / 1.1.1\uFF08\u4E0B\u9762\u5404\u7EA7\u4E00\u8D77\u7F16\uFF0C\u4E4B\u540E\u65B0\u52A0\u7684\u5B50\u8282\u70B9\u4E5F\u63A5\u7740\u7F16\uFF09\uFF1B\u540C\u4E00\u4E2A\u83DC\u5355\u91CC\u6709\u300C\u540C\u7EA7\u7F16\u53F7\u300D\u300C\u5B50\u8282\u70B9\u7F16\u53F7\u300D\u3002Markdown \u91CC\u5217\u8868\u7167\u65E7\u662F `1. 2. 3.` \u6709\u5E8F\u5217\u8868\uFF0C\u522B\u7684\u8F6F\u4EF6\u6253\u5F00\u8FD8\u662F\u5E26\u7F16\u53F7\uFF1B\u6837\u5F0F\u8BB0\u5728\u7236\u8282\u70B9\u884C\u5C3E\u9690\u85CF\u7684 `%%num=A%%` \u91CC\u3002\u5BFC\u51FA\u56FE\u7247\u3001PDF \u663E\u793A\u7684\u4E5F\u662F\u9009\u7684\u6837\u5F0F\u3002\n- \u7F16\u53F7\u3001\u4EFB\u52A1\u90FD\u80FD\u53EA\u7528\u952E\u76D8\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u540C\u7EA7\u7F16\u53F7\u3001\u5B50\u8282\u70B9\u7F16\u53F7\u3001\u79FB\u9664\u7F16\u53F7\u548C\u6BCF\u79CD\u7F16\u53F7\u6837\u5F0F\u90FD\u662F\u547D\u4EE4\uFF0C\u53EF\u4EE5\u5728\u8BBE\u7F6E \u2192 \u5FEB\u6377\u952E\u91CC\u7ED1\u952E\u3002\u300C\u6DFB\u52A0 / \u79FB\u9664\u4EFB\u52A1\u590D\u9009\u6846\u300D\u4E5F\u662F\u547D\u4EE4\u4E86\uFF1A\u7ED9\u5B83\u7ED1\u4E86\u952E\u5C31\u7528\u7ED1\u7684\u952E\uFF0CCtrl/\u2318 + L \u4E0D\u518D\u5F52\u5B83\uFF08\u6CA1\u7ED1\u65F6\u7167\u65E7\u662F Ctrl/\u2318 + L\uFF09\u3002\u83DC\u5355\u91CC\u663E\u793A\u7684\u662F\u4F60\u7ED1\u7684\u952E\u3002\n- \u7ED9\u989C\u8272\u8D77\u540D\u5B57\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u8BBE\u7F6E \u2192\u300C\u5DE5\u5177\u680F\u4E0E\u989C\u8272\u300D\u91CC\uFF0C\u70B9\u8282\u70B9\u989C\u8272\u8272\u5757\u4E0A\u7684\u7B14\uFF0C\u5199\u4E0A\u5B83\u4EE3\u8868\u4EC0\u4E48\uFF0C\u6BD4\u5982\u9EC4\u8272 = \u6838\u5FC3\u89C2\u70B9\u3001\u84DD\u8272 = \u5173\u952E\u4FE1\u606F\u3002\u6D6E\u52A8\u5DE5\u5177\u680F\u8272\u5757\u7684\u63D0\u793A\u3001\u300C\xB7\xB7\xB7\u300D\u8272\u677F\u3001\u6807\u6CE8\u989C\u8272\u83DC\u5355\u91CC\u90FD\u663E\u793A\u6210\u300C\u6838\u5FC3\u89C2\u70B9\uFF08\u9EC4\u8272\uFF09\u300D\u3002\u5E38\u7528\u6587\u5B57\u989C\u8272\u4E5F\u80FD\u8D77\u540D\u5B57\uFF08\u663E\u793A\u5728\u63D0\u793A\u548C\u53F3\u952E\u300C\u6587\u5B57\u989C\u8272\u300D\u83DC\u5355\u91CC\uFF09\u3002\u540D\u5B57\u5B58\u5728\u63D2\u4EF6\u8BBE\u7F6E\u91CC\uFF0C\u7B14\u8BB0\u91CC\u8FD8\u662F\u53EA\u5B58\u989C\u8272\uFF0C\u6587\u4EF6\u4E0D\u4F1A\u53D8\u3002\n- \u989C\u8272\u56FE\u4F8B\uFF1A\u5728\u5FEB\u6377\u8BBE\u7F6E\uFF08\u6216\u8BBE\u7F6E \u2192\u300C\u5DE5\u5177\u680F\u4E0E\u989C\u8272\u300D\uFF09\u91CC\u6253\u5F00\u300C\u989C\u8272\u56FE\u4F8B\u300D\uFF0C\u753B\u5E03\u53F3\u4E0A\u89D2\u5217\u51FA\u8FD9\u5F20\u56FE\u7528\u5230\u7684\u3001\u8D77\u4E86\u540D\u5B57\u7684\u989C\u8272\u3002\u9ED8\u8BA4\u5173\u3002\n- \u5907\u6CE8\u7A97\u53E3\u80FD\u62D6\u5230\u522B\u5904\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u70B9\u8282\u70B9\u4E0A\u7684\u5907\u6CE8\u56FE\u6807\u5F39\u51FA\u7684\u7A97\u53E3\uFF08\u67E5\u770B\u548C\u7F16\u8F91\u90FD\u662F\uFF09\u9876\u4E0A\u6709\u4E00\u6761\u62D6\u52A8\u6761\uFF0C\u6309\u4F4F\u62D6\u5230\u753B\u5E03\u4E0A\u4EFB\u610F\u4F4D\u7F6E\uFF0C\u4E0D\u518D\u6321\u7740\u56FE\uFF1B\u62D6\u5F00\u65F6\u6709\u4E00\u6761\u865A\u7EBF\u8FDE\u7740\u8282\u70B9\u3002\u8FD9\u6761\u5907\u6CE8\u4E0B\u6B21\u6253\u5F00\u8FD8\u5728\u8282\u70B9\u7684\u540C\u4E00\u4FA7\u3001\u9694\u7740\u540C\u6837\u7684\u8DDD\u79BB\uFF0C\u653E\u5927\u7F29\u5C0F\u4E5F\u4E00\u6837\uFF1B\u53CC\u51FB\u62D6\u52A8\u6761\u56DE\u5230\u8282\u70B9\u65C1\u8FB9\u3002\u4F4D\u7F6E\u548C\u62D6\u51FA\u6765\u7684\u5927\u5C0F\u4E00\u6837\u6309\u6587\u4EF6\u8BB0\u5728\u63D2\u4EF6\u91CC\uFF0C\u4E0D\u6539\u7B14\u8BB0\u3002\u6B63\u6587\u91CC\u62D6\u7167\u65E7\u662F\u9009\u5B57\uFF0C\u53F3\u4E0B\u89D2\u7167\u65E7\u6539\u5927\u5C0F\uFF1B\u89E6\u5C4F\u4E0A\u6309\u4F4F\u62D6\u52A8\u6761\u4E5F\u80FD\u62D6\u3002\n- \u81EA\u7531\u4E3B\u9898\u4E5F\u80FD\u52A0\u5916\u6846\uFF0C\u8FD8\u80FD\u51E0\u4E2A\u81EA\u7531\u4E3B\u9898\u6846\u5728\u4E00\u8D77\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u9009\u4E2D\u4E00\u4E2A\u6216\u51E0\u4E2A\u81EA\u7531\u4E3B\u9898\uFF08\u6846\u9009\uFF0C\u6216\u6309\u4F4F Shift / Ctrl / \u2318 \u70B9\uFF09\uFF0C\u70B9\u6D6E\u52A8\u5DE5\u5177\u680F\u7684\u5916\u6846\u6309\u94AE\u3001\u6309 Ctrl/\u2318 + Shift + B \u6216\u53F3\u952E\u300C\u6DFB\u52A0\u5916\u6846\u300D\u3002\u5916\u6846\u8DDF\u7740\u91CC\u9762\u7684\u81EA\u7531\u4E3B\u9898\u8D70\uFF1A\u62D6\u52A8\u3001\u6298\u53E0\u3001\u5220\u6389\u5176\u4E2D\u4E00\u4E2A\u90FD\u4F1A\u81EA\u52A8\u4F38\u7F29\uFF1B\u80FD\u52A0\u6807\u9898\u3001\u70B9\u5916\u6846\u9009\u4E2D\u3001\u6309 Delete \u53BB\u6389\uFF0C\u2318Z \u80FD\u64A4\u9500\uFF0C\u5BFC\u51FA\u56FE\u7247 / PDF \u548C\u5D4C\u5165\u7684\u56FE\u91CC\u4E5F\u6709\u3002\u53F3\u952E\u5916\u6846\u91CC\u7684\u81EA\u7531\u4E3B\u9898\u53EF\u4EE5\u300C\u79FB\u51FA\u5916\u6846\u300D\uFF1B\u9009\u4E2D\u522B\u7684\u81EA\u7531\u4E3B\u9898\u518D\u53F3\u952E\u5916\u6846\u91CC\u7684\u4E00\u4E2A\uFF0C\u53EF\u4EE5\u300C\u628A\u9009\u4E2D\u7684\u81EA\u7531\u4E3B\u9898\u52A0\u8FDB\u5916\u6846\u300D\u3002\u7B14\u8BB0\u91CC\u8BB0\u5728\u6BCF\u4E2A\u81EA\u7531\u4E3B\u9898\u884C\u5C3E\u9690\u85CF\u7684\u6807\u8BB0\u91CC\uFF08`frame=f1 "\u6807\u9898"`\uFF09\uFF0C\u6539\u540D\u4E0D\u53D7\u5F71\u54CD\u3002\n- \u8282\u70B9\u91CC\u7684\u8868\u683C\u8DDF\u7740 gogoga Table 0.45.0 \u66F4\u65B0\uFF1A\u9009\u4E2D\u51E0\u683C\u65F6\u8868\u683C\u4E0B\u9762\u663E\u793A\u5B83\u4EEC\u7684\u6C42\u548C\u3001\u5E73\u5747\u3001\u8BA1\u6570\u3001\u6700\u5C0F\u3001\u6700\u5927\uFF1B\u5217\u83DC\u5355\u80FD\u300C\u51BB\u7ED3\u5230\u8FD9\u4E00\u5217\u300D\u51BB\u7ED3\u524D\u51E0\u5217\uFF1B\u62D6\u884C\u7684\u4E0B\u8FB9\u7EBF\u8C03\u884C\u9AD8\uFF1B\u5217\u83DC\u5355\u80FD\u628A\u8FC7\u957F\u7684\u6587\u5B57\u622A\u65AD\u6210\u4E00\u884C\u300C\u2026\u300D\u3002\n\n### \u53D8\u66F4\n- \u624B\u673A\u3001\u5E73\u677F\u4E0A\u7F16\u8F91\u8282\u70B9\u65F6\uFF0C\u952E\u76D8\u7684\u56DE\u8F66\u952E\u6539\u6210\u6362\u884C\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF1A\u5C4F\u5E55\u952E\u76D8\u6CA1\u6709 Shift\uFF0C\u56DE\u8F66\u76F4\u63A5\u786E\u8BA4\u5C31\u6CA1\u6CD5\u5206\u884C\uFF09\uFF0C\u952E\u4E0A\u4E5F\u5199\u7740\u300C\u6362\u884C\u300D\uFF1B\u70B9\u522B\u5904\u5C31\u5B8C\u6210\u7F16\u8F91\u3002\u60F3\u8981\u56DE\u8F66\u786E\u8BA4\u7684\uFF0C\u8BBE\u7F6E \u2192\u300C\u7F16\u8F91\u4E0E\u64CD\u4F5C\u300D\u7684\u300C\u624B\u673A\u3001\u5E73\u677F\u4E0A\u7684\u56DE\u8F66\u300D\u9009\u300C\u786E\u8BA4\u300D\uFF08\u5FEB\u6377\u8BBE\u7F6E\u91CC\u4E5F\u6709\uFF09\uFF0C\u8FD9\u65F6\u952E\u4E0A\u5199\u300C\u5B8C\u6210\u300D\u3002\u7535\u8111\u4E0A\u4E0D\u53D8\u3002\n- Markdown \u7B14\u8BB0\u53F3\u4E0A\u89D2\u7684\u300C\u5206\u5C4F\u5BF9\u7167\u300D\u6309\u94AE\u9ED8\u8BA4\u53EA\u5728\u8111\u56FE\u7B14\u8BB0\u4E0A\u663E\u793A\uFF0C\u666E\u901A\u7B14\u8BB0\u4E0A\u4E0D\u518D\u653E\uFF08\u7528\u4E0D\u4E0A\u8FD8\u5360\u4F4D\u7F6E\uFF09\u3002\u8BBE\u7F6E \u2192\u300CMarkdown \u4E0E\u5D4C\u5165\u300D\u91CC\u300CMarkdown \u89C6\u56FE\u663E\u793A\u5206\u5C4F\u6309\u94AE\u300D\u53EF\u4EE5\u9009\u300C\u53EA\u5728\u8111\u56FE\u7B14\u8BB0\u4E0A\u300D\u300C\u6240\u6709\u7B14\u8BB0\u300D\u300C\u4E0D\u663E\u793A\u300D\uFF1B\u4EE5\u524D\u5173\u6389\u7684\u8FD8\u662F\u4E0D\u663E\u793A\u3002\u666E\u901A\u7B14\u8BB0\u7167\u6837\u80FD\u4ECE \u22EF \u83DC\u5355\u91CC\u5206\u5C4F\u5BF9\u7167\u3002\n\n### \u4FEE\u590D\n- \u8282\u70B9\u91CC\u7684\u8868\u683C\u8DDF\u7740 gogoga Table 0.44.1 \u66F4\u65B0\uFF1A\u522B\u5904\u7528\u53CC\u94FE\u5F15\u7528\u8FD9\u5F20\u8868\uFF08`[[#^\u2026]]`\uFF09\u4EE5\u540E\uFF0C\u5408\u5E76\u5355\u5143\u683C\u3001\u989C\u8272\u3001\u8868\u6807\u9898\u8868\u6CE8\u4E0D\u518D\u5931\u6548\u3002',
-    "en": "### Added\n- Recite mode now has a bar at the top with **Punctuation only**, **Hide bold** and **Exit** (a Bilibili user's suggestion). One click switches each, and the choice is remembered next time; both are also in Settings, under Markers.\n  - Punctuation only: node text is split at punctuation and every piece is covered with a line, leaving only the punctuation, for reciting from memory. Click a piece to reveal it, click again to cover it. Display only \u2014 nothing is written to your file. In-map review still covers only highlights, and the split comes back when you leave review.\n  - Hide bold: bold text is covered like `==highlights==` and revealed with a click, and bold text becomes a cloze card in review. Off by default, since bold is often just emphasis.\n- Numbering styles (Bilibili user feedback): right-click a node \u2192 **Numbering** now offers 1. 2. 3., A. B. C., a. b. c., I. II. III., i. ii. iii. and hierarchical 1 / 1.1 / 1.1.1, which numbers every level below in one go (and keeps numbering children you add later). The same menu has **Number siblings** and **Number children**. In the Markdown the list stays a plain `1. 2. 3.` numbered list, so other apps still show it numbered; the style is a hidden `%%num=A%%` on the parent. Exported images and PDFs show the styled numbers.\n- Keyboard-only numbering and tasks (Bilibili user feedback): every numbering action \u2014 number siblings, number children, remove numbering and each style \u2014 is a command you can bind in Settings \u2192 Hotkeys. **Add / remove the task checkbox** is a command too: bind it to any key and that key replaces Ctrl/\u2318 + L (which stays the key until you do). Menus show the key you bound.\n- Name your colors (Bilibili user feedback): in Settings \u2192 Toolbars and colors, click the pencil on a node color to say what it means \u2014 say yellow = Key point, blue = Key info. The name shows in the floating toolbar's color tooltips, the \xB7\xB7\xB7 palette and the callout color menu, as \"Key point (Yellow)\". Text colors can be named the same way (shown in their tooltips and the right-click text color menu). Names live in the plugin settings; notes still store just the color, so nothing in your files changes.\n- Color legend: turn on **Color legend** in Quick settings (or Settings \u2192 Toolbars and colors) and a small legend in the top-right corner of the map lists the named colors this map uses. Off by default.\n- Move the note window (Bilibili user feedback): the window that opens from a node's note icon (for viewing and editing) has a drag bar along its top. Drag it anywhere on the canvas so it stops covering the map; a dashed line links it to its node while it's away. Next time that note opens it's on the same side of the node at the same distance, at any zoom; double-click the bar to put it back by the node. Like the window's size, the position is remembered per file by the plugin, and your note isn't changed. Dragging in the text still selects it and the bottom-right corner still resizes; on touch screens, drag the bar with a finger.\n- Boundaries around floating topics, including several at once (Bilibili user feedback): select one or more floating topics (drag a selection box, or Shift- / Ctrl- / Cmd-click) and use the floating toolbar's boundary button, Ctrl/Cmd + Shift + B, or right-click \u2192 **Add boundary**. The boundary follows its topics: it grows and shrinks as you drag, fold or delete them. Like other boundaries it can have a title, is selected with a click and removed with Delete, can be undone, and shows up in exported images and PDFs and in embedded maps. Right-click a topic in the boundary for **Take out of boundary**; select other floating topics and right-click one in the boundary for **Add selected floating topics to this boundary**. The note stores it in each topic's hidden marker (`frame=f1 \"Title\"`), so renaming topics doesn't affect it.\n- Tables in nodes follow gogoga Table 0.45.0: selecting several cells shows their sum, average, count, min and max under the table; freeze the first few columns with **Freeze up to this column**; drag a row's bottom edge to set its height; truncate long text in a column to one line with an ellipsis.\n\n### Changed\n- On phones and tablets, the keyboard's return key now adds a new line while editing a node (Bilibili feedback: on-screen keyboards have no Shift, so return confirming the edit left no way to break a line), and the key is labelled accordingly; tap elsewhere to finish. To have return confirm the edit, set **Return key on phones and tablets** (Settings \u2192 Editing and interaction, also in Quick settings) to Confirm; the key then reads Done. Desktop is unchanged.\n- The side by side button at the top right of Markdown notes now shows only on mind map notes by default, instead of on every note. **Side by side button in Markdown view** (Settings \u2192 Markdown and embeds) offers Mind map notes only, All notes and Don't show; if you had turned it off, it stays off. Any note can still be opened side by side from its \u22EF menu.\n\n### Fixed\n- Tables in nodes follow gogoga Table 0.44.1: after another paragraph links to a table with `[[#^\u2026]]`, its merged cells, colors, title and note no longer stop working."
-  },
-  {
-    "version": "1.21.0",
-    "date": "2026-12-09",
-    "zh": "### \u65B0\u589E\n- \u7F16\u8F91\u8282\u70B9\u91CC\u7684\u56FE\u7247\uFF1A\u88C5\u4E86 gogoga Image\uFF080.16.0 \u53CA\u4EE5\u4E0A\uFF09\u65F6\uFF0C\u53F3\u952E\u8282\u70B9\u91CC\u7684\u56FE\u7247\u591A\u4E00\u9879\u300C\u7F16\u8F91\u56FE\u7247 \u25B8\u300D\uFF0C\u91CC\u9762\u662F\u56FE\u7247\u63D2\u4EF6\u7684\u88C1\u526A\u65CB\u8F6C\u7FFB\u8F6C\u3001\u5411\u5DE6 / \u5411\u53F3\u8F6C\u3001\u6807\u6CE8\u3001\u8C03\u6574\u539F\u56FE\u5C3A\u5BF8\u3001\u900F\u89C6\u6821\u6B63\u3001\u6062\u590D\u7F16\u8F91\u524D\u7684\u7248\u672C\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\u3002\u8282\u70B9\u91CC\u6709\u51E0\u5F20\u56FE\u65F6\uFF0C\u53F3\u952E\u5728\u54EA\u5F20\u4E0A\u5C31\u7F16\u8F91\u54EA\u5F20\uFF1B\u6539\u5B8C\u753B\u5E03\u4E0A\u7684\u56FE\u9A6C\u4E0A\u66F4\u65B0\u3002\u6807\u6CE8\u53E6\u5B58\u6210\u65B0\u56FE\uFF0C\u8282\u70B9\u91CC\u7684\u94FE\u63A5\u6362\u6210\u65B0\u56FE\uFF0C\u2318Z \u80FD\u6362\u56DE\u6765\uFF0C\u539F\u56FE\u7559\u7740\u3002\u6CA1\u88C5\u56FE\u7247\u63D2\u4EF6\u65F6\u8FD9\u4E00\u9879\u7070\u7740\uFF0C\u70B9\u4E00\u4E0B\u4F1A\u63D0\u793A\u600E\u4E48\u7528\u4E0A\u3002\n- \u5927\u7EB2\u9762\u677F\u62D6\u53F3\u8FB9\u7F18\u8C03\u5BBD\u5EA6\uFF0C\u53CC\u51FB\u6062\u590D\u9ED8\u8BA4\u5BBD\u5EA6\uFF1B\u5B57\u592A\u957F\u88AB\u622A\u65AD\u7684\u884C\uFF0C\u9F20\u6807\u505C\u4E0A\u53BB\u663E\u793A\u5168\u6587\uFF08zhiqiang \u53CD\u9988\uFF09\u3002\n- \u8BBE\u7F6E\u300C\u70B9\u5927\u7EB2\u5B9A\u4F4D\u8282\u70B9\u65F6\u653E\u5728\u54EA\u300D\uFF08zhiqiang \u53CD\u9988\uFF09\uFF1A\u9ED8\u8BA4\u300C\u5C45\u4E2D\u300D\u548C\u4EE5\u524D\u4E00\u6837\uFF1B\u9009\u300C\u9760\u8FB9\uFF08\u6309\u5206\u652F\u65B9\u5411\uFF09\u300D\u65F6\uFF0C\u5411\u53F3\u7684\u5206\u652F\u628A\u8282\u70B9\u653E\u5728\u753B\u5E03\u5DE6\u8FB9\u3001\u5411\u5DE6\u7684\u653E\u53F3\u8FB9\u3001\u5411\u4E0B\u7684\u653E\u9876\u4E0A\uFF0C\u53EA\u4E0A\u4E0B\u6216\u5DE6\u53F3\u79FB\u52A8\uFF0C\u770B\u7740\u66F4\u987A\u3002\n\n### \u6539\u8FDB\n- \u8DE8\u5206\u652F\u6982\u8981\uFF1A\u591A\u9009\u7684\u8282\u70B9\u8DE8\u4E86\u7236\u8282\u70B9\u65F6\uFF0C\u5DF2\u7ECF\u5728\u522B\u7684\u6982\u8981\u91CC\u7684\u8282\u70B9\u4E5F\u80FD\u4E00\u8D77\u52A0\u8FDB\u65B0\u6982\u8981\u3002\u62D6\u666E\u901A\u6982\u8981\u4E24\u7AEF\u7684\u6293\u624B\uFF0C\u8D8A\u8FC7\u540C\u4E00\u7236\u8282\u70B9\u4E0B\u7684\u5144\u5F1F\u3001\u62D6\u5230\u522B\u7684\u5206\u652F\u4E0A\uFF0C\u76F4\u63A5\u53D8\u6210\u8DE8\u5206\u652F\u6982\u8981\uFF1B\u62D6\u56DE\u6765\u53C8\u53D8\u56DE\u666E\u901A\u6982\u8981\u3002\n- \u8DE8\u5206\u652F\u6982\u8981\u7684\u53F3\u952E\u83DC\u5355\uFF08zhiqiang \u53CD\u9988\uFF09\uFF1A\u591A\u4E86\u300C\u8303\u56F4\u591A\u62EC\u4E00\u4E2A\u8282\u70B9\u300D\u300C\u8303\u56F4\u5C11\u62EC\u4E00\u4E2A\u8282\u70B9\u300D\uFF1B\u300C\u6DFB\u52A0\u5B50\u4E3B\u9898\u300D\u6682\u65F6\u7070\u7740\uFF0C\u70B9\u4E00\u4E0B\u8BF4\u660E\u539F\u56E0\uFF08\u8DE8\u5206\u652F\u6982\u8981\u76EE\u524D\u53EA\u80FD\u5199\u6587\u5B57\uFF09\u3002\n- \u8DE8\u5206\u652F\u6982\u8981\u6846\u4F4F\u7684\u8282\u70B9\uFF0C\u9AD8\u4EAE\u548C\u9009\u4E2D\u8282\u70B9\u7684\u6837\u5B50\u4E00\u6837\uFF08zhiqiang \u53CD\u9988\uFF09\u3002\n- \u88C5\u4E86 gogoga Image \u65F6\uFF0C\u5728\u8111\u56FE\u91CC\u7C98\u8D34\u3001\u62D6\u5165\u3001\u63D2\u5165\u7684\u56FE\u7247\u4EA4\u7ED9\u5B83\u4FDD\u5B58\uFF0C\u547D\u540D\u3001\u8F6C\u683C\u5F0F\u3001\u4FDD\u5B58\u4F4D\u7F6E\u548C\u5728 Markdown \u91CC\u7C98\u8D34\u4E00\u6837\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1B\u5173\u6389\u5B83\u7684\u300C\u7C98\u8D34\u65F6\u5904\u7406\u300D\u5C31\u7167\u4EE5\u524D\u7684\u65B9\u5F0F\u5B58\u3002\n- \u5927\u7EB2\u9762\u677F\u548C\u753B\u5E03\u4E4B\u95F4\u7684\u62D6\u52A8\u7EBF\u6362\u6210\u548C gogoga Outline \u4E00\u6837\u7684\u7EC6\u7EBF\uFF0C\u9F20\u6807\u79FB\u4E0A\u53BB\u624D\u663E\u793A\u4E3B\u9898\u8272\u3002\n\n### \u4FEE\u590D\n- \u5907\u6CE8\u91CC\u8FDE\u7740\u6253\u7684\u51E0\u4E2A\u7A7A\u683C\uFF0C\u5728\u5361\u7247\u4E0A\u53EA\u663E\u793A\u6210\u4E00\u4E2A\uFF0C\u548C\u7F16\u8F91\u65F6\u5BF9\u4E0D\u4E0A\uFF08zhiqiang \u53CD\u9988\uFF09\u3002\u73B0\u5728\u7167\u539F\u6837\u5BBD\u5EA6\u663E\u793A\uFF0C\u7B14\u8BB0\u91CC\u7684\u6587\u5B57\u4E0D\u53D8\u3002\n- \u7F16\u8F91\u5C55\u5F00\u7684\u5907\u6CE8\u65F6\u7F16\u8F91\u6846\u4E71\u8DF3\uFF08zhiqiang \u53CD\u9988\uFF09\uFF1A\u5361\u7247\u9760\u8FD1\u753B\u5E03\u53F3\u8FB9\u65F6\u7F16\u8F91\u6846\u4F1A\u5F80\u5DE6\u632A\u5F00\u3001\u76D6\u4F4F\u522B\u7684\u8282\u70B9\u3002\u73B0\u5728\u7F16\u8F91\u6846\u603B\u662F\u4ECE\u5361\u7247\u5DE6\u4E0A\u89D2\u5F00\u59CB\uFF0C\u653E\u4E0D\u4E0B\u65F6\u5148\u5E73\u79FB\u753B\u5E03\uFF1B\u9AD8\u5EA6\u4ECE\u5361\u7247\u7684\u9AD8\u5EA6\u5F00\u59CB\u3001\u6253\u5B57\u65F6\u5F80\u4E0B\u957F\uFF0C\u4E0D\u518D\u4E00\u6253\u5F00\u5C31\u662F\u4E00\u4E2A\u5927\u6846\u3002\u8BBE\u7F6E\u300C\u7F16\u8F91\u5C55\u5F00\u7684\u5907\u6CE8\u65F6\u7F16\u8F91\u6846\u591A\u5927\u300D\u9009\u300C\u65B9\u4FBF\u770B\u5B57\u300D\u65F6\uFF0C\u53EA\u4FDD\u5E95\u5BBD\u5EA6 260\u3002\n- \u88C5\u4E86 Custom Attachment Location \u65F6\uFF0C\u5728\u8111\u56FE\u91CC\u7C98\u8D34\u7684\u56FE\u7247\u6CA1\u6309\u5B83\u7684\u89C4\u5219\u6539\u540D\uFF08[#76](https://github.com/JackWeiGogoga/gogoga-mindmap/issues/76)\uFF09\u3002\u73B0\u5728\u548C\u5728 Markdown \u91CC\u7C98\u8D34\u4E00\u6837\u7531\u5B83\u547D\u540D\uFF1B\u8111\u56FE\u81EA\u5DF1\u8D77\u7684\u300CPasted image \u65F6\u95F4\u300D\u540D\u5B57\u4E5F\u6539\u7528\u672C\u5730\u65F6\u95F4\uFF0C\u548C Obsidian \u4E00\u81F4\uFF08\u4EE5\u524D\u662F UTC \u65F6\u95F4\uFF09\u3002\n- \u5D4C\u5165\u7684\u8111\u56FE\u5F00\u7740\u300C\u5907\u6CE8\u5C55\u5F00\u663E\u793A\u300D\u65F6\uFF0C\u5BFC\u51FA PDF\u3001\u56FE\u7247\u540E\u8282\u70B9\u6324\u6210\u4E00\u56E2\u3001\u548C\u5907\u6CE8\u91CD\u53E0\uFF08[#75](https://github.com/JackWeiGogoga/gogoga-mindmap/issues/75)\uFF09\u3002",
-    "en": `### Added
-- Edit images in nodes: with gogoga Image (0.16.0 or later) installed, right-clicking an image in a node adds **Edit image \u25B8** with the image plugin's tools: crop, rotate and flip; rotate left or right; annotate; resize the original; straighten perspective; and restore the version before editing (Bilibili feedback). When a node has several images, the one you right-click is edited, and the map shows the change straight away. Annotating saves a new image and switches the node's link to it (Cmd/Ctrl+Z switches back); the original is kept. Without the image plugin the item is greyed out, and clicking it explains how to get it.
-- Drag the outline panel's right edge to change its width; double-click to reset it. Rows cut off for length show the full text when you hover over them (zhiqiang's feedback).
-- Setting "Where the outline puts the node" (zhiqiang's feedback): Center (the default, as before), or Edge (by branch direction), which puts nodes on right-pointing branches at the left of the canvas, left-pointing ones at the right and downward ones at the top, so the map only moves along one direction.
+- A whole map can now be written as a list, which edits like an outline: one text size and no depth limit (suggested by U092A and 3C\u7535\u5B50\u9ED1\u79D1\u6280 on Bilibili). Set "New maps are written as" to List and new or empty maps start as a list. The default is still headings, and maps that already have nodes keep the way they are written.
+- Convert a whole map between headings and a list: right-click the central topic \u2192 More \u2192 "Convert whole map to a list" or "Convert whole map to headings". Both are also commands and can be undone. Colors, notes, summaries and relationships come along. Converting to headings stops at the "Deepest heading level"; anything deeper stays a list. If other notes link to headings of this note, you are asked before converting to a list.
 
 ### Changed
-- Cross-branch summaries: when the selected nodes have different parents, nodes already under another summary can be included too. Dragging an ordinary summary's end handle past its siblings onto another branch turns it into a cross-branch summary; dragging it back turns it into an ordinary one again.
-- Cross-branch summary menu (zhiqiang's feedback): new **Extend range by one node** and **Shrink range by one node**. **Add subtopic** is greyed out for now and explains why when clicked (cross-branch summaries hold text only).
-- Nodes covered by a cross-branch summary are highlighted the same way as selected nodes (zhiqiang's feedback).
-- With gogoga Image installed, images pasted, dropped or inserted in a mind map are saved by it, with the same name, format and folder as when pasting in Markdown (Bilibili feedback). Turn off its paste handling to save them the old way.
-- The divider between the outline panel and the map is now a thin line like in gogoga Outline, showing the accent color on hover.
+- With "Only headings as nodes" on, a note with lists but no headings used to open as an empty map. Its list items are now nodes.
 
 ### Fixed
-- Several spaces in a row in a note showed as one on the note card, so the text didn't line up with the editor (zhiqiang's feedback). They now keep their width; the note's text is unchanged.
-- The editor for an expanded note jumped around (zhiqiang's feedback): near the right edge of the map it slid left over other nodes. It now always opens at the card's top-left corner, panning the map first if it doesn't fit, and starts at the card's height, growing as you type instead of opening as a large box. With "Edit box size for expanded notes" set to "Easy to read", only the width of 260 is kept as a minimum.
-- With Custom Attachment Location installed, images pasted into a mind map weren't renamed by its rules (#76). They are now named by it, as when pasting in Markdown. The mind map's own "Pasted image" names now use local time like Obsidian (they used UTC).
-- Exporting an embedded mind map with expanded notes to PDF or an image squashed the nodes together over the notes (#75).`
+- Several lines of text or a code block after a list item's sub-list were split in two. Deleting that child node or editing the item's note then dropped lines from the code block. They now stay in one piece.
+- List nodes without text disappeared when the note was opened again.
+- With Outliner installed, pressing Enter at the end of a list item that has a color, fold or other marker moved the marker and all child items to the new line, and Backspace at the start of the next item left the marker stuck in the middle of the text. Both are fixed for the two settings that hide markers in notes.`
   },
   {
-    "version": "1.20.0",
-    "date": "2026-12-09",
-    "zh": "### \u6539\u8FDB\n- \u5D4C\u5165\u7684\u8111\u56FE\uFF1A\u300C\u81EA\u52A8\u9690\u85CF\u5DE5\u5177\u680F\u300D\u6539\u6210\u300C\u5DE5\u5177\u680F\u300D\u9009\u9879\u65C1\u8FB9\u5355\u72EC\u7684\u5F00\u5173\uFF08#75\uFF09\uFF0C\u5B8C\u6574\u3001\u81EA\u5B9A\u4E49\u90FD\u80FD\u914D\uFF1B\u9605\u8BFB\u6A21\u5F0F\u4E5F\u548C\u7F16\u8F91\u6A21\u5F0F\u3001\u767D\u677F\u5361\u7247\u91CC\u4E00\u6837\uFF0C\u9F20\u6807\u79FB\u5230\u8111\u56FE\u4E0A\u3001\u6216\u8005\u7126\u70B9\u5728\u8111\u56FE\u91CC\u65F6\u624D\u663E\u793A\u5DE5\u5177\u680F\u3002\u4EE5\u524D\u9009\u4E86\u300C\u81EA\u52A8\u9690\u85CF\u300D\u7684\uFF0C\u4F1A\u53D8\u6210\u300C\u5B8C\u6574\u300D\u5E76\u6253\u5F00\u8FD9\u4E2A\u5F00\u5173\u3002\n- \u6982\u8981\u53EF\u4EE5\u5199\u591A\u884C\uFF08\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u8F93\u5165\u6982\u8981\u6587\u5B57\u65F6\u6309 Shift+Enter \u6362\u884C\uFF0C\u7B14\u8BB0\u91CC\u5B58\u6210 `<br>`\uFF0C\u518D\u7F16\u8F91\u65F6\u663E\u793A\u6210\u771F\u6362\u884C\u3002\u8F93\u5165\u6982\u8981\u6587\u5B57\u65F6\u6309 Tab\uFF1A\u5148\u4FDD\u5B58\u6587\u5B57\uFF0C\u518D\u5728\u540E\u9762\u52A0\u4E00\u4E2A\u5B50\u4E3B\u9898\uFF0C\u6982\u8981\u53D8\u6210\u6982\u8981\u4E3B\u9898\u2014\u2014\u7B14\u8BB0\u91CC\u5355\u72EC\u7684\u4E00\u884C\uFF0C\u53EF\u4EE5\u7EE7\u7EED\u6302\u5B50\u4E3B\u9898\u3002\n\n### \u4FEE\u590D\n- \u5D4C\u5165\u7684\u8111\u56FE\u5BFC\u51FA\u4E0D\u5BF9\uFF08#75\uFF09\uFF1A\u7528 Obsidian \u7684\u300C\u5BFC\u51FA\u4E3A PDF\u300D\u3001Better Export PDF\u3001Export Image \u5BFC\u51FA\u65F6\uFF0C\u5D4C\u5165\u7684\u8111\u56FE\u4F1A\u504F\u5230\u4E00\u8FB9\u3001\u9732\u51FA\u5DE5\u5177\u680F\uFF0C\u6216\u8005\u5E72\u8106\u6CA1\u6709\u3002\u73B0\u5728\u5BFC\u51FA\u6210\u6574\u5F20\u56FE\uFF1A\u5C45\u4E2D\uFF0C\u592A\u5BBD\u65F6\u7F29\u5C0F\u5230\u9875\u5BBD\uFF0C\u4E0D\u5E26\u5DE5\u5177\u680F\u3002\n- \u5D4C\u5165\u7684\u8111\u56FE\u8BB0\u4F4F\u5907\u6CE8\u7684\u5C55\u5F00\u72B6\u6001\uFF08#75\uFF09\uFF1A\u5F00\u7740\u300C\u5907\u6CE8\u5C55\u5F00\u663E\u793A\u300D\u65F6\uFF0C\u5728\u5D4C\u5165\u7684\u8111\u56FE\u91CC\u6536\u8D77\u7684\u5907\u6CE8\uFF0C\u5207\u6362\u9605\u8BFB / \u7F16\u8F91\u6A21\u5F0F\u3001\u91CD\u65B0\u6253\u5F00\u7B14\u8BB0\u540E\u8FD8\u662F\u6536\u8D77\u7684\uFF1B\u5DE5\u5177\u680F\u4E0A\u5907\u6CE8\u6309\u94AE\u5207\u6362\u8FC7\u7684\u4E5F\u4E00\u6837\u3002\u7528 ![[\u7B14\u8BB0]] \u5D4C\u5165\u7684\u548C\u76F4\u63A5\u6253\u5F00\u8FD9\u7BC7\u8111\u56FE\u7B14\u8BB0\u5171\u7528\u4E00\u4EFD\uFF0C\u5F00\u7740\u7684\u51E0\u5904\u4E00\u8D77\u53D8\u3002\u5D4C\u5165\u7684\u8111\u56FE\u91CC\u4E5F\u80FD\u300C\u56FA\u5B9A\u663E\u793A\u300D\u67D0\u6761\u5907\u6CE8\u4E86\uFF08\u5173\u7740\u300C\u5907\u6CE8\u5C55\u5F00\u663E\u793A\u300D\u65F6\uFF09\uFF1A\u8FD9\u6761\u5907\u6CE8\u4E00\u76F4\u663E\u793A\u5728\u8282\u70B9\u4E0B\u9762\uFF0C\u5468\u56F4\u7684\u8282\u70B9\u8BA9\u5F00\u3002",
-    "en": `### Changed
-- Embedded mind maps: "Auto-hide toolbar" is now its own switch next to the Toolbar choice (#75), so it works with both Full and Custom. It now behaves the same in reading view as in editing view and on canvas cards: the toolbar shows while the mouse is over the map or the map has focus. If you had picked "Auto-hide" before, you get Full with the switch turned on.
-- Summaries can have more than one line (user feedback): press Shift+Enter while typing a summary. Line breaks are saved as \`<br>\` in the note, and show as real line breaks when you edit the summary again. Pressing Tab while typing a summary saves the text and adds a subtopic after it, turning the summary into a summary topic: a line of its own in the note, which can have child topics.
+    "version": "1.38.0",
+    "date": "2026-12-14",
+    "zh": "### \u65B0\u589E\n- \u591A\u4E86\u4E00\u79CD\u7ED3\u6784\u300C\u7EB5\u5411\u65F6\u95F4\u8F74\uFF08\u5DE6\u53F3\u4E24\u4FA7\uFF09\u300D\uFF08\u7FA4\u53CB\u5EFA\u8BAE\uFF09\uFF1A\u4E3B\u4E3B\u9898\u90FD\u5728\u4E3B\u8F74\u4E0A\uFF0C\u6BCF\u4E2A\u4E3B\u4E3B\u9898\u7684\u5B50\u4E3B\u9898\u5DE6\u53F3\u4E24\u8FB9\u90FD\u80FD\u6709\u3002\u4E2D\u95F4\u63D2\u4E00\u4E2A\u4E3B\u4E3B\u9898\uFF0C\u5176\u4ED6\u7684\u5206\u652F\u4E0D\u4F1A\u6362\u8FB9\uFF1B\u5B50\u4E3B\u9898\u62D6\u5230\u54EA\u8FB9\u5C31\u56FA\u5B9A\u5728\u54EA\u8FB9\uFF0C\u52A0\u3001\u5220\u522B\u7684\u5B50\u4E3B\u9898\u5B83\u4E5F\u4E0D\u52A8\u3002\u5728\u5DE5\u5177\u680F\u7684\u7ED3\u6784\u83DC\u5355\u91CC\u9009\uFF0C\u5206\u652F\u548C\u81EA\u7531\u4E3B\u9898\u4E5F\u80FD\u5355\u72EC\u7528\u5B83\u3002\u539F\u6765\u7684\u300C\u5DE6\u53F3\u4EA4\u9519\u300D\u4E0D\u53D8\u3002\u591A\u53F0\u8BBE\u5907\u540C\u6B65\u7684\u8BDD\u8BF7\u90FD\u66F4\u65B0\uFF0C\u65E7\u7248\u672C\u4E0D\u8BA4\u8BC6\u8FD9\u79CD\u7ED3\u6784\uFF0C\u4F1A\u6309\u9ED8\u8BA4\u7ED3\u6784\u663E\u793A\u3002\u5BFC\u51FA XMind \u65F6\u6362\u6210\u5B83\u7684\u7EB5\u5411\u65F6\u95F4\u8F74\uFF08\u5DE6\u53F3\u4EA4\u9519\uFF09\u3002",
+    "en": "### Added\n- New structure, Timeline (vertical, both sides), suggested in the user group: main topics sit on the axis, and each can have subtopics on the left and the right. Inserting a main topic never flips the others, and a subtopic stays on the side you drag it to even as you add or delete others. Pick it from the structure menu in the toolbar; single branches and floating topics can use it too. The alternating timeline is unchanged. If you sync several devices, update all of them: older versions don't know this structure and fall back to the default one. XMind export turns it into XMind's vertical timeline (alternating)."
+  },
+  {
+    "version": "1.37.2",
+    "date": "2026-12-14",
+    "zh": "### \u6539\u8FDB\n- \u8BBE\u7F6E\u91CC\u8C03\u300C\u8282\u70B9\u5B57\u53F7\u300D\uFF0C\u6807\u6CE8\u548C\u5173\u8054\u7EBF\u4E0A\u7684\u6587\u5B57\u4E5F\u6309\u540C\u6837\u6BD4\u4F8B\u653E\u5927\u7F29\u5C0F\uFF08#89\uFF0Ccaomei2015 \u5EFA\u8BAE\uFF09\u3002\u4EE5\u524D\u53EA\u6709\u8282\u70B9\u3001\u6982\u8981\u548C\u5907\u6CE8\u53D8\uFF0C\u8FD9\u4E24\u6837\u4E00\u76F4\u662F\u56FA\u5B9A\u5927\u5C0F\u3002\u5DF2\u7ECF\u8C03\u8FC7\u8FD9\u4E2A\u8BBE\u7F6E\u7684\u8BDD\uFF0C\u66F4\u65B0\u540E\u5B83\u4EEC\u4F1A\u8DDF\u7740\u53D8\uFF1B\u6CA1\u8C03\u8FC7\u7684\u5916\u89C2\u4E0D\u53D8\u3002",
+    "en": '### Changed\n- "Node text size" in settings now scales callouts and relationship labels too (#89, suggested by caomei2015). Before, only nodes, summaries and notes changed while these two stayed at a fixed size. If you have already changed this setting they will follow it after updating; at 100% nothing looks different.'
+  },
+  {
+    "version": "1.37.1",
+    "date": "2026-12-14",
+    "zh": "### \u4FEE\u590D\n- \u6362\u4E3B\u9898\u3001\u5F00\u5173 CSS \u7247\u6BB5\u540E\u8282\u70B9\u5927\u5C0F\u53D8\u4E86\uFF0C\u6253\u5F00\u7740\u7684\u8111\u56FE\u6CA1\u6709\u8DDF\u7740\u91CD\u65B0\u6392\u7248\uFF0C\u8282\u70B9\u95F4\u8DDD\u4E0D\u5BF9\uFF0C\u8981\u5173\u6389\u7B14\u8BB0\u518D\u6253\u5F00\u624D\u597D\uFF08#87\uFF0CAirpy \u53D1\u73B0\uFF09\u3002\u73B0\u5728\u4F1A\u81EA\u52A8\u91CD\u65B0\u6392\u7248\uFF0C\u6B63\u5728\u770B\u7684\u8282\u70B9\u7559\u5728\u539F\u5904\u3002",
+    "en": "### Fixed\n- When switching themes or toggling a CSS snippet changed node sizes, open mind maps were not laid out again, so spacing was off until you reopened the note (#87, found by Airpy). They now update automatically, keeping the node you are looking at in place."
+  },
+  {
+    "version": "1.37.0",
+    "date": "2026-12-14",
+    "zh": "### \u65B0\u589E\n- \u8282\u70B9\u53EF\u4EE5\u8BBE\u6210\u300C\u65E0\u80CC\u666F\u300D\uFF08#88\uFF0CBin-T \u5EFA\u8BAE\uFF09\uFF1A\u9009\u4E2D\u8282\u70B9\uFF0C\u70B9\u6D6E\u52A8\u5DE5\u5177\u680F\u7684\u7B2C\u4E8C\u4E2A\u5706\u70B9\u300C\u2298\u300D\uFF0C\u6216\u8005\u5728\u300C\xB7\xB7\xB7\u300D\u8272\u677F\u91CC\u9009\uFF0C\u8282\u70B9\u53D8\u900F\u660E\uFF0C\u5E95\u4E0B\u5C31\u662F\u753B\u5E03\uFF0C\u8FDE\u7EBF\u4E0D\u53D8\u3002\u5199\u8FDB\u7B14\u8BB0\u662F `%%none%%`\u3002\u5BFC\u51FA XMind \u65F6\u4E5F\u662F\u65E0\u586B\u5145\uFF0C\u5BFC\u5165 XMind \u65F6\u6CA1\u6709\u586B\u5145\u7684\u4E3B\u9898\u540C\u6837\u663E\u793A\u6210\u65E0\u80CC\u666F\u3002\u591A\u53F0\u8BBE\u5907\u540C\u6B65\u7684\u8BDD\u8BF7\u90FD\u66F4\u65B0\u5230\u8FD9\u4E00\u7248\uFF0C\u65E7\u7248\u672C\u4F1A\u628A `%%none%%` \u5F53\u6210\u666E\u901A\u6587\u5B57\u663E\u793A\u3002\n\n### \u6539\u8FDB\n- \u6D6E\u52A8\u5DE5\u5177\u680F\u7684\u300C\u6E05\u9664\u989C\u8272\u300D\u6539\u540D\u300C\u4E3B\u9898\u9ED8\u8BA4\u8272\u300D\uFF0C\u5706\u70B9\u76F4\u63A5\u663E\u793A\u5F53\u524D\u4E3B\u9898\u7ED9\u8FD9\u4E2A\u8282\u70B9\u7684\u5E95\u8272\uFF0C\u70B9\u4E86\u6062\u590D\u6210\u5B83\u3002\u4F4D\u7F6E\u548C\u4F5C\u7528\u4E0D\u53D8\u3002",
+    "en": '### Added\n- Nodes can have no background (#88, suggested by Bin-T): select a node and click the second dot (\u2298) on the floating toolbar, or pick it in the "\xB7\xB7\xB7" palette. The node turns transparent and shows the canvas behind it; its lines stay. It is saved in the note as `%%none%%`. XMind export writes no fill, and XMind topics without a fill import as no background. If you sync several devices, update all of them: older versions show `%%none%%` as plain text.\n\n### Changed\n- "Clear color" on the floating toolbar is now "Theme default color". Its dot shows the color the theme gives the selected node, and clicking it goes back to that color. Its place and effect are the same.'
+  },
+  {
+    "version": "1.36.0",
+    "date": "2026-12-14",
+    "zh": "### \u65B0\u589E\n- \u8282\u70B9\u8868\u683C\u91CC\u7684\u56FE\u7247\u80FD\u62D6\u52A8\u8C03\u6574\u5927\u5C0F\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u9F20\u6807\u79FB\u5230\u56FE\u7247\u4E0A\uFF0C\u6309\u4F4F\u53F3\u4E0B\u89D2\u7684\u5C0F\u65B9\u5757\u5DE6\u53F3\u62D6\uFF0C\u5BBD\u5EA6\u5199\u8FDB\u56FE\u7247\u94FE\u63A5\uFF0C\u53CC\u51FB\u5C0F\u65B9\u5757\u6062\u590D\u9ED8\u8BA4\u5927\u5C0F\u3002\u624B\u673A\u3001\u5E73\u677F\u4E0A\u70B9\u4E00\u4E0B\u56FE\u7247\u5C31\u51FA\u73B0\u5C0F\u65B9\u5757\uFF0C\u518D\u70B9\u4E00\u4E0B\u8FDB\u5165\u7F16\u8F91\u3002\n\n### \u6539\u8FDB\n- \u8282\u70B9\u8868\u683C\u91CC\uFF0C\u56FE\u7247\u94FE\u63A5\u5199\u4E86\u5BBD\u5EA6\u7684\uFF08\u6BD4\u5982 `![[\u56FE.png\\|500]]`\uFF09\u6309\u5199\u7684\u5BBD\u5EA6\u663E\u793A\uFF0C\u5217\u8DDF\u7740\u53D8\u5BBD\uFF1B\u4EE5\u524D\u81EA\u52A8\u5217\u5BBD\u6700\u5BBD\u53EA\u5230 240 \u50CF\u7D20\u3002",
+    "en": "### Added\n- Drag to resize images in node tables (Bilibili feedback): hover an image and drag the small square at its bottom-right corner. The width is saved in the image link, and double-clicking the square resets the size. On phones and tablets, tap the image to show the square, and tap again to edit the cell.\n\n### Changed\n- In node tables, images with a width in their link (such as `![[image.png\\|500]]`) now show at that width and the column grows with them. Auto-width columns used to stop at 240 px."
+  },
+  {
+    "version": "1.35.1",
+    "date": "2026-12-14",
+    "zh": "### \u4FEE\u590D\n- \u8BBE\u7F6E\u300C\u67E5\u770B\u5907\u6CE8\u7A97\u53E3\u7684\u9ED8\u8BA4\u5927\u5C0F\u300D\u5BF9\u65B0\u5EFA\u5907\u6CE8\u4E0D\u8D77\u4F5C\u7528\uFF0C\u6DFB\u52A0\u5907\u6CE8\u65F6\u6253\u5F00\u7684\u7F16\u8F91\u6846\u603B\u662F\u4E00\u6837\u5927\uFF08#86\uFF0Ccaomei2015 \u53CD\u9988\uFF09\u3002\u73B0\u5728\u4E5F\u6309\u8BBE\u7F6E\u7684\u5927\u5C0F\u6253\u5F00\uFF0C\u7559\u7A7A\u65F6\u548C\u4EE5\u524D\u4E00\u6837\u3002",
+    "en": '### Fixed\n- "Default size of the note window" was ignored when adding a note, so the editor always opened at the same size (#86, reported by caomei2015). It now opens at the size you set; if you leave the setting empty, nothing changes.'
+  },
+  {
+    "version": "1.35.0",
+    "date": "2026-12-13",
+    "zh": "### \u65B0\u589E\n- \u8282\u70B9\u91CC\u7684\u8868\u683C\u63D2\u5165\u884C\u3001\u5217\u65F6\u53EF\u4EE5\u8F93\u5165\u6570\u5B57\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\uFF1A\u53F3\u952E\u83DC\u5355\u91CC\u300C\u63D2\u5165\u884C\u300D\u300C\u63D2\u5165\u5217\u300D\u53F3\u8FB9\u591A\u4E86\u4E00\u4E2A\u6570\u5B57\u6846\uFF0C\u5199 10 \u5C31\u4E00\u6B21\u63D2 10 \u884C\u3002",
+    "en": "### Added\n- Type how many rows or columns to insert in tables inside nodes (group chat feedback): the insert row / column items in the right-click menu now have a number box. Type 10 to insert 10 at once."
+  },
+  {
+    "version": "1.34.0",
+    "date": "2026-12-13",
+    "zh": "### \u65B0\u589E\n- \u5BFC\u51FA\u4E3A XMind\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\uFF1A\u89C6\u56FE\u83DC\u5355\uFF08\u53F3\u4E0A\u89D2 \u22EF\uFF09\u6216\u547D\u4EE4\u300C\u5BFC\u51FA\u4E3A XMind\u300D\uFF0C\u5B58\u6210 `.xmind` \u6587\u4EF6\uFF0C\u56FE\u7247\u6253\u5305\u5728\u91CC\u9762\uFF0C\u522B\u4EBA\u7528 XMind \u6253\u5F00\u80FD\u63A5\u7740\u7F16\u8F91\u3002\u8282\u70B9\u3001\u5907\u6CE8\u3001\u989C\u8272\u3001\u6298\u53E0\u3001\u7ED3\u6784\u3001\u5916\u6846\u3001\u6982\u8981\u3001\u6807\u6CE8\u3001\u5173\u8054\u7EBF\u3001\u81EA\u7531\u4E3B\u9898\u90FD\u5E26\u8FC7\u53BB\uFF1B\u6709\u5185\u5BB9\u53D8\u4E86\u6837\uFF08\u6BD4\u5982\u8282\u70B9\u91CC\u7684\u8868\u683C\u653E\u8FDB\u4E86\u5907\u6CE8\uFF09\uFF0C\u5BFC\u51FA\u5B8C\u4F1A\u5217\u51FA\u6765\u3002\n\n### \u4FEE\u590D\n- \u6253\u5F00\u3001\u8F6C\u6362 `.xmind` \u6587\u4EF6\u65F6\uFF0C\u65B0\u7248 XMind \u91CC\u7ED9\u4E3B\u9898\u586B\u7684\u989C\u8272\u6CA1\u5E26\u8FC7\u6765\u3002",
+    "en": '### Added\n- Export as XMind (group chat feedback): from the view menu (\u22EF in the top-right corner) or the "Export as XMind" command. Images are packed into the `.xmind` file, so others can open it in XMind and keep editing. Topics, notes, colors, folding, structure, boundaries, summaries, callouts, relationships and floating topics come along; if anything changed (for example, a table in a node moved to the note), a notice lists it after the export.\n\n### Fixed\n- Opening or converting `.xmind` files from recent XMind versions dropped the fill color of topics.'
+  },
+  {
+    "version": "1.33.0",
+    "date": "2026-12-13",
+    "zh": "### \u65B0\u589E\n- \u5927\u7EB2\u9762\u677F\u591A\u4E86\u300C\u5907\u6CE8\u300D\u9875\uFF08#85\uFF09\uFF1A\u6309\u5927\u7EB2\u7684\u987A\u5E8F\u5217\u51FA\u8FD9\u5F20\u56FE\u7684\u6240\u6709\u5907\u6CE8\uFF0C\u5355\u51FB\u5B9A\u4F4D\u5230\u8282\u70B9\uFF0C\u53CC\u51FB\u76F4\u63A5\u7F16\u8F91\uFF0C\u4E0D\u7528\u5728\u56FE\u4E0A\u5C55\u5F00\u3002\n- \u5927\u7EB2\u9762\u677F\u52A0\u4E86\u641C\u7D22\u6846\uFF0C\u5927\u7EB2\u548C\u5907\u6CE8\u5171\u7528\u3002\n- \u5927\u7EB2\u9762\u677F\u53EF\u4EE5\u653E\u5230\u8111\u56FE\u53F3\u8FB9\uFF08#85\uFF09\uFF1A\u70B9\u9762\u677F\u53F3\u4E0A\u89D2\u7684\u300C\u6362\u5230\u53F3\u8FB9\u300D\uFF0C\u4F1A\u8BB0\u4F4F\uFF0C\u9ED8\u8BA4\u8FD8\u662F\u5DE6\u8FB9\u3002\u5DE5\u5177\u680F\u3001\u7F29\u7565\u56FE\u8DDF\u7740\u8BA9\u4F4D\u3002\n- \u5907\u6CE8\u6846\u7684\u53F3\u952E\u83DC\u5355\u591A\u4E86\u300C\u6536\u8D77\u5168\u90E8\u5907\u6CE8\u300D\uFF08#85\uFF09\uFF1A\u5355\u72EC\u56FA\u5B9A\u7684\u4E5F\u4E00\u8D77\u6536\u3002\n\n### \u6539\u8FDB\n- \u4F18\u5148\u7EA7\u6807\u8BB0\u4ECE 5 \u4E2A\u52A0\u5230 9 \u4E2A\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\n- \u8BBE\u7F6E\u300C\u6F14\u793A\u65F6\u53F6\u5B50\u4E3B\u9898\u4E5F\u5355\u72EC\u5360\u4E00\u6B65\u300D\u6539\u6210\u300C\u6F14\u793A\u65F6\u6CA1\u6709\u5B50\u4E3B\u9898\u7684\u4E3B\u9898\u4E5F\u5355\u72EC\u5360\u4E00\u6B65\u300D\uFF0C\u8BF4\u6CD5\u66F4\u597D\u61C2\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\n- \u7126\u70B9\u5728\u5927\u7EB2\u9762\u677F\u91CC\u65F6\u4E5F\u80FD\u6309 \u2318Z \u64A4\u9500\u3001\u2318\u21E7Z \u91CD\u505A\u3002\n- \u753B\u5E03\u5F88\u7A84\u3001\u5E95\u90E8\u5DE5\u5177\u680F\u6392\u6EE1\u65F6\uFF0C\u7F29\u7565\u56FE\u62AC\u5230\u5DE5\u5177\u680F\u4E0A\u9762\uFF0C\u4E0D\u518D\u538B\u4F4F\u6309\u94AE\u3002\n- \u6253\u5F00\u5907\u6CE8\u7F16\u8F91\u6846\u3001\u4EC0\u4E48\u90FD\u6CA1\u6539\u5C31\u5173\u6389\uFF0C\u7B14\u8BB0\u539F\u6587\u4E00\u4E2A\u5B57\u7B26\u90FD\u4E0D\u52A8\uFF1B\u4EE5\u524D\u4F1A\u53BB\u6389\u5F15\u7528\u7A7A\u884C\u7684\u884C\u5C3E\u7A7A\u683C\u3002\n- \u81EA\u7531\u4E3B\u9898\u7684\u300C\u5206\u652F\u7ED3\u6784\u300D\u83DC\u5355\u5199\u6E05\u695A\u4E86\u6CA1\u5355\u72EC\u8BBE\u65F6\u6309\u4EC0\u4E48\u6392\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u4E2D\u5FC3\u4E3B\u9898\u662F\u65F6\u95F4\u8F74\u3001\u9C7C\u9AA8\u56FE\u65F6\u5199\u300C\u9ED8\u8BA4\uFF1A\u903B\u8F91\u56FE\uFF08\u5411\u53F3\uFF09\u300D\uFF0C\u4E0D\u518D\u5199\u300C\u8DDF\u968F\u4E0A\u7EA7\u300D\u8BA9\u4EBA\u4EE5\u4E3A\u6539\u4E0D\u4E86\uFF1B\u771F\u7684\u8DDF\u7740\u8D70\u65F6\u5199\u300C\u8DDF\u968F\u4E2D\u5FC3\u4E3B\u9898\u300D\u3002\n- \u81EA\u7531\u4E3B\u9898\u53EF\u4EE5\u9009\u300C\u903B\u8F91\u56FE\uFF08\u5411\u5DE6\uFF09\u300D\u4E86\uFF1B\u5DE6\u53F3\u5206\u5E03\u7684\u56FE\u91CC\uFF0C\u653E\u5728\u5DE6\u8FB9\u7684\u81EA\u7531\u4E3B\u9898\u4E5F\u80FD\u9009\u6A2A\u5411\u65F6\u95F4\u8F74\u3002\u4EE5\u524D\u662F\u7070\u7684\u3002\n\n### \u4FEE\u590D\n- \u88C5\u4E86 gogoga Table \u65F6\uFF0C\u5F80\u7A7A\u5907\u6CE8\u91CC\uFF08\u6216\u5168\u9009\u5907\u6CE8\u540E\uFF09\u7C98\u8D34\u8868\u683C\uFF0C\u56FE\u4E0A\u4F1A\u591A\u51FA\u4E00\u4E2A\u540C\u6837\u7684\u8868\u683C\u8282\u70B9\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u73B0\u5728\u53EA\u8D34\u8FDB\u5907\u6CE8\u3002",
+    "en": `### Added
+- The outline panel has a Notes tab (#85): it lists every note in the map in outline order. Click one to go to its node, double-click to edit it, without expanding notes on the map.
+- The outline panel has a search box, shared by the outline and the notes.
+- The outline panel can sit to the right of the map (#85): click "Move to the right" at the top of the panel. It's remembered; the default is still left. The toolbar and minimap make room for it.
+- The right-click menu of a note box has "Collapse all notes" (#85), which also collapses notes you kept shown one by one.
+
+### Changed
+- Priority markers now go up to 9 instead of 5 (group chat feedback).
+- The setting "Leaf topics get their own step when presenting" is now called "Topics without subtopics get their own step when presenting", which is easier to understand (group chat feedback).
+- \u2318/Ctrl+Z and \u2318/Ctrl+Shift+Z undo and redo while the outline panel has the focus.
+- On a narrow canvas where the bottom toolbar takes the full width, the minimap moves above the toolbar instead of covering its buttons.
+- Opening a note's editor and closing it without typing leaves the text exactly as it was. It used to drop trailing spaces on empty quote lines.
+- The Branch structure menu on a floating topic now says which layout applies when none is set (Bilibili feedback): "Default: \u2026" when the central topic is a timeline or fishbone, instead of "Same as parent", and "Same as central topic" when it really follows.
+- Floating topics can now use the logic chart that grows left, and floating topics on the left of a two-sided map can use horizontal timelines. These were grayed out.
 
 ### Fixed
-- Embedded mind maps now export correctly (#75): with Obsidian's "Export to PDF", Better Export PDF and Export Image, an embedded map used to come out shifted to one side, with the toolbar showing, or missing. It's now exported as a picture of the whole map, centered, shrunk to fit the page width when it's too wide, without the toolbar.
-- Embedded mind maps remember their notes (#75): with "Expand notes" on, a note you collapse in an embedded map stays collapsed after switching between reading and editing view or reopening the note, and so does the note button on its toolbar. A map embedded with ![[note]] shares this with the mind map note itself, and every copy that's open updates together. Embedded maps also get "Keep shown" for a note now (with "Expand notes" off): the note stays under its node and the nodes around it move out of the way.`
+- With gogoga Table installed, pasting a table into an empty note (or over a fully selected one) also added the same table to the map as a new topic (group chat feedback). It now only goes into the note.`
   }
 ];
 
@@ -6184,6 +6240,8 @@ var en = {
   "command.toggleZen": "Toggle zen mode",
   "command.toggleToolbar": "Hide / show toolbar",
   "command.startPresent": "Start presentation",
+  "command.convertToList": "Convert whole map to a list",
+  "command.convertToHeadings": "Convert whole map to headings",
   "command.togglePdfExcerpt": "Toggle PDF auto-excerpt into this mind map",
   "action.stopExcerpt": "PDF auto-excerpt is on. Click to stop",
   "notice.excerptOn": "PDF auto-excerpt is on: every link PDF++ copies is added under the selected node of this mind map. Turn on auto-copy in PDF++ to add a selection as soon as you make it",
@@ -6199,6 +6257,7 @@ var en = {
   "command.exportPng": "Export as PNG",
   "command.exportSvg": "Export as SVG",
   "command.exportPdf": "Export as PDF",
+  "command.exportXmind": "Export as XMind",
   "command.copyPng": "Copy as image",
   "menu.openAsMarkdown": "Open as Markdown",
   "menu.openAsMindMap": "Open as mind map",
@@ -6249,6 +6308,18 @@ var en = {
   "xmind.lost.summaries": "{n} summaries",
   "xmind.lost.comments": "{n} comments",
   "xmind.lost.images": "{n} images missing from the file",
+  "xmind.lost.links": "{n} links (to another XMind file, to a missing topic, or an attachment missing from the file)",
+  "xmind.export.lost": "Some content changed in the XMind file: {items}",
+  "xmind.export.tableTitle": "Table",
+  "xmind.export.moreImages": "{n} extra image(s) became subtopics (a topic holds one image)",
+  "xmind.export.images": "{n} image(s) couldn't be read",
+  "xmind.export.noteImages": "{n} image(s) in notes left out",
+  "xmind.export.tables": "{n} table(s) moved to the topic's note",
+  "xmind.export.math": "{n} formula(s) kept as LaTeX source",
+  "xmind.export.media": "{n} video, audio or embedded file(s) kept as a name only",
+  "xmind.export.links": "{n} link(s) to notes or files kept as text only",
+  "xmind.export.summaries": "{n} summary(ies) across branches left out",
+  "xmind.export.frames": "{n} boundary(ies) around floating topics left out",
   // export.ts
   "export.readFailed": "Read failed",
   "export.nothing": "Nothing to export",
@@ -6270,6 +6341,7 @@ var en = {
   "structure.timelineVRight": "Timeline (vertical, rightward)",
   "structure.timelineVLeft": "Timeline (vertical, leftward)",
   "structure.timelineVAlt": "Timeline (vertical, alternating)",
+  "structure.timelineVBoth": "Timeline (vertical, both sides)",
   "structure.fishboneRight": "Fishbone (head on the right)",
   "structure.fishboneLeft": "Fishbone (head on the left)",
   "theme.label": "{name} \xB7 {desc}",
@@ -6342,8 +6414,8 @@ var en = {
   "menu.presentFromHere": "Present from here",
   "settings.virtualize.name": "Speed up large maps",
   "settings.virtualize.desc": "For maps with more than 300 visible topics, only the topics near the screen are drawn; the rest are drawn as you scroll to them. Opening, editing, folding and undo get much faster. Exports always include the whole map. Turn off only to rule it out when something looks wrong.",
-  "settings.presentLeaves.name": "Leaf topics get their own step when presenting",
-  "settings.presentLeaves.desc": "When off, a presentation steps through topics that have subtopics and shows each one with its subtopics; topics without subtopics are shown together with their parent. Turn on to also stop at every leaf topic.",
+  "settings.presentLeaves.name": "Topics without subtopics get their own step when presenting",
+  "settings.presentLeaves.desc": "When off, a presentation steps through topics that have subtopics and shows each one with its subtopics; topics without subtopics are shown together with their parent. Turn on to also stop at each topic without subtopics.",
   "canvas.toggleCallouts": "Show / hide callouts",
   "canvas.showCallouts": "Show callouts",
   "canvas.hideCallouts": "Hide callouts",
@@ -6364,7 +6436,7 @@ var en = {
   "canvas.background": "Background of this map",
   "canvas.backgroundNone": "Follow the theme",
   "menu.background": "Canvas background\u2026",
-  "canvas.outline": "Outline panel \xB7 tree list, rename and change levels",
+  "canvas.outline": "Outline panel \xB7 tree list and all notes",
   "canvas.zoomOut": "Zoom out {key}",
   "canvas.zoomLevel": "Current zoom \xB7 click to reset to 100%",
   "canvas.zoomIn": "Zoom in {key}",
@@ -6389,6 +6461,7 @@ var en = {
   "canvas.collapseNotes": "Collapse notes",
   "canvas.expandNote": "Expand this note",
   "canvas.collapseNote": "Collapse this note",
+  "canvas.collapseAllNotes": "Collapse all notes",
   "canvas.pinNote": "Keep shown",
   "canvas.pinNoteTip": "Keep this note shown under its node",
   "canvas.notePopoverGrip": "Drag to move this window; double-click to put it back by its topic",
@@ -6471,6 +6544,8 @@ var en = {
   "canvas.collapseBranch": "Collapse this branch /",
   "canvas.colorTip": "{color} \xB7 color the selected nodes",
   "canvas.clearColor": "Clear color",
+  "canvas.themeColor": "Theme default color",
+  "canvas.noFill": "No background",
   "canvas.addChildTip": "Add child node {key}",
   "canvas.addSiblingTip": "Add sibling node {key}",
   "canvas.markersTip": "Markers \xB7 priority, progress, flags, symbols",
@@ -6525,6 +6600,8 @@ var en = {
   "menu.toFloat": "Make floating topic",
   "menu.branchLayout": "Branch structure",
   "menu.branchLayoutInherit": "Same as parent",
+  "menu.branchLayoutFollowRoot": "Same as central topic",
+  "menu.branchLayoutDefault": "Default: {name}",
   "menu.branchLayoutMainTopic": "Main topics of a timeline or fishbone can't have their own structure; set it on a topic below",
   "menu.branchLayoutRoot": "The central topic's structure is set from the toolbar",
   "menu.branchLayoutTopic": "Summary topics can't have their own structure",
@@ -6739,7 +6816,6 @@ var en = {
   "palette.custom": "Custom\u2026",
   "palette.noText": "No text color",
   "palette.noHighlight": "No highlighter",
-  "palette.noNodeColor": "No color",
   "palette.themeHighlight": "Theme highlight (==text==)",
   "palette.textApply": "Text color: {color}",
   "palette.textMore": "More text colors",
@@ -6756,6 +6832,7 @@ var en = {
   "menu.resetRelCurve": "Reset curve",
   "menu.relArrow": "Arrows",
   "menu.relStroke": "Line style",
+  "menu.relColor": "Line color",
   "rel.arrow.end": "At the end",
   "rel.arrow.both": "Both ends",
   "rel.arrow.none": "None",
@@ -6824,11 +6901,18 @@ var en = {
   "menu.editBoxTitle": "Edit boundary title",
   "menu.toHeading": "Convert level to headings",
   "menu.toList": "Convert level to lists",
+  "menu.allToHeading": "Convert whole map to headings",
+  "menu.allToList": "Convert whole map to a list",
   "menu.hideNode": "Hide in mind map",
   "menu.unhideNode": "Unhide",
   "menu.copy": "Copy",
   "menu.copyImage": "Copy image",
   "menu.editImage": "Edit image",
+  "menu.imagePos": "Image position",
+  "imagePos.top": "Above text",
+  "imagePos.bottom": "Below text",
+  "imagePos.left": "Left of text",
+  "imagePos.right": "Right of text",
   "menu.deleteImage": "Delete image",
   "menu.addCallout": "Add callout",
   "menu.editCallout": "Edit callout",
@@ -6865,6 +6949,13 @@ var en = {
   "notice.nodesHidden": 'Hid {count} node(s) from the mind map (marked %%hide%%, still in the note). Turn on "Show hidden nodes" in the toolbar to see or unhide them.',
   "notice.tooDeepForHeadings": `With "Only headings as nodes" on, nodes deeper than heading level 6 are saved as part of the heading's note.`,
   "notice.cannotHeading": "This level can't be converted to headings: its parent isn't a heading, or it's already at heading level 6",
+  "notice.alreadyList": "Every node is already a list item",
+  "notice.alreadyHeading": "There is nothing to convert: every level down to the deepest heading level is already a heading",
+  "notice.convertedList": "Converted to a list. Undo brings the headings back.",
+  "notice.convertedHeading": "Converted to headings. Undo brings the list back.",
+  "notice.convertHeadingsOnly": '"Only headings as nodes" is on in settings. Turn it off before converting the whole map.',
+  "confirm.headingLinks": "{n} links in your notes point to headings of this note. Once the headings become list items, those links only open the note and no longer jump to the right place. Convert anyway?",
+  "confirm.convert": "Convert",
   "notice.saveImageUnsupported": "Saving images isn't supported here",
   "notice.saveImageFailed": "Failed to save image: {error}",
   "notice.oldTablePlugin": "gogoga Mind Map: your gogoga Table is {version}. Selecting text in a table inside a node's note shows the format bar (highlight, colors) only with gogoga Table {min} or later. Update it under Settings \u2192 Community plugins \u2192 Check for updates.",
@@ -6876,6 +6967,14 @@ var en = {
   "notice.imageCopied": "Image copied",
   // outline.ts
   "outline.title": "Outline",
+  "outline.notes": "Notes",
+  "outline.search": "Search outline",
+  "outline.searchNotes": "Search notes",
+  "outline.clearSearch": "Clear search",
+  "outline.noMatch": "No matches",
+  "outline.noNotes": "No notes yet. Right-click a topic to add one.",
+  "outline.toLeft": "Move to the left",
+  "outline.toRight": "Move to the right",
   "outline.close": "Close outline panel",
   "outline.levels": "Show levels",
   "outline.table": "Table",
@@ -6912,6 +7011,10 @@ var en = {
   "settings.template.name": "Template for new mind maps",
   "settings.template.desc": "Pick a note whose content becomes the starting content of every new mind map. Supports {{title}}, {{date}} and {{time}} (also {{date:YYYY-MM-DD}} with a format), like the core Templates plugin. Leave empty to start with Topic 1/2/3.",
   "settings.template.placeholder": "Path of the template note",
+  "settings.newMapFormat.name": "New maps are written as",
+  "settings.newMapFormat.desc": "How a new or empty mind map is written in Markdown. A list is easier to edit like an outline; headings suit notes with longer text. Maps that already have nodes keep the way they are written.",
+  "settings.newMapFormat.heading": "Headings",
+  "settings.newMapFormat.list": "List",
   "settings.indent.name": "List indentation for new files",
   "settings.indent.desc": "Existing files keep the indentation detected in the file.",
   "settings.indent.tab": "Tab",
@@ -6974,7 +7077,7 @@ var en = {
   "settings.group.export": "Export",
   "settings.page.export": "Where exported PNG, SVG and PDF files go",
   "settings.exportLocation.name": "Export location",
-  "settings.exportLocation.desc": "Where Export as PNG / SVG / PDF puts the file. Ask each time: on desktop a Save As dialog opens; on phones and tablets the share sheet opens (save to Files, send to another app). The other choices save straight into the vault, also on mobile. On mobile, PDF always goes through the system print dialog, where you can save it as a PDF or share it.",
+  "settings.exportLocation.desc": "Where Export as PNG / SVG / PDF / XMind puts the file. Ask each time: on desktop a Save As dialog opens; on phones and tablets the share sheet opens (save to Files, send to another app). The other choices save straight into the vault, also on mobile. On mobile, PDF always goes through the system print dialog, where you can save it as a PDF or share it.",
   "settings.exportLocation.ask": "Ask each time",
   "settings.exportLocation.attachment": "Attachment folder",
   "settings.exportLocation.note": "Same folder as the map",
@@ -7090,7 +7193,6 @@ var en = {
   "why.needImagePlugin": "Install and turn on the gogoga Image plugin to crop, rotate, annotate or resize images in mind maps",
   "why.crossRangeEnd": "There's no node further along that this summary can reach",
   "why.crossRangeOne": "It's already as small as it can get; any smaller and it wouldn't span branches",
-  "why.rootConvert": "The central topic's level can't be changed",
   "why.topicConvert": "A summary topic's level can't be changed",
   "why.toHeading": "Only children of a heading can become headings (up to H6)",
   "why.headingsOnly": `"Only headings as nodes" is on in settings, so nodes can't become list items`,
@@ -7192,7 +7294,7 @@ var en = {
   "settings.mapFontName.name": "Custom font name",
   "settings.mapFontName.desc": "Used when Node font is Custom: the font's name as installed on this device. If it isn't found, the interface font is used.",
   "settings.fontScale.name": "Node text size",
-  "settings.fontScale.desc": "Scales node text in every theme, including custom themes. 100% is the theme's own size.",
+  "settings.fontScale.desc": "Scales node text in every theme, including custom themes, along with summaries, callouts and relationship labels. 100% is the theme's own size.",
   "settings.reset": "Reset to 100%",
   "settings.resetNoteHeight": "Reset to 240",
   "settings.noteLiveEdit.name": "Edit notes as they look (WYSIWYG)",
@@ -7296,7 +7398,7 @@ var en = {
   "settings.noteMaxWidth.desc": "Wider boxes show images in notes larger. In pixels, scaled with the node text size. Drag the corner of a single note to give it its own size.",
   "settings.resetNoteWidth": "Reset to 320",
   "settings.notePopover.name": "Default size of the note window",
-  "settings.notePopover.desc": "The window that opens when you click a note icon. Width \xD7 height in pixels; leave empty to fit the note. Drag a window's corner to give that note its own size, double-click the corner to go back to this default.",
+  "settings.notePopover.desc": "The window that opens when you click a note icon or add a note. Width \xD7 height in pixels; leave empty to fit the note. Drag a window's corner to give that note its own size, double-click the corner to go back to this default.",
   "settings.notePopover.w": "Width",
   "settings.notePopover.h": "Height",
   "settings.notePopover.auto": "Auto",
@@ -7378,6 +7480,8 @@ var zh3 = {
   "command.toggleZen": "\u5207\u6362\u7985\u6A21\u5F0F",
   "command.toggleToolbar": "\u9690\u85CF / \u663E\u793A\u5DE5\u5177\u680F",
   "command.startPresent": "\u5F00\u59CB\u6F14\u793A",
+  "command.convertToList": "\u6574\u7BC7\u8F6C\u4E3A\u5217\u8868",
+  "command.convertToHeadings": "\u6574\u7BC7\u8F6C\u4E3A\u6807\u9898",
   "command.togglePdfExcerpt": "PDF \u81EA\u52A8\u6458\u5F55\u5230\u8FD9\u5F20\u8111\u56FE\uFF08\u5F00/\u5173\uFF09",
   "action.stopExcerpt": "PDF \u81EA\u52A8\u6458\u5F55\u4E2D\uFF0C\u70B9\u51FB\u505C\u6B62",
   "notice.excerptOn": "\u5DF2\u5F00\u59CB PDF \u81EA\u52A8\u6458\u5F55\uFF1APDF++ \u6BCF\u590D\u5236\u4E00\u6B21\u94FE\u63A5\uFF0C\u5C31\u52A0\u5230\u8FD9\u5F20\u8111\u56FE\u7684\u9009\u4E2D\u8282\u70B9\u4E0B\u3002\u5728 PDF++ \u8BBE\u7F6E\u91CC\u6253\u5F00 Auto-copy\uFF0C\u9009\u4E2D\u6587\u5B57\u5C31\u76F4\u63A5\u52A0\u8FDB\u6765",
@@ -7393,6 +7497,7 @@ var zh3 = {
   "command.exportPng": "\u5BFC\u51FA\u4E3A PNG",
   "command.exportSvg": "\u5BFC\u51FA\u4E3A SVG",
   "command.exportPdf": "\u5BFC\u51FA\u4E3A PDF",
+  "command.exportXmind": "\u5BFC\u51FA\u4E3A XMind",
   "command.copyPng": "\u590D\u5236\u4E3A\u56FE\u7247",
   "menu.openAsMarkdown": "\u4EE5 Markdown \u6253\u5F00",
   "menu.openAsMindMap": "\u4EE5\u601D\u7EF4\u5BFC\u56FE\u6253\u5F00",
@@ -7440,6 +7545,18 @@ var zh3 = {
   "xmind.lost.summaries": "{n} \u4E2A\u6982\u8981",
   "xmind.lost.comments": "{n} \u6761\u8BC4\u8BBA",
   "xmind.lost.images": "{n} \u5F20\u56FE\u7247\uFF08\u6587\u4EF6\u91CC\u7F3A\u56FE\u7247\uFF09",
+  "xmind.lost.links": "{n} \u4E2A\u8D85\u94FE\u63A5\uFF08\u8DF3\u5230\u522B\u7684 XMind \u6587\u4EF6\u3001\u8DF3\u5230\u627E\u4E0D\u5230\u7684\u4E3B\u9898\uFF0C\u6216\u6587\u4EF6\u91CC\u7F3A\u9644\u4EF6\uFF09",
+  "xmind.export.lost": "\u6709\u4E9B\u5185\u5BB9\u5230 XMind \u91CC\u53D8\u4E86\u6837\uFF1A{items}",
+  "xmind.export.tableTitle": "\u8868\u683C",
+  "xmind.export.moreImages": "{n} \u5F20\u56FE\u7247\u653E\u6210\u4E86\u5B50\u4E3B\u9898\uFF08\u4E00\u4E2A\u4E3B\u9898\u53EA\u80FD\u653E\u4E00\u5F20\uFF09",
+  "xmind.export.images": "{n} \u5F20\u56FE\u7247\u8BFB\u4E0D\u5230",
+  "xmind.export.noteImages": "\u5907\u6CE8\u91CC\u7684 {n} \u5F20\u56FE\u7247\u6CA1\u5E26\u4E0A",
+  "xmind.export.tables": "{n} \u4E2A\u8868\u683C\u653E\u8FDB\u4E86\u5907\u6CE8",
+  "xmind.export.math": "{n} \u4E2A\u516C\u5F0F\u53EA\u7559\u6E90\u7801",
+  "xmind.export.media": "{n} \u4E2A\u89C6\u9891\u3001\u97F3\u9891\u6216\u5D4C\u5165\u7684\u6587\u4EF6\u53EA\u7559\u540D\u5B57",
+  "xmind.export.links": "{n} \u4E2A\u6307\u5411\u7B14\u8BB0\u6216\u6587\u4EF6\u7684\u94FE\u63A5\u53EA\u7559\u6587\u5B57",
+  "xmind.export.summaries": "{n} \u4E2A\u8DE8\u5206\u652F\u6982\u8981\u6CA1\u5E26\u4E0A",
+  "xmind.export.frames": "{n} \u4E2A\u81EA\u7531\u4E3B\u9898\u7684\u5916\u6846\u6CA1\u5E26\u4E0A",
   "export.readFailed": "\u8BFB\u53D6\u5931\u8D25",
   "export.nothing": "\u6CA1\u6709\u53EF\u5BFC\u51FA\u7684\u5185\u5BB9",
   "export.pdfDesktopOnly": "\u5BFC\u51FA PDF \u53EA\u80FD\u5728\u7535\u8111\u4E0A\u7528",
@@ -7459,6 +7576,7 @@ var zh3 = {
   "structure.timelineVRight": "\u7EB5\u5411\u65F6\u95F4\u8F74\uFF08\u5411\u53F3\uFF09",
   "structure.timelineVLeft": "\u7EB5\u5411\u65F6\u95F4\u8F74\uFF08\u5411\u5DE6\uFF09",
   "structure.timelineVAlt": "\u7EB5\u5411\u65F6\u95F4\u8F74\uFF08\u5DE6\u53F3\u4EA4\u9519\uFF09",
+  "structure.timelineVBoth": "\u7EB5\u5411\u65F6\u95F4\u8F74\uFF08\u5DE6\u53F3\u4E24\u4FA7\uFF09",
   "structure.fishboneRight": "\u9C7C\u9AA8\u56FE\uFF08\u9C7C\u5934\u5411\u53F3\uFF09",
   "structure.fishboneLeft": "\u9C7C\u9AA8\u56FE\uFF08\u9C7C\u5934\u5411\u5DE6\uFF09",
   "theme.label": "{name} \xB7 {desc}",
@@ -7529,8 +7647,8 @@ var zh3 = {
   "menu.presentFromHere": "\u4ECE\u8FD9\u91CC\u5F00\u59CB\u6F14\u793A",
   "settings.virtualize.name": "\u5927\u56FE\u4F18\u5316",
   "settings.virtualize.desc": "\u770B\u5F97\u89C1\u7684\u4E3B\u9898\u8D85\u8FC7 300 \u4E2A\u65F6\uFF0C\u53EA\u753B\u5C4F\u5E55\u9644\u8FD1\u7684\u4E3B\u9898\uFF0C\u6EDA\u5230\u54EA\u753B\u5230\u54EA\u3002\u6253\u5F00\u3001\u7F16\u8F91\u3001\u6298\u53E0\u3001\u64A4\u9500\u90FD\u4F1A\u5FEB\u5F88\u591A\uFF1B\u5BFC\u51FA\u59CB\u7EC8\u662F\u6574\u5F20\u56FE\u3002\u53EA\u6709\u5728\u6000\u7591\u663E\u793A\u4E0D\u5BF9\u3001\u60F3\u6392\u9664\u5B83\u65F6\u624D\u5173\u6389\u3002",
-  "settings.presentLeaves.name": "\u6F14\u793A\u65F6\u53F6\u5B50\u4E3B\u9898\u4E5F\u5355\u72EC\u5360\u4E00\u6B65",
-  "settings.presentLeaves.desc": "\u5173\u7740\u65F6\uFF0C\u6F14\u793A\u53EA\u5728\u6709\u5B50\u4E3B\u9898\u7684\u4E3B\u9898\u4E0A\u505C\uFF0C\u6BCF\u4E00\u6B65\u663E\u793A\u5B83\u548C\u5B83\u7684\u5B50\u4E3B\u9898\uFF1B\u6CA1\u6709\u5B50\u4E3B\u9898\u7684\u8DDF\u7740\u4E0A\u7EA7\u4E00\u8D77\u51FA\u73B0\u3002\u6253\u5F00\u540E\u6BCF\u4E2A\u53F6\u5B50\u4E3B\u9898\u4E5F\u5404\u505C\u4E00\u6B65\u3002",
+  "settings.presentLeaves.name": "\u6F14\u793A\u65F6\u6CA1\u6709\u5B50\u4E3B\u9898\u7684\u4E3B\u9898\u4E5F\u5355\u72EC\u5360\u4E00\u6B65",
+  "settings.presentLeaves.desc": "\u5173\u7740\u65F6\uFF0C\u6F14\u793A\u53EA\u5728\u6709\u5B50\u4E3B\u9898\u7684\u4E3B\u9898\u4E0A\u505C\uFF0C\u6BCF\u4E00\u6B65\u663E\u793A\u5B83\u548C\u5B83\u7684\u5B50\u4E3B\u9898\uFF1B\u6CA1\u6709\u5B50\u4E3B\u9898\u7684\u8DDF\u7740\u4E0A\u7EA7\u4E00\u8D77\u51FA\u73B0\u3002\u6253\u5F00\u540E\uFF0C\u6CA1\u6709\u5B50\u4E3B\u9898\u7684\u4E3B\u9898\u4E5F\u5404\u505C\u4E00\u6B65\u3002",
   "canvas.toggleCallouts": "\u663E\u793A / \u9690\u85CF\u6807\u6CE8",
   "canvas.showCallouts": "\u663E\u793A\u6807\u6CE8",
   "canvas.hideCallouts": "\u9690\u85CF\u6807\u6CE8",
@@ -7551,7 +7669,7 @@ var zh3 = {
   "canvas.background": "\u8FD9\u5F20\u8111\u56FE\u7684\u80CC\u666F",
   "canvas.backgroundNone": "\u8DDF\u968F\u4E3B\u9898",
   "menu.background": "\u753B\u5E03\u80CC\u666F\u2026",
-  "canvas.outline": "\u5927\u7EB2\u9762\u677F \xB7 \u6811\u5F62\u5217\u8868\uFF0C\u53EF\u6539\u540D\u548C\u8C03\u5C42\u7EA7",
+  "canvas.outline": "\u5927\u7EB2\u9762\u677F \xB7 \u6811\u5F62\u5217\u8868\u548C\u5168\u90E8\u5907\u6CE8",
   "canvas.zoomOut": "\u7F29\u5C0F {key}",
   "canvas.zoomLevel": "\u5F53\u524D\u7F29\u653E \xB7 \u70B9\u51FB\u56DE\u5230 100%",
   "canvas.zoomIn": "\u653E\u5927 {key}",
@@ -7575,6 +7693,7 @@ var zh3 = {
   "canvas.collapseNotes": "\u6536\u8D77\u5907\u6CE8",
   "canvas.expandNote": "\u5C55\u5F00\u8FD9\u6761\u5907\u6CE8",
   "canvas.collapseNote": "\u6536\u8D77\u8FD9\u6761\u5907\u6CE8",
+  "canvas.collapseAllNotes": "\u6536\u8D77\u5168\u90E8\u5907\u6CE8",
   "canvas.pinNote": "\u56FA\u5B9A\u663E\u793A",
   "canvas.pinNoteTip": "\u8FD9\u6761\u5907\u6CE8\u4E00\u76F4\u663E\u793A\u5728\u8282\u70B9\u4E0B\u9762",
   "canvas.notePopoverGrip": "\u62D6\u52A8\u628A\u7A97\u53E3\u79FB\u5230\u522B\u5904\uFF1B\u53CC\u51FB\u56DE\u5230\u8282\u70B9\u65C1\u8FB9",
@@ -7657,6 +7776,8 @@ var zh3 = {
   "canvas.collapseBranch": "\u6298\u53E0\u8FD9\u4E00\u652F /",
   "canvas.colorTip": "{color} \xB7 \u7ED9\u9009\u4E2D\u7684\u8282\u70B9\u4E0A\u8272",
   "canvas.clearColor": "\u6E05\u9664\u989C\u8272",
+  "canvas.themeColor": "\u4E3B\u9898\u9ED8\u8BA4\u8272",
+  "canvas.noFill": "\u65E0\u80CC\u666F",
   "canvas.addChildTip": "\u6DFB\u52A0\u5B50\u8282\u70B9 {key}",
   "canvas.addSiblingTip": "\u6DFB\u52A0\u5144\u5F1F\u8282\u70B9 {key}",
   "canvas.markersTip": "\u6807\u8BB0 \xB7 \u4F18\u5148\u7EA7\u3001\u8FDB\u5EA6\u3001\u65D7\u5E1C\u3001\u7B26\u53F7",
@@ -7709,6 +7830,8 @@ var zh3 = {
   "menu.toFloat": "\u8F6C\u4E3A\u81EA\u7531\u4E3B\u9898",
   "menu.branchLayout": "\u5206\u652F\u7ED3\u6784",
   "menu.branchLayoutInherit": "\u8DDF\u968F\u4E0A\u7EA7",
+  "menu.branchLayoutFollowRoot": "\u8DDF\u968F\u4E2D\u5FC3\u4E3B\u9898",
+  "menu.branchLayoutDefault": "\u9ED8\u8BA4\uFF1A{name}",
   "menu.branchLayoutMainTopic": "\u65F6\u95F4\u8F74\u3001\u9C7C\u9AA8\u56FE\u7684\u4E3B\u4E3B\u9898\u4E0D\u80FD\u5355\u72EC\u8BBE\u7ED3\u6784\uFF0C\u53EF\u4EE5\u7ED9\u5B83\u4E0B\u9762\u7684\u4E3B\u9898\u8BBE",
   "menu.branchLayoutRoot": "\u4E2D\u5FC3\u4E3B\u9898\u7684\u7ED3\u6784\u5728\u5DE5\u5177\u680F\u91CC\u6539",
   "menu.branchLayoutTopic": "\u6982\u8981\u4E3B\u9898\u4E0D\u80FD\u5355\u72EC\u8BBE\u7ED3\u6784",
@@ -7923,7 +8046,6 @@ var zh3 = {
   "palette.custom": "\u81EA\u5B9A\u4E49\u2026",
   "palette.noText": "\u53BB\u6389\u6587\u5B57\u989C\u8272",
   "palette.noHighlight": "\u53BB\u6389\u8367\u5149\u7B14",
-  "palette.noNodeColor": "\u65E0\u989C\u8272",
   "palette.themeHighlight": "\u4E3B\u9898\u9AD8\u4EAE\uFF08==\u6587\u5B57==\uFF09",
   "palette.textApply": "\u6587\u5B57\u989C\u8272\uFF1A{color}",
   "palette.textMore": "\u66F4\u591A\u6587\u5B57\u989C\u8272",
@@ -7940,6 +8062,7 @@ var zh3 = {
   "menu.resetRelCurve": "\u6062\u590D\u9ED8\u8BA4\u5F2F\u66F2",
   "menu.relArrow": "\u7BAD\u5934",
   "menu.relStroke": "\u7EBF\u578B",
+  "menu.relColor": "\u7EBF\u6761\u989C\u8272",
   "rel.arrow.end": "\u7EC8\u70B9",
   "rel.arrow.both": "\u4E24\u7AEF",
   "rel.arrow.none": "\u65E0",
@@ -8008,11 +8131,18 @@ var zh3 = {
   "menu.editBoxTitle": "\u7F16\u8F91\u5916\u6846\u6807\u9898",
   "menu.toHeading": "\u672C\u7EA7\u8F6C\u4E3A\u6807\u9898",
   "menu.toList": "\u672C\u7EA7\u8F6C\u4E3A\u5217\u8868",
+  "menu.allToHeading": "\u6574\u7BC7\u8F6C\u4E3A\u6807\u9898",
+  "menu.allToList": "\u6574\u7BC7\u8F6C\u4E3A\u5217\u8868",
   "menu.hideNode": "\u5728\u8111\u56FE\u4E2D\u9690\u85CF",
   "menu.unhideNode": "\u53D6\u6D88\u9690\u85CF",
   "menu.copy": "\u590D\u5236",
   "menu.copyImage": "\u590D\u5236\u56FE\u7247",
   "menu.editImage": "\u7F16\u8F91\u56FE\u7247",
+  "menu.imagePos": "\u56FE\u7247\u4F4D\u7F6E",
+  "imagePos.top": "\u5728\u6587\u5B57\u4E0A\u9762",
+  "imagePos.bottom": "\u5728\u6587\u5B57\u4E0B\u9762",
+  "imagePos.left": "\u5728\u6587\u5B57\u5DE6\u8FB9",
+  "imagePos.right": "\u5728\u6587\u5B57\u53F3\u8FB9",
   "menu.deleteImage": "\u5220\u9664\u56FE\u7247",
   "menu.addCallout": "\u6DFB\u52A0\u6807\u6CE8",
   "menu.editCallout": "\u7F16\u8F91\u6807\u6CE8",
@@ -8048,6 +8178,13 @@ var zh3 = {
   "notice.nodesHidden": "\u5DF2\u5728\u8111\u56FE\u4E2D\u9690\u85CF {count} \u4E2A\u8282\u70B9\uFF08\u6253\u4E0A\u4E86 %%hide%%\uFF0C\u7B14\u8BB0\u91CC\u8FD8\u5728\uFF09\u3002\u70B9\u5DE5\u5177\u680F\u300C\u663E\u793A\u9690\u85CF\u7684\u8282\u70B9\u300D\u53EF\u4EE5\u770B\u5230\u6216\u53D6\u6D88\u9690\u85CF\u3002",
   "notice.tooDeepForHeadings": "\u6253\u5F00\u4E86\u300C\u53EA\u628A\u6807\u9898\u5F53\u8282\u70B9\u300D\uFF0C\u6BD4\u516D\u7EA7\u6807\u9898\u66F4\u6DF1\u7684\u8282\u70B9\u4F1A\u5B58\u6210\u4E0A\u4E00\u7EA7\u6807\u9898\u7684\u5907\u6CE8\u3002",
   "notice.cannotHeading": "\u8FD9\u4E00\u5C42\u4E0D\u80FD\u8F6C\u4E3A\u6807\u9898\uFF1A\u7236\u8282\u70B9\u4E0D\u662F\u6807\u9898\uFF0C\u6216\u5DF2\u7ECF\u662F\u516D\u7EA7\u6807\u9898",
+  "notice.alreadyList": "\u6240\u6709\u8282\u70B9\u5DF2\u7ECF\u90FD\u662F\u5217\u8868\u4E86",
+  "notice.alreadyHeading": "\u6CA1\u6709\u53EF\u4EE5\u8F6C\u7684\uFF1A\u5230\u300C\u6807\u9898\u7684\u6700\u6DF1\u7EA7\u522B\u300D\u4E3A\u6B62\u5DF2\u7ECF\u90FD\u662F\u6807\u9898\u4E86",
+  "notice.convertedList": "\u5DF2\u8F6C\u4E3A\u5217\u8868\uFF0C\u64A4\u9500\u53EF\u4EE5\u53D8\u56DE\u6807\u9898",
+  "notice.convertedHeading": "\u5DF2\u8F6C\u4E3A\u6807\u9898\uFF0C\u64A4\u9500\u53EF\u4EE5\u53D8\u56DE\u5217\u8868",
+  "notice.convertHeadingsOnly": "\u8BBE\u7F6E\u91CC\u5F00\u4E86\u300C\u53EA\u628A\u6807\u9898\u5F53\u8282\u70B9\u300D\uFF0C\u5148\u5173\u6389\u5B83\u624D\u80FD\u6574\u7BC7\u8F6C\u6362",
+  "confirm.headingLinks": "\u5E93\u91CC\u6709 {n} \u5904\u94FE\u63A5\u6307\u5411\u8FD9\u7BC7\u7B14\u8BB0\u7684\u6807\u9898\u3002\u6807\u9898\u53D8\u6210\u5217\u8868\u9879\u4EE5\u540E\uFF0C\u8FD9\u4E9B\u94FE\u63A5\u53EA\u80FD\u6253\u5F00\u7B14\u8BB0\uFF0C\u8DF3\u4E0D\u5230\u539F\u6765\u7684\u4F4D\u7F6E\u3002\u4ECD\u7136\u8F6C\u6362\u5417\uFF1F",
+  "confirm.convert": "\u8F6C\u6362",
   "notice.saveImageUnsupported": "\u5F53\u524D\u73AF\u5883\u4E0D\u652F\u6301\u4FDD\u5B58\u56FE\u7247",
   "notice.saveImageFailed": "\u4FDD\u5B58\u56FE\u7247\u5931\u8D25\uFF1A{error}",
   "notice.oldTablePlugin": "gogoga \u8111\u56FE\uFF1A\u4F60\u88C5\u7684 gogoga Table \u662F {version}\uFF0C\u5907\u6CE8\u91CC\u7684\u8868\u683C\u9009\u4E2D\u6587\u5B57\u51FA\u683C\u5F0F\u680F\uFF08\u9AD8\u4EAE\u3001\u989C\u8272\uFF09\u8981 gogoga Table {min} \u4EE5\u4E0A\u3002\u8BF7\u5728 \u8BBE\u7F6E \u2192 \u7B2C\u4E09\u65B9\u63D2\u4EF6 \u2192 \u68C0\u67E5\u66F4\u65B0 \u91CC\u66F4\u65B0\u5B83\u3002",
@@ -8058,6 +8195,14 @@ var zh3 = {
   "notice.copyFailed": "\u590D\u5236\u5931\u8D25",
   "notice.imageCopied": "\u5DF2\u590D\u5236\u56FE\u7247",
   "outline.title": "\u5927\u7EB2",
+  "outline.notes": "\u5907\u6CE8",
+  "outline.search": "\u641C\u7D22\u5927\u7EB2",
+  "outline.searchNotes": "\u641C\u7D22\u5907\u6CE8",
+  "outline.clearSearch": "\u6E05\u7A7A\u641C\u7D22",
+  "outline.noMatch": "\u6CA1\u6709\u627E\u5230",
+  "outline.noNotes": "\u8FD8\u6CA1\u6709\u5907\u6CE8\u3002\u53F3\u952E\u8282\u70B9\u53EF\u4EE5\u6DFB\u52A0\u3002",
+  "outline.toLeft": "\u6362\u5230\u5DE6\u8FB9",
+  "outline.toRight": "\u6362\u5230\u53F3\u8FB9",
   "outline.close": "\u5173\u95ED\u5927\u7EB2\u9762\u677F",
   "outline.levels": "\u663E\u793A\u5C42\u7EA7",
   "outline.table": "\u8868\u683C",
@@ -8092,6 +8237,10 @@ var zh3 = {
   "settings.template.name": "\u65B0\u5EFA\u601D\u7EF4\u5BFC\u56FE\u7684\u6A21\u677F",
   "settings.template.desc": "\u9009\u4E00\u7BC7\u7B14\u8BB0\uFF0C\u65B0\u5EFA\u601D\u7EF4\u5BFC\u56FE\u65F6\u7528\u5B83\u7684\u5185\u5BB9\u4F5C\u4E3A\u521D\u59CB\u5185\u5BB9\u3002\u652F\u6301 {{title}}\u3001{{date}}\u3001{{time}}\uFF0C\u4E5F\u53EF\u4EE5\u5199 {{date:YYYY-MM-DD}} \u6307\u5B9A\u683C\u5F0F\uFF0C\u548C\u6838\u5FC3\u63D2\u4EF6\u300C\u6A21\u677F\u300D\u4E00\u6837\u3002\u7559\u7A7A\u5C31\u7528\u9ED8\u8BA4\u7684\u300C\u4E3B\u9898 1/2/3\u300D\u3002",
   "settings.template.placeholder": "\u6A21\u677F\u7B14\u8BB0\u7684\u8DEF\u5F84",
+  "settings.newMapFormat.name": "\u65B0\u5EFA\u8111\u56FE\u9ED8\u8BA4\u7528",
+  "settings.newMapFormat.desc": "\u65B0\u5EFA\u7684\u3001\u8FD8\u662F\u7A7A\u767D\u7684\u8111\u56FE\u5728 Markdown \u91CC\u5199\u6210\u6807\u9898\u8FD8\u662F\u5217\u8868\u3002\u5217\u8868\u6539\u8D77\u6765\u50CF\u5927\u7EB2\u7B14\u8BB0\uFF0C\u6B63\u6587\u591A\u7684\u7528\u6807\u9898\u66F4\u5408\u9002\u3002\u5DF2\u7ECF\u6709\u8282\u70B9\u7684\u8111\u56FE\u7167\u539F\u6765\u7684\u5199\u6CD5\uFF0C\u4E0D\u53D7\u5F71\u54CD\u3002",
+  "settings.newMapFormat.heading": "\u6807\u9898",
+  "settings.newMapFormat.list": "\u5217\u8868",
   "settings.indent.name": "\u65B0\u6587\u4EF6\u7684\u5217\u8868\u7F29\u8FDB",
   "settings.indent.desc": "\u5DF2\u6709\u6587\u4EF6\u4F1A\u6CBF\u7528\u6587\u4EF6\u91CC\u68C0\u6D4B\u5230\u7684\u7F29\u8FDB\u3002",
   "settings.indent.tab": "Tab",
@@ -8154,7 +8303,7 @@ var zh3 = {
   "settings.group.export": "\u5BFC\u51FA",
   "settings.page.export": "\u5BFC\u51FA\u7684 PNG\u3001SVG\u3001PDF \u653E\u5728\u54EA",
   "settings.exportLocation.name": "\u5BFC\u51FA\u4F4D\u7F6E",
-  "settings.exportLocation.desc": "\u5BFC\u51FA PNG / SVG / PDF \u65F6\u6587\u4EF6\u653E\u5728\u54EA\u3002\u6BCF\u6B21\u9009\u62E9\uFF1A\u7535\u8111\u4E0A\u5F39\u300C\u5B58\u50A8\u4E3A\u300D\u5BF9\u8BDD\u6846\uFF1B\u624B\u673A\u3001\u5E73\u677F\u4E0A\u5F39\u7CFB\u7EDF\u5206\u4EAB\u9762\u677F\uFF08\u5B58\u5230\u300C\u6587\u4EF6\u300D\u3001\u53D1\u7ED9\u522B\u7684\u5E94\u7528\uFF09\u3002\u5176\u4F59\u51E0\u9879\u76F4\u63A5\u5B58\u8FDB\u5E93\u91CC\uFF0C\u624B\u673A\u4E0A\u4E5F\u4E0D\u7528\u6BCF\u6B21\u9009\u3002\u624B\u673A\u4E0A\u5BFC\u51FA PDF \u4E00\u5F8B\u8D70\u7CFB\u7EDF\u6253\u5370\uFF0C\u5728\u90A3\u91CC\u5B58\u6210 PDF \u6216\u5206\u4EAB\u3002",
+  "settings.exportLocation.desc": "\u5BFC\u51FA PNG / SVG / PDF / XMind \u65F6\u6587\u4EF6\u653E\u5728\u54EA\u3002\u6BCF\u6B21\u9009\u62E9\uFF1A\u7535\u8111\u4E0A\u5F39\u300C\u5B58\u50A8\u4E3A\u300D\u5BF9\u8BDD\u6846\uFF1B\u624B\u673A\u3001\u5E73\u677F\u4E0A\u5F39\u7CFB\u7EDF\u5206\u4EAB\u9762\u677F\uFF08\u5B58\u5230\u300C\u6587\u4EF6\u300D\u3001\u53D1\u7ED9\u522B\u7684\u5E94\u7528\uFF09\u3002\u5176\u4F59\u51E0\u9879\u76F4\u63A5\u5B58\u8FDB\u5E93\u91CC\uFF0C\u624B\u673A\u4E0A\u4E5F\u4E0D\u7528\u6BCF\u6B21\u9009\u3002\u624B\u673A\u4E0A\u5BFC\u51FA PDF \u4E00\u5F8B\u8D70\u7CFB\u7EDF\u6253\u5370\uFF0C\u5728\u90A3\u91CC\u5B58\u6210 PDF \u6216\u5206\u4EAB\u3002",
   "settings.exportLocation.ask": "\u6BCF\u6B21\u9009\u62E9",
   "settings.exportLocation.attachment": "\u8DDF\u9644\u4EF6\u8D70",
   "settings.exportLocation.note": "\u548C\u8111\u56FE\u7B14\u8BB0\u540C\u4E00\u4E2A\u6587\u4EF6\u5939",
@@ -8270,7 +8419,6 @@ var zh3 = {
   "why.needImagePlugin": "\u88C5\u4E0A\u5E76\u542F\u7528 gogoga Image \u63D2\u4EF6\u540E\uFF0C\u53EF\u4EE5\u5728\u8111\u56FE\u91CC\u88C1\u526A\u3001\u65CB\u8F6C\u3001\u6807\u6CE8\u3001\u8C03\u6574\u56FE\u7247\u5C3A\u5BF8",
   "why.crossRangeEnd": "\u540E\u9762\u6CA1\u6709\u80FD\u518D\u62EC\u8FDB\u6765\u7684\u8282\u70B9\u4E86",
   "why.crossRangeOne": "\u5DF2\u7ECF\u7F29\u5230\u6700\u5C0F\u4E86\uFF0C\u518D\u5C11\u62EC\u5C31\u4E0D\u8DE8\u5206\u652F\u4E86",
-  "why.rootConvert": "\u4E2D\u5FC3\u4E3B\u9898\u4E0D\u80FD\u8F6C\u6362\u5C42\u7EA7",
   "why.topicConvert": "\u6982\u8981\u4E3B\u9898\u4E0D\u80FD\u8F6C\u6362\u5C42\u7EA7",
   "why.toHeading": "\u53EA\u6709\u6807\u9898\u4E0B\u9762\u7684\u8282\u70B9\u624D\u80FD\u8F6C\u6210\u6807\u9898\uFF08\u6700\u591A\u5230 H6\uFF09",
   "why.headingsOnly": "\u8BBE\u7F6E\u91CC\u5F00\u4E86\u300C\u53EA\u628A\u6807\u9898\u5F53\u8282\u70B9\u300D\uFF0C\u4E0D\u80FD\u8F6C\u6210\u5217\u8868",
@@ -8372,7 +8520,7 @@ var zh3 = {
   "settings.mapFontName.name": "\u81EA\u5B9A\u4E49\u5B57\u4F53\u540D",
   "settings.mapFontName.desc": "\u300C\u8282\u70B9\u5B57\u4F53\u300D\u9009\u81EA\u5B9A\u4E49\u65F6\u7528\uFF1A\u586B\u8FD9\u53F0\u8BBE\u5907\u4E0A\u88C5\u7684\u5B57\u4F53\u540D\u3002\u627E\u4E0D\u5230\u8FD9\u4E2A\u5B57\u4F53\u65F6\u7528\u754C\u9762\u5B57\u4F53\u3002",
   "settings.fontScale.name": "\u8282\u70B9\u5B57\u53F7",
-  "settings.fontScale.desc": "\u6309\u6BD4\u4F8B\u653E\u5927\u6216\u7F29\u5C0F\u6240\u6709\u4E3B\u9898\uFF08\u5305\u62EC\u81EA\u5B9A\u4E49\u4E3B\u9898\uFF09\u7684\u8282\u70B9\u6587\u5B57\uFF0C100% \u662F\u4E3B\u9898\u539F\u672C\u7684\u5B57\u53F7\u3002",
+  "settings.fontScale.desc": "\u6309\u6BD4\u4F8B\u653E\u5927\u6216\u7F29\u5C0F\u6240\u6709\u4E3B\u9898\uFF08\u5305\u62EC\u81EA\u5B9A\u4E49\u4E3B\u9898\uFF09\u7684\u8282\u70B9\u6587\u5B57\uFF0C\u6982\u8981\u3001\u6807\u6CE8\u3001\u5173\u8054\u7EBF\u6587\u5B57\u4E00\u8D77\u53D8\u3002100% \u662F\u4E3B\u9898\u539F\u672C\u7684\u5B57\u53F7\u3002",
   "settings.reset": "\u6062\u590D 100%",
   "settings.resetNoteHeight": "\u6062\u590D 240",
   "settings.noteLiveEdit.name": "\u7F16\u8F91\u5907\u6CE8\u65F6\u6240\u89C1\u5373\u6240\u5F97",
@@ -8476,7 +8624,7 @@ var zh3 = {
   "settings.noteMaxWidth.desc": "\u6846\u8D8A\u5BBD\uFF0C\u5907\u6CE8\u91CC\u7684\u56FE\u7247\u663E\u793A\u5F97\u8D8A\u5927\u3002\u5355\u4F4D\u662F\u50CF\u7D20\uFF0C\u8DDF\u7740\u300C\u8282\u70B9\u5B57\u53F7\u300D\u4E00\u8D77\u7F29\u653E\u3002\u60F3\u5355\u72EC\u8C03\u67D0\u4E00\u6761\uFF0C\u62D6\u5B83\u53F3\u4E0B\u89D2\u3002",
   "settings.resetNoteWidth": "\u6062\u590D 320",
   "settings.notePopover.name": "\u67E5\u770B\u5907\u6CE8\u7A97\u53E3\u7684\u9ED8\u8BA4\u5927\u5C0F",
-  "settings.notePopover.desc": "\u70B9\u5907\u6CE8\u56FE\u6807\u6253\u5F00\u7684\u7A97\u53E3\u3002\u5BBD \xD7 \u9AD8\uFF0C\u5355\u4F4D\u50CF\u7D20\uFF1B\u7559\u7A7A\u5C31\u6309\u5907\u6CE8\u5185\u5BB9\u81EA\u52A8\u5927\u5C0F\u3002\u62D6\u67D0\u4E2A\u7A97\u53E3\u7684\u53F3\u4E0B\u89D2\uFF0C\u90A3\u6761\u5907\u6CE8\u5355\u72EC\u8BB0\u81EA\u5DF1\u7684\u5927\u5C0F\uFF1B\u53CC\u51FB\u53F3\u4E0B\u89D2\u56DE\u5230\u8FD9\u91CC\u7684\u9ED8\u8BA4\u3002",
+  "settings.notePopover.desc": "\u70B9\u5907\u6CE8\u56FE\u6807\u3001\u6DFB\u52A0\u5907\u6CE8\u65F6\u6253\u5F00\u7684\u7A97\u53E3\u3002\u5BBD \xD7 \u9AD8\uFF0C\u5355\u4F4D\u50CF\u7D20\uFF1B\u7559\u7A7A\u5C31\u6309\u5907\u6CE8\u5185\u5BB9\u81EA\u52A8\u5927\u5C0F\u3002\u62D6\u67D0\u4E2A\u7A97\u53E3\u7684\u53F3\u4E0B\u89D2\uFF0C\u90A3\u6761\u5907\u6CE8\u5355\u72EC\u8BB0\u81EA\u5DF1\u7684\u5927\u5C0F\uFF1B\u53CC\u51FB\u53F3\u4E0B\u89D2\u56DE\u5230\u8FD9\u91CC\u7684\u9ED8\u8BA4\u3002",
   "settings.notePopover.w": "\u5BBD",
   "settings.notePopover.h": "\u9AD8",
   "settings.notePopover.auto": "\u81EA\u52A8",
@@ -8616,6 +8764,7 @@ var PdfExcerpt = class {
 // src/table/editor/i18n.ts
 var zh4 = {
   insertRowAbove: "\u5728\u4E0A\u65B9\u63D2\u5165\u884C",
+  insertCount: "\u63D2\u5165\u51E0\u884C / \u51E0\u5217\uFF0C\u53EF\u4EE5\u76F4\u63A5\u6539",
   insertRowsAbove: "\u5728\u4E0A\u65B9\u63D2\u5165 {n} \u884C",
   insertRowsBelow: "\u5728\u4E0B\u65B9\u63D2\u5165 {n} \u884C",
   insertColsLeft: "\u5728\u5DE6\u4FA7\u63D2\u5165 {n} \u5217",
@@ -8698,6 +8847,7 @@ var zh4 = {
   copyImage: "\u590D\u5236\u56FE\u7247",
   copiedImage: "\u5DF2\u590D\u5236\u56FE\u7247",
   deleteImage: "\u5220\u9664\u56FE\u7247",
+  resizeImage: "\u62D6\u52A8\u8C03\u6574\u56FE\u7247\u5927\u5C0F\uFF0C\u53CC\u51FB\u6062\u590D\u9ED8\u8BA4\u5927\u5C0F",
   copiedTable: "\u5DF2\u590D\u5236\u8868\u683C\uFF1A\u7C98\u5230\u5176\u4ED6\u7B14\u8BB0\u4F1A\u4FDD\u7559\u989C\u8272\u3001\u5217\u5BBD\u3001\u5408\u5E76",
   copiedMarkdown: "\u5DF2\u590D\u5236 Markdown \u8868\u683C",
   indentTable: "\u589E\u52A0\u7F29\u8FDB\uFF08\u6302\u5230\u4E0A\u9762\u7684\u5217\u8868\u9879\u4E0B\uFF09",
@@ -8742,6 +8892,7 @@ var zh4 = {
   zebra: "\u6591\u9A6C\u7EB9\uFF08\u9694\u884C\u6362\u8272\uFF09",
   style_minimal: "\u6781\u7B80\u7EBF",
   style_academic: "\u4E09\u7EBF\u8868",
+  style_theme: "\u8DDF\u968F\u4E3B\u9898",
   textColor: "\u6587\u5B57\u989C\u8272",
   fontSize: "\u6587\u5B57\u5927\u5C0F",
   tableFontSize: "\u6574\u8868\u6587\u5B57\u5927\u5C0F",
@@ -8976,6 +9127,7 @@ var zh4 = {
 };
 var en2 = {
   insertRowAbove: "Insert row above",
+  insertCount: "How many to insert; type to change",
   insertRowsAbove: "Insert {n} rows above",
   insertRowsBelow: "Insert {n} rows below",
   insertColsLeft: "Insert {n} columns left",
@@ -9058,6 +9210,7 @@ var en2 = {
   copyImage: "Copy image",
   copiedImage: "Image copied",
   deleteImage: "Delete image",
+  resizeImage: "Drag to resize the image, double-click to reset",
   copiedTable: "Table copied: pasting into another note keeps colors, widths and merges",
   copiedMarkdown: "Markdown table copied",
   indentTable: "Indent (under the list item above)",
@@ -9102,6 +9255,7 @@ var en2 = {
   zebra: "Zebra stripes",
   style_minimal: "Minimal",
   style_academic: "Three-line",
+  style_theme: "Follow theme",
   textColor: "Text color",
   fontSize: "Text size",
   tableFontSize: "Table text size",
@@ -9914,6 +10068,9 @@ var STRUCTURES = [
   { id: "timeline-v-alt", get label() {
     return t("structure.timelineVAlt");
   } },
+  { id: "timeline-v-both", get label() {
+    return t("structure.timelineVBoth");
+  } },
   { id: "fishbone-right", get label() {
     return t("structure.fishboneRight");
   } },
@@ -9962,7 +10119,7 @@ function branchStructure(layout, leftward) {
 function branchOptions(opts, b) {
   const axis2 = isTimeline(b.structure) || isFishbone(b.structure);
   const gapRoot = b.structure === "org-down" || b.structure === "org-up" ? Math.ceil((opts.gapLevel + 8) / 0.6) : opts.gapLevel;
-  return { ...opts, structure: b.structure, leftward: b.leftward, upward: false, gapRoot, gapMain: axis2 ? opts.gapMain : opts.gapSibling };
+  return { ...opts, structure: b.structure, leftward: b.leftward, upward: false, bothSides: false, gapRoot, gapMain: axis2 ? opts.gapMain : opts.gapSibling };
 }
 function growsAgainst(own, structure, leftward, upward) {
   if (own === "logic-left") return !leftward && (structure === "logic-right" || structure === "mindmap" || structure === "tree-right");
@@ -9995,6 +10152,32 @@ function splitSides(kids) {
     } else left.push(k);
   }
   return { right, left };
+}
+function splitBoth(kids) {
+  const half = Math.ceil(kids.length / 2);
+  const marked = kids.some((k) => k.side);
+  const onLeft = (k, i) => marked ? k.side === "left" : i >= half;
+  return { right: kids.filter((k, i) => !onLeft(k, i)), left: kids.filter(onLeft) };
+}
+function settleSides(kids, was) {
+  const right = new Set(splitBoth(kids).right);
+  const known = kids.map((k) => k.side ?? was.get(k));
+  let l = known.filter((s) => s === "left").length;
+  let r3 = known.filter((s) => s === "right").length;
+  const fresh = known.some((s) => !s);
+  const moved = kids.some((k, i) => known[i] && (right.has(k) ? "right" : "left") !== known[i]);
+  if (!moved && !(fresh && l >= 2 && !r3)) return false;
+  kids.forEach((k, i) => {
+    let s = known[i];
+    if (!s) {
+      s = l + r3 >= 2 && !l ? "right" : l + r3 >= 2 && !r3 ? "left" : l < r3 ? "left" : "right";
+      if (s === "left") l++;
+      else r3++;
+    }
+    if (s === "left") k.side = "left";
+  });
+  if (!l && kids.length > 1 && !kids.some((k) => k.side)) kids[0].side = "right";
+  return true;
 }
 function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, measureNote) {
   if (opts.structure === "logic-left") return layoutTree(root, measure, { ...opts, structure: "logic-right", leftward: true }, measureSummary, skip, measureCallout, measureNote);
@@ -10225,9 +10408,9 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
   } else if (opts.structure === "tree-right") {
     layoutTreeRight(root, kids);
   } else if (opts.structure === "mindmap" && (kids.length > 1 || kids.some((k) => k.side === "left"))) {
-    const { right, left } = splitSides(kids);
+    const { right, left } = opts.bothSides ? splitBoth(kids) : splitSides(kids);
     placeColumn(root, right, "right", 0);
-    placeColumn(root, left.reverse(), "left", 0);
+    placeColumn(root, opts.bothSides ? left : left.reverse(), "left", 0);
   } else {
     placeColumn(root, kids, opts.leftward ? "left" : "right", 0);
   }
@@ -10237,6 +10420,7 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
     const s = opts.structure;
     const horiz = isTimelineH(s);
     const alt = s.endsWith("-alt");
+    const both = s === "timeline-v-both";
     const gap = opts.gapMain;
     const cross = opts.gapSibling;
     const rp = placed.get(parent.id);
@@ -10271,7 +10455,7 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
       const other = alt && i % 2 === 1;
       const up = horiz && other;
       const mirror = !horiz && (s === "timeline-v-left" || other);
-      const sub = layoutTree(c, measure, { ...opts, structure: horiz ? "tree-right" : "logic-right", gapRoot: opts.gapLevel, gapMain: opts.gapSibling }, measureSummary, void 0, measureCallout, measureNote);
+      const sub = layoutTree(c, measure, { ...opts, structure: horiz ? "tree-right" : both ? "mindmap" : "logic-right", bothSides: both, gapRoot: opts.gapLevel, gapMain: opts.gapSibling }, measureSummary, void 0, measureCallout, measureNote);
       const own = (n) => n === c;
       const mx = (x, w) => mirror ? -(x + w) : x;
       const m = sub.placed.get(c.id);
@@ -10280,16 +10464,22 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
       for (const x of sub.callouts) if (own(x.node)) mainPart = union2(mainPart, { x: mx(x.x, x.w), y: x.y, w: x.w, h: x.h });
       for (const x of subNotes) if (own(x.node)) mainPart = union2(mainPart, { x: mx(x.x, x.w), y: x.y, w: x.w, h: x.h });
       let rest = null;
-      for (const p of sub.placed.values()) if (!own(p.node)) rest = union2(rest, { x: mx(p.x, p.w), y: p.y, w: p.w, h: p.h });
-      for (const x of [...sub.callouts, ...subNotes]) if (!own(x.node)) rest = union2(rest, { x: mx(x.x, x.w), y: x.y, w: x.w, h: x.h });
-      for (const x of sub.boxes) rest = union2(rest, { x: mx(x.x, x.w), y: x.y, w: x.w, h: x.h });
+      let restLeft = null;
+      const addRest = (b) => {
+        const q = { x: mx(b.x, b.w), y: b.y, w: b.w, h: b.h };
+        if (both && q.x + q.w / 2 < 0) restLeft = union2(restLeft, q);
+        else rest = union2(rest, q);
+      };
+      for (const p of sub.placed.values()) if (!own(p.node)) addRest(p);
+      for (const x of [...sub.callouts, ...subNotes]) if (!own(x.node)) addRest(x);
+      for (const x of sub.boxes) addRest(x);
       for (const x of sub.summaries) {
-        rest = union2(rest, { x: mx(x.brace.x, x.brace.w), y: x.brace.y, w: x.brace.w, h: x.brace.h });
-        if (x.label) rest = union2(rest, { x: mx(x.label.x, x.label.w), y: x.label.y, w: x.label.w, h: x.label.h });
+        addRest(x.brace);
+        if (x.label) addRest(x.label);
       }
       const restDy = up && rest && mainPart ? mainPart.y - opts.gapLevel - (rest.y + rest.h) : 0;
       if (rest) rest = { ...rest, y: rest.y + restDy };
-      const parts = [mainPart, ...rest ? [rest] : []];
+      const parts = [mainPart, ...rest ? [rest] : [], ...restLeft ? [restLeft] : []];
       const g = groupOf(c);
       const sg = summaryOf(c);
       if (g !== curBox?.g) closeBox();
@@ -10321,6 +10511,7 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
         const bone = p.bone && moveSeg(p.bone, (x) => (mirror ? -x : x) + dx, dy + (own(p.node) ? 0 : restDy));
         placed.set(p.node.id, { ...p, ...at(p, p.node), ...moveEntry(p, (x) => (mirror ? -x : x) + dx, dy + (own(p.node) ? 0 : restDy)), side, ...bone ? { bone } : {} });
       }
+      if (both && c.children.length && !splitBoth(c.children).right.length) placed.get(c.id).toggle = "left";
       for (const sp of allSpines(sub)) nestedSpines.push(moveSpine(sp, (x) => (mirror ? -x : x) + dx, dy + restDy));
       for (const x of sub.callouts) addCallout(x.node, at(x, x.node), x.dir);
       for (const x of subNotes) addNote(x.node, at(x, x.node), x.far);
@@ -10851,9 +11042,11 @@ function relayoutFloats(prev, floats, ...args) {
   while (root?.parent) root = root.parent;
   return root ? withCrosses(r3, root, args[1], args[2]).result : r3;
 }
+function floatDefault(map) {
+  return map === "org-down" || map === "org-up" || map === "tree-right" || map === "logic-left" ? map : "logic-right";
+}
 function addFloats(main, floats, ...[measure, opts, measureSummary, measureCallout, measureNote]) {
-  const keep = ["org-down", "org-up", "tree-right", "logic-left"];
-  const structure = keep.includes(opts.structure) ? opts.structure : "logic-right";
+  const structure = floatDefault(opts.structure);
   let bounds = main.bounds;
   const floatBounds = main.floatBounds ?? /* @__PURE__ */ new Map();
   for (const f of floats) {
@@ -11333,6 +11526,59 @@ var History = class {
   }
 };
 
+// src/img-side.ts
+var EMBED_RE = /!\[\[[^\]\n]+?\]\]|!\[[^\]\n]*\]\([^)\n]+\)/g;
+var IMAGE_EXT_RE = /\.(png|jpe?g|gif|webp|svg|bmp|avif|ico|tiff?|heic)$/i;
+var GAP_RE = /^(?:\s|<br\s*\/?>)+|(?:\s|<br\s*\/?>)+$/gi;
+function isImage(token) {
+  const target = token.startsWith("![[") ? token.slice(3, -2).split("|")[0] : /\]\(([^)\s]+)/.exec(token)?.[1] ?? "";
+  const path = target.split("#")[0].trim();
+  return IMAGE_EXT_RE.test(path) || /^https?:\/\//i.test(path);
+}
+function imageEdge(text) {
+  const all = text.match(EMBED_RE) ?? [];
+  if (all.length !== 1 || !isImage(all[0])) return null;
+  const token = all[0];
+  const trimmed = text.replace(GAP_RE, "");
+  let at;
+  if (trimmed.startsWith(token)) at = "start";
+  else if (trimmed.endsWith(token)) at = "end";
+  else return null;
+  const rest = (at === "start" ? trimmed.slice(token.length) : trimmed.slice(0, trimmed.length - token.length)).replace(GAP_RE, "");
+  return rest ? { at, token, rest } : null;
+}
+function imagePosOf(text, side) {
+  const e = imageEdge(text);
+  if (!e) return null;
+  if (side) return e.at === "start" ? "left" : "right";
+  return e.at === "start" ? "top" : "bottom";
+}
+function withImagePos(text, pos) {
+  const e = imageEdge(text);
+  if (!e) return null;
+  const first = pos === "top" || pos === "left";
+  return { text: first ? `${e.token} ${e.rest}` : `${e.rest} ${e.token}`, side: pos === "left" || pos === "right" };
+}
+function layoutImageSide(label) {
+  const blank = (n) => n.nodeType === 3 && !n.textContent?.trim() || n.nodeName === "BR";
+  const kids = [...label.childNodes].filter((n) => !blank(n));
+  const first = kids[0];
+  const last = kids[kids.length - 1];
+  const isImg = (n) => n?.nodeName === "IMG" && n.classList.contains("mm-img");
+  const img = isImg(first) ? first : isImg(last) ? last : null;
+  if (!img || kids.length < 2) return false;
+  const text = createSpan({ cls: "mm-img-text" });
+  for (const n of [...label.childNodes]) if (n !== img) text.append(n);
+  const trim = (pick) => {
+    for (let n = pick(); n && blank(n); n = pick()) n.remove();
+  };
+  trim(() => text.firstChild);
+  trim(() => text.lastChild);
+  if (img === first) label.append(text);
+  else label.prepend(text);
+  return true;
+}
+
 // src/drop-near.ts
 var NEAR = 24;
 function nearReach(k) {
@@ -11665,7 +11911,7 @@ function parseAnswerMarker(input) {
 var MARKER_GROUPS = [
   { get name() {
     return t("marker.priority");
-  }, emojis: ["1\uFE0F\u20E3", "2\uFE0F\u20E3", "3\uFE0F\u20E3", "4\uFE0F\u20E3", "5\uFE0F\u20E3"], exclusive: true },
+  }, emojis: ["1\uFE0F\u20E3", "2\uFE0F\u20E3", "3\uFE0F\u20E3", "4\uFE0F\u20E3", "5\uFE0F\u20E3", "6\uFE0F\u20E3", "7\uFE0F\u20E3", "8\uFE0F\u20E3", "9\uFE0F\u20E3"], exclusive: true },
   { get name() {
     return t("marker.progress");
   }, emojis: ["\u23F3", "\u2705", "\u274C"], exclusive: true },
@@ -12208,11 +12454,11 @@ function image(link2, param, alt, opts) {
   });
   return img;
 }
-var IMAGE_EXT_RE = /\.(png|jpe?g|gif|webp|svg|bmp|avif|ico|tiff?|heic)$/i;
+var IMAGE_EXT_RE2 = /\.(png|jpe?g|gif|webp|svg|bmp|avif|ico|tiff?|heic)$/i;
 function mayBeMap(link2) {
   const path = link2.split(/[#|]/)[0].trim();
   if (!path || /^[a-z][\w+.-]*:/i.test(path)) return false;
-  if (IMAGE_EXT_RE.test(path) || mediaKind(path) || /\.pdf$/i.test(path)) return false;
+  if (IMAGE_EXT_RE2.test(path) || mediaKind(path) || /\.pdf$/i.test(path)) return false;
   return !/\.[a-z0-9]+$/i.test(path) || /\.(md|xmind)$/i.test(path);
 }
 function isPdfCrop(link2) {
@@ -12957,6 +13203,11 @@ function noteCardParts(note, mode) {
 
 // src/format-apply.ts
 function applyFormat(text, start, end, fmt2) {
+  if (start !== end && fmt2.kind !== "clear") {
+    const [s, e] = alignToSpans(text, Math.min(start, end), Math.max(start, end));
+    if (s >= e) return { text, start, end };
+    [start, end] = [s, e];
+  }
   const r3 = fmt2.kind === "clear" ? clearFormat(text, start, end) : applyInlineFormat(text, start, end, fmt2);
   return tagScraps(r3.text) > tagScraps(text) ? { text, start, end } : r3;
 }
@@ -13033,6 +13284,30 @@ function clearOnce(text, start, end) {
     if (i < text.length && !gone(i)) out += text[i];
   }
   return { text: out, start: ns, end: ne };
+}
+function alignToSpans(text, s, e) {
+  const spans = formatSpans(text);
+  if (spans.some((p) => s >= p.from && e <= p.innerFrom || s >= p.innerTo && e <= p.to)) return [s, e];
+  for (const p of spans) {
+    if (s === p.from && e === p.to) continue;
+    if (s >= p.from && s <= p.innerFrom && e > p.innerFrom && e <= p.to) s = p.innerFrom;
+    if (e <= p.to && e >= p.innerTo && s < p.innerTo && s >= p.from) e = p.innerTo;
+  }
+  if (s >= e) return [s, e];
+  for (let changed = true, n = 0; changed && n < 20; n++) {
+    changed = false;
+    for (const p of spans) {
+      const whole = s <= p.from && e >= p.to;
+      const inside = s >= p.innerFrom && e <= p.innerTo;
+      const apart = e <= p.from || s >= p.to;
+      if (!whole && !inside && !apart) {
+        s = Math.min(s, p.from);
+        e = Math.max(e, p.to);
+        changed = true;
+      }
+    }
+  }
+  return [s, e];
 }
 
 // src/note-lines.ts
@@ -16745,6 +17020,64 @@ function openImageViewer2(img, cls, closeLabel, onClose, gallery) {
   return { el: box, close };
 }
 
+// src/table/core/cell-image.ts
+var CELL_IMG_MIN = 24;
+var EMBED = /\\[^\n]|(`+)(?!`)[\s\S]*?[^`]\1(?!`)|!\[\[([^\]\n]+)\]\]|!\[((?:\\[^\n]|[^\]\\\n])*)\]\((<[^>\n]*>|[^()\s]*(?:\([^()\s]*\)[^()\s]*)*)(\s+(?:"[^"]*"|'[^']*'))?\)/g;
+var SIZE = /^\s*(\d+)(?:\s*x\s*(\d+))?\s*$/i;
+function cellEmbeds(md) {
+  const out = [];
+  for (const m of md.matchAll(EMBED)) {
+    const link2 = m[2] !== void 0 ? m[2].split("|")[0].trim() : m[4]?.replace(/^<|>$/g, "");
+    if (link2 === void 0) continue;
+    out.push({ from: m.index, to: m.index + m[0].length, link: link2 });
+  }
+  return out;
+}
+function widestEmbed(md) {
+  if (!md.includes("![")) return 0;
+  let max = 0;
+  for (const e of cellEmbeds(md)) {
+    const src = md.slice(e.from, e.to);
+    const params = src.startsWith("![[") ? src.slice(3, -2).split("|").slice(1) : src.slice(2, src.indexOf("](")).split("|");
+    for (const p of params) max = Math.max(max, Number(SIZE.exec(p)?.[1] ?? 0));
+  }
+  return max;
+}
+function resized(params, width2) {
+  const out = [...params];
+  let at = -1;
+  out.forEach((p, i) => {
+    if (SIZE.test(p)) at = i;
+  });
+  const m = at >= 0 ? SIZE.exec(out[at]) : null;
+  if (width2 === null) {
+    if (at >= 0) out.splice(at, 1);
+    return out;
+  }
+  const size = m?.[2] && Number(m[1]) > 0 ? `${width2}x${Math.max(1, Math.round(Number(m[2]) * width2 / Number(m[1])))}` : String(width2);
+  if (at >= 0) out[at] = size;
+  else out.push(size);
+  return out;
+}
+function setEmbedWidth(md, n, width2) {
+  const e = cellEmbeds(md)[n];
+  if (!e) return md;
+  const w = width2 === null ? null : Math.max(CELL_IMG_MIN, Math.round(width2));
+  const src = md.slice(e.from, e.to);
+  let next;
+  if (src.startsWith("![[")) {
+    const [link2, ...params] = src.slice(3, -2).split("|");
+    next = `![[${[link2, ...resized(params, w)].join("|")}]]`;
+  } else {
+    const end = src.indexOf("](");
+    const alt = src.slice(2, end);
+    const parts = alt === "" ? [] : alt.split("|");
+    const size = resized(parts, w);
+    next = `![${size.join("|")}${src.slice(end)}`;
+  }
+  return md.slice(0, e.from) + next + md.slice(e.to);
+}
+
 // src/table/core/link-rank.ts
 var NAME_COLLATOR2 = new Intl.Collator("zh-Hans-u-co-pinyin", { numeric: true, sensitivity: "base" });
 function linkInput2(before) {
@@ -17121,6 +17454,11 @@ function formatBreak2(text, pos) {
 
 // src/table/core/format-apply.ts
 function applyFormat2(text, start, end, fmt2) {
+  if (start !== end && fmt2.kind !== "clear") {
+    const [s, e] = alignToSpans2(text, Math.min(start, end), Math.max(start, end));
+    if (s >= e) return { text, start, end };
+    [start, end] = [s, e];
+  }
   const r3 = fmt2.kind === "clear" ? clearFormat2(text, start, end) : applyInlineFormat2(text, start, end, fmt2);
   return tagScraps2(r3.text) > tagScraps2(text) ? { text, start, end } : r3;
 }
@@ -17197,6 +17535,30 @@ function clearOnce2(text, start, end) {
     if (i < text.length && !gone(i)) out += text[i];
   }
   return { text: out, start: ns, end: ne };
+}
+function alignToSpans2(text, s, e) {
+  const spans = formatSpans2(text);
+  if (spans.some((p) => s >= p.from && e <= p.innerFrom || s >= p.innerTo && e <= p.to)) return [s, e];
+  for (const p of spans) {
+    if (s === p.from && e === p.to) continue;
+    if (s >= p.from && s <= p.innerFrom && e > p.innerFrom && e <= p.to) s = p.innerFrom;
+    if (e <= p.to && e >= p.innerTo && s < p.innerTo && s >= p.from) e = p.innerTo;
+  }
+  if (s >= e) return [s, e];
+  for (let changed = true, n = 0; changed && n < 20; n++) {
+    changed = false;
+    for (const p of spans) {
+      const whole = s <= p.from && e >= p.to;
+      const inside = s >= p.innerFrom && e <= p.innerTo;
+      const apart = e <= p.from || s >= p.to;
+      if (!whole && !inside && !apart) {
+        s = Math.min(s, p.from);
+        e = Math.max(e, p.to);
+        changed = true;
+      }
+    }
+  }
+  return [s, e];
 }
 
 // src/table/core/paste-link.ts
@@ -17929,6 +18291,8 @@ function lineIndexAt(v, lines, rev, extend = false) {
   const last = L3[n - 1];
   return n - 1 + Math.ceil((w - last.b) / Math.max(20, last.b - last.a));
 }
+var INSERT_ROWS_MAX = 200;
+var INSERT_COLS_MAX = 50;
 function secretCellsOf(t3) {
   const out = [];
   const end = rowCount(t3) - (hasTotal(t3) ? 1 : 0);
@@ -17991,6 +18355,21 @@ function keepBlankLines(md) {
     const next = lines.slice(i + 1).find((x) => x.trim());
     return next === void 0 || !/^\s/.test(next) && !MARK3.test(next) ? `
 ${hold}` : hold;
+  }).join("\n");
+}
+var LONE_LINE = /^(#{1,6}|[-*+]|>+|\d+[.)]|([-*_])(\s*\2){1,}|=+)$/;
+var LONE_RE = /(^|\n)\s*(#{1,6}|[-*+]|>+|\d+[.)]|([-*_])(\s*\3){1,}|=+)\s*($|\n)/;
+function literalMarkers(md) {
+  if (!LONE_RE.test(md)) return md;
+  let fence = false;
+  return md.split("\n").map((l) => {
+    const mark = /^\s*(```|~~~)/.test(l);
+    if (mark) fence = !fence;
+    if (mark || fence) return l;
+    const m = /^(\s*)(\S.*?)\s*$/.exec(l);
+    if (!m || !LONE_LINE.test(m[2])) return l;
+    const num2 = /^(\d+)([.)])$/.exec(m[2]);
+    return num2 ? `${m[1]}${num2[1]}\\${num2[2]}` : `${m[1]}\\${m[2]}`;
   }).join("\n");
 }
 function hardBreaks(md) {
@@ -18089,6 +18468,8 @@ var TableEditor = class _TableEditor {
     this.fs = null;
     /** 自己就是全屏层里的那一张 */
     this.inFullscreen = false;
+    this.imgAt = null;
+    this.imgDragging = false;
     this.rowResize = null;
     /** 表格按从右到左排（Obsidian 设置「从右到左」、笔记或段落 dir=rtl，#23）：横向的计算都翻过来 */
     this.rtl = false;
@@ -18220,6 +18601,10 @@ var TableEditor = class _TableEditor {
     this.rowResizeBar.setAttribute("aria-label", t2("rowResize"));
     this.rowResizeBar.dataset.ignoreSwipe = "true";
     this.fillHandle.dataset.ignoreSwipe = "true";
+    this.imgHandle = this.root.appendChild(doc.createElement("div"));
+    this.imgHandle.className = "ggt-img-handle";
+    this.imgHandle.setAttribute("aria-label", t2("resizeImage"));
+    this.imgHandle.dataset.ignoreSwipe = "true";
     this.rowHandle = this.handle("ggt-row-handle", t2("rowMenu"), "grip-vertical");
     this.cornerBtn = this.root.appendChild(doc.createElement("button"));
     this.cornerBtn.setAttribute("type", "button");
@@ -18817,6 +19202,7 @@ var TableEditor = class _TableEditor {
       this.placeHandles();
       if (this.resizeBar.classList.contains("is-touch")) this.placeTouchResize();
       if (this.rowResizeBar.classList.contains("is-touch")) this.placeTouchRowResize();
+      this.placeImgHandle();
       if (this.root.classList.contains("is-freeze") && this.crossBands.some((b) => b.classList.contains("is-shown"))) this.markCross();
     };
     const onScroll = () => win.requestAnimationFrame(update);
@@ -19191,6 +19577,7 @@ var TableEditor = class _TableEditor {
     if (!this.rowResize) this.rowResizeBar.classList.remove("is-shown", "is-active", "is-touch");
     this.placeTouchResize();
     this.placeTouchRowResize();
+    this.hideImgHandle();
   }
   /**
    * 冻结了好几列：第二列起的格子要贴在前面几列的右边，离左边（从右到左时离右边）多远按列的实际位置量，写进 --ggt-fl。
@@ -19241,6 +19628,9 @@ var TableEditor = class _TableEditor {
   }
   /** 状态列的数据格画成彩色标签，别的照常 */
   fillCell(el, r3, c, md) {
+    const imgW = widestEmbed(md);
+    if (imgW) el.style.setProperty("--ggt-img-w", `${imgW}px`);
+    else if (el.style.length) el.style.removeProperty("--ggt-img-w");
     const opts = this.table.meta.opts?.[c];
     const ty = colTypeOf(this.table, c);
     const isData = r3 >= headRows(this.table) && !(hasTotal(this.table) && r3 === rowCount(this.table) - 1);
@@ -19318,7 +19708,7 @@ var TableEditor = class _TableEditor {
         if (box.checked) wrapCheckedLine(span, below);
       };
       if (this.host.renderMarkdown) {
-        const p = this.host.renderMarkdown(span, hardBreaks(keepBlankLines(keepLeadSpaces(rest))));
+        const p = this.host.renderMarkdown(span, hardBreaks(keepBlankLines(keepLeadSpaces(literalMarkers(rest)))));
         if (p) void p.then(done, done);
         else done();
       } else {
@@ -19329,7 +19719,7 @@ var TableEditor = class _TableEditor {
       }
       return;
     }
-    if (this.host.renderMarkdown && !isPlainText(md)) void this.host.renderMarkdown(el, hardBreaks(keepBlankLines(keepLeadSpaces(md))));
+    if (this.host.renderMarkdown && !isPlainText(md)) void this.host.renderMarkdown(el, hardBreaks(keepBlankLines(keepLeadSpaces(literalMarkers(md)))));
     else {
       el.textContent = md;
       if (this.host.renderMarkdown) el.dir = "auto";
@@ -19770,6 +20160,7 @@ var TableEditor = class _TableEditor {
     this.placeHandles();
     this.placeTouchResize();
     this.placeTouchRowResize();
+    this.hideImgHandle();
   }
   // ---------- 选中、编辑 ----------
   /** extend：保留选区的另一头（Shift、拖选），否则只选这一格 */
@@ -20298,6 +20689,19 @@ var TableEditor = class _TableEditor {
       const rows = this.rowsWith(r3);
       this.applyKeepRange(setRowHeight(this.table, rows, null));
     });
+    this.on(this.imgHandle, "pointerdown", (ev) => this.startImgResize(ev));
+    for (const type of ["mousedown", "click", "contextmenu"]) this.on(this.imgHandle, type, (ev) => ev.stopPropagation());
+    this.on(this.imgHandle, "dblclick", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      this.saveImgWidth(null);
+    });
+    for (const type of ["touchstart", "touchmove"]) {
+      this.on(this.imgHandle, type, (ev) => {
+        ev.stopPropagation();
+        if (type === "touchmove" && ev.cancelable) ev.preventDefault();
+      }, { passive: false });
+    }
     for (const type of ["touchstart", "touchmove"]) {
       this.on(this.rowResizeBar, type, (ev) => {
         ev.stopPropagation();
@@ -20363,12 +20767,14 @@ var TableEditor = class _TableEditor {
       if (!Number.isNaN(c) && !this.colLocked()) this.apply(setWidth(this.table, c, null));
     });
     this.on(this.root, "pointermove", (ev) => {
+      if (this.imgDragging) return;
       const onFs = !!this.fsBtn && this.fsBtn.contains(ev.target);
       if (onFs && !this.resize) this.resizeBar.classList.remove("is-shown");
       else if (!this.resize && ev.pointerType !== "touch" && !this.host.readonly) this.placeResizeBar(ev.clientX, ev.clientY);
       if (!this.rowResize) this.placeRowResizeBar(ev.clientX, ev.clientY, onFs || ev.pointerType === "touch");
       if (this.resize || ev.pointerType === "touch" || this.root.classList.contains("is-dragging")) return;
       this.touched = false;
+      this.hoverImg(ev.target);
       if (performance.now() - this.scrolledAt < 150) return;
       const cell = ev.target.closest(".ggt-cell");
       if (!cell || !this.tableEl.contains(cell)) return;
@@ -20378,7 +20784,8 @@ var TableEditor = class _TableEditor {
         this.placeHandles();
       }
     });
-    this.on(this.root, "pointerleave", () => {
+    this.on(this.root, "pointerleave", (ev) => {
+      if (ev.pointerType !== "touch") this.hideImgHandle();
       if (!this.resize && !this.resizeBar.classList.contains("is-touch")) this.resizeBar.classList.remove("is-shown");
       if (!this.rowResize && !this.rowResizeBar.classList.contains("is-touch")) this.rowResizeBar.classList.remove("is-shown");
       if (this.popover) return;
@@ -21650,6 +22057,143 @@ var TableEditor = class _TableEditor {
     const next = cur.replace(new RegExp(`[ \\t]?!\\[\\[${esc2}(?:\\|[^\\]]*)?\\]\\]`), "").trim();
     if (next !== cur) this.apply(editCell(this.table, p.r, p.c, next), p);
   }
+  // ---------- 拖动改格子里图片的大小 ----------
+  hideImgHandle() {
+    if (this.imgDragging) return;
+    this.imgAt = null;
+    this.imgHandle.classList.remove("is-shown");
+  }
+  /** 鼠标移到图片上露出手柄，移开收起 */
+  hoverImg(target) {
+    if (this.imgHandle.contains(target)) return;
+    const img = target.closest(".ggt-content img");
+    if (!img) return this.hideImgHandle();
+    if (this.imgAt?.img !== img || this.imgHandle.classList.contains("is-touch")) this.showImgHandle(img);
+  }
+  /** 给这张图放上手柄；只读、编辑着、拖选着、在原文里对不上是哪一张时不放 */
+  showImgHandle(img) {
+    this.hideImgHandle();
+    const cell = img.closest(".ggt-cell");
+    if (!cell || !this.tableEl.contains(cell) || this.host.readonly || this.editing || this.root.classList.contains("is-dragging") || this.root.classList.contains("is-resizing")) return false;
+    const p = { r: Number(cell.dataset.r), c: Number(cell.dataset.c) };
+    const n = this.embedIndex(img, p);
+    if (n < 0) return false;
+    this.imgAt = { p, n, img };
+    this.placeImgHandle();
+    return true;
+  }
+  /** 这张图是格子原文里的第几个嵌入；对不上是 -1 */
+  embedIndex(img, p) {
+    const content = img.closest(".ggt-content");
+    if (!content) return -1;
+    const all = cellEmbeds(shownText(this.table, p.r, p.c));
+    const els = [...content.querySelectorAll(".internal-embed, img, iframe")].filter((e) => !e.parentElement?.closest(".internal-embed"));
+    const embed = img.closest(".internal-embed");
+    if (embed && !embed.classList.contains("image-embed")) return -1;
+    const at = els.indexOf(embed ?? img);
+    if (at < 0) return -1;
+    if (els.length === all.length) return at;
+    const src = (e) => e.getAttribute("src") ?? "";
+    const same = els.filter((e) => src(e) === src(els[at]));
+    const hits = all.flatMap((e, i) => e.link === src(els[at]) ? [i] : []);
+    return hits.length === same.length ? hits[same.indexOf(els[at])] : -1;
+  }
+  /** 手柄放在图片右下角里面一点；图片的角滚出表格的可视区就藏起来 */
+  placeImgHandle() {
+    const h = this.imgHandle;
+    const img = this.imgAt?.img;
+    if (!img) return;
+    if (!img.isConnected || this.editing) return this.hideImgHandle();
+    const b = img.getBoundingClientRect();
+    const sc2 = this.scroller.getBoundingClientRect();
+    const ct = img.closest(".ggt-content")?.getBoundingClientRect();
+    const bottom = ct ? Math.min(b.bottom, ct.bottom) : b.bottom;
+    const base = this.root.getBoundingClientRect();
+    const k = this.scale();
+    h.classList.toggle("is-shown", this.imgDragging || b.width > 0 && b.right > sc2.left && b.right <= sc2.right + 1);
+    h.classList.toggle("is-touch", this.touched);
+    h.style.left = `${(b.right - base.left) / k}px`;
+    h.style.top = `${(bottom - base.top) / k}px`;
+  }
+  startImgResize(ev) {
+    const at = this.imgAt;
+    if (!at || ev.button > 0 || this.host.readonly) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    const { img } = at;
+    const els = [img.closest(".internal-embed.image-embed"), img].filter((e) => !!e);
+    const content = img.closest(".ggt-content");
+    const others = widestEmbed(setEmbedWidth(shownText(this.table, at.p.r, at.p.c), at.n, null));
+    const before = els.map((e) => ({ width: e.getAttribute("width"), height: e.getAttribute("height") }));
+    const k = this.scale();
+    const widthNow = () => img.getBoundingClientRect().width / k;
+    const startW = widthNow();
+    let w = startW;
+    let moved = false;
+    this.imgDragging = true;
+    this.root.classList.add("is-img-resizing");
+    this.resizeBar.classList.remove("is-shown");
+    this.rowResizeBar.classList.remove("is-shown");
+    try {
+      this.imgHandle.setPointerCapture(ev.pointerId);
+    } catch {
+    }
+    const move = (e) => {
+      const dx = (e.clientX - ev.clientX) / k;
+      if (!moved && Math.abs(dx) < 2) return;
+      moved = true;
+      w = Math.max(CELL_IMG_MIN, Math.round(startW + dx));
+      for (const el of els) {
+        el.setAttribute("width", String(w));
+        el.removeAttribute("height");
+      }
+      content?.style.setProperty("--ggt-img-w", `${Math.max(w, others)}px`);
+      this.placeImgHandle();
+      this.placeHandles();
+    };
+    const up = (e) => {
+      this.imgHandle.removeEventListener("pointermove", move);
+      this.imgHandle.removeEventListener("pointerup", up);
+      this.imgHandle.removeEventListener("pointercancel", up);
+      this.imgDragging = false;
+      this.root.classList.remove("is-img-resizing");
+      if (!moved) return;
+      if (e.type !== "pointercancel") {
+        this.saveImgWidth(Math.min(w, Math.round(widthNow())));
+        return;
+      }
+      els.forEach((el, i) => {
+        for (const a of ["width", "height"]) {
+          const v = before[i][a];
+          if (v === null) el.removeAttribute(a);
+          else el.setAttribute(a, v);
+        }
+      });
+      const old = widestEmbed(shownText(this.table, at.p.r, at.p.c));
+      if (old) content?.style.setProperty("--ggt-img-w", `${old}px`);
+      else content?.style.removeProperty("--ggt-img-w");
+      this.placeImgHandle();
+    };
+    this.imgHandle.addEventListener("pointermove", move);
+    this.imgHandle.addEventListener("pointerup", up);
+    this.imgHandle.addEventListener("pointercancel", up);
+  }
+  /** 把宽度写进图片链接（null 去掉宽度，回到默认大小） */
+  saveImgWidth(width2) {
+    const at = this.imgAt;
+    if (!at || this.host.readonly) return;
+    const { p, n } = at;
+    const cur = shownText(this.table, p.r, p.c);
+    const next = setEmbedWidth(cur, n, width2);
+    if (next === cur) return;
+    this.apply(editCell(this.table, p.r, p.c, next), this.touched ? void 0 : p);
+    if (!this.touched) return;
+    window.setTimeout(() => {
+      if (this.destroyed || this.editing) return;
+      const img = [...this.cellEl(p)?.querySelectorAll(".ggt-content img") ?? []].find((x) => this.embedIndex(x, p) === n);
+      if (img) this.showImgHandle(img);
+    }, 200);
+  }
   /** 双击格子里的图片：看大图，能缩放、拖动，点空白处或按 Esc 关掉（见 core/image-viewer.ts） */
   openLightbox(img) {
     if (this.root.ownerDocument.querySelector(".ggt-lightbox")) return;
@@ -21804,6 +22348,13 @@ var TableEditor = class _TableEditor {
       if (moved || e.type === "pointercancel") return;
       const same = this.sel && this.sel.r === p.r && this.sel.c === p.c;
       if (same && this.editing) return;
+      const img = ev.target.closest(".ggt-content img");
+      if (img && this.imgAt?.img !== img) {
+        this.setSel(p, false);
+        this.dropKeyboard();
+        if (this.showImgHandle(img)) return;
+      }
+      if (img) img.addEventListener("touchend", (e2) => e2.cancelable && e2.preventDefault(), { once: true, passive: false });
       this.setSel(p, true);
       this.startEdit(true);
     };
@@ -22716,12 +23267,43 @@ var TableEditor = class _TableEditor {
     const ws = cols.map((_c, i) => (all[i]?.width ?? 0) / k);
     const sum = ws.reduce((a, b) => a + b, 0);
     if (!sum) return;
-    const f = avail / sum;
-    const px = ws.map((w) => Math.max(MIN_FIT_COL, Math.floor(w * f)));
+    const floor = this.nowrapWidths(cols.length);
+    const fixed = /* @__PURE__ */ new Set();
+    let f = avail / sum;
+    for (let pass = 0; pass < cols.length; pass++) {
+      const grow = ws.findIndex((w, i) => !fixed.has(i) && floor[i] > w * f);
+      if (grow < 0) break;
+      fixed.add(grow);
+      const rest = ws.reduce((a, w, i) => fixed.has(i) ? a : a + w, 0);
+      const room = avail - [...fixed].reduce((a, i) => a + floor[i], 0);
+      f = rest > 0 && room > 0 ? room / rest : 0;
+    }
+    if (f >= 1) return;
+    const px = ws.map((w, i) => fixed.has(i) ? Math.ceil(floor[i]) : Math.max(MIN_FIT_COL, Math.floor(w * f)));
     cols.forEach((col, c) => col.style.width = `${px[c]}px`);
     t3.style.width = `${px.reduce((a, b) => a + b, 0)}px`;
     this.root.classList.add("is-fit");
     this.fitScale = f;
+  }
+  /** 每列里不换行的内容（日期等）要的宽度：没有这种格子的列是 0。在没缩放的排版里量 */
+  nowrapWidths(n) {
+    const out = new Array(n).fill(0);
+    const view = this.root.ownerDocument.defaultView;
+    for (const cell of Array.from(this.tableEl.querySelectorAll(".ggt-cell"))) {
+      if ((cell.colSpan || 1) !== 1) continue;
+      const c = Number(cell.dataset.c);
+      const ct = cell.querySelector(":scope > .ggt-content");
+      if (!(c >= 0 && c < n) || !ct || !view || view.getComputedStyle(ct).whiteSpace !== "nowrap") continue;
+      const rg = this.root.ownerDocument.createRange();
+      rg.selectNodeContents(ct);
+      const rs = Array.from(rg.getClientRects());
+      if (!rs.length) continue;
+      const k = this.scale() || 1;
+      const text = (Math.max(...rs.map((r3) => r3.right)) - Math.min(...rs.map((r3) => r3.left))) / k;
+      const st = view.getComputedStyle(ct);
+      out[c] = Math.max(out[c], text + parseFloat(st.paddingLeft) + parseFloat(st.paddingRight) + 1);
+    }
+    return out;
   }
   /** 正文给表格的宽度（量外层，表格自己比它宽时就要横向滚动） */
   availWidth() {
@@ -22965,11 +23547,14 @@ var TableEditor = class _TableEditor {
     const k = this.isMulti() && r3 ? r3.r2 - r3.r1 + 1 : 1;
     const top = this.isMulti() && r3 ? r3.r1 : p.r;
     const bottom = this.isMulti() && r3 ? r3.r2 : below;
-    const n = (key) => t2(key).replace("{n}", String(k));
+    const item = (one, many, icon2, at) => this.countItem(icon2, { value: k, max: INSERT_ROWS_MAX, title: (n) => t2(n > 1 ? many : one).replace("{n}", String(n)), run: (n) => this.apply(insertRows(tb, at, n), { r: at, c: p.c }) });
     return [
-      { title: n(k > 1 ? "insertRowsAbove" : "insertRowAbove"), icon: "arrow-up-to-line", disabled: top === 0, run: () => this.apply(insertRows(tb, top, k), { r: top, c: p.c }) },
-      { title: n(k > 1 ? "insertRowsBelow" : "insertRowBelow"), icon: "arrow-down-to-line", run: () => this.apply(insertRows(tb, bottom + 1, k), { r: bottom + 1, c: p.c }) }
+      { ...item("insertRowAbove", "insertRowsAbove", "arrow-up-to-line", top), disabled: top === 0 },
+      item("insertRowBelow", "insertRowsBelow", "arrow-down-to-line", bottom + 1)
     ];
+  }
+  countItem(icon2, count) {
+    return { title: count.title(count.value), icon: icon2, count, run: () => count.run(count.value) };
   }
   /** 插入列：选区跨了几列就一次插几列 */
   insertColItems(p, right = p.c) {
@@ -22978,12 +23563,10 @@ var TableEditor = class _TableEditor {
     const k = this.isMulti() && r3 ? r3.c2 - r3.c1 + 1 : 1;
     const left = this.isMulti() && r3 ? r3.c1 : p.c;
     const rr = this.isMulti() && r3 ? r3.c2 : right;
-    const n = (key) => t2(key).replace("{n}", String(k));
-    const before = () => this.apply(insertCols(tb, left, k), { r: p.r, c: left });
-    const after = () => this.apply(insertCols(tb, rr + 1, k), { r: p.r, c: rr + 1 });
+    const item = (one, many, icon2, at) => this.countItem(icon2, { value: k, max: INSERT_COLS_MAX, title: (n) => t2(n > 1 ? many : one).replace("{n}", String(n)), run: (n) => this.apply(insertCols(tb, at, n), { r: p.r, c: at }) });
     return [
-      { title: n(k > 1 ? "insertColsLeft" : "insertColLeft"), icon: "arrow-left-to-line", run: this.rtl ? after : before },
-      { title: n(k > 1 ? "insertColsRight" : "insertColRight"), icon: "arrow-right-to-line", run: this.rtl ? before : after }
+      item("insertColLeft", "insertColsLeft", "arrow-left-to-line", this.rtl ? rr + 1 : left),
+      item("insertColRight", "insertColsRight", "arrow-right-to-line", this.rtl ? left : rr + 1)
     ];
   }
   /** 列类型的二级菜单：普通、状态、多选、日期、数字、进度条，下面是这种类型的选项（日期写法、数字格式） */
@@ -23552,7 +24135,10 @@ var TableEditor = class _TableEditor {
         label.textContent = item.title ?? "";
         continue;
       }
-      const b = pop.appendChild(doc.createElement("button"));
+      const count = item.disabled ? void 0 : item.count;
+      const row = count ? pop.appendChild(doc.createElement("div")) : pop;
+      if (count) row.className = "ggt-menu-count";
+      const b = row.appendChild(doc.createElement("button"));
       b.type = "button";
       b.className = "ggt-menu-item" + (item.danger ? " is-danger" : "") + (item.checked ? " is-checked" : "");
       b.disabled = !!item.disabled;
@@ -23561,7 +24147,12 @@ var TableEditor = class _TableEditor {
       ic.className = "ggt-menu-icon";
       if (item.icon && this.host.setIcon) this.host.setIcon(ic, item.icon);
       else if (item.iconNode) ic.appendChild(item.iconNode.cloneNode(true));
-      b.appendChild(doc.createElement("span")).textContent = item.title ?? "";
+      const name = b.appendChild(doc.createElement("span"));
+      name.textContent = item.title ?? "";
+      if (count) {
+        this.countBox(row, b, name, count);
+        continue;
+      }
       if (item.hint && !this.touched) {
         const hint = b.appendChild(doc.createElement("span"));
         hint.className = "ggt-menu-hint";
@@ -23621,6 +24212,45 @@ var TableEditor = class _TableEditor {
       }
     });
     this.popover = pop;
+  }
+  /** 菜单项右边的数字框：打字时左边的文字跟着变；空着、不是数字时按原来的数 */
+  countBox(row, button, name, count) {
+    const input = row.appendChild(this.root.ownerDocument.createElement("input"));
+    input.type = "text";
+    input.inputMode = "numeric";
+    input.className = "ggt-menu-num";
+    input.value = String(count.value);
+    input.setAttribute("aria-label", t2("insertCount"));
+    input.title = t2("insertCount");
+    const digits = () => input.value.replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 65248)).replace(/\D/g, "");
+    const value = () => Math.min(count.max, Number(digits())) || count.value;
+    const sync = () => {
+      const d = digits();
+      const want = Number(d) > count.max ? String(count.max) : d;
+      if (input.value !== want) input.value = want;
+      name.textContent = count.title(value());
+    };
+    const go = () => {
+      const n = value();
+      this.closePopover();
+      count.run(n);
+    };
+    button.addEventListener("click", go);
+    input.addEventListener("input", (ev) => ev.isComposing || sync());
+    input.addEventListener("compositionend", sync);
+    input.addEventListener("focus", () => input.select());
+    input.addEventListener("keydown", (ev) => {
+      if (ev.isComposing || ev.key === "Escape") return;
+      ev.stopPropagation();
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        go();
+      } else if (ev.key === "ArrowUp" || ev.key === "ArrowDown") {
+        ev.preventDefault();
+        input.value = String(Math.max(1, Math.min(count.max, value() + (ev.key === "ArrowUp" ? 1 : -1))));
+        sync();
+      }
+    });
   }
   closePopover() {
     const flush = this.popoverFlush;
@@ -24323,6 +24953,9 @@ function refreshAllMinimaps() {
 function redrawAllCanvases() {
   for (const c of liveCanvases) c.redrawAll();
 }
+function restyleAllCanvases() {
+  for (const c of liveCanvases) c.restyled();
+}
 function noteKey(node) {
   const parts = [];
   for (let n = node; n.parent; n = n.parent) {
@@ -24509,6 +25142,10 @@ function findSubpathNode(root, subpath) {
 function relCubic(rel) {
   return rel.c1 && rel.c2 ? { c1: rel.c1, c2: rel.c2 } : void 0;
 }
+function wholeColorOf(text) {
+  const m = /^<span style="color:\s*([^";]+?)\s*;?\s*">([\s\S]*)<\/span>$/.exec(splitMarkers(text).rest.trim());
+  return m && !m[2].includes("<span") ? m[1] : null;
+}
 var MindMapCanvas = class _MindMapCanvas {
   constructor(container, opts) {
     this.toolbarPos = "bottom";
@@ -24675,6 +25312,11 @@ var MindMapCanvas = class _MindMapCanvas {
     /** 正在把节点里的图片 / 表格拖去别的节点（见 startCarry） */
     this.carry = null;
     this.lastTap = null;
+    /**
+     * 触屏按下时这个节点已经是唯一选中的、按在文字上（不是链接、图片、勾选框）：松手没挪动就直接进编辑，光标放在点的位置。
+     * B 站 baka酱想上985哒 2026-12-12：手机上要双击、再点两次才能打字
+     */
+    this.tapEditable = null;
     /** 这次触摸按下时点到的元素：松手的 touchend 总是发给它，哪怕它已经从页面上拿掉了 */
     this.touchTarget = null;
     /** 这次按下是不是落在播放器挡板上；双击挡板是「激活播放器」，不是「编辑文字」 */
@@ -24780,6 +25422,12 @@ var MindMapCanvas = class _MindMapCanvas {
     this.sizeCheckedOnce = false;
     this.wasVisible = false;
     this.sizeFixes = 0;
+    /**
+     * 样式变之前各节点的自然大小；null 表示没有待处理的样式变化。
+     * 单独留一份：处理之前别的重排会先把 naturalSizes 量成新的，就看不出变过，大图视口外的旧尺寸也就没人清
+     */
+    this.styleSizes = null;
+    this.restyleTimer = null;
     /** render() 第一次排版时为 true：镜头还没放好，先不按视口补建节点 */
     this.windowDeferred = false;
     // ---------- 大图虚拟化 ----------
@@ -24847,6 +25495,11 @@ var MindMapCanvas = class _MindMapCanvas {
     // ---------- 工具栏 ----------
     this.outsideCleanups = /* @__PURE__ */ new Set();
     this.positionMenuCleanup = null;
+    /**
+     * 纵向时间轴（左右两侧）：每个主主题的子节点上次排在哪边。加、删、挪子节点以后重画前按它固定左右（keepSides），
+     * 别的分支不会因为重新分一半跑到对面。想让新节点去哪边也写在这里（putOnSide）
+     */
+    this.sidesWere = /* @__PURE__ */ new Map();
     this.insetTimer = null;
     // ---------- 原地复习 ----------
     // ---------- 禅模式（#43） ----------
@@ -24860,6 +25513,7 @@ var MindMapCanvas = class _MindMapCanvas {
     // ---------- 颜色图例 ----------
     this.legend = null;
     this.legendSig = "";
+    this.themeSwatchKey = "";
     /** 从别处定位过来选中的（分屏联动、点链接跳过来、从 Markdown 切过来）：不弹浮动工具栏；在这张图里点一下、键盘挪一下就照常出（zhiqiang 反馈） */
     this.quietSel = false;
     /**
@@ -24871,7 +25525,7 @@ var MindMapCanvas = class _MindMapCanvas {
     this.rangeAnchor = null;
     /**
      * 思维导图结构里中心主题两侧的落点：按鼠标在中心主题哪边决定 side，只在那一侧的主主题之间找位置。
-     * 左侧是倒序排的（文档里靠后的在上面），所以插入下标要反过来算。
+     * 左侧是倒序排的（文档里靠后的在上面），所以插入下标要反过来算；时间轴（左右两侧）的左边是顺着排的，不用。
      */
     this.dropBoxes = null;
     /** 编辑节点文字时自动配对引号、括号（大纲面板的编辑框也用它） */
@@ -24989,6 +25643,7 @@ var MindMapCanvas = class _MindMapCanvas {
           this.refitSize = `${this.el.clientWidth}x${this.el.clientHeight}`;
         } else this.autoRefitIfNeeded();
         const visible2 = this.el.clientWidth > 0 && this.el.clientHeight > 0;
+        if (visible2 && this.styleSizes) this.scheduleRestyle();
         if (visible2 && !this.wasVisible) this.scheduleSizeCheck();
         this.wasVisible = visible2;
         this.updateBottomInset();
@@ -25033,6 +25688,10 @@ var MindMapCanvas = class _MindMapCanvas {
       this.sizeCheckedOnce = true;
       this.scheduleSizeCheck();
     }
+  }
+  /** 整张图现在按什么结构排 */
+  getStructure() {
+    return this.opts.structure;
   }
   getDoc() {
     return this.doc;
@@ -25513,6 +26172,7 @@ var MindMapCanvas = class _MindMapCanvas {
     this.toolbarPos = pos;
     this.el.dataset.toolbar = pos;
     if (this.toolbar) this.toolbar.dataset.pos = pos;
+    this.scheduleMinimap();
     this.updateToolbarHideIcons();
     for (const el of this.toolbarTips) this.applyTip(el);
   }
@@ -25689,6 +26349,7 @@ var MindMapCanvas = class _MindMapCanvas {
     liveCanvases.delete(this);
     this.sizeCheckCleanup?.();
     for (const t3 of this.sizeCheckTimers) window.clearTimeout(t3);
+    if (this.restyleTimer !== null) window.clearTimeout(this.restyleTimer);
     this.nodeEditor?.destroy();
     this.ro?.disconnect();
     this.noteRo?.disconnect();
@@ -25836,6 +26497,7 @@ var MindMapCanvas = class _MindMapCanvas {
     this.needsRender = false;
     this.closePopover();
     this.editing = null;
+    this.keepSides();
     this.rebuild();
     this.updateCalloutButton();
     this.updateNotesButton();
@@ -25912,7 +26574,7 @@ var MindMapCanvas = class _MindMapCanvas {
       const prog = progMode === "off" || inReview(node) ? null : taskProgress(node);
       const progText = prog ? progressLabel(prog, progMode) : "";
       const progBelow = !!prog && this.opts.taskProgressPos?.() === "below";
-      const contentSig = [node.text, num2 ?? "", progText + (progBelow ? "" : ""), this.noteShown(node) ? "n" : "", tableSig, node.folded ? "f" : "", node.children.length, this.opts.theme, node.callout && this.calloutsHidden ? "c" : "", node.hidden ? "h" : ""].join("");
+      const contentSig = [node.text, num2 ?? "", progText + (progBelow ? "" : ""), this.noteShown(node) ? "n" : "", tableSig, node.folded ? "f" : "", node.children.length, this.opts.theme, node.callout && this.calloutsHidden ? "c" : "", node.hidden ? "h" : "", node.imgSide ? "is" : ""].join("");
       const sig = [
         contentSig,
         node.color ?? "",
@@ -25955,24 +26617,25 @@ var MindMapCanvas = class _MindMapCanvas {
       el.dataset.id = node.id;
       el.dataset.depth = String(Math.min(rel, 3));
       if (branch !== void 0) el.dataset.branch = String(branch);
-      if (node.color) {
-        if (COLOR_NAMES.includes(node.color)) {
-          el.dataset.color = node.color;
+      const color = node.color === NO_FILL && isUnderlineAt(theme, rel) ? void 0 : node.color;
+      if (color) {
+        if (COLOR_NAMES.includes(color) || color === NO_FILL) {
+          el.dataset.color = color;
         } else {
-          el.style.setProperty("--mm-node-bg", node.color);
-          el.style.setProperty("--mm-node-fg", contrastText(node.color));
+          el.style.setProperty("--mm-node-bg", color);
+          el.style.setProperty("--mm-node-fg", contrastText(color));
           el.classList.add("has-custom-color");
         }
         el.classList.add("has-color");
       }
-      const level = node.color ? null : nodeDecor.levelColor?.(node.depth) ?? null;
+      const level = color ? null : nodeDecor.levelColor?.(node.depth) ?? null;
       if (level) {
         const target = nodeDecor.levelTarget?.() ?? "bg";
         el.style.setProperty("--mm-level", level);
         if (target !== "text") el.classList.add("has-level-color");
         if (target !== "bg") el.classList.add("has-level-text");
       }
-      const pdf = node.color ? null : nodeDecor.pdfBorder?.(node.text) ?? null;
+      const pdf = color ? null : nodeDecor.pdfBorder?.(node.text) ?? null;
       if (pdf) {
         el.style.setProperty("--mm-pdf-border", pdf);
         el.classList.add("has-pdf-border");
@@ -25983,7 +26646,7 @@ var MindMapCanvas = class _MindMapCanvas {
       }
       if (node.textScale) el.style.setProperty("--mm-text-scale", String(node.textScale));
       if (node.hidden) el.classList.add("is-hidden-node");
-      if (isUnderlineAt(theme, rel) && !node.color) {
+      if (isUnderlineAt(theme, rel) && !color) {
         el.classList.add("is-underline");
       }
       if (this.selected.has(node)) el.classList.add("is-selected");
@@ -26020,6 +26683,9 @@ var MindMapCanvas = class _MindMapCanvas {
           mapPreview: (link3, param) => this.mapPreviewFor(node, link3, param, usedPreviews)
         });
         this.dropMapPreviews(node.id, usedPreviews);
+        const side = !!node.imgSide && layoutImageSide(label);
+        el.classList.toggle("is-img-side", side);
+        if (side) el.classList.toggle("is-img-end", label.lastElementChild?.classList.contains("mm-img") ?? false);
         const frame2 = [...label.querySelectorAll(".mm-frame")].find((f) => !f.closest(".mm-map-preview")) ?? null;
         if (frame2) this.frames.set(node.id, frame2);
         else this.frames.delete(node.id);
@@ -26037,7 +26703,14 @@ var MindMapCanvas = class _MindMapCanvas {
             });
           }
         }
-        if (num2) el.append(createSpan({ cls: "mm-num", text: num2 }));
+        if (num2) {
+          const ns = el.createSpan({ cls: "mm-num", text: num2 });
+          const tc = wholeColorOf(node.text);
+          if (tc) {
+            ns.style.color = tc;
+            ns.addClass("has-color");
+          }
+        }
         el.append(label);
         if (nt) this.mountTable(node, el, nt.table);
       } else if (nt) {
@@ -26258,6 +26931,63 @@ var MindMapCanvas = class _MindMapCanvas {
       }
     }
   }
+  /**
+   * 主题、CSS 片段、明暗变了（#87：用片段改节点最大宽度，以前要重开笔记才重新排版）。
+   * 只换颜色的样式不动；大小变了才重排，并让正在看的节点留在原处。Style Settings 拖滑块会连着触发，合并成一次
+   */
+  restyled() {
+    if (!this.doc || !this.els.size) return;
+    this.styleSizes ?? (this.styleSizes = new Map(this.naturalSizes));
+    this.scheduleRestyle();
+  }
+  scheduleRestyle(delay = 150) {
+    if (this.restyleTimer !== null) window.clearTimeout(this.restyleTimer);
+    this.restyleTimer = window.setTimeout(() => {
+      this.restyleTimer = null;
+      this.applyRestyle();
+    }, delay);
+  }
+  applyRestyle() {
+    const was = this.styleSizes;
+    if (!was || !this.doc || !this.els.size) return;
+    if (!this.el.isConnected || this.el.clientWidth === 0) return;
+    if (this.editing || this.drag || this.pan || this.marquee || this.present?.anim) {
+      this.scheduleRestyle(400);
+      return;
+    }
+    this.styleSizes = null;
+    const aligned = [...this.alignedEls].map((el) => [el, el.style.width]);
+    for (const [el] of aligned) el.setCssStyles({ width: "" });
+    let changed = false;
+    for (const [id, el] of this.els) {
+      const s = was.get(id);
+      if (s && el.offsetParent !== null && (Math.abs(el.offsetWidth - s.w) > 0.5 || Math.abs(el.offsetHeight - s.h) > 0.5)) {
+        changed = true;
+        break;
+      }
+    }
+    for (const [el, width2] of aligned) el.setCssStyles({ width: width2 });
+    if (!changed) return;
+    this.sizeStore.clear();
+    this.tierSig = "";
+    const onScreen = (id) => {
+      const p = this.layout?.placed.get(id);
+      return p ? { x: this.tx + p.x * this.k, y: this.ty + p.y * this.k } : null;
+    };
+    const anchor = this.layout ? pickAnchor(this.layout.placed, this.els.keys(), this.primary?.id ?? null, this.viewNow()) : null;
+    const before = anchor ? onScreen(anchor) : null;
+    this.reflow();
+    const after = anchor ? onScreen(anchor) : null;
+    if (before && after && (Math.abs(before.x - after.x) > 0.5 || Math.abs(before.y - after.y) > 0.5)) {
+      this.shiftView(before.x - after.x, before.y - after.y);
+      if (this.virtual) {
+        this.syncWindow();
+        this.drawLayout();
+      }
+    }
+    this.updateImageHandle();
+    this.positionNodebar();
+  }
   scheduleReflow() {
     if (this.reflowTimer !== null) return;
     this.reflowTimer = window.setTimeout(() => {
@@ -26358,6 +27088,7 @@ var MindMapCanvas = class _MindMapCanvas {
       }
     ];
     this.layout = layoutMap(base, ...this.layoutArgs);
+    this.rememberSides(base);
     if (this.virtual && !this.windowDeferred) this.syncWindow();
     this.drawLayout();
     if (this.virtual) this.scheduleIdleMeasure();
@@ -26380,7 +27111,7 @@ var MindMapCanvas = class _MindMapCanvas {
       if (el.dataset.side !== p.side) el.dataset.side = p.side;
       const toggle = p.toggle ?? (p.side === "left" || p.side === "down" || p.side === "up" ? p.side : "right");
       if (el.dataset.toggle !== toggle) el.dataset.toggle = toggle;
-      const space = toggleSpace(p, toggle, this.layout);
+      const space = toggleSpace(p, toggle, this.layout, foldedGap(p.node, p.node === base, toggle, this.layoutGaps));
       const spaceCss = space === null ? "" : `${space}px`;
       if (el.style.getPropertyValue("--mm-toggle-space") !== spaceCss) {
         if (spaceCss) el.style.setProperty("--mm-toggle-space", spaceCss);
@@ -26390,7 +27121,7 @@ var MindMapCanvas = class _MindMapCanvas {
     const spines = allSpines(this.layout);
     let edgeIndex = 0;
     const cover = this.virtual ? this.covered : null;
-    const anchorBottom = (p) => isUnderlineAt(theme, p.node.depth - base.depth) && !p.node.color;
+    const anchorBottom = (p) => isUnderlineAt(theme, p.node.depth - base.depth) && (!p.node.color || p.node.color === NO_FILL);
     for (const child of this.layout.placed.values()) {
       const parentNode = child.node.parent;
       if (!parentNode) continue;
@@ -26892,6 +27623,11 @@ var MindMapCanvas = class _MindMapCanvas {
         }
         if (r3.arrow.getAttribute("d") !== geo.arrow) r3.arrow.setAttribute("d", geo.arrow);
         r3.g.classList.toggle("is-solid", this.relStrokeOf(rel) === "solid");
+        const rc = !rel.color ? "" : COLOR_NAMES.includes(rel.color) ? `var(--mm-c-${rel.color})` : rel.color;
+        if (r3.g.style.getPropertyValue("--mm-rel") !== rc) {
+          if (rc) r3.g.style.setProperty("--mm-rel", rc);
+          else r3.g.style.removeProperty("--mm-rel");
+        }
         const active = this.activeRel === rel;
         r3.g.classList.toggle("is-active", active);
         if (this.editingRel !== rel && r3.label.dataset.raw !== rel.label) {
@@ -27009,6 +27745,7 @@ var MindMapCanvas = class _MindMapCanvas {
       if (r3) this.editRelLabel(r3.rel);
     });
     label.addEventListener("contextmenu", (ev) => {
+      if (this.nativeTextMenu(ev)) return ev.stopPropagation();
       ev.preventDefault();
       ev.stopPropagation();
       const r3 = info(label);
@@ -27244,6 +27981,17 @@ var MindMapCanvas = class _MindMapCanvas {
         submenu: REL_ARROWS.map((a) => ({ title: t(`rel.arrow.${a}`), icon: a === "end" ? "move-right" : a === "both" ? "move-horizontal" : "minus", checked: this.relArrowOf(rel) === a, run: () => this.setRelArrow(rel, a) }))
       },
       {
+        title: t("menu.relColor"),
+        icon: "palette",
+        submenu: [null, ...this.nodeColors()].map((c) => ({
+          title: c ? colorLabel(c) : t("canvas.clearColor"),
+          icon: c ? "circle" : "circle-off",
+          swatch: c ? this.swatchCss(c) : void 0,
+          checked: (rel.color ?? null) === c,
+          run: () => this.setRelColor(rel, c)
+        }))
+      },
+      {
         title: t("menu.relStroke"),
         icon: "minus",
         submenu: REL_STROKES.map((s) => ({ title: t(`rel.stroke.${s}`), icon: s === "dashed" ? "ellipsis" : "minus", checked: this.relStrokeOf(rel) === s, run: () => this.setRelStroke(rel, s) }))
@@ -27274,19 +28022,32 @@ var MindMapCanvas = class _MindMapCanvas {
     label.classList.remove("is-empty");
     label.classList.add("is-editing");
     delete label.dataset.raw;
-    this.editInPlace(label, {
-      text: before,
+    const ed = this.editInPlace(label, {
+      text: summaryFromMarker(before),
       selectAll: true,
-      multiline: false,
+      // Shift+Enter 换行（和概要一样存成 <br>），回车提交
+      multiline: true,
+      format: true,
       done: (commit, text) => {
         label.classList.remove("is-editing");
         this.editingRel = null;
-        rel.label = commit ? markerText(text) : before;
+        this.summaryEditing = null;
+        this.updateFormatBar();
+        rel.label = commit ? summaryToMarker(text) : before;
         this.drawRels();
         if (rel.label !== before) this.notify();
         this.refocus();
       }
     });
+    const proxy = {
+      get text() {
+        return rel.label;
+      },
+      set text(v) {
+        rel.label = v;
+      }
+    };
+    this.summaryEditing = { ed, g: () => this.relSource(rel) ? proxy : void 0 };
   }
   /** 反过来：线挪到原来的终点上，指回原来的起点 */
   reverseRel(src, rel) {
@@ -27295,11 +28056,17 @@ var MindMapCanvas = class _MindMapCanvas {
     src.anchor ?? (src.anchor = this.newRelId());
     src.rels = src.rels.filter((r3) => r3 !== rel);
     if (!src.rels.length) src.rels = void 0;
-    const back = { to: src.anchor, label: rel.label, c: rel.c, c1: rel.c2, c2: rel.c1 };
+    const back = { to: src.anchor, label: rel.label, c: rel.c, c1: rel.c2, c2: rel.c1, shape: rel.shape, arrow: rel.arrow, stroke: rel.stroke, color: rel.color };
     (dst.rels ?? (dst.rels = [])).push(back);
     this.pruneRels();
     this.activeRel = back;
     this.render();
+    this.notify();
+  }
+  setRelColor(rel, color) {
+    if (!this.opts.editable || (rel.color ?? null) === color) return;
+    rel.color = color ?? void 0;
+    this.drawRels();
     this.notify();
   }
   resetRelCurve(rel) {
@@ -27576,6 +28343,7 @@ var MindMapCanvas = class _MindMapCanvas {
       if (start && this.opts.editable) this.editBoxTitle(start);
     });
     el.addEventListener("contextmenu", (ev) => {
+      if (this.nativeTextMenu(ev)) return ev.stopPropagation();
       ev.preventDefault();
       ev.stopPropagation();
       const start = this.boxTitleStart.get(el);
@@ -28100,6 +28868,7 @@ var MindMapCanvas = class _MindMapCanvas {
             }
             el.classList.toggle("is-empty", !c.summary.text);
           }
+          this.matchSummaryFont(el, c);
           const w = c.summary.width;
           el.classList.toggle("has-width", !!w);
           el.setCssStyles({ width: w ? `${w}px` : "" });
@@ -28114,6 +28883,21 @@ var MindMapCanvas = class _MindMapCanvas {
       el.remove();
       this.summaryLabels.delete(id);
     }
+  }
+  /**
+   * 概要文字和它括住的节点一样大（群友反馈：概要比节点小一号）：量括住的第一个节点的字号，去掉那个节点自己的放大缩小；
+   * 按层级的样式、自定义主题、设置里的脑图字号都跟着走。节点还没画出来（虚拟化时在屏幕外）就用样式表里的默认
+   */
+  matchSummaryFont(el, start) {
+    const node = this.els.get(start.id);
+    let px = "";
+    if (node) {
+      const cs = this.el.win.getComputedStyle(node);
+      const k = parseFloat(cs.getPropertyValue("--mm-text-scale")) || 1;
+      const fs = parseFloat(cs.fontSize) / k;
+      if (fs > 0) px = `${Math.round(fs * 100) / 100}px`;
+    }
+    if (el.style.fontSize !== px) el.setCssStyles({ fontSize: px });
   }
   /** 概要文字和节点文字用同一套行内 Markdown：链接能点、能悬停预览，公式、图片也照样渲染 */
   summaryInlineOptions() {
@@ -28161,6 +28945,7 @@ var MindMapCanvas = class _MindMapCanvas {
       if (start && this.opts.editable) this.editSummary(start);
     });
     el.addEventListener("contextmenu", (ev) => {
+      if (this.nativeTextMenu(ev)) return ev.stopPropagation();
       ev.preventDefault();
       ev.stopPropagation();
       const start = this.summaryStart.get(el);
@@ -28183,6 +28968,7 @@ var MindMapCanvas = class _MindMapCanvas {
         this.xsumLabels.set(n.id, el);
       }
       this.summaryStart.set(el, n);
+      this.matchSummaryFont(el, n);
       if (el.style.display === "none") el.setCssStyles({ display: "" });
       if (this.editingX !== n) {
         const raw = n.xsummary.text || t("canvas.summaryDefault");
@@ -28241,6 +29027,7 @@ var MindMapCanvas = class _MindMapCanvas {
       if (start && this.opts.editable) this.editSummary(start, false, true);
     });
     el.addEventListener("contextmenu", (ev) => {
+      if (this.nativeTextMenu(ev)) return ev.stopPropagation();
       ev.preventDefault();
       ev.stopPropagation();
       const start = startOf();
@@ -28703,6 +29490,7 @@ var MindMapCanvas = class _MindMapCanvas {
       if (n && this.opts.editable) this.editCallout(n);
     });
     el.addEventListener("contextmenu", (ev) => {
+      if (this.nativeTextMenu(ev)) return ev.stopPropagation();
       ev.preventDefault();
       ev.stopPropagation();
       const n = this.calloutNode.get(el);
@@ -28723,6 +29511,7 @@ var MindMapCanvas = class _MindMapCanvas {
     const entry = (color) => ({
       title: color ? colorLabel(color) : t("canvas.clearColor"),
       icon: color ? "circle" : "circle-off",
+      swatch: color ? this.swatchCss(color) : void 0,
       checked: (node.calloutColor ?? null) === color,
       run: () => this.setCalloutColor(node, color)
     });
@@ -30280,8 +31069,71 @@ var MindMapCanvas = class _MindMapCanvas {
     const fl = this.focusRoot && ownLayout(this.focusRoot);
     return fl ? fl === "logic-left" ? fl : branchStructure(fl, false).structure : this.opts.structure;
   }
-  /** 子节点分左右两列的根：左右分布的图的根，或者设成左右分布的自由主题 */
+  /** 纵向时间轴（左右两侧）的主主题：自己在主轴上，子节点分左右两列 */
+  isBothMain(n) {
+    const p = n.parent;
+    if (!p || n === (this.focusRoot ?? this.doc?.root) || isSummaryTopic(n) || this.isFloating(n)) return false;
+    return this.isStructureRoot(p) && this.kidsStructure(p) === "timeline-v-both";
+  }
+  sideOfKid(n) {
+    const s = this.layout?.placed.get(n.id)?.side;
+    return s === "left" || s === "right" ? s : void 0;
+  }
+  rememberSides(base) {
+    const roots = [];
+    if (this.baseStructure() === "timeline-v-both") roots.push(base);
+    for (const p of this.layout.placed.values()) if (p.node !== base && p.node.layout === "timeline-v-both") roots.push(p.node);
+    const now = /* @__PURE__ */ new Map();
+    for (const r3 of roots)
+      for (const m of visibleChildren(r3)) {
+        if (!this.isBothMain(m)) continue;
+        const old = this.sidesWere.get(m);
+        if (m.folded) {
+          if (old) now.set(m, old);
+          continue;
+        }
+        const sides = /* @__PURE__ */ new Map();
+        for (const c of m.children) {
+          const s = this.sideOfKid(c);
+          if (s) sides.set(c, s);
+        }
+        now.set(m, sides);
+      }
+    for (const [m, old] of this.sidesWere) {
+      let top = m;
+      while (top.parent) top = top.parent;
+      if (top === this.doc.root && !this.layout.placed.has(m.id)) now.set(m, old);
+      else if (m === base && this.focusRoot) now.set(m, old);
+    }
+    this.sidesWere = now;
+  }
+  keepSides() {
+    if (!this.opts.editable) return;
+    for (const [m, was] of this.sidesWere) {
+      if (!this.isBothMain(m)) continue;
+      settleSides(m.children, was);
+      for (const c of was.keys()) if (c.side && c.parent && c.parent !== m && !this.isMapRoot(c.parent)) c.side = void 0;
+    }
+  }
+  /** 把 node（已经或马上要挂到 parent 下）放到这一边。时间轴（左右两侧）交给 keepSides 按需要标，其余直接标在节点上 */
+  putOnSide(node, parent, side) {
+    if (!this.isBothMain(parent)) {
+      node.side = side;
+      return;
+    }
+    node.side = void 0;
+    const was = this.sidesWere.get(parent) ?? /* @__PURE__ */ new Map();
+    was.set(node, side);
+    this.sidesWere.set(parent, was);
+  }
+  /** 紧挨着 sel 新加的兄弟 made：和 sel 在同一边 */
+  followSide(made, sel) {
+    const side = sel.parent && this.isBothMain(sel.parent) ? this.sideOfKid(sel) : sel.side;
+    if (side && made.parent) this.putOnSide(made, made.parent, side);
+  }
+  /** 子节点分左右两列的根：左右分布的图的根，设成左右分布的自由主题，或者纵向时间轴（左右两侧）的主主题 */
   isMapRoot(n) {
+    if (this.isBothMain(n)) return true;
     if (n === (this.focusRoot ?? this.doc?.root)) return this.baseStructure() === "mindmap";
     return ownLayout(n) === "mindmap" && this.isFloating(n);
   }
@@ -30323,11 +31175,13 @@ var MindMapCanvas = class _MindMapCanvas {
   branchLayoutMenu(node) {
     const why = this.branchLayoutBlocked(node);
     if (why) return [{ title: why, disabled: true }];
-    const leftward = this.layout?.placed.get(node.id)?.side === "left";
+    const float = this.isFloating(node);
+    const left = this.layout?.placed.get(node.id)?.side === "left";
+    const leftward = left && !float;
     const against = (l) => this.growsAgainstParent(node, l) ? t("why.branchAgainstParent") : null;
     const label = (l) => l === "fishbone" ? t("structure.fishbone") : STRUCTURES.find((s) => s.id === l)?.label ?? l;
     return [
-      { title: t("menu.branchLayoutInherit"), checked: !node.layout, run: () => this.setBranchLayout(void 0) },
+      { title: float ? this.floatInheritLabel(left && !node.layout) : t("menu.branchLayoutInherit"), checked: !node.layout, run: () => this.setBranchLayout(void 0) },
       { separator: true },
       ...BRANCH_LAYOUTS.map((l) => {
         if (l === "mindmap") return { title: label(l), checked: node.layout === l, disabled: !this.isFloating(node), why: t("why.mapFloatOnly"), run: () => this.setBranchLayout(l) };
@@ -30338,10 +31192,22 @@ var MindMapCanvas = class _MindMapCanvas {
     ];
   }
   /**
+   * 自由主题不单独设结构时按什么排，菜单里写清楚：中心主题是组织结构图、树形图这几种时跟着它；
+   * 是时间轴、鱼骨图、左右分布时排成逻辑图，写「跟随上级」会让人以为改不了（B 站 琪芽布姬 2026-12-13）
+   */
+  floatInheritLabel(left) {
+    const base = this.baseStructure();
+    const own = floatDefault(base);
+    if (own === base) return t("menu.branchLayoutFollowRoot");
+    const id = left ? "logic-left" : own;
+    return t("menu.branchLayoutDefault", { name: STRUCTURES.find((s) => s.id === id)?.label ?? id });
+  }
+  /**
    * 朝父节点那边长的结构会撞上连向父节点的线：挂在右边的不能向左，挂在下面的不能向上，
    * 挂在上面（组织结构图向上里，父节点在下）的不能向下（组织结构图、树形图、纵向时间轴都往下长）
    */
   growsAgainstParent(node, l) {
+    if (this.isFloating(node)) return false;
     const side = this.layout?.placed.get(node.id)?.side;
     if (l === "logic-left") return side === "right" || side === "tree" || side === "tree-up";
     if (l === "org-up") return side === "down";
@@ -30442,8 +31308,9 @@ var MindMapCanvas = class _MindMapCanvas {
       const b = createEl("button");
       b.type = "button";
       b.className = "mm-swatch";
-      this.tip(b, color ? t("canvas.colorTip", { color: colorLabel(color) }) : t("canvas.clearColor"));
-      if (color) b.style.setProperty("--swatch", color.startsWith("#") ? color : `var(--mm-c-${color})`);
+      this.tip(b, !color ? t("canvas.themeColor") : color === NO_FILL ? t("canvas.noFill") : t("canvas.colorTip", { color: colorLabel(color) }));
+      if (!color) b.classList.add("is-theme");
+      else if (color !== NO_FILL) b.style.setProperty("--swatch", color.startsWith("#") ? color : `var(--mm-c-${color})`);
       else b.append(icon("none"));
       b.addEventListener("click", (ev) => {
         ev.stopPropagation();
@@ -30452,6 +31319,7 @@ var MindMapCanvas = class _MindMapCanvas {
       colors.append(b);
     };
     swatch(null);
+    swatch(NO_FILL);
     for (const c of this.nodeColors()) swatch(c);
     const more = createEl("button");
     more.type = "button";
@@ -30566,7 +31434,17 @@ var MindMapCanvas = class _MindMapCanvas {
     if (this.el.style.getPropertyValue("--mm-bottom-inset") !== v) {
       if (v) this.el.style.setProperty("--mm-bottom-inset", v);
       else this.el.style.removeProperty("--mm-bottom-inset");
+      this.scheduleMinimap();
     }
+  }
+  /** 画布旁边的面板底部被状态栏（手机上是导航栏）盖住多高 */
+  coverOver(panel) {
+    const r3 = panel.getBoundingClientRect();
+    return this.bottomCover(r3.left, r3.right, panel);
+  }
+  /** 画布挪了位置、大小没变（大纲面板换边）：右下角的状态栏压不压着它要重新量 */
+  moved() {
+    this.updateBottomInset();
   }
   stopInsetWatch() {
     if (this.insetTimer !== null) window.clearInterval(this.insetTimer);
@@ -30595,10 +31473,10 @@ var MindMapCanvas = class _MindMapCanvas {
    * 看有没有画出来，不看 offsetParent：手机上那条导航栏是 position: fixed，offsetParent 永远是 null，
    * 以前因此当它不存在，脑图的工具栏被它挡住（#37）。电脑上的状态栏只压在最右下那个窗格上，分屏时别的窗格不受影响
    */
-  bottomCover(left, right) {
-    const doc = this.el.ownerDocument;
+  bottomCover(left, right, host = this.el) {
+    const doc = host.ownerDocument;
     const desktop = !doc.body.classList.contains("is-mobile");
-    const r3 = this.el.getBoundingClientRect();
+    const r3 = host.getBoundingClientRect();
     let cover = 0;
     for (const b of doc.querySelectorAll(desktop ? ".status-bar" : ".mobile-navbar, .mobile-toolbar")) {
       const br = b.getBoundingClientRect();
@@ -30996,7 +31874,7 @@ var MindMapCanvas = class _MindMapCanvas {
       if (names && Object.keys(names.node).length) {
         const used = [];
         walkMap(doc.root, (n) => {
-          if (n.color) used.push(n.color);
+          if (n.color && n.color !== NO_FILL) used.push(n.color);
         });
         entries = legendEntries(names, this.nodeColors(), used);
       }
@@ -31075,7 +31953,9 @@ var MindMapCanvas = class _MindMapCanvas {
     mm.s = s;
     mm.o = { x: ox, y: oy };
     mm.bounds = b;
-    mm.el.setCssStyles({ width: `${w}px`, height: `${h}px` });
+    mm.el.setCssStyles({ width: `${w}px`, height: `${h}px`, bottom: "" });
+    const bar = this.toolbar;
+    if (bar?.dataset.pos === "bottom" && bar.offsetWidth && bar.offsetLeft < mm.el.offsetLeft + w + 8) mm.el.setCssStyles({ bottom: `${this.el.clientHeight - bar.offsetTop + 8}px` });
     const dpr = this.el.win.devicePixelRatio || 1;
     const cv = mm.map;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
@@ -31316,6 +32196,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       this.nodebar = this.buildNodebar();
       this.el.append(this.nodebar);
     }
+    this.paintThemeSwatch();
     if (this.nodebarDragging) return;
     const r3 = this.screenRectOf(this.primary);
     if (!r3) return;
@@ -31432,6 +32313,33 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     return Math.max(8, t3.bottom - this.el.getBoundingClientRect().top + 6);
   }
   /** 设置里的节点颜色；没设过（或嵌入的图没传）就是内置的九种 */
+  /** 颜色名换成算好的颜色（跟着主题和明暗）；色值原样 */
+  swatchCss(c) {
+    if (c.startsWith("#") || !COLOR_NAMES.includes(c)) return c;
+    return getComputedStyle(this.el).getPropertyValue(`--mm-c-${c}`).trim() || c;
+  }
+  /** 选中的节点不设颜色时主题给它的底色（各层、各分支不一样，自定义主题也算）：造一个同层的空节点量一下 */
+  themeFill() {
+    const el = this.primary && this.els.get(this.primary.id);
+    if (!el) return "";
+    const probe = this.nodesEl.createDiv({ cls: "gg-mm-node" });
+    probe.setCssStyles({ visibility: "hidden" });
+    for (const k of ["depth", "branch"]) if (el.dataset[k] !== void 0) probe.dataset[k] = el.dataset[k];
+    if (this.primary && isUnderlineAt(resolveTheme(this.opts.theme), Number(el.dataset.depth))) probe.classList.add("is-underline");
+    const c = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return c;
+  }
+  /** 浮动工具栏第一个圆点画成主题的底色；平移缩放时也会走到这里，选中的节点和主题没变就不重新量 */
+  paintThemeSwatch() {
+    const b = this.nodebar?.querySelector(".mm-swatch.is-theme");
+    const el = this.primary && this.els.get(this.primary.id);
+    if (!b || !el) return;
+    const key = [el.dataset.depth, el.dataset.branch, this.el.dataset.theme, this.el.dataset.custom, this.el.dataset.branchColors, this.el.doc.body.hasClass("theme-dark")].join("|");
+    if (key === this.themeSwatchKey && b.style.getPropertyValue("--swatch")) return;
+    this.themeSwatchKey = key;
+    b.style.setProperty("--swatch", this.themeFill());
+  }
   nodeColors() {
     return this.opts.nodeColors?.() ?? [...COLOR_NAMES];
   }
@@ -31520,6 +32428,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
         const node = this.nodeFromEl(nodeEl);
         if (!node) return;
         if (this.editing === node) return;
+        this.tapEditable = ev.pointerType === "touch" && this.selected.size === 1 && this.selected.has(node) && !this.editing && this.tapEditTarget(target) ? node : null;
         if (ev.button === 2 && ev.pointerType === "mouse") {
           if (this.editing) this.commitEdit();
           this.closePopover();
@@ -31668,6 +32577,15 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
           } else {
             this.editOnDoubleTap(tapped);
             if (ev.pointerType !== "mouse" && this.editing === tapped) this.skipTapMouse();
+          }
+        } else if (ev.pointerType === "touch" && this.tapEditable === tapped && this.canTapEdit()) {
+          this.lastTap = null;
+          this.tapEditable = null;
+          this.startEdit(tapped);
+          if (this.editing === tapped) {
+            this.caretAtPoint(ev.clientX, ev.clientY);
+            this.skipTapMouse();
+            this.swallowSecondTap();
           }
         } else {
           this.lastTap = { node: tapped, time: now };
@@ -31831,6 +32749,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     this.on(el, "contextmenu", (ev) => {
       const target = ev.target;
       if (target.closest(".gg-mm-toolbar, .mm-popover, .mm-nodebar, .gg-mm-search, .mm-menu, .mm-crumbs")) return;
+      if (this.nativeTextMenu(ev)) return;
       ev.preventDefault();
       if (this.opts.embedded) ev.stopPropagation();
       if (this.pan?.button === 2) {
@@ -32060,6 +32979,42 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       },
       { once: true, passive: false }
     );
+  }
+  /** 按在节点文字上、不是链接 / 图片 / 勾选框 / 公式这些点了有别的作用的地方 */
+  tapEditTarget(target) {
+    return !!target.closest(".mm-label") && !target.closest("a, img, input, button, .internal-link, .external-link, .tag, .mm-toggle, .mm-progress, .math, .mm-image");
+  }
+  /** 单击进编辑只在能改的画布上：嵌入里点了是打开文件、背诵和演示时点击另有用处 */
+  canTapEdit() {
+    return !!this.opts.editable && !this.opts.onOpenFile && !this.recite && !this.present && !this.downOnImage && !this.downOnShield && !this.downOnPreview;
+  }
+  /**
+   * 单击已选中的节点进了编辑，用户其实是在双击：第二下落在刚出现的编辑框里，安卓会当成双击选中一个词。
+   * 紧跟着（双击间隔内）的这一下拦掉系统手势，按双击进编辑处理：照设置全选或把光标放到末尾
+   */
+  swallowSecondTap() {
+    const dom = this.nodeEditor?.view.dom;
+    if (!dom) return;
+    const at = performance.now();
+    dom.addEventListener(
+      "touchstart",
+      (e) => {
+        if (performance.now() - at > 450 || !e.cancelable || e.touches.length !== 1) return;
+        e.preventDefault();
+        const ed = this.nodeEditor;
+        if (!ed || ed.view.dom !== dom) return;
+        if (this.opts.caretAtEnd?.()) ed.select(ed.text.length);
+        else ed.select(0, ed.text.length);
+      },
+      { once: true, passive: false }
+    );
+  }
+  /** 编辑框里把光标放到屏幕上这一点（点在文字外面就放到最近的位置） */
+  caretAtPoint(x, y) {
+    const ed = this.nodeEditor;
+    if (!ed) return;
+    const pos = ed.view.posAtCoords({ x, y }, false);
+    ed.select(Math.max(0, Math.min(pos ?? ed.text.length, ed.text.length)));
   }
   editOnDoubleTap(node) {
     if (this.opts.onOpenFile) {
@@ -32563,6 +33518,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       if (next) this.select(next);
       return true;
     }
+    if (structure === "timeline-v-both") return false;
     const toward = key === "ArrowDown" && p.side === "down" || key === "ArrowUp" && p.side === "up" || key === "ArrowRight" && p.side === "right" || key === "ArrowLeft" && p.side === "left";
     if (toward) {
       const kids = visibleChildren(node);
@@ -32964,7 +33920,8 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       const root = hit.node === (this.focusRoot ?? this.doc?.root) || isSummaryTopic(hit.node) || this.isFloating(hit.node) || this.isStructureRoot(hit.node) || mainBone;
       const zone = root ? "child" : nodeZone(hit.side === "rib" ? { ...hit, side: hit.toggle === "left" ? "left" : "right" } : hit, wx, wy);
       const sibling = zone === "child" ? null : this.siblingDrop(hit, zone, exclude);
-      return sibling ?? { parent: hit.node, index: hit.node.children.length, kind: "node" };
+      const half = this.isBothMain(hit.node) ? { side: wx < hit.x + hit.w / 2 ? "left" : "right" } : {};
+      return sibling ?? { parent: hit.node, index: hit.node.children.length, kind: "node", ...half };
     }
     const fishRoots = placed.filter((p) => this.isStructureRoot(p.node) && isFishbone(this.kidsStructure(p.node)));
     for (const fr of fishRoots) {
@@ -32980,9 +33937,10 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       const kids = kidsOf(rp);
       const side = wx < rp.x + rp.w / 2 ? "left" : "right";
       const col = kids.filter((k) => k.side === side);
-      const pad2 = DEFAULT_LAYOUT.gapMain;
+      const main = this.isBothMain(rp.node);
+      const pad2 = main ? DEFAULT_LAYOUT.gapSibling : DEFAULT_LAYOUT.gapMain;
       const inCol = col.length && wx >= Math.min(...col.map((k) => k.x)) - 12 && wx <= Math.max(...col.map((k) => k.x + k.w)) + 12 && wy >= Math.min(...col.map((k) => k.y)) - pad2 && wy <= Math.max(...col.map((k) => this.dropBox(k).y + this.dropBox(k).h)) + pad2;
-      const nearRoot = !col.length && Math.abs(wy - (rp.y + rp.h / 2)) < 80 && (side === "left" ? wx < rp.x : wx > rp.x + rp.w);
+      const nearRoot = !col.length && Math.abs(wy - (rp.y + rp.h / 2)) < (main ? rp.h / 2 + pad2 : 80) && (main ? (side === "left" ? rp.x - wx : wx - rp.x - rp.w) < 160 : true) && (side === "left" ? wx < rp.x : wx > rp.x + rp.w);
       if (inCol || nearRoot) {
         const t3 = this.sideDropTarget(rp, kids, wx, wy);
         const slot = t3.slot ?? 0;
@@ -33038,8 +33996,18 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     let best = null;
     for (const p of placed) {
       if (p.node === base || !near(p)) continue;
-      const kids = visibleChildren(p.node).map((c) => this.layout.placed.get(c.id)).filter((k) => !!k);
+      let kids = visibleChildren(p.node).map((c) => this.layout.placed.get(c.id)).filter((k) => !!k);
       let d = -1;
+      if (this.isBothMain(p.node)) {
+        if (wy < p.y || wy > p.y + p.h) continue;
+        const side = wx < p.x + p.w / 2 ? "left" : "right";
+        kids = kids.filter((k) => k.side === side);
+        d = side === "right" ? wx - p.x - p.w : p.x - wx;
+        const kidEdge = kids.length ? Math.min(...kids.map((k) => side === "right" ? k.x - p.x - p.w : p.x - k.x - k.w)) : Infinity;
+        if (d <= 4 || d > Math.min(96, kidEdge - 4)) continue;
+        if (!best || d < best.d) best = { p, d, side };
+        continue;
+      }
       if (p.side === "right" || p.side === "left") {
         if (wy < p.y || wy > p.y + p.h) continue;
         const outer = p.side === "right" ? p.x + p.w : p.x;
@@ -33059,7 +34027,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       }
       if (!best || d < best.d) best = { p, d };
     }
-    return best ? { parent: best.p.node, index: best.p.node.children.length, kind: "node" } : null;
+    return best ? { parent: best.p.node, index: best.p.node.children.length, kind: "node", ...best.side ? { side: best.side } : {} } : null;
   }
   /**
    * 鱼骨图：拖到主骨附近（鱼头的鱼尾那边）就插到主主题之间，位置按各斜骨在主骨上的起点算 ——
@@ -33112,7 +34080,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     if (!list.length) return { parent: p.node, index: children.length, kind: "gap", side, slot: 0 };
     const above = list.filter((k) => k.y + k.h / 2 < wy).length;
     let index;
-    if (side === "right") {
+    if (side === "right" || this.isBothMain(p.node)) {
       index = above < list.length ? children.indexOf(list[above].node) : children.indexOf(list[list.length - 1].node) + 1;
     } else {
       index = above > 0 ? children.indexOf(list[above - 1].node) : children.indexOf(list[0].node) + 1;
@@ -33159,7 +34127,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     if (commit && target && this.doc && this.isFloating(node)) {
       if (target.parent !== node && !isAncestor(node, target.parent)) {
         clearFloat(node);
-        if (target.side) node.side = target.side;
+        if (target.side) this.putOnSide(node, target.parent, target.side);
         if (target.parent.folded) target.parent.folded = false;
         moveNode(node, target.parent, target.index, this.doc.style, this.promoted);
         this.select(node);
@@ -33178,12 +34146,13 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       const sameSpot = node.parent === parent && parent.children.indexOf(node) === target.index && !sideChange;
       if (!sameSpot) {
         if (target.side) {
-          for (const c of parent.children) {
-            const s = this.layout?.placed.get(c.id)?.side;
-            if (!c.side && !c.float && (s === "left" || s === "right")) c.side = s;
-          }
-          node.side = target.side;
-        } else if (parent !== (this.focusRoot ?? this.doc.root)) {
+          if (!this.isBothMain(parent))
+            for (const c of parent.children) {
+              const s = this.layout?.placed.get(c.id)?.side;
+              if (!c.side && !c.float && (s === "left" || s === "right")) c.side = s;
+            }
+          this.putOnSide(node, parent, target.side);
+        } else if (parent !== (this.focusRoot ?? this.doc.root) || node.parent && this.isBothMain(node.parent)) {
           node.side = void 0;
         }
         if (sideChange && parent.children.indexOf(node) === target.index) {
@@ -33215,7 +34184,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       return;
     }
     const anchor = parent.children.slice(target.index).find((c) => !movers.includes(c)) ?? null;
-    if (target.side) {
+    if (target.side && !this.isBothMain(parent)) {
       for (const c of parent.children) {
         const s = this.layout?.placed.get(c.id)?.side;
         if (!c.side && !c.float && (s === "left" || s === "right")) c.side = s;
@@ -33226,7 +34195,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       const at = anchor ? parent.children.indexOf(anchor) : parent.children.length;
       if (m.float) clearFloat(m);
       if (!moveNode(m, parent, at, this.doc.style, this.promoted)) continue;
-      if (target.side) m.side = target.side;
+      if (target.side) this.putOnSide(m, parent, target.side);
       else if (parent !== (this.focusRoot ?? this.doc.root)) m.side = void 0;
     }
     this.select(null);
@@ -33370,8 +34339,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
         const order = op === "up" ? group2 : [...group2].reverse();
         const stuck = /* @__PURE__ */ new Set();
         for (const m of order) {
-          const i = kids.indexOf(m);
-          const j = i + dir;
+          const j = this.sibIndex(m, dir);
           const other = kids[j];
           if (j < 0 || j >= kids.length || stuck.has(other) && group2.includes(other)) {
             stuck.add(m);
@@ -33504,10 +34472,16 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
   moveSibling(node, delta) {
     const parent = node.parent;
     if (!parent) return false;
-    const idx = parent.children.indexOf(node);
-    const to = idx + delta;
+    const to = this.sibIndex(node, delta);
     if (to < 0 || to >= parent.children.length) return false;
     return this.moveNodeTo(node, parent, delta > 0 ? to + 1 : to);
+  }
+  /** 往上 / 往下挪一格换到第几个。时间轴（左右两侧）里跳过对面那边的，不然笔记里换了位置、图上看不出动；出界返回 -1 */
+  sibIndex(node, dir) {
+    const kids = node.parent.children;
+    let j = kids.indexOf(node) + dir;
+    if (this.isBothMain(node.parent)) while (kids[j] && this.sideOfKid(kids[j]) !== this.sideOfKid(node)) j += dir;
+    return j < kids.length ? j : -1;
   }
   toggleFold(node) {
     if (this.editing) this.commitEdit();
@@ -33540,7 +34514,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     }
     const node = sel === this.doc.root ? addRootSibling(this.doc, this.opts.fallbackTitle?.() ?? "", !before) : addSibling(sel, "", !before);
     if (!node) return;
-    if (sel.side) node.side = sel.side;
+    this.followSide(node, sel);
     this.select(node);
     this.render();
     this.startEdit(node, true);
@@ -33671,6 +34645,10 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     if (this.editing) this.commitEdit();
     const made = insertParents([...this.selected].filter((n) => !isSummaryTopic(n)), this.doc.style);
     if (!made.length) return;
+    for (const n of made) {
+      const side = n.children[0] && this.sideOfKid(n.children[0]);
+      if (side && n.parent && this.isBothMain(n.parent)) this.putOnSide(n, n.parent, side);
+    }
     this.select(made[0]);
     for (const n of made.slice(1)) this.select(n, "add");
     this.setPrimary(made[0]);
@@ -33691,7 +34669,9 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       const parent = v.parent;
       if (!parent) continue;
       const idx = parent.children.indexOf(v);
+      const side = this.isBothMain(parent) ? this.sideOfKid(v) : void 0;
       const kids = removeNodeKeepChildren(v, this.doc.style);
+      if (side) for (const c of kids) this.putOnSide(c, parent, side);
       if (v === primary) next = kids[0] ?? parent.children[Math.min(idx, parent.children.length - 1)] ?? parent;
     }
     const root = this.doc.root;
@@ -33769,6 +34749,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       }
     });
     if (caret && this.nodeEditor) this.nodeEditor.select(caret === "start" ? 0 : this.nodeEditor.text.length);
+    if (this.touchUi()) this.nodeEditor?.view.dom.addEventListener("dragstart", (e) => e.preventDefault());
     this.reflow(node);
     if (!isNew) {
       const win = this.el.ownerDocument.defaultView ?? window;
@@ -34306,6 +35287,13 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
   touchUi() {
     return this.el.ownerDocument.body.classList.contains("is-mobile");
   }
+  /**
+   * 手机、平板上在正在编辑的文字里长按（B 站 baka酱想上985哒 2026-12-12）：交给系统选词、弹复制 / 搜索菜单。
+   * 原来右键处理一律 preventDefault，安卓长按发的 contextmenu 被拦下，选不了字、也弹不出菜单
+   */
+  nativeTextMenu(ev) {
+    return this.touchUi() && !!ev.target?.closest?.(".cm-editor, [contenteditable='true']");
+  }
   setSearchList(open) {
     const s = this.search;
     if (!s) return;
@@ -34739,10 +35727,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
   /** 选中节点的整段文字现在是什么颜色：都一样就返回它，没颜色返回 ""，不一样返回 null */
   wholeTextColor() {
     const colors = /* @__PURE__ */ new Set();
-    for (const n of this.selected) {
-      const m = /^<span style="color:\s*([^";]+?)\s*;?\s*">([\s\S]*)<\/span>$/.exec(splitMarkers(n.text).rest.trim());
-      colors.add(m && !m[2].includes("<span") ? m[1] : /<span style="color/.test(n.text) ? "?" : "");
-    }
+    for (const n of this.selected) colors.add(wholeColorOf(n.text) ?? (/<span style="color/.test(n.text) ? "?" : ""));
     return colors.size === 1 ? [...colors][0] : null;
   }
   /** 选中的节点整段文字上色（color 为空串 = 去掉文字颜色），原来局部的文字颜色统一换掉 */
@@ -34770,6 +35755,16 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
    */
   isFileRoot(n) {
     return !!n && !!this.doc && n === this.doc.root && !this.doc.rootFromHeading;
+  }
+  /** 图片放到文字的上 / 下 / 左 / 右（#84）：上下只换先后，左右另记 img=side */
+  setImagePos(node, pos) {
+    if (!this.opts.editable || this.isFileRoot(node)) return;
+    const next = withImagePos(node.text, pos);
+    if (!next || next.text === node.text && !!node.imgSide === next.side) return;
+    node.text = next.text;
+    node.imgSide = next.side || void 0;
+    this.render();
+    this.notify();
   }
   fileRootNotice() {
     this.opts.host?.notice?.(t("why.fileRoot"));
@@ -34876,7 +35871,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     const common = kind === "node" ? this.nodeColors() : (kind === "text" ? this.opts.textColors?.() : this.opts.highlightColors?.()) ?? [];
     const pick = (c) => {
       close();
-      if (c !== null) mem.remember(kind, c);
+      if (c !== null && !(kind === "node" && c === NO_FILL)) mem.remember(kind, c);
       if (kind === "node") this.applyColor(c);
       else {
         this.formatText(colorFormat(kind, c));
@@ -34891,11 +35886,16 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       defaultAlpha: kind === "bg" ? 60 : 100,
       paint: (b, c) => paintColor(b, c, kind),
       label: (c) => kind === "node" ? colorLabel(c) : colorTitle(c, kind),
-      noneLabel: kind === "text" ? t("palette.noText") : kind === "bg" ? t("palette.noHighlight") : t("palette.noNodeColor"),
-      extras: kind === "bg" && !common.includes(THEME_HIGHLIGHT) ? [{ value: THEME_HIGHLIGHT, label: t("palette.themeHighlight"), paint: (b) => paintColor(b, THEME_HIGHLIGHT, "bg") }] : [],
+      noneLabel: kind === "text" ? t("palette.noText") : kind === "bg" ? t("palette.noHighlight") : t("canvas.themeColor"),
+      extras: kind === "bg" && !common.includes(THEME_HIGHLIGHT) ? [{ value: THEME_HIGHLIGHT, label: t("palette.themeHighlight"), paint: (b) => paintColor(b, THEME_HIGHLIGHT, "bg") }] : kind === "node" ? [{ value: NO_FILL, label: t("canvas.noFill"), paint: (b) => b.classList.add("is-none") }] : [],
       onPick: pick,
       tip: (b, text) => this.tip(b, text)
     });
+    const first = kind === "node" ? pal.querySelector(".mm-palette-swatch.is-none") : null;
+    if (first) {
+      first.classList.replace("is-none", "is-theme");
+      first.setCssStyles({ background: this.themeFill() });
+    }
     pal.dataset.kind = kind;
     pal.classList.add("mm-node-palette");
     const close = this.showNodePanel(pal, anchor);
@@ -35167,6 +36167,16 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     const target = this.menuImg && this.els.get(node.id)?.contains(this.menuImg) ? this.menuImg : img;
     const edit = editable && target ? this.imageEditEntry(node, target) : null;
     if (edit) entries.push(edit);
+    const pos = editable && this.selected.size === 1 && !this.isFileRoot(node) ? imagePosOf(node.text, node.imgSide) : null;
+    if (pos) {
+      const icons = { top: "panel-top", bottom: "panel-bottom", left: "panel-left", right: "panel-right" };
+      entries.push({
+        id: "imagePos",
+        title: t("menu.imagePos"),
+        icon: "layout-panel-left",
+        submenu: ["top", "bottom", "left", "right"].map((p) => ({ title: t(`imagePos.${p}`), icon: icons[p], checked: pos === p, run: () => this.setImagePos(node, p) }))
+      });
+    }
     if (editable) {
       entries.push(
         { id: "cut", title: t("menu.cut"), icon: "scissors", run: () => this.cutSelection() },
@@ -35179,8 +36189,9 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       const parent = node.parent;
       const canHeading = !!parent && parent.kind === "heading" && parent.level + 1 <= maxHeading();
       more.push(
-        ...node.kind === "heading" ? [] : [{ id: "convert", title: t("menu.toHeading"), icon: "heading", disabled: !parent || topic || !canHeading, why: !parent ? t("why.rootConvert") : topic ? t("why.topicConvert") : t("why.toHeading"), run: () => this.convertLevel(node, "heading") }],
-        ...node.kind === "list" ? [] : [{ id: "convert", title: t("menu.toList"), icon: "list", disabled: !parent || topic || !!this.doc?.style.headingsOnly, why: !parent ? t("why.rootConvert") : topic ? t("why.topicConvert") : t("why.headingsOnly"), run: () => this.convertLevel(node, "list") }]
+        ...parent || !this.doc ? [] : ["list", "heading"].filter((k) => canConvertAll(this.doc, k)).map((k) => ({ id: "convert", title: t(k === "list" ? "menu.allToList" : "menu.allToHeading"), icon: k, run: () => void this.convertAll(k) })),
+        ...node.kind === "heading" || !parent ? [] : [{ id: "convert", title: t("menu.toHeading"), icon: "heading", disabled: topic || !canHeading, why: topic ? t("why.topicConvert") : t("why.toHeading"), run: () => this.convertLevel(node, "heading") }],
+        ...node.kind === "list" || !parent ? [] : [{ id: "convert", title: t("menu.toList"), icon: "list", disabled: topic || !!this.doc?.style.headingsOnly, why: topic ? t("why.topicConvert") : t("why.headingsOnly"), run: () => this.convertLevel(node, "list") }]
       );
       more.push({
         id: "split",
@@ -35279,6 +36290,21 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     const review = this.doc ? this.reviewMenu(this.doc.root) : [];
     if (review.length) entries.push({ separator: true }, { title: t("menu.reviewGroup"), icon: "layers", submenu: review });
     return entries;
+  }
+  /** 整篇转成标题或列表；命令面板在没有可转的节点时给一句提示 */
+  async convertAll(kind) {
+    if (!this.doc || !this.opts.editable) return;
+    if (this.editing) this.commitEdit();
+    const doc = this.doc;
+    if (!canConvertAll(doc, kind)) {
+      this.opts.host?.notice?.(t(kind === "list" ? "notice.alreadyList" : "notice.alreadyHeading"));
+      return;
+    }
+    if (this.opts.beforeConvertAll && !await this.opts.beforeConvertAll(kind)) return;
+    if (!this.doc || !this.opts.editable || !convertAllKinds(this.doc, kind)) return;
+    this.render();
+    this.notify();
+    this.opts.host?.notice?.(t(kind === "list" ? "notice.convertedList" : "notice.convertedHeading"));
   }
   convertLevel(node, kind) {
     if (!this.doc || !this.opts.editable || isSummaryTopic(node)) return;
@@ -35641,7 +36667,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     const host = this.el.getBoundingClientRect();
     const r3 = anchor.getBoundingClientRect();
     const menu = this.buildMenu(
-      kids.map((c) => ({ label: plainText(c.text) || t("canvas.emptyNode"), active: c === current2, run: () => this.focusOn(c), color: c.color ?? null })),
+      kids.map((c) => ({ label: plainText(c.text) || t("canvas.emptyNode"), active: c === current2, run: () => this.focusOn(c), color: c.color && c.color !== NO_FILL ? c.color : null })),
       null,
       () => this.closeCrumbMenu(),
       { x: r3.left - host.left, y: r3.bottom - host.top + 4 },
@@ -36095,7 +37121,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     let made;
     if (asSibling) {
       made = addSibling(node, tail, true);
-      if (made && node.side) made.side = node.side;
+      if (made) this.followSide(made, node);
     } else {
       node.folded = false;
       continueHierarchy(node);
@@ -36141,6 +37167,29 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     this.render();
     this.el.focus({ preventScroll: true });
     this.notify();
+  }
+  /** 备注的纯文字，备注列表用；节点框里画着的表格不算备注，没有备注返回空串 */
+  noteText(node) {
+    const note = this.noteShown(node);
+    if (!note.trim()) return "";
+    const raw = unescapeNote(note);
+    return noteSearchText(raw).trim() || raw.trim();
+  }
+  /** 撤销 / 重做（大纲面板里按 ⌘Z 时用） */
+  undo(redo2 = false) {
+    if (redo2) this.opts.onRedo?.();
+    else this.opts.onUndo?.();
+  }
+  /** 打开这条备注：能改就直接编辑（在图上展开着的在原位改），不能改就打开看 */
+  openNote(node) {
+    if (!this.els.has(node.id)) return;
+    if (!this.opts.editable || this.recite) {
+      if (this.popover?.dataset.id !== node.id) this.toggleNotePopover(node);
+      return;
+    }
+    const card = this.noteEls.get(node.id);
+    if (card) this.editNoteCard(node, card);
+    else this.toggleNotePopover(node, true);
   }
   /** 删掉备注：右键的是选中的节点之一时，选中的几个一起删 */
   deleteNote(node) {
@@ -36667,6 +37716,7 @@ ${rest}` : source2, node.kind === "list");
       if (n && this.opts.editable && !this.recite) this.editNoteCard(n, el, body2 ? this.noteSpot(body2, ev, n) : void 0);
     });
     el.addEventListener("contextmenu", (ev) => {
+      if (this.nativeTextMenu(ev)) return ev.stopPropagation();
       ev.preventDefault();
       ev.stopPropagation();
       const n = this.noteNode.get(el);
@@ -36675,6 +37725,7 @@ ${rest}` : source2, node.kind === "list");
       if (this.opts.editable && !this.recite) entries.push({ title: t("menu.editNote"), icon: "pencil", run: () => this.editNoteCard(n, el) });
       if (this.opts.editable && !this.recite) entries.push({ title: t("menu.deleteNote"), icon: "trash-2", run: () => this.deleteNote(n) });
       entries.push({ title: t("canvas.collapseNote"), icon: "chevron-up", run: () => this.toggleNoteCard(n) });
+      if (this.noteEls.size > 1) entries.push({ title: t("canvas.collapseAllNotes"), icon: "chevrons-up", run: () => this.collapseAllNotes() });
       this.showContextMenu(entries, ev);
     });
     this.nodesEl.append(el);
@@ -37012,6 +38063,20 @@ ${rest}` : source2, node.kind === "list");
     this.opts.onNotesExpandedChange?.(this.notesExpanded);
     this.render();
   }
+  /** 图上展开的备注全部收起，单独固定的也收（工具栏的按钮不动固定的）；拖过的大小、位置留着 */
+  collapseAllNotes() {
+    for (const [id, c] of this.cardState) {
+      const { collapsed: _c, pinned: _p, ...rest } = c;
+      if (Object.keys(rest).length) this.cardState.set(id, rest);
+      else this.cardState.delete(id);
+    }
+    this.emitNoteCards();
+    if (this.notesExpanded) {
+      this.notesExpanded = false;
+      this.opts.onNotesExpandedChange?.(false);
+    }
+    this.render();
+  }
   updateNotesButton() {
     const b = this.notesButton;
     if (!b || !this.doc) return;
@@ -37071,6 +38136,7 @@ ${rest}` : source2, node.kind === "list");
         if (preview2 && scope) scope.render(preview2, ta.value);
       };
       const apply = () => {
+        if (ta.value === plain2 && node.note === initial) return false;
         const next = this.storeNote(node, ta.value.replace(/\s+$/, ""));
         if (next === node.note) return false;
         node.note = next;
@@ -37252,6 +38318,7 @@ ${rest}` : source2, node.kind === "list");
         pop.append(ta);
       }
       this.el.append(pop);
+      const preset = keep ? void 0 : this.savedPopoverSize(node);
       if (keep && scope) {
         const host = this.el.getBoundingClientRect();
         const w = Math.round(Math.max(keep.w, Math.min(680, host.width - 16)));
@@ -37264,7 +38331,13 @@ ${rest}` : source2, node.kind === "list");
       } else if (scope) {
         const host = this.el.getBoundingClientRect();
         pop.classList.add("is-sized");
-        pop.setCssStyles({ width: `${Math.round(Math.max(160, Math.min(680, host.width - 16)))}px`, height: `${Math.round(Math.max(120, Math.min(340, host.height - 16)))}px` });
+        const w = Math.max(preset?.w ?? 0, 160, Math.min(680, host.width - 16));
+        const h = preset?.h ?? Math.max(120, Math.min(340, host.height - 16));
+        pop.setCssStyles({ width: `${Math.round(w)}px`, height: `${Math.round(h)}px` });
+        this.placePopover(pop, nodeEl);
+      } else if (preset) {
+        pop.classList.add("is-sized");
+        pop.setCssStyles({ width: `${preset.w}px`, height: `${preset.h}px` });
         this.placePopover(pop, nodeEl);
       } else {
         this.placePopover(pop, nodeEl);
@@ -37459,7 +38532,7 @@ ${rest}` : source2, node.kind === "list");
     const initial = node.note;
     let ed = null;
     const apply = () => {
-      if (!ed) return false;
+      if (!ed || ed.value === unescapeNote(initial) && node.note === initial) return false;
       const next = this.storeNote(node, ed.value.replace(/\s+$/, ""));
       if (next === node.note) return false;
       node.note = next;
@@ -37581,7 +38654,7 @@ ${rest}` : source2, node.kind === "list");
       if (this.popover === pop) this.closePopover();
     };
     doc.addEventListener("pointerdown", outside, true);
-    for (const type of ["keyup", "keypress", "dragover", "drop", "dblclick", "contextmenu"]) ed.el.addEventListener(type, (ev) => ev.stopPropagation());
+    for (const type of ["keyup", "keypress", "dragover", "drop", "dblclick", "contextmenu", "paste", "copy", "cut"]) ed.el.addEventListener(type, (ev) => ev.stopPropagation());
     ed.el.addEventListener("keydown", (ev) => {
       ev.stopPropagation();
       if (ev.isComposing) return;
@@ -37601,7 +38674,10 @@ ${rest}` : source2, node.kind === "list");
     pop.classList.add("is-sized");
     if (keep) pop.setCssStyles({ width: `${keep.exact ? keep.w : Math.max(keep.w, 320)}px`, height: `${keep.exact || keep.card ? keep.h : Math.max(keep.h, 200)}px`, left: keep.left, top: keep.top });
     else {
-      pop.setCssStyles({ width: `${Math.round(Math.max(200, Math.min(460, room.width - 16)))}px`, height: `${Math.round(Math.max(140, Math.min(320, room.height - 16)))}px` });
+      const saved2 = this.savedPopoverSize(node);
+      const w = saved2 ? Math.max(saved2.w, 320) : Math.max(200, Math.min(460, room.width - 16));
+      const h = saved2 ? Math.max(saved2.h, 200) : Math.max(140, Math.min(320, room.height - 16));
+      pop.setCssStyles({ width: `${Math.round(w)}px`, height: `${Math.round(h)}px` });
       this.placePopover(pop, nodeEl);
     }
     ed.focus();
@@ -37706,6 +38782,15 @@ ${rest}` : source2, node.kind === "list");
     host?.styleNoteTable?.(ed.root);
     this.noteTableEds.add({ el: wrap2, ed });
   }
+  /** 备注窗口该开多大：这条备注自己拖过的尺寸，没有就用设置里的「查看备注窗口的默认大小」；都没有是 undefined（按内容 / 编辑框自己的默认） */
+  savedPopoverSize(node) {
+    const ok = (s) => !!s && s.w >= 160 && s.h >= 48;
+    const c = this.cardState.get(node.id);
+    const own = c?.pw && c.ph ? { w: c.pw, h: c.ph } : void 0;
+    if (ok(own)) return own;
+    const def = this.opts.notePopoverSize?.get();
+    return ok(def) ? def : void 0;
+  }
   /**
    * 查看备注的弹窗右下角可以拖动改大小（CSS resize）。拖出来的尺寸记在这条备注上（和展开卡片的大小一样按文件存），
    * 下次打开这条备注直接用；没单独拖过的用全局记的尺寸（以前的版本拖过就有），再没有就按内容。
@@ -37713,19 +38798,12 @@ ${rest}` : source2, node.kind === "list");
    * 默认的最大宽高是为了不撑满画布，拖动时放开到画布大小
    */
   applyPopoverSize(pop, node, nodeEl) {
-    const store = this.opts.notePopoverSize;
     const host = this.el.getBoundingClientRect();
     const room = (v, fallback) => v > 50 ? v - 16 : fallback;
     const lift = () => pop.setCssStyles({ maxWidth: `${room(host.width, 4e3)}px`, maxHeight: `${room(host.height, 4e3)}px` });
-    const ok = (s) => !!s && s.w >= 160 && s.h >= 48;
-    const own = () => {
-      const c = this.cardState.get(node.id);
-      return c?.pw && c.ph ? { w: c.pw, h: c.ph } : void 0;
-    };
     const size = () => {
-      const mine = own();
-      const saved = ok(mine) ? mine : store?.get();
-      if (ok(saved)) {
+      const saved = this.savedPopoverSize(node);
+      if (saved) {
         lift();
         pop.setCssStyles({ width: `${Math.min(saved.w, room(host.width, saved.w))}px`, height: `${Math.min(saved.h, room(host.height, saved.h))}px` });
       } else pop.setCssStyles({ width: "", height: "", maxWidth: "", maxHeight: "" });
@@ -37739,7 +38817,8 @@ ${rest}` : source2, node.kind === "list");
       if (!corner(ev)) return;
       ev.preventDefault();
       ev.stopPropagation();
-      if (own()) this.updateCard(node, { pw: void 0, ph: void 0 });
+      const c = this.cardState.get(node.id);
+      if (c?.pw && c.ph) this.updateCard(node, { pw: void 0, ph: void 0 });
       size();
       this.placePopover(pop, nodeEl);
     });
@@ -37803,8 +38882,13 @@ function edgeInRect(a, b, r3) {
   const y2 = Math.max(a.y + a.h, b.y + b.h);
   return x1 < r3.x + r3.w && x2 > r3.x && y1 < r3.y + r3.h && y2 > r3.y;
 }
-function toggleSpace(p, toggle, layout) {
-  let gap = Infinity;
+function foldedGap(n, isBase, toggle, g) {
+  if (!n.folded || !n.children.length) return null;
+  if (toggle === "down" || toggle === "up") return isBase ? Math.round(g.gapRoot * 0.6) : g.gapLevel + 8;
+  return isBase ? g.gapRoot : g.gapLevel;
+}
+function toggleSpace(p, toggle, layout, folded = null) {
+  let gap = folded ?? Infinity;
   for (const c of p.node.children) {
     const q = layout.placed.get(c.id);
     if (!q || layout.floating?.has(c)) continue;
@@ -40102,6 +41186,7 @@ var DEFAULT_SETTINGS = {
   outlineGuides: true,
   outlineFoldSync: false,
   outlineWidth: 260,
+  outlineSide: "left",
   outlineReveal: "center",
   outlineColors: "off",
   toolbarPosition: "bottom",
@@ -40167,6 +41252,7 @@ var DEFAULT_SETTINGS = {
   fileNameAsRoot: false,
   renameWithRoot: true,
   headingsOnly: false,
+  newMapFormat: "heading",
   quoteListNotes: false,
   followActiveNote: false,
   spacingScale: 100,
@@ -40269,6 +41355,7 @@ var MindMapSettingTab = class extends import_obsidian13.PluginSettingTab {
       case "headingsOnly":
       case "quoteListNotes":
       case "maxHeadingLevel":
+      case "newMapFormat":
         return p.reloadMaps();
       case "notesExpanded":
         return syncNotesExpandedAll();
@@ -40594,6 +41681,7 @@ var MindMapSettingTab = class extends import_obsidian13.PluginSettingTab {
         () => t(`settings.exportLocation.${settings.exportLocation}`)
       ),
       page(t("settings.group.newMap"), t("settings.page.newMap"), [
+        dropdown("newMapFormat", t("settings.newMapFormat.name"), t("settings.newMapFormat.desc"), { heading: t("settings.newMapFormat.heading"), list: t("settings.newMapFormat.list") }, ["list", "outline", "\u5217\u8868", "\u5927\u7EB2", "\u6807\u9898", "\u683C\u5F0F"]),
         this.templateSetting(),
         dropdown("newMapFolder", t("settings.newMapFolder.name"), t("settings.newMapFolder.desc"), { default: t("settings.newMapFolder.default"), current: t("settings.newMapFolder.current"), custom: t("settings.newMapFolder.custom") }, ["folder", "\u6587\u4EF6\u5939", "\u65B0\u5EFA", "\u4F4D\u7F6E", "\u5B58\u653E"]),
         text("newMapFolderPath", t("settings.newMapFolderPath.name"), t("settings.newMapFolderPath.desc"), t("settings.newNoteFolderPath.placeholder"), ["folder", "\u6587\u4EF6\u5939", "\u8DEF\u5F84"]),
@@ -41374,7 +42462,7 @@ function whenDesc(id) {
 }
 
 // src/view.ts
-var import_obsidian17 = require("obsidian");
+var import_obsidian18 = require("obsidian");
 
 // src/export.ts
 var INLINE_PROPS = [
@@ -41726,20 +42814,1038 @@ async function svgToPdf(exp) {
   }
 }
 
-// src/export-save.ts
+// src/xmind-export.ts
+var LOST_KEYS = ["moreImages", "images", "noteImages", "tables", "math", "media", "links", "summaries", "frames"];
+function describeExportLost(lost) {
+  const items = LOST_KEYS.filter((k) => lost[k] > 0).map((k) => t(`xmind.export.${k}`, { n: lost[k] }));
+  return items.length ? t("xmind.export.lost", { items: items.join(t("xmind.lost.sep")) }) : "";
+}
+var STRUCTURE_CLASS = {
+  "logic-right": "org.xmind.ui.logic.right",
+  "logic-left": "org.xmind.ui.logic.left",
+  mindmap: "org.xmind.ui.map.unbalanced",
+  "org-down": "org.xmind.ui.org-chart.down",
+  "org-up": "org.xmind.ui.org-chart.up",
+  "tree-right": "org.xmind.ui.tree.right",
+  "timeline-h": "org.xmind.ui.timeline.horizontal.down",
+  "timeline-h-alt": "org.xmind.ui.timeline.horizontal",
+  // XMind 的纵向时间轴只有一种，左右交错
+  "timeline-v-right": "org.xmind.ui.timeline.vertical",
+  "timeline-v-left": "org.xmind.ui.timeline.vertical",
+  "timeline-v-alt": "org.xmind.ui.timeline.vertical",
+  "timeline-v-both": "org.xmind.ui.timeline.vertical",
+  "fishbone-left": "org.xmind.ui.fishbone.leftHeaded",
+  "fishbone-right": "org.xmind.ui.fishbone.rightHeaded"
+};
+var classOf = (s) => STRUCTURE_CLASS[s === "fishbone" ? "fishbone-left" : s];
+var NAMED = {
+  red: "#f9a3a3",
+  orange: "#fbc98d",
+  yellow: "#f7e48e",
+  green: "#a3e5a2",
+  teal: "#93e3d6",
+  blue: "#8edbf7",
+  purple: "#d4b5f5",
+  pink: "#f8b8da",
+  gray: "#dcdce2"
+};
+function hexOf(color) {
+  if (!color) return null;
+  const c = (NAMED[color] ?? color).toLowerCase();
+  if (/^#[0-9a-f]{3}$/.test(c)) return `#${[...c.slice(1)].map((x) => x + x).join("")}`;
+  return /^#[0-9a-f]{6}/.test(c) ? c.slice(0, 7) : null;
+}
+function textOn(hex) {
+  const [r3, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  return 0.2126 * r3 + 0.7152 * g + 0.0722 * b > 0.55 ? "#1f1f1f" : "#ffffff";
+}
+function newXmindId() {
+  return [...crypto.getRandomValues(new Uint8Array(13))].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+function fillStyle(color) {
+  if (color === NO_FILL) return { id: newXmindId(), properties: { "svg:fill": "none" } };
+  const hex = hexOf(color);
+  return hex ? { id: newXmindId(), properties: { "svg:fill": hex, "fill-pattern": "solid", "fo:color": textOn(hex) } } : void 0;
+}
+var newFlat = () => ({ images: [], math: 0, media: 0, links: 0 });
+var isWeb = (url) => /^(https?|mailto|file|ftp):/i.test(url);
+var lastSeg = (s) => s.slice(s.lastIndexOf("|") + 1).trim();
+function flatten(text, out, note) {
+  const embed = (link2, param, name, before) => {
+    if (isPdfCrop(link2) || mediaKind(link2) || mayBeMap(link2) && !/^(data|blob|app):/i.test(link2)) {
+      out.media++;
+      return name;
+    }
+    const w = param && /^\d+$/.test(lastSeg(param)) ? Number(lastSeg(param)) : null;
+    out.images.push({ link: link2, width: w, after: !!plainText(before.replace(/!\[\[[^\]]*\]\]|!\[[^\]]*\]\([^)]*\)/g, "")).trim() });
+    return note ? name : "";
+  };
+  const web = (label, url) => {
+    if (!note && !out.href) {
+      out.href = url;
+      return label;
+    }
+    return label === url ? label : `${label} (${url})`;
+  };
+  const inner2 = (s) => flatten(s, out, note);
+  const flat = text.replace(TOKEN_RE, (...a) => {
+    const m = a;
+    const all = m[0];
+    const at = a.find((x) => typeof x === "number");
+    const before = text.slice(0, at);
+    if (m[1] !== void 0) return embed(m[1].trim(), m[2], m[1].split("/").pop().trim(), before);
+    if (m[4] !== void 0) {
+      const alt = (m[3] ?? "").replace(/\|\d+$/, "");
+      let link2 = m[4];
+      if (!/^[a-z][\w+.-]*:/i.test(link2)) {
+        try {
+          link2 = decodeURI(link2);
+        } catch {
+        }
+      }
+      return embed(link2, /\|\d+$/.test(m[3] ?? "") ? m[3] : void 0, alt || link2.split("/").pop(), before);
+    }
+    if (m[5] !== void 0) {
+      out.math++;
+      return all;
+    }
+    if (m[6] !== void 0) {
+      if (!note && m[6].startsWith("#") && !out.jump) out.jump = m[6].slice(1);
+      else out.links++;
+      return (m[7] ?? m[6].replace(/^#\^?/, "")).trim();
+    }
+    if (m[9] !== void 0) {
+      const label = inner2(m[8] ?? "");
+      if (isWeb(m[9])) return web(label, m[9]);
+      out.links++;
+      return label;
+    }
+    if (m[12] !== void 0) return m[12];
+    if (m[14] !== void 0) return inner2(m[14].slice(highlightColor(m[14])?.length ?? 0));
+    if (m[17] !== void 0) return all;
+    if (m[18] !== void 0) return web(m[18], m[18]);
+    if (m[19] !== void 0) {
+      const attr = (k) => new RegExp(`(?:^|\\s)${k}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i").exec(m[19]);
+      const hit = attr("src");
+      const src = hit?.[1] ?? hit?.[2] ?? "";
+      const title = attr("title");
+      if (!isWeb(src)) return "";
+      return web(title?.[1] ?? title?.[2] ?? src, src);
+    }
+    if (m[20] !== void 0) return m[20];
+    for (const i of [10, 11, 13, 15, 16, 22, 24, 25, 26, 28, 30, 31, 32]) if (m[i] !== void 0) return inner2(m[i]);
+    return all;
+  });
+  return flat;
+}
+var breaks = (s) => s.replace(/<br\s*\/?>/gi, "\n").replace(/&nbsp;/gi, " ").split("\n").map((l) => l.replace(/[ \t]{2,}/g, " ").trim()).join("\n").trim();
+function titleText(text, out) {
+  const { markers, rest } = splitMarkers(text);
+  const task = /^\[( |x|X)\]\s+/.exec(rest);
+  const body = breaks(flatten(task ? rest.slice(task[0].length) : rest, out, false));
+  return [task ? task[1] === " " ? "\u2610" : "\u2611" : "", ...markers, body].filter(Boolean).join(" ");
+}
+function noteToPlain(note, out = newFlat()) {
+  const src = unescapeNote(note).replace(/<!--[\s\S]*?-->/g, "").replace(/%%[\s\S]*?%%/g, "");
+  let fence = null;
+  const lines = [];
+  for (const l of src.split("\n")) {
+    const f = /^\s*(?:>\s*)*(`{3,}|~{3,})/.exec(l);
+    if (f && (!fence || f[1].startsWith(fence))) {
+      fence = fence ? null : f[1];
+      continue;
+    }
+    if (fence) {
+      lines.push(l);
+      continue;
+    }
+    if (/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l) && l.includes("|")) continue;
+    let s = l.replace(/^\s*(?:>\s?)+/, "").replace(/^\[![^\]]*\][+-]?\s*/, "").replace(/^\s*#{1,6}\s+/, "");
+    if (/^\s*\|.*\|\s*$/.test(s)) {
+      const cells = s.trim().slice(1, -1).split(/(?<!\\)\|/);
+      lines.push(cells.map((c) => breaks(flatten(c.replace(/\\\|/g, "|"), out, true)).replace(/\n/g, " ")).join(" | "));
+      continue;
+    }
+    const lead = /^\s*/.exec(s)[0];
+    s = s.slice(lead.length).replace(/^((?:[-*+]|\d+[.)])\s+)\[( |x|X)\]\s+/, (_, b, c) => `${b}${c === " " ? "\u2610" : "\u2611"} `);
+    lines.push(lead + flatten(s, out, true).replace(/<br\s*\/?>/gi, "\n").replace(/&nbsp;/gi, " ").trimEnd());
+  }
+  return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+async function docToXmind(doc, opts) {
+  const lost = { moreImages: 0, images: 0, noteImages: 0, tables: 0, math: 0, media: 0, links: 0, summaries: 0, frames: 0 };
+  const resources = /* @__PURE__ */ new Map();
+  const thumb = opts.thumbWidth ?? 240;
+  const maxWidth = opts.maxWidth ?? 800;
+  const ids = /* @__PURE__ */ new Map();
+  const jumps = [];
+  const frames = /* @__PURE__ */ new Map();
+  const loaded = /* @__PURE__ */ new Map();
+  const load = (link2) => {
+    let p = loaded.get(link2);
+    if (!p) {
+      p = opts.loadImage(link2).catch(() => null).then((f) => {
+        if (!f || !(f.width > 0) || !(f.height > 0)) return null;
+        const path = `resources/${newXmindId()}.${f.ext}`;
+        resources.set(path, f.data);
+        return { src: `xap:${path}`, width: f.width, height: f.height };
+      });
+      loaded.set(link2, p);
+    }
+    return p;
+  };
+  const imageJson = async (ref, root, side) => {
+    const f = await load(ref.link);
+    if (!f) return null;
+    let w;
+    if (ref.width) w = Math.max(IMAGE_MIN_WIDTH, Math.min(maxWidth, ref.width));
+    else {
+      const box = root ? thumb * 4 / 3 : thumb;
+      w = Math.min(f.width, box, thumb * 0.75 * f.width / f.height);
+    }
+    const width2 = Math.max(1, Math.round(w));
+    const align = side ? ref.after ? "right" : "left" : ref.after ? "bottom" : "top";
+    return { src: f.src, width: width2, height: Math.max(1, Math.round(width2 * f.height / f.width)), align };
+  };
+  const tally = (f) => {
+    lost.math += f.math;
+    lost.media += f.media;
+    lost.links += f.links;
+  };
+  const plainTopic = (text, color) => {
+    const f = newFlat();
+    const title = breaks(flatten(text, f, false));
+    tally(f);
+    lost.images += f.images.length;
+    const style = fillStyle(color);
+    return { id: newXmindId(), class: "topic", title, ...f.href ? { href: f.href } : {}, ...style ? { style } : {} };
+  };
+  const build5 = async (node) => {
+    const id = newXmindId();
+    ids.set(node, id);
+    const f = newFlat();
+    const isRoot = !node.parent;
+    const float = isFloatTopic(node);
+    const num2 = numberLabel(node);
+    let title = titleText(node.text, f);
+    const topic = { id, class: "topic" };
+    const extra = [];
+    for (const ref of f.images) {
+      const img = await imageJson(ref, isRoot && !topic.image, !!node.imgSide && !!title);
+      if (!img) {
+        lost.images++;
+        if (!title && f.images.length === 1) title = ref.link.startsWith("data:") ? "" : ref.link.split("/").pop();
+      } else if (!topic.image) topic.image = img;
+      else {
+        lost.moreImages++;
+        extra.push({ id: newXmindId(), class: "topic", title: "", image: { ...img, align: "top" } });
+      }
+    }
+    if (node.table) {
+      lost.tables++;
+      title || (title = t("xmind.export.tableTitle"));
+    }
+    topic.title = num2 ? `${num2} ${title}`.trim() : title;
+    if (node.note) {
+      const nf = newFlat();
+      const plain2 = noteToPlain(node.note, nf);
+      tally(nf);
+      lost.noteImages += nf.images.length;
+      if (plain2) topic.notes = { plain: { content: plain2 } };
+    }
+    if (f.href) topic.href = f.href;
+    else if (f.jump) jumps.push({ topic, target: f.jump });
+    if (f.jump && f.href) f.links++;
+    tally(f);
+    const style = fillStyle(node.color);
+    if (style) topic.style = style;
+    if (node.folded && node.children.length) topic.branch = "folded";
+    const own = ownLayout(node);
+    if (isRoot) topic.structureClass = classOf(opts.structure);
+    else if (own) topic.structureClass = classOf(own);
+    else if (float) topic.structureClass = classOf(floatDefault(opts.structure));
+    if (float) topic.position = { x: Math.round(node.float.x), y: Math.round(node.float.y) };
+    const shown = node.children.filter((c) => !c.hidden);
+    const attached = shown.filter((c) => !isFloatTopic(c));
+    const floats = shown.filter((c) => isFloatTopic(c));
+    const kids = {};
+    const attachedJson = [];
+    for (const c of attached) attachedJson.push(await build5(c));
+    attachedJson.push(...extra);
+    if (attachedJson.length) kids.attached = attachedJson;
+    const detached = [];
+    for (const c of floats) detached.push(await build5(c));
+    if (detached.length) kids.detached = detached;
+    const ranges = (groups) => {
+      const r3 = /* @__PURE__ */ new Map();
+      attached.forEach((c, i) => {
+        const start = groups.get(c.id);
+        if (!start) return;
+        const old = r3.get(start);
+        if (old) old[1] = i;
+        else r3.set(start, [i, i]);
+      });
+      return [...r3].map(([start, [a, b]]) => [start, `(${a},${b})`]);
+    };
+    const boundaries = [];
+    const self = isRoot || float ? node.box : void 0;
+    if (self) boundaries.push({ id: newXmindId(), class: "boundary", range: "master", title: plainText(self.title) });
+    for (const [start, range] of ranges(boxGroups(attached))) {
+      boundaries.push({ id: newXmindId(), class: "boundary", range, title: plainText(start.box.title) });
+    }
+    const summaries = [];
+    const summaryTopics = [];
+    for (const [start, range] of ranges(summaryGroups(attached))) {
+      const s = start.summary;
+      const st = s.topic ? await build5(s.topic) : plainTopic(s.text);
+      summaryTopics.push(st);
+      summaries.push({ id: newXmindId(), class: "summary", range, topicId: st.id });
+    }
+    if (summaries.length) {
+      topic.summaries = summaries;
+      kids.summary = summaryTopics;
+    }
+    if (boundaries.length) topic.boundaries = boundaries;
+    if (node.callout) kids.callout = [plainTopic(node.callout.replace(/\n/g, "<br>"), node.calloutColor)];
+    if (Object.keys(kids).length) topic.children = kids;
+    if (node.xsummary) lost.summaries++;
+    if (float && node.summary) lost.summaries++;
+    if (float && node.frame) frames.set(node.frame.id, [...frames.get(node.frame.id) ?? [], node]);
+    return topic;
+  };
+  const rootTopic = await build5(doc.root);
+  lost.frames = frames.size;
+  if (jumps.length) {
+    const byBlock = /* @__PURE__ */ new Map();
+    const byTitle = /* @__PURE__ */ new Map();
+    const norm = (s) => plainText(s).replace(/[#|^[\]]/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+    for (const [n, id] of ids) {
+      if (n.blockId) byBlock.set(n.blockId, id);
+      const k = norm(n.text);
+      if (n.kind === "heading" && k && !byTitle.has(k)) byTitle.set(k, id);
+    }
+    for (const j of jumps) {
+      const id = j.target.startsWith("^") ? byBlock.get(j.target.slice(1)) : byTitle.get(norm(j.target.split("#").pop()));
+      if (id) j.topic.href = `xmind:#${id}`;
+      else lost.links++;
+    }
+  }
+  const byAnchor = /* @__PURE__ */ new Map();
+  for (const [n, id] of ids) if (n.anchor && !byAnchor.has(n.anchor)) byAnchor.set(n.anchor, id);
+  const relationships = [];
+  for (const [n, id] of ids) {
+    for (const r3 of n.rels ?? []) {
+      const to = byAnchor.get(r3.to);
+      if (!to || to === id) continue;
+      const line = hexOf(r3.color);
+      relationships.push({
+        id: newXmindId(),
+        class: "relationship",
+        end1Id: id,
+        end2Id: to,
+        title: breaks(flatten(r3.label, newFlat(), true)),
+        ...line ? { style: { id: newXmindId(), properties: { "line-color": line } } } : {}
+      });
+    }
+  }
+  const sheet = { id: newXmindId(), class: "sheet", title: opts.title, rootTopic };
+  if (relationships.length) sheet.relationships = relationships;
+  return { sheets: [sheet], resources, lost };
+}
+var crcTable = null;
+function crc32(data) {
+  if (!crcTable) {
+    crcTable = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 3988292384 ^ c >>> 1 : c >>> 1;
+      crcTable[i] = c >>> 0;
+    }
+  }
+  let crc = 4294967295;
+  for (let i = 0; i < data.length; i++) crc = crcTable[(crc ^ data[i]) & 255] ^ crc >>> 8;
+  return (crc ^ 4294967295) >>> 0;
+}
+function writeZip(files) {
+  const enc = new TextEncoder();
+  const list = [...files].map(([name, data]) => ({ name: enc.encode(name), data, crc: crc32(data), at: 0 }));
+  const size = list.reduce((n, f) => n + 76 + f.name.length * 2 + f.data.length, 22);
+  const buf = new ArrayBuffer(size);
+  const dv = new DataView(buf);
+  const out = new Uint8Array(buf);
+  let p = 0;
+  const u16 = (v) => {
+    dv.setUint16(p, v, true);
+    p += 2;
+  };
+  const u32 = (v) => {
+    dv.setUint32(p, v >>> 0, true);
+    p += 4;
+  };
+  const put = (b) => {
+    out.set(b, p);
+    p += b.length;
+  };
+  const meta = (f) => {
+    u16(20);
+    u16(2048);
+    u16(0);
+    u16(0);
+    u16(33);
+    u32(f.crc);
+    u32(f.data.length);
+    u32(f.data.length);
+    u16(f.name.length);
+    u16(0);
+  };
+  for (const f of list) {
+    f.at = p;
+    u32(67324752);
+    meta(f);
+    put(f.name);
+    put(f.data);
+  }
+  const dir = p;
+  for (const f of list) {
+    u32(33639248);
+    u16(20);
+    meta(f);
+    u16(0);
+    u16(0);
+    u16(0);
+    u32(0);
+    u32(f.at);
+    put(f.name);
+  }
+  const dirSize = p - dir;
+  u32(101010256);
+  u16(0);
+  u16(0);
+  u16(list.length);
+  u16(list.length);
+  u32(dirSize);
+  u32(dir);
+  u16(0);
+  return buf;
+}
+function packXmind(x) {
+  const enc = new TextEncoder();
+  const json = (v) => enc.encode(JSON.stringify(v));
+  const entries = { "content.json": {}, "metadata.json": {} };
+  for (const path of x.resources.keys()) entries[path] = {};
+  return writeZip(
+    new Map([
+      ["content.json", json(x.sheets)],
+      ["metadata.json", json({ creator: { name: "gogoga Mind Map" }, dataStructureVersion: "2" })],
+      ["manifest.json", json({ "file-entries": entries })],
+      ...x.resources
+    ])
+  );
+}
+
+// src/xmind-images.ts
 var import_obsidian14 = require("obsidian");
+
+// src/xmind.ts
+var XMIND_STRUCTURES = {
+  "org.xmind.ui.logic.right": "logic-right",
+  "org.xmind.ui.logic.left": "logic-left",
+  "org.xmind.ui.logic-chart.right": "logic-right",
+  "org.xmind.ui.logic-chart.left": "logic-left",
+  "org.xmind.ui.map": "mindmap",
+  "org.xmind.ui.map.unbalanced": "mindmap",
+  "org.xmind.ui.map.clockwise": "mindmap",
+  "org.xmind.ui.map.anticlockwise": "mindmap",
+  "org.xmind.ui.map.floating": "mindmap",
+  "org.xmind.ui.map.floating.clockwise": "mindmap",
+  "org.xmind.ui.map.floating.anticlockwise": "mindmap",
+  "org.xmind.ui.org-chart.down": "org-down",
+  "org.xmind.ui.org-chart.up": "org-up",
+  "org.xmind.ui.tree.right": "tree-right",
+  "org.xmind.ui.tree.left": "tree-right",
+  "org.xmind.ui.timeline.horizontal": "timeline-h-alt",
+  "org.xmind.ui.timeline.horizontal.down": "timeline-h",
+  "org.xmind.ui.timeline.horizontal.up": "timeline-h",
+  "org.xmind.ui.timeline.vertical": "timeline-v-alt",
+  "org.xmind.ui.fishbone.leftHeaded": "fishbone-left",
+  "org.xmind.ui.fishbone.rightHeaded": "fishbone-right"
+};
+function xmindRootStructure(cls) {
+  return cls ? XMIND_STRUCTURES[cls] : void 0;
+}
+function xmindBranchLayout(cls, float = false) {
+  const s = xmindRootStructure(cls);
+  if (!s) return void 0;
+  if (s === "mindmap") return float ? "mindmap" : void 0;
+  if (s === "fishbone-left" || s === "fishbone-right") return "fishbone";
+  return s;
+}
+var noLoss = () => ({ detached: 0, relationships: 0, summaries: 0, comments: 0, images: 0, links: 0 });
+function packagePath(src) {
+  const m = /^xap:(.+)$/.exec((src ?? "").trim());
+  return m ? m[1] : null;
+}
+function imageOf(src, width2, align) {
+  const path = packagePath(src);
+  if (!path) return void 0;
+  const w = Number.isFinite(width2) && width2 > 0 ? Math.round(width2) : void 0;
+  return { src: path, width: w, after: align === "bottom" || align === "right" || void 0, side: align === "left" || align === "right" || void 0 };
+}
+function applyBoundary(topic, range, title) {
+  const m = /^\(\s*(\d+)\s*,\s*(\d+)\s*\)$/.exec(range ?? "");
+  const box = (span) => ({ span: Math.max(1, span), title: cleanTitle(title).replace(/["%]/g, "") });
+  if (!m) {
+    if (range === "master" && !topic.box) topic.box = box(1);
+    return;
+  }
+  const a = Number(m[1]);
+  const b = Math.min(Number(m[2]), topic.children.length - 1);
+  const start = topic.children[a];
+  if (start && b >= a && !start.box) start.box = box(b - a + 1);
+}
+function applySummary(topic, range, text, sub) {
+  const m = /^\(\s*(\d+)\s*,\s*(\d+)\s*\)$/.exec(range ?? "");
+  if (!m) return;
+  const a = Number(m[1]);
+  const b = Math.min(Number(m[2]), topic.children.length - 1);
+  const start = topic.children[a];
+  if (!start || b < a || start.summary) return;
+  start.summary = { span: b - a + 1, text: cleanTitle(text).replace(/["%]/g, "") };
+  if (sub?.children.length) start.summary.topic = sub;
+}
+function collectIds(t3, out) {
+  if (t3.id) out.add(t3.id);
+  for (const c of t3.children) {
+    collectIds(c, out);
+    if (c.summary?.topic) collectIds(c.summary.topic, out);
+  }
+}
+async function inflateRaw(data) {
+  const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+async function readZip(buf) {
+  const dv = new DataView(buf);
+  const bytes = new Uint8Array(buf);
+  let eocd = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 65557); i--) {
+    if (dv.getUint32(i, true) === 101010256) {
+      eocd = i;
+      break;
+    }
+  }
+  if (eocd < 0) throw new Error(t("xmind.notZip"));
+  const count = dv.getUint16(eocd + 10, true);
+  let p = dv.getUint32(eocd + 16, true);
+  const entries = /* @__PURE__ */ new Map();
+  const decoder = new TextDecoder();
+  for (let i = 0; i < count; i++) {
+    if (dv.getUint32(p, true) !== 33639248) throw new Error(t("xmind.zipCorrupt"));
+    const method = dv.getUint16(p + 10, true);
+    const csize = dv.getUint32(p + 20, true);
+    const nlen = dv.getUint16(p + 28, true);
+    const elen = dv.getUint16(p + 30, true);
+    const clen = dv.getUint16(p + 32, true);
+    const lho = dv.getUint32(p + 42, true);
+    const name = decoder.decode(bytes.subarray(p + 46, p + 46 + nlen));
+    const start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
+    const data = bytes.subarray(start, start + csize);
+    if (method === 0) entries.set(name, data);
+    else if (method === 8) entries.set(name, await inflateRaw(data));
+    else throw new Error(t("xmind.unsupportedCompression", { method }));
+    p += 46 + nlen + elen + clen;
+  }
+  return entries;
+}
+function cleanTitle(s) {
+  return (s ?? "").replace(/\s*[\r\n]+\s*/g, " ").trim();
+}
+function calloutText(titles) {
+  const text = titles.map((s) => (s ?? "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean).join("\n")).filter(Boolean).join("\n");
+  return text || void 0;
+}
+function floatPos(x, y, i) {
+  return Number.isFinite(x) && Number.isFinite(y) ? { x: Math.round(x), y: Math.round(y) } : { x: 360, y: 160 + i * 80 };
+}
+function fromJsonTopic(t3, lost = noLoss(), isRoot = false) {
+  const fill = t3.style?.properties?.["svg:fill"] ?? t3.style?.properties?.["fill"];
+  const color = !fill ? void 0 : /^(?:none|transparent|#[0-9a-f]{6}00)$/i.test(fill) ? NO_FILL : /^#[0-9a-f]{6}/i.test(fill) ? fill.slice(0, 7).toLowerCase() : void 0;
+  const notes = [];
+  const plain2 = t3.notes?.plain?.content?.trim();
+  if (plain2) notes.push(plain2);
+  if (t3.labels?.length) notes.push(t3.labels.map((l) => `#${l.replace(/\s+/g, "-")}`).join(" "));
+  const detached = t3.children?.detached ?? [];
+  if (!isRoot) lost.detached += detached.length;
+  lost.comments += t3.comments?.length ?? 0;
+  const topic = {
+    id: t3.id,
+    title: cleanTitle(t3.title),
+    note: notes.length ? notes.join("\n\n") : void 0,
+    color,
+    folded: t3.branch === "folded" || void 0,
+    callout: calloutText((t3.children?.callout ?? []).map((c) => c.title)),
+    image: imageOf(t3.image?.src, t3.image?.width, t3.image?.align),
+    href: t3.href?.trim() || void 0,
+    structure: t3.structureClass || void 0,
+    children: [
+      ...(t3.children?.attached ?? []).map((c) => fromJsonTopic(c, lost)),
+      ...isRoot ? detached.map((d, i) => ({ ...fromJsonTopic(d, lost), float: floatPos(d.position?.x, d.position?.y, i) })) : []
+    ]
+  };
+  for (const b of t3.boundaries ?? []) applyBoundary(topic, b.range, b.title ?? "");
+  for (const s of t3.summaries ?? []) {
+    const st = t3.children?.summary?.find((x) => x.id === s.topicId);
+    applySummary(topic, s.range, st?.title ?? "", st?.children?.attached?.length ? fromJsonTopic(st, lost) : void 0);
+  }
+  return topic;
+}
+function withRelationships(sheet, rels) {
+  const ids = /* @__PURE__ */ new Set();
+  collectIds(sheet.root, ids);
+  const ok = rels.filter((r3) => r3.from && r3.to && r3.from !== r3.to && ids.has(r3.from) && ids.has(r3.to));
+  sheet.lost.relationships += rels.length - ok.length;
+  if (ok.length) sheet.relationships = ok;
+  return sheet;
+}
+function parseContentJson(text) {
+  const sheets = JSON.parse(text);
+  return sheets.filter((s) => s.rootTopic).map((s, i) => {
+    const lost = noLoss();
+    const relationships = (s.relationships ?? []).map((r3) => ({ from: r3.end1Id ?? "", to: r3.end2Id ?? "", title: cleanTitle(r3.title) }));
+    const root = fromJsonTopic(s.rootTopic, lost, true);
+    return withRelationships({ title: cleanTitle(s.title) || t("xmind.sheet", { n: i + 1 }), root, lost }, relationships);
+  });
+}
+function decodeEntities2(s) {
+  return s.replace(/&(#x[0-9a-f]+|#\d+|lt|gt|amp|quot|apos);/gi, (m, e) => {
+    const low = e.toLowerCase();
+    if (low === "lt") return "<";
+    if (low === "gt") return ">";
+    if (low === "amp") return "&";
+    if (low === "quot") return '"';
+    if (low === "apos") return "'";
+    if (low.startsWith("#x")) return String.fromCodePoint(parseInt(low.slice(2), 16));
+    if (low.startsWith("#")) return String.fromCodePoint(parseInt(low.slice(1), 10));
+    return m;
+  });
+}
+function parseXml(src) {
+  const root = { name: "#root", attrs: {}, children: [], text: "" };
+  const stack = [root];
+  const top = () => stack[stack.length - 1];
+  let i = 0;
+  while (i < src.length) {
+    const lt = src.indexOf("<", i);
+    if (lt < 0) {
+      top().text += decodeEntities2(src.slice(i));
+      break;
+    }
+    if (lt > i) top().text += decodeEntities2(src.slice(i, lt));
+    if (src.startsWith("<!--", lt)) {
+      const end = src.indexOf("-->", lt);
+      i = end < 0 ? src.length : end + 3;
+      continue;
+    }
+    if (src.startsWith("<![CDATA[", lt)) {
+      const end = src.indexOf("]]>", lt);
+      top().text += src.slice(lt + 9, end < 0 ? src.length : end);
+      i = end < 0 ? src.length : end + 3;
+      continue;
+    }
+    if (src.startsWith("<?", lt) || src.startsWith("<!", lt)) {
+      const end = src.indexOf(">", lt);
+      i = end < 0 ? src.length : end + 1;
+      continue;
+    }
+    let j = lt + 1;
+    let quote = "";
+    while (j < src.length) {
+      const ch = src[j];
+      if (quote) {
+        if (ch === quote) quote = "";
+      } else if (ch === '"' || ch === "'") quote = ch;
+      else if (ch === ">") break;
+      j++;
+    }
+    const tag2 = src.slice(lt + 1, j).trim();
+    i = j + 1;
+    if (tag2.startsWith("/")) {
+      if (stack.length > 1) stack.pop();
+      continue;
+    }
+    const selfClose = tag2.endsWith("/");
+    const body = selfClose ? tag2.slice(0, -1) : tag2;
+    const m = /^(\S+)\s*([\s\S]*)$/.exec(body);
+    if (!m) continue;
+    const attrs2 = {};
+    for (const a of m[2].matchAll(/([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) attrs2[a[1]] = decodeEntities2(a[2] ?? a[3] ?? "");
+    const el = { name: m[1].replace(/^.*:/, ""), attrs: attrs2, children: [], text: "" };
+    top().children.push(el);
+    if (!selfClose) stack.push(el);
+  }
+  return root;
+}
+function childrenByName(el, name) {
+  return el.children.filter((c) => c.name === name);
+}
+function fromXmlTopic(el, lost = noLoss(), isRoot = false) {
+  const title = cleanTitle(childrenByName(el, "title")[0]?.text ?? "");
+  const notesEl = childrenByName(el, "notes")[0];
+  const plain2 = notesEl ? childrenByName(notesEl, "plain")[0]?.text.trim() : void 0;
+  const children = [];
+  const floats = [];
+  const callouts = [];
+  for (const ch of childrenByName(el, "children")) {
+    for (const topics of childrenByName(ch, "topics")) {
+      if (topics.attrs["type"] === "callout") {
+        for (const t3 of childrenByName(topics, "topic")) callouts.push(childrenByName(t3, "title")[0]?.text ?? "");
+        continue;
+      }
+      if (topics.attrs["type"] === "detached") {
+        if (!isRoot) {
+          lost.detached += childrenByName(topics, "topic").length;
+          continue;
+        }
+        for (const t3 of childrenByName(topics, "topic")) {
+          const pos = childrenByName(t3, "position")[0];
+          floats.push({ ...fromXmlTopic(t3, lost), float: floatPos(Number(pos?.attrs["svg:x"]), Number(pos?.attrs["svg:y"]), floats.length) });
+        }
+        continue;
+      }
+      if (topics.attrs["type"] !== "attached") continue;
+      for (const t3 of childrenByName(topics, "topic")) children.push(fromXmlTopic(t3, lost));
+    }
+  }
+  children.push(...floats);
+  const img = childrenByName(el, "img")[0];
+  const topic = {
+    id: el.attrs["id"],
+    title,
+    note: plain2 || void 0,
+    image: img ? imageOf(img.attrs["xhtml:src"] ?? img.attrs["src"], Number(img.attrs["svg:width"]), img.attrs["align"]) : void 0,
+    href: (el.attrs["xlink:href"] ?? el.attrs["href"])?.trim() || void 0,
+    folded: el.attrs["branch"] === "folded" || void 0,
+    callout: calloutText(callouts),
+    structure: el.attrs["structure-class"] || void 0,
+    children
+  };
+  for (const bs of childrenByName(el, "boundaries")) {
+    for (const b of childrenByName(bs, "boundary")) applyBoundary(topic, b.attrs["range"], childrenByName(b, "title")[0]?.text ?? "");
+  }
+  const summaryTopics = childrenByName(el, "children").flatMap((ch) => childrenByName(ch, "topics")).filter((ts) => ts.attrs["type"] === "summary").flatMap((ts) => childrenByName(ts, "topic"));
+  for (const s of childrenByName(el, "summaries")) {
+    for (const sm of childrenByName(s, "summary")) {
+      const st = summaryTopics.find((x) => x.attrs["id"] === sm.attrs["topic-ref"]);
+      const hasKids = !!st && childrenByName(st, "children").some((ch) => childrenByName(ch, "topics").some((ts) => childrenByName(ts, "topic").length));
+      applySummary(topic, sm.attrs["range"], st ? childrenByName(st, "title")[0]?.text ?? "" : "", st && hasKids ? fromXmlTopic(st, lost, false) : void 0);
+    }
+  }
+  return topic;
+}
+function parseContentXml(text) {
+  const root = parseXml(text);
+  const content = root.children.find((c) => c.name === "xmap-content") ?? root;
+  return childrenByName(content, "sheet").map((s, i) => {
+    const topic = childrenByName(s, "topic")[0];
+    if (!topic) return null;
+    const lost = noLoss();
+    const relationships = childrenByName(s, "relationships").flatMap((r3) => childrenByName(r3, "relationship")).map((r3) => ({ from: r3.attrs["end1"] ?? "", to: r3.attrs["end2"] ?? "", title: cleanTitle(childrenByName(r3, "title")[0]?.text ?? "") }));
+    const root2 = fromXmlTopic(topic, lost, true);
+    return withRelationships({ title: cleanTitle(childrenByName(s, "title")[0]?.text ?? "") || t("xmind.sheet", { n: i + 1 }), root: root2, lost }, relationships);
+  }).filter((s) => !!s);
+}
+async function parseXmind(buf) {
+  const entries = await readZip(buf);
+  const decoder = new TextDecoder();
+  const json = entries.get("content.json");
+  const xml = entries.get("content.xml");
+  const sheets = json ? parseContentJson(decoder.decode(json)) : xml ? parseContentXml(decoder.decode(xml)) : null;
+  if (!sheets) throw new Error(t("xmind.noContent"));
+  for (const sheet of sheets) {
+    attachImages(sheet, sheet.root, entries);
+    attachFiles(sheet, entries);
+  }
+  const comments = entries.get("comments.xml");
+  if (comments) {
+    const targets = [...decoder.decode(comments).matchAll(/<(?:\w+:)?comment\b[^>]*\bobject-id\s*=\s*"([^"]*)"/g)].map((m) => m[1]);
+    for (const sheet of sheets) {
+      const ids = /* @__PURE__ */ new Set();
+      collectIds(sheet.root, ids);
+      sheet.lost.comments += targets.filter((id) => ids.has(id)).length;
+    }
+  }
+  return sheets;
+}
+function attachImages(sheet, topic, entries) {
+  if (topic.image) {
+    const data = entries.get(topic.image.src);
+    if (data) (sheet.images ?? (sheet.images = /* @__PURE__ */ new Map())).set(topic.image.src, data);
+    else {
+      sheet.lost.images += 1;
+      topic.image = void 0;
+    }
+  }
+  for (const c of topic.children) attachImages(sheet, c, entries);
+}
+function eachTopic(t3, fn) {
+  fn(t3);
+  if (t3.summary?.topic) eachTopic(t3.summary.topic, fn);
+  for (const c of t3.children) eachTopic(c, fn);
+}
+function topicLinkId(href) {
+  if (!/^xmind:/i.test(href)) return void 0;
+  const m = /^xmind:#([^#/?]+)$/i.exec(href);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+function attachFiles(sheet, entries) {
+  const byId = /* @__PURE__ */ new Map();
+  eachTopic(sheet.root, (t3) => t3.id && byId.set(t3.id, t3));
+  const unlinkable = /* @__PURE__ */ new Set();
+  eachTopic(sheet.root, (t3) => (t3.href || t3.image || /[[\]|#^]/.test(t3.title)) && unlinkable.add(t3));
+  eachTopic(sheet.root, (t3) => {
+    if (!t3.href) return;
+    const path = packagePath(t3.href);
+    if (path) {
+      const data = entries.get(path);
+      if (data) (sheet.files ?? (sheet.files = /* @__PURE__ */ new Map())).set(path, data);
+      else {
+        sheet.lost.links += 1;
+        t3.href = void 0;
+      }
+      return;
+    }
+    const id = topicLinkId(t3.href);
+    if (id === void 0) return;
+    const to = id === null ? void 0 : byId.get(id);
+    if (!to || to === t3 || unlinkable.has(to)) {
+      sheet.lost.links += 1;
+      t3.href = void 0;
+    }
+  });
+}
+function sheetFiles(sheet) {
+  const names = /* @__PURE__ */ new Map();
+  eachTopic(sheet.root, (t3) => {
+    const path = t3.href ? packagePath(t3.href) : null;
+    if (path && !names.has(path)) names.set(path, xmindFileName(path, t3.title));
+  });
+  return [...sheet.files ?? []].map(([src, data]) => ({ src, name: names.get(src) ?? xmindFileName(src, ""), data }));
+}
+function xmindFileName(src, title) {
+  const base = src.split("/").pop() ?? "attachment";
+  const ext = /\.([A-Za-z0-9]{1,8})$/.exec(base)?.[1];
+  const clean = title.replace(/[\\/:*?"<>|#^[\]]+/g, " ").replace(/\s+/g, " ").trim();
+  if (!clean) return base;
+  return ext && !clean.toLowerCase().endsWith(`.${ext.toLowerCase()}`) ? `${clean}.${ext}` : clean;
+}
+var IMAGE_TYPES = {
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  gif: "image/gif",
+  webp: "image/webp",
+  svg: "image/svg+xml",
+  bmp: "image/bmp",
+  avif: "image/avif"
+};
+function imageMime(path) {
+  return IMAGE_TYPES[imageExt(path)] ?? "";
+}
+function imageExt(src) {
+  return /\.([a-z0-9]+)$/i.exec(src)?.[1].toLowerCase() ?? "png";
+}
+function sheetImageUrls(sheet) {
+  const urls = /* @__PURE__ */ new Map();
+  for (const [src, data] of sheet.images ?? []) {
+    urls.set(src, URL.createObjectURL(new Blob([data], { type: IMAGE_TYPES[imageExt(src)] ?? "application/octet-stream" })));
+  }
+  return {
+    link: (src) => urls.get(src) ?? null,
+    revoke: () => {
+      for (const u of urls.values()) URL.revokeObjectURL(u);
+      urls.clear();
+    }
+  };
+}
+function describeLost(lost) {
+  const items = ["detached", "relationships", "summaries", "comments", "images", "links"].filter((k) => lost[k] > 0).map((k) => t(`xmind.lost.${k}`, { n: lost[k] }));
+  return items.length ? t("xmind.lost", { items: items.join(t("xmind.lost.sep")) }) : "";
+}
+function withImage(title, image2, link2) {
+  if (!image2 || !link2) return title;
+  const img = `![[${link2}${image2.width ? `|${image2.width}` : ""}]]`;
+  if (!title) return img;
+  return image2.after ? `${title} ${img}` : `${img} ${title}`;
+}
+var mdLinkText = (s) => s.replace(/[\\[\]]/g, (c) => `\\${c}`);
+function mdDest(url) {
+  return /[\s()<>]/.test(url) ? `<${url.replace(/</g, "%3C").replace(/>/g, "%3E")}>` : url;
+}
+var wikiAlias = (s) => s.replace(/[[\]|]/g, " ").replace(/\s+/g, " ").trim();
+function withLink(title, href, fileLink) {
+  if (!href || /^xmind:/i.test(href)) return title;
+  const path = packagePath(href);
+  if (path) {
+    const link2 = fileLink?.(path);
+    if (!link2) return title;
+    const alias = wikiAlias(title);
+    return alias && alias !== link2 ? `[[${link2}|${alias}]]` : `[[${link2}]]`;
+  }
+  return `[${mdLinkText(title || href)}](${mdDest(href)})`;
+}
+function xmindSheetToDoc(sheet, style = {}, imageLink, fileLink) {
+  const st = { ...DEFAULT_STYLE, ...style };
+  const maxHeading2 = Math.min(maxHeading(), Math.max(1, st.maxHeadingLevel));
+  const byId = /* @__PURE__ */ new Map();
+  const topicLinks = [];
+  const rootStructure = xmindRootStructure(sheet.root.structure);
+  const layoutOf = (t3, inner2, axis2, float) => {
+    const own = xmindBranchLayout(t3.structure, float);
+    if (!own || axis2 && !float) return void 0;
+    const same = own === inner2 || own === "fishbone" && isFishbone(inner2);
+    if (!float && own === "logic-left" && (inner2 === "logic-right" || inner2 === "mindmap" || inner2 === "tree-right")) return void 0;
+    if (!float && own === "org-up" && inner2 === "org-down") return void 0;
+    if (!float && inner2 === "org-up" && (own === "org-down" || own === "tree-right" || own.startsWith("timeline-v"))) return void 0;
+    return same ? void 0 : own;
+  };
+  const below = (s) => isTimelineH(s) || isFishbone(s) ? "tree-right" : isTimeline(s) ? "logic-right" : s === "mindmap" ? "logic-right" : s;
+  const axisOf = (s) => isTimeline(s) || isFishbone(s);
+  const build5 = (t3, parent, depth, inner2 = rootStructure ?? "logic-right", axis2 = false) => {
+    const asHeading = depth + 1 <= maxHeading2;
+    const isFloat = !!(parent && !parent.parent && t3.float);
+    const ctx = isFloat ? inner2 === "org-down" || inner2 === "org-up" || inner2 === "tree-right" || inner2 === "logic-left" ? inner2 : "logic-right" : inner2;
+    const layout = parent ? layoutOf(t3, ctx, axis2, isFloat) : void 0;
+    const node = createNode({
+      parent,
+      text: withImage(withLink(t3.title, t3.href, fileLink), t3.image, t3.image && imageLink ? imageLink(t3.image.src) : null),
+      note: t3.note ?? "",
+      // 图片在文字左右（XMind 的 left / right）：有文字时才排得开
+      imgSide: t3.image?.side && t3.title && imageLink ? true : void 0,
+      color: t3.color,
+      folded: !!t3.folded,
+      box: t3.box && { ...t3.box },
+      // 概要主题和括住的兄弟同一层：父节点、层级都跟起始节点一样
+      summary: t3.summary && (t3.summary.topic ? { span: t3.summary.span, text: "", topic: build5(t3.summary.topic, parent, depth) } : { span: t3.summary.span, text: t3.summary.text }),
+      float: parent && !parent.parent && t3.float ? { ...t3.float } : void 0,
+      callout: t3.callout,
+      layout,
+      kind: asHeading ? "heading" : "list",
+      level: asHeading ? depth + 1 : 0
+    });
+    if (t3.id) byId.set(t3.id, node);
+    const target = t3.href ? topicLinkId(t3.href) : void 0;
+    if (target) topicLinks.push({ node, id: target, title: t3.title });
+    const mine = !parent ? rootStructure ?? "logic-right" : layout ? layout === "fishbone" ? "fishbone-left" : layout : void 0;
+    const kidsInner = mine ?? (axis2 ? below(inner2) : ctx);
+    const kidsAxis = !!mine && axisOf(mine);
+    node.children = t3.children.map((c) => build5(c, node, depth + 1, kidsInner, kidsAxis));
+    return node;
+  };
+  const root = build5(sheet.root, null, 0);
+  if (!root.text) root.text = sheet.title;
+  let k = 0;
+  for (const l of topicLinks) {
+    const to = byId.get(l.id);
+    if (!to || to === l.node) continue;
+    let ref;
+    if (to.kind === "heading") ref = `#${to.text.trim()}`;
+    else ref = `#^${to.blockId ?? (to.blockId = `xm${++k}`)}`;
+    const alias = wikiAlias(l.title);
+    const link2 = alias ? `[[${ref}|${alias}]]` : `[[${ref}]]`;
+    if (l.title) l.node.text = l.node.text.replace(l.title, () => link2);
+    else l.node.text = l.node.text ? `${l.node.text} ${link2}` : link2;
+  }
+  let n = 0;
+  for (const r3 of sheet.relationships ?? []) {
+    const from = byId.get(r3.from);
+    const to = byId.get(r3.to);
+    if (!from || !to) continue;
+    to.anchor ?? (to.anchor = `r${++n}`);
+    (from.rels ?? (from.rels = [])).push({ to: to.anchor, label: r3.title.replace(/["%]/g, "").trim() });
+  }
+  const fm = rootStructure ? `---
+mindmap: true
+mindmap-structure: ${rootStructure}
+---` : "---\nmindmap: true\n---";
+  return { root, frontmatter: fm, preamble: "", rootFromHeading: true, style: st };
+}
+function xmindSheetToMarkdown(sheet, style = {}, imageLink, fileLink) {
+  return serializeMarkdown(xmindSheetToDoc(sheet, style, imageLink, fileLink));
+}
+
+// src/xmind-images.ts
+function sniff(d) {
+  if (d[0] === 137 && d[1] === 80 && d[2] === 78 && d[3] === 71) return "png";
+  if (d[0] === 255 && d[1] === 216 && d[2] === 255) return "jpg";
+  if (d[0] === 71 && d[1] === 73 && d[2] === 70) return "gif";
+  return null;
+}
+async function readImage(app, link2, sourcePath) {
+  if (/^https?:/i.test(link2)) {
+    const res = await (0, import_obsidian14.requestUrl)({ url: link2, method: "GET", throw: false });
+    if (res.status >= 400) return null;
+    const type = Object.entries(res.headers).find(([k]) => k.toLowerCase() === "content-type")?.[1] ?? "";
+    return { data: res.arrayBuffer, mime: type.split(";")[0].trim() || imageMime(new URL(link2).pathname) };
+  }
+  if (/^(data|blob|app):/i.test(link2)) {
+    const res = await fetch(link2);
+    return { data: await res.arrayBuffer(), mime: res.headers.get("content-type")?.split(";")[0] ?? "" };
+  }
+  const file = app.metadataCache.getFirstLinkpathDest(link2.split("#")[0], sourcePath);
+  return file ? { data: await app.vault.readBinary(file), mime: imageMime(file.path) } : null;
+}
+function decode(data, mime) {
+  return new Promise((resolve2) => {
+    const url = URL.createObjectURL(new Blob([data], mime ? { type: mime } : void 0));
+    const img = new Image();
+    const done = () => URL.revokeObjectURL(url);
+    img.onload = () => resolve2({ img, done });
+    img.onerror = () => {
+      done();
+      resolve2(null);
+    };
+    img.src = url;
+  });
+}
+async function loadXmindImage(app, link2, sourcePath) {
+  const got = await readImage(app, link2, sourcePath);
+  if (!got) return null;
+  const bytes = new Uint8Array(got.data);
+  const kind = sniff(bytes);
+  const pic = await decode(got.data, kind ? `image/${kind === "jpg" ? "jpeg" : kind}` : got.mime);
+  if (!pic) return null;
+  try {
+    const { img } = pic;
+    const width2 = img.naturalWidth;
+    const height = img.naturalHeight;
+    if (!width2 || !height) return null;
+    if (kind) return { data: bytes, ext: kind, width: width2, height };
+    const k = /svg/i.test(got.mime) ? Math.min(2, 4096 / Math.max(width2, height)) : 1;
+    const c = createEl("canvas");
+    c.width = Math.max(1, Math.round(width2 * k));
+    c.height = Math.max(1, Math.round(height * k));
+    c.getContext("2d")?.drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise((r3) => c.toBlob(r3, "image/png"));
+    return blob ? { data: new Uint8Array(await blob.arrayBuffer()), ext: "png", width: width2, height } : null;
+  } finally {
+    pic.done();
+  }
+}
+
+// src/export-save.ts
+var import_obsidian15 = require("obsidian");
 var EXPORT_LOCATIONS = ["ask", "attachment", "note", "folder"];
 var nodeRequire = () => window.require ?? null;
 async function vaultPath(app, file, ext, target) {
   const base = file.basename;
   if (target.location === "attachment" || target.location === "ask") return app.fileManager.getAvailablePathForAttachment(`${base}.${ext}`, file.path);
-  const dir = target.location === "note" ? file.parent?.path ?? "/" : (0, import_obsidian14.normalizePath)(target.folder.trim() || "/");
+  const dir = target.location === "note" ? file.parent?.path ?? "/" : (0, import_obsidian15.normalizePath)(target.folder.trim() || "/");
   if (dir !== "/" && !app.vault.getAbstractFileByPath(dir)) await app.vault.createFolder(dir);
   return freePath(app, dir === "/" ? base : `${dir}/${base}`, ext);
 }
 function freePath(app, stem, ext) {
-  let path = (0, import_obsidian14.normalizePath)(`${stem}.${ext}`);
-  for (let n = 1; app.vault.getAbstractFileByPath(path); n++) path = (0, import_obsidian14.normalizePath)(`${stem} ${n}.${ext}`);
+  let path = (0, import_obsidian15.normalizePath)(`${stem}.${ext}`);
+  for (let n = 1; app.vault.getAbstractFileByPath(path); n++) path = (0, import_obsidian15.normalizePath)(`${stem} ${n}.${ext}`);
   return path;
 }
 async function writeVault(app, path, data) {
@@ -41753,7 +43859,7 @@ async function saveWithDialog(name, ext, data) {
   const remote = electron.remote ?? req("@electron/remote");
   const res = await remote.dialog.showSaveDialog({
     defaultPath: `${name}.${ext}`,
-    filters: [{ name: ext.toUpperCase(), extensions: [ext] }],
+    filters: [{ name: ext === "xmind" ? "XMind" : ext.toUpperCase(), extensions: [ext] }],
     properties: ["showOverwriteConfirmation", "createDirectory"]
   });
   if (res.canceled || !res.filePath) return null;
@@ -41764,7 +43870,7 @@ async function saveWithDialog(name, ext, data) {
 }
 async function shareOnMobile(app, name, ext, data, tmpDir) {
   const adapter = app.vault.adapter;
-  const dir = (0, import_obsidian14.normalizePath)(tmpDir);
+  const dir = (0, import_obsidian15.normalizePath)(tmpDir);
   await clearExportTmp(app, dir);
   if (!await adapter.exists(dir)) await adapter.mkdir(dir);
   const path = `${dir}/${name.replace(/[\\/:*?"<>|#^[\]]/g, "_")}.${ext}`;
@@ -41776,7 +43882,7 @@ async function shareOnMobile(app, name, ext, data, tmpDir) {
 }
 async function clearExportTmp(app, tmpDir) {
   const adapter = app.vault.adapter;
-  const dir = (0, import_obsidian14.normalizePath)(tmpDir);
+  const dir = (0, import_obsidian15.normalizePath)(tmpDir);
   try {
     if (!await adapter.exists(dir)) return;
     const { files } = await adapter.list(dir);
@@ -41786,7 +43892,7 @@ async function clearExportTmp(app, tmpDir) {
 }
 async function saveExport(app, file, ext, data, target) {
   if (target.location === "ask") {
-    if (import_obsidian14.Platform.isMobileApp) {
+    if (import_obsidian15.Platform.isMobileApp) {
       await shareOnMobile(app, file.basename, ext, data, target.tmpDir);
       return { path: null };
     }
@@ -41802,7 +43908,7 @@ var mobilePrinter = () => {
   return p && typeof p.printToPdf === "function" ? p : null;
 };
 function canExportPdf() {
-  return import_obsidian14.Platform.isDesktopApp || import_obsidian14.Platform.isMobileApp && !!mobilePrinter();
+  return import_obsidian15.Platform.isDesktopApp || import_obsidian15.Platform.isMobileApp && !!mobilePrinter();
 }
 async function printMobilePdf(html, title, landscape) {
   const p = mobilePrinter();
@@ -41811,7 +43917,7 @@ async function printMobilePdf(html, title, landscape) {
 }
 
 // src/review/service.ts
-var import_obsidian15 = require("obsidian");
+var import_obsidian16 = require("obsidian");
 
 // src/review/core/store.ts
 var MAX_LOG = 1e5;
@@ -42097,7 +44203,7 @@ var ReviewService = class {
     /** 笔记路径 → 它用过的牌组 id（移出复习后再加回来，沿用原来的排期） */
     this.byPath = /* @__PURE__ */ new Map();
     const adapter = host.app.vault.adapter;
-    const dir = (0, import_obsidian15.normalizePath)(`${host.dir}/review`);
+    const dir = (0, import_obsidian16.normalizePath)(`${host.dir}/review`);
     this.store = new ReviewStore({
       read: async (name) => {
         const p = `${dir}/${name}`;
@@ -42302,12 +44408,20 @@ ${REVIEW_KEY}: ${typeof v === "string" ? v : String(v)}
 }
 
 // src/outline.ts
-var import_obsidian16 = require("obsidian");
+var import_obsidian17 = require("obsidian");
 var OutlinePanel = class {
   constructor(container, canvas, onClose, fold = { sync: () => true, setSync: () => {
   }, folded: /* @__PURE__ */ new Set() }) {
     this.canvas = canvas;
     this.fold = fold;
+    this.tabButtons = /* @__PURE__ */ new Map();
+    this.sideButton = null;
+    /** 搜索框里的字（小写、去掉首尾空格），空串是没在搜 */
+    this.query = "";
+    /** 大纲页搜索时要显示的节点：命中的和它们的上级 */
+    this.keep = null;
+    /** 备注页的行，按节点编号留着复用：编辑完点另一条时，按下鼠标就会存备注、重新画列表，行换掉了这一下点击就丢了 */
+    this.noteRows = /* @__PURE__ */ new Map();
     this.rows = /* @__PURE__ */ new Map();
     this.editing = null;
     this.disposers = [];
@@ -42317,29 +44431,59 @@ var OutlinePanel = class {
     this.el.tabIndex = 0;
     const header = createDiv();
     header.className = "mm-outline-header";
-    const title = createSpan();
-    title.textContent = t("outline.title");
+    this.tab = fold.tab ?? "outline";
+    const tabs = createDiv({ cls: "mm-outline-tabs" });
+    for (const id of ["outline", "notes"]) {
+      const b = tabs.createEl("button", { cls: "mm-outline-tab", text: t(id === "outline" ? "outline.title" : "outline.notes") });
+      b.type = "button";
+      b.dataset.tab = id;
+      b.addEventListener("click", () => this.setTab(id));
+      this.tabButtons.set(id, b);
+    }
     const close = createEl("button");
     close.type = "button";
     close.className = "mm-tool mm-outline-close";
     canvas.tipFor(close, t("outline.close"), "left");
-    (0, import_obsidian16.setIcon)(close, "x");
+    (0, import_obsidian17.setIcon)(close, "x");
     close.addEventListener("click", onClose);
     const levels = createEl("button");
     levels.type = "button";
     levels.className = "mm-tool mm-outline-levels";
     canvas.tipFor(levels, t("outline.levels"), "left");
-    (0, import_obsidian16.setIcon)(levels, "list-tree");
+    (0, import_obsidian17.setIcon)(levels, "list-tree");
     levels.addEventListener("click", (ev) => {
       ev.stopPropagation();
       this.openLevelMenu(ev);
     });
     const tools = createDiv({ cls: "mm-outline-tools" });
-    tools.append(levels, close);
-    header.append(title, tools);
+    tools.append(levels);
+    if (fold.switchSide) {
+      const side = tools.createEl("button", { cls: "mm-tool mm-outline-side" });
+      side.type = "button";
+      side.addEventListener("click", () => fold.switchSide?.());
+      this.sideButton = side;
+    }
+    tools.append(close);
+    header.append(tabs, tools);
+    const searchBox = createDiv({ cls: "mm-outline-search" });
+    (0, import_obsidian17.setIcon)(searchBox.createSpan({ cls: "mm-outline-search-icon" }), "search");
+    this.search = searchBox.createEl("input", { type: "text" });
+    this.search.spellcheck = false;
+    const clear = searchBox.createEl("button", { cls: "mm-outline-search-clear" });
+    clear.type = "button";
+    (0, import_obsidian17.setIcon)(clear, "x");
+    canvas.tipFor(clear, t("outline.clearSearch"), "left");
+    clear.addEventListener("click", () => {
+      this.clearSearch();
+      this.search.focus();
+    });
+    this.search.addEventListener("input", () => this.setQuery(this.search.value));
     this.list = createDiv();
     this.list.className = "mm-outline-list";
-    this.el.append(header, this.list);
+    this.notesList = createDiv({ cls: "mm-outline-notes" });
+    this.el.append(header, searchBox, this.list, this.notesList);
+    this.syncSide();
+    this.syncTab();
     const onKey = (ev) => this.onKeyDown(ev);
     this.el.addEventListener("keydown", onKey);
     this.disposers.push(() => this.el.removeEventListener("keydown", onKey));
@@ -42350,16 +44494,163 @@ var OutlinePanel = class {
     this.editing = null;
     for (const d of this.disposers) d();
     this.el.replaceChildren();
-    this.el.classList.remove("mm-outline");
+    this.el.classList.remove("mm-outline", "is-notes", "is-searching");
+    this.el.win.cancelAnimationFrame(this.tipFrame);
+    this.el.style.removeProperty("--mm-ol-inset");
   }
-  /** 按当前树重建所有行；折叠的子树不显示 */
+  /** 换边按钮：图标和提示写的是点了会到哪边 */
+  syncSide() {
+    const b = this.sideButton;
+    if (!b) return;
+    const right = this.onRight();
+    (0, import_obsidian17.setIcon)(b, right ? "panel-left" : "panel-right");
+    this.canvas.tipFor(b, t(right ? "outline.toLeft" : "outline.toRight"), "left");
+    this.updateTips();
+  }
+  onRight() {
+    return this.fold.side?.() === "right";
+  }
+  setTab(tab) {
+    if (tab === this.tab) return;
+    this.commitRename();
+    this.tab = tab;
+    this.fold.onTab?.(tab);
+    this.syncTab();
+    this.refresh();
+    this.syncSelection(this.canvas.getPrimary());
+  }
+  syncTab() {
+    for (const [id, b] of this.tabButtons) {
+      b.classList.toggle("is-active", id === this.tab);
+      b.setAttribute("aria-pressed", String(id === this.tab));
+    }
+    this.el.classList.toggle("is-notes", this.tab === "notes");
+    this.search.placeholder = t(this.tab === "notes" ? "outline.searchNotes" : "outline.search");
+  }
+  setQuery(value) {
+    this.commitRename();
+    const q = value.trim().toLowerCase();
+    this.el.classList.toggle("is-searching", !!value);
+    if (q === this.query) return;
+    this.query = q;
+    this.refresh();
+    this.shownList().scrollTop = 0;
+  }
+  clearSearch() {
+    if (!this.search.value) return;
+    this.search.value = "";
+    this.setQuery("");
+    this.syncSelection(this.canvas.getPrimary());
+  }
+  shownList() {
+    return this.tab === "notes" ? this.notesList : this.list;
+  }
+  /** 重画正在看的那一页 */
   refresh() {
+    if (this.tab === "notes") this.refreshNotes();
+    else this.refreshOutline();
+  }
+  /** 定位到节点：收在折叠分支里就先展开上级，选中，挪进视野 */
+  locate(node) {
+    this.canvas.unfoldAncestors(node);
+    this.canvas.select(node);
+    this.canvas.revealFromOutline(node, this.fold.edge?.() ?? false);
+  }
+  /** 有备注的节点，顺序和大纲一样；搜索时只留名字或备注里有这些字的 */
+  notedNodes() {
+    const doc = this.canvas.getDoc();
+    const out = [];
+    if (!doc) return out;
+    const visit = (n) => {
+      const text = this.canvas.noteText(n);
+      if (text && (!this.query || text.toLowerCase().includes(this.query) || plainText(n.text).toLowerCase().includes(this.query))) out.push({ node: n, text });
+      for (const c of withTopics(n.children)) visit(c);
+    };
+    visit(doc.root);
+    return out;
+  }
+  refreshNotes() {
+    const list = this.notedNodes();
+    const primary = this.canvas.getPrimary();
+    const seen = /* @__PURE__ */ new Set();
+    this.notesList.querySelector(".mm-outline-empty")?.remove();
+    let at = this.notesList.firstElementChild;
+    for (const { node, text } of list) {
+      seen.add(node.id);
+      let row = this.noteRows.get(node.id);
+      if (!row) {
+        row = this.createNoteRow(node);
+        this.noteRows.set(node.id, row);
+      }
+      row.node = node;
+      const key = `${this.query}
+${numberLabel(node) ?? ""}
+${node.text}
+${text}`;
+      if (row.key !== key) {
+        row.key = key;
+        this.fillNoteRow(row, node, text);
+      }
+      row.el.classList.toggle("is-selected", node === primary);
+      if (row.el === at) at = at.nextElementSibling;
+      else this.notesList.insertBefore(row.el, at);
+    }
+    for (const [id, row] of this.noteRows) {
+      if (seen.has(id)) continue;
+      row.el.remove();
+      this.noteRows.delete(id);
+    }
+    if (!list.length) this.notesList.createDiv({ cls: "mm-outline-empty", text: t(this.query ? "outline.noMatch" : "outline.noNotes") });
+    this.updateTips();
+  }
+  createNoteRow(node) {
+    const el = createDiv({ cls: "mm-outline-note-row" });
+    el.dataset.id = node.id;
+    const row = { el, title: el.createDiv({ cls: "mm-outline-note-title" }), body: el.createDiv({ cls: "mm-outline-note-text" }), key: "", node };
+    el.addEventListener("click", () => {
+      this.locate(row.node);
+      this.el.focus({ preventScroll: true });
+    });
+    el.addEventListener("dblclick", (ev) => {
+      ev.preventDefault();
+      this.canvas.openNote(row.node);
+    });
+    return row;
+  }
+  fillNoteRow(row, node, text) {
+    const name = plainText(node.text).replace(/\s+/g, " ").trim();
+    row.title.replaceChildren();
+    if (!this.mark(row.title, name)) {
+      if (name) this.canvas.renderOutlineText(row.title, node.text);
+      else row.title.textContent = node.depth === 0 ? t("canvas.centralTopic") : node.table ? tableLabel(node.note) : t("canvas.searchEmptyNode");
+    }
+    const num2 = numberLabel(node);
+    if (num2) row.title.prepend(createSpan({ cls: "mm-num", text: `${num2} ` }));
+    const flat = text.replace(/\s+/g, " ").trim();
+    const hit = this.query ? flat.toLowerCase().indexOf(this.query) : -1;
+    const from = hit > 20 ? hit - 12 : 0;
+    const part = (from ? "\u2026" : "") + flat.slice(from, from + 300);
+    row.body.replaceChildren();
+    if (!this.mark(row.body, part)) row.body.textContent = part;
+  }
+  /** 把命中的字标出来放进 host；没在搜、这段里没有就不动，返回 false */
+  mark(host, text) {
+    const i = this.query ? text.toLowerCase().indexOf(this.query) : -1;
+    if (i < 0) return false;
+    host.append(text.slice(0, i));
+    host.createEl("mark", { text: text.slice(i, i + this.query.length) });
+    host.append(text.slice(i + this.query.length));
+    return true;
+  }
+  /** 按当前树重建所有行；折叠的子树不显示，搜索时只留命中的和它们的上级 */
+  refreshOutline() {
     const doc = this.canvas.getDoc();
     if (!doc) return;
     if (this.editing) return;
     const scroll = this.list.scrollTop;
     this.list.replaceChildren();
     this.rows.clear();
+    this.keep = this.query ? this.matching(doc.root) : null;
     const primary = this.canvas.getPrimary();
     const branchOf = /* @__PURE__ */ new Map();
     doc.root.children.forEach((c, i) => walkMap(c, (n) => branchOf.set(n.id, i % BRANCH_COLOR_COUNT)));
@@ -42380,14 +44671,15 @@ var OutlinePanel = class {
       if (node === primary) row.classList.add("is-selected");
       if (isSummaryTopic(node)) row.classList.add("is-summary-topic");
       const chevron = createSpan();
-      chevron.className = "mm-outline-chevron" + (node.children.length ? "" : " is-leaf") + (this.isFolded(node) ? " is-folded" : "");
-      if (node.children.length) (0, import_obsidian16.setIcon)(chevron, "chevron-right");
+      const canFold = node.children.length > 0 && !this.keep;
+      chevron.className = "mm-outline-chevron" + (canFold ? "" : " is-leaf") + (this.isFolded(node) ? " is-folded" : "");
+      if (canFold) (0, import_obsidian17.setIcon)(chevron, "chevron-right");
       chevron.addEventListener("click", (ev) => {
         ev.stopPropagation();
         this.toggle(node);
       });
       row.append(chevron);
-      if (node.color) {
+      if (node.color && node.color !== NO_FILL) {
         const dot = createSpan();
         dot.className = "mm-outline-dot";
         dot.dataset.color = node.color;
@@ -42396,8 +44688,12 @@ var OutlinePanel = class {
       }
       const text = createSpan();
       text.className = "mm-outline-text";
-      if (plainText(node.text)) this.canvas.renderOutlineText(text, node.text);
-      else if (node.depth === 0) text.textContent = t("canvas.centralTopic");
+      if (plainText(node.text)) {
+        if (!this.mark(text, plainText(node.text))) {
+          this.canvas.renderOutlineText(text, node.text);
+          if (this.keep) row.classList.add("is-context");
+        }
+      } else if (node.depth === 0) text.textContent = t("canvas.centralTopic");
       else if (node.table) {
         text.classList.add("is-placeholder");
         text.textContent = tableLabel(node.note);
@@ -42408,13 +44704,11 @@ var OutlinePanel = class {
       if (node.note && !(node.table && onlyTable(node.note))) {
         const n = createSpan();
         n.className = "mm-outline-note";
-        (0, import_obsidian16.setIcon)(n, "sticky-note");
+        (0, import_obsidian17.setIcon)(n, "sticky-note");
         row.append(n);
       }
       row.addEventListener("click", () => {
-        this.canvas.unfoldAncestors(node);
-        this.canvas.select(node);
-        this.canvas.revealFromOutline(node, this.fold.edge?.() ?? false);
+        this.locate(node);
         this.el.focus({ preventScroll: true });
       });
       row.addEventListener("dblclick", (ev) => {
@@ -42423,23 +44717,37 @@ var OutlinePanel = class {
       });
       this.list.append(row);
       this.rows.set(node.id, row);
-      for (const c of withTopics(this.shownChildren(node))) visit(c);
+      for (const c of this.shownKids(node)) visit(c);
     };
-    visit(doc.root);
+    if (!this.keep || this.keep.size) visit(doc.root);
+    else this.list.createDiv({ cls: "mm-outline-empty", text: t("outline.noMatch") });
     this.list.scrollTop = scroll;
     this.updateTips();
+  }
+  /** 文字里有搜索词的节点，连同它们的上级 */
+  matching(root) {
+    const out = /* @__PURE__ */ new Set();
+    const visit = (n) => {
+      let hit = plainText(n.text).toLowerCase().includes(this.query);
+      for (const c of withTopics(n.children)) if (visit(c)) hit = true;
+      if (hit) out.add(n.id);
+      return hit;
+    };
+    visit(root);
+    return out;
   }
   /** 被省略号截断的行：鼠标停上去显示全文（宽度变了要重算，拖大纲宽度时调用） */
   updateTips() {
     const win = this.el.win ?? window;
     win.cancelAnimationFrame(this.tipFrame);
     this.tipFrame = win.requestAnimationFrame(() => {
+      this.el.style.setProperty("--mm-ol-inset", `${Math.round(this.canvas.coverOver(this.el))}px`);
       for (const row of this.rows.values()) {
         const text = row.querySelector(".mm-outline-text");
         if (!text) continue;
         const cut = text.scrollWidth > text.clientWidth + 1;
         const full = cut ? (text.textContent ?? "").trim() : "";
-        if (full) (0, import_obsidian16.setTooltip)(row, full, { placement: "right" });
+        if (full) (0, import_obsidian17.setTooltip)(row, full, { placement: this.onRight() ? "left" : "right" });
         else if (row.hasAttribute("aria-label")) {
           row.removeAttribute("aria-label");
           row.removeAttribute("data-tooltip-position");
@@ -42453,7 +44761,13 @@ var OutlinePanel = class {
   shownChildren(node) {
     return this.isFolded(node) ? [] : node.children;
   }
+  /** 列在这一行下面的行 */
+  shownKids(node) {
+    const keep = this.keep;
+    return keep ? withTopics(node.children).filter((c) => keep.has(c.id)) : withTopics(this.shownChildren(node));
+  }
   toggle(node) {
+    if (this.keep) return;
     if (this.fold.sync()) {
       this.canvas.toggleFold(node);
       return;
@@ -42476,7 +44790,7 @@ var OutlinePanel = class {
     this.refresh();
   }
   openLevelMenu(ev) {
-    const menu = new import_obsidian16.Menu();
+    const menu = new import_obsidian17.Menu();
     menu.addItem((i) => i.setTitle(t("canvas.expandAll")).onClick(() => this.setLevel(null)));
     menu.addItem((i) => i.setTitle(t("canvas.mainTopicsOnly")).onClick(() => this.setLevel(1)));
     menu.addItem((i) => i.setTitle(t("canvas.showToLevel", { n: 2 })).onClick(() => this.setLevel(2)));
@@ -42491,6 +44805,11 @@ var OutlinePanel = class {
     menu.showAtMouseEvent(ev);
   }
   syncSelection(primary) {
+    if (this.tab === "notes") {
+      for (const row2 of this.noteRows.values()) row2.el.classList.toggle("is-selected", row2.node === primary);
+      if (primary) this.noteRows.get(primary.id)?.el.scrollIntoView({ block: "nearest" });
+      return;
+    }
     for (const row2 of this.rows.values()) row2.classList.remove("is-selected");
     if (!primary) return;
     let shown = primary;
@@ -42501,18 +44820,44 @@ var OutlinePanel = class {
     row.classList.add("is-selected");
     row.scrollIntoView({ block: "nearest" });
   }
+  /** 正在看的那一页从上到下列着的节点，↑↓ 按它走 */
   visibleNodes() {
     const doc = this.canvas.getDoc();
-    if (!doc) return [];
+    if (!doc || this.keep && !this.keep.size) return [];
+    if (this.tab === "notes") return this.notedNodes().map((x) => x.node);
     const out = [];
     const visit = (n) => {
       out.push(n);
-      for (const c of withTopics(this.shownChildren(n))) visit(c);
+      for (const c of this.shownKids(n)) visit(c);
     };
     visit(doc.root);
     return out;
   }
+  /** 搜索框里的按键：↓ / 回车到列表里的第一项，Esc 清掉搜索（没有字时回到列表）；其余是打字，不能当成节点的快捷键 */
+  onSearchKey(ev) {
+    ev.stopPropagation();
+    if (ev.isComposing || ev.keyCode === 229) return;
+    if (ev.key === "Escape") {
+      ev.preventDefault();
+      if (this.search.value) this.clearSearch();
+      else this.el.focus({ preventScroll: true });
+      return;
+    }
+    if (ev.key !== "Enter" && ev.key !== "ArrowDown") return;
+    ev.preventDefault();
+    const q = this.query;
+    const list = this.visibleNodes();
+    const first = this.tab === "outline" && q ? list.find((n) => plainText(n.text).toLowerCase().includes(q)) : list[0];
+    if (!first) return;
+    this.locate(first);
+    this.el.focus({ preventScroll: true });
+  }
   onKeyDown(ev) {
+    if (ev.target === this.search) {
+      this.onSearchKey(ev);
+      return;
+    }
+    if (ev.target.closest?.("button") && (ev.key === " " || ev.key === "Enter" || ev.key === "Tab")) return;
     if (this.editing) {
       if (ev.isComposing || ev.keyCode === 229) {
         ev.stopPropagation();
@@ -42534,10 +44879,27 @@ var OutlinePanel = class {
       ev.stopPropagation();
       return;
     }
+    if ((ev.metaKey || ev.ctrlKey) && !ev.altKey && ev.key.toLowerCase() === "z") {
+      ev.preventDefault();
+      ev.stopPropagation();
+      this.canvas.undo(ev.shiftKey);
+      return;
+    }
     const node = this.canvas.getPrimary();
     const list = this.visibleNodes();
     const idx = node ? list.indexOf(node) : -1;
     const alt = ev.altKey;
+    if (this.tab === "notes") {
+      if ((ev.key === "ArrowUp" || ev.key === "ArrowDown") && !alt) {
+        ev.preventDefault();
+        const next = list[ev.key === "ArrowUp" ? Math.max(0, idx - 1) : Math.min(list.length - 1, idx + 1)];
+        if (next) this.locate(next);
+      } else if ((ev.key === "Enter" || ev.key === "F2") && node && idx >= 0) {
+        ev.preventDefault();
+        this.canvas.openNote(node);
+      }
+      return;
+    }
     switch (ev.key) {
       case "ArrowUp":
       case "ArrowDown": {
@@ -42562,6 +44924,7 @@ var OutlinePanel = class {
       case "Enter": {
         ev.preventDefault();
         if (!node) return;
+        this.clearSearch();
         const created = node.parent ? this.canvas.insertSibling(node) : this.canvas.insertChild(node);
         if (created) this.startRename(created, true);
         return;
@@ -42604,12 +44967,12 @@ var OutlinePanel = class {
         return ev.defaultPrevented;
       },
       onBlur: () => {
-        if (this.editing?.editor === editor) this.commitRename();
+        if (this.editing?.editor === editor) this.commitRename(false, false);
       }
     });
     this.editing = { node, editor, isNew };
   }
-  commitRename(cancel = false) {
+  commitRename(cancel = false, refocus = true) {
     const e = this.editing;
     if (!e) return;
     this.editing = null;
@@ -42617,12 +44980,12 @@ var OutlinePanel = class {
     e.editor.destroy();
     if (cancel ? e.isNew : raw === "" && e.isNew) {
       this.canvas.deleteNode(e.node);
-      this.el.focus({ preventScroll: true });
+      if (refocus) this.el.focus({ preventScroll: true });
       return;
     }
     if (!cancel && raw !== e.node.text) this.canvas.renameNode(e.node, raw);
     else this.refresh();
-    this.el.focus({ preventScroll: true });
+    if (refocus) this.el.focus({ preventScroll: true });
   }
 };
 function tableLabel(note) {
@@ -42668,7 +45031,7 @@ function foldedSignature(doc) {
 }
 var OUTLINE_DEFAULT_WIDTH = 260;
 var OUTLINE_MIN_WIDTH = 180;
-var MindMapView = class extends import_obsidian17.TextFileView {
+var MindMapView = class extends import_obsidian18.TextFileView {
   constructor(leaf, plugin) {
     super(leaf);
     this.plugin = plugin;
@@ -42678,6 +45041,7 @@ var MindMapView = class extends import_obsidian17.TextFileView {
     this.outline = null;
     /** 大纲自己的折叠状态（#49），关掉再开面板还在 */
     this.outlineFolded = /* @__PURE__ */ new Set();
+    this.outlineTab = "outline";
     this.outlineHost = null;
     this.history = new History();
     this.doc = null;
@@ -42730,7 +45094,7 @@ var MindMapView = class extends import_obsidian17.TextFileView {
     this.titleInput = null;
     this.isPlaintext = false;
     this.guardLoads();
-    this.scope = new import_obsidian17.Scope(this.app.scope);
+    this.scope = new import_obsidian18.Scope(this.app.scope);
     this.scope.register(["Mod"], "f", () => {
       this.canvas?.openSearch();
       return false;
@@ -42823,11 +45187,22 @@ var MindMapView = class extends import_obsidian17.TextFileView {
         void this.plugin.saveSettings();
       },
       folded: this.outlineFolded,
-      edge: () => this.plugin.settings.outlineReveal === "edge"
+      edge: () => this.plugin.settings.outlineReveal === "edge",
+      side: () => this.plugin.settings.outlineSide,
+      switchSide: () => this.plugin.setOutlineSide(this.plugin.settings.outlineSide === "right" ? "left" : "right"),
+      tab: this.outlineTab,
+      onTab: (tab) => this.outlineTab = tab
     });
     this.contentEl.addClass("has-outline");
+    this.syncOutlineSide();
     this.outlineHost.setCssStyles({ width: `${this.clampOutlineWidth(this.plugin.settings.outlineWidth)}px` });
     this.addOutlineResizer(this.outlineHost);
+  }
+  /** 面板摆到设置里那一边：只换排列顺序，画布跟着让位，工具栏、缩略图都在画布里面，不会和面板叠在一起 */
+  syncOutlineSide() {
+    this.contentEl.toggleClass("is-outline-right", this.plugin.settings.outlineSide === "right");
+    this.outline?.syncSide();
+    this.canvas?.moved();
   }
   closeOutline() {
     this.outline?.destroy();
@@ -42840,7 +45215,7 @@ var MindMapView = class extends import_obsidian17.TextFileView {
     const max = Math.max(OUTLINE_MIN_WIDTH, Math.floor(this.contentEl.clientWidth * 0.6) || OUTLINE_DEFAULT_WIDTH);
     return Math.round(Math.min(max, Math.max(OUTLINE_MIN_WIDTH, Number.isFinite(w) ? w : OUTLINE_DEFAULT_WIDTH)));
   }
-  /** 大纲右边框：拖动改宽度（松手存进设置，所有脑图共用），双击恢复默认 */
+  /** 大纲靠脑图那一侧的边框：拖动改宽度（松手存进设置，所有脑图共用），双击恢复默认 */
   addOutlineResizer(host) {
     const grip = host.createDiv({ cls: "mm-outline-resizer" });
     const apply = (w) => {
@@ -42858,10 +45233,11 @@ var MindMapView = class extends import_obsidian17.TextFileView {
       const x0 = ev.clientX;
       const w0 = host.getBoundingClientRect().width;
       let w = w0;
+      const dir = this.plugin.settings.outlineSide === "right" ? -1 : 1;
       grip.setPointerCapture(ev.pointerId);
       this.contentEl.addClass("is-outline-resizing");
       const move = (e) => {
-        w = this.clampOutlineWidth(w0 + e.clientX - x0);
+        w = this.clampOutlineWidth(w0 + dir * (e.clientX - x0));
         apply(w);
       };
       const up = () => {
@@ -42978,7 +45354,7 @@ var MindMapView = class extends import_obsidian17.TextFileView {
     if (!on) return;
     this.containerEl.addClass("gg-mm-zen");
     const undo2 = [() => this.containerEl.removeClass("gg-mm-zen")];
-    if (this.plugin.settings.zenHideObsidian && !import_obsidian17.Platform.isMobile) {
+    if (this.plugin.settings.zenHideObsidian && !import_obsidian18.Platform.isMobile) {
       const ws = this.app.workspace;
       const left = !ws.leftSplit.collapsed;
       const right = !ws.rightSplit.collapsed;
@@ -43002,7 +45378,7 @@ var MindMapView = class extends import_obsidian17.TextFileView {
    * 切回脑图那个窗口要接着能用
    */
   isActiveHere() {
-    const active = this.app.workspace.getActiveViewOfType(import_obsidian17.View);
+    const active = this.app.workspace.getActiveViewOfType(import_obsidian18.View);
     return !active || active === this || active.containerEl.win !== this.containerEl.win;
   }
   toggleRecite() {
@@ -43053,6 +45429,19 @@ var MindMapView = class extends import_obsidian17.TextFileView {
     const c = this.canvas;
     if (c) c.setTheme(c.getTheme());
   }
+  convertAll(kind) {
+    return this.canvas?.convertAll(kind) ?? Promise.resolve();
+  }
+  /** 整篇转换前：只认标题的设置开着时转了会有节点变成备注，不转；转列表会让指向标题的链接失效，先问 */
+  async beforeConvertAll(kind) {
+    if (this.plugin.settings.headingsOnly) {
+      new import_obsidian18.Notice(t("notice.convertHeadingsOnly"));
+      return false;
+    }
+    if (kind !== "list" || !this.file) return true;
+    const n = this.plugin.countHeadingLinks(this.file, this.doc?.rootFromHeading ? this.doc.root.text : "");
+    return !n || confirmBox(this.app, t("confirm.headingLinks", { n: String(n) }), t("confirm.convert"), t("customTheme.cancel"));
+  }
   setFoldLevel(level) {
     this.canvas?.setFoldLevel(level);
   }
@@ -43078,7 +45467,7 @@ var MindMapView = class extends import_obsidian17.TextFileView {
     this.addAction(MARKDOWN_ICON, t("menu.openAsMarkdown"), () => {
       if (this.file) void this.plugin.openAsMarkdown(this.file, this.leaf);
     }).addClass("mm-view-switch");
-    if (!import_obsidian17.Platform.isPhone) {
+    if (!import_obsidian18.Platform.isPhone) {
       this.sideAction = this.addAction("columns-2", t("command.openPreview"), () => {
         if (this.file) void this.plugin.openSideBySide(this.file, this.leaf);
       });
@@ -43136,7 +45525,8 @@ var MindMapView = class extends import_obsidian17.TextFileView {
       },
       onToggleOutline: () => void this.toggleOutline(),
       onZen: (on) => this.zenChrome(on),
-      onSideBySide: import_obsidian17.Platform.isPhone ? void 0 : () => {
+      beforeConvertAll: (kind) => this.beforeConvertAll(kind),
+      onSideBySide: import_obsidian18.Platform.isPhone ? void 0 : () => {
         if (this.file) void this.plugin.openSideBySide(this.file, this.leaf);
       },
       showHidden: () => this.plugin.showHidden,
@@ -43195,7 +45585,7 @@ var MindMapView = class extends import_obsidian17.TextFileView {
       onToggleNodebar: () => void this.plugin.toggleNodebar(),
       reciteOpts: this.plugin.reciteOptions(),
       barPlacement: () => this.plugin.settings.barPlacement,
-      nodebarLayout: () => mergeLayout(this.plugin.settings.nodebarLayout, nodebarDefault(import_obsidian17.Platform.isMobile)),
+      nodebarLayout: () => mergeLayout(this.plugin.settings.nodebarLayout, nodebarDefault(import_obsidian18.Platform.isMobile)),
       toolbarLayout: () => mergeLayout(this.plugin.settings.toolbarLayout, TOOLBAR_DEFAULT),
       nodeColors: () => parseNodeColors(this.plugin.settings.nodeColors),
       textColors: () => parseColorList(this.plugin.settings.textColors),
@@ -43204,7 +45594,7 @@ var MindMapView = class extends import_obsidian17.TextFileView {
       colorMemory: this.plugin.colorMemory,
       marqueeDrag: () => this.plugin.settings.leftDrag === "select",
       caretAtEnd: () => this.plugin.settings.editCaret === "end",
-      enterNewline: () => import_obsidian17.Platform.isMobile && this.plugin.settings.mobileEnter !== "commit",
+      enterNewline: () => import_obsidian18.Platform.isMobile && this.plugin.settings.mobileEnter !== "commit",
       autoPair: () => this.plugin.settings.autoPair,
       dragToFloat: () => this.plugin.settings.dragToFloat,
       calloutsHidden: () => this.plugin.isCalloutsHidden(this.file?.path ?? ""),
@@ -43261,7 +45651,7 @@ var MindMapView = class extends import_obsidian17.TextFileView {
   revealLink(sub) {
     if (this.canvas?.revealSubpath(sub)) return true;
     const cache2 = this.file && this.app.metadataCache.getFileCache(this.file);
-    const target = cache2 && (0, import_obsidian17.resolveSubpath)(cache2, sub.startsWith("#") ? sub : `#${sub}`);
+    const target = cache2 && (0, import_obsidian18.resolveSubpath)(cache2, sub.startsWith("#") ? sub : `#${sub}`);
     return target?.type === "heading" && this.revealLine(target.start.line);
   }
   revealLine(line) {
@@ -43293,7 +45683,7 @@ var MindMapView = class extends import_obsidian17.TextFileView {
    * 标签页是 B、脑图里是 A，一存盘 B 就被 A 覆盖（#30）。读完发现文件已经换了：先禁止写盘，再按现在的文件重读一遍
    */
   guardLoads() {
-    const base = import_obsidian17.TextFileView.prototype.loadFileInternal;
+    const base = import_obsidian18.TextFileView.prototype.loadFileInternal;
     if (typeof base !== "function") return;
     this.loadFileInternal = async (file, clear) => {
       await base.call(this, file, clear);
@@ -43432,6 +45822,7 @@ var MindMapView = class extends import_obsidian17.TextFileView {
     menu.addItem((item) => item.setTitle(t("command.exportPng")).setIcon("image").setSection("pane").onClick(() => void this.exportPng()));
     menu.addItem((item) => item.setTitle(t("command.exportSvg")).setIcon("image").setSection("pane").onClick(() => void this.exportSvg()));
     if (canExportPdf()) menu.addItem((item) => item.setTitle(t("command.exportPdf")).setIcon("file-text").setSection("pane").onClick(() => void this.exportPdf()));
+    menu.addItem((item) => item.setTitle(t("command.exportXmind")).setIcon("share-2").setSection("pane").onClick(() => void this.exportXmind()));
     menu.addItem((item) => item.setTitle(t("command.copyPng")).setIcon("copy").setSection("pane").onClick(() => void this.copyPng()));
   }
   // ---------- 导出 ----------
@@ -43440,7 +45831,8 @@ var MindMapView = class extends import_obsidian17.TextFileView {
     if (!this.file) throw new Error(t("error.noOpenFile"));
     const s = this.plugin.settings;
     const res = await saveExport(this.app, this.file, ext, data, { location: s.exportLocation, folder: s.exportFolder, tmpDir: this.plugin.exportTmpDir() });
-    if (res?.path) new import_obsidian17.Notice(t("notice.exported", { path: res.path }));
+    if (res?.path) new import_obsidian18.Notice(t("notice.exported", { path: res.path }));
+    return !!res;
   }
   async exportPng() {
     if (!this.canvas) return;
@@ -43450,7 +45842,7 @@ var MindMapView = class extends import_obsidian17.TextFileView {
       const blob = await canvas.withFullTables(async () => svgToPng(await buildSvg(canvas), 2));
       await this.saveExported("png", await blob.arrayBuffer());
     } catch (e) {
-      new import_obsidian17.Notice(t("notice.exportFailed", { error: e.message }));
+      new import_obsidian18.Notice(t("notice.exportFailed", { error: e.message }));
     }
   }
   async exportSvg() {
@@ -43461,7 +45853,7 @@ var MindMapView = class extends import_obsidian17.TextFileView {
       const { svg } = await canvas.withFullTables(() => buildSvg(canvas));
       await this.saveExported("svg", svg);
     } catch (e) {
-      new import_obsidian17.Notice(t("notice.exportFailed", { error: e.message }));
+      new import_obsidian18.Notice(t("notice.exportFailed", { error: e.message }));
     }
   }
   /** 导出为 PDF：矢量；不长的图一页，很长的图按 A4 比例分页。手机上交给系统打印（存成 PDF 或分享在系统界面里选） */
@@ -43471,13 +45863,35 @@ var MindMapView = class extends import_obsidian17.TextFileView {
       this.canvas.select(null);
       const canvas = this.canvas;
       const exp = await canvas.withFullTables(() => buildSvg(canvas));
-      if (import_obsidian17.Platform.isMobileApp) {
+      if (import_obsidian18.Platform.isMobileApp) {
         await printMobilePdf(pdfHtml(exp, true), this.file.basename, pdfLandscape(exp));
         return;
       }
       await this.saveExported("pdf", await svgToPdf(exp));
     } catch (e) {
-      new import_obsidian17.Notice(t("notice.exportFailed", { error: e.message }));
+      new import_obsidian18.Notice(t("notice.exportFailed", { error: e.message }));
+    }
+  }
+  /** 导出为 .xmind：图片打包在文件里，发给别人用 XMind 打开就能接着编辑 */
+  async exportXmind() {
+    if (!this.canvas || !this.file) return;
+    try {
+      this.canvas.select(null);
+      const doc = this.canvas.getDoc();
+      if (!doc) return;
+      const path = this.file.path;
+      const out = await docToXmind(doc, {
+        title: this.file.basename,
+        structure: this.canvas.getStructure(),
+        thumbWidth: this.plugin.settings.imageThumbWidth,
+        maxWidth: getImageMaxWidth(),
+        loadImage: (link2) => loadXmindImage(this.app, link2, path)
+      });
+      if (!await this.saveExported("xmind", packXmind(out))) return;
+      const lost = describeExportLost(out.lost);
+      if (lost) new import_obsidian18.Notice(lost, 12e3);
+    } catch (e) {
+      new import_obsidian18.Notice(t("notice.exportFailed", { error: e.message }));
     }
   }
   async copyPng() {
@@ -43487,9 +45901,9 @@ var MindMapView = class extends import_obsidian17.TextFileView {
       const canvas = this.canvas;
       const blob = await canvas.withFullTables(async () => svgToPng(await buildSvg(canvas), 2));
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      new import_obsidian17.Notice(t("notice.copiedAsImage"));
+      new import_obsidian18.Notice(t("notice.copiedAsImage"));
     } catch (e) {
-      new import_obsidian17.Notice(t("notice.copyFailedWithError", { error: e.message }));
+      new import_obsidian18.Notice(t("notice.copyFailedWithError", { error: e.message }));
     }
   }
   /** 有没有还没写盘的改动 */
@@ -43587,7 +46001,7 @@ var MindMapView = class extends import_obsidian17.TextFileView {
       this.canvas?.resetView();
       saved = this.restoreFileState(file);
       this.canvas?.setDoc(this.doc);
-      new import_obsidian17.Notice(t("notice.viewStateReset", { file: file.basename }));
+      new import_obsidian18.Notice(t("notice.viewStateReset", { file: file.basename }));
     }
     const sub = this.pendingSubpath;
     this.pendingSubpath = null;
@@ -43610,7 +46024,7 @@ var MindMapView = class extends import_obsidian17.TextFileView {
     const merged = mergeExternal(base, ours, disk);
     if (merged !== null) return merged;
     if (this.file) this.plugin.diag?.conflict(this.file.path, base, ours, disk);
-    new import_obsidian17.Notice(t("notice.externalConflict", { file: this.file?.basename ?? "" }));
+    new import_obsidian18.Notice(t("notice.externalConflict", { file: this.file?.basename ?? "" }));
     return ours;
   }
   /**
@@ -43748,11 +46162,11 @@ var MindMapView = class extends import_obsidian17.TextFileView {
     const name = doc.root.text.trim();
     if (!name || name === file.basename) return;
     const skip = (why) => {
-      new import_obsidian17.Notice(t("notice.renameWithRootSkipped", { name, why }));
+      new import_obsidian18.Notice(t("notice.renameWithRootSkipped", { name, why }));
     };
     if (/[\\/:*?"<>|#^[\]]/.test(name)) return skip(t("notice.rootBadChars"));
     const dir = file.parent && file.parent.path !== "/" ? `${file.parent.path}/` : "";
-    const path = (0, import_obsidian17.normalizePath)(`${dir}${name}.${file.extension}`);
+    const path = (0, import_obsidian18.normalizePath)(`${dir}${name}.${file.extension}`);
     const taken = this.app.vault.getAbstractFileByPath(path);
     if (taken && taken !== file) return skip(t("notice.nameTaken"));
     this.app.fileManager.renameFile(file, path).catch((e) => skip(String(e)));
@@ -43779,14 +46193,14 @@ var MindMapView = class extends import_obsidian17.TextFileView {
   renameFromRoot(doc, file) {
     const name = doc.root.text.trim();
     const revert = (msg) => {
-      if (msg) new import_obsidian17.Notice(msg);
+      if (msg) new import_obsidian18.Notice(msg);
       doc.root.text = file.basename;
       this.contentEl.win.setTimeout(() => this.canvas?.render(), 0);
     };
     if (!name || name === file.basename) return revert();
     if (/[\\/:*?"<>|#^[\]]/.test(name)) return revert(t("notice.rootBadName"));
     const dir = file.parent && file.parent.path !== "/" ? `${file.parent.path}/` : "";
-    const path = (0, import_obsidian17.normalizePath)(`${dir}${name}.${file.extension}`);
+    const path = (0, import_obsidian18.normalizePath)(`${dir}${name}.${file.extension}`);
     const taken = this.app.vault.getAbstractFileByPath(path);
     if (taken && taken !== file) return revert(t("notice.rootNameTaken", { name }));
     doc.root.text = name;
@@ -43838,18 +46252,18 @@ var MindMapView = class extends import_obsidian17.TextFileView {
     const name = raw.replace(/[\r\n]+/g, " ").trim();
     if (!name || name === file.basename) return;
     if (/[\\/:*?"<>|]/.test(name)) {
-      new import_obsidian17.Notice(t("notice.renameBadName"));
+      new import_obsidian18.Notice(t("notice.renameBadName"));
       return;
     }
-    const path = (0, import_obsidian17.normalizePath)(`${file.parent && !file.parent.isRoot() ? file.parent.path + "/" : ""}${name}.${file.extension}`);
+    const path = (0, import_obsidian18.normalizePath)(`${file.parent && !file.parent.isRoot() ? file.parent.path + "/" : ""}${name}.${file.extension}`);
     if (this.app.vault.getAbstractFileByPath(path)) {
-      new import_obsidian17.Notice(t("notice.renameExists", { name }));
+      new import_obsidian18.Notice(t("notice.renameExists", { name }));
       return;
     }
     try {
       await this.app.fileManager.renameFile(file, path);
     } catch (e) {
-      new import_obsidian17.Notice(e.message);
+      new import_obsidian18.Notice(e.message);
     }
   }
   /**
@@ -43861,7 +46275,7 @@ var MindMapView = class extends import_obsidian17.TextFileView {
     if (!el) return;
     el.tabIndex = -1;
     el.addClass("mm-header-title");
-    if (import_obsidian17.Platform.isMobileApp) this.registerDomEvent(el, "touchstart", () => el.contentEditable = "true");
+    if (import_obsidian18.Platform.isMobileApp) this.registerDomEvent(el, "touchstart", () => el.contentEditable = "true");
     else el.contentEditable = "true";
     let cancelled = false;
     this.registerDomEvent(el, "focus", () => {
@@ -43897,7 +46311,7 @@ var MindMapView = class extends import_obsidian17.TextFileView {
     });
     this.registerDomEvent(el, "blur", () => {
       el.ownerDocument.getSelection()?.removeAllRanges();
-      if (import_obsidian17.Platform.isMobileApp) el.contentEditable = "false";
+      if (import_obsidian18.Platform.isMobileApp) el.contentEditable = "false";
       const text = el.getText();
       void (cancelled ? Promise.resolve() : this.renameTo(text)).then(() => {
         el.setText(this.file?.basename ?? "");
@@ -43950,7 +46364,7 @@ var MindMapView = class extends import_obsidian17.TextFileView {
     if (this.canvas?.isLocked()) return;
     const r3 = this.history.undo(this.data);
     if (!r3) return;
-    if ("conflict" in r3) return void new import_obsidian17.Notice(t("notice.undoConflict"));
+    if ("conflict" in r3) return void new import_obsidian18.Notice(t("notice.undoConflict"));
     this.data = this.local = r3.text;
     this.pushToEditors();
     this.reparse();
@@ -43962,7 +46376,7 @@ var MindMapView = class extends import_obsidian17.TextFileView {
     if (this.canvas?.isLocked()) return;
     const r3 = this.history.redo(this.data);
     if (!r3) return;
-    if ("conflict" in r3) return void new import_obsidian17.Notice(t("notice.redoConflict"));
+    if ("conflict" in r3) return void new import_obsidian18.Notice(t("notice.redoConflict"));
     this.data = this.local = r3.text;
     this.pushToEditors();
     this.reparse();
@@ -43982,7 +46396,7 @@ var MindMapView = class extends import_obsidian17.TextFileView {
       fallbackTitle: this.file?.basename ?? "",
       ...this.plugin.rootRule(),
       // 只把标题当节点时新节点一律写成标题，能写到六级
-      style: { maxHeadingLevel: this.plugin.settings.headingsOnly ? maxHeading() : this.plugin.settings.maxHeadingLevel, indent: indentString(this.plugin.settings.indent) }
+      style: { listRoot: this.plugin.settings.newMapFormat === "list", maxHeadingLevel: this.plugin.settings.headingsOnly ? maxHeading() : this.plugin.settings.maxHeadingLevel, indent: indentString(this.plugin.settings.indent) }
     });
   }
   reparse() {
@@ -43996,7 +46410,7 @@ var MindMapView = class extends import_obsidian17.TextFileView {
 };
 
 // src/review/view.ts
-var import_obsidian18 = require("obsidian");
+var import_obsidian19 = require("obsidian");
 var VIEW_TYPE_REVIEW = "gogoga-mindmap-review";
 var GRADE_KEYS = {
   [Rating.Again]: "review.again",
@@ -44005,7 +46419,7 @@ var GRADE_KEYS = {
   [Rating.Easy]: "review.easy"
 };
 var units = () => ({ m: t("review.unitM"), h: t("review.unitH"), d: t("review.unitD"), mo: t("review.unitMo"), y: t("review.unitY") });
-var ReviewView = class extends import_obsidian18.ItemView {
+var ReviewView = class extends import_obsidian19.ItemView {
   constructor(leaf, host) {
     super(leaf);
     this.host = host;
@@ -44019,7 +46433,7 @@ var ReviewView = class extends import_obsidian18.ItemView {
     this.collapsed = /* @__PURE__ */ new Set();
     this.unsub = null;
     this.renderSeq = 0;
-    this.scope = new import_obsidian18.Scope(this.app.scope);
+    this.scope = new import_obsidian19.Scope(this.app.scope);
     const key = (k, fn, mods = []) => this.scope.register(mods, k, (ev) => {
       if (ev.isComposing) return;
       fn();
@@ -44240,7 +46654,7 @@ var ReviewView = class extends import_obsidian18.ItemView {
     if (!ref) return this.renderDone();
     const hit = this.current();
     if (!hit) {
-      new import_obsidian18.Notice(t("review.missing"));
+      new import_obsidian19.Notice(t("review.missing"));
       s.setAside("bury", now);
       return this.renderStudy();
     }
@@ -44303,7 +46717,7 @@ var ReviewView = class extends import_obsidian18.ItemView {
       const counts = mid.createDiv({ cls: "ggmm-rv-counts" });
       const num2 = (n, cls, on, tip) => {
         const sp = counts.createSpan({ cls: `${cls}${on ? " is-current" : ""}`, text: String(n) });
-        (0, import_obsidian18.setTooltip)(sp, on ? `${tip}
+        (0, import_obsidian19.setTooltip)(sp, on ? `${tip}
 ${t("review.tipCurrent")}` : tip, { placement: "top" });
         return sp;
       };
@@ -44314,7 +46728,7 @@ ${t("review.tipCurrent")}` : tip, { placement: "top" });
       num2(c.review, "is-review", kind === "review", t("review.tipReview", { n: c.review }));
       const show = mid.createEl("button", { cls: "mod-cta ggmm-rv-show" });
       show.createSpan({ text: t("review.showAnswer") });
-      if (!import_obsidian18.Platform.isMobile) show.createSpan({ cls: "ggmm-rv-kbd", text: t("review.space") });
+      if (!import_obsidian19.Platform.isMobile) show.createSpan({ cls: "ggmm-rv-kbd", text: t("review.space") });
       show.addEventListener("click", () => this.reveal());
     } else {
       const now = Date.now();
@@ -44324,7 +46738,7 @@ ${t("review.tipCurrent")}` : tip, { placement: "top" });
         const b = grades.createEl("button", { cls: `ggmm-rv-grade is-g${g}` });
         b.createSpan({ cls: "ggmm-rv-iv", text: p ? formatInterval(p[g].due - now, units()) : "" });
         b.createSpan({ cls: "ggmm-rv-gname", text: t(GRADE_KEYS[g]) });
-        if (!import_obsidian18.Platform.isMobile) b.createSpan({ cls: "ggmm-rv-kbd", text: g === Rating.Good ? `${g} / ${t("review.space")}` : String(g) });
+        if (!import_obsidian19.Platform.isMobile) b.createSpan({ cls: "ggmm-rv-kbd", text: g === Rating.Good ? `${g} / ${t("review.space")}` : String(g) });
         b.addEventListener("click", () => void this.grade(g));
       }
     }
@@ -44354,7 +46768,7 @@ ${t("review.tipCurrent")}` : tip, { placement: "top" });
     if (this.screen.kind !== "study" || !s?.current) return;
     const deckId = s.setAside(how, Date.now());
     if (deckId) await this.host.service.store.save(deckId);
-    new import_obsidian18.Notice(t(how === "bury" ? "review.buried" : "review.suspended"));
+    new import_obsidian19.Notice(t(how === "bury" ? "review.buried" : "review.suspended"));
     this.host.service.changed();
     await this.renderStudy();
   }
@@ -44367,7 +46781,7 @@ ${t("review.tipCurrent")}` : tip, { placement: "top" });
     await this.host.service.store.save(done.deckId);
     this.host.service.changed();
     const hit = this.current();
-    if (done.grade) new import_obsidian18.Notice(t("review.undone", { g: t(GRADE_KEYS[done.grade]) }));
+    if (done.grade) new import_obsidian19.Notice(t("review.undone", { g: t(GRADE_KEYS[done.grade]) }));
     this.shown = false;
     const card = this.contentEl.querySelector(".ggmm-rv-card");
     const bot = this.contentEl.querySelector(".ggmm-rv-bot");
@@ -44381,14 +46795,14 @@ ${t("review.tipCurrent")}` : tip, { placement: "top" });
     await this.host.openNode(hit.file, hit.card.node.reviewId, pathOf(hit.card.node));
   }
   moreMenu(ev) {
-    const m = new import_obsidian18.Menu();
+    const m = new import_obsidian19.Menu();
     m.addItem((i) => i.setTitle(`${t("review.menuOpen")}  E`).setIcon("network").onClick(() => void this.openCurrent()));
     m.addSeparator();
     m.addItem((i) => i.setTitle(`${t("review.menuBury")}  -`).setIcon("eye-off").onClick(() => void this.setAside("bury")));
     m.addItem((i) => i.setTitle(`${t("review.menuSuspend")}  @`).setIcon("pause").onClick(() => void this.setAside("suspend")));
     m.addSeparator();
     m.addItem(
-      (i) => i.setTitle(`${t("review.menuUndo")}  ${import_obsidian18.Platform.isMacOS ? "\u2318Z" : "Ctrl+Z"}`).setIcon("undo-2").setDisabled(!this.session?.canUndo()).onClick(() => void this.undo())
+      (i) => i.setTitle(`${t("review.menuUndo")}  ${import_obsidian19.Platform.isMacOS ? "\u2318Z" : "Ctrl+Z"}`).setIcon("undo-2").setDisabled(!this.session?.canUndo()).onClick(() => void this.undo())
     );
     m.addItem((i) => i.setTitle(`${t("review.menuInfo")}  I`).setIcon("info").onClick(() => this.cardInfo()));
     m.showAtMouseEvent(ev);
@@ -44398,7 +46812,7 @@ ${t("review.tipCurrent")}` : tip, { placement: "top" });
     const ref = s?.current?.ref;
     if (!s || !ref) return;
     const rec = s.record(ref);
-    const modal = new import_obsidian18.Modal(this.app);
+    const modal = new import_obsidian19.Modal(this.app);
     modal.titleEl.setText(t("review.menuInfo"));
     const table = modal.contentEl.createEl("table", { cls: "ggmm-rv-info" });
     const row = (k, v) => {
@@ -44459,7 +46873,7 @@ ${t("review.tipCurrent")}` : tip, { placement: "top" });
   }
   // ---------- 卡片内容 ----------
   async md(el, text, path) {
-    await import_obsidian18.MarkdownRenderer.render(this.app, text, el, path, this);
+    await import_obsidian19.MarkdownRenderer.render(this.app, text, el, path, this);
   }
   async renderCard(el, hit, back) {
     const { card, file } = hit;
@@ -44491,7 +46905,7 @@ ${t("review.tipCurrent")}` : tip, { placement: "top" });
         const opt = quiz.createDiv({ cls: "ggmm-rv-opt" });
         if (back) opt.addClass(state === "done" ? "is-ok" : "is-no");
         const box = opt.createSpan({ cls: "ggmm-rv-box" });
-        if (back && state === "done") (0, import_obsidian18.setIcon)(box, "check");
+        if (back && state === "done") (0, import_obsidian19.setIcon)(box, "check");
         const txt = opt.createDiv({ cls: "ggmm-rv-opttext" });
         await this.md(txt, displayText2(o.text), file.path);
         if (back) await this.subtree(txt, o, file.path);
@@ -44517,7 +46931,7 @@ ${t("review.tipCurrent")}` : tip, { placement: "top" });
 // src/note-tags.ts
 var import_state8 = require("@codemirror/state");
 var import_view8 = require("@codemirror/view");
-var import_obsidian19 = require("obsidian");
+var import_obsidian20 = require("obsidian");
 
 // src/fence.ts
 function fencedLines(line, count) {
@@ -44556,7 +46970,7 @@ function noteBreaks(line) {
 var HIDE3 = import_view8.Decoration.replace({});
 var U = import_view8.Decoration.mark({ class: "mm-note-u" });
 var MARK2 = import_view8.Decoration.mark({ class: "mm-note-mark" });
-var livePreview3 = (state) => state.field(import_obsidian19.editorLivePreviewField, false) ?? false;
+var livePreview3 = (state) => state.field(import_obsidian20.editorLivePreviewField, false) ?? false;
 function fenced(state, upToLine) {
   const doc = state.doc;
   return fencedLines((i) => doc.line(i + 1).text, Math.min(upToLine, doc.lines));
@@ -44583,8 +46997,8 @@ var TagsWidget = class extends import_view8.WidgetType {
     const el = createSpan({ cls: "mm-note-tags" });
     renderInline(el, this.src, {
       renderMath: (tex) => {
-        const m = (0, import_obsidian19.renderMath)(tex, false);
-        void (0, import_obsidian19.finishRenderMath)();
+        const m = (0, import_obsidian20.renderMath)(tex, false);
+        void (0, import_obsidian20.finishRenderMath)();
         return m;
       }
     });
@@ -44843,9 +47257,32 @@ function allHidden(state) {
   }
   return out;
 }
+var cursorAfterMarker = import_state9.Annotation.define();
+function lineEndAfterMarker(state) {
+  const sel = state.selection;
+  if (sel.ranges.length > 1 || !sel.main.empty) return null;
+  const pos = sel.main.head;
+  const line = state.doc.lineAt(pos);
+  if (!/^[ \t]*(?:[-*+]|\d+[.)])[ \t]/.test(line.text)) return null;
+  const r3 = hiddenAround(state, line.number).find((x) => !x.own && x.from <= pos && pos < x.to);
+  return r3 ? r3.to : null;
+}
+function joinPoint(state) {
+  const sel = state.selection;
+  if (sel.ranges.length > 1 || !sel.main.empty) return null;
+  const line = state.doc.lineAt(sel.main.head);
+  if (line.number < 2 || !/^[ \t]*(?:(?:[-*+]|\d+[.)])[ \t]+)?$/.test(line.text.slice(0, sel.main.head - line.from))) return null;
+  const prev = state.doc.line(line.number - 1);
+  return hiddenAround(state, prev.number).find((x) => !x.own && x.to === prev.to)?.from ?? null;
+}
+function insideMarker(state) {
+  const { head, empty: empty2 } = state.selection.main;
+  const r3 = empty2 ? markersOfLine(state.doc, state.doc.lineAt(head).number).find((x) => !x.own) : void 0;
+  return !!r3 && head > r3.from && head < r3.to;
+}
 function keepCursorBefore(active) {
   return import_state9.EditorState.transactionFilter.of((tr) => {
-    if (!tr.selection && !tr.docChanged) return tr;
+    if (!tr.selection && !tr.docChanged || tr.annotation(cursorAfterMarker)) return tr;
     const st = tr.state;
     if (!active(st)) return tr;
     const sel = st.selection;
@@ -44869,7 +47306,8 @@ function trimChange(c, deleted) {
 }
 function guardEdits(active) {
   return import_state9.EditorState.transactionFilter.of((tr) => {
-    if (!tr.docChanged || tr.isUserEvent("move") || !(tr.isUserEvent("delete") || tr.isUserEvent("input"))) return tr;
+    if (!tr.docChanged || tr.isUserEvent("move") || tr.isUserEvent("undo") || tr.isUserEvent("redo")) return tr;
+    const typed = tr.isUserEvent("delete") || tr.isUserEvent("input");
     const st = tr.startState;
     if (!active(st) || st.selection.ranges.length > 1) return tr;
     const raw = [];
@@ -44890,16 +47328,20 @@ function guardEdits(active) {
     for (const r3 of hiddenAround(st, doc.lineAt(c.to).number)) if (!cands.some((x) => x.from === r3.from && x.to === r3.to)) cands.push(r3);
     for (const r3 of cands) {
       const wholeLine = c.from < r3.owner || r3.own && c.to > r3.from || c.from <= r3.owner && c.to >= r3.to;
-      if (wholeLine && c.from < r3.from && c.from <= r3.owner && c.to >= r3.from && c.to <= r3.to && !c.insert) {
+      if (typed && wholeLine && c.from < r3.from && c.from <= r3.owner && c.to >= r3.from && c.to <= r3.to && !c.insert) {
         const to = Math.min(doc.length, r3.to + (r3.own && c.to > r3.from ? 1 : 0));
         return spec([{ from: c.from, to }], c.from);
       }
-      if (c.from === r3.to && c.to === r3.to + 1 && !c.insert && r3.to < doc.length) {
-        const next = doc.lineAt(r3.to + 1);
+      const gone = c.from === r3.to && c.to > r3.to ? doc.sliceString(r3.to, c.to) : "";
+      const joinTo = c.to - c.insert.length;
+      if (gone.endsWith(c.insert) && /^\n(?:[ \t]*(?:[-*+]|\d+[.)])[ \t]+|[ \t]+)?$/.test(gone.slice(0, gone.length - c.insert.length))) {
+        const next = doc.lineAt(joinTo);
         if (!next.text) return tr;
         if (markersOfLine(doc, next.number).some((x) => x.own)) return [];
-        return spec([{ from: r3.from, insert: next.text }, { from: r3.to, to: next.to }], r3.from);
+        const end = markerInLine(next.text, next.from)?.from ?? next.to;
+        return spec([{ from: r3.from, insert: doc.sliceString(joinTo, Math.max(joinTo, end)) }, { from: r3.to, to: next.to }], r3.from);
       }
+      if (!typed) continue;
       if (c.insert.startsWith("\n") && c.from >= r3.from && c.from <= r3.from + (r3.own ? 0 : r3.inner - 2 - r3.from) && c.to <= r3.inner - 2) {
         return spec([{ from: r3.to, insert: c.insert }], r3.to + c.insert.length);
       }
@@ -45089,12 +47531,31 @@ function noteMarkersExtension(mode, active) {
     update: (deco, tr) => tr.docChanged || tr.selection || active(tr.state) !== active(tr.startState) ? build4(tr.state, mode, active) : deco,
     provide: (f) => [import_view9.EditorView.decorations.from(f), import_view9.EditorView.atomicRanges.of((view) => view.state.field(f))]
   });
-  return [field, markerGuards(active)];
+  const aroundMarkers = import_state10.Prec.highest(
+    import_view9.EditorView.domEventHandlers({
+      keydown: (ev, view) => {
+        if (ev.key !== "Enter" && ev.key !== "Backspace" || ev.isComposing || ev.keyCode === 229 || ev.metaKey || ev.ctrlKey || ev.altKey || !active(view.state)) return false;
+        if (ev.key === "Backspace") {
+          const join = joinPoint(view.state);
+          const { doc } = view.state;
+          if (join !== null)
+            queueMicrotask(() => {
+              if (view.state.doc !== doc && insideMarker(view.state)) view.dispatch({ selection: { anchor: join } });
+            });
+          return false;
+        }
+        const end = lineEndAfterMarker(view.state);
+        if (end !== null) view.dispatch({ selection: { anchor: end }, annotations: cursorAfterMarker.of(true) });
+        return false;
+      }
+    })
+  );
+  return [field, aroundMarkers, markerGuards(active)];
 }
 
 // src/note-format-bar.ts
 var import_view10 = require("@codemirror/view");
-var import_obsidian20 = require("obsidian");
+var import_obsidian21 = require("obsidian");
 
 // src/note-format-core.ts
 var import_state11 = require("@codemirror/state");
@@ -45201,7 +47662,7 @@ function noteFormatBarExtension(o) {
         view.requestMeasure({
           read: () => {
             const state = view.state;
-            if (!view.hasFocus || o.skip?.(view) || !(state.field(import_obsidian20.editorLivePreviewField, false) || o.cell?.(view)) || !canShowFormatBar(state)) return null;
+            if (!view.hasFocus || o.skip?.(view) || !(state.field(import_obsidian21.editorLivePreviewField, false) || o.cell?.(view)) || !canShowFormatBar(state)) return null;
             const sel = state.selection.main;
             const a = view.coordsAtPos(sel.from, 1);
             const b = view.coordsAtPos(sel.to, -1);
@@ -45279,14 +47740,14 @@ function lineColors(doc, upTo = doc.lines) {
       const next = doc.line(n + 1).text.trim();
       if (next.startsWith("%%") && splitMarker(next).text === "") {
         const color = splitMarker(next).marker.color;
-        if (color) out.set(n, { color, named: isNamedColor(color) });
+        if (color && color !== NO_FILL) out.set(n, { color, named: isNamedColor(color) });
       }
     }
     if (text.trim().startsWith("%%")) continue;
     const body = text.replace(BLOCK_ID2, "");
     if (!body.includes("%%")) continue;
     const sm = splitMarker(body);
-    if (sm.text !== body.trimEnd() && sm.marker.color) out.set(n, { color: sm.marker.color, named: isNamedColor(sm.marker.color) });
+    if (sm.text !== body.trimEnd() && sm.marker.color && sm.marker.color !== NO_FILL) out.set(n, { color: sm.marker.color, named: isNamedColor(sm.marker.color) });
   }
   return out;
 }
@@ -45422,445 +47883,9 @@ function pickFollowTarget(maps, noteWin, file) {
 }
 
 // src/xmind-view.ts
-var import_obsidian21 = require("obsidian");
-
-// src/xmind.ts
-var XMIND_STRUCTURES = {
-  "org.xmind.ui.logic.right": "logic-right",
-  "org.xmind.ui.logic.left": "logic-left",
-  "org.xmind.ui.logic-chart.right": "logic-right",
-  "org.xmind.ui.logic-chart.left": "logic-left",
-  "org.xmind.ui.map": "mindmap",
-  "org.xmind.ui.map.unbalanced": "mindmap",
-  "org.xmind.ui.map.clockwise": "mindmap",
-  "org.xmind.ui.map.anticlockwise": "mindmap",
-  "org.xmind.ui.map.floating": "mindmap",
-  "org.xmind.ui.map.floating.clockwise": "mindmap",
-  "org.xmind.ui.map.floating.anticlockwise": "mindmap",
-  "org.xmind.ui.org-chart.down": "org-down",
-  "org.xmind.ui.org-chart.up": "org-up",
-  "org.xmind.ui.tree.right": "tree-right",
-  "org.xmind.ui.tree.left": "tree-right",
-  "org.xmind.ui.timeline.horizontal": "timeline-h-alt",
-  "org.xmind.ui.timeline.horizontal.down": "timeline-h",
-  "org.xmind.ui.timeline.horizontal.up": "timeline-h",
-  "org.xmind.ui.timeline.vertical": "timeline-v-alt",
-  "org.xmind.ui.fishbone.leftHeaded": "fishbone-left",
-  "org.xmind.ui.fishbone.rightHeaded": "fishbone-right"
-};
-function xmindRootStructure(cls) {
-  return cls ? XMIND_STRUCTURES[cls] : void 0;
-}
-function xmindBranchLayout(cls, float = false) {
-  const s = xmindRootStructure(cls);
-  if (!s) return void 0;
-  if (s === "mindmap") return float ? "mindmap" : void 0;
-  if (s === "fishbone-left" || s === "fishbone-right") return "fishbone";
-  return s;
-}
-var noLoss = () => ({ detached: 0, relationships: 0, summaries: 0, comments: 0, images: 0 });
-function packagePath(src) {
-  const m = /^xap:(.+)$/.exec((src ?? "").trim());
-  return m ? m[1] : null;
-}
-function imageOf(src, width2, align) {
-  const path = packagePath(src);
-  if (!path) return void 0;
-  const w = Number.isFinite(width2) && width2 > 0 ? Math.round(width2) : void 0;
-  return { src: path, width: w, after: align === "bottom" || align === "right" || void 0 };
-}
-function applyBoundary(topic, range, title) {
-  const m = /^\(\s*(\d+)\s*,\s*(\d+)\s*\)$/.exec(range ?? "");
-  const box = (span) => ({ span: Math.max(1, span), title: cleanTitle(title).replace(/["%]/g, "") });
-  if (!m) {
-    if (range === "master" && !topic.box) topic.box = box(1);
-    return;
-  }
-  const a = Number(m[1]);
-  const b = Math.min(Number(m[2]), topic.children.length - 1);
-  const start = topic.children[a];
-  if (start && b >= a && !start.box) start.box = box(b - a + 1);
-}
-function applySummary(topic, range, text, sub) {
-  const m = /^\(\s*(\d+)\s*,\s*(\d+)\s*\)$/.exec(range ?? "");
-  if (!m) return;
-  const a = Number(m[1]);
-  const b = Math.min(Number(m[2]), topic.children.length - 1);
-  const start = topic.children[a];
-  if (!start || b < a || start.summary) return;
-  start.summary = { span: b - a + 1, text: cleanTitle(text).replace(/["%]/g, "") };
-  if (sub?.children.length) start.summary.topic = sub;
-}
-function collectIds(t3, out) {
-  if (t3.id) out.add(t3.id);
-  for (const c of t3.children) {
-    collectIds(c, out);
-    if (c.summary?.topic) collectIds(c.summary.topic, out);
-  }
-}
-async function inflateRaw(data) {
-  const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
-}
-async function readZip(buf) {
-  const dv = new DataView(buf);
-  const bytes = new Uint8Array(buf);
-  let eocd = -1;
-  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 65557); i--) {
-    if (dv.getUint32(i, true) === 101010256) {
-      eocd = i;
-      break;
-    }
-  }
-  if (eocd < 0) throw new Error(t("xmind.notZip"));
-  const count = dv.getUint16(eocd + 10, true);
-  let p = dv.getUint32(eocd + 16, true);
-  const entries = /* @__PURE__ */ new Map();
-  const decoder = new TextDecoder();
-  for (let i = 0; i < count; i++) {
-    if (dv.getUint32(p, true) !== 33639248) throw new Error(t("xmind.zipCorrupt"));
-    const method = dv.getUint16(p + 10, true);
-    const csize = dv.getUint32(p + 20, true);
-    const nlen = dv.getUint16(p + 28, true);
-    const elen = dv.getUint16(p + 30, true);
-    const clen = dv.getUint16(p + 32, true);
-    const lho = dv.getUint32(p + 42, true);
-    const name = decoder.decode(bytes.subarray(p + 46, p + 46 + nlen));
-    const start = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
-    const data = bytes.subarray(start, start + csize);
-    if (method === 0) entries.set(name, data);
-    else if (method === 8) entries.set(name, await inflateRaw(data));
-    else throw new Error(t("xmind.unsupportedCompression", { method }));
-    p += 46 + nlen + elen + clen;
-  }
-  return entries;
-}
-function cleanTitle(s) {
-  return (s ?? "").replace(/\s*[\r\n]+\s*/g, " ").trim();
-}
-function calloutText(titles) {
-  const text = titles.map((s) => (s ?? "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean).join("\n")).filter(Boolean).join("\n");
-  return text || void 0;
-}
-function floatPos(x, y, i) {
-  return Number.isFinite(x) && Number.isFinite(y) ? { x: Math.round(x), y: Math.round(y) } : { x: 360, y: 160 + i * 80 };
-}
-function fromJsonTopic(t3, lost = noLoss(), isRoot = false) {
-  const fill = t3.style?.properties?.["fill"];
-  const color = fill && /^#[0-9a-f]{6}/i.test(fill) ? fill.slice(0, 7).toLowerCase() : void 0;
-  const notes = [];
-  const plain2 = t3.notes?.plain?.content?.trim();
-  if (plain2) notes.push(plain2);
-  if (t3.labels?.length) notes.push(t3.labels.map((l) => `#${l.replace(/\s+/g, "-")}`).join(" "));
-  const detached = t3.children?.detached ?? [];
-  if (!isRoot) lost.detached += detached.length;
-  lost.comments += t3.comments?.length ?? 0;
-  const topic = {
-    id: t3.id,
-    title: cleanTitle(t3.title),
-    note: notes.length ? notes.join("\n\n") : void 0,
-    color,
-    folded: t3.branch === "folded" || void 0,
-    callout: calloutText((t3.children?.callout ?? []).map((c) => c.title)),
-    image: imageOf(t3.image?.src, t3.image?.width, t3.image?.align),
-    structure: t3.structureClass || void 0,
-    children: [
-      ...(t3.children?.attached ?? []).map((c) => fromJsonTopic(c, lost)),
-      ...isRoot ? detached.map((d, i) => ({ ...fromJsonTopic(d, lost), float: floatPos(d.position?.x, d.position?.y, i) })) : []
-    ]
-  };
-  for (const b of t3.boundaries ?? []) applyBoundary(topic, b.range, b.title ?? "");
-  for (const s of t3.summaries ?? []) {
-    const st = t3.children?.summary?.find((x) => x.id === s.topicId);
-    applySummary(topic, s.range, st?.title ?? "", st?.children?.attached?.length ? fromJsonTopic(st, lost) : void 0);
-  }
-  return topic;
-}
-function withRelationships(sheet, rels) {
-  const ids = /* @__PURE__ */ new Set();
-  collectIds(sheet.root, ids);
-  const ok = rels.filter((r3) => r3.from && r3.to && r3.from !== r3.to && ids.has(r3.from) && ids.has(r3.to));
-  sheet.lost.relationships += rels.length - ok.length;
-  if (ok.length) sheet.relationships = ok;
-  return sheet;
-}
-function parseContentJson(text) {
-  const sheets = JSON.parse(text);
-  return sheets.filter((s) => s.rootTopic).map((s, i) => {
-    const lost = noLoss();
-    const relationships = (s.relationships ?? []).map((r3) => ({ from: r3.end1Id ?? "", to: r3.end2Id ?? "", title: cleanTitle(r3.title) }));
-    const root = fromJsonTopic(s.rootTopic, lost, true);
-    return withRelationships({ title: cleanTitle(s.title) || t("xmind.sheet", { n: i + 1 }), root, lost }, relationships);
-  });
-}
-function decodeEntities2(s) {
-  return s.replace(/&(#x[0-9a-f]+|#\d+|lt|gt|amp|quot|apos);/gi, (m, e) => {
-    const low = e.toLowerCase();
-    if (low === "lt") return "<";
-    if (low === "gt") return ">";
-    if (low === "amp") return "&";
-    if (low === "quot") return '"';
-    if (low === "apos") return "'";
-    if (low.startsWith("#x")) return String.fromCodePoint(parseInt(low.slice(2), 16));
-    if (low.startsWith("#")) return String.fromCodePoint(parseInt(low.slice(1), 10));
-    return m;
-  });
-}
-function parseXml(src) {
-  const root = { name: "#root", attrs: {}, children: [], text: "" };
-  const stack = [root];
-  const top = () => stack[stack.length - 1];
-  let i = 0;
-  while (i < src.length) {
-    const lt = src.indexOf("<", i);
-    if (lt < 0) {
-      top().text += decodeEntities2(src.slice(i));
-      break;
-    }
-    if (lt > i) top().text += decodeEntities2(src.slice(i, lt));
-    if (src.startsWith("<!--", lt)) {
-      const end = src.indexOf("-->", lt);
-      i = end < 0 ? src.length : end + 3;
-      continue;
-    }
-    if (src.startsWith("<![CDATA[", lt)) {
-      const end = src.indexOf("]]>", lt);
-      top().text += src.slice(lt + 9, end < 0 ? src.length : end);
-      i = end < 0 ? src.length : end + 3;
-      continue;
-    }
-    if (src.startsWith("<?", lt) || src.startsWith("<!", lt)) {
-      const end = src.indexOf(">", lt);
-      i = end < 0 ? src.length : end + 1;
-      continue;
-    }
-    let j = lt + 1;
-    let quote = "";
-    while (j < src.length) {
-      const ch = src[j];
-      if (quote) {
-        if (ch === quote) quote = "";
-      } else if (ch === '"' || ch === "'") quote = ch;
-      else if (ch === ">") break;
-      j++;
-    }
-    const tag2 = src.slice(lt + 1, j).trim();
-    i = j + 1;
-    if (tag2.startsWith("/")) {
-      if (stack.length > 1) stack.pop();
-      continue;
-    }
-    const selfClose = tag2.endsWith("/");
-    const body = selfClose ? tag2.slice(0, -1) : tag2;
-    const m = /^(\S+)\s*([\s\S]*)$/.exec(body);
-    if (!m) continue;
-    const attrs2 = {};
-    for (const a of m[2].matchAll(/([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) attrs2[a[1]] = decodeEntities2(a[2] ?? a[3] ?? "");
-    const el = { name: m[1].replace(/^.*:/, ""), attrs: attrs2, children: [], text: "" };
-    top().children.push(el);
-    if (!selfClose) stack.push(el);
-  }
-  return root;
-}
-function childrenByName(el, name) {
-  return el.children.filter((c) => c.name === name);
-}
-function fromXmlTopic(el, lost = noLoss(), isRoot = false) {
-  const title = cleanTitle(childrenByName(el, "title")[0]?.text ?? "");
-  const notesEl = childrenByName(el, "notes")[0];
-  const plain2 = notesEl ? childrenByName(notesEl, "plain")[0]?.text.trim() : void 0;
-  const children = [];
-  const floats = [];
-  const callouts = [];
-  for (const ch of childrenByName(el, "children")) {
-    for (const topics of childrenByName(ch, "topics")) {
-      if (topics.attrs["type"] === "callout") {
-        for (const t3 of childrenByName(topics, "topic")) callouts.push(childrenByName(t3, "title")[0]?.text ?? "");
-        continue;
-      }
-      if (topics.attrs["type"] === "detached") {
-        if (!isRoot) {
-          lost.detached += childrenByName(topics, "topic").length;
-          continue;
-        }
-        for (const t3 of childrenByName(topics, "topic")) {
-          const pos = childrenByName(t3, "position")[0];
-          floats.push({ ...fromXmlTopic(t3, lost), float: floatPos(Number(pos?.attrs["svg:x"]), Number(pos?.attrs["svg:y"]), floats.length) });
-        }
-        continue;
-      }
-      if (topics.attrs["type"] !== "attached") continue;
-      for (const t3 of childrenByName(topics, "topic")) children.push(fromXmlTopic(t3, lost));
-    }
-  }
-  children.push(...floats);
-  const img = childrenByName(el, "img")[0];
-  const topic = {
-    id: el.attrs["id"],
-    title,
-    note: plain2 || void 0,
-    image: img ? imageOf(img.attrs["xhtml:src"] ?? img.attrs["src"], Number(img.attrs["svg:width"]), img.attrs["align"]) : void 0,
-    folded: el.attrs["branch"] === "folded" || void 0,
-    callout: calloutText(callouts),
-    structure: el.attrs["structure-class"] || void 0,
-    children
-  };
-  for (const bs of childrenByName(el, "boundaries")) {
-    for (const b of childrenByName(bs, "boundary")) applyBoundary(topic, b.attrs["range"], childrenByName(b, "title")[0]?.text ?? "");
-  }
-  const summaryTopics = childrenByName(el, "children").flatMap((ch) => childrenByName(ch, "topics")).filter((ts) => ts.attrs["type"] === "summary").flatMap((ts) => childrenByName(ts, "topic"));
-  for (const s of childrenByName(el, "summaries")) {
-    for (const sm of childrenByName(s, "summary")) {
-      const st = summaryTopics.find((x) => x.attrs["id"] === sm.attrs["topic-ref"]);
-      const hasKids = !!st && childrenByName(st, "children").some((ch) => childrenByName(ch, "topics").some((ts) => childrenByName(ts, "topic").length));
-      applySummary(topic, sm.attrs["range"], st ? childrenByName(st, "title")[0]?.text ?? "" : "", st && hasKids ? fromXmlTopic(st, lost, false) : void 0);
-    }
-  }
-  return topic;
-}
-function parseContentXml(text) {
-  const root = parseXml(text);
-  const content = root.children.find((c) => c.name === "xmap-content") ?? root;
-  return childrenByName(content, "sheet").map((s, i) => {
-    const topic = childrenByName(s, "topic")[0];
-    if (!topic) return null;
-    const lost = noLoss();
-    const relationships = childrenByName(s, "relationships").flatMap((r3) => childrenByName(r3, "relationship")).map((r3) => ({ from: r3.attrs["end1"] ?? "", to: r3.attrs["end2"] ?? "", title: cleanTitle(childrenByName(r3, "title")[0]?.text ?? "") }));
-    const root2 = fromXmlTopic(topic, lost, true);
-    return withRelationships({ title: cleanTitle(childrenByName(s, "title")[0]?.text ?? "") || t("xmind.sheet", { n: i + 1 }), root: root2, lost }, relationships);
-  }).filter((s) => !!s);
-}
-async function parseXmind(buf) {
-  const entries = await readZip(buf);
-  const decoder = new TextDecoder();
-  const json = entries.get("content.json");
-  const xml = entries.get("content.xml");
-  const sheets = json ? parseContentJson(decoder.decode(json)) : xml ? parseContentXml(decoder.decode(xml)) : null;
-  if (!sheets) throw new Error(t("xmind.noContent"));
-  for (const sheet of sheets) attachImages(sheet, sheet.root, entries);
-  const comments = entries.get("comments.xml");
-  if (comments) {
-    const targets = [...decoder.decode(comments).matchAll(/<(?:\w+:)?comment\b[^>]*\bobject-id\s*=\s*"([^"]*)"/g)].map((m) => m[1]);
-    for (const sheet of sheets) {
-      const ids = /* @__PURE__ */ new Set();
-      collectIds(sheet.root, ids);
-      sheet.lost.comments += targets.filter((id) => ids.has(id)).length;
-    }
-  }
-  return sheets;
-}
-function attachImages(sheet, topic, entries) {
-  if (topic.image) {
-    const data = entries.get(topic.image.src);
-    if (data) (sheet.images ?? (sheet.images = /* @__PURE__ */ new Map())).set(topic.image.src, data);
-    else {
-      sheet.lost.images += 1;
-      topic.image = void 0;
-    }
-  }
-  for (const c of topic.children) attachImages(sheet, c, entries);
-}
-var IMAGE_TYPES = {
-  png: "image/png",
-  jpg: "image/jpeg",
-  jpeg: "image/jpeg",
-  gif: "image/gif",
-  webp: "image/webp",
-  svg: "image/svg+xml",
-  bmp: "image/bmp"
-};
-function imageExt(src) {
-  return /\.([a-z0-9]+)$/i.exec(src)?.[1].toLowerCase() ?? "png";
-}
-function sheetImageUrls(sheet) {
-  const urls = /* @__PURE__ */ new Map();
-  for (const [src, data] of sheet.images ?? []) {
-    urls.set(src, URL.createObjectURL(new Blob([data], { type: IMAGE_TYPES[imageExt(src)] ?? "application/octet-stream" })));
-  }
-  return {
-    link: (src) => urls.get(src) ?? null,
-    revoke: () => {
-      for (const u of urls.values()) URL.revokeObjectURL(u);
-      urls.clear();
-    }
-  };
-}
-function describeLost(lost) {
-  const items = ["detached", "relationships", "summaries", "comments", "images"].filter((k) => lost[k] > 0).map((k) => t(`xmind.lost.${k}`, { n: lost[k] }));
-  return items.length ? t("xmind.lost", { items: items.join(t("xmind.lost.sep")) }) : "";
-}
-function withImage(title, image2, link2) {
-  if (!image2 || !link2) return title;
-  const img = `![[${link2}${image2.width ? `|${image2.width}` : ""}]]`;
-  if (!title) return img;
-  return image2.after ? `${title} ${img}` : `${img} ${title}`;
-}
-function xmindSheetToDoc(sheet, style = {}, imageLink) {
-  const st = { ...DEFAULT_STYLE, ...style };
-  const maxHeading2 = Math.min(maxHeading(), Math.max(1, st.maxHeadingLevel));
-  const byId = /* @__PURE__ */ new Map();
-  const rootStructure = xmindRootStructure(sheet.root.structure);
-  const layoutOf = (t3, inner2, axis2, float) => {
-    const own = xmindBranchLayout(t3.structure, float);
-    if (!own || axis2 && !float) return void 0;
-    const same = own === inner2 || own === "fishbone" && isFishbone(inner2);
-    if (!float && own === "logic-left" && (inner2 === "logic-right" || inner2 === "mindmap" || inner2 === "tree-right")) return void 0;
-    if (!float && own === "org-up" && inner2 === "org-down") return void 0;
-    if (!float && inner2 === "org-up" && (own === "org-down" || own === "tree-right" || own.startsWith("timeline-v"))) return void 0;
-    return same ? void 0 : own;
-  };
-  const below = (s) => isTimelineH(s) || isFishbone(s) ? "tree-right" : isTimeline(s) ? "logic-right" : s === "mindmap" ? "logic-right" : s;
-  const axisOf = (s) => isTimeline(s) || isFishbone(s);
-  const build5 = (t3, parent, depth, inner2 = rootStructure ?? "logic-right", axis2 = false) => {
-    const asHeading = depth + 1 <= maxHeading2;
-    const isFloat = !!(parent && !parent.parent && t3.float);
-    const ctx = isFloat ? inner2 === "org-down" || inner2 === "org-up" || inner2 === "tree-right" || inner2 === "logic-left" ? inner2 : "logic-right" : inner2;
-    const layout = parent ? layoutOf(t3, ctx, axis2, isFloat) : void 0;
-    const node = createNode({
-      parent,
-      text: withImage(t3.title, t3.image, t3.image && imageLink ? imageLink(t3.image.src) : null),
-      note: t3.note ?? "",
-      color: t3.color,
-      folded: !!t3.folded,
-      box: t3.box && { ...t3.box },
-      // 概要主题和括住的兄弟同一层：父节点、层级都跟起始节点一样
-      summary: t3.summary && (t3.summary.topic ? { span: t3.summary.span, text: "", topic: build5(t3.summary.topic, parent, depth) } : { span: t3.summary.span, text: t3.summary.text }),
-      float: parent && !parent.parent && t3.float ? { ...t3.float } : void 0,
-      callout: t3.callout,
-      layout,
-      kind: asHeading ? "heading" : "list",
-      level: asHeading ? depth + 1 : 0
-    });
-    if (t3.id) byId.set(t3.id, node);
-    const mine = !parent ? rootStructure ?? "logic-right" : layout ? layout === "fishbone" ? "fishbone-left" : layout : void 0;
-    const kidsInner = mine ?? (axis2 ? below(inner2) : ctx);
-    const kidsAxis = !!mine && axisOf(mine);
-    node.children = t3.children.map((c) => build5(c, node, depth + 1, kidsInner, kidsAxis));
-    return node;
-  };
-  const root = build5(sheet.root, null, 0);
-  if (!root.text) root.text = sheet.title;
-  let n = 0;
-  for (const r3 of sheet.relationships ?? []) {
-    const from = byId.get(r3.from);
-    const to = byId.get(r3.to);
-    if (!from || !to) continue;
-    to.anchor ?? (to.anchor = `r${++n}`);
-    (from.rels ?? (from.rels = [])).push({ to: to.anchor, label: r3.title.replace(/["%]/g, "").trim() });
-  }
-  const fm = rootStructure ? `---
-mindmap: true
-mindmap-structure: ${rootStructure}
----` : "---\nmindmap: true\n---";
-  return { root, frontmatter: fm, preamble: "", rootFromHeading: true, style: st };
-}
-function xmindSheetToMarkdown(sheet, style = {}, imageLink) {
-  return serializeMarkdown(xmindSheetToDoc(sheet, style, imageLink));
-}
-
-// src/xmind-view.ts
+var import_obsidian22 = require("obsidian");
 var VIEW_TYPE_XMIND = "mindmap-xmind";
-var XmindView = class extends import_obsidian21.FileView {
+var XmindView = class extends import_obsidian22.FileView {
   constructor(leaf, plugin) {
     super(leaf);
     this.plugin = plugin;
@@ -45909,7 +47934,7 @@ var XmindView = class extends import_obsidian21.FileView {
       this.sheets = await parseXmind(await this.app.vault.readBinary(file));
     } catch (e) {
       this.sheets = [];
-      new import_obsidian21.Notice(t("xmind.readFailed", { name: file.name, error: e.message }));
+      new import_obsidian22.Notice(t("xmind.readFailed", { name: file.name, error: e.message }));
     }
     this.current = 0;
     this.renderSheet();
@@ -45972,7 +47997,13 @@ var XmindView = class extends import_obsidian21.FileView {
       const saved = await this.app.vault.createBinary(attachment, data.slice().buffer);
       links.set(src, this.app.metadataCache.fileToLinktext(saved, path));
     }
-    let md = xmindSheetToMarkdown(sheet, this.docStyle(), (src) => links.get(src) ?? null);
+    const files = /* @__PURE__ */ new Map();
+    for (const f of sheetFiles(sheet)) {
+      const attachment = await this.app.fileManager.getAvailablePathForAttachment(f.name, path);
+      const saved = await this.app.vault.createBinary(attachment, f.data.slice().buffer);
+      files.set(f.src, this.app.metadataCache.fileToLinktext(saved, path));
+    }
+    let md = xmindSheetToMarkdown(sheet, this.docStyle(), (src) => links.get(src) ?? null, (src) => files.get(src) ?? null);
     const icon2 = this.plugin.settings.listIcon;
     if (icon2) md = md.replace(/^---\nmindmap: true\n/, `---
 mindmap: true
@@ -45981,13 +48012,13 @@ icon: ${icon2}
     const created = await this.app.vault.create(path, md);
     await this.leaf.setViewState({ type: VIEW_TYPE_MINDMAP, state: { file: created.path }, active: true });
     const lost = describeLost(sheet.lost);
-    new import_obsidian21.Notice(t("xmind.converted", { path: created.path }) + (lost ? `
+    new import_obsidian22.Notice(t("xmind.converted", { path: created.path }) + (lost ? `
 ${lost}` : ""), lost ? 8e3 : void 0);
   }
 };
 
 // src/embed.ts
-var import_obsidian22 = require("obsidian");
+var import_obsidian23 = require("obsidian");
 
 // src/print-snapshot.ts
 function inExportHost(el) {
@@ -46047,7 +48078,7 @@ function inCanvasCard(ctx) {
   const el = ctx.containerEl;
   return !!el?.closest?.(".canvas-node") && !el.closest(".internal-embed");
 }
-var MindMapEmbed = class extends import_obsidian22.Component {
+var MindMapEmbed = class extends import_obsidian23.Component {
   constructor(plugin, ctx, file, subpath = "", inNode = false) {
     super();
     this.plugin = plugin;
@@ -46143,7 +48174,7 @@ var MindMapEmbed = class extends import_obsidian22.Component {
         showNodebar: () => settings.showNodebar,
         onToggleNodebar: () => void this.plugin.toggleNodebar(),
         reciteOpts: this.plugin.reciteOptions(),
-        nodebarLayout: () => mergeLayout(settings.nodebarLayout, nodebarDefault(import_obsidian22.Platform.isMobile)),
+        nodebarLayout: () => mergeLayout(settings.nodebarLayout, nodebarDefault(import_obsidian23.Platform.isMobile)),
         toolbarLayout: () => embedToolbarLayout(settings),
         nodeColors: () => parseNodeColors(settings.nodeColors),
         colorLegend: () => settings.colorLegend,
@@ -46153,7 +48184,7 @@ var MindMapEmbed = class extends import_obsidian22.Component {
         colorMemory: this.plugin.colorMemory,
         marqueeDrag: () => settings.leftDrag === "select",
         caretAtEnd: () => settings.editCaret === "end",
-        enterNewline: () => import_obsidian22.Platform.isMobile && settings.mobileEnter !== "commit",
+        enterNewline: () => import_obsidian23.Platform.isMobile && settings.mobileEnter !== "commit",
         autoPair: () => settings.autoPair,
         dragToFloat: () => settings.dragToFloat,
         // 备注展开、单条收起 / 固定和打开这个文件时共用一份，按文件记住（#75）
@@ -46566,7 +48597,7 @@ function versionBefore(a, b) {
   }
   return false;
 }
-var MindMapPlugin = class extends import_obsidian23.Plugin {
+var MindMapPlugin = class extends import_obsidian24.Plugin {
   constructor() {
     super(...arguments);
     this.settings = { ...DEFAULT_SETTINGS };
@@ -46577,7 +48608,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
     /** PDF 自动摘录：同一时间只有一张脑图接 PDF++ 复制的内容 */
     this.pdfExcerpt = new PdfExcerpt(this.app);
     /** 删除节点时清理不再使用的图片（设置项 cleanAttachments） */
-    this.janitor = new AttachmentJanitor(this.app, (n) => new import_obsidian23.Notice(t("notice.attachmentsCleaned", { n: String(n) })));
+    this.janitor = new AttachmentJanitor(this.app, (n) => new import_obsidian24.Notice(t("notice.attachmentsCleaned", { n: String(n) })));
     /** 用户明确要求以 Markdown 打开的文件，跳过一次视图重定向 */
     this.markdownOverride = /* @__PURE__ */ new Set();
     /** 脑图笔记临时以 Markdown 打开时，标签页右上角那个「以思维导图打开」按钮 */
@@ -46600,7 +48631,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
     this.noteTagExt = [];
     /** 「显示隐藏的节点」：只在这次运行里有效，所有脑图一起切换 */
     this.showHidden = false;
-    this.saveSoon = (0, import_obsidian23.debounce)(() => void this.saveSettings(), 400, true);
+    this.saveSoon = (0, import_obsidian24.debounce)(() => void this.saveSettings(), 400, true);
     /** 颜色下拉记住的颜色（上次用的、最近使用），脑图、嵌入的脑图、笔记里的格式栏共用一份 */
     this.colorMemory = {
       last: (k) => this.settings.colorMemory?.last?.[k] ?? null,
@@ -46687,7 +48718,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
     const version2 = table?.manifest?.version;
     if (!version2 || !versionBefore(version2, MIN_TABLE_VERSION)) return;
     this.oldTableWarned = true;
-    new import_obsidian23.Notice(t("notice.oldTablePlugin", { version: version2, min: MIN_TABLE_VERSION }), 15e3);
+    new import_obsidian24.Notice(t("notice.oldTablePlugin", { version: version2, min: MIN_TABLE_VERSION }), 15e3);
   }
   resetNodeDecor() {
     this.levelCache = null;
@@ -46768,8 +48799,8 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
   }
   async onload() {
     const atStartup = !this.app.workspace.layoutReady;
-    setLocale((0, import_obsidian23.getLanguage)());
-    setLanguage((0, import_obsidian23.getLanguage)());
+    setLocale((0, import_obsidian24.getLanguage)());
+    setLanguage((0, import_obsidian24.getLanguage)());
     registerMindMapIcon();
     this.diag = createDiag(this.app, this, "mindmap");
     const fresh = await this.loadData() == null;
@@ -46818,9 +48849,11 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
     });
     this.registerEvent(
       this.app.workspace.on("css-change", () => {
-        if (this.settings.levelColors !== "headings") return;
-        this.resetNodeDecor();
-        redrawAllCanvases();
+        if (this.settings.levelColors === "headings") {
+          this.resetNodeDecor();
+          redrawAllCanvases();
+        }
+        restyleAllCanvases();
       })
     );
     this.applyCustomMarkers(false);
@@ -46854,8 +48887,8 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
       for (const el of this.customCssEls) el.remove();
       this.customCssEls = [];
     });
-    void (0, import_obsidian23.loadMathJax)().then(() => this.mathReady = true).catch(() => void 0);
-    void (0, import_obsidian23.loadPrism)().catch(() => void 0);
+    void (0, import_obsidian24.loadMathJax)().then(() => this.mathReady = true).catch(() => void 0);
+    void (0, import_obsidian24.loadPrism)().catch(() => void 0);
     this.registerHoverLinkSource(HOVER_SOURCE, { display: t("hover.display"), defaultMod: true });
     try {
       this.registerView(VIEW_TYPE_MINDMAP, (leaf) => new MindMapView(leaf, this));
@@ -46871,7 +48904,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
     } catch (e) {
       console.warn("gogoga Mind Map: .xmind is opened by another plugin", e);
       if (!this.settings.xmindTakenNoticed) {
-        new import_obsidian23.Notice(t("notice.xmindTaken"), 1e4);
+        new import_obsidian24.Notice(t("notice.xmindTaken"), 1e4);
         this.settings.xmindTakenNoticed = true;
         void this.saveSettings();
       }
@@ -46896,7 +48929,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
         () => {
           let found2 = "";
           this.app.workspace.iterateAllLeaves((leaf) => {
-            if (!found2 && leaf.view instanceof import_obsidian23.MarkdownView && leaf.view.file?.path === ctx.sourcePath) found2 = leaf.view.data;
+            if (!found2 && leaf.view instanceof import_obsidian24.MarkdownView && leaf.view.file?.path === ctx.sourcePath) found2 = leaf.view.data;
           });
           return found2;
         }
@@ -46905,7 +48938,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
     this.registerCommands();
     this.registerEvent(
       this.app.workspace.on("file-menu", (menu, file, _source, leaf) => {
-        if (file instanceof import_obsidian23.TFolder) this.addFolderMenuItems(menu, file);
+        if (file instanceof import_obsidian24.TFolder) this.addFolderMenuItems(menu, file);
         else this.addFileMenuItems(menu, file, leaf);
       })
     );
@@ -46972,7 +49005,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
       if (atStartup) this.convertOpenLeaves();
       this.propertyIcons?.schedule();
       const timer = window.setTimeout(() => {
-        if (!getComputedStyle(document.body).getPropertyValue("--gg-mm-styles-loaded").trim()) new import_obsidian23.Notice(t("notice.stylesMissing", { dir: this.manifest.dir ?? "" }), 0);
+        if (!getComputedStyle(document.body).getPropertyValue("--gg-mm-styles-loaded").trim()) new import_obsidian24.Notice(t("notice.stylesMissing", { dir: this.manifest.dir ?? "" }), 0);
       }, 3e3);
       this.register(() => window.clearTimeout(timer));
     });
@@ -46989,7 +49022,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
     if (side !== "mindmap" && side !== "all" && side !== "off") this.settings.markdownSideButton = side === false ? "off" : "mindmap";
     if (!EXPORT_LOCATIONS.includes(this.settings.exportLocation)) this.settings.exportLocation = DEFAULT_SETTINGS.exportLocation;
     if (typeof this.settings.exportFolder !== "string") this.settings.exportFolder = "";
-    if (import_obsidian23.Platform.isMobileApp) void clearExportTmp(this.app, this.exportTmpDir());
+    if (import_obsidian24.Platform.isMobileApp) void clearExportTmp(this.app, this.exportTmpDir());
     this.fileState = new FileStateStore(this.app.vault.adapter, `${this.manifest.dir}/state.json`);
     await this.fileState.load();
     this.viewports = new ViewportStore(this.app);
@@ -47105,14 +49138,14 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
     if (this.settings.colorsInNotes) {
       this.noteTagExt.push(
         noteColorsExtension((view) => {
-          if (!view.state.field(import_obsidian23.editorLivePreviewField, false)) return false;
-          const path = view.state.field(import_obsidian23.editorInfoField, false)?.file?.path;
+          if (!view.state.field(import_obsidian24.editorLivePreviewField, false)) return false;
+          const path = view.state.field(import_obsidian24.editorInfoField, false)?.file?.path;
           return !!path && this.isMindMapFile(path) || textIsMindMap(view.state.sliceDoc(0, 2e3));
         })
       );
     }
     if (refresh) this.rerenderReadingViews();
-    if (!import_obsidian23.Platform.isMobile) {
+    if (!import_obsidian24.Platform.isMobile) {
       const inLive = (view) => !!view.dom.closest(".mm-note-live");
       this.noteTagExt.push(
         noteFormatBarExtension({
@@ -47124,15 +49157,15 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
     }
     this.noteTagExt.push(
       markerWrapGuard((s) => {
-        const path = s.field(import_obsidian23.editorInfoField, false)?.file?.path;
+        const path = s.field(import_obsidian24.editorInfoField, false)?.file?.path;
         return !!path && this.isMindMapFile(path) || textIsMindMap(s.sliceDoc(0, 2e3));
       })
     );
     if (this.settings.markersInNotes !== "show") {
       this.noteTagExt.push(
         noteMarkersExtension(this.settings.markersInNotes, (s) => {
-          if (!s.field(import_obsidian23.editorLivePreviewField, false)) return false;
-          const path = s.field(import_obsidian23.editorInfoField, false)?.file?.path;
+          if (!s.field(import_obsidian24.editorLivePreviewField, false)) return false;
+          const path = s.field(import_obsidian24.editorInfoField, false)?.file?.path;
           return !!path && this.isMindMapFile(path) || textIsMindMap(s.sliceDoc(0, 2e3));
         })
       );
@@ -47142,7 +49175,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
   /** 设置改了以后，打开着的阅读视图重新渲染（节点颜色是渲染时加上去的） */
   rerenderReadingViews() {
     this.app.workspace.iterateAllLeaves((l) => {
-      if (l.view instanceof import_obsidian23.MarkdownView && l.view.getMode() === "preview") l.view.previewMode.rerender(true);
+      if (l.view instanceof import_obsidian24.MarkdownView && l.view.getMode() === "preview") l.view.previewMode.rerender(true);
     });
   }
   toggleShowHidden() {
@@ -47159,7 +49192,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
   quickSettings() {
     const s = this.settings;
     const save = () => void this.saveSettings();
-    const touch = import_obsidian23.Platform.isMobile || window.matchMedia("(pointer: coarse)").matches;
+    const touch = import_obsidian24.Platform.isMobile || window.matchMedia("(pointer: coarse)").matches;
     return [
       {
         label: t("settings.showNodebar.name"),
@@ -47409,6 +49442,14 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
       void this.saveSettings();
     }, 1500);
   }
+  /** 大纲面板换边：打开着的脑图一起换，记进设置 */
+  setOutlineSide(side) {
+    this.settings.outlineSide = side;
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_MINDMAP)) {
+      if (leaf.view instanceof MindMapView) leaf.view.syncOutlineSide();
+    }
+    void this.saveSettings();
+  }
   /** state.json 读回了别的设备的改动：打开着的脑图跟上 */
   applyFileState() {
     for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_MINDMAP)) {
@@ -47530,8 +49571,8 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
       let count = 0;
       for (const src of sources) {
         const srcFile = this.app.vault.getAbstractFileByPath(src);
-        const cache2 = srcFile instanceof import_obsidian23.TFile ? this.app.metadataCache.getFileCache(srcFile) : null;
-        if (!(srcFile instanceof import_obsidian23.TFile) || !cache2) continue;
+        const cache2 = srcFile instanceof import_obsidian24.TFile ? this.app.metadataCache.getFileCache(srcFile) : null;
+        if (!(srcFile instanceof import_obsidian24.TFile) || !cache2) continue;
         const swaps = [];
         for (const l of [...cache2.links ?? [], ...cache2.embeds ?? []]) {
           const hash = l.link.indexOf("#");
@@ -47558,8 +49599,26 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
           return text;
         });
       }
-      if (count) new import_obsidian23.Notice(t("notice.headingLinksUpdated", { n: count }));
+      if (count) new import_obsidian24.Notice(t("notice.headingLinksUpdated", { n: count }));
     })();
+  }
+  /** 库里有多少处链接（含嵌入）指向这篇笔记的标题（keep 这个标题除外）：整篇转为列表前提醒用 */
+  countHeadingLinks(file, keep) {
+    const { metadataCache } = this.app;
+    const plain2 = (s) => (0, import_obsidian24.stripHeadingForLink)(s).trim().toLowerCase();
+    let n = 0;
+    for (const [src, targets] of Object.entries(metadataCache.resolvedLinks)) {
+      if (src !== file.path && !targets[file.path]) continue;
+      const cache2 = metadataCache.getCache(src);
+      for (const l of [...cache2?.links ?? [], ...cache2?.embeds ?? [], ...cache2?.frontmatterLinks ?? []]) {
+        const hash = l.link.indexOf("#");
+        if (hash < 0 || l.link[hash + 1] === "^") continue;
+        const path = l.link.slice(0, hash);
+        if (path ? metadataCache.getFirstLinkpathDest(path, src) !== file : src !== file.path) continue;
+        if (plain2(l.link.slice(hash + 1)) !== plain2(keep)) n++;
+      }
+    }
+    return n;
   }
   /** 中心主题规则这类影响解析的设置变了：已打开的脑图重新解析 */
   reloadMaps() {
@@ -47591,12 +49650,12 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
   async addListIcons() {
     const icon2 = this.settings.listIcon;
     if (!icon2) {
-      new import_obsidian23.Notice(t("notice.setIconFirst"));
+      new import_obsidian24.Notice(t("notice.setIconFirst"));
       return;
     }
     const targets = this.app.vault.getMarkdownFiles().filter((f) => this.isMindMapFile(f.path) && !this.isEnhancingFile(f.path) && !this.app.metadataCache.getCache(f.path)?.frontmatter?.[ICON_KEY]);
     if (!targets.length) {
-      new import_obsidian23.Notice(t("notice.allHaveIcons"));
+      new import_obsidian24.Notice(t("notice.allHaveIcons"));
       return;
     }
     let done = 0;
@@ -47610,7 +49669,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
         console.error(t("log.iconWriteFailed", { path: file.path }), e);
       }
     }
-    new import_obsidian23.Notice(t("notice.iconsAdded", { count: done }));
+    new import_obsidian24.Notice(t("notice.iconsAdded", { count: done }));
   }
   /** 把设置里的工具栏位置应用到所有打开的脑图视图（except 可跳过刚发起改动的那个） */
   /** 设置「在画布左上角显示导图标题」改了：所有开着的导图跟着显示 / 隐藏 */
@@ -47662,7 +49721,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
   }
   patchSetViewState() {
     const shouldRedirect = (file) => !this.markdownOverride.has(file) && this.isMindMapFile(file);
-    const proto = import_obsidian23.WorkspaceLeaf.prototype;
+    const proto = import_obsidian24.WorkspaceLeaf.prototype;
     const plugin = this;
     const original = Object.getOwnPropertyDescriptor(proto, "setViewState").value;
     let active = true;
@@ -47722,7 +49781,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
       this.markdownOverride.delete(file.path);
     }
     const view = leaf.view;
-    if (!(view instanceof import_obsidian23.MarkdownView) || view.file !== file) return;
+    if (!(view instanceof import_obsidian24.MarkdownView) || view.file !== file) return;
     const editor = view.editor;
     const line = path === null ? null : lineOfPath(editor.getValue(), path, this.rootRule());
     const rule = this.rootRule();
@@ -47763,7 +49822,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
     const sides = /* @__PURE__ */ new Set();
     for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
       const view = leaf.view;
-      if (!(view instanceof import_obsidian23.MarkdownView) || !view.file) continue;
+      if (!(view instanceof import_obsidian24.MarkdownView) || !view.file) continue;
       const isMap = this.isMindMapFile(view.file.path);
       const side = this.settings.markdownSideButton;
       if (side === "all" || side === "mindmap" && isMap) sides.add(view);
@@ -47783,7 +49842,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
       el.remove();
       this.mapButtons.delete(view);
     }
-    for (const view of import_obsidian23.Platform.isPhone ? [] : sides) {
+    for (const view of import_obsidian24.Platform.isPhone ? [] : sides) {
       if (this.sideButtons.has(view)) continue;
       const el = view.addAction("columns-2", t("command.openPreview"), () => {
         if (view.file) void this.openSideBySide(view.file, view.leaf);
@@ -47808,7 +49867,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
     const onSelectionChange = (ev) => {
       if (!this.settings.syncSplit) return;
       const doc = ev.target;
-      const view = this.app.workspace.getLeavesOfType("markdown").map((l) => l.view).find((v) => v instanceof import_obsidian23.MarkdownView && v.containerEl.doc === doc && v.editor.hasFocus());
+      const view = this.app.workspace.getLeavesOfType("markdown").map((l) => l.view).find((v) => v instanceof import_obsidian24.MarkdownView && v.containerEl.doc === doc && v.editor.hasFocus());
       const file = view?.file;
       if (!view || !file || !view.editor.hasFocus()) return;
       const maps = this.visibleMapsOf(file.path);
@@ -47828,7 +49887,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
     const onPreviewClick = (ev) => {
       const target = ev.target;
       if (!target?.closest?.(".markdown-reading-view")) return;
-      const view = this.app.workspace.getLeavesOfType("markdown").map((l) => l.view).find((v) => v instanceof import_obsidian23.MarkdownView && v.getMode() === "preview" && v.containerEl.contains(target));
+      const view = this.app.workspace.getLeavesOfType("markdown").map((l) => l.view).find((v) => v instanceof import_obsidian24.MarkdownView && v.getMode() === "preview" && v.containerEl.contains(target));
       const file = view?.file;
       if (!view || !file) return;
       const line = previewLineAt(view, target);
@@ -47878,7 +49937,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
   }
   registerFollowActive() {
     const followOnce = async () => {
-      const view = this.app.workspace.getActiveViewOfType(import_obsidian23.MarkdownView);
+      const view = this.app.workspace.getActiveViewOfType(import_obsidian24.MarkdownView);
       const file = view?.file;
       if (!view || !file || file.extension !== "md") return false;
       const maps = this.app.workspace.getLeavesOfType(VIEW_TYPE_MINDMAP).filter((l) => l !== view.leaf && l.view instanceof MindMapView && l.view.containerEl.isShown()).map((l) => ({
@@ -47942,7 +50001,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
     this.registerEvent(this.app.workspace.on("layout-change", soon));
     this.registerEvent(
       this.app.vault.on("modify", (f) => {
-        if (f instanceof import_obsidian23.TFile && this.app.workspace.getLeavesOfType("markdown").some((l) => l.view.file?.path === f.path)) soon();
+        if (f instanceof import_obsidian24.TFile && this.app.workspace.getLeavesOfType("markdown").some((l) => l.view.file?.path === f.path)) soon();
       })
     );
     this.register(() => {
@@ -47957,7 +50016,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
     if (!this.settings.foldFollow) return;
     for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
       const view = leaf.view;
-      if (!(view instanceof import_obsidian23.MarkdownView) || !view.file) continue;
+      if (!(view instanceof import_obsidian24.MarkdownView) || !view.file) continue;
       if (!this.isMindMapFile(view.file.path) && !this.visibleMapsOf(view.file.path).length) continue;
       const mode = view.currentMode;
       if (typeof mode?.getFoldInfo !== "function" || typeof mode.applyFoldInfo !== "function") continue;
@@ -48009,7 +50068,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
   /** 每个脑图看一下同一篇的 Markdown 有没有显示着，有才在工具栏显示分屏联动按钮 */
   updateSplitSyncButtons() {
     const shownMd = new Set(
-      this.app.workspace.getLeavesOfType("markdown").map((l) => l.view).filter((v) => v instanceof import_obsidian23.MarkdownView && !!v.file && v.containerEl.isShown()).map((v) => v.file.path)
+      this.app.workspace.getLeavesOfType("markdown").map((l) => l.view).filter((v) => v instanceof import_obsidian24.MarkdownView && !!v.file && v.containerEl.isShown()).map((v) => v.file.path)
     );
     for (const l of this.app.workspace.getLeavesOfType(VIEW_TYPE_MINDMAP)) {
       const v = l.view;
@@ -48029,13 +50088,13 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
     const path = from.getSelectedPath();
     if (path === null) return;
     const file = from.file;
-    const stale = this.app.workspace.getLeavesOfType("markdown").some((l) => l.view instanceof import_obsidian23.MarkdownView && l.view.file === file && l.view.containerEl.isShown() && l.view.editor.getValue() !== from.getViewData());
+    const stale = this.app.workspace.getLeavesOfType("markdown").some((l) => l.view instanceof import_obsidian24.MarkdownView && l.view.file === file && l.view.containerEl.isShown() && l.view.editor.getValue() !== from.getViewData());
     if (stale && from.hasUnsavedChanges()) {
       void (async () => {
         await from.save();
         const win = from.containerEl.win;
         const started = win.performance.now();
-        const ready = () => this.app.workspace.getLeavesOfType("markdown").every((l) => !(l.view instanceof import_obsidian23.MarkdownView) || l.view.file !== file || l.view.editor.getValue() === from.getViewData());
+        const ready = () => this.app.workspace.getLeavesOfType("markdown").every((l) => !(l.view instanceof import_obsidian24.MarkdownView) || l.view.file !== file || l.view.editor.getValue() === from.getViewData());
         while (!ready() && win.performance.now() - started < 1e3) await new Promise((r3) => win.setTimeout(r3, 30));
         if (from.file === file && from.getSelectedPath() === path) this.revealSelectedInMarkdown(from, path);
       })();
@@ -48047,7 +50106,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
     if (!from.file) return;
     for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
       const view = leaf.view;
-      if (!(view instanceof import_obsidian23.MarkdownView) || view.file?.path !== from.file.path || !view.containerEl.isShown()) continue;
+      if (!(view instanceof import_obsidian24.MarkdownView) || view.file?.path !== from.file.path || !view.containerEl.isShown()) continue;
       if (view.getMode() === "preview") {
         const line2 = lineOfPath(view.editor.getValue(), path, this.rootRule());
         if (line2 === null) continue;
@@ -48153,7 +50212,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
     const timers = /* @__PURE__ */ new Map();
     this.registerEvent(
       this.app.workspace.on("editor-change", (editor, info) => {
-        if (!(info instanceof import_obsidian23.MarkdownView) || info.editor !== editor) return;
+        if (!(info instanceof import_obsidian24.MarkdownView) || info.editor !== editor) return;
         const path = info.file?.path;
         if (!path) return;
         const mapsOf = () => this.app.workspace.getLeavesOfType(VIEW_TYPE_MINDMAP).map((l) => l.view).filter((v) => v instanceof MindMapView && v.file?.path === path);
@@ -48179,8 +50238,8 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
    * 没给 leaf、或 leaf 显示的不是这篇：先在当前标签页打开 Markdown
    */
   async openSideBySide(file, leaf) {
-    if (import_obsidian23.Platform.isPhone) {
-      new import_obsidian23.Notice(t("notice.noSplitOnPhone"));
+    if (import_obsidian24.Platform.isPhone) {
+      new import_obsidian24.Notice(t("notice.noSplitOnPhone"));
       return;
     }
     const target = leaf ?? this.app.workspace.getLeaf(false);
@@ -48219,7 +50278,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
     const ws = this.app.workspace;
     if (root === ws.leftSplit || root === ws.rightSplit) return null;
     const leafOf = (n, last) => {
-      if (n instanceof import_obsidian23.WorkspaceTabs) return n;
+      if (n instanceof import_obsidian24.WorkspaceTabs) return n;
       const kids = n.children ?? [];
       for (const k of last ? [...kids].reverse() : kids) {
         const hit = leafOf(k, last);
@@ -48262,7 +50321,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
       mapLeaf.view.rememberViewportNow();
       await mapLeaf.view.save();
     }
-    if (mdLeaf.view instanceof import_obsidian23.MarkdownView) await mdLeaf.view.save();
+    if (mdLeaf.view instanceof import_obsidian24.MarkdownView) await mdLeaf.view.save();
     const mdState = mdLeaf.getViewState();
     await mdLeaf.setViewState({ type: VIEW_TYPE_MINDMAP, state: { file: file.path }, active: false });
     this.markdownOverride.add(file.path);
@@ -48286,7 +50345,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
     }
     const from = leaf.view;
     let path = null;
-    if (from instanceof import_obsidian23.MarkdownView && from.file === file) {
+    if (from instanceof import_obsidian24.MarkdownView && from.file === file) {
       const mode = from.getMode();
       this.mdSpot.set(file.path, { mode, scroll: from.currentMode.getScroll(), cursor: mode === "source" ? from.editor.getCursor() : this.mdSpot.get(file.path)?.cursor ?? null });
       const line = mode === "preview" ? previewFocusLine(from, this.previewPick.get(from)?.path === file.path ? this.previewPick.get(from) : void 0) : sourceFocusLine(from);
@@ -48300,7 +50359,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
   applyTableMarker(editor, hit) {
     const old = editor.getLine(hit.line);
     editor.replaceRange(hit.text, { line: hit.line, ch: 0 }, { line: hit.line, ch: old.length });
-    new import_obsidian23.Notice(t(hit.on ? "notice.tableInNodeMd" : "notice.tableToNoteMd"));
+    new import_obsidian24.Notice(t(hit.on ? "notice.tableInNodeMd" : "notice.tableToNoteMd"));
   }
   /** Markdown 里光标所在的行 → 脑图里对应的节点：旁边开着这篇的脑图就在那边选中、居中；没开就把这个标签页切成脑图（切过去时本来就按光标选中） */
   async revealInMindMap(view) {
@@ -48406,11 +50465,11 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
   async setReviewFor(file, on) {
     const leaf = this.app.workspace.getLeavesOfType(VIEW_TYPE_MINDMAP).find((l) => l.view instanceof MindMapView && l.view.file === file);
     if (leaf && leaf.view instanceof MindMapView && leaf.view.setWholeReview(on)) {
-      new import_obsidian23.Notice(t(on ? "notice.reviewAdded" : "notice.reviewRemoved", { name: file.basename }));
+      new import_obsidian24.Notice(t(on ? "notice.reviewAdded" : "notice.reviewRemoved", { name: file.basename }));
       return;
     }
     await this.review.setFileReview(file, on);
-    new import_obsidian23.Notice(t(on ? "notice.reviewAdded" : "notice.reviewRemoved", { name: file.basename }));
+    new import_obsidian24.Notice(t(on ? "notice.reviewAdded" : "notice.reviewRemoved", { name: file.basename }));
   }
   updateReviewStatusSoon() {
     window.clearTimeout(this.reviewTimer);
@@ -48487,7 +50546,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
       id: "toggle-view",
       name: t("command.toggleView"),
       checkCallback: (checking) => {
-        const view = this.app.workspace.getActiveViewOfType(import_obsidian23.FileView);
+        const view = this.app.workspace.getActiveViewOfType(import_obsidian24.FileView);
         const leaf = view?.leaf;
         const file = view?.file;
         if (!leaf || !file || !view) return false;
@@ -48501,7 +50560,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
       id: "reveal-in-mindmap",
       name: t("command.revealInMindMap"),
       checkCallback: (checking) => {
-        const view = this.app.workspace.getActiveViewOfType(import_obsidian23.MarkdownView);
+        const view = this.app.workspace.getActiveViewOfType(import_obsidian24.MarkdownView);
         if (!view?.file || !this.isMindMapFile(view.file.path)) return false;
         if (!checking) void this.revealInMindMap(view);
         return true;
@@ -48524,7 +50583,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
       id: "toggle-node-table-in-markdown",
       name: t("command.toggleNodeTableMd"),
       editorCheckCallback: (checking, editor, info) => {
-        const view = info instanceof import_obsidian23.MarkdownView ? info : null;
+        const view = info instanceof import_obsidian24.MarkdownView ? info : null;
         if (!view?.file || !this.isMindMapFile(view.file.path)) return false;
         const hit = toggleTableMarkerAt(editor.getValue(), editor.getCursor().line, this.rootRule());
         if (!hit) return false;
@@ -48536,7 +50595,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
       id: "insert-node-break",
       name: t("command.insertNodeBreak"),
       editorCheckCallback: (checking, editor, info) => {
-        const view = info instanceof import_obsidian23.MarkdownView ? info : null;
+        const view = info instanceof import_obsidian24.MarkdownView ? info : null;
         if (!view?.file || !this.isMindMapFile(view.file.path)) return false;
         if (!checking) editor.replaceSelection("<br>");
         return true;
@@ -48544,7 +50603,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
     });
     this.registerEvent(
       this.app.workspace.on("editor-menu", (menu, editor, info) => {
-        const view = info instanceof import_obsidian23.MarkdownView ? info : null;
+        const view = info instanceof import_obsidian24.MarkdownView ? info : null;
         if (!view?.file || !this.isMindMapFile(view.file.path)) return;
         menu.addItem((item) => item.setTitle(t("menu.revealInMindMap")).setIcon(MINDMAP_ICON).setSection("view").onClick(() => void this.revealInMindMap(view)));
         const hit = toggleTableMarkerAt(editor.getValue(), editor.getCursor().line, this.rootRule());
@@ -48576,7 +50635,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
       id: "swap-sides",
       name: t("command.swapSides"),
       checkCallback: (checking) => {
-        const leaf = this.app.workspace.getActiveViewOfType(import_obsidian23.MarkdownView)?.leaf ?? this.app.workspace.getActiveViewOfType(MindMapView)?.leaf;
+        const leaf = this.app.workspace.getActiveViewOfType(import_obsidian24.MarkdownView)?.leaf ?? this.app.workspace.getActiveViewOfType(MindMapView)?.leaf;
         if (!leaf || !this.sidePartner(leaf)) return false;
         if (!checking) void this.swapSides(leaf);
         return true;
@@ -48586,9 +50645,9 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
       id: "open-preview",
       name: t("command.openPreview"),
       checkCallback: (checking) => {
-        const view = this.app.workspace.getActiveViewOfType(import_obsidian23.MarkdownView) ?? this.app.workspace.getActiveViewOfType(MindMapView);
+        const view = this.app.workspace.getActiveViewOfType(import_obsidian24.MarkdownView) ?? this.app.workspace.getActiveViewOfType(MindMapView);
         const file = view?.file;
-        if (!view || !file || file.extension !== "md" || import_obsidian23.Platform.isPhone) return false;
+        if (!view || !file || file.extension !== "md" || import_obsidian24.Platform.isPhone) return false;
         if (!checking) void this.openSideBySide(file, view.leaf);
         return true;
       }
@@ -48614,6 +50673,8 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
     exportCommand("toggle-recite", t("command.toggleRecite"), async (v) => v.toggleRecite());
     exportCommand("toggle-zen", t("command.toggleZen"), async (v) => v.toggleZen());
     exportCommand("toggle-toolbar", t("command.toggleToolbar"), async (v) => v.toggleToolbar());
+    exportCommand("convert-to-list", t("command.convertToList"), async (v) => v.convertAll("list"));
+    exportCommand("convert-to-headings", t("command.convertToHeadings"), async (v) => v.convertAll("heading"));
     exportCommand("start-present", t("command.startPresent"), async (v) => v.startPresent());
     exportCommand("toggle-pdf-excerpt", t("command.togglePdfExcerpt"), async (v) => this.pdfExcerpt.toggle(v));
     exportCommand("toggle-callouts", t("command.toggleCallouts"), async (v) => v.toggleCallouts());
@@ -48680,7 +50741,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
         await this.saveSettings();
         if (key === "formatBarInNotes") this.applyNoteTags();
         else refreshAllBars();
-        new import_obsidian23.Notice(t(this.settings[key] ? "notice.toggledOn" : "notice.toggledOff", { name: t(label) }));
+        new import_obsidian24.Notice(t(this.settings[key] ? "notice.toggledOn" : "notice.toggledOff", { name: t(label) }));
       }
     });
     toggleSetting("toggle-nodebar", "showNodebar", "command.toggleNodebar", "settings.showNodebar.name");
@@ -48691,6 +50752,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
     exportCommand("export-png", t("command.exportPng"), (v) => v.exportPng());
     if (canExportPdf()) exportCommand("export-pdf", t("command.exportPdf"), (v) => v.exportPdf());
     exportCommand("export-svg", t("command.exportSvg"), (v) => v.exportSvg());
+    exportCommand("export-xmind", t("command.exportXmind"), (v) => v.exportXmind());
     exportCommand("copy-png", t("command.copyPng"), (v) => v.copyPng());
   }
   addFolderMenuItems(menu, folder, tweak) {
@@ -48705,7 +50767,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
    * leaf 是标签页 ⋯ 菜单传进来的；文件列表右键没有 leaf，就看当前活动标签页是不是这个文件。
    */
   addFileMenuItems(menu, file, leaf) {
-    if (!(file instanceof import_obsidian23.TFile) || file.extension !== "md") return;
+    if (!(file instanceof import_obsidian24.TFile) || file.extension !== "md") return;
     const active = this.app.workspace.getMostRecentLeaf();
     const shown = leaf ?? (active?.view?.file === file ? active : null);
     const shownType = shown?.view.getViewType();
@@ -48716,7 +50778,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
         void (isMap ? this.openAsMarkdown(file, target) : this.openAsMindMap(file, target));
       })
     );
-    if (!import_obsidian23.Platform.isPhone)
+    if (!import_obsidian24.Platform.isPhone)
       menu.addItem(
         (item) => item.setTitle(t("command.openPreview")).setIcon("columns-2").onClick(() => void this.openSideBySide(file, shown ?? void 0))
       );
@@ -48738,7 +50800,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
     const file = await this.app.vault.create(joinPath(folder.path, name), content);
     const leaf = this.app.workspace.getLeaf(false);
     await leaf.setViewState({ type: VIEW_TYPE_MINDMAP, state: { file: file.path }, active: true });
-    new import_obsidian23.Notice(t("notice.created", { path: file.path }));
+    new import_obsidian24.Notice(t("notice.created", { path: file.path }));
   }
   /**
    * 「打开使用指南」：库里没有就把指南和它链接到的示例放进根目录的「脑图示例」文件夹，再用脑图打开指南。
@@ -48751,7 +50813,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
     if (!file) {
       const folder = t("guide.folder");
       const taken = this.app.vault.getAbstractFileByPath(folder);
-      const dir = !taken ? (await this.app.vault.createFolder(folder), folder) : taken instanceof import_obsidian23.TFolder ? folder : "";
+      const dir = !taken ? (await this.app.vault.createFolder(folder), folder) : taken instanceof import_obsidian24.TFolder ? folder : "";
       for (const f of GUIDE_FILES) {
         if (find(f.name)) continue;
         const path = joinPath(dir, f.name);
@@ -48760,7 +50822,7 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
       }
       file = this.app.vault.getFileByPath(joinPath(dir, guide.name));
       if (!file) return;
-      new import_obsidian23.Notice(t("notice.guideAdded", { folder: dir || "/" }));
+      new import_obsidian24.Notice(t("notice.guideAdded", { folder: dir || "/" }));
     }
     const leaf = this.app.workspace.getLeaf(false);
     await leaf.setViewState({ type: VIEW_TYPE_MINDMAP, state: { file: file.path }, active: true });
@@ -48769,6 +50831,12 @@ var MindMapPlugin = class extends import_obsidian23.Plugin {
   defaultContent(title) {
     const iconLine = this.settings.listIcon ? `${ICON_KEY}: ${this.settings.listIcon}
 ` : "";
+    if (this.settings.newMapFormat === "list") return `---
+${FRONTMATTER_KEY}: true
+${iconLine}---
+
+${[1, 2, 3].map((n) => `- ${t("newFile.topic", { n })}
+`).join("")}`;
     const topics = [1, 2, 3].map((n) => `## ${t("newFile.topic", { n })}
 `).join("\n");
     return `---
@@ -48784,11 +50852,11 @@ ${topics}`;
     const path = this.settings.newFileTemplate.trim();
     if (!path) return null;
     const file = this.app.vault.getAbstractFileByPath(path) ?? this.app.metadataCache.getFirstLinkpathDest(path.replace(/\.md$/, ""), "");
-    if (!(file instanceof import_obsidian23.TFile)) {
-      new import_obsidian23.Notice(t("notice.templateMissing", { path }));
+    if (!(file instanceof import_obsidian24.TFile)) {
+      new import_obsidian24.Notice(t("notice.templateMissing", { path }));
       return null;
     }
-    const text = fillTemplate(await this.app.vault.cachedRead(file), title, (p) => (0, import_obsidian23.moment)().format(p));
+    const text = fillTemplate(await this.app.vault.cachedRead(file), title, (p) => (0, import_obsidian24.moment)().format(p));
     const values = [[FRONTMATTER_KEY, "true"]];
     if (this.settings.listIcon) values.push([ICON_KEY, this.settings.listIcon]);
     return withFrontmatter(text, values, [ICON_KEY]);
@@ -48796,12 +50864,12 @@ ${topics}`;
   registerCodeBlock() {
     const processor = (source2, el, ctx) => {
       const wrap2 = el.createDiv({ cls: "mm-codeblock" });
-      const child = new import_obsidian23.MarkdownRenderChild(wrap2);
+      const child = new import_obsidian24.MarkdownRenderChild(wrap2);
       const info = ctx.getSectionInfo(el);
       const key = `${ctx.sourcePath}:${info?.lineStart ?? "?"}`;
       const state = this.blockStates.get(key) ?? { view: null, viewAuto: true, keepView: false, selected: null, editable: false, focused: false, history: new History() };
       this.blockStates.set(key, state);
-      const style = { maxHeadingLevel: this.settings.maxHeadingLevel, indent: indentString(this.settings.indent) };
+      const style = { maxHeadingLevel: this.settings.maxHeadingLevel, listRoot: this.settings.newMapFormat === "list", indent: indentString(this.settings.indent) };
       const doc = parseMarkdown(source2, { fallbackTitle: "", style });
       const structure = frontmatterValue(doc.frontmatter, "mindmap-structure");
       const theme = frontmatterValue(doc.frontmatter, "mindmap-theme");
@@ -48855,7 +50923,7 @@ ${topics}`;
           try {
             await this.replaceCodeBlock(ctx, el, prev, next);
           } catch (e) {
-            new import_obsidian23.Notice(t("notice.writeBackFailed", { error: e.message }));
+            new import_obsidian24.Notice(t("notice.writeBackFailed", { error: e.message }));
           }
         });
       };
@@ -48887,7 +50955,7 @@ ${topics}`;
         },
         onChange: (d) => {
           if (promoteRoot(d) === "full") {
-            new import_obsidian23.Notice(t("notice.rootNoRoom"));
+            new import_obsidian24.Notice(t("notice.rootNoRoom"));
             d.root.text = "";
             wrap2.win.setTimeout(() => canvas.render(), 0);
           }
@@ -48895,12 +50963,12 @@ ${topics}`;
         },
         onUndo: () => {
           const r3 = state.history.undo(current2);
-          if (r3 && "conflict" in r3) new import_obsidian23.Notice(t("notice.undoConflict"));
+          if (r3 && "conflict" in r3) new import_obsidian24.Notice(t("notice.undoConflict"));
           else if (r3) writeBack(r3.text, false);
         },
         onRedo: () => {
           const r3 = state.history.redo(current2);
-          if (r3 && "conflict" in r3) new import_obsidian23.Notice(t("notice.redoConflict"));
+          if (r3 && "conflict" in r3) new import_obsidian24.Notice(t("notice.redoConflict"));
           else if (r3) writeBack(r3.text, false);
         },
         onStructureChange: (s) => {
@@ -48999,14 +51067,14 @@ ${topics}`;
       textColors: parseColorList(this.settings.textColors),
       highlightColors: parseColorList(this.settings.highlightColors, true),
       memory: this.colorMemory,
-      text: formatBarText(import_obsidian23.Platform.isMacOS ? "\u2318U" : "Ctrl+U"),
+      text: formatBarText(import_obsidian24.Platform.isMacOS ? "\u2318U" : "Ctrl+U"),
       colorLabel: colorTitle,
       icon: (name) => {
         const span = createSpan({ cls: "mm-icon" });
-        (0, import_obsidian23.setIcon)(span, name);
+        (0, import_obsidian24.setIcon)(span, name);
         return span;
       },
-      tip: (el, text) => (0, import_obsidian23.setTooltip)(el, text, { placement: "top" })
+      tip: (el, text) => (0, import_obsidian24.setTooltip)(el, text, { placement: "top" })
     };
   }
   /** 把新的块内容写回宿主笔记：文件在编辑器里打开就走编辑器，否则直接改文件 */
@@ -49037,7 +51105,7 @@ ${topics}`;
       onToggleNodebar: () => void this.toggleNodebar(),
       reciteOpts: this.reciteOptions(),
       barPlacement: () => this.settings.barPlacement,
-      nodebarLayout: () => mergeLayout(this.settings.nodebarLayout, nodebarDefault(import_obsidian23.Platform.isMobile)),
+      nodebarLayout: () => mergeLayout(this.settings.nodebarLayout, nodebarDefault(import_obsidian24.Platform.isMobile)),
       nodeColors: () => parseNodeColors(this.settings.nodeColors),
       textColors: () => parseColorList(this.settings.textColors),
       menuLayout: () => this.settings.menuLayout,
@@ -49045,7 +51113,7 @@ ${topics}`;
       colorMemory: this.colorMemory,
       marqueeDrag: () => this.settings.leftDrag === "select",
       caretAtEnd: () => this.settings.editCaret === "end",
-      enterNewline: () => import_obsidian23.Platform.isMobile && this.settings.mobileEnter !== "commit",
+      enterNewline: () => import_obsidian24.Platform.isMobile && this.settings.mobileEnter !== "commit",
       autoPair: () => this.settings.autoPair,
       dragToFloat: () => this.settings.dragToFloat,
       notesExpanded: () => this.settings.notesExpanded,
@@ -49064,7 +51132,7 @@ ${topics}`;
    */
   openBlockEditor(ctx, el, state, source2) {
     const target = this.blockTarget(ctx, el);
-    const style = { maxHeadingLevel: this.settings.maxHeadingLevel, indent: indentString(this.settings.indent) };
+    const style = { maxHeadingLevel: this.settings.maxHeadingLevel, listRoot: this.settings.newMapFormat === "list", indent: indentString(this.settings.indent) };
     let current2 = source2.replace(/\n$/, "");
     let writing = Promise.resolve();
     const name = this.app.vault.getAbstractFileByPath(ctx.sourcePath)?.name.replace(/\.md$/, "") ?? "";
@@ -49087,7 +51155,7 @@ ${topics}`;
               await this.replaceBlockAt(target, prev, next);
               if (target.hint) target.hint = { lineStart: target.hint.lineStart, lineEnd: target.hint.lineStart + 1 + (next === "" ? 0 : next.split("\n").length) };
             } catch (e) {
-              new import_obsidian23.Notice(t("notice.writeBackFailed", { error: e.message }));
+              new import_obsidian24.Notice(t("notice.writeBackFailed", { error: e.message }));
             }
           });
         };
@@ -49103,7 +51171,7 @@ ${topics}`;
           host: this.canvasHost(() => ctx.sourcePath, component),
           onChange: (d) => {
             if (promoteRoot(d) === "full") {
-              new import_obsidian23.Notice(t("notice.rootNoRoom"));
+              new import_obsidian24.Notice(t("notice.rootNoRoom"));
               d.root.text = "";
               host.win.setTimeout(() => canvas.render(), 0);
             }
@@ -49111,7 +51179,7 @@ ${topics}`;
           },
           onUndo: () => {
             const r3 = state.history.undo(current2);
-            if (r3 && "conflict" in r3) new import_obsidian23.Notice(t("notice.undoConflict"));
+            if (r3 && "conflict" in r3) new import_obsidian24.Notice(t("notice.undoConflict"));
             else if (r3) {
               writeBack(r3.text, false);
               canvas.setDoc(parseMarkdown(r3.text, { fallbackTitle: "", style }));
@@ -49119,7 +51187,7 @@ ${topics}`;
           },
           onRedo: () => {
             const r3 = state.history.redo(current2);
-            if (r3 && "conflict" in r3) new import_obsidian23.Notice(t("notice.redoConflict"));
+            if (r3 && "conflict" in r3) new import_obsidian24.Notice(t("notice.redoConflict"));
             else if (r3) {
               writeBack(r3.text, false);
               canvas.setDoc(parseMarkdown(r3.text, { fallbackTitle: "", style }));
@@ -49190,7 +51258,7 @@ ${topics}`;
       return;
     }
     const file = this.app.vault.getAbstractFileByPath(target.sourcePath);
-    if (!(file instanceof import_obsidian23.TFile)) throw new Error(t("error.fileNotFound", { path: target.sourcePath }));
+    if (!(file instanceof import_obsidian24.TFile)) throw new Error(t("error.fileNotFound", { path: target.sourcePath }));
     const views = this.app.workspace.getLeavesOfType("markdown").map((l) => l.view).filter((v) => v.file?.path === file.path);
     const editorView = target.view && views.includes(target.view) ? target.view : views[0];
     if (editorView && editorView.getMode() === "source") {
@@ -49251,7 +51319,7 @@ ${topics}`;
   }
   /** 本插件命令现在的快捷键，写成菜单里显示的样子（⌘L / Ctrl+L）；没绑返回 null（切换任务没绑时是 ⌘L） */
   commandKeys(id) {
-    const mac = import_obsidian23.Platform.isMacOS || import_obsidian23.Platform.isIosApp;
+    const mac = import_obsidian24.Platform.isMacOS || import_obsidian24.Platform.isIosApp;
     const hk = this.bakedHotkey(id) ?? (id === "toggle-task" ? { modifiers: mac ? "Meta" : "Ctrl", key: "L" } : null);
     if (!hk) return null;
     const names = mac ? { Ctrl: "\u2303", Alt: "\u2325", Shift: "\u21E7", Meta: "\u2318" } : { Ctrl: "Ctrl+", Alt: "Alt+", Shift: "Shift+", Meta: "Win+" };
@@ -49266,7 +51334,7 @@ ${topics}`;
   isTaskKey(ev) {
     const own = this.ownHotkeyCommand(ev);
     if (this.bakedHotkey("toggle-task")) return own === `${this.manifest.id}:toggle-task`;
-    const mod = import_obsidian23.Platform.isMacOS || import_obsidian23.Platform.isIosApp ? ev.metaKey && !ev.ctrlKey : ev.ctrlKey && !ev.metaKey;
+    const mod = import_obsidian24.Platform.isMacOS || import_obsidian24.Platform.isIosApp ? ev.metaKey && !ev.ctrlKey : ev.ctrlKey && !ev.metaKey;
     return !own && mod && !ev.shiftKey && !ev.altKey && ev.key.toLowerCase() === "l";
   }
   /** 按键命中的本插件命令 id（用户在快捷键设置里绑的），没有返回 null */
@@ -49318,7 +51386,7 @@ ${topics}`;
   /** 抓网页标题；10 秒没回来、出错、不是网页都当没有 */
   async fetchPageTitle(url) {
     const fetch2 = (async () => {
-      const res = await (0, import_obsidian23.requestUrl)({ url, method: "GET", throw: false });
+      const res = await (0, import_obsidian24.requestUrl)({ url, method: "GET", throw: false });
       if (res.status >= 400) return null;
       const type = res.headers["content-type"] ?? res.headers["Content-Type"];
       if (type && !/html/i.test(type)) return null;
@@ -49354,7 +51422,7 @@ ${topics}`;
         return { dispose: () => component.removeChild(embed), fit: () => embed.fitView() };
       },
       claimKeys: (el, onKey) => {
-        const scope = new import_obsidian23.Scope(this.app.scope);
+        const scope = new import_obsidian24.Scope(this.app.scope);
         scope.register([], "F2", (ev) => {
           onKey(ev);
           return false;
@@ -49390,24 +51458,24 @@ ${topics}`;
       createNoteEditor: (parent, o) => {
         const f = this.app.vault.getAbstractFileByPath(sourcePath());
         if (/^\s*\|.*\|\s*$/m.test(o.text)) this.warnOldTablePlugin();
-        return createLiveNoteEditor(this.app, parent, { ...o, file: f instanceof import_obsidian23.TFile ? f : null, extensions: [noteFormatBarExtension({ bar: () => this.noteBarOptions() })] });
+        return createLiveNoteEditor(this.app, parent, { ...o, file: f instanceof import_obsidian24.TFile ? f : null, extensions: [noteFormatBarExtension({ bar: () => this.noteBarOptions() })] });
       },
       notePreviewScope: () => {
-        const scope = new import_obsidian23.Component();
+        const scope = new import_obsidian24.Component();
         scope.load();
         let child = null;
         return {
           render: (el, markdown) => {
             if (child) scope.removeChild(child);
-            child = scope.addChild(new import_obsidian23.Component());
+            child = scope.addChild(new import_obsidian24.Component());
             el.empty();
-            void import_obsidian23.MarkdownRenderer.render(this.app, markdown, el, sourcePath(), child);
+            void import_obsidian24.MarkdownRenderer.render(this.app, markdown, el, sourcePath(), child);
           },
           dispose: () => scope.unload()
         };
       },
       renderNote: (el, markdown) => {
-        return import_obsidian23.MarkdownRenderer.render(this.app, markdown, el, sourcePath(), component).then(() => {
+        return import_obsidian24.MarkdownRenderer.render(this.app, markdown, el, sourcePath(), component).then(() => {
           const prism = window.Prism;
           if (el.querySelector("pre code[class*=language-]")) prism?.highlightAllUnder?.(el);
           keepSpaces(el);
@@ -49416,13 +51484,13 @@ ${topics}`;
       renderMath: (tex) => {
         if (!this.mathReady) return null;
         try {
-          return this.mathCache.get(tex, (t3) => (0, import_obsidian23.renderMath)(t3, false));
+          return this.mathCache.get(tex, (t3) => (0, import_obsidian24.renderMath)(t3, false));
         } catch {
           return null;
         }
       },
       afterRender: () => {
-        if (this.mathReady) void (0, import_obsidian23.finishRenderMath)();
+        if (this.mathReady) void (0, import_obsidian24.finishRenderMath)();
       },
       renderPdfCrop: (link2, el, onImage) => {
         const plugins = this.app.plugins;
@@ -49441,7 +51509,7 @@ ${topics}`;
           else img.addEventListener("load", () => settle(img), { once: true });
         });
         observer.observe(el, { childList: true, subtree: true });
-        void import_obsidian23.MarkdownRenderer.render(this.app, `![[${link2}]]`, el, sourcePath(), component);
+        void import_obsidian24.MarkdownRenderer.render(this.app, `![[${link2}]]`, el, sourcePath(), component);
         return true;
       },
       resolveImage: (link2) => {
@@ -49450,10 +51518,10 @@ ${topics}`;
         return file ? this.app.vault.getResourcePath(file) : null;
       },
       showMenu: (entries, ev, onClose) => {
-        const menu = new import_obsidian23.Menu();
+        const menu = new import_obsidian24.Menu();
         if (onClose) menu.onHide(onClose);
         let canSub = false;
-        new import_obsidian23.Menu().addItem((item) => {
+        new import_obsidian24.Menu().addItem((item) => {
           canSub = typeof item.setSubmenu === "function";
         });
         const fill = (m, list) => {
@@ -49466,15 +51534,22 @@ ${topics}`;
               item.setTitle(e.title ?? "");
               if (e.icon) item.setIcon(e.icon);
               if (e.checked) item.setChecked(true);
+              if (e.swatch) {
+                const ic = item.iconEl;
+                if (ic) {
+                  ic.addClass("mm-menu-swatch");
+                  ic.setCssProps({ "--mm-swatch": e.swatch });
+                }
+              }
               const why = e.disabled && e.why && !e.submenu ? e.why : null;
               item.setDisabled(!!e.disabled && !why);
               if (why) {
                 const dom = item.dom;
                 if (dom) {
                   dom.addClass("mm-menu-why");
-                  (0, import_obsidian23.setTooltip)(dom, why);
+                  (0, import_obsidian24.setTooltip)(dom, why);
                 }
-                item.onClick(() => new import_obsidian23.Notice(why));
+                item.onClick(() => new import_obsidian24.Notice(why));
                 return;
               }
               if (e.submenu) {
@@ -49498,7 +51573,7 @@ ${topics}`;
         const d = this.app.dragManager?.draggable;
         if (!d) return null;
         const files = d.type === "file" && d.file ? [d.file] : d.type === "files" && d.files ? d.files : [];
-        return files.filter((f) => f instanceof import_obsidian23.TFile).map((f) => ({
+        return files.filter((f) => f instanceof import_obsidian24.TFile).map((f) => ({
           name: f.name,
           basename: f.basename,
           linktext: this.app.metadataCache.fileToLinktext(f, sourcePath()),
@@ -49544,13 +51619,13 @@ ${topics}`;
       fileBasename: () => {
         const p = sourcePath();
         const f = this.app.vault.getAbstractFileByPath(p);
-        return f instanceof import_obsidian23.TFile ? f.basename : p.replace(/\.md$/, "").split("/").pop() ?? p;
+        return f instanceof import_obsidian24.TFile ? f.basename : p.replace(/\.md$/, "").split("/").pop() ?? p;
       },
-      notice: (m) => new import_obsidian23.Notice(m),
+      notice: (m) => new import_obsidian24.Notice(m),
       linkTitle: (url) => this.settings.pasteLinkTitle ? this.fetchPageTitle(url) : null,
       // 工具栏按钮只有图标：提示别让人等（Obsidian 默认要停一会儿才出）
-      setTooltip: (el, text, placement, delay) => (0, import_obsidian23.setTooltip)(el, text, { placement, delay: delay ?? 150 }),
-      setIcon: (el, name) => (0, import_obsidian23.setIcon)(el, name),
+      setTooltip: (el, text, placement, delay) => (0, import_obsidian24.setTooltip)(el, text, { placement, delay: delay ?? 150 }),
+      setIcon: (el, name) => (0, import_obsidian24.setIcon)(el, name),
       dailyNote: () => dailyNote(this.app),
       // 节点表格的加密格子：用 gogoga Table 的主密码会话（两边共用主密码、一起锁定）；没装、没开就只能看到 ••••••
       tableSecrets: () => this.app.plugins?.plugins?.["gogoga-table"]?.secrets ?? null,
@@ -49587,7 +51662,7 @@ ${topics}`;
           window.open(href, "_blank");
           return;
         }
-        const mod = import_obsidian23.Keymap.isModEvent(ev);
+        const mod = import_obsidian24.Keymap.isModEvent(ev);
         const sp = sourcePath();
         if (!mod && this.revealInOpenPdf(href, sp)) return;
         if (!mod && this.settings.linkReuseOpen && this.revealInOpenLeaf(href, sp)) return;
@@ -49598,7 +51673,7 @@ ${topics}`;
         })();
       },
       linkContextMenu: (ev, linktext, extra) => {
-        const menu = new import_obsidian23.Menu();
+        const menu = new import_obsidian24.Menu();
         for (const x of extra)
           menu.addItem((item) => {
             item.setSection(x.warning ? "danger" : "action").setTitle(x.title).setIcon(x.icon).onClick(() => x.run());
@@ -49623,7 +51698,7 @@ ${topics}`;
       })),
       listHeadings: (path) => {
         const file = this.app.metadataCache.getFirstLinkpathDest(path, sourcePath());
-        return headingCandidates((file && this.app.metadataCache.getFileCache(file)?.headings) ?? [], import_obsidian23.stripHeadingForLink);
+        return headingCandidates((file && this.app.metadataCache.getFileCache(file)?.headings) ?? [], import_obsidian24.stripHeadingForLink);
       },
       pickNote: (suggested) => new Promise((resolve2) => {
         new NotePickerModal(this.app, suggested, (item) => {
@@ -49640,10 +51715,10 @@ ${topics}`;
     const mode = this.settings.newMapFolder;
     if (mode === "current") return active?.parent ?? fallback;
     if (mode !== "custom") return fallback;
-    const path = (0, import_obsidian23.normalizePath)(this.settings.newMapFolderPath.trim() || "/");
+    const path = (0, import_obsidian24.normalizePath)(this.settings.newMapFolderPath.trim() || "/");
     if (path === "/") return this.app.vault.getRoot();
     const hit = this.app.vault.getAbstractFileByPath(path);
-    if (hit instanceof import_obsidian23.TFolder) return hit;
+    if (hit instanceof import_obsidian24.TFolder) return hit;
     if (hit) return fallback;
     try {
       return await this.app.vault.createFolder(path);
@@ -49657,15 +51732,15 @@ ${topics}`;
     const mode = this.settings.newNoteFolder;
     if (mode === "default") return fallback;
     const map = this.app.vault.getAbstractFileByPath(sourcePath);
-    const parent = map instanceof import_obsidian23.TFile ? map.parent : null;
+    const parent = map instanceof import_obsidian24.TFile ? map.parent : null;
     let path = "";
     if (mode === "map") path = parent?.path ?? "/";
-    else if (mode === "mapSub") path = map instanceof import_obsidian23.TFile ? joinPath(parent?.path ?? "", map.basename) : "";
-    else path = (0, import_obsidian23.normalizePath)(this.settings.newNoteFolderPath.trim() || "/");
+    else if (mode === "mapSub") path = map instanceof import_obsidian24.TFile ? joinPath(parent?.path ?? "", map.basename) : "";
+    else path = (0, import_obsidian24.normalizePath)(this.settings.newNoteFolderPath.trim() || "/");
     if (!path) return fallback;
     if (path === "/") return this.app.vault.getRoot();
     const hit = this.app.vault.getAbstractFileByPath(path);
-    if (hit instanceof import_obsidian23.TFolder) return hit;
+    if (hit instanceof import_obsidian24.TFolder) return hit;
     if (hit) return fallback;
     try {
       return await this.app.vault.createFolder(path);
@@ -49679,7 +51754,7 @@ ${topics}`;
    */
   async ensureLinkTarget(href, sourcePath) {
     if (this.settings.newNoteFolder === "default") return;
-    const { path } = (0, import_obsidian23.parseLinktext)(href);
+    const { path } = (0, import_obsidian24.parseLinktext)(href);
     if (!path || path.includes("/") || this.app.metadataCache.getFirstLinkpathDest(path, sourcePath)) return;
     const ext = /\.([^./]+)$/.exec(path)?.[1];
     if (ext && ext.toLowerCase() !== "md") return;
@@ -49690,7 +51765,7 @@ ${topics}`;
     try {
       await this.app.vault.create(file, "");
     } catch (e) {
-      new import_obsidian23.Notice(t("notice.createNoteFailed", { error: e.message }));
+      new import_obsidian24.Notice(t("notice.createNoteFailed", { error: e.message }));
     }
   }
   /**
@@ -49698,11 +51773,11 @@ ${topics}`;
    * 同一组标签页里的（切过去就看不到脑图了）焦点跟过去；别的分屏里的，焦点按「分屏打开链接后把焦点放到笔记」走
    */
   revealInOpenLeaf(href, sourcePath) {
-    const { path, subpath } = (0, import_obsidian23.parseLinktext)(href);
+    const { path, subpath } = (0, import_obsidian24.parseLinktext)(href);
     if (!path) return false;
     const file = this.app.metadataCache.getFirstLinkpathDest(path, sourcePath);
     if (!file) return false;
-    const origin = this.app.workspace.getActiveViewOfType(import_obsidian23.ItemView)?.leaf;
+    const origin = this.app.workspace.getActiveViewOfType(import_obsidian24.ItemView)?.leaf;
     if (origin?.view?.file?.path === file.path) return false;
     const open = [];
     this.app.workspace.iterateAllLeaves((l) => {
@@ -49726,16 +51801,16 @@ ${topics}`;
     const folder = await this.newNoteFolder(sourcePath);
     const path = joinPath(folder.path, `${name}.md`);
     let file = this.app.vault.getAbstractFileByPath(path);
-    if (!(file instanceof import_obsidian23.TFile)) {
+    if (!(file instanceof import_obsidian24.TFile)) {
       try {
         file = await this.app.vault.create(path, "");
       } catch (e) {
-        new import_obsidian23.Notice(t("notice.createNoteFailed", { error: e.message }));
+        new import_obsidian24.Notice(t("notice.createNoteFailed", { error: e.message }));
         return null;
       }
     }
-    if (!(file instanceof import_obsidian23.TFile)) return null;
-    const origin = this.app.workspace.getActiveViewOfType(import_obsidian23.ItemView)?.leaf;
+    if (!(file instanceof import_obsidian24.TFile)) return null;
+    const origin = this.app.workspace.getActiveViewOfType(import_obsidian24.ItemView)?.leaf;
     const leaf = this.linkSplit(origin);
     await leaf.openFile(file, { active: false });
     this.focusAfterLinkSplit(origin, leaf);
@@ -49752,8 +51827,8 @@ ${topics}`;
   }
   /** 在右侧分屏里打开链接，焦点留在脑图上 */
   async openInLinkSplit(href, sourcePath) {
-    const origin = this.app.workspace.getActiveViewOfType(import_obsidian23.ItemView)?.leaf;
-    const { path, subpath } = (0, import_obsidian23.parseLinktext)(href);
+    const origin = this.app.workspace.getActiveViewOfType(import_obsidian24.ItemView)?.leaf;
+    const { path, subpath } = (0, import_obsidian24.parseLinktext)(href);
     const file = this.app.metadataCache.getFirstLinkpathDest(path, sourcePath);
     if (!file) {
       await this.app.workspace.openLinkText(href, sourcePath, "split");

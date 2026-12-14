@@ -2646,6 +2646,53 @@ var MiniPlayer = class {
 // src/ui/controls.ts
 var import_obsidian2 = require("obsidian");
 var RATES = [0.75, 1, 1.25, 1.5, 1.75, 2];
+function nextRate(current2, delta) {
+  let idx = RATES.findIndex((r) => r >= current2 - 1e-6);
+  if (idx < 0)
+    idx = RATES.length - 1;
+  return RATES[Math.max(0, Math.min(RATES.length - 1, idx + delta))];
+}
+function handlePlaybackKey(e, el) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey)
+    return false;
+  const target = e.target;
+  if (typeof HTMLElement !== "undefined" && target instanceof HTMLElement) {
+    if (target.isContentEditable || target.closest("input, textarea, select, .mo-ctl-bar"))
+      return false;
+    if (e.key === " " && target.closest("button"))
+      return false;
+  }
+  if (e.key === " ") {
+    e.preventDefault();
+    if (el.paused)
+      void Promise.resolve(el.play()).catch(() => {
+      });
+    else
+      el.pause();
+    return true;
+  }
+  if (e.key === "ArrowLeft") {
+    e.preventDefault();
+    el.currentTime = Math.max(0, el.currentTime - (e.shiftKey ? 15 : 5));
+    return true;
+  }
+  if (e.key === "ArrowRight") {
+    e.preventDefault();
+    el.currentTime = Math.min(el.duration || Infinity, el.currentTime + (e.shiftKey ? 30 : 5));
+    return true;
+  }
+  if (e.key === "[") {
+    e.preventDefault();
+    el.playbackRate = nextRate(el.playbackRate, -1);
+    return true;
+  }
+  if (e.key === "]") {
+    e.preventDefault();
+    el.playbackRate = nextRate(el.playbackRate, 1);
+    return true;
+  }
+  return false;
+}
 function iconButton2(parent, icon, label2, cls = "", onClick) {
   const b = parent.createEl("button", { cls: `clickable-icon mo-icon-btn ${cls}`.trim(), attr: { "aria-label": label2 } });
   (0, import_obsidian2.setIcon)(b, icon);
@@ -3768,11 +3815,21 @@ var MediaTranscriptView = class extends import_obsidian5.FileView {
     resized.observe(this.contentEl);
     this.register(() => resized.disconnect());
     this.registerEvent(this.app.workspace.on("active-leaf-change", () => this.paintImmersive()));
+    this.registerDomEvent(document, "keydown", (e) => this.onKeyDown(e));
     this.register(() => {
       window.clearTimeout(this.idleTimer);
       document.body.removeClass("mt-immersive");
       this.containerEl.removeClass("mt-overlay-leaf");
     });
+  }
+  onKeyDown(e) {
+    if (this.app.workspace.getActiveViewOfType(MediaTranscriptView) !== this)
+      return;
+    if (document.querySelector(".modal-container"))
+      return;
+    if (!this.mediaEl)
+      return;
+    handlePlaybackKey(e, this.mediaEl);
   }
   showsVideo() {
     return this.isVideo && !this.plugin.settings.videoAudioOnly;
@@ -6953,11 +7010,13 @@ async function contentLength(url) {
 }
 
 // src/modules/archive/main.ts
+var MODIFY_DEBOUNCE_MS = 3e3;
 var ArchiveRedirectPlugin = class extends ModulePlugin {
   constructor() {
     super(...arguments);
     this.servers = new ArchiveServers(this);
     this.videos = new VideoEmbeds(this);
+    this.modifyTimers = /* @__PURE__ */ new Map();
   }
   async start() {
     await this.loadSettings();
@@ -6966,15 +7025,29 @@ var ArchiveRedirectPlugin = class extends ModulePlugin {
     this.registerMarkdownPostProcessor((el, ctx) => this.interceptMedia(el, ctx), -100);
     this.videos.start();
     this.registerEditorExtension(createLivePreviewExtension(this));
+    this.register(() => {
+      for (const id of this.modifyTimers.values())
+        window.clearTimeout(id);
+      this.modifyTimers.clear();
+    });
     this.registerEvent(
-      this.app.vault.on("modify", async (file) => {
+      this.app.vault.on("modify", (file) => {
         if (!this.settings.autoArchiveOnModify)
           return;
         if (!(file instanceof import_obsidian15.TFile) || file.extension !== "md")
           return;
         if (!isInScope(file.path, this.settings.includedPaths))
           return;
-        await this.archiveMd(file);
+        const prev = this.modifyTimers.get(file.path);
+        if (prev !== void 0)
+          window.clearTimeout(prev);
+        const path2 = file.path;
+        this.modifyTimers.set(path2, window.setTimeout(() => {
+          this.modifyTimers.delete(path2);
+          const current2 = this.app.vault.getAbstractFileByPath(path2);
+          if (current2 instanceof import_obsidian15.TFile)
+            void this.archiveMd(current2);
+        }, MODIFY_DEBOUNCE_MS));
       })
     );
     this.addCommand({
@@ -14705,26 +14778,32 @@ var ProgressList = class {
     this.said = /* @__PURE__ */ new Map();
     this.progress = { rows: [], counts: { running: 0, queued: 0, backup: 0, failed: 0, done: 0 } };
   }
-  async refresh() {
+  async refresh(full = true) {
     const { library } = this.plugin;
     if (!library.configured) {
       this.error = t("library.notConfigured");
       return;
     }
     try {
-      const [index, jobs, uploads, runs, status] = await Promise.all([
-        library.index(),
+      const prevUploads = new Set(this.uploads.map((u) => u.path));
+      const [jobs, uploads, status, index, runs] = await Promise.all([
         library.jobs(),
         library.uploads().catch(() => []),
         // a server before 0.9
-        library.backupRuns().catch(() => []),
-        library.status().catch(() => null)
+        library.status().catch(() => null),
         // a server before 0.10
+        full || !this.loaded ? library.index() : Promise.resolve(null),
+        full || !this.loaded ? library.backupRuns().catch(() => []) : Promise.resolve(null)
       ]);
-      this.index = index;
+      const uploadFinished = !full && this.loaded && [...prevUploads].some((p) => !uploads.some((u) => u.path === p));
+      if (index !== null)
+        this.index = index;
+      else if (uploadFinished)
+        this.index = await library.index().catch(() => this.index);
+      if (runs !== null)
+        this.runs = runs;
       this.jobs = jobs.jobs;
       this.uploads = uploads;
-      this.runs = runs;
       this.status = status;
       this.plugin.transcriptSync.remember(jobs.jobs);
       this.error = null;
@@ -14736,6 +14815,11 @@ var ProgressList = class {
   /** Under way on the server: worth asking again soon. */
   get moving() {
     return this.progress.counts.running > 0 || this.progress.rows.some((r) => r.section === "queued");
+  }
+  /** Any row showing a live elapsed/ETA duration that ticks with the clock. */
+  get hasTickingClock() {
+    const c = this.progress.counts;
+    return c.running > 0 || c.queued > 0 || c.backup > 0;
   }
   /** Jobs as sync last saw them, newer than what refresh fetched. */
   takeJobs(known) {
@@ -15060,7 +15144,7 @@ var ProgressList = class {
   }
   /** Opened: each step with its time, and what can be done. */
   renderSteps(card, r, now) {
-    var _a, _b;
+    var _a, _b, _c, _d, _e;
     const box2 = card.createDiv("mo-prog-steps");
     const list = box2.createDiv("mo-prog-timeline");
     const step = (tone, label2, when, note) => {
@@ -15109,21 +15193,35 @@ var ProgressList = class {
       const find = actions.createEl("button", { text: t("library.progress.showInMedia") });
       find.addEventListener("click", () => this.host.find(r.name));
     }
-    if (r.section === "failed" && r.vaultPath) {
+    const canRetryJob = r.section === "failed" && (!!r.vaultPath || !!((_c = r.transcribe.job) == null ? void 0 : _c.path.startsWith("_archive/")));
+    if (canRetryJob) {
       const retry = actions.createEl("button", { cls: "mod-cta", text: t("library.retry") });
       retry.addEventListener("click", () => {
         void this.retry(r);
+      });
+    }
+    if (((_e = (_d = r.upload) == null ? void 0 : _d.live) == null ? void 0 : _e.state) === "waiting") {
+      const retryUpload = actions.createEl("button", { cls: "mod-cta", text: t("library.retry") });
+      retryUpload.addEventListener("click", () => {
+        void this.plugin.uploader.retryNow();
       });
     }
     if (!actions.childElementCount)
       actions.remove();
   }
   async retry(r) {
-    if (!r.vaultPath)
-      return;
+    var _a, _b, _c;
     try {
-      await this.plugin.library.transcribe(r.vaultPath, true);
-      await this.refresh();
+      if (r.vaultPath) {
+        await this.plugin.library.transcribe(r.vaultPath, true);
+      } else if ((_a = r.transcribe.job) == null ? void 0 : _a.path.startsWith("_archive/")) {
+        const job = r.transcribe.job;
+        const name = job.path.slice("_archive/".length);
+        await this.plugin.library.transcribeArchived(name, (_b = job.sourceUrl) != null ? _b : "", (_c = job.title) != null ? _c : "", true);
+      } else {
+        return;
+      }
+      await this.refresh(false);
       this.host.rerender();
     } catch (e) {
       new import_obsidian41.Notice(e.message);
@@ -15134,7 +15232,7 @@ var ProgressList = class {
     return window.setInterval(() => {
       if (!this.moving)
         return;
-      void this.refresh().then(() => this.host.rerender());
+      void this.refresh(false).then(() => this.host.rerender());
     }, POLL_MS2);
   }
 };
@@ -15267,6 +15365,12 @@ var LibraryView = class extends import_obsidian42.ItemView {
       if (this.tab === "progress" && this.progress.loaded)
         this.renderList(true);
     };
+    const hasSelectionInList = () => {
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed || !sel.rangeCount)
+        return false;
+      return this.listEl.contains(sel.anchorNode) || this.listEl.contains(sel.focusNode);
+    };
     this.register(this.plugin.uploader.subscribe(progressPaint));
     this.register(this.plugin.transcriptSync.onJobs(() => {
       this.progress.takeJobs(this.plugin.transcriptSync.known);
@@ -15274,7 +15378,10 @@ var LibraryView = class extends import_obsidian42.ItemView {
     }));
     this.register(this.plugin.transcripts.onChange(progressPaint));
     this.registerInterval(this.progress.poll());
-    this.registerInterval(window.setInterval(progressPaint, 1e4));
+    this.registerInterval(window.setInterval(() => {
+      if (this.progress.hasTickingClock && !hasSelectionInList())
+        progressPaint();
+    }, 1e4));
     this.statusEl = root.createDiv("mo-lib-status");
     this.listEl = root.createDiv("mo-lib-list");
     this.register(renderDock(root, this.plugin));
@@ -16783,6 +16890,13 @@ var Uploader = class {
       this.pending.push(path2);
       this.keep();
     }
+    await this.flush();
+  }
+  /** Try waiting uploads right away instead of waiting out the backoff timer. */
+  async retryNow() {
+    window.clearTimeout(this.retryTimer);
+    this.retryTimer = 0;
+    this.failures = 0;
     await this.flush();
   }
   /** Upload what is waiting, oldest first; stops at the first failure to reach the server. */

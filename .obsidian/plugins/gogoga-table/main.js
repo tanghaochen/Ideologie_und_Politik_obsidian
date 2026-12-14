@@ -28,6 +28,7 @@ var import_obsidian12 = require("obsidian");
 // src/editor/i18n.ts
 var zh = {
   insertRowAbove: "\u5728\u4E0A\u65B9\u63D2\u5165\u884C",
+  insertCount: "\u63D2\u5165\u51E0\u884C / \u51E0\u5217\uFF0C\u53EF\u4EE5\u76F4\u63A5\u6539",
   insertRowsAbove: "\u5728\u4E0A\u65B9\u63D2\u5165 {n} \u884C",
   insertRowsBelow: "\u5728\u4E0B\u65B9\u63D2\u5165 {n} \u884C",
   insertColsLeft: "\u5728\u5DE6\u4FA7\u63D2\u5165 {n} \u5217",
@@ -110,6 +111,7 @@ var zh = {
   copyImage: "\u590D\u5236\u56FE\u7247",
   copiedImage: "\u5DF2\u590D\u5236\u56FE\u7247",
   deleteImage: "\u5220\u9664\u56FE\u7247",
+  resizeImage: "\u62D6\u52A8\u8C03\u6574\u56FE\u7247\u5927\u5C0F\uFF0C\u53CC\u51FB\u6062\u590D\u9ED8\u8BA4\u5927\u5C0F",
   copiedTable: "\u5DF2\u590D\u5236\u8868\u683C\uFF1A\u7C98\u5230\u5176\u4ED6\u7B14\u8BB0\u4F1A\u4FDD\u7559\u989C\u8272\u3001\u5217\u5BBD\u3001\u5408\u5E76",
   copiedMarkdown: "\u5DF2\u590D\u5236 Markdown \u8868\u683C",
   indentTable: "\u589E\u52A0\u7F29\u8FDB\uFF08\u6302\u5230\u4E0A\u9762\u7684\u5217\u8868\u9879\u4E0B\uFF09",
@@ -154,6 +156,7 @@ var zh = {
   zebra: "\u6591\u9A6C\u7EB9\uFF08\u9694\u884C\u6362\u8272\uFF09",
   style_minimal: "\u6781\u7B80\u7EBF",
   style_academic: "\u4E09\u7EBF\u8868",
+  style_theme: "\u8DDF\u968F\u4E3B\u9898",
   textColor: "\u6587\u5B57\u989C\u8272",
   fontSize: "\u6587\u5B57\u5927\u5C0F",
   tableFontSize: "\u6574\u8868\u6587\u5B57\u5927\u5C0F",
@@ -388,6 +391,7 @@ var zh = {
 };
 var en = {
   insertRowAbove: "Insert row above",
+  insertCount: "How many to insert; type to change",
   insertRowsAbove: "Insert {n} rows above",
   insertRowsBelow: "Insert {n} rows below",
   insertColsLeft: "Insert {n} columns left",
@@ -470,6 +474,7 @@ var en = {
   copyImage: "Copy image",
   copiedImage: "Image copied",
   deleteImage: "Delete image",
+  resizeImage: "Drag to resize the image, double-click to reset",
   copiedTable: "Table copied: pasting into another note keeps colors, widths and merges",
   copiedMarkdown: "Markdown table copied",
   indentTable: "Indent (under the list item above)",
@@ -514,6 +519,7 @@ var en = {
   zebra: "Zebra stripes",
   style_minimal: "Minimal",
   style_academic: "Three-line",
+  style_theme: "Follow theme",
   textColor: "Text color",
   fontSize: "Text size",
   tableFontSize: "Table text size",
@@ -1477,7 +1483,7 @@ var CELL_COLORS = ["gray", "red", "orange", "yellow", "green", "blue", "purple"]
 var CALCS = ["sum", "avg", "count", "max", "min"];
 var VALIGNS = ["middle", "bottom"];
 var CURRENCIES = ["\xA5", "$", "\u20AC", "\xA3"];
-var TABLE_STYLES = ["default", "minimal", "academic"];
+var TABLE_STYLES = ["default", "minimal", "academic", "theme"];
 var TABLE_DENSITIES = ["comfortable", "compact"];
 var FONT_SIZES = [0.75, 0.85, 1, 1.15, 1.3];
 var fontSizeOk = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0.5 && v <= 3;
@@ -3990,6 +3996,64 @@ function openImageViewer(img, cls, closeLabel, onClose, gallery) {
   return { el: box, close };
 }
 
+// src/core/cell-image.ts
+var CELL_IMG_MIN = 24;
+var EMBED = /\\[^\n]|(`+)(?!`)[\s\S]*?[^`]\1(?!`)|!\[\[([^\]\n]+)\]\]|!\[((?:\\[^\n]|[^\]\\\n])*)\]\((<[^>\n]*>|[^()\s]*(?:\([^()\s]*\)[^()\s]*)*)(\s+(?:"[^"]*"|'[^']*'))?\)/g;
+var SIZE = /^\s*(\d+)(?:\s*x\s*(\d+))?\s*$/i;
+function cellEmbeds(md) {
+  const out = [];
+  for (const m of md.matchAll(EMBED)) {
+    const link = m[2] !== void 0 ? m[2].split("|")[0].trim() : m[4]?.replace(/^<|>$/g, "");
+    if (link === void 0) continue;
+    out.push({ from: m.index, to: m.index + m[0].length, link });
+  }
+  return out;
+}
+function widestEmbed(md) {
+  if (!md.includes("![")) return 0;
+  let max = 0;
+  for (const e of cellEmbeds(md)) {
+    const src = md.slice(e.from, e.to);
+    const params = src.startsWith("![[") ? src.slice(3, -2).split("|").slice(1) : src.slice(2, src.indexOf("](")).split("|");
+    for (const p of params) max = Math.max(max, Number(SIZE.exec(p)?.[1] ?? 0));
+  }
+  return max;
+}
+function resized(params, width2) {
+  const out = [...params];
+  let at = -1;
+  out.forEach((p, i) => {
+    if (SIZE.test(p)) at = i;
+  });
+  const m = at >= 0 ? SIZE.exec(out[at]) : null;
+  if (width2 === null) {
+    if (at >= 0) out.splice(at, 1);
+    return out;
+  }
+  const size = m?.[2] && Number(m[1]) > 0 ? `${width2}x${Math.max(1, Math.round(Number(m[2]) * width2 / Number(m[1])))}` : String(width2);
+  if (at >= 0) out[at] = size;
+  else out.push(size);
+  return out;
+}
+function setEmbedWidth(md, n, width2) {
+  const e = cellEmbeds(md)[n];
+  if (!e) return md;
+  const w = width2 === null ? null : Math.max(CELL_IMG_MIN, Math.round(width2));
+  const src = md.slice(e.from, e.to);
+  let next;
+  if (src.startsWith("![[")) {
+    const [link, ...params] = src.slice(3, -2).split("|");
+    next = `![[${[link, ...resized(params, w)].join("|")}]]`;
+  } else {
+    const end = src.indexOf("](");
+    const alt = src.slice(2, end);
+    const parts = alt === "" ? [] : alt.split("|");
+    const size = resized(parts, w);
+    next = `![${size.join("|")}${src.slice(end)}`;
+  }
+  return md.slice(0, e.from) + next + md.slice(e.to);
+}
+
 // src/core/link-rank.ts
 var NAME_COLLATOR = new Intl.Collator("zh-Hans-u-co-pinyin", { numeric: true, sensitivity: "base" });
 function rankLinkTargets(list, query, max) {
@@ -4398,6 +4462,11 @@ function formatBreak(text, pos) {
 
 // src/core/format-apply.ts
 function applyFormat(text, start, end, fmt2) {
+  if (start !== end && fmt2.kind !== "clear") {
+    const [s, e] = alignToSpans(text, Math.min(start, end), Math.max(start, end));
+    if (s >= e) return { text, start, end };
+    [start, end] = [s, e];
+  }
   const r = fmt2.kind === "clear" ? clearFormat(text, start, end) : applyInlineFormat(text, start, end, fmt2);
   return tagScraps(r.text) > tagScraps(text) ? { text, start, end } : r;
 }
@@ -4474,6 +4543,30 @@ function clearOnce(text, start, end) {
     if (i < text.length && !gone(i)) out += text[i];
   }
   return { text: out, start: ns, end: ne };
+}
+function alignToSpans(text, s, e) {
+  const spans = formatSpans(text);
+  if (spans.some((p) => s >= p.from && e <= p.innerFrom || s >= p.innerTo && e <= p.to)) return [s, e];
+  for (const p of spans) {
+    if (s === p.from && e === p.to) continue;
+    if (s >= p.from && s <= p.innerFrom && e > p.innerFrom && e <= p.to) s = p.innerFrom;
+    if (e <= p.to && e >= p.innerTo && s < p.innerTo && s >= p.from) e = p.innerTo;
+  }
+  if (s >= e) return [s, e];
+  for (let changed = true, n = 0; changed && n < 20; n++) {
+    changed = false;
+    for (const p of spans) {
+      const whole = s <= p.from && e >= p.to;
+      const inside = s >= p.innerFrom && e <= p.innerTo;
+      const apart = e <= p.from || s >= p.to;
+      if (!whole && !inside && !apart) {
+        s = Math.min(s, p.from);
+        e = Math.max(e, p.to);
+        changed = true;
+      }
+    }
+  }
+  return [s, e];
 }
 
 // src/core/paste-link.ts
@@ -5286,6 +5379,8 @@ function lineIndexAt(v, lines, rev, extend = false) {
   const last = L3[n - 1];
   return n - 1 + Math.ceil((w - last.b) / Math.max(20, last.b - last.a));
 }
+var INSERT_ROWS_MAX = 200;
+var INSERT_COLS_MAX = 50;
 function secretCellsOf(t2) {
   const out = [];
   const end = rowCount(t2) - (hasTotal(t2) ? 1 : 0);
@@ -5348,6 +5443,21 @@ function keepBlankLines(md) {
     const next = lines.slice(i + 1).find((x) => x.trim());
     return next === void 0 || !/^\s/.test(next) && !MARK.test(next) ? `
 ${hold}` : hold;
+  }).join("\n");
+}
+var LONE_LINE = /^(#{1,6}|[-*+]|>+|\d+[.)]|([-*_])(\s*\2){1,}|=+)$/;
+var LONE_RE = /(^|\n)\s*(#{1,6}|[-*+]|>+|\d+[.)]|([-*_])(\s*\3){1,}|=+)\s*($|\n)/;
+function literalMarkers(md) {
+  if (!LONE_RE.test(md)) return md;
+  let fence = false;
+  return md.split("\n").map((l) => {
+    const mark = /^\s*(```|~~~)/.test(l);
+    if (mark) fence = !fence;
+    if (mark || fence) return l;
+    const m = /^(\s*)(\S.*?)\s*$/.exec(l);
+    if (!m || !LONE_LINE.test(m[2])) return l;
+    const num = /^(\d+)([.)])$/.exec(m[2]);
+    return num ? `${m[1]}${num[1]}\\${num[2]}` : `${m[1]}\\${m[2]}`;
   }).join("\n");
 }
 function hardBreaks(md) {
@@ -5471,6 +5581,8 @@ var TableEditor = class _TableEditor {
     this.fs = null;
     /** 自己就是全屏层里的那一张 */
     this.inFullscreen = false;
+    this.imgAt = null;
+    this.imgDragging = false;
     this.rowResize = null;
     /** 表格按从右到左排（Obsidian 设置「从右到左」、笔记或段落 dir=rtl，#23）：横向的计算都翻过来 */
     this.rtl = false;
@@ -5602,6 +5714,10 @@ var TableEditor = class _TableEditor {
     this.rowResizeBar.setAttribute("aria-label", t("rowResize"));
     this.rowResizeBar.dataset.ignoreSwipe = "true";
     this.fillHandle.dataset.ignoreSwipe = "true";
+    this.imgHandle = this.root.appendChild(doc.createElement("div"));
+    this.imgHandle.className = "ggt-img-handle";
+    this.imgHandle.setAttribute("aria-label", t("resizeImage"));
+    this.imgHandle.dataset.ignoreSwipe = "true";
     this.rowHandle = this.handle("ggt-row-handle", t("rowMenu"), "grip-vertical");
     this.cornerBtn = this.root.appendChild(doc.createElement("button"));
     this.cornerBtn.setAttribute("type", "button");
@@ -6199,6 +6315,7 @@ var TableEditor = class _TableEditor {
       this.placeHandles();
       if (this.resizeBar.classList.contains("is-touch")) this.placeTouchResize();
       if (this.rowResizeBar.classList.contains("is-touch")) this.placeTouchRowResize();
+      this.placeImgHandle();
       if (this.root.classList.contains("is-freeze") && this.crossBands.some((b) => b.classList.contains("is-shown"))) this.markCross();
     };
     const onScroll = () => win.requestAnimationFrame(update);
@@ -6573,6 +6690,7 @@ var TableEditor = class _TableEditor {
     if (!this.rowResize) this.rowResizeBar.classList.remove("is-shown", "is-active", "is-touch");
     this.placeTouchResize();
     this.placeTouchRowResize();
+    this.hideImgHandle();
   }
   /**
    * 冻结了好几列：第二列起的格子要贴在前面几列的右边，离左边（从右到左时离右边）多远按列的实际位置量，写进 --ggt-fl。
@@ -6623,6 +6741,9 @@ var TableEditor = class _TableEditor {
   }
   /** 状态列的数据格画成彩色标签，别的照常 */
   fillCell(el, r, c, md) {
+    const imgW = widestEmbed(md);
+    if (imgW) el.style.setProperty("--ggt-img-w", `${imgW}px`);
+    else if (el.style.length) el.style.removeProperty("--ggt-img-w");
     const opts = this.table.meta.opts?.[c];
     const ty = colTypeOf(this.table, c);
     const isData = r >= headRows(this.table) && !(hasTotal(this.table) && r === rowCount(this.table) - 1);
@@ -6700,7 +6821,7 @@ var TableEditor = class _TableEditor {
         if (box.checked) wrapCheckedLine(span, below);
       };
       if (this.host.renderMarkdown) {
-        const p = this.host.renderMarkdown(span, hardBreaks(keepBlankLines(keepLeadSpaces(rest))));
+        const p = this.host.renderMarkdown(span, hardBreaks(keepBlankLines(keepLeadSpaces(literalMarkers(rest)))));
         if (p) void p.then(done, done);
         else done();
       } else {
@@ -6711,7 +6832,7 @@ var TableEditor = class _TableEditor {
       }
       return;
     }
-    if (this.host.renderMarkdown && !isPlainText(md)) void this.host.renderMarkdown(el, hardBreaks(keepBlankLines(keepLeadSpaces(md))));
+    if (this.host.renderMarkdown && !isPlainText(md)) void this.host.renderMarkdown(el, hardBreaks(keepBlankLines(keepLeadSpaces(literalMarkers(md)))));
     else {
       el.textContent = md;
       if (this.host.renderMarkdown) el.dir = "auto";
@@ -7152,6 +7273,7 @@ var TableEditor = class _TableEditor {
     this.placeHandles();
     this.placeTouchResize();
     this.placeTouchRowResize();
+    this.hideImgHandle();
   }
   // ---------- 选中、编辑 ----------
   /** extend：保留选区的另一头（Shift、拖选），否则只选这一格 */
@@ -7680,6 +7802,19 @@ var TableEditor = class _TableEditor {
       const rows = this.rowsWith(r);
       this.applyKeepRange(setRowHeight(this.table, rows, null));
     });
+    this.on(this.imgHandle, "pointerdown", (ev) => this.startImgResize(ev));
+    for (const type of ["mousedown", "click", "contextmenu"]) this.on(this.imgHandle, type, (ev) => ev.stopPropagation());
+    this.on(this.imgHandle, "dblclick", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      this.saveImgWidth(null);
+    });
+    for (const type of ["touchstart", "touchmove"]) {
+      this.on(this.imgHandle, type, (ev) => {
+        ev.stopPropagation();
+        if (type === "touchmove" && ev.cancelable) ev.preventDefault();
+      }, { passive: false });
+    }
     for (const type of ["touchstart", "touchmove"]) {
       this.on(this.rowResizeBar, type, (ev) => {
         ev.stopPropagation();
@@ -7745,12 +7880,14 @@ var TableEditor = class _TableEditor {
       if (!Number.isNaN(c) && !this.colLocked()) this.apply(setWidth(this.table, c, null));
     });
     this.on(this.root, "pointermove", (ev) => {
+      if (this.imgDragging) return;
       const onFs = !!this.fsBtn && this.fsBtn.contains(ev.target);
       if (onFs && !this.resize) this.resizeBar.classList.remove("is-shown");
       else if (!this.resize && ev.pointerType !== "touch" && !this.host.readonly) this.placeResizeBar(ev.clientX, ev.clientY);
       if (!this.rowResize) this.placeRowResizeBar(ev.clientX, ev.clientY, onFs || ev.pointerType === "touch");
       if (this.resize || ev.pointerType === "touch" || this.root.classList.contains("is-dragging")) return;
       this.touched = false;
+      this.hoverImg(ev.target);
       if (performance.now() - this.scrolledAt < 150) return;
       const cell = ev.target.closest(".ggt-cell");
       if (!cell || !this.tableEl.contains(cell)) return;
@@ -7760,7 +7897,8 @@ var TableEditor = class _TableEditor {
         this.placeHandles();
       }
     });
-    this.on(this.root, "pointerleave", () => {
+    this.on(this.root, "pointerleave", (ev) => {
+      if (ev.pointerType !== "touch") this.hideImgHandle();
       if (!this.resize && !this.resizeBar.classList.contains("is-touch")) this.resizeBar.classList.remove("is-shown");
       if (!this.rowResize && !this.rowResizeBar.classList.contains("is-touch")) this.rowResizeBar.classList.remove("is-shown");
       if (this.popover) return;
@@ -9032,6 +9170,143 @@ var TableEditor = class _TableEditor {
     const next = cur.replace(new RegExp(`[ \\t]?!\\[\\[${esc3}(?:\\|[^\\]]*)?\\]\\]`), "").trim();
     if (next !== cur) this.apply(editCell(this.table, p.r, p.c, next), p);
   }
+  // ---------- 拖动改格子里图片的大小 ----------
+  hideImgHandle() {
+    if (this.imgDragging) return;
+    this.imgAt = null;
+    this.imgHandle.classList.remove("is-shown");
+  }
+  /** 鼠标移到图片上露出手柄，移开收起 */
+  hoverImg(target) {
+    if (this.imgHandle.contains(target)) return;
+    const img = target.closest(".ggt-content img");
+    if (!img) return this.hideImgHandle();
+    if (this.imgAt?.img !== img || this.imgHandle.classList.contains("is-touch")) this.showImgHandle(img);
+  }
+  /** 给这张图放上手柄；只读、编辑着、拖选着、在原文里对不上是哪一张时不放 */
+  showImgHandle(img) {
+    this.hideImgHandle();
+    const cell = img.closest(".ggt-cell");
+    if (!cell || !this.tableEl.contains(cell) || this.host.readonly || this.editing || this.root.classList.contains("is-dragging") || this.root.classList.contains("is-resizing")) return false;
+    const p = { r: Number(cell.dataset.r), c: Number(cell.dataset.c) };
+    const n = this.embedIndex(img, p);
+    if (n < 0) return false;
+    this.imgAt = { p, n, img };
+    this.placeImgHandle();
+    return true;
+  }
+  /** 这张图是格子原文里的第几个嵌入；对不上是 -1 */
+  embedIndex(img, p) {
+    const content = img.closest(".ggt-content");
+    if (!content) return -1;
+    const all = cellEmbeds(shownText(this.table, p.r, p.c));
+    const els = [...content.querySelectorAll(".internal-embed, img, iframe")].filter((e) => !e.parentElement?.closest(".internal-embed"));
+    const embed = img.closest(".internal-embed");
+    if (embed && !embed.classList.contains("image-embed")) return -1;
+    const at = els.indexOf(embed ?? img);
+    if (at < 0) return -1;
+    if (els.length === all.length) return at;
+    const src = (e) => e.getAttribute("src") ?? "";
+    const same = els.filter((e) => src(e) === src(els[at]));
+    const hits = all.flatMap((e, i) => e.link === src(els[at]) ? [i] : []);
+    return hits.length === same.length ? hits[same.indexOf(els[at])] : -1;
+  }
+  /** 手柄放在图片右下角里面一点；图片的角滚出表格的可视区就藏起来 */
+  placeImgHandle() {
+    const h = this.imgHandle;
+    const img = this.imgAt?.img;
+    if (!img) return;
+    if (!img.isConnected || this.editing) return this.hideImgHandle();
+    const b = img.getBoundingClientRect();
+    const sc = this.scroller.getBoundingClientRect();
+    const ct = img.closest(".ggt-content")?.getBoundingClientRect();
+    const bottom = ct ? Math.min(b.bottom, ct.bottom) : b.bottom;
+    const base = this.root.getBoundingClientRect();
+    const k = this.scale();
+    h.classList.toggle("is-shown", this.imgDragging || b.width > 0 && b.right > sc.left && b.right <= sc.right + 1);
+    h.classList.toggle("is-touch", this.touched);
+    h.style.left = `${(b.right - base.left) / k}px`;
+    h.style.top = `${(bottom - base.top) / k}px`;
+  }
+  startImgResize(ev) {
+    const at = this.imgAt;
+    if (!at || ev.button > 0 || this.host.readonly) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    const { img } = at;
+    const els = [img.closest(".internal-embed.image-embed"), img].filter((e) => !!e);
+    const content = img.closest(".ggt-content");
+    const others = widestEmbed(setEmbedWidth(shownText(this.table, at.p.r, at.p.c), at.n, null));
+    const before = els.map((e) => ({ width: e.getAttribute("width"), height: e.getAttribute("height") }));
+    const k = this.scale();
+    const widthNow = () => img.getBoundingClientRect().width / k;
+    const startW = widthNow();
+    let w = startW;
+    let moved = false;
+    this.imgDragging = true;
+    this.root.classList.add("is-img-resizing");
+    this.resizeBar.classList.remove("is-shown");
+    this.rowResizeBar.classList.remove("is-shown");
+    try {
+      this.imgHandle.setPointerCapture(ev.pointerId);
+    } catch {
+    }
+    const move = (e) => {
+      const dx = (e.clientX - ev.clientX) / k;
+      if (!moved && Math.abs(dx) < 2) return;
+      moved = true;
+      w = Math.max(CELL_IMG_MIN, Math.round(startW + dx));
+      for (const el of els) {
+        el.setAttribute("width", String(w));
+        el.removeAttribute("height");
+      }
+      content?.style.setProperty("--ggt-img-w", `${Math.max(w, others)}px`);
+      this.placeImgHandle();
+      this.placeHandles();
+    };
+    const up = (e) => {
+      this.imgHandle.removeEventListener("pointermove", move);
+      this.imgHandle.removeEventListener("pointerup", up);
+      this.imgHandle.removeEventListener("pointercancel", up);
+      this.imgDragging = false;
+      this.root.classList.remove("is-img-resizing");
+      if (!moved) return;
+      if (e.type !== "pointercancel") {
+        this.saveImgWidth(Math.min(w, Math.round(widthNow())));
+        return;
+      }
+      els.forEach((el, i) => {
+        for (const a of ["width", "height"]) {
+          const v = before[i][a];
+          if (v === null) el.removeAttribute(a);
+          else el.setAttribute(a, v);
+        }
+      });
+      const old = widestEmbed(shownText(this.table, at.p.r, at.p.c));
+      if (old) content?.style.setProperty("--ggt-img-w", `${old}px`);
+      else content?.style.removeProperty("--ggt-img-w");
+      this.placeImgHandle();
+    };
+    this.imgHandle.addEventListener("pointermove", move);
+    this.imgHandle.addEventListener("pointerup", up);
+    this.imgHandle.addEventListener("pointercancel", up);
+  }
+  /** 把宽度写进图片链接（null 去掉宽度，回到默认大小） */
+  saveImgWidth(width2) {
+    const at = this.imgAt;
+    if (!at || this.host.readonly) return;
+    const { p, n } = at;
+    const cur = shownText(this.table, p.r, p.c);
+    const next = setEmbedWidth(cur, n, width2);
+    if (next === cur) return;
+    this.apply(editCell(this.table, p.r, p.c, next), this.touched ? void 0 : p);
+    if (!this.touched) return;
+    window.setTimeout(() => {
+      if (this.destroyed || this.editing) return;
+      const img = [...this.cellEl(p)?.querySelectorAll(".ggt-content img") ?? []].find((x) => this.embedIndex(x, p) === n);
+      if (img) this.showImgHandle(img);
+    }, 200);
+  }
   /** 双击格子里的图片：看大图，能缩放、拖动，点空白处或按 Esc 关掉（见 core/image-viewer.ts） */
   openLightbox(img) {
     if (this.root.ownerDocument.querySelector(".ggt-lightbox")) return;
@@ -9186,6 +9461,13 @@ var TableEditor = class _TableEditor {
       if (moved || e.type === "pointercancel") return;
       const same = this.sel && this.sel.r === p.r && this.sel.c === p.c;
       if (same && this.editing) return;
+      const img = ev.target.closest(".ggt-content img");
+      if (img && this.imgAt?.img !== img) {
+        this.setSel(p, false);
+        this.dropKeyboard();
+        if (this.showImgHandle(img)) return;
+      }
+      if (img) img.addEventListener("touchend", (e2) => e2.cancelable && e2.preventDefault(), { once: true, passive: false });
       this.setSel(p, true);
       this.startEdit(true);
     };
@@ -10098,12 +10380,43 @@ var TableEditor = class _TableEditor {
     const ws = cols.map((_c, i) => (all[i]?.width ?? 0) / k);
     const sum = ws.reduce((a, b) => a + b, 0);
     if (!sum) return;
-    const f = avail / sum;
-    const px = ws.map((w) => Math.max(MIN_FIT_COL, Math.floor(w * f)));
+    const floor = this.nowrapWidths(cols.length);
+    const fixed = /* @__PURE__ */ new Set();
+    let f = avail / sum;
+    for (let pass = 0; pass < cols.length; pass++) {
+      const grow = ws.findIndex((w, i) => !fixed.has(i) && floor[i] > w * f);
+      if (grow < 0) break;
+      fixed.add(grow);
+      const rest = ws.reduce((a, w, i) => fixed.has(i) ? a : a + w, 0);
+      const room = avail - [...fixed].reduce((a, i) => a + floor[i], 0);
+      f = rest > 0 && room > 0 ? room / rest : 0;
+    }
+    if (f >= 1) return;
+    const px = ws.map((w, i) => fixed.has(i) ? Math.ceil(floor[i]) : Math.max(MIN_FIT_COL, Math.floor(w * f)));
     cols.forEach((col, c) => col.style.width = `${px[c]}px`);
     t2.style.width = `${px.reduce((a, b) => a + b, 0)}px`;
     this.root.classList.add("is-fit");
     this.fitScale = f;
+  }
+  /** 每列里不换行的内容（日期等）要的宽度：没有这种格子的列是 0。在没缩放的排版里量 */
+  nowrapWidths(n) {
+    const out = new Array(n).fill(0);
+    const view = this.root.ownerDocument.defaultView;
+    for (const cell of Array.from(this.tableEl.querySelectorAll(".ggt-cell"))) {
+      if ((cell.colSpan || 1) !== 1) continue;
+      const c = Number(cell.dataset.c);
+      const ct = cell.querySelector(":scope > .ggt-content");
+      if (!(c >= 0 && c < n) || !ct || !view || view.getComputedStyle(ct).whiteSpace !== "nowrap") continue;
+      const rg = this.root.ownerDocument.createRange();
+      rg.selectNodeContents(ct);
+      const rs = Array.from(rg.getClientRects());
+      if (!rs.length) continue;
+      const k = this.scale() || 1;
+      const text = (Math.max(...rs.map((r) => r.right)) - Math.min(...rs.map((r) => r.left))) / k;
+      const st = view.getComputedStyle(ct);
+      out[c] = Math.max(out[c], text + parseFloat(st.paddingLeft) + parseFloat(st.paddingRight) + 1);
+    }
+    return out;
   }
   /** 正文给表格的宽度（量外层，表格自己比它宽时就要横向滚动） */
   availWidth() {
@@ -10347,11 +10660,14 @@ var TableEditor = class _TableEditor {
     const k = this.isMulti() && r ? r.r2 - r.r1 + 1 : 1;
     const top = this.isMulti() && r ? r.r1 : p.r;
     const bottom = this.isMulti() && r ? r.r2 : below;
-    const n = (key) => t(key).replace("{n}", String(k));
+    const item = (one, many, icon, at) => this.countItem(icon, { value: k, max: INSERT_ROWS_MAX, title: (n) => t(n > 1 ? many : one).replace("{n}", String(n)), run: (n) => this.apply(insertRows(tb, at, n), { r: at, c: p.c }) });
     return [
-      { title: n(k > 1 ? "insertRowsAbove" : "insertRowAbove"), icon: "arrow-up-to-line", disabled: top === 0, run: () => this.apply(insertRows(tb, top, k), { r: top, c: p.c }) },
-      { title: n(k > 1 ? "insertRowsBelow" : "insertRowBelow"), icon: "arrow-down-to-line", run: () => this.apply(insertRows(tb, bottom + 1, k), { r: bottom + 1, c: p.c }) }
+      { ...item("insertRowAbove", "insertRowsAbove", "arrow-up-to-line", top), disabled: top === 0 },
+      item("insertRowBelow", "insertRowsBelow", "arrow-down-to-line", bottom + 1)
     ];
+  }
+  countItem(icon, count) {
+    return { title: count.title(count.value), icon, count, run: () => count.run(count.value) };
   }
   /** 插入列：选区跨了几列就一次插几列 */
   insertColItems(p, right = p.c) {
@@ -10360,12 +10676,10 @@ var TableEditor = class _TableEditor {
     const k = this.isMulti() && r ? r.c2 - r.c1 + 1 : 1;
     const left = this.isMulti() && r ? r.c1 : p.c;
     const rr = this.isMulti() && r ? r.c2 : right;
-    const n = (key) => t(key).replace("{n}", String(k));
-    const before = () => this.apply(insertCols(tb, left, k), { r: p.r, c: left });
-    const after = () => this.apply(insertCols(tb, rr + 1, k), { r: p.r, c: rr + 1 });
+    const item = (one, many, icon, at) => this.countItem(icon, { value: k, max: INSERT_COLS_MAX, title: (n) => t(n > 1 ? many : one).replace("{n}", String(n)), run: (n) => this.apply(insertCols(tb, at, n), { r: p.r, c: at }) });
     return [
-      { title: n(k > 1 ? "insertColsLeft" : "insertColLeft"), icon: "arrow-left-to-line", run: this.rtl ? after : before },
-      { title: n(k > 1 ? "insertColsRight" : "insertColRight"), icon: "arrow-right-to-line", run: this.rtl ? before : after }
+      item("insertColLeft", "insertColsLeft", "arrow-left-to-line", this.rtl ? rr + 1 : left),
+      item("insertColRight", "insertColsRight", "arrow-right-to-line", this.rtl ? left : rr + 1)
     ];
   }
   /** 列类型的二级菜单：普通、状态、多选、日期、数字、进度条，下面是这种类型的选项（日期写法、数字格式） */
@@ -10934,7 +11248,10 @@ var TableEditor = class _TableEditor {
         label.textContent = item.title ?? "";
         continue;
       }
-      const b = pop.appendChild(doc.createElement("button"));
+      const count = item.disabled ? void 0 : item.count;
+      const row = count ? pop.appendChild(doc.createElement("div")) : pop;
+      if (count) row.className = "ggt-menu-count";
+      const b = row.appendChild(doc.createElement("button"));
       b.type = "button";
       b.className = "ggt-menu-item" + (item.danger ? " is-danger" : "") + (item.checked ? " is-checked" : "");
       b.disabled = !!item.disabled;
@@ -10943,7 +11260,12 @@ var TableEditor = class _TableEditor {
       ic.className = "ggt-menu-icon";
       if (item.icon && this.host.setIcon) this.host.setIcon(ic, item.icon);
       else if (item.iconNode) ic.appendChild(item.iconNode.cloneNode(true));
-      b.appendChild(doc.createElement("span")).textContent = item.title ?? "";
+      const name = b.appendChild(doc.createElement("span"));
+      name.textContent = item.title ?? "";
+      if (count) {
+        this.countBox(row, b, name, count);
+        continue;
+      }
       if (item.hint && !this.touched) {
         const hint = b.appendChild(doc.createElement("span"));
         hint.className = "ggt-menu-hint";
@@ -11003,6 +11325,45 @@ var TableEditor = class _TableEditor {
       }
     });
     this.popover = pop;
+  }
+  /** 菜单项右边的数字框：打字时左边的文字跟着变；空着、不是数字时按原来的数 */
+  countBox(row, button, name, count) {
+    const input = row.appendChild(this.root.ownerDocument.createElement("input"));
+    input.type = "text";
+    input.inputMode = "numeric";
+    input.className = "ggt-menu-num";
+    input.value = String(count.value);
+    input.setAttribute("aria-label", t("insertCount"));
+    input.title = t("insertCount");
+    const digits = () => input.value.replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 65248)).replace(/\D/g, "");
+    const value = () => Math.min(count.max, Number(digits())) || count.value;
+    const sync = () => {
+      const d = digits();
+      const want = Number(d) > count.max ? String(count.max) : d;
+      if (input.value !== want) input.value = want;
+      name.textContent = count.title(value());
+    };
+    const go = () => {
+      const n = value();
+      this.closePopover();
+      count.run(n);
+    };
+    button.addEventListener("click", go);
+    input.addEventListener("input", (ev) => ev.isComposing || sync());
+    input.addEventListener("compositionend", sync);
+    input.addEventListener("focus", () => input.select());
+    input.addEventListener("keydown", (ev) => {
+      if (ev.isComposing || ev.key === "Escape") return;
+      ev.stopPropagation();
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        go();
+      } else if (ev.key === "ArrowUp" || ev.key === "ArrowDown") {
+        ev.preventDefault();
+        input.value = String(Math.max(1, Math.min(count.max, value() + (ev.key === "ArrowUp" ? 1 : -1))));
+        sync();
+      }
+    });
   }
   closePopover() {
     const flush = this.popoverFlush;
@@ -12182,7 +12543,8 @@ function tableFor(e) {
 function insets(e, holder) {
   const root = holder.querySelector(".ggt");
   const t2 = root?.querySelector("table");
-  if (!holder.classList.contains("ggt-center-host") || !root || !t2 || root.classList.contains("is-full")) return [0, 0];
+  const capCenter = e.matches(".ggt-cap-title") && e.doc.body.classList.contains("ggt-cap-title-center");
+  if (!holder.classList.contains("ggt-center-host") && !capCenter || !root || !t2 || root.classList.contains("is-full")) return [0, 0];
   const er = e.getBoundingClientRect(), tr = t2.getBoundingClientRect();
   if (!er.width || !tr.width) return [0, 0];
   const left = er.left, right = er.right;
@@ -12396,7 +12758,7 @@ function docLines(doc) {
   return out;
 }
 var TableWidget = class extends import_view4.WidgetType {
-  constructor(table, source, factory, depth = 0, quote = 0, lastHeight = -1, callout = false) {
+  constructor(table, source, factory, depth = 0, quote = 0, lastHeight = -1, callout = false, noted = false) {
     super();
     this.table = table;
     this.source = source;
@@ -12405,12 +12767,13 @@ var TableWidget = class extends import_view4.WidgetType {
     this.quote = quote;
     this.lastHeight = lastHeight;
     this.callout = callout;
+    this.noted = noted;
     this.editor = null;
     /** 画出来的元素（toDOM 新建或 updateDOM 沿用的那个） */
     this.dom = null;
   }
   eq(other) {
-    return other.source === this.source && other.depth === this.depth && other.quote === this.quote && other.callout === this.callout;
+    return other.source === this.source && other.depth === this.depth && other.quote === this.quote && other.callout === this.callout && other.noted === this.noted;
   }
   toDOM(view) {
     const wrap = document.createElement("div");
@@ -12465,6 +12828,7 @@ var TableWidget = class extends import_view4.WidgetType {
     dom.classList.toggle("is-in-list", this.depth > 0);
     if (this.depth) dom.style.setProperty("--ggt-depth", String(this.depth));
     else dom.style.removeProperty("--ggt-depth");
+    dom.classList.toggle("is-noted", this.noted);
     dom.classList.toggle("is-in-quote", this.quote > 0);
     dom.querySelectorAll(":scope > .ggt-quote-bar").forEach((x) => x.remove());
     for (let i = 0; i < this.quote; i++) {
@@ -12789,7 +13153,7 @@ function build2(state, factory, prev) {
     });
     const cap = canCaption(b) ? captionLines(lines, b) : { title: null, note: null, noteEnd: null };
     if (cap.title !== null) builder.add(doc.line(cap.title + 1).from, doc.line(cap.title + 1).from, import_view4.Decoration.line({ class: "ggt-cap-title" }));
-    builder.add(from, to, import_view4.Decoration.replace({ block: true, widget: new TableWidget(table, source, factory, depthOf(/^[ \t]*/.exec(b.indent)[0]), b.quote, lastHeight, !!b.callout) }));
+    builder.add(from, to, import_view4.Decoration.replace({ block: true, widget: new TableWidget(table, source, factory, depthOf(/^[ \t]*/.exec(b.indent)[0]), b.quote, lastHeight, !!b.callout, cap.note !== null) }));
     if (b.metaLine !== null) {
       const m = doc.line(b.metaLine + 1);
       builder.add(m.from, m.to, import_view4.Decoration.replace({ block: true }));
@@ -13660,6 +14024,7 @@ var DEFAULT_SETTINGS = {
   fullWidth: false,
   fitCols: true,
   center: false,
+  capAlign: "left",
   hideBlankAbove: false,
   strictStyle: true,
   headBold: true,
@@ -14208,6 +14573,7 @@ async function exportProcessor(app, factory, el, ctx, strict = false) {
   const local = [];
   const sized = [];
   const pairs2 = [];
+  const noted = /* @__PURE__ */ new Set();
   const caps = mayHaveCaption(lines.join("\n"));
   let bi = 0;
   for (const tableEl of tables) {
@@ -14227,6 +14593,7 @@ async function exportProcessor(app, factory, el, ctx, strict = false) {
     }
     bi = hit + 1;
     if (caps) markExportCaption(el, tableEl, lines, blocks[hit]);
+    if (caps && captionLines(lines, blocks[hit]).note !== null) noted.add(blocks[hit].start);
     pairs2.push([tableEl, table, blocks[hit].start]);
   }
   for (const [tableEl, block] of quoted) pairs2.push([tableEl, blockTable(lines, block), block.start]);
@@ -14234,6 +14601,7 @@ async function exportProcessor(app, factory, el, ctx, strict = false) {
   let fnIdx = null;
   for (const [tableEl, table, start] of pairs2) {
     const holder = createDiv({ cls: "ggt-reading" });
+    holder.toggleClass("is-noted", noted.has(start));
     tableEl.replaceWith(holder);
     const child = new TableChild(holder);
     child.original = tableEl;
@@ -14497,6 +14865,7 @@ function refreshAbove(el, lines, lineStart, lineEnd) {
         const editor = mounted.get(h);
         if (editor && sameCells(editor.getTable(), table)) {
           editor.update(table);
+          h.toggleClass("is-noted", captionLines(lines, block).note !== null);
           return;
         }
       }
@@ -14583,6 +14952,7 @@ function readingProcessor(app, factory) {
       const table = blockTable(lines, block);
       if (!table) continue;
       const holder = createDiv({ cls: "ggt-reading" });
+      holder.toggleClass("is-noted", captionLines(lines, block).note !== null);
       const original = mount(holder);
       if (!original) continue;
       const child = new TableChild(holder);
@@ -15482,79 +15852,66 @@ function showUpdateNotice(plugin, opts, version, notes) {
 // src/whatsnew-data.ts
 var WHATS_NEW = [
   {
+    "version": "0.54.0",
+    "date": "2026-12-14",
+    "zh": "### \u65B0\u589E\n- \u62D6\u52A8\u8C03\u6574\u683C\u5B50\u91CC\u56FE\u7247\u7684\u5927\u5C0F\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u9F20\u6807\u79FB\u5230\u56FE\u7247\u4E0A\uFF0C\u6309\u4F4F\u53F3\u4E0B\u89D2\u7684\u5C0F\u65B9\u5757\u5DE6\u53F3\u62D6\uFF1B\u624B\u673A\u3001\u5E73\u677F\u4E0A\u70B9\u4E00\u4E0B\u56FE\u7247\u5C31\u51FA\u73B0\uFF0C\u518D\u70B9\u4E00\u4E0B\u8FDB\u5165\u7F16\u8F91\u3002\u5BBD\u5EA6\u5199\u8FDB\u56FE\u7247\u94FE\u63A5\uFF08`![[\u56FE.png\\|200]]`\uFF09\uFF0C\u4E0D\u88C5\u63D2\u4EF6\u4E5F\u6709\u6548\uFF0C\u2318Z / Ctrl+Z \u4E00\u6B65\u64A4\u56DE\uFF0C\u53CC\u51FB\u5C0F\u65B9\u5757\u6062\u590D\u9ED8\u8BA4\u5927\u5C0F\u3002\u7F51\u7EDC\u56FE\u7247\u4E5F\u53EF\u4EE5\u3002\n\n### \u6539\u8FDB\n- \u56FE\u7247\u94FE\u63A5\u91CC\u5199\u4E86\u5BBD\u5EA6\u7684\uFF08\u6BD4\u5982 `![[\u56FE.png\\|500]]`\uFF09\uFF0C\u683C\u5B50\u91CC\u6309\u5199\u7684\u5BBD\u5EA6\u663E\u793A\uFF0C\u4E0D\u518D\u6700\u5BBD\u53EA\u5230 320 \u50CF\u7D20\uFF1B\u62D6\u8FC7\u5BBD\u5EA6\u7684\u5217\u91CC\uFF0C\u56FE\u7247\u6700\u5BBD\u5230\u683C\u5B50\u8FB9\u3002\n\n### \u4FEE\u590D\n- \u624B\u673A\u3001\u5E73\u677F\u4E0A\u70B9\u683C\u5B50\u91CC\u7684\u56FE\u7247\uFF0C\u521A\u8FDB\u7F16\u8F91\u5C31\u9000\u4E86\u51FA\u6765\u3002",
+    "en": "### Added\n- Drag to resize images in cells (Bilibili feedback): hover an image and drag the small square at its bottom-right corner. On phones and tablets, tap the image to show the square, and tap again to edit the cell. The width is saved in the image link (`![[image.png\\|200]]`), so it works without the plugin too. Undo takes one step, and double-clicking the square resets the size. Web images work as well.\n\n### Changed\n- Images with a width in their link (such as `![[image.png\\|500]]`) now show at that width in cells instead of stopping at 320 px. In columns with a set width, images go up to the edge of the cell.\n\n### Fixed\n- On phones and tablets, tapping an image in a cell started editing and dropped out of it right away."
+  },
+  {
+    "version": "0.53.0",
+    "date": "2026-12-13",
+    "zh": "### \u65B0\u589E\n- \u63D2\u5165\u884C\u3001\u5217\u65F6\u53EF\u4EE5\u8F93\u5165\u6570\u5B57\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\uFF1A\u53F3\u952E\u83DC\u5355\u548C\u884C\u5217\u624B\u67C4\u7684\u83DC\u5355\u91CC\uFF0C\u300C\u5728\u4E0A\u65B9 / \u4E0B\u65B9\u63D2\u5165\u884C\u300D\u300C\u5728\u5DE6\u4FA7 / \u53F3\u4FA7\u63D2\u5165\u5217\u300D\u53F3\u8FB9\u591A\u4E86\u4E00\u4E2A\u6570\u5B57\u6846\uFF0C\u5199 10 \u5C31\u4E00\u6B21\u63D2 10 \u884C\u3002\u4E0D\u6539\u6570\u5B57\u76F4\u63A5\u70B9\uFF0C\u548C\u4EE5\u524D\u4E00\u6837\u3002",
+    "en": '### Added\n- Type how many rows or columns to insert (group chat feedback): in the right-click menu and the row and column handle menus, "Insert row above / below" and "Insert column left / right" now have a number box. Type 10 to insert 10 at once. Clicking without changing the number works as before.'
+  },
+  {
+    "version": "0.52.2",
+    "date": "2026-12-13",
+    "zh": "### \u6539\u8FDB\n- \u8868\u683C\u548C\u4E0B\u9762\u7684\u8868\u6CE8\u4E4B\u95F4\u7A7A\u4E86\u4E00\u5927\u5757\uFF0C\u50CF\u4E00\u884C\u5220\u4E0D\u6389\u7684\u7A7A\u884C\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u90A3\u662F\u7ED9\u300C\u52A0\u4E00\u884C\u300D\u6309\u94AE\u7559\u7684\u4F4D\u7F6E\u3002\u73B0\u5728\u6709\u8868\u6CE8\u7684\u8868\u683C\u53EA\u7559\u4E00\u6761\u7A84\u7F1D\uFF0C\u6309\u94AE\u653E\u5728\u7F1D\u91CC\uFF0C\u4E0D\u6321\u8868\u6CE8\uFF1B\u9605\u8BFB\u89C6\u56FE\u3001\u5BFC\u51FA PDF \u91CC\u4E5F\u4E00\u6837\u6536\u7A84\u3002",
+    "en": "### Changed\n- The large gap between a table and its note, which looked like a blank line you couldn't delete (Bilibili feedback), was room for the add-row button. Tables with a note now keep only a narrow strip that holds the button without covering the note. Reading view and PDF export are tightened too."
+  },
+  {
+    "version": "0.52.1",
+    "date": "2026-12-13",
+    "zh": "### \u4FEE\u590D\n- \u7528\u683C\u5F0F\u680F\u52A0\u4E0B\u5212\u7EBF\u3001\u52A0\u7C97\u3001\u4E0A\u8272\u65F6\uFF0C\u9009\u4E2D\u7684\u5B57\u6328\u7740\u5DF2\u6709\u7684\u9AD8\u4EAE\u3001\u52A0\u7C97\u6216\u989C\u8272\u7684\u5F00\u5934\u6216\u7ED3\u5C3E\uFF0C\u52A0\u4E0A\u7684\u683C\u5F0F\u4F1A\u548C\u539F\u6765\u7684\u4EA4\u9519\uFF0C\u663E\u793A\u65F6\u9732\u51FA `==`\u3001`</u>`\u3001`<span \u2026>` \u8FD9\u4E9B\u6E90\u7801\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u73B0\u5728\u9009\u533A\u78B0\u5230\u770B\u4E0D\u89C1\u7684\u6807\u8BB0\u4F1A\u81EA\u52A8\u9000\u5230\u91CC\u9762\uFF0C\u53EA\u76D6\u4F4F\u4E00\u6BB5\u683C\u5F0F\u4E00\u534A\u65F6\u6269\u5230\u6574\u6BB5\uFF0C\u6807\u7B7E\u4E0D\u518D\u4EA4\u9519\u3002",
+    "en": "### Fixed\n- Adding underline, bold or color from the format bar to text right at the start or end of existing highlight, bold or color could interleave the tags, so markup like `==`, `</u>` or `<span \u2026>` showed up (group chat feedback). Selections now step inside hidden markers and grow to cover a whole format they only half cover, so tags no longer cross."
+  },
+  {
+    "version": "0.52.0",
+    "date": "2026-12-13",
+    "zh": "### \u65B0\u589E\n- \u8BBE\u7F6E\u91CC\u65B0\u589E\u300C\u8868\u6807\u9898\u5BF9\u9F50\u300D\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u9009\u300C\u5C45\u4E2D\u300D\u540E\uFF0C\u8868\u6807\u9898\u5728\u8868\u683C\u5DE6\u53F3\u8FB9\u6846\u4E4B\u95F4\u5C45\u4E2D\uFF0C\u8868\u683C\u9760\u5DE6\u3001\u5C45\u4E2D\u90FD\u4E00\u6837\uFF1B\u5B9E\u65F6\u9884\u89C8\u3001\u9605\u8BFB\u89C6\u56FE\u3001\u5BFC\u51FA PDF \u90FD\u6309\u8FD9\u4E2A\u663E\u793A\u3002\u8868\u6CE8\u4E0D\u53D8\uFF0C\u4E5F\u4E0D\u5F80\u7B14\u8BB0\u91CC\u5199\u4E1C\u897F\u3002",
+    "en": "### Added\n- New setting Table title alignment (Bilibili feedback): with Center, a table's title is centered between the table's left and right edges, whether the table sits on the left or in the middle, in Live Preview, reading view and PDF export. Table notes are unchanged, and nothing is written to your notes."
+  },
+  {
+    "version": "0.51.1",
+    "date": "2026-12-13",
+    "zh": "### \u4FEE\u590D\n- \u7B2C\u4E00\u5217\u7AD6\u7740\u5408\u5E76\u5355\u5143\u683C\u540E\uFF0C\u5408\u5E76\u533A\u4E0B\u9762\u51E0\u884C\u7684\u7B2C\u4E8C\u5217\u4F1A\u53D8\u7C97\uFF08\u6216\u6362\u4E86\u5B57\u4F53\uFF09\uFF0C\u7B14\u8BB0\u91CC\u5E76\u6CA1\u6709\u52A0\u7C97\uFF1A\u4E3B\u9898\u6216 CSS \u7247\u6BB5\u7ED9\u6BCF\u884C\u7B2C\u4E00\u4E2A\u683C\u5B50\u8BBE\u4E86\u6837\u5F0F\u65F6\u4F1A\u8FD9\u6837\u3002\u73B0\u5728\u53EA\u6709\u771F\u6B63\u7684\u7B2C\u4E00\u5217\u8DDF\u7740\u8FD9\u7C7B\u6837\u5F0F\u8D70\u3002",
+    "en": "### Fixed\n- After merging cells down the first column, the next cell in the merge's lower rows could turn bold (or change font) even though the note had no formatting. This happened with themes or CSS snippets that style the first cell of each row. Only the real first column follows that style now."
+  },
+  {
+    "version": "0.51.0",
+    "date": "2026-12-12",
+    "zh": "### \u65B0\u589E\n- \u6837\u5F0F\u52A0\u300C\u8DDF\u968F\u4E3B\u9898\u300D\uFF08#37\uFF09\uFF1A\u8868\u5934\u5E95\u8272\u3001\u8868\u5934\u6587\u5B57\u989C\u8272\u548C\u5B57\u91CD\u3001\u8868\u5934\u4E0B\u9762\u90A3\u6761\u7EBF\u3001\u8FB9\u6846\u90FD\u7528\u4E3B\u9898\uFF08\u6216 CSS \u7247\u6BB5\u3001Style Settings\uFF09\u7ED9 Obsidian \u8868\u683C\u8BBE\u7684\u6837\u5F0F\uFF0C\u6BD4\u5982\u4E3B\u9898\u5F3A\u8C03\u8272\u8868\u5934\u52A0\u4E00\u9053\u6DF1\u8272\u7EBF\u3002\u8BBE\u7F6E\u91CC\u7684\u300C\u6837\u5F0F\u300D\u548C\u5355\u5F20\u8868\u7684\u8868\u683C\u83DC\u5355\u90FD\u80FD\u9009\uFF1B\u4E3B\u9898\u6CA1\u8BBE\u8FD9\u4E9B\u65F6\u548C Obsidian \u81EA\u5DF1\u7684\u8868\u683C\u4E00\u6837\u3002",
+    "en": `### Added
+- A "Follow theme" style (#37): the header background, header text color and weight, the line under the header and the borders come from what your theme (or a CSS snippet, or Style Settings) sets for Obsidian tables, such as an accent-colored header with a dark line under it. Pick it under Style in settings or from a single table's menu; when the theme sets none of these, tables look like Obsidian's own.`
+  },
+  {
+    "version": "0.50.2",
+    "date": "2026-12-12",
+    "zh": "### \u4FEE\u590D\n- \u683C\u5B50\u91CC\u4E00\u6574\u884C\u53EA\u6709 `#`\u3001`-`\u3001`*`\u3001`+`\u3001`>`\u3001`1.`\u3001`---` \u8FD9\u7C7B\u7B26\u53F7\u65F6\u663E\u793A\u4E0D\u51FA\u6765\uFF08\u6210\u4E86\u7A7A\u6807\u9898\u3001\u53EA\u5269\u5706\u70B9\u7684\u5217\u8868\u3001\u7A7A\u5F15\u7528\u6216\u5206\u9694\u7EBF\uFF09\uFF1A\u73B0\u5728\u548C Obsidian \u81EA\u5DF1\u7684\u8868\u683C\u4E00\u6837\u539F\u6837\u663E\u793A\u3002\u53EA\u6539\u663E\u793A\uFF0C\u7B14\u8BB0\u91CC\u4E0D\u52A0\u8F6C\u4E49\u3002",
+    "en": "### Fixed\n- A cell line holding only `#`, `-`, `*`, `+`, `>`, `1.`, `---` and the like showed up blank (an empty heading, a bare bullet, an empty quote or a rule). It now shows the characters as typed, like Obsidian's own tables. Display only; nothing is escaped in your notes."
+  },
+  {
+    "version": "0.50.1",
+    "date": "2026-12-12",
+    "zh": "### \u4FEE\u590D\n- \u7A84\u5C4F\u4E0A\u300C\u5217\u5BBD\u6309\u6BD4\u4F8B\u7F29\u653E\u300D\u628A\u65E5\u671F\u5217\u538B\u5F97\u6BD4\u65E5\u671F\u8FD8\u7A84\uFF0C\u65E5\u671F\u4F38\u8FDB\u53F3\u8FB9\u7684\u683C\u5B50\uFF08\u624B\u673A\u7AD6\u5C4F\u6700\u660E\u663E\uFF09\uFF1A\u65E5\u671F\u8FD9\u7C7B\u4E0D\u6362\u884C\u7684\u5217\u73B0\u5728\u81F3\u5C11\u7559\u591F\u653E\u4E0B\u5185\u5BB9\u7684\u5BBD\u5EA6\uFF0C\u5176\u4F59\u5217\u518D\u6309\u6BD4\u4F8B\u5206\u3002",
+    "en": `### Fixed
+- On narrow screens, "Scale column widths to fit" squeezed date columns narrower than the dates, so the dates ran into the next cell (most visible on phones in portrait). Columns that don't wrap, like dates, now keep enough width for their content; the other columns share the rest proportionally.`
+  },
+  {
     "version": "0.50.0",
     "date": "2026-12-11",
     "zh": "### \u6539\u8FDB\n- \u7C98\u8D34\u5E26\u56FE\u7247\u3001\u5E26\u5408\u5E76\u5355\u5143\u683C\u7684\u8868\u683C\uFF08GitHub #36\uFF09\uFF1A\u4ECE Excel\u3001\u98DE\u4E66\u3001\u7F51\u9875\u590D\u5236\u7684\u8868\u683C\uFF0C\u56FE\u7247\u4E0D\u518D\u4E22\u2014\u2014\u7F51\u4E0A\u7684\u56FE\u5199\u6210 `![](\u7F51\u5740)`\uFF0C\u5D4C\u5728\u7F51\u9875\u91CC\u6216\u7535\u8111\u4E0A\u7684\u56FE\u5B58\u6210\u9644\u4EF6\uFF08\u88C5\u4E86 gogoga Image \u65F6\u6309\u5B83\u7684\u547D\u540D\u548C\u538B\u7F29\u8BBE\u7F6E\u5B58\uFF09\uFF1B\u539F\u8868\u91CC\u5408\u5E76\u7684\u5355\u5143\u683C\u8D34\u8FC7\u6765\u4E5F\u662F\u5408\u5E76\u7684\u3002\u7C98\u8FDB\u5DF2\u6709\u8868\u683C\u3001\u5728\u6B63\u6587\u91CC\u7C98\u6210\u65B0\u8868\u683C\u90FD\u4E00\u6837\u3002",
     "en": "### Improved\n- Pasting tables with images and merged cells (GitHub #36): tables copied from Excel, Feishu or web pages keep their images \u2014 web images become `![](url)`, and images embedded in the page or stored on your computer are saved as attachments (using gogoga Image's naming and compression when it is installed). Merged cells in the source stay merged. Works both when pasting into a table and when pasting a new table into a note."
-  },
-  {
-    "version": "0.49.0",
-    "date": "2026-12-11",
-    "zh": "### \u65B0\u589E\n- \u8868\u683C\u91CC\u4E5F\u80FD\u7528\u300C\u63D2\u5165\u811A\u6CE8\u300D\u4E86\uFF08GitHub #27\uFF09\uFF1A\u9009\u4E2D\u683C\u5B50\u540E\u6267\u884C\u8FD9\u6761\u547D\u4EE4\uFF08\u547D\u4EE4\u9762\u677F\u3001\u4F60\u8BBE\u7684\u5FEB\u6377\u952E\u3001\u624B\u673A\u5DE5\u5177\u680F\u90FD\u884C\uFF09\uFF0C`[^1]` \u63D2\u8FDB\u8FD9\u4E00\u683C\u2014\u2014\u6B63\u5728\u7F16\u8F91\u5C31\u63D2\u5728\u5149\u6807\u5904\uFF0C\u5426\u5219\u63D2\u5728\u4E0A\u6B21\u7F16\u8F91\u65F6\u5149\u6807\u505C\u7684\u4F4D\u7F6E\u3002\u811A\u6CE8\u5B9A\u4E49\u81EA\u52A8\u8865\u5728\u7B14\u8BB0\u6700\u540E\uFF0C\u5E76\u5F39\u51FA\u811A\u6CE8\u6D6E\u7A97\uFF0C\u76F4\u63A5\u63A5\u7740\u5199\u5B9A\u4E49\uFF0C\u548C\u6B63\u6587\u91CC\u4E00\u6837\u3002\n\n### \u6539\u8FDB\n- \u8868\u683C\u91CC\u7684\u811A\u6CE8\u60AC\u505C\u65F6\uFF0C\u5F39\u51FA\u7684\u662F Obsidian \u81EA\u5DF1\u7684\u811A\u6CE8\u6D6E\u7A97\uFF08GitHub #27\uFF09\uFF1A\u5B57\u53F7\u548C\u6B63\u6587\u811A\u6CE8\u4E00\u6837\u504F\u5C0F\uFF0C\u70B9\u8FDB\u53BB\u5C31\u80FD\u76F4\u63A5\u6539\u811A\u6CE8\u5B9A\u4E49\uFF0C\u7F16\u8F91\u548C\u9605\u8BFB\u89C6\u56FE\u90FD\u53EF\u4EE5\u3002\u884C\u5185\u811A\u6CE8 `^[\u2026]` \u4ECD\u662F\u53EA\u770B\u7684\u6D6E\u7A97\uFF0C\u5B57\u53F7\u4E5F\u6539\u6210\u4E00\u6837\u3002\n\n### \u4FEE\u590D\n- \u5BFC\u51FA PDF \u540E\uFF0C\u8868\u683C\u91CC\u7684\u811A\u6CE8\u80FD\u8DF3\u5230\u6587\u672B\u7684\u811A\u6CE8\uFF0C\u6587\u672B\u7684 \u21A9 \u4E5F\u80FD\u8DF3\u56DE\u8868\u683C\uFF08GitHub #27\uFF09\u3002\u4EE5\u524D\u53EA\u6709\u6B63\u6587\u91CC\u7684\u811A\u6CE8\u80FD\u4E92\u76F8\u8DF3\u3002",
-    "en": "### Added\n- \"Insert footnote\" now works inside tables (GitHub #27): with a cell selected, run the command (command palette, your hotkey, or the mobile toolbar) and `[^1]` goes into the cell \u2014 at the cursor while editing, otherwise where the cursor was when you stopped editing. The definition is added at the end of the note and the footnote popup opens so you can type it right away, just like in the note body.\n\n### Changed\n- Hovering a footnote in a table now opens Obsidian's own footnote popup (GitHub #27): the text is the same smaller size, and you can click into it to edit the footnote's definition, in both editing and reading view. Inline footnotes `^[\u2026]` keep the read-only popup, now at the same size.\n\n### Fixed\n- In PDFs exported from a note, footnotes in tables now link to the footnote at the end, and its \u21A9 links back to the table (GitHub #27). Previously only footnotes in the note body linked both ways."
-  },
-  {
-    "version": "0.48.0",
-    "date": "2026-12-11",
-    "zh": "### \u65B0\u589E\n- \u683C\u5B50\u7F16\u8F91\u7684\u683C\u5F0F\u680F\u52A0\u4E0A H \u6309\u94AE\uFF08Markdown \u9AD8\u4EAE `==\u6587\u5B57==`\uFF09\uFF0C\u548C\u8111\u56FE\u3001\u6B63\u6587\u7F16\u8F91\u4E00\u6837\u3002\n- \u770B\u5927\u56FE\u80FD\u5207\u6362\uFF1A\u8868\u683C\u91CC\u6709\u51E0\u5F20\u56FE\u65F6\uFF0C\u6309 \u2190 / \u2192\u3001\u70B9\u4E24\u8FB9\u7684\u7BAD\u5934\u6216\u5DE6\u53F3\u6ED1\uFF0C\u5207\u5230\u4E0A\u4E00\u5F20\u3001\u4E0B\u4E00\u5F20\uFF0C\u53F3\u4E0B\u89D2\u663E\u793A\u300C3 / 7\u300D\u3002",
-    "en": '### Added\n- The format bar for editing cells now has an H button (Markdown highlight `==text==`), the same as in mind maps and the note editor.\n- The image viewer can switch images: when the table has several images, press \u2190 / \u2192, click the arrows on either side or swipe to go to the previous or next one. The bottom right shows "3 / 7".'
-  },
-  {
-    "version": "0.47.0",
-    "date": "2026-12-10",
-    "zh": "### \u65B0\u589E\n- \u5355\u4E2A\u683C\u5B50\u4E5F\u80FD\u8BBE\u5DE6\u53F3\u5BF9\u9F50\uFF1A\u53F3\u952E\u683C\u5B50\uFF08\u6216\u62D6\u9009\u4E00\u7247\uFF09\u70B9\u5DE6\u5BF9\u9F50\u3001\u5C45\u4E2D\u3001\u53F3\u5BF9\u9F50\uFF0C\u53EA\u6539\u9009\u4E2D\u7684\u683C\u5B50\uFF0C\u6BD4\u5982\u8868\u683C\u7B2C\u4E00\u884C\u7684\u6807\u9898\u5C45\u4E2D\u3001\u4E0B\u9762\u7684\u9879\u76EE\u7167\u65E7\u9760\u5DE6\u3002\u5408\u5E76\u7684\u683C\u5B50\u4E00\u6837\u80FD\u8BBE\u3002\u5217\u83DC\u5355\u91CC\u7684\u5BF9\u9F50\u7167\u65E7\u6539\u6574\u5217\uFF0C\u540C\u65F6\u628A\u8FD9\u4E00\u5217\u5355\u72EC\u8BBE\u8FC7\u7684\u683C\u5B50\u4E00\u8D77\u6539\u8FC7\u6765\u3002\u522B\u7684\u8F6F\u4EF6\u6253\u5F00\u7B14\u8BB0\u65F6\uFF0C\u770B\u5230\u7684\u8FD8\u662F\u6574\u5217\u7684\u5BF9\u9F50\u3002",
-    "en": "### Added\n- Left/center/right alignment for individual cells: right-click a cell (or a selected range) and pick an alignment to change just those cells, e.g. a centered title row above left-aligned items. Works on merged cells too. The column menu still aligns the whole column, and now also resets cells in that column that had their own alignment. Other apps still show the column alignment."
-  },
-  {
-    "version": "0.46.0",
-    "date": "2026-12-10",
-    "zh": "### \u65B0\u589E\n- \u8868\u683C\u56DB\u8FB9\u52A0\u884C\u3001\u52A0\u5217\u7684\u300C+\u300D\u53EF\u4EE5\u5206\u522B\u5173\u6389\uFF08\u7FA4\u53CB\u53CD\u9988\uFF1A\u8868\u683C\u4E0B\u9762\u90A3\u6761\u52A0\u53F7\u7A7A\u9699\u5927\uFF0C\u603B\u662F\u8BEF\u70B9\uFF09\uFF1A\u8BBE\u7F6E\u91CC\u300C\u52A0\u884C\u3001\u52A0\u5217\u7684\u300E+\u300F\u300D\u4E00\u884C\u6709\u4E0A\u3001\u4E0B\u3001\u5DE6\u3001\u53F3\u56DB\u4E2A\u6309\u94AE\uFF0C\u4EAE\u7740\u7684\u90A3\u8FB9\u663E\u793A\uFF0C\u70B9\u4E00\u4E0B\u5207\u6362\uFF1B\u6BD4\u5982\u53EA\u5173\u300C\u4E0B\u300D\uFF0C\u70B9\u8868\u683C\u4E0B\u9762\u5C31\u4E0D\u4F1A\u518D\u52A0\u51FA\u4E00\u884C\u3002\u5173\u6389\u7684\u90A3\u8FB9\u8FD8\u80FD\u7528\u884C\u5217\u83DC\u5355\u52A0\u884C\u3001\u52A0\u5217\uFF0C\u6216\u8005\u5728\u6700\u540E\u4E00\u683C\u6309 Tab \u52A0\u4E00\u884C\u3002\u9ED8\u8BA4\u90FD\u5F00\uFF0C\u548C\u4EE5\u524D\u4E00\u6837\u3002\n\n### \u4FEE\u590D\n- \u8C03\u5217\u5BBD\u3001\u884C\u9AD8\u7684\u7EBF\u592A\u7075\u654F\uFF08GitHub #35\uFF09\uFF1A\u9F20\u6807\u5728\u8868\u683C\u91CC\u968F\u4FBF\u5212\u8FC7\u5C31\u4E00\u8DEF\u95EA\u3002\u73B0\u5728\u7EBF\u8981\u5728\u8FB9\u7EBF\u4E0A\u505C\u4E00\u4E0B\u624D\u6DE1\u5165\uFF0C\u5212\u8FC7\u53BB\u4E0D\u518D\u95EA\uFF1B\u5149\u6807\u7167\u6837\u9A6C\u4E0A\u53D8\u3001\u6309\u4E0B\u5C31\u80FD\u62D6\u3002\u8C03\u884C\u9AD8\u6539\u4E3A\u53EA\u5728\u9996\u5217\uFF08\u6A2A\u7740\u6EDA\u8FC7\u5C31\u662F\u770B\u5F97\u89C1\u7684\u7B2C\u4E00\u5217\uFF09\u7684\u884C\u8FB9\u7EBF\u4E0A\u62D6\uFF0C\u8868\u683C\u4E2D\u95F4\u4E0A\u4E0B\u5212\u8FC7\u4E0D\u4F1A\u518D\u51FA\u6A2A\u7EBF\uFF1B\u8C03\u5217\u5BBD\u7167\u65E7\u5728\u6574\u5F20\u8868\u7684\u5217\u8FB9\u7EBF\u4E0A\u90FD\u80FD\u62D6\u3002\n- iPhone \u4E0A\u7F16\u8F91\u6A2A\u7740\u6EDA\u8FC7\u7684\u8868\u683C\u65F6\uFF0C\u6574\u7BC7\u7B14\u8BB0\u5F80\u5DE6\u504F\u4E00\u622A\u3001\u6807\u9898\u88AB\u5207\u6389\u3002\u539F\u56E0\u662F\u9009\u4E2D\u90A3\u4E00\u5217\u7684\u5217\u624B\u67C4\u3001\u8C03\u5217\u5BBD\u7684\u5706\u70B9\u5728\u5217\u6EDA\u51FA\u53EF\u89C6\u533A\u65F6\u8FD8\u753B\u5728\u7B14\u8BB0\u53F3\u8FB9\u5916\u9762\uFF0C\u628A\u7B14\u8BB0\u6491\u5BBD\u4E86\uFF1B\u73B0\u5728\u5217\u624B\u67C4\u653E\u5728\u8FD9\u4E00\u5217\u770B\u5F97\u89C1\u7684\u90A3\u6BB5\u4E2D\u95F4\uFF0C\u5706\u70B9\u6EDA\u51FA\u53BB\u65F6\u5148\u85CF\u8D77\u6765\u3002\n- \u624B\u673A\u3001\u5E73\u677F\u4E0A\u4E5F\u80FD\u8C03\u884C\u9AD8\u4E86\uFF1A\u70B9\u4E00\u683C\u540E\uFF0C\u8FD9\u4E00\u683C\u7684\u4E0B\u8FB9\u7EBF\u4E2D\u95F4\u51FA\u73B0\u4E00\u4E2A\u5706\u70B9\u628A\u624B\uFF0C\u624B\u6307\u6309\u4F4F\u4E0A\u4E0B\u62D6\u6539\u8FD9\u4E00\u884C\u7684\u9AD8\u5EA6\uFF08\u9009\u7740\u6574\u51E0\u884C\u65F6\u4E00\u8D77\u6539\uFF09\uFF0C\u70B9\u4E24\u4E0B\u6062\u590D\u81EA\u52A8\u3002\u4E4B\u524D\u89E6\u5C4F\u4E0A\u6CA1\u6709\u300C\u9F20\u6807\u79FB\u5230\u4E0B\u8FB9\u7EBF\u300D\uFF0C\u884C\u9AD8\u6CA1\u6CD5\u8C03\uFF08iPhone \u771F\u673A\u4E0A\u6D4B\u51FA\u6765\u7684\uFF09\u3002",
-    "en": `### Added
-- The + buttons for adding rows and columns can be turned off edge by edge (user feedback: the + strip under a table was easy to click by accident). The setting "+ buttons for adding rows and columns" has Top, Bottom, Left and Right buttons in one row \u2014 highlighted edges show them, click to switch; turn off just Bottom and clicking under a table no longer adds a row. You can still add rows and columns from the row and column menus, or press Tab in the last cell to add a row. All on by default, as before.
-
-### Fixed
-- The lines for resizing columns and rows were too eager (GitHub #35): just moving the mouse across a table made them flash on every border it crossed. A line now fades in only after the pointer rests on the border for a moment, so passing over it no longer flashes; the cursor still changes at once and you can drag right away. Row height is now dragged from the row borders in the first column (the first visible column after scrolling sideways), so moving up and down through the middle of a table no longer shows row lines; column widths can still be dragged from any column border.
-- On iPhone, editing a table that was scrolled sideways shifted the whole note left and cut off its title. The selected column's handle and the round column-width handle were still drawn past the note's right edge after the column scrolled out of view, widening the note. The column handle now sits in the middle of the column's visible part, and the width handle hides while its edge is out of view.
-- Row height can now be changed on phones and tablets: tap a cell and a round handle appears in the middle of its bottom edge; drag it up or down to set the row's height (all selected rows when whole rows are selected), and tap it twice to go back to automatic. Touch screens had no way to reach a row's bottom edge before.`
-  },
-  {
-    "version": "0.45.0",
-    "date": "2026-12-10",
-    "zh": "### \u65B0\u589E\n- \u9009\u4E2D\u683C\u5B50\u663E\u793A\u7EDF\u8BA1\uFF08\u5C0F\u7EA2\u4E66\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u9009\u4E2D\u51E0\u683C\uFF08\u6BD4\u5982\u67D0\u4E00\u5217\u7684\u7B2C 1\uFF5E4 \u884C\uFF0C\u518D\u9009\u7B2C 4\uFF5E7 \u884C\uFF09\uFF0C\u8868\u683C\u4E0B\u9762\u51FA\u4E00\u6761\uFF0C\u663E\u793A\u8FD9\u51E0\u683C\u7684\u6C42\u548C\u3001\u5E73\u5747\u3001\u8BA1\u6570\u3001\u6700\u5C0F\u3001\u6700\u5927\uFF0C\u70B9\u6570\u5B57\u5C31\u590D\u5236\u3002\u53EA\u662F\u663E\u793A\uFF0C\u4E0D\u6539\u7B14\u8BB0\uFF1B\u8981\u628A\u6574\u5217\u5408\u8BA1\u7559\u5728\u8868\u683C\u91CC\uFF0C\u7167\u65E7\u7528\u5408\u8BA1\u884C\u3002\u8868\u683C\u6BD4\u5C4F\u5E55\u8FD8\u957F\u65F6\uFF0C\u8FD9\u6761\u8D34\u5728\u53EF\u89C6\u533A\u5E95\u8FB9\u3002\n- \u51BB\u7ED3\u591A\u5217\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u5217\u83DC\u5355\u91CC\u300C\u51BB\u7ED3\u5230\u8FD9\u4E00\u5217\u300D\uFF0C\u5DE6\u53F3\u6EDA\u52A8\u65F6\u8FD9\u4E00\u5217\u548C\u5B83\u5DE6\u8FB9\u7684\u5217\u90FD\u56FA\u5B9A\u4E0D\u52A8\uFF1B\u300C\u53D6\u6D88\u51BB\u7ED3\u5217\u300D\u53BB\u6389\u3002\u4E0D\u7528\u518D\u5148\u5F00\u300C\u7B2C\u4E00\u5217\u4F5C\u4E3A\u6807\u9898\u5217\u300D\u3002\u8DE8\u51FA\u51BB\u7ED3\u8303\u56F4\u7684\u5408\u5E76\u683C\u7167\u5E38\u6EDA\u52A8\uFF1B\u6700\u540E\u4E00\u5217\u4E0D\u80FD\u51BB\u7ED3\uFF0C\u8981\u7559\u4E00\u5217\u80FD\u6EDA\u3002\n- \u62D6\u52A8\u8C03\u884C\u9AD8\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u9F20\u6807\u79FB\u5230\u4E00\u884C\u7684\u4E0B\u8FB9\u7EBF\u4E0A\u62D6\u52A8\u3002\u653E\u4E0D\u4E0B\u7684\u5B57\u85CF\u8D77\u6765\uFF0C\u7F16\u8F91\u8FD9\u4E00\u683C\u65F6\u7167\u5E38\u663E\u793A\u5168\u90E8\u3002\u53CC\u51FB\u4E0B\u8FB9\u7EBF\u6216\u884C\u83DC\u5355\u300C\u6062\u590D\u81EA\u52A8\u884C\u9AD8\u300D\u6062\u590D\u81EA\u52A8\u3002\u9009\u7740\u6574\u51E0\u884C\u65F6\u62D6\u5176\u4E2D\u4E00\u884C\uFF0C\u8FD9\u51E0\u884C\u4E00\u8D77\u6539\u3002\n- \u5217\u83DC\u5355\u300C\u6587\u5B57\u8FC7\u957F\u65F6\u622A\u65AD\uFF08\u2026\uFF09\u300D\uFF1A\u8FD9\u4E00\u5217\u6BCF\u683C\u53EA\u663E\u793A\u4E00\u884C\uFF0C\u592A\u957F\u7684\u672B\u5C3E\u663E\u793A\u300C\u2026\u300D\uFF0C\u4E0D\u518D\u6362\u884C\uFF1B\u7F16\u8F91\u65F6\u7167\u5E38\u663E\u793A\u5168\u90E8\u6587\u5B57\u3002\n- \u51BB\u7ED3\u5217\u3001\u884C\u9AD8\u3001\u622A\u65AD\u90FD\u5B58\u5728\u8868\u683C\u4E0B\u9762\u90A3\u884C\u6CE8\u91CA\u91CC\uFF0C\u6CA1\u88C5\u63D2\u4EF6\u65F6\u8FD8\u662F\u666E\u901A\u7684 Markdown \u8868\u683C\u3002",
-    "en": `### Added
-- Stats for selected cells (Xiaohongshu feedback): select a few cells \u2014 for example rows 1\u20134 of a column, then rows 4\u20137 \u2014 and a small bar under the table shows their sum, average, count, minimum and maximum. Click a number to copy it. It only displays the numbers and never changes the note; the total row is still the way to keep a whole-column total in the table. When the table is taller than the screen, the bar stays at the bottom edge of the view.
-- Freeze several columns (Bilibili feedback): "Freeze up to this column" in a column's menu keeps that column and every column to its left in place when you scroll sideways; "Unfreeze columns" turns it off. It no longer needs "First column as header". Merged cells that reach past the frozen columns scroll as usual, and the last column can't be frozen so something is left to scroll.
-- Row height (Bilibili feedback): move the mouse onto the bottom border of a row and drag it. Text that doesn't fit is hidden, and the whole cell shows again while you edit it. Double-click the border, or use "Auto row height" in the row menu, to go back to automatic height. With whole rows selected, dragging one of them sets the height of all of them.
-- "Truncate long text (\u2026)" in a column's menu shows each cell of that column on one line and ends long text with "\u2026" instead of wrapping. Editing a cell still shows all of its text.
-- Frozen columns, row heights and truncation are stored in the comment below the table, so without the plugin it is still a plain Markdown table.`
-  },
-  {
-    "version": "0.44.1",
-    "date": "2026-12-09",
-    "zh": "### \u4FEE\u590D\n- \u5728\u522B\u5904\u7528\u53CC\u94FE\u5F15\u7528\u8868\u683C\uFF08`[[#^\u2026]]`\uFF09\u4EE5\u540E\uFF0C\u8FD9\u5F20\u8868\u7684\u5408\u5E76\u5355\u5143\u683C\u3001\u989C\u8272\u3001\u8868\u6807\u9898\u8868\u6CE8\u90FD\u4E0D\u663E\u793A\u4E86\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1AObsidian \u628A\u5757\u6807\u8BC6\u63D2\u5728\u8868\u683C\u548C\u63D2\u4EF6\u7684\u6CE8\u91CA\u4E2D\u95F4\uFF0C\u63D2\u4EF6\u5C31\u8BA4\u4E0D\u51FA\u6CE8\u91CA\u4E86\u3002\u73B0\u5728\u7167\u6837\u8BA4\uFF0C\u5757\u6807\u8BC6\u539F\u6837\u7559\u7740\uFF0C\u5F15\u7528\u4E5F\u80FD\u7528\u3002\n- \u7528 `![[\u7B14\u8BB0#^\u2026]]` \u628A\u8868\u683C\u5D4C\u8FDB\u522B\u7684\u7B14\u8BB0\u65F6\uFF0C\u5D4C\u5165\u91CC\u7684\u8868\u683C\u6CA1\u6709\u5408\u5E76\u548C\u989C\u8272\uFF1B\u5173\u6389\u300C\u9605\u8BFB\u89C6\u56FE\u91CC\u8868\u683C\u53EA\u8BFB\u300D\u540E\u5728\u5D4C\u5165\u91CC\u6539\u8868\u683C\uFF0C\u8FD8\u4F1A\u628A\u539F\u8868\u7684\u5408\u5E76\u4E22\u6389\u3002\u73B0\u5728\u5D4C\u5165\u91CC\u663E\u793A\u548C\u539F\u7B14\u8BB0\u4E00\u6837\uFF0C\u6539\u4E86\u5199\u56DE\u539F\u7B14\u8BB0\u4E5F\u5E26\u7740\u8FD9\u4E9B\u8BBE\u7F6E\u3002",
-    "en": "### Fixed\n- After another paragraph links to a table with `[[#^\u2026]]`, the table lost its merged cells, colors, title and note (Bilibili feedback): Obsidian puts the block id between the table and the plugin's comment, and the comment was no longer recognized. It is now, and the block id stays as it is, so the link keeps working.\n- A table embedded in another note with `![[note#^\u2026]]` showed without its merged cells and colors, and with \"Read-only tables in Reading view\" turned off, editing it there dropped the original table's merges. The embed now looks like the original, and edits are written back with its settings."
-  },
-  {
-    "version": "0.44.0",
-    "date": "2026-12-09",
-    "zh": '### \u65B0\u589E\n- \u5361\u7247\u89C6\u56FE\uFF08[#33](https://github.com/JackWeiGogoga/gogoga-table/issues/33)\uFF09\uFF1A\u8868\u683C\u7684\u6BCF\u4E00\u884C\u753B\u6210\u4E00\u5F20\u5361\u7247\uFF0C\u5217\u5F88\u591A\u3001\u5F88\u957F\u7684\u8868\u683C\u65B9\u4FBF\u5FEB\u901F\u6D4F\u89C8\u3002\u6574\u8868\u83DC\u5355\u9876\u4E0A\u90A3\u6392\u56FE\u6807\u91CC\u70B9\u300C\u5361\u7247\u89C6\u56FE\u300D\u8FDB\u5165\uFF0C\u5361\u7247\u53F3\u4E0A\u89D2\u7684\u6309\u94AE\u53EF\u4EE5\u641C\u7D22\u3001\u6539\u5361\u7247\u8BBE\u7F6E\u3001\u5207\u56DE\u8868\u683C\u3002\n  - \u7B2C\u4E00\u5217\u5F53\u6807\u9898\uFF0C\u540E\u9762\u9ED8\u8BA4\u663E\u793A 3 \u5217\uFF0C\u7A7A\u7684\u4E0D\u663E\u793A\uFF1B\u5728\u300C\u5361\u7247\u8BBE\u7F6E\u300D\u91CC\u52FE\u9009\u8981\u663E\u793A\u7684\u5217\u3002\u56FE\u7247\u5217\u81EA\u52A8\u5F53\u5C01\u9762\uFF0C\u4E5F\u53EF\u4EE5\u6362\u4E00\u5217\u6216\u8005\u4E0D\u8981\u5C01\u9762\u3002\n  - \u5361\u7247\u6309\u9762\u677F\u5BBD\u5EA6\u81EA\u52A8\u6392\uFF0C\u4E00\u884C\u51E0\u5F20\u968F\u5BBD\u5EA6\u53D8\uFF1B\u5361\u7247\u6700\u5C0F\u5BBD\u5EA6\u53EF\u4EE5\u9009 180\u3001240\u3001320\uFF0C\u4E5F\u53EF\u4EE5\u81EA\u5DF1\u586B\u3002\n  - \u6709\u4E0A\u4E0B\u5408\u5E76\u683C\u5B50\u7684\u5217\uFF08\u6BD4\u5982\u6309\u7EC4\u5408\u5E76\u7684\u7B2C\u4E00\u5217\uFF09\u4E0D\u5728\u5361\u7247\u91CC\u663E\u793A\uFF1B\u5408\u8BA1\u884C\u4E0D\u51FA\u5361\u7247\u3002\n  - \u5361\u7247\u53EA\u80FD\u770B\uFF0C\u8981\u6539\u7684\u8BDD\u5207\u56DE\u8868\u683C\u3002\u9605\u8BFB\u89C6\u56FE\u3001\u5BFC\u51FA PDF \u91CC\u4E5F\u663E\u793A\u6210\u5361\u7247\uFF1B\u5728\u9605\u8BFB\u89C6\u56FE\u91CC\u5207\u5230\u8868\u683C\u53EA\u5F71\u54CD\u5F53\u524D\u9875\u9762\uFF0C\u4E0D\u6539\u7B14\u8BB0\u3002\n  - \u8BBE\u7F6E\u5B58\u5728\u8868\u683C\u4E0B\u9762\u90A3\u884C\u6CE8\u91CA\u91CC\uFF08`"view":"card"`\uFF09\uFF0C\u6CA1\u88C5\u63D2\u4EF6\u65F6\u8FD8\u662F\u666E\u901A\u8868\u683C\u3002',
-    "en": '### Added\n- Card view ([#33](https://github.com/JackWeiGogoga/gogoga-table/issues/33)): each row of the table becomes a card, so long tables with many columns are easier to skim. Turn it on with "Card view" in the row of icons at the top of the table menu; the buttons at the top right of the cards let you search, change card settings and switch back to the table.\n  - The first column is the card title, followed by the next 3 columns by default; empty values are left out. Pick the columns to show under "Card settings". An image column becomes the cover automatically, and you can choose another column or no cover.\n  - Cards fill the width of the pane, and the number per row follows the width. The minimum card width can be 180, 240 or 320 px, or any value you enter.\n  - Columns with vertically merged cells (such as a first column merged into groups) are left off the cards, and so is the total row.\n  - Cards are read-only; switch back to the table to edit. Reading view and PDF export show cards too. Switching to the table in reading view only affects that view and leaves the note unchanged.\n  - The setting is stored in the comment below the table (`"view":"card"`), so without the plugin the table looks like a normal table.'
-  },
-  {
-    "version": "0.43.0",
-    "date": "2026-12-07",
-    "zh": "### \u65B0\u589E\n- \u8868\u6CE8\u53EF\u4EE5\u5199\u591A\u884C\uFF08\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u8868\u683C\u4E0B\u9762\u7D27\u6328\u7740\u7684\u4E00\u6574\u6BB5\u90FD\u7B97\u8868\u6CE8\uFF0C\u4E0D\u7528\u518D\u624B\u5199 `<br>`\uFF0C\u5728\u8868\u6CE8\u672B\u5C3E\u56DE\u8F66\u63A5\u7740\u5199\u5C31\u884C\uFF1B\u7A7A\u4E00\u884C\u518D\u5199\u5C31\u662F\u666E\u901A\u6B63\u6587\u3002\u53BB\u6389\u8868\u6CE8\u65F6\u6574\u6BB5\u4E00\u8D77\u5220\u3002\u8001\u7B14\u8BB0\u91CC\u8868\u6CE8\u4E0B\u9762\u7D27\u8D34\u7740\u522B\u7684\u5B57\u7684\uFF0C\u7167\u65E7\u53EA\u628A\u7B2C\u4E00\u884C\u5F53\u8868\u6CE8\u3002\n\n### \u53D8\u66F4\n- \u5F00\u4E86\u300C\u8868\u683C\u5C45\u4E2D\u300D\u65F6\uFF0C\u8868\u6807\u9898\u3001\u8868\u6CE8\u8DDF\u7740\u8868\u683C\u7684\u5DE6\u53F3\u8FB9\u6846\u5BF9\u9F50\uFF0C\u4E0D\u518D\u8D34\u7740\u9875\u9762\u5DE6\u8FB9\uFF1B\u957F\u7684\u8868\u6CE8\u5728\u8868\u683C\u53F3\u8FB9\u6846\u5904\u6362\u884C\uFF08\u7528\u6237\u53CD\u9988\uFF09\u3002\u5B9E\u65F6\u9884\u89C8\u3001\u9605\u8BFB\u89C6\u56FE\u90FD\u4E00\u6837\uFF0C\u62D6\u5217\u5BBD\u3001\u6539\u7A97\u53E3\u5BBD\u5EA6\u540E\u4E5F\u8DDF\u7740\u53D8\u3002\n\n### \u4FEE\u590D\n- \u5728\u5B9E\u65F6\u9884\u89C8\u91CC\u6539\u4E86\u5217\u5BBD\u3001\u6807\u7B7E\u989C\u8272\u540E\uFF0C\u9605\u8BFB\u89C6\u56FE\u8FD8\u663E\u793A\u6539\u4E4B\u524D\u7684\u5217\u5BBD\u548C\u989C\u8272\uFF08\u6807\u7B7E\u4F1A\u88AB\u622A\u6389\uFF09\uFF0C\u8981\u91CD\u65B0\u6253\u5F00\u7B14\u8BB0\u624D\u5BF9\uFF08[#32](https://github.com/JackWeiGogoga/gogoga-table/issues/32)\uFF09\u3002\n- \u683C\u5B50\u91CC\u6362\u884C\u540E\u5728\u884C\u9996\u6253\u7684\u7A7A\u683C\uFF0C\u663E\u793A\u65F6\u88AB\u541E\u6389\u4E86\uFF1B\u73B0\u5728\u7167\u539F\u6837\u663E\u793A\uFF08\u7528\u6237\u53CD\u9988\uFF09\u3002\u5217\u8868\u3001\u5F15\u7528\u3001\u4EE3\u7801\u91CC\u7684\u7F29\u8FDB\u4E0D\u53D7\u5F71\u54CD\u3002",
-    "en": "### Added\n- Table notes can span several lines (user feedback). The note is now the whole paragraph right below the table, so instead of typing `<br>` you can press Enter at the end of the note and keep writing; an empty line starts ordinary text again. Removing the note removes all of its lines. Older notes with text right below them keep treating only the first line as the note.\n\n### Changed\n- With **Center tables** on, the table title and note line up with the table's left and right borders instead of the page edge, and long notes wrap at the table's right border (user feedback). This works in Live Preview and reading view, and follows the table when you resize columns or the window.\n\n### Fixed\n- After changing column widths or label colors in Live Preview, reading view kept showing the old widths and colors until the note was reopened, so labels could be cut off ([#32](https://github.com/JackWeiGogoga/gogoga-table/issues/32)).\n- Spaces at the start of a line inside a cell (after a line break) were dropped when the cell was displayed; they now show as typed (user feedback). List items, quotes and code keep their usual indentation."
-  },
-  {
-    "version": "0.42.0",
-    "date": "2026-12-07",
-    "zh": "### \u65B0\u589E\n- \u8BBE\u7F6E\u300C\u8868\u5934\u6587\u5B57\u52A0\u7C97\u300D\uFF08\u9ED8\u8BA4\u5F00\uFF09\uFF1A\u5173\u6389\u540E\u8868\u5934\u884C\u548C\u8BBE\u6210\u8868\u5934\u7684\u7B2C\u4E00\u5217\u7528\u5E38\u89C4\u5B57\u91CD\uFF0C\u8868\u5934\u5E95\u8272\u7167\u65E7\uFF1B\u5728\u8868\u5934\u91CC\u81EA\u5DF1\u52A0\u4E86\u7C97\u4F53\u7684\u5B57\u8FD8\u662F\u7C97\u7684\uFF08\u7528\u6237\u53CD\u9988\uFF09\u3002\n\n### \u53D8\u66F4\n- \u88C5\u4E86 gogoga Image \u5E76\u5F00\u7740\u5B83\u7684\u300C\u63A5\u7BA1\u7C98\u8D34\u300D\u65F6\uFF0C\u5728\u8868\u683C\u683C\u5B50\u91CC\u7C98\u8D34\u7684\u56FE\u7247\u6309 gogoga Image \u7684\u6587\u4EF6\u540D\u6A21\u677F\u3001\u683C\u5F0F\u548C\u6587\u4EF6\u5939\u4FDD\u5B58\uFF0C\u4E0D\u518D\u53EB\u300CPasted image \u2026\u300D\u3002\u9700\u8981 gogoga Image 0.10.0 \u53CA\u4EE5\u4E0A\uFF08\u7528\u6237\u53CD\u9988\uFF09\u3002",
-    "en": `### Added
-- **Bold header text** setting (on by default). Turn it off for regular-weight text in header rows and in a first column set as a header; the header background stays, and text you made bold yourself stays bold (user feedback).
-
-### Changed
-- With gogoga Image installed and its paste handling on, images pasted into table cells are saved with gogoga Image's file name template, format and folder instead of "Pasted image \u2026". Needs gogoga Image 0.10.0 or later (user feedback).`
   }
 ];
 
@@ -15690,6 +16047,7 @@ var TablePlugin = class extends import_obsidian12.Plugin {
     this.extensions = [];
     this.livePreview = null;
     this.factory = null;
+    this.unloaded = false;
     this.persistTimer = null;
   }
   /** 加密列的主密码会话：gogoga Mind Map 的节点表格也用这一个（两边共用主密码、一起锁定） */
@@ -15860,6 +16218,7 @@ var TablePlugin = class extends import_obsidian12.Plugin {
     });
   }
   onunload() {
+    this.unloaded = true;
     this.factory?.secrets.lock();
     window.setTimeout(() => this.refresh(), 0);
   }
@@ -15872,7 +16231,10 @@ var TablePlugin = class extends import_obsidian12.Plugin {
     this.extensions.length = 0;
     if (this.settings.enabled && this.livePreview) this.extensions.push(this.livePreview);
     this.app.workspace.updateOptions();
+    const capCenter = this.settings.enabled && this.settings.capAlign === "center" && !this.unloaded;
+    document.body.toggleClass("ggt-cap-title-center", capCenter);
     this.app.workspace.iterateAllLeaves((leaf) => {
+      leaf.view.containerEl.doc.body.toggleClass("ggt-cap-title-center", capCenter);
       if (!(leaf.view instanceof import_obsidian12.MarkdownView)) return;
       leaf.view.containerEl.querySelectorAll(".ggt").forEach((root) => this.factory?.style(root));
       if (leaf.view.getMode() === "preview") leaf.view.previewMode.rerender(true);
@@ -15892,8 +16254,9 @@ function settingSpecs(hasKeychain) {
     {
       key: "preset",
       name: zh4 ? "\u6837\u5F0F" : "Style",
+      desc: zh4 ? "\u300C\u8DDF\u968F\u4E3B\u9898\u300D\uFF1A\u8868\u5934\u5E95\u8272\u3001\u6587\u5B57\u989C\u8272\u3001\u8868\u5934\u4E0B\u7684\u7EBF\u548C\u8FB9\u6846\u7528\u4E3B\u9898\uFF08\u6216 CSS \u7247\u6BB5\u3001Style Settings\uFF09\u7ED9 Obsidian \u8868\u683C\u8BBE\u7684\u6837\u5F0F\u3002" : "Follow theme: the header background, text color, the line under the header and the borders come from what your theme (or a CSS snippet, or Style Settings) sets for Obsidian tables.",
       type: "dropdown",
-      options: zh4 ? { default: "\u9ED8\u8BA4", minimal: "\u6781\u7B80\u7EBF", academic: "\u4E09\u7EBF\u8868" } : { default: "Default", minimal: "Minimal", academic: "Three-line" }
+      options: zh4 ? { default: "\u9ED8\u8BA4", minimal: "\u6781\u7B80\u7EBF", academic: "\u4E09\u7EBF\u8868", theme: "\u8DDF\u968F\u4E3B\u9898" } : { default: "Default", minimal: "Minimal", academic: "Three-line", theme: "Follow theme" }
     },
     {
       key: "zebra",
@@ -15945,6 +16308,13 @@ function settingSpecs(hasKeychain) {
       name: zh4 ? "\u8868\u683C\u5C45\u4E2D" : "Center tables",
       desc: zh4 ? "\u6BD4\u6B63\u6587\u7A84\u7684\u8868\u683C\u653E\u5728\u9875\u9762\u6B63\u4E2D\u95F4\uFF08\u9605\u8BFB\u89C6\u56FE\u548C\u5B9E\u65F6\u9884\u89C8\u90FD\u662F\uFF09\uFF0C\u9ED8\u8BA4\u9760\u5DE6\u3002\u6BD4\u6B63\u6587\u8FD8\u5BBD\u3001\u8981\u5DE6\u53F3\u6ED1\u52A8\u7684\u8868\u683C\u548C\u6491\u6EE1\u9875\u9762\u5BBD\u5EA6\u7684\u8868\u683C\u7167\u65E7\u3002\u53EA\u6539\u663E\u793A\uFF0C\u4E0D\u5F80\u7B14\u8BB0\u91CC\u5199\u4E1C\u897F\u3002" : "Tables narrower than the page sit in the middle of it, in Reading view and Live Preview, instead of on the left. Tables wider than the page (which scroll sideways) and tables that fill the page width stay as they are. Display only \u2014 nothing is written to your notes.",
       type: "toggle"
+    },
+    {
+      key: "capAlign",
+      name: zh4 ? "\u8868\u6807\u9898\u5BF9\u9F50" : "Table title alignment",
+      desc: zh4 ? "\u7528\u8868\u683C\u83DC\u5355\u300C\u8868\u6807\u9898\u300D\u52A0\u7684\u6807\u9898\u653E\u5728\u54EA\uFF1A\u9760\u5DE6\uFF0C\u6216\u5728\u8868\u683C\u5DE6\u53F3\u8FB9\u6846\u4E4B\u95F4\u5C45\u4E2D\u3002\u8868\u6CE8\u4E0D\u53D8\u3002\u53EA\u6539\u663E\u793A\uFF0C\u4E0D\u5F80\u7B14\u8BB0\u91CC\u5199\u4E1C\u897F\u3002" : "Where a title added with Table title in the table menu sits: on the left, or centered between the table's left and right edges. Table notes are unchanged. Display only \u2014 nothing is written to your notes.",
+      type: "dropdown",
+      options: zh4 ? { left: "\u9760\u5DE6", center: "\u5C45\u4E2D" } : { left: "Left", center: "Center" }
     },
     {
       key: "addTop",

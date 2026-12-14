@@ -24,7 +24,7 @@ body { --ggt-styles-loaded: 1; }
   --ggt-font-size: var(--ggt-tsize);
   position: relative;
   margin: 0.4em 0 0.8em;
-  padding: 10px 26px calc(26px + var(--ggt-sb, 0px)) 14px;
+  padding: 10px 26px calc(var(--ggt-foot, 26px) + var(--ggt-sb, 0px)) 14px;
   margin-left: -14px;
   width: fit-content;
   max-width: calc(100% + 40px);
@@ -97,6 +97,10 @@ body { --ggt-styles-loaded: 1; }
 }
 /* 第一列才有左边框（按列号，不按 :first-child：第一列被合并盖住的行，第一个元素是第二列） */
 .ggt .ggt-table .ggt-cell[data-c="0"] { border-left: 1px solid var(--ggt-line); }
+/* 同理：有的主题、片段给 td:first-child 加粗、换字体（第一列当标题列）。第一列被合并盖住的那几行，排第一的是第二列，
+   不能跟着变（群友 gogoga花满楼：合并区最后一行第二列变粗）。表身按普通格子来，表头、合计行有自己的字重 */
+.ggt .ggt-table tbody .ggt-cell:first-child:not([data-c="0"]) { font-family: inherit !important; font-style: inherit !important; font-variant: inherit !important; }
+.ggt .ggt-table tbody .ggt-cell:first-child:not([data-c="0"]):not(.is-total-row) { font-weight: inherit !important; }
 .ggt .ggt-table thead .ggt-cell { border-top: 1px solid var(--ggt-line); background: var(--ggt-head-bg); font-weight: var(--font-semibold, 600); }
 .ggt .ggt-cell[data-align="center"] { text-align: center; }
 .ggt .ggt-cell[data-valign="middle"] { vertical-align: middle; }
@@ -127,6 +131,8 @@ body { --ggt-styles-loaded: 1; }
 .ggt-content p { margin: 0; }
 /* 格子里的图片：截图动辄上千像素宽，不限制会把整列撑开；列宽设得比 320 窄时跟着列宽 */
 .ggt-content .internal-embed.image-embed { display: inline-block; max-width: 320px; }
+/* 写了宽度的（拖出来的、手写的 |500）照写的来，最宽到格子边 */
+.ggt-content .internal-embed.image-embed[width] { max-width: 100%; }
 .ggt-content img { max-width: 100%; height: auto; vertical-align: middle; }
 .ggt-content.is-empty::after { content: "\200b"; }
 
@@ -303,11 +309,20 @@ body.ggt-cell-editing .mobile-toolbar { display: none !important; }
 .ggt-add svg { width: 14px; height: 14px; }
 .ggt:hover button.ggt-add, .ggt.is-hot button.ggt-add { opacity: 1; }
 .ggt button.ggt-add:hover { background: rgba(var(--mono-rgb-100), 0.06); color: var(--text-normal); }
-.ggt-add-col { top: 10px; bottom: calc(26px + var(--ggt-sb, 0px)); right: 4px; width: 18px; height: auto; }
+.ggt-add-col { top: 10px; bottom: calc(var(--ggt-foot, 26px) + var(--ggt-sb, 0px)); right: 4px; width: 18px; height: auto; }
 .ggt-add-row { left: 14px; right: 26px; bottom: 4px; height: 18px; width: auto; }
 /* 左边、上边的加号在表格外面：左边让开行手柄，上边让开列手柄；鼠标进了表格（is-hot）才接点击，盖着的上一行文字照常能点 */
-.ggt-add-col-first { top: 10px; bottom: calc(26px + var(--ggt-sb, 0px)); left: -12px; width: 18px; height: auto; }
+.ggt-add-col-first { top: 10px; bottom: calc(var(--ggt-foot, 26px) + var(--ggt-sb, 0px)); left: -12px; width: 18px; height: auto; }
 .ggt-add-row-first { left: 14px; right: 26px; top: -20px; height: 18px; width: auto; }
+/* 下面紧跟着表注（装表格的那层有 is-noted）：表格和表注之间不留那一大块空白（B 站 ZhangLe 2026-12-13：以为是删不掉的空行）。
+   加行的加号变扁，正好放在这条窄缝里，不盖到表注上（盖着的话点表注会误加一行）；只读的没有加号，再窄一点。
+   手机上加号一直显示、要给手指点，缝留着原来那么高，只去掉外边距 */
+.is-noted > .ggt { --ggt-foot: 14px; margin-bottom: 0; }
+.is-noted > .ggt .ggt-add-row { bottom: 1px; height: 12px; }
+.is-noted > .ggt .ggt-add-row svg { width: 12px; height: 12px; }
+.is-mobile .is-noted > .ggt { --ggt-foot: 26px; }
+.is-mobile .is-noted > .ggt .ggt-add-row { bottom: 4px; height: 18px; }
+.is-noted > .ggt.is-readonly { --ggt-foot: 8px; }
 .ggt button.ggt-add-col-first, .ggt button.ggt-add-row-first { pointer-events: none; }
 .ggt.is-hot button.ggt-add-col-first, .ggt.is-hot button.ggt-add-row-first { pointer-events: auto; }
 .is-mobile .ggt button.ggt-add-col-first, .is-mobile .ggt button.ggt-add-row-first, .is-phone .ggt button.ggt-add-col-first, .is-phone .ggt button.ggt-add-row-first { display: none; }
@@ -396,6 +411,15 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
   cursor: pointer;
 }
 .ggt-menu button.ggt-menu-item:hover:not(:disabled) { background: var(--background-modifier-hover); }
+/* 插入行、列：右边一个数字框，写插入几行 / 几列 */
+.ggt-menu-count { display: flex; align-items: center; gap: 4px; padding-right: 4px; border-radius: 5px; }
+.ggt-menu-count:hover { background: var(--background-modifier-hover); }
+.ggt-menu .ggt-menu-count button.ggt-menu-item { flex: 1 1 auto; width: auto; min-width: 0; white-space: nowrap; }
+.ggt-menu .ggt-menu-count button.ggt-menu-item:hover:not(:disabled) { background: transparent; }
+.ggt-menu .ggt-menu-count input.ggt-menu-num { flex: none; width: 36px; height: 22px; padding: 0 4px; border: 1px solid var(--background-modifier-border); border-radius: 5px; background: var(--background-primary); box-shadow: none; color: var(--text-normal); font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; }
+.ggt-menu .ggt-menu-count input.ggt-menu-num:focus { border-color: var(--ggt-sel, var(--interactive-accent)); }
+/* 字小于 16px 时 iPhone 点进去会放大整个页面 */
+.is-mobile .ggt-menu .ggt-menu-count input.ggt-menu-num { width: 48px; height: 30px; font-size: 16px; }
 /* 对齐这类：只有图标、排成一排（名字在悬停提示里） */
 .ggt-menu-icons { display: flex; align-items: center; gap: 2px; padding: 2px 4px; }
 .ggt-menu button.ggt-menu-item.is-icon { width: 30px; height: 28px; padding: 0; justify-content: center; color: var(--text-muted); }
@@ -509,7 +533,7 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 
 /* ---------- 从右到左（Obsidian 设置「从右到左」、笔记或段落 dir=rtl，#23）：左右对调 ---------- */
 /* 外框：行手柄那 14px 留在右边，加号那 26px 留在左边 */
-.ggt.is-rtl { padding: 10px 14px calc(26px + var(--ggt-sb, 0px)) 26px; margin-left: 0; margin-right: -14px; }
+.ggt.is-rtl { padding: 10px 14px calc(var(--ggt-foot, 26px) + var(--ggt-sb, 0px)) 26px; margin-left: 0; margin-right: -14px; }
 .ggt-center-host > .ggt.is-rtl:not(.is-full) { margin-right: -14px; margin-left: -26px; }
 /* 填充柄在选区左下角：左边、下边留出位置 */
 .ggt.is-rtl .ggt-scroll { padding: 0 0 12px 12px; margin: 0 0 -12px -12px; }
@@ -581,7 +605,7 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 
 /* 导出 PDF、打印：只留表格本身，手柄、加号、按钮、选区都不要 */
 @media print {
-  .ggt-handle, .ggt-add, .ggt-corner, .ggt-fs-btn, .ggt-resize, .ggt-row-resize, .ggt-stats, .ggt-fill, .ggt-fill-preview, .ggt-range-box, .ggt-cross-band, .ggt-input { display: none !important; }
+  .ggt-handle, .ggt-add, .ggt-corner, .ggt-fs-btn, .ggt-resize, .ggt-row-resize, .ggt-img-handle, .ggt-stats, .ggt-fill, .ggt-fill-preview, .ggt-range-box, .ggt-cross-band, .ggt-input { display: none !important; }
   .ggt .ggt-scroll { -webkit-mask-image: none !important; mask-image: none !important; }
   .ggt .ggt-cell.is-selected { box-shadow: none !important; }
   /* 计算列的 ƒx 标记是编辑时用的，导出不要 */
@@ -637,6 +661,17 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt[data-preset="academic"] .ggt-cell { border-left: 0 !important; border-right: 0; border-bottom: 0; background: transparent; }
 .ggt[data-preset="academic"] thead .ggt-cell { border-top: 1.5px solid var(--text-normal); border-bottom: 1px solid var(--text-normal); background: transparent; }
 .ggt[data-preset="academic"] tbody tr:last-child .ggt-cell { border-bottom: 1.5px solid var(--text-normal); }
+
+/* 跟随主题（#37）：表头底色、表头文字颜色和字重、表头下面那条线、边框都用主题（或 CSS 片段、Style Settings）给 Obsidian 表格设的变量；
+   主题没设的就和 Obsidian 默认表格一样（表头不铺底色） */
+.ggt[data-preset="theme"] {
+  --ggt-head-bg: var(--table-header-background, transparent);
+  --ggt-line: var(--table-border-color, var(--background-modifier-border));
+}
+.ggt[data-preset="theme"] .ggt-table .ggt-cell { border-color: var(--ggt-line); }
+.ggt[data-preset="theme"] .ggt-table thead .ggt-cell:not([data-fg]), .ggt[data-preset="theme"] .ggt-table .ggt-cell.is-head-col:not([data-fg]) { color: var(--table-header-color, var(--text-normal)); }
+.ggt[data-preset="theme"]:not(.is-head-plain) .ggt-table thead .ggt-cell, .ggt[data-preset="theme"]:not(.is-head-plain) .ggt-table .ggt-cell.is-head-col { font-weight: var(--table-header-weight, var(--font-semibold, 600)); }
+.ggt[data-preset="theme"] .ggt-table thead tr:last-child .ggt-cell { border-bottom: var(--table-header-border-width, 1px) solid var(--table-header-border-color, var(--ggt-line)); }
 
 /* 合计行：加粗，上面一道线 */
 .ggt .ggt-cell.is-total-row { font-weight: var(--font-semibold, 600); border-top: 1.5px solid var(--ggt-line-strong, var(--text-faint)); }
@@ -936,6 +971,12 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt-lightbox > button.ggt-lightbox-close.ggt-lightbox-close:hover { background: rgba(0, 0, 0, 0.8); }
 .is-mobile .ggt-lightbox > button.ggt-lightbox-close.ggt-lightbox-close { width: 44px; height: 44px; line-height: 44px; }
 .ggt-content img { cursor: zoom-in; }
+/* 图片右下角改大小的手柄：鼠标移到图片上、手指点一下图片才出现 */
+.ggt-img-handle { position: absolute; z-index: 4; display: none; box-sizing: border-box; width: 12px; height: 12px; margin: -14px 0 0 -14px; border: 2px solid var(--ggt-sel); border-radius: 3px; background: var(--background-primary); cursor: nwse-resize; touch-action: none; }
+.ggt-img-handle.is-shown { display: block; }
+.ggt-img-handle.is-touch { width: 22px; height: 22px; margin: -24px 0 0 -24px; border-radius: 5px; }
+.ggt-img-handle.is-touch::before { content: ""; position: absolute; inset: -12px; }
+.ggt.is-img-resizing, .ggt.is-img-resizing * { cursor: nwse-resize !important; user-select: none; }
 
 /* 实时预览里格子不在 .markdown-rendered 下面，Obsidian 给行内代码的样式套不上：照它的写法补一份（阅读视图里本来就有） */
 .ggt-content :not(pre) > code { color: var(--code-normal); font-family: var(--font-monospace); background-color: var(--code-background); border-radius: var(--code-radius); font-size: var(--code-size); padding: 0.1em 0.25em; }
@@ -1043,6 +1084,9 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt.is-strict[data-preset="academic"] .ggt-table .ggt-cell { border-bottom: 0 !important; }
 .ggt.is-strict[data-preset="academic"] .ggt-table thead .ggt-cell { border-top: 1.5px solid var(--text-normal) !important; border-bottom: 1px solid var(--text-normal) !important; }
 .ggt.is-strict[data-preset="academic"] .ggt-table tbody tr:last-child .ggt-cell { border-bottom: 1.5px solid var(--text-normal) !important; }
+.ggt.ggt.is-strict[data-preset="theme"] .ggt-table thead .ggt-cell:not([data-fg]), .ggt.ggt.is-strict[data-preset="theme"] .ggt-table .ggt-cell.is-head-col:not([data-fg]) { color: var(--table-header-color, var(--text-normal)) !important; }
+.ggt.ggt.is-strict[data-preset="theme"]:not(.is-head-plain) .ggt-table thead .ggt-cell { font-weight: var(--table-header-weight, var(--font-semibold, 600)) !important; }
+.ggt.ggt.is-strict[data-preset="theme"] .ggt-table thead tr:last-child .ggt-cell { border-bottom: var(--table-header-border-width, 1px) solid var(--table-header-border-color, var(--ggt-line)) !important; }
 .ggt.is-strict[data-preset="minimal"] .ggt-table thead .ggt-cell:not([data-bg]), .ggt.is-strict[data-preset="academic"] .ggt-table thead .ggt-cell:not([data-bg]) { background-color: transparent !important; background-image: none !important; }
 /* 能吸顶的表头底下要不透明（放在预设后面：同优先级后写的赢） */
 .ggt.is-strict.is-native-stick .ggt-table thead .ggt-cell:not([data-bg]), .ggt.is-strict.is-sd .ggt-table thead .ggt-cell:not([data-bg]) { background-color: var(--background-primary) !important; background-image: linear-gradient(var(--ggt-head-tint), var(--ggt-head-tint)) !important; }
@@ -1288,3 +1332,8 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt-edge-seg button:hover { background: var(--background-modifier-hover); color: var(--text-normal); }
 .ggt-edge-seg button.is-on { background: var(--interactive-accent); color: var(--text-on-accent); }
 .ggt-edge-seg button.is-on + button.is-on { border-left-color: rgba(255, 255, 255, 0.35); }
+
+/* 设置「表标题对齐：居中」：标题在表格左右边框之间居中（边距由 cap-align.ts 量好写进 --ggt-cap-l / --ggt-cap-r） */
+body.ggt-cap-title-center .markdown-source-view.mod-cm6 .cm-line.ggt-cap-title,
+body.ggt-cap-title-center .markdown-rendered .ggt-cap-title > p,
+body.ggt-cap-title-center .markdown-rendered p.ggt-cap-title { text-align: center; }

@@ -12,6 +12,7 @@
   "fullWidth": false,
   "fitCols": true,
   "center": false,
+  "capAlign": "left",
   "hideBlankAbove": false,
   "strictStyle": true,
   "headBold": true,
@@ -41,5 +42,5 @@
   ],
   "secretLock": 15,
   "secretKeychain": "",
-  "lastSeenVersion": "0.50.0"
+  "lastSeenVersion": "0.54.0"
 }
