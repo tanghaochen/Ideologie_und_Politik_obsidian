@@ -1,0 +1,37 @@
+{
+ "cast": {
+  "Du": {
+   "voice": "multi_male_qingcang_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": "Lernende"
+  },
+  "Frau Krämer": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  },
+  "Herr Kessler": {
+   "voice": "multi_male_taocheng_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Du",
+   "text": "Gibt es hier Kaffee zu kaufen?"
+  },
+  {
+   "speaker": "Frau Krämer",
+   "text": "Kaffee? Ja, natürlich. Wir haben Filterkaffee für zwei Euro und Cappuccino für drei zwanzig, aber nur zum Mitnehmen."
+  },
+  {
+   "speaker": "Frau Krämer",
+   "text": "Der Cappuccino ist stärker als der Filterkaffee, weil wir ihn mit frischem Espresso machen. Und Ihr Brot? Sie wollten sich noch entscheiden."
+  },
+  {
+   "speaker": "Herr Kessler",
+   "text": "Nehmen Sie den Filterkaffee, der ist milder. Ich hole mir jeden Morgen einen, weil ich sonst nicht wach werde."
+  }
+ ]
+}

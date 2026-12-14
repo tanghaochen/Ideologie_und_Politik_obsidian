@@ -1,0 +1,38 @@
+[
+  {
+    "order": 1,
+    "speaker": "Du",
+    "voice": "multi_male_qingcang_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m22\\cache\\43e936d03c383e3e.mp3",
+    "text": "Gibt es hier Kaffee zu kaufen?"
+  },
+  {
+    "order": 2,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m22\\cache\\273a0a0886e6ed70.mp3",
+    "text": "Kaffee? Ja, natürlich. Wir haben Filterkaffee für zwei Euro und Cappuccino für drei zwanzig, aber nur zum Mitnehmen."
+  },
+  {
+    "order": 3,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m22\\cache\\99ce8dbe7ac0a595.mp3",
+    "text": "Der Cappuccino ist stärker als der Filterkaffee, weil wir ihn mit frischem Espresso machen. Und Ihr Brot? Sie wollten sich noch entscheiden."
+  },
+  {
+    "order": 4,
+    "speaker": "Herr Kessler",
+    "voice": "multi_male_taocheng_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m22\\cache\\d2b5dd515f92c34d.mp3",
+    "text": "Nehmen Sie den Filterkaffee, der ist milder. Ich hole mir jeden Morgen einen, weil ich sonst nicht wach werde."
+  }
+]
