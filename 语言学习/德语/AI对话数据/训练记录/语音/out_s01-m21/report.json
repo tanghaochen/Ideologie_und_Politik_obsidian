@@ -1,0 +1,38 @@
+[
+  {
+    "order": 1,
+    "speaker": "Du",
+    "voice": "multi_male_qingcang_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m21\\cache\\b832281d2bbc1bce.mp3",
+    "text": "Können Sie mir alle Brotsorten hier im Laden vorstellen?"
+  },
+  {
+    "order": 2,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m21\\cache\\d464a7f0d7cde6fd.mp3",
+    "text": "Gern. Wir haben drei Sorten: das Bauernbrot für drei achtzig, das Roggenbrot für drei zwanzig und das Dinkelbrot für vier zehn."
+  },
+  {
+    "order": 3,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m21\\cache\\e7808efcec7264b2.mp3",
+    "text": "Das Bauernbrot ist mild und passt gut zu Käse, das Roggenbrot ist kräftiger und hält länger, und das Dinkelbrot ist am hellsten und am mildesten."
+  },
+  {
+    "order": 4,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m21\\cache\\8929a1c8c8d84cd2.mp3",
+    "text": "Welches hätten Sie gern, und warum gerade das?"
+  }
+]

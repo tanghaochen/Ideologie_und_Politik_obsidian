@@ -49,8 +49,7 @@
               "title": "DW_EB_认知天性"
             }
           }
-        ],
-        "currentTab": 1
+        ]
       }
     ],
     "direction": "vertical"
@@ -328,11 +327,28 @@
       "daily-notes:打开/创建今天的日记": false,
       "obsidian-excalidraw-plugin:新建绘图文件": false,
       "realclaudian:Open Claudian": false,
-      "tech-tree-companion:科技树模板中心": false
+      "tech-tree-companion:科技树模板中心": false,
+      "periodic-notes:Open today": false
     }
   },
-  "active": "ebec0917376f2d18",
+  "active": "60dd35f740f83f5a",
   "lastOpenFiles": [
+    "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m21.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m21/report.json",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m21/combined.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m21/_gap.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m21/cache/8929a1c8c8d84cd2.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m21/cache/e7808efcec7264b2.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m21/cache/d464a7f0d7cde6fd.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m21/cache/b832281d2bbc1bce.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m21/cache",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m21",
+    "语言学习/德语/AI对话数据/训练记录/语音/scripts/s01-m21.json",
+    "语言学习/德语/AI对话数据/观察者模式/_check_right.png",
+    "语言学习/德语/AI对话数据/观察者模式/OBS_Brotvergleich_001.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/OBS_Brotvergleich_001_grid.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/OBS_Brotvergleich_001_raw.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/OBS_Brotvergleich_001.png",
     "语言学习/德语/AI对话数据/对话概览/2026-12-12_SESSION_002_BAKERY_001.md",
     "语言学习/德语/AI对话数据/对话概览/2026-12-11_SESSION_002_MARKET_001.md",
     "思想思维心理哲学/阅读/《认知天性》/DW_EB_认知天性.md",
@@ -340,16 +356,6 @@
     "assets/Gemini_Generated_Image_ojavztojavztojav.jpeg",
     "语言学习/德语/AI学习记录/2026-12-14 训练摘要.md",
     "语言学习/德语/AI对话数据/训练记录/2026-12-13_SESSION_003_BAKERY_001.md",
-    "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m19.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m19/report.json",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m19/combined.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m19/_gap.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m19/cache/79e888d200b740a2.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m19/cache/c29fcf809374cd85.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m19/cache/72292f5da4ecbcf0.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m19/cache",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m19",
-    "语言学习/德语/AI对话数据/训练记录/语音/scripts/s01-m19.json",
     "语言学习/德语/AI对话数据/对话概览/概览模板.md",
     "语言学习/德语/学习记录日记-技巧/德语学习规划.md",
     "电脑、软件、系统/obsidian plugin/obsidian样式技巧.md",
@@ -363,11 +369,6 @@
     "语言学习/德语/AI对话数据/场景数据库/场景图片/_try_c.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/_try_b.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/_try_a.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_zc.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_z2.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_z1.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_cmp.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_try14b.png",
     "语言学习/德语/单词/生词/26-9.md",
     "语言学习/德语/AI对话数据/角色数据库/长期人物/CLAUDIA_001_Claudia.md",
     "语言学习/德语/AI对话数据/训练记录/2026-12-12_SESSION_002_BAKERY_001.md",
@@ -377,7 +378,6 @@
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/extras/README.md",
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/extras/bot/segment-notes/session-45ab9d76-75ae-4aed-b473-da16323e650a.md",
     "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/plugins/README.md",
-    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/03_插件清单.md",
-    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/04_恢复与测试说明.md"
+    "语言学习/德语/AI对话数据/DSBot_复刻包_20261212/03_插件清单.md"
   ]
 }

@@ -1,0 +1,29 @@
+[
+  {
+    "order": 1,
+    "speaker": "Du",
+    "voice": "multi_male_qingcang_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m20\\cache\\1176d1abd6cf9a3d.mp3",
+    "text": "Welches Brot empfehlen Sie mir?"
+  },
+  {
+    "order": 2,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m20\\cache\\da122ab4395bf636.mp3",
+    "text": "Für den Anfang würde ich Ihnen das Dinkelbrot empfehlen, weil es milder schmeckt und länger frisch bleibt. Das Roggenbrot ist kräftiger, aber auch etwas schwerer."
+  },
+  {
+    "order": 3,
+    "speaker": "Frau Krämer",
+    "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+    "language": "de",
+    "cached": false,
+    "file": "E:\\obsidianData\\obsidianNote-master\\obsidianNote-master\\政治思想文化成长\\语言学习\\德语\\AI对话数据\\训练记录\\语音\\out_s01-m20\\cache\\12ff9eb00d5afe14.mp3",
+    "text": "Möchten Sie eine Scheibe probieren? Und danach sagen Sie mir, welches es sein soll, und warum."
+  }
+]

@@ -1,0 +1,28 @@
+{
+ "cast": {
+  "Du": {
+   "voice": "multi_male_qingcang_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": "Lernende"
+  },
+  "Frau Krämer": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Du",
+   "text": "Welches Brot empfehlen Sie mir?"
+  },
+  {
+   "speaker": "Frau Krämer",
+   "text": "Für den Anfang würde ich Ihnen das Dinkelbrot empfehlen, weil es milder schmeckt und länger frisch bleibt. Das Roggenbrot ist kräftiger, aber auch etwas schwerer."
+  },
+  {
+   "speaker": "Frau Krämer",
+   "text": "Möchten Sie eine Scheibe probieren? Und danach sagen Sie mir, welches es sein soll, und warum."
+  }
+ ]
+}

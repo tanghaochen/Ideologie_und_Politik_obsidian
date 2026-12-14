@@ -1,0 +1,32 @@
+{
+ "cast": {
+  "Du": {
+   "voice": "multi_male_qingcang_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": "Lernende"
+  },
+  "Frau Krämer": {
+   "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+   "language": "de",
+   "instructions": ""
+  }
+ },
+ "lines": [
+  {
+   "speaker": "Du",
+   "text": "Können Sie mir alle Brotsorten hier im Laden vorstellen?"
+  },
+  {
+   "speaker": "Frau Krämer",
+   "text": "Gern. Wir haben drei Sorten: das Bauernbrot für drei achtzig, das Roggenbrot für drei zwanzig und das Dinkelbrot für vier zehn."
+  },
+  {
+   "speaker": "Frau Krämer",
+   "text": "Das Bauernbrot ist mild und passt gut zu Käse, das Roggenbrot ist kräftiger und hält länger, und das Dinkelbrot ist am hellsten und am mildesten."
+  },
+  {
+   "speaker": "Frau Krämer",
+   "text": "Welches hätten Sie gern, und warum gerade das?"
+  }
+ ]
+}
