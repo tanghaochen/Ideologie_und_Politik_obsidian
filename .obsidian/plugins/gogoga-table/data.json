@@ -23,7 +23,22 @@
   "fontSize": 1,
   "align": "left",
   "whatsNew": true,
-  "optionPresets": [],
+  "optionPresets": [
+    {
+      "match": "eq",
+      "text": "上架状态",
+      "opts": [
+        {
+          "v": "否",
+          "color": "red"
+        },
+        {
+          "v": "是",
+          "color": "green"
+        }
+      ]
+    }
+  ],
   "secretLock": 15,
   "secretKeychain": "",
   "lastSeenVersion": "0.50.0"

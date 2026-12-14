@@ -6461,21 +6461,41 @@
   },
   "电脑、软件、系统/创业项目/电商/未命名.md": {
     "scrollState": {
-      "top": 19928.400390625,
+      "top": 20733.599609375,
       "left": 0,
-      "clientHeight": 1522,
+      "clientHeight": 1474,
       "clientWidth": 2105,
-      "height": 1522,
+      "height": 1474,
       "width": 2117
     },
     "cursor": {
       "from": {
-        "ch": 36,
-        "line": 674
+        "ch": 0,
+        "line": 710
       },
       "to": {
-        "ch": 36,
-        "line": 674
+        "ch": 0,
+        "line": 710
+      }
+    }
+  },
+  "电脑、软件、系统/创业项目/电商/生图提示词.md": {
+    "scrollState": {
+      "top": 0,
+      "left": 0,
+      "clientHeight": 1474,
+      "clientWidth": 2105,
+      "height": 1474,
+      "width": 2117
+    },
+    "cursor": {
+      "from": {
+        "ch": 0,
+        "line": 1
+      },
+      "to": {
+        "ch": 29,
+        "line": 78
       }
     }
   }
