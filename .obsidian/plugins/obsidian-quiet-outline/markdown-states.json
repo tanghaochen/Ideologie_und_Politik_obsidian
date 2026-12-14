@@ -14628,12 +14628,12 @@
     "scroll": 67.54435127136786,
     "cursor": {
       "from": {
-        "line": 96,
-        "ch": 9
+        "line": 82,
+        "ch": 28
       },
       "to": {
-        "line": 96,
-        "ch": 9
+        "line": 82,
+        "ch": 28
       }
     },
     "expandedKeys": [
@@ -21264,5 +21264,18 @@
       }
     },
     "scroll": 0
+  },
+  "file:E:/AI workpace/认知天性/认知天性.md": {
+    "cursor": {
+      "from": {
+        "line": 1755,
+        "ch": 0
+      },
+      "to": {
+        "line": 2062,
+        "ch": 54
+      }
+    },
+    "scroll": 2100.7634415666603
   }
 }

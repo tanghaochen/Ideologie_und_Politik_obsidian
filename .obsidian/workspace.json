@@ -35,29 +35,22 @@
             }
           },
           {
-            "id": "53c9744e778a96f3",
+            "id": "f6dc767ce4e476d6",
             "type": "leaf",
             "state": {
-              "type": "excalidraw",
+              "type": "markdown",
               "state": {
-                "file": "语言学习/德语/公共知识语法/从句.md"
+                "file": "file:E:/AI workpace/认知天性/认知天性.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
               },
-              "icon": "excalidraw-icon",
-              "title": "从句"
-            }
-          },
-          {
-            "id": "437f7967468dc6ee",
-            "type": "leaf",
-            "state": {
-              "type": "empty",
-              "state": {},
               "icon": "lucide-file",
-              "title": "新标签页"
+              "title": "认知天性"
             }
           }
         ],
-        "currentTab": 3
+        "currentTab": 2
       }
     ],
     "direction": "vertical"
@@ -89,7 +82,7 @@
             "state": {
               "type": "search",
               "state": {
-                "query": "方位副词",
+                "query": "",
                 "matchingCase": true,
                 "explainSearch": false,
                 "collapseAll": false,
@@ -121,7 +114,7 @@
             }
           }
         ],
-        "currentTab": 1
+        "currentTab": 3
       }
     ],
     "direction": "horizontal",
@@ -253,8 +246,7 @@
               "title": "Calendar"
             }
           }
-        ],
-        "currentTab": 2
+        ]
       },
       {
         "id": "28e75bfc7e894da7",
@@ -339,8 +331,9 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "437f7967468dc6ee",
+  "active": "f6dc767ce4e476d6",
   "lastOpenFiles": [
+    "语言学习/德语/公共知识语法/副词.md",
     "语言学习/德语/公共知识语法/从句.md",
     "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m25.mp3",
     "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m25.mp3.part",
@@ -352,7 +345,6 @@
     "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m25/cache/978d4251a27bd731.mp3",
     "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m25/cache",
     "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m25",
-    "语言学习/德语/公共知识语法/副词.md",
     "语言学习/德语/公共知识语法/介词.md",
     "电脑、软件、系统/创业项目/电商/未命名.md",
     "电脑、软件、系统/创业项目/电商/生图提示词.md",
