@@ -9734,6 +9734,18 @@
   ],
   "logs": [
     {
+      "id": "log-mxo8zsez-f38f6422675f",
+      "level": "info",
+      "message": "plugin loaded",
+      "at": "2026-12-15T05:15:22.139Z"
+    },
+    {
+      "id": "log-mxo8zsem-89002702e776",
+      "level": "info",
+      "message": "ws listening on ws://[::1]:27123",
+      "at": "2026-12-15T05:15:22.126Z"
+    },
+    {
       "id": "log-mxnghuhp-ad3b50ad31d1",
       "level": "error",
       "message": "listen EADDRINUSE: address already in use :::27123",
@@ -10320,18 +10332,6 @@
       "level": "warn",
       "message": "rejected additional MarginNote connection",
       "at": "2026-10-19T16:57:22.454Z"
-    },
-    {
-      "id": "log-mvfhydgb-63f4d957080b",
-      "level": "warn",
-      "message": "rejected additional MarginNote connection",
-      "at": "2026-10-19T16:56:52.379Z"
-    },
-    {
-      "id": "log-mvfhxq8y-b8219764b115",
-      "level": "warn",
-      "message": "rejected additional MarginNote connection",
-      "at": "2026-10-19T16:56:22.306Z"
     }
   ]
 }
