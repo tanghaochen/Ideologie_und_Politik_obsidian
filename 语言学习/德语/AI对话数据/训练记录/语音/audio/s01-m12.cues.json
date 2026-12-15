@@ -1,0 +1,26 @@
+{
+  "schema": "scene_voice.timeline.v1",
+  "clock": "milliseconds from start of the combined mp3",
+  "gap_ms": 500,
+  "duration_ms": 7220,
+  "cues": [
+    {
+      "index": 1,
+      "speaker": "Frau Krämer",
+      "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+      "text": "Eins zwanzig, bitte. Bar oder mit Karte?",
+      "start_ms": 0,
+      "end_ms": 3072,
+      "duration_ms": 3072
+    },
+    {
+      "index": 2,
+      "speaker": "Herr Kessler",
+      "voice": "multi_male_taocheng_v3_uranus_bigtts",
+      "text": "Dann nehme ich nur schnell zwei Brötchen, ich muss um acht am Bahnhof sein.",
+      "start_ms": 3572,
+      "end_ms": 7220,
+      "duration_ms": 3648
+    }
+  ]
+}

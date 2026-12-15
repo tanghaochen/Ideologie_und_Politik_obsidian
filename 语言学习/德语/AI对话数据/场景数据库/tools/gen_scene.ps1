@@ -1,11 +1,13 @@
 ﻿# One-shot German scene image generation.
-# create -> wait -> download -> remove platform badge -> keep raw + grid copies.
+# create -> wait -> download -> remove platform badge -> clean base in 底图/, grid in _work/.
+# Fixed layout: 底图/<KEY>.png is the durable clean base; _work/<KEY>_grid.png is a
+# transient recognition aid that label_scene.py --key <KEY> deletes after publishing.
 #
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File gen_scene.ps1 -Prompt "<写实场景描述>" -Key "BAKERY_001_counter"
 #
 # Output (one line JSON):
-#   {"ok":true,"path":"...","raw":"...","grid":"...","key":"...","seconds":31.2,"kb":2450}
+#   {"ok":true,"path":"...底图\\KEY.png","raw":"...底图\\KEY.png","grid":"..._work\\KEY_grid.png",...}
 param(
   [Parameter(Mandatory = $true)][string]$Prompt,
   [Parameter(Mandatory = $true)][string]$Key,
@@ -28,9 +30,12 @@ if (-not $OutDir) {
   $OutDir = Join-Path (Split-Path $PSScriptRoot -Parent) '场景图片'
 }
 if (-not $Title) { $Title = $Key }
-New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
-$RawDir = Join-Path $OutDir '_raw'
-New-Item -ItemType Directory -Force -Path $RawDir | Out-Null
+$BaseDir = Join-Path $OutDir '底图'
+$WorkDir = Join-Path $OutDir '_work'
+$FinalDir = Join-Path $OutDir '成品'
+New-Item -ItemType Directory -Force -Path $BaseDir | Out-Null
+New-Item -ItemType Directory -Force -Path $WorkDir | Out-Null
+New-Item -ItemType Directory -Force -Path $FinalDir | Out-Null
 
 function Fail([string]$step, [string]$msg) {
   [pscustomobject]@{ ok = $false; step = $step; error = $msg } | ConvertTo-Json -Compress
@@ -60,7 +65,7 @@ if (-not $j2 -or -not $j2.ok) { Fail 'wait' $raw2 }
 $resourceId = $j2.data.resources[0].resourceId
 if (-not $resourceId) { Fail 'wait' 'no resourceId in response' }
 
-$path = Join-Path $OutDir ($Key + '.png')
+$path = Join-Path $BaseDir ($Key + '.png')
 if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force }
 $raw3 = (& $Dc resource download $resourceId --project-id $ProjectId --output $path --format json 2>&1 | Out-String)
 if (-not (Test-Path -LiteralPath $path)) { Fail 'download' $raw3 }
@@ -70,10 +75,10 @@ if (-not $NoWatermarkFix) {
   if ($LASTEXITCODE -ne 0) { Fail 'watermark' 'scene_tools.py failed' }
 }
 
-$rawPath = Join-Path $RawDir ($Key + '_raw.png')
-Copy-Item -LiteralPath $path -Destination $rawPath -Force
-
-$gridPath = Join-Path $RawDir ($Key + '_grid.png')
+# The clean base stays in 底图/. The full-resolution grid is only a transient view
+# for locating anchors and is removed together with the spec after publishing.
+$rawPath = $path
+$gridPath = Join-Path $WorkDir ($Key + '_grid.png')
 & $Py $Label --grid-out $path $gridPath | Out-Null
 
 $size = (Get-Item -LiteralPath $path).Length

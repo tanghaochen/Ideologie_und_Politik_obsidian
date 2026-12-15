@@ -1,0 +1,44 @@
+{
+  "schema": "scene_voice.timeline.v1",
+  "clock": "milliseconds from start of the combined mp3",
+  "gap_ms": 700,
+  "duration_ms": 10417,
+  "cues": [
+    {
+      "index": 1,
+      "speaker": "frau_kraemer",
+      "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+      "text": "Guten Morgen! Was darf's denn sein?",
+      "start_ms": 0,
+      "end_ms": 2472,
+      "duration_ms": 2472
+    },
+    {
+      "index": 2,
+      "speaker": "frau_kraemer_slow",
+      "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+      "text": "Ich hätte gern zwei Brötchen.",
+      "start_ms": 3172,
+      "end_ms": 5802,
+      "duration_ms": 2630
+    },
+    {
+      "index": 3,
+      "speaker": "frau_kraemer_slow",
+      "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+      "text": "Zum Mitnehmen.",
+      "start_ms": 6502,
+      "end_ms": 8110,
+      "duration_ms": 1608
+    },
+    {
+      "index": 4,
+      "speaker": "frau_kraemer_slow",
+      "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+      "text": "Was macht das?",
+      "start_ms": 8810,
+      "end_ms": 10417,
+      "duration_ms": 1607
+    }
+  ]
+}

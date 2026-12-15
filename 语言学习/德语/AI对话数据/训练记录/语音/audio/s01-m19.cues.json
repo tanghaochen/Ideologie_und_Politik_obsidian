@@ -1,0 +1,35 @@
+{
+  "schema": "scene_voice.timeline.v1",
+  "clock": "milliseconds from start of the combined mp3",
+  "gap_ms": 500,
+  "duration_ms": 15784,
+  "cues": [
+    {
+      "index": 1,
+      "speaker": "Frau Krämer",
+      "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+      "text": "Guten Morgen! Sie waren gestern noch unentschieden. Das Dinkelbrot ist heute ganz frisch, möchten Sie es probieren?",
+      "start_ms": 0,
+      "end_ms": 7056,
+      "duration_ms": 7056
+    },
+    {
+      "index": 2,
+      "speaker": "Jonas",
+      "voice": "multi_male_shenyeboke_v3_uranus_bigtts",
+      "text": "Ich nehme es immer geschnitten, weil es dann besser in die Tüte passt.",
+      "start_ms": 7556,
+      "end_ms": 11420,
+      "duration_ms": 3864
+    },
+    {
+      "index": 3,
+      "speaker": "Frau Krämer",
+      "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+      "text": "Und Sie? Welches Brot möchten Sie, und warum gerade das?",
+      "start_ms": 11920,
+      "end_ms": 15784,
+      "duration_ms": 3864
+    }
+  ]
+}

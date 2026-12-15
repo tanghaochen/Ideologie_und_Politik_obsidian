@@ -1,0 +1,35 @@
+{
+  "schema": "scene_voice.timeline.v1",
+  "clock": "milliseconds from start of the combined mp3",
+  "gap_ms": 500,
+  "duration_ms": 10792,
+  "cues": [
+    {
+      "index": 1,
+      "speaker": "Frau Berger",
+      "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+      "text": "Guten Morgen! Was darf es sein?",
+      "start_ms": 0,
+      "end_ms": 2256,
+      "duration_ms": 2256
+    },
+    {
+      "index": 2,
+      "speaker": "Herr Weber",
+      "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+      "text": "Entschuldigung, ich muss um acht beim Arzt sein. Geht das noch schnell?",
+      "start_ms": 2756,
+      "end_ms": 7028,
+      "duration_ms": 4272
+    },
+    {
+      "index": 3,
+      "speaker": "Frau Berger",
+      "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+      "text": "Die Brezel sind noch warm, gerade aus dem Ofen.",
+      "start_ms": 7528,
+      "end_ms": 10792,
+      "duration_ms": 3264
+    }
+  ]
+}

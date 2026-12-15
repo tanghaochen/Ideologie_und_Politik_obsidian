@@ -1,4 +1,4 @@
-# Generate German dialogue audio for one message, archive to audio\<ID>.mp3
+﻿# Generate German dialogue audio for one message, archive to audio\<ID>.mp3
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File gen_audio.ps1 -Script <json> -Id s01-m04
 #   powershell -ExecutionPolicy Bypass -File gen_audio.ps1 -Script <json> -Id s01-m04 -Play
@@ -40,6 +40,8 @@ if ($LASTEXITCODE -ne 0) { throw "scene_voice.py failed, exit=$LASTEXITCODE" }
 
 $src = Join-Path $OutDir 'combined.mp3'
 if (-not (Test-Path -LiteralPath $src)) { throw "combined.mp3 missing: $src" }
+$tl = Join-Path $OutDir 'timeline.json'
+if (-not (Test-Path -LiteralPath $tl)) { throw "timeline.json missing: $tl" }
 
 $dst = Join-Path $Audio ($Id + '.mp3')
 # Atomic publish: copy to <ID>.mp3.part (never matched by *.mp3), then rename.
@@ -48,8 +50,15 @@ $tmp = $dst + '.part'
 Copy-Item -LiteralPath $src -Destination $tmp -Force
 Move-Item -LiteralPath $tmp -Destination $dst -Force
 
+# Timeline sidecar lives next to the mp3 with the same ID (real durations only).
+$sidecar = Join-Path $Audio ($Id + '.cues.json')
+$sidecarPart = $sidecar + '.part'
+Copy-Item -LiteralPath $tl -Destination $sidecarPart -Force
+Move-Item -LiteralPath $sidecarPart -Destination $sidecar -Force
+
 $kb = [math]::Round((Get-Item -LiteralPath $dst).Length / 1KB, 0)
 Write-Output ('OK  ' + $Id + '.mp3 (' + $kb + 'KB) -> ' + $dst)
+Write-Output ('OK  ' + $Id + '.cues.json -> ' + $sidecar)
 
 if ($Play) {
   try {

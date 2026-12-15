@@ -1,7 +1,13 @@
 # -*- coding: utf-8 -*-
 """Overlay German labels with leader lines on a scene image.
 
-Usage:
+Fixed production flow (only entry point for scene training images):
+    python label_scene.py --key <KEY> [--spec <_work/KEY_blocks.json>]
+Reads  底图/<KEY>.png + _work/<KEY>_blocks.json (default spec path),
+writes 成品/<KEY>_annotated.png atomically, then deletes that KEY's spec JSON
+and recognition grid from _work/.  On failure the temp files stay for repair.
+
+Legacy manual form (kept only for backwards compatibility):
     python label_scene.py --label <image.png> --spec <labels.json> [--out <out.png>]
 
 Spec (anchors are pixel coordinates on the image):
@@ -50,9 +56,26 @@ thin white leader line and a small dot so it is clear what it points at.
 from __future__ import annotations
 
 import json
+import os
+import re
 import sys
+from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
+
+# ------------------------------------------------------------ fixed layout
+# 场景图片/
+#   底图/<KEY>.png                 干净的底图（gen_scene 产出，长期保留）
+#   成品/<KEY>_annotated.png       唯一对外发布的成品（只读沿用）
+#   _work/<KEY>_grid.png           识别网格（临时）
+#   _work/<KEY>_blocks.json        标注清单（临时）
+# 正式流程统一用 `label_scene.py --key <KEY>`：渲染成功后原子发布到成品，
+# 随即清除该 KEY 的 blocks JSON 与识别网格；中途失败则保留临时文件便于修。
+SCENE_IMAGE_ROOT = Path(__file__).resolve().parent.parent / "场景图片"
+BASE_DIR = SCENE_IMAGE_ROOT / "底图"
+FINAL_DIR = SCENE_IMAGE_ROOT / "成品"
+WORK_DIR = SCENE_IMAGE_ROOT / "_work"
+KEY_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
 
 FONT_CANDIDATES = [
     r"C:\Windows\Fonts\arialbd.ttf",
@@ -539,13 +562,70 @@ def render(image_path: str, spec_path: str, out_path: str | None = None) -> dict
             "path": target}
 
 
+def publish(key: str, spec_path: str | None = None) -> dict:
+    """正式流程：底图 + _work 清单 → 成品，成功后自动清除本次临时文件。"""
+    if not KEY_RE.match(key or ""):
+        raise ValueError(f"非法 KEY: {key!r}")
+    raw = BASE_DIR / f"{key}.png"
+    if not raw.exists():
+        raise FileNotFoundError(f"底图不存在: {raw}")
+    spec = Path(spec_path) if spec_path else WORK_DIR / f"{key}_blocks.json"
+    if not spec.exists():
+        raise FileNotFoundError(f"标注清单不存在: {spec}")
+    FINAL_DIR.mkdir(parents=True, exist_ok=True)
+    WORK_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = WORK_DIR / f"{key}.{os.getpid()}.rendering.png"
+    final = FINAL_DIR / f"{key}_annotated.png"
+    try:
+        info = render(str(raw), str(spec), str(tmp))
+        if not tmp.exists():
+            raise RuntimeError("渲染没有产出图片")
+        os.replace(tmp, final)
+    finally:
+        if tmp.exists():
+            try:
+                tmp.unlink()
+            except OSError:
+                pass
+    cleaned: list[str] = []
+    for leftover in (spec, WORK_DIR / f"{key}_grid.png", WORK_DIR / f"{key}_raw.png"):
+        if leftover.exists():
+            leftover.unlink()
+            cleaned.append(leftover.name)
+    try:
+        WORK_DIR.rmdir()  # 只在目录已空时消失；别的 KEY 的工作文件不受影响
+    except OSError:
+        pass
+    info.update({"path": str(final), "final": str(final), "raw": str(raw), "cleaned": cleaned})
+    return info
+
+
 def main() -> int:
     args = sys.argv[1:]
     if args and args[0] == "--grid-out" and len(args) >= 3:
         print(make_grid(args[1], args[2]))
         return 0
+    if args and args[0] == "--key":
+        if len(args) < 2:
+            print("usage: label_scene.py --key <KEY> [--spec <_work/KEY_blocks.json>]")
+            return 2
+        key = args[1]
+        spec_arg = None
+        i = 2
+        while i < len(args):
+            if args[i] == "--spec" and i + 1 < len(args):
+                spec_arg = args[i + 1]
+                i += 2
+            else:
+                i += 1
+        try:
+            print(publish(key, spec_arg))
+            return 0
+        except Exception as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
     if not args or args[0] != "--label":
-        print("usage: label_scene.py --label <png> --spec <json> [--out <png>]")
+        print("usage: label_scene.py --key <KEY> [--spec <_work/KEY_blocks.json>]")
         print("       label_scene.py --grid-out <in.png> <out.png>")
         return 2
     image = args[1]

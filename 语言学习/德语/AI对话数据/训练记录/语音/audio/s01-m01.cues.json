@@ -1,0 +1,26 @@
+{
+  "schema": "scene_voice.timeline.v1",
+  "clock": "milliseconds from start of the combined mp3",
+  "gap_ms": 500,
+  "duration_ms": 7604,
+  "cues": [
+    {
+      "index": 1,
+      "speaker": "Frau Berger",
+      "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+      "text": "Guten Morgen! Was darf es für Sie sein?",
+      "start_ms": 0,
+      "end_ms": 2664,
+      "duration_ms": 2664
+    },
+    {
+      "index": 2,
+      "speaker": "Herr Krause",
+      "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+      "text": "Entschuldigung, sind Sie schon dran? Mein Bus fährt in fünf Minuten.",
+      "start_ms": 3164,
+      "end_ms": 7604,
+      "duration_ms": 4440
+    }
+  ]
+}

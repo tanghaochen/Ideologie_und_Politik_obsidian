@@ -1,0 +1,17 @@
+{
+  "schema": "scene_voice.timeline.v1",
+  "clock": "milliseconds from start of the combined mp3",
+  "gap_ms": 500,
+  "duration_ms": 4464,
+  "cues": [
+    {
+      "index": 1,
+      "speaker": "till",
+      "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+      "text": "Passt, ich hab Zeit — muss aber auch noch ran, der schaltet gleich zurück.",
+      "start_ms": 0,
+      "end_ms": 4464,
+      "duration_ms": 4464
+    }
+  ]
+}

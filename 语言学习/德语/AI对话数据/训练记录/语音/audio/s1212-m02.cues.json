@@ -1,0 +1,17 @@
+{
+  "schema": "scene_voice.timeline.v1",
+  "clock": "milliseconds from start of the combined mp3",
+  "gap_ms": 500,
+  "duration_ms": 3240,
+  "cues": [
+    {
+      "index": 1,
+      "speaker": "Frau Berger",
+      "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+      "text": "Zwei Brezn, bitte, und einen Kaffee, schwarz.",
+      "start_ms": 0,
+      "end_ms": 3240,
+      "duration_ms": 3240
+    }
+  ]
+}

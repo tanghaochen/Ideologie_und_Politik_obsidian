@@ -1,0 +1,35 @@
+{
+  "schema": "scene_voice.timeline.v1",
+  "clock": "milliseconds from start of the combined mp3",
+  "gap_ms": 500,
+  "duration_ms": 14344,
+  "cues": [
+    {
+      "index": 1,
+      "speaker": "Frau Krämer",
+      "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+      "text": "Zwei Brötchen — das macht zusammen eins zwanzig. Zahlen Sie bar?",
+      "start_ms": 0,
+      "end_ms": 4440,
+      "duration_ms": 4440
+    },
+    {
+      "index": 2,
+      "speaker": "Herr Kessler",
+      "voice": "multi_male_yizhipiannan_v3_uranus_bigtts",
+      "text": "Dann halte ich Sie nicht auf. Aber um acht muss ich wirklich am Bahnhof sein.",
+      "start_ms": 4940,
+      "end_ms": 9788,
+      "duration_ms": 4848
+    },
+    {
+      "index": 3,
+      "speaker": "Du",
+      "voice": "multi_female_xinlingjitang_v3_uranus_bigtts",
+      "text": "Ich hätte gern zwei Brötchen. Wie viel kostet das zusammen?",
+      "start_ms": 10288,
+      "end_ms": 14344,
+      "duration_ms": 4056
+    }
+  ]
+}

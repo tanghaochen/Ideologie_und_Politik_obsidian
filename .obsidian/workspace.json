@@ -23,6 +23,21 @@
             }
           },
           {
+            "id": "f3636aea16cecbd7",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "语言学习/德语/AI对话数据/对话概览/概览模板.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "概览模板"
+            }
+          },
+          {
             "id": "a08f3c7c762a8bc3",
             "type": "leaf",
             "state": {
@@ -101,7 +116,7 @@
             }
           }
         ],
-        "currentTab": 1
+        "currentTab": 3
       }
     ],
     "direction": "horizontal",
@@ -148,8 +163,8 @@
                 }
               },
               "pinned": true,
-              "icon": "lucide-ghost",
-              "title": "claudian-view"
+              "icon": "bot",
+              "title": "Claudian"
             }
           },
           {
@@ -220,8 +235,19 @@
               "icon": "calendar-with-checkmark",
               "title": "Calendar"
             }
+          },
+          {
+            "id": "4741c1bfd8d78580",
+            "type": "leaf",
+            "state": {
+              "type": "excalidraw-sidepanel",
+              "state": {},
+              "icon": "excalidraw-icon",
+              "title": "Excalidraw 侧边面板"
+            }
           }
-        ]
+        ],
+        "currentTab": 8
       },
       {
         "id": "28e75bfc7e894da7",
@@ -308,51 +334,51 @@
   },
   "active": "7d007b4b6a467e0f",
   "lastOpenFiles": [
-    "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m22.mp3",
+    "语言学习/德语/AI对话数据/对话概览/2026-12-13_SESSION_003_BAKERY_001.md.bak-20261215-160652",
+    "语言学习/德语/AI对话数据/场景数据库/视觉锚点.BAKERY_001.json.bak-20261215-160533",
+    "语言学习/德语/AI对话数据/场景数据库/场景档案.jsonl.bak-20261215-160533",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/MARKET_001_stall_night.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/MARKET_001_atm_night.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/HOTEL_001_reception.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/BAKERY_001_counter.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/BAKERY_001_counter_annotated.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/BAKERY_001_annotated.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/成品",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/_work/BAKERY_001.31932.rendering.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/_work/BAKERY_001_blocks.json",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/_work",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/底图/OBS_Brot_001.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/底图/OBS_Brotvergleich_001.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/底图/MARKET_001_stall_night.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/底图",
+    "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m22.mp3.part",
+    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m22/timeline.json",
+    "语言学习/德语/AI对话数据/训练记录/语音/run_scene_voice_clean.py.bak-20261215-155739",
+    "思想思维心理哲学/日常记录总结/个人架构.md",
+    "语言学习/德语/AI对话数据/对话概览/概览模板.md",
     "语言学习/德语/AI对话数据/对话概览/2026-12-13_SESSION_003_BAKERY_001.md",
     "思想思维心理哲学/学习本身/学习情绪问题.md",
     "电脑、软件、系统/ps-tang.md",
     "思想思维心理哲学/个人与社会的关系/诺贝尔奖预期管理.md",
-    "思想思维心理哲学/日常记录总结/个人架构.md",
     "语言学习/德语/公共知识语法/副词.md",
     "语言学习/德语/单词/生词/26-8.md",
-    "语言学习/德语/AI对话数据/观察者模式/README.md.bak-20261215-015815",
-    "语言学习/德语/AI对话数据/00_输出规范.md.bak-20261215-015815",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/BAKERY_001_annotated.png.bak-20261215-015707",
     "语言学习/德语/公共知识语法/介词.md",
     "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/MP 关系从句.md",
     "file:E:/AI workpace/认知天性/认知天性.md",
     "语言学习/德语/公共知识语法/从句.md",
-    "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m25.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m25.mp3.part",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m25/report.json",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m25/combined.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m25/_gap.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m25/cache/18e3004b0b779dfa.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m25/cache/2f49bd0694cc93e8.mp3",
     "电脑、软件、系统/创业项目/电商/未命名.md",
     "电脑、软件、系统/创业项目/电商/生图提示词.md",
     "电脑、软件、系统/创业项目/电商/淘宝详情页工作流程.md",
     "语言学习/德语/AI对话数据/对话概览/2026-12-11_SESSION_002_MARKET_001.md",
-    "语言学习/德语/AI对话数据/观察者模式/_check_right.png",
-    "语言学习/德语/AI对话数据/观察者模式/OBS_Brotvergleich_001.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/OBS_Brotvergleich_001_grid.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/OBS_Brotvergleich_001_raw.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/OBS_Brotvergleich_001.png",
     "语言学习/德语/AI对话数据/对话概览/2026-12-12_SESSION_002_BAKERY_001.md",
     "思想思维心理哲学/阅读/《认知天性》/DW_EB_认知天性.md",
-    "assets/Gemini_Generated_Image_e3rhrme3rhrme3rh.jpeg",
-    "assets/Gemini_Generated_Image_ojavztojavztojav.jpeg",
     "语言学习/德语/AI学习记录/2026-12-14 训练摘要.md",
     "语言学习/德语/AI对话数据/训练记录/2026-12-13_SESSION_003_BAKERY_001.md",
-    "语言学习/德语/AI对话数据/对话概览/概览模板.md",
     "语言学习/德语/学习记录日记-技巧/德语学习规划.md",
     "电脑、软件、系统/obsidian plugin/obsidian样式技巧.md",
     "语言学习/德语/⭐必背所有知识点整理考察整理.md",
     "语言学习/德语/AI学习记录/2026-12-13 训练摘要.md",
-    "语言学习/德语/AI对话数据/场景数据库/已训练场景/BAKERY_001_面包店柜台.md",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_try_c.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_try_b.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_try_a.png"
+    "语言学习/德语/AI对话数据/场景数据库/已训练场景/BAKERY_001_面包店柜台.md"
   ]
 }

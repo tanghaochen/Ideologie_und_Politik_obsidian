@@ -1,0 +1,44 @@
+{
+  "schema": "scene_voice.timeline.v1",
+  "clock": "milliseconds from start of the combined mp3",
+  "gap_ms": 500,
+  "duration_ms": 22908,
+  "cues": [
+    {
+      "index": 1,
+      "speaker": "Du",
+      "voice": "multi_male_qingcang_v3_uranus_bigtts",
+      "text": "Wie sind Ihre Öffnungszeiten?",
+      "start_ms": 0,
+      "end_ms": 2064,
+      "duration_ms": 2064
+    },
+    {
+      "index": 2,
+      "speaker": "Frau Krämer",
+      "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+      "text": "Montag bis Freitag von sechs bis achtzehn Uhr, samstags von sechs bis dreizehn Uhr. Sonntags haben wir geschlossen, weil wir auch mal ausschlafen wollen.",
+      "start_ms": 2564,
+      "end_ms": 11420,
+      "duration_ms": 8856
+    },
+    {
+      "index": 3,
+      "speaker": "Frau Krämer",
+      "voice": "multi_female_zhixingnv_v3_uranus_bigtts",
+      "text": "Aber das Dinkelbrot ist gleich weg. Wenn Sie es möchten, sagen Sie es jetzt.",
+      "start_ms": 11920,
+      "end_ms": 16768,
+      "duration_ms": 4848
+    },
+    {
+      "index": 4,
+      "speaker": "Herr Kessler",
+      "voice": "multi_male_taocheng_v3_uranus_bigtts",
+      "text": "Entschuldigen Sie, ich muss gleich zur Arbeit. Nehmen Sie doch einfach das Roggenbrot, das ist kräftiger.",
+      "start_ms": 17268,
+      "end_ms": 22908,
+      "duration_ms": 5640
+    }
+  ]
+}
