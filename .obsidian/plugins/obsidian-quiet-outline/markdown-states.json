@@ -21157,7 +21157,7 @@
         "ch": 45
       }
     },
-    "scroll": 0
+    "scroll": 4.279046198550342
   },
   "file:C:/Users/17741/AppData/Roaming/CherryStudio/Data/Agents/system/2026-12-11/fd2bbc76-c5c7-4eb3-8621-f2b040b7a47a/德语沉浸式训练-角色提示词/07-Agent 08 · Visual Director.md": {
     "cursor": {
@@ -21281,14 +21281,14 @@
   "语言学习/德语/AI对话数据/对话概览/2026-12-13_SESSION_003_BAKERY_001.md": {
     "cursor": {
       "from": {
-        "line": 31,
-        "ch": 84
+        "line": 74,
+        "ch": 27
       },
       "to": {
-        "line": 31,
-        "ch": 84
+        "line": 74,
+        "ch": 27
       }
     },
-    "scroll": 148.46687341377682
+    "scroll": 54.73645049819777
   }
 }

@@ -18,7 +18,7 @@
   "link.altclick-behavior": null,
   "link.handle-hosted": true,
   "link.handle-direct-url": true,
-  "link.hosted-prefer": "browser",
+  "link.hosted-prefer": "iframe",
   "note.template.timestamp": "\n- {{TIMESTAMP}} ",
   "note.template.timestamp-offset": -2.11,
   "note.template.timestamp-embed": "\n- !{{CLIP}} ",
