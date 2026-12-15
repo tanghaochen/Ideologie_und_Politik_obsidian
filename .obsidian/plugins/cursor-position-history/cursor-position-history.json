@@ -11,11 +11,11 @@
     "cursor": {
       "from": {
         "ch": 0,
-        "line": 51
+        "line": 55
       },
       "to": {
         "ch": 0,
-        "line": 51
+        "line": 55
       }
     }
   },
@@ -1801,21 +1801,21 @@
   },
   "电脑、软件、系统/ps-tang.md": {
     "scrollState": {
-      "top": 8590.7998046875,
+      "top": 4994.39990234375,
       "left": 0,
-      "clientHeight": 1522,
-      "clientWidth": 2083,
-      "height": 1522,
-      "width": 2095
+      "clientHeight": 1474,
+      "clientWidth": 2105,
+      "height": 1474,
+      "width": 2117
     },
     "cursor": {
       "from": {
-        "ch": 18,
-        "line": 266
+        "ch": 67,
+        "line": 182
       },
       "to": {
-        "ch": 18,
-        "line": 266
+        "ch": 67,
+        "line": 182
       }
     }
   },
@@ -2721,21 +2721,21 @@
   },
   "思想思维心理哲学/个人与社会的关系/诺贝尔奖预期管理.md": {
     "scrollState": {
-      "top": 0,
+      "top": 1848,
       "left": 0,
-      "clientHeight": 1516,
-      "clientWidth": 1818,
-      "height": 1516,
-      "width": 1830
+      "clientHeight": 1522,
+      "clientWidth": 2105,
+      "height": 1522,
+      "width": 2117
     },
     "cursor": {
       "from": {
-        "ch": 208,
-        "line": 184
+        "ch": 33,
+        "line": 54
       },
       "to": {
-        "ch": 208,
-        "line": 184
+        "ch": 33,
+        "line": 54
       }
     }
   },
@@ -4021,21 +4021,21 @@
   },
   "思想思维心理哲学/日常记录总结/个人架构.md": {
     "scrollState": {
-      "top": 5356.80029296875,
+      "top": 1717.2000732421875,
       "left": 0,
       "clientHeight": 1522,
-      "clientWidth": 2083,
+      "clientWidth": 2105,
       "height": 1522,
-      "width": 2095
+      "width": 2117
     },
     "cursor": {
       "from": {
-        "ch": 61,
-        "line": 182
+        "ch": 5,
+        "line": 70
       },
       "to": {
-        "ch": 61,
-        "line": 182
+        "ch": 5,
+        "line": 70
       }
     }
   },
@@ -6536,6 +6536,46 @@
       "to": {
         "ch": 54,
         "line": 2062
+      }
+    }
+  },
+  "思想思维心理哲学/学习本身/学习情绪问题.md": {
+    "scrollState": {
+      "top": 1093.2000732421875,
+      "left": 0,
+      "clientHeight": 1522,
+      "clientWidth": 2105,
+      "height": 1522,
+      "width": 2117
+    },
+    "cursor": {
+      "from": {
+        "ch": 143,
+        "line": 57
+      },
+      "to": {
+        "ch": 143,
+        "line": 57
+      }
+    }
+  },
+  "语言学习/德语/AI对话数据/对话概览/2026-12-13_SESSION_003_BAKERY_001.md": {
+    "scrollState": {
+      "top": 1513.2000732421875,
+      "left": 0,
+      "clientHeight": 1522,
+      "clientWidth": 2105,
+      "height": 1522,
+      "width": 2117
+    },
+    "cursor": {
+      "from": {
+        "ch": 93,
+        "line": 16
+      },
+      "to": {
+        "ch": 93,
+        "line": 16
       }
     }
   }

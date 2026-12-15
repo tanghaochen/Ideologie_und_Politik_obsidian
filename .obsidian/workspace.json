@@ -4,41 +4,40 @@
     "type": "split",
     "children": [
       {
-        "id": "60cac9e615f2a8a6",
+        "id": "7b09243c5e9eab46",
         "type": "tabs",
         "children": [
           {
-            "id": "260c996123a2d540",
+            "id": "7d007b4b6a467e0f",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "语言学习/德语/公共知识语法/副词.md",
+                "file": "语言学习/德语/AI对话数据/对话概览/2026-12-13_SESSION_003_BAKERY_001.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": false
               },
               "icon": "lucide-file",
-              "title": "副词"
+              "title": "2026-12-13_SESSION_003_BAKERY_001"
             }
           },
           {
-            "id": "417123b682e0cc1f",
+            "id": "a08f3c7c762a8bc3",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "语言学习/德语/单词/生词/26-8.md",
+                "file": "思想思维心理哲学/日常记录总结/个人架构.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": false
               },
               "icon": "lucide-file",
-              "title": "26-8"
+              "title": "个人架构"
             }
           }
-        ],
-        "currentTab": 1
+        ]
       }
     ],
     "direction": "vertical"
@@ -70,7 +69,7 @@
             "state": {
               "type": "search",
               "state": {
-                "query": "",
+                "query": "微习惯",
                 "matchingCase": true,
                 "explainSearch": false,
                 "collapseAll": false,
@@ -102,7 +101,7 @@
             }
           }
         ],
-        "currentTab": 3
+        "currentTab": 1
       }
     ],
     "direction": "horizontal",
@@ -307,14 +306,21 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "417123b682e0cc1f",
+  "active": "7d007b4b6a467e0f",
   "lastOpenFiles": [
+    "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m22.mp3",
+    "语言学习/德语/AI对话数据/对话概览/2026-12-13_SESSION_003_BAKERY_001.md",
+    "思想思维心理哲学/学习本身/学习情绪问题.md",
+    "电脑、软件、系统/ps-tang.md",
+    "思想思维心理哲学/个人与社会的关系/诺贝尔奖预期管理.md",
+    "思想思维心理哲学/日常记录总结/个人架构.md",
+    "语言学习/德语/公共知识语法/副词.md",
+    "语言学习/德语/单词/生词/26-8.md",
     "语言学习/德语/AI对话数据/观察者模式/README.md.bak-20261215-015815",
     "语言学习/德语/AI对话数据/00_输出规范.md.bak-20261215-015815",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/BAKERY_001_annotated.png.bak-20261215-015707",
     "语言学习/德语/公共知识语法/介词.md",
     "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/MP 关系从句.md",
-    "语言学习/德语/公共知识语法/副词.md",
     "file:E:/AI workpace/认知天性/认知天性.md",
     "语言学习/德语/公共知识语法/从句.md",
     "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m25.mp3",
@@ -324,7 +330,6 @@
     "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m25/_gap.mp3",
     "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m25/cache/18e3004b0b779dfa.mp3",
     "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m25/cache/2f49bd0694cc93e8.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/out_s01-m25/cache/978d4251a27bd731.mp3",
     "电脑、软件、系统/创业项目/电商/未命名.md",
     "电脑、软件、系统/创业项目/电商/生图提示词.md",
     "电脑、软件、系统/创业项目/电商/淘宝详情页工作流程.md",
@@ -346,14 +351,8 @@
     "语言学习/德语/⭐必背所有知识点整理考察整理.md",
     "语言学习/德语/AI学习记录/2026-12-13 训练摘要.md",
     "语言学习/德语/AI对话数据/场景数据库/已训练场景/BAKERY_001_面包店柜台.md",
-    "语言学习/德语/AI对话数据/角色数据库/Jonas.md",
-    "语言学习/德语/AI对话数据/角色数据库/Herr_Kessler.md",
-    "语言学习/德语/AI对话数据/角色数据库/Frau_Krämer.md",
-    "语言学习/德语/AI对话数据/语法错题/语法错误/2026-12-12_BAKERY_001_错题合集.md",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/_try_c.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/_try_b.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_try_a.png",
-    "语言学习/德语/单词/生词/26-9.md",
-    "语言学习/德语/AI对话数据/角色数据库/长期人物/CLAUDIA_001_Claudia.md"
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/_try_a.png"
   ]
 }
