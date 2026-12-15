@@ -9734,6 +9734,54 @@
   ],
   "logs": [
     {
+      "id": "log-mxp3c9vv-67e6a61dce0f",
+      "level": "info",
+      "message": "plugin loaded",
+      "at": "2026-12-15T19:24:53.131Z"
+    },
+    {
+      "id": "log-mxp3c9vf-e0cee0b63780",
+      "level": "info",
+      "message": "ws listening on ws://[::1]:27123",
+      "at": "2026-12-15T19:24:53.115Z"
+    },
+    {
+      "id": "log-mxp3a1kg-c0e42deb7085",
+      "level": "info",
+      "message": "plugin loaded",
+      "at": "2026-12-15T19:23:09.040Z"
+    },
+    {
+      "id": "log-mxp3a1jw-4933db1b4c0c",
+      "level": "info",
+      "message": "ws listening on ws://[::1]:27123",
+      "at": "2026-12-15T19:23:09.020Z"
+    },
+    {
+      "id": "log-mxp31m6m-34ee1b7c129c",
+      "level": "info",
+      "message": "plugin loaded",
+      "at": "2026-12-15T19:16:35.854Z"
+    },
+    {
+      "id": "log-mxp31m5v-fb85072613c8",
+      "level": "info",
+      "message": "ws listening on ws://[::1]:27123",
+      "at": "2026-12-15T19:16:35.827Z"
+    },
+    {
+      "id": "log-mxp20fbb-841e2fccb8d4",
+      "level": "info",
+      "message": "plugin loaded",
+      "at": "2026-12-15T18:47:40.679Z"
+    },
+    {
+      "id": "log-mxp20fam-d26ca501fef7",
+      "level": "info",
+      "message": "ws listening on ws://[::1]:27123",
+      "at": "2026-12-15T18:47:40.654Z"
+    },
+    {
       "id": "log-mxonmebg-d23be53760b4",
       "level": "info",
       "message": "plugin loaded",
@@ -10284,54 +10332,6 @@
       "level": "info",
       "message": "ingested packet ostracon-mvi9zmqr-nhwbuy",
       "at": "2026-10-21T15:32:15.564Z"
-    },
-    {
-      "id": "log-mvgvrxqo-d40a0aa48c81",
-      "level": "warn",
-      "message": "rejected additional MarginNote connection",
-      "at": "2026-10-20T16:11:32.880Z"
-    },
-    {
-      "id": "log-mvgvmz4l-78c2ef5485cb",
-      "level": "warn",
-      "message": "rejected additional MarginNote connection",
-      "at": "2026-10-20T16:07:41.397Z"
-    },
-    {
-      "id": "log-mvgu28vv-b6d175b41854",
-      "level": "info",
-      "message": "plugin loaded",
-      "at": "2026-10-20T15:23:34.651Z"
-    },
-    {
-      "id": "log-mvgu28v9-a8593b73351f",
-      "level": "info",
-      "message": "ws listening on ws://[::1]:27123",
-      "at": "2026-10-20T15:23:34.629Z"
-    },
-    {
-      "id": "log-mvg92r3y-450cd6b35a50",
-      "level": "info",
-      "message": "device approved: mn-client-mvfe444u-o8kr4z",
-      "at": "2026-10-20T05:36:06.334Z"
-    },
-    {
-      "id": "log-mvg6csud-f9f5a5a254b6",
-      "level": "warn",
-      "message": "rejected additional MarginNote connection",
-      "at": "2026-10-20T04:19:56.293Z"
-    },
-    {
-      "id": "log-mvg6cr93-20961feaf3b9",
-      "level": "warn",
-      "message": "rejected additional MarginNote connection",
-      "at": "2026-10-20T04:19:54.231Z"
-    },
-    {
-      "id": "log-mvfi0hh2-a38362279fa5",
-      "level": "warn",
-      "message": "rejected additional MarginNote connection",
-      "at": "2026-10-19T16:58:30.902Z"
     }
   ]
 }

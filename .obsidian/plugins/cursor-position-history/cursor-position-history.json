@@ -6264,18 +6264,18 @@
       "top": 240,
       "left": 0,
       "clientHeight": 1522,
-      "clientWidth": 2105,
+      "clientWidth": 2042,
       "height": 1522,
-      "width": 2117
+      "width": 2054
     },
     "cursor": {
       "from": {
-        "ch": 0,
-        "line": 6
+        "ch": 4,
+        "line": 8
       },
       "to": {
-        "ch": 0,
-        "line": 6
+        "ch": 4,
+        "line": 8
       }
     }
   },
@@ -6561,21 +6561,21 @@
   },
   "语言学习/德语/AI对话数据/对话概览/2026-12-13_SESSION_003_BAKERY_001.md": {
     "scrollState": {
-      "top": 2978.400146484375,
+      "top": 3376.800048828125,
       "left": 0,
-      "clientHeight": 1434,
+      "clientHeight": 1522,
       "clientWidth": 2042,
-      "height": 1434,
+      "height": 1522,
       "width": 2054
     },
     "cursor": {
       "from": {
-        "ch": 34,
-        "line": 63
+        "ch": 41,
+        "line": 74
       },
       "to": {
-        "ch": 34,
-        "line": 63
+        "ch": 41,
+        "line": 74
       }
     }
   }

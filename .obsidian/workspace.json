@@ -52,7 +52,8 @@
               "title": "个人架构"
             }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -327,13 +328,15 @@
       "daily-notes:打开/创建今天的日记": false,
       "obsidian-excalidraw-plugin:新建绘图文件": false,
       "realclaudian:Open Claudian": false,
-      "tech-tree-companion:科技树模板中心": false
+      "tech-tree-companion:科技树模板中心": false,
+      "periodic-notes:Open today": false
     }
   },
-  "active": "7d007b4b6a467e0f",
+  "active": "f3636aea16cecbd7",
   "lastOpenFiles": [
-    "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m24.mp3",
+    "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m25.mp3",
     "语言学习/德语/AI对话数据/对话概览/2026-12-13_SESSION_003_BAKERY_001.md",
+    "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m24.mp3",
     "语言学习/德语/AI对话数据/对话概览/概览模板.md",
     "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m23.mp3",
     "语言学习/德语/AI对话数据/对话概览/2026-12-13_SESSION_003_BAKERY_001.md.bak-20261215-160652",

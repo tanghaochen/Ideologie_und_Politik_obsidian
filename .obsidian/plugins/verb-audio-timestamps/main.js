@@ -10,6 +10,15 @@
  */
 
 const { Plugin, Notice, MarkdownView } = require("obsidian");
+const fs = require("fs");
+const os = require("os");
+const nodePath = require("path");
+const DEBUG = true;
+const DEBUG_FILE = nodePath.join(os.tmpdir(), "verb-audio-timestamps-debug.log");
+function debug(msg) {
+  if (!DEBUG) return;
+  try { fs.appendFileSync(DEBUG_FILE, `${new Date().toISOString()} ${msg}\n`, "utf8"); } catch (_) {}
+}
 
 const OVERVIEW_DIR = "语言学习/德语/AI对话数据/对话概览/";
 
@@ -100,9 +109,22 @@ module.exports = class VerbAudioTimestampsPlugin extends Plugin {
     // window 捕获阶段：早于 Obsidian / Media Extended 的普通链接跳转。
     window.addEventListener("click", this.onWindowClick, true);
     this.register(() => window.removeEventListener("click", this.onWindowClick, true));
+    debug("plugin loaded");
   }
 
   handleClick(evt) {
+    try {
+      const t = evt && evt.target;
+      const view0 = this.app && this.app.workspace && this.app.workspace.getActiveViewOfType(MarkdownView);
+      const chain = [];
+      let n = t;
+      for (let i = 0; i < 10 && n && n.nodeType === 1; i++) {
+        const at = ["data-href", "href", "src", "data-src", "data-type", "data-path"].map((k) => `${k}=${n.getAttribute && n.getAttribute(k)}`).join(",");
+        chain.push(`${n.tagName}.${String(n.className || "").slice(0, 90)}[${at}]`);
+        n = n.parentElement;
+      }
+      debug(`RAWCLICK type=${evt && evt.type} button=${evt && evt.button} target=${t && t.tagName}.${t && String(t.className || "").slice(0,160)} active=${view0 && view0.file && view0.file.path} html=${t && t.outerHTML ? String(t.outerHTML).slice(0,520) : String(t)} CHAIN=${chain.join(" << ")}`);
+    } catch (err) { debug("rawclick log error " + err); }
     if (!evt || evt.button !== 0) return;
     // Ctrl/Cmd/Shift/Alt+点击保持 Obsidian 原有的新标签等行为。
     if (evt.metaKey || evt.ctrlKey || evt.shiftKey || evt.altKey) return;
@@ -121,6 +143,11 @@ module.exports = class VerbAudioTimestampsPlugin extends Plugin {
     if (!filePath.startsWith(OVERVIEW_DIR)) return;
     if (!view.containerEl.contains(link)) return;
 
+    try {
+      const all = Array.from(view.containerEl.querySelectorAll("audio"));
+      const hs = Array.from(view.containerEl.querySelectorAll(HEADING_SELECTOR)).filter(isRoundHeading);
+      debug(`MATCH href=${href} parsed=${JSON.stringify(parsed)} link=${link.outerHTML.slice(0,300)} audios=${all.length}:${all.map((a) => `${audioFileName(a)}|paused=${a.paused}|ct=${a.currentTime}|rs=${a.readyState}`).join(" ; ")} headings=${hs.length}:${hs.map((h)=>`${h.tagName}.${h.className}|${(h.textContent||"").trim().slice(0,20)}`).join(" ; ")}`);
+    } catch (err) { debug("match log error " + err); }
     // 只有命中“德语概览 + mp3#t=时间”的普通点击才接管。
     evt.preventDefault();
     evt.stopImmediatePropagation();
@@ -128,9 +155,11 @@ module.exports = class VerbAudioTimestampsPlugin extends Plugin {
 
     const audio = this.findRoundPlayer(view.containerEl, link, parsed.fileName);
     if (!audio) {
+      debug("NOT FOUND player for " + parsed.fileName);
       new Notice("这一轮上方没有找到对应的播放器");
       return;
     }
+    debug(`FOUND player src=${audio.getAttribute("src")} currentSrc=${audio.currentSrc} dur=${audio.duration}`);
 
     // 同一视图里若别的轮次还在响，先停掉，避免重叠。
     for (const other of view.containerEl.querySelectorAll("audio")) {
@@ -146,18 +175,22 @@ module.exports = class VerbAudioTimestampsPlugin extends Plugin {
 
     try {
       audio.currentTime = position;
+      debug(`SEEK to=${position} currentTime=${audio.currentTime}`);
     } catch (_) {
       // 元数据尚未就绪时设置 currentTime 可能抛错；仍尝试立即播放。
+      debug(`SEEK THREW ${_}`);
     }
 
     try {
       const playPromise = audio.play();
       if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch((err) => {
+        playPromise.then(() => debug(`PLAYING currentTime=${audio.currentTime} paused=${audio.paused}`)).catch((err) => {
+          debug(`PLAY REJECTED ${err && err.name}:${err && err.message}`);
           new Notice(`音频播放失败：${(err && err.message) || err}`);
         });
-      }
+      } else { debug("PLAY returned " + playPromise); }
     } catch (err) {
+      debug(`PLAY THREW ${err && err.message}`);
       new Notice(`音频播放失败：${(err && err.message) || err}`);
     }
   }
