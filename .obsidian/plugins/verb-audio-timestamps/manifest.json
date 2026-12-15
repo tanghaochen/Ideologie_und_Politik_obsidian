@@ -1,0 +1,9 @@
+{
+  "id": "verb-audio-timestamps",
+  "name": "德语概览 · 语音时间戳",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "在德语概览笔记中点击 [[音频.mp3#t=…]]，直接跳转并播放同一轮上方的播放器。",
+  "author": "local",
+  "isDesktopOnly": true
+}
