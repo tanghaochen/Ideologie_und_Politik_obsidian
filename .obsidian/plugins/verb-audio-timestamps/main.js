@@ -4,21 +4,14 @@
  * 德语概览 · 语音时间戳（本地小插件）
  *
  * 唯一职责：在德语概览笔记里，把普通链接 [[sXX-mYY.mp3#t=…]]
- * 变成“本轮上方原生音频播放器”的定位并播放按钮。
+ * 变成“本轮上方音频播放器”的定位并播放按钮。
  * - 不打开标签页，不换页面，不替换播放器，不改笔记内容，不注册快捷键。
  * - 不在此范围内的笔记/链接完全不拦截，交给 Obsidian 原样处理。
+ * - 支持阅读视图的 <a class="internal-link"> 与实时预览（Live Preview）里
+ *   Obsidian 渲染的 .cm-hmd-internal-link > .cm-underline（无 href 属性）。
  */
 
 const { Plugin, Notice, MarkdownView } = require("obsidian");
-const fs = require("fs");
-const os = require("os");
-const nodePath = require("path");
-const DEBUG = true;
-const DEBUG_FILE = nodePath.join(os.tmpdir(), "verb-audio-timestamps-debug.log");
-function debug(msg) {
-  if (!DEBUG) return;
-  try { fs.appendFileSync(DEBUG_FILE, `${new Date().toISOString()} ${msg}\n`, "utf8"); } catch (_) {}
-}
 
 const OVERVIEW_DIR = "语言学习/德语/AI对话数据/对话概览/";
 
@@ -69,18 +62,24 @@ function fileNameFromUrl(source) {
   return /\.mp3$/i.test(name) ? name : "";
 }
 
-function audioFileName(audio) {
+/** 音频文件名：优先播放器自身的 src，取不到再看宿主容器上的原始路径。 */
+function audioFileName(audio, host) {
   const direct = [audio.currentSrc, audio.getAttribute("src"), audio.src];
   for (const source of direct) {
     const name = fileNameFromUrl(source);
     if (name) return name;
   }
-  // 个别渲染方式把原始路径放在 embed 容器上，作为兜底。
+  const candidates = [];
+  if (host && host.getAttribute) candidates.push(host);
   const embed = audio.closest ? audio.closest(".internal-embed, .media-embed, .audio-embed") : null;
-  if (embed) {
-    const attrs = ["src", "data-src", "data-href"];
-    for (const attr of attrs) {
-      const name = fileNameFromUrl(embed.getAttribute(attr));
+  if (embed) candidates.push(embed);
+  if (host && host.closest) {
+    const owner = host.closest(".internal-embed, .media-embed, .audio-embed, .mx-audio-view");
+    if (owner) candidates.push(owner);
+  }
+  for (const node of candidates) {
+    for (const attr of ["src", "data-src", "data-href"]) {
+      const name = fileNameFromUrl(node.getAttribute(attr));
       if (name) return name;
     }
   }
@@ -92,6 +91,10 @@ function isBefore(a, b) {
   return Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
 }
 
+function normalizeText(value) {
+  return String(value || "").replace(/\s+/g, " ").trim();
+}
+
 const HEADING_SELECTOR = [
   "h1", "h2", "h3", "h4", "h5", "h6",
   ".el-h1", ".el-h2", ".el-h3", ".el-h4", ".el-h5", ".el-h6",
@@ -99,8 +102,7 @@ const HEADING_SELECTOR = [
 ].join(",");
 
 function isRoundHeading(element) {
-  const text = (element.textContent || "").replace(/\s+/g, " ").trim();
-  return /^第\s*[0-9一二三四五六七八九十百零〇两]+\s*轮/.test(text);
+  return /^第\s*[0-9一二三四五六七八九十百零〇两]+\s*轮/.test(normalizeText(element.textContent));
 }
 
 module.exports = class VerbAudioTimestampsPlugin extends Plugin {
@@ -109,62 +111,94 @@ module.exports = class VerbAudioTimestampsPlugin extends Plugin {
     // window 捕获阶段：早于 Obsidian / Media Extended 的普通链接跳转。
     window.addEventListener("click", this.onWindowClick, true);
     this.register(() => window.removeEventListener("click", this.onWindowClick, true));
-    debug("plugin loaded");
+  }
+
+  /**
+   * 把一次普通点击解析成“时间戳链接”。
+   * 1) 阅读视图：<a class="internal-link" data-href="…">，直接读 href。
+   * 2) Live Preview：Obsidian 把 [[…|别名]] 渲染为
+   *    .cm-hmd-internal-link > span.cm-underline，没有 href。
+   *    用 CodeMirror 的 posAtDOM 得到点击所在的源码行号，再从 metadataCache
+   *    取该行真实链接（link 字段才是 sXX-mYY.mp3#t=…）。
+   * 返回 { element: 用于比较文档顺序的节点, href } 或 null。
+   */
+  resolveTimestampClick(target, view) {
+    // —— 阅读视图 / 已渲染的普通内部链接 ——
+    const anchor = target.closest("a.internal-link, .internal-link");
+    if (anchor) {
+      if (anchor.closest(".cm-content") || !view.containerEl.contains(anchor)) return null;
+      return {
+        element: anchor,
+        href: anchor.getAttribute("data-href") || anchor.getAttribute("href"),
+      };
+    }
+
+    // —— Live Preview 实时预览里的未展开内部链接 ——
+    const wrap = target.closest(".cm-hmd-internal-link");
+    if (!wrap || !view.containerEl.contains(wrap) || !view.file) return null;
+
+    const cm = view.editor && view.editor.cm;
+    if (!cm || typeof cm.posAtDOM !== "function" || !cm.state || !cm.state.doc) return null;
+
+    let pos;
+    try {
+      pos = cm.posAtDOM(target, 0);
+    } catch (_) {
+      return null;
+    }
+    const sourceLine = cm.state.doc.lineAt(pos);
+    const zeroBasedLine = sourceLine.number - 1;
+
+    const cache = this.app.metadataCache.getFileCache(view.file);
+    const links = (cache && cache.links) || [];
+    const onLine = links.filter((l) => (
+      l && l.position && l.position.start && l.position.start.line === zeroBasedLine
+    ));
+    let candidates = onLine.filter((l) => parseTimestampHref(l.link));
+
+    // 极少数情况同一源码行有多个时间戳链接：按可见别名文字匹配点击的那一个。
+    if (candidates.length > 1) {
+      const clickedText = normalizeText(target.textContent);
+      const byText = candidates.filter((l) => normalizeText(l.displayText) === clickedText);
+      if (byText.length === 1) candidates = byText;
+    }
+    if (candidates.length !== 1) return null;
+    return { element: wrap, href: candidates[0].link };
   }
 
   handleClick(evt) {
-    try {
-      const t = evt && evt.target;
-      const view0 = this.app && this.app.workspace && this.app.workspace.getActiveViewOfType(MarkdownView);
-      const chain = [];
-      let n = t;
-      for (let i = 0; i < 10 && n && n.nodeType === 1; i++) {
-        const at = ["data-href", "href", "src", "data-src", "data-type", "data-path"].map((k) => `${k}=${n.getAttribute && n.getAttribute(k)}`).join(",");
-        chain.push(`${n.tagName}.${String(n.className || "").slice(0, 90)}[${at}]`);
-        n = n.parentElement;
-      }
-      debug(`RAWCLICK type=${evt && evt.type} button=${evt && evt.button} target=${t && t.tagName}.${t && String(t.className || "").slice(0,160)} active=${view0 && view0.file && view0.file.path} html=${t && t.outerHTML ? String(t.outerHTML).slice(0,520) : String(t)} CHAIN=${chain.join(" << ")}`);
-    } catch (err) { debug("rawclick log error " + err); }
     if (!evt || evt.button !== 0) return;
     // Ctrl/Cmd/Shift/Alt+点击保持 Obsidian 原有的新标签等行为。
     if (evt.metaKey || evt.ctrlKey || evt.shiftKey || evt.altKey) return;
     const target = evt.target;
     if (!target || typeof target.closest !== "function") return;
-    const link = target.closest("a.internal-link, .internal-link");
-    if (!link) return;
-
-    const href = link.getAttribute("data-href") || link.getAttribute("href");
-    const parsed = parseTimestampHref(href);
-    if (!parsed) return;
 
     const view = this.app.workspace.getActiveViewOfType(MarkdownView);
     if (!view || !view.file) return;
     const filePath = view.file.path.replace(/\\/g, "/");
     if (!filePath.startsWith(OVERVIEW_DIR)) return;
-    if (!view.containerEl.contains(link)) return;
 
-    try {
-      const all = Array.from(view.containerEl.querySelectorAll("audio"));
-      const hs = Array.from(view.containerEl.querySelectorAll(HEADING_SELECTOR)).filter(isRoundHeading);
-      debug(`MATCH href=${href} parsed=${JSON.stringify(parsed)} link=${link.outerHTML.slice(0,300)} audios=${all.length}:${all.map((a) => `${audioFileName(a)}|paused=${a.paused}|ct=${a.currentTime}|rs=${a.readyState}`).join(" ; ")} headings=${hs.length}:${hs.map((h)=>`${h.tagName}.${h.className}|${(h.textContent||"").trim().slice(0,20)}`).join(" ; ")}`);
-    } catch (err) { debug("match log error " + err); }
+    const resolved = this.resolveTimestampClick(target, view);
+    if (!resolved) return;
+    const parsed = parseTimestampHref(resolved.href);
+    if (!parsed) return;
+
     // 只有命中“德语概览 + mp3#t=时间”的普通点击才接管。
     evt.preventDefault();
     evt.stopImmediatePropagation();
     evt.stopPropagation();
 
-    const audio = this.findRoundPlayer(view.containerEl, link, parsed.fileName);
+    const records = this.collectPlayers(view.containerEl);
+    const audio = this.findRoundPlayer(view.containerEl, resolved.element, parsed.fileName, records);
     if (!audio) {
-      debug("NOT FOUND player for " + parsed.fileName);
       new Notice("这一轮上方没有找到对应的播放器");
       return;
     }
-    debug(`FOUND player src=${audio.getAttribute("src")} currentSrc=${audio.currentSrc} dur=${audio.duration}`);
 
     // 同一视图里若别的轮次还在响，先停掉，避免重叠。
-    for (const other of view.containerEl.querySelectorAll("audio")) {
-      if (other !== audio && !other.paused) {
-        try { other.pause(); } catch (_) { /* 忽略单个播放器的异常 */ }
+    for (const record of records) {
+      if (record.audio !== audio && !record.audio.paused) {
+        try { record.audio.pause(); } catch (_) { /* 忽略单个播放器的异常 */ }
       }
     }
 
@@ -175,47 +209,71 @@ module.exports = class VerbAudioTimestampsPlugin extends Plugin {
 
     try {
       audio.currentTime = position;
-      debug(`SEEK to=${position} currentTime=${audio.currentTime}`);
     } catch (_) {
       // 元数据尚未就绪时设置 currentTime 可能抛错；仍尝试立即播放。
-      debug(`SEEK THREW ${_}`);
     }
 
     try {
       const playPromise = audio.play();
       if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.then(() => debug(`PLAYING currentTime=${audio.currentTime} paused=${audio.paused}`)).catch((err) => {
-          debug(`PLAY REJECTED ${err && err.name}:${err && err.message}`);
+        playPromise.catch((err) => {
           new Notice(`音频播放失败：${(err && err.message) || err}`);
         });
-      } else { debug("PLAY returned " + playPromise); }
+      }
     } catch (err) {
-      debug(`PLAY THREW ${err && err.message}`);
       new Notice(`音频播放失败：${(err && err.message) || err}`);
     }
   }
 
   /**
-   * 找到本轮（最近的“第 N 轮”标题之后、点击位置之前）的原生 <audio>。
+   * 收集视图里的全部 <audio>。默认主题的播放器在普通 DOM，
+   * Media Extended 等播放器把 <audio> 放进 shadow root，这里一并展开。
+   * host 是位于主文档里的节点，用来判断它属于哪一轮。
+   */
+  collectPlayers(container) {
+    const found = [];
+    const seen = new Set();
+    const add = (audio, host) => {
+      if (audio && !seen.has(audio)) {
+        seen.add(audio);
+        found.push({ audio, host: host || audio });
+      }
+    };
+    for (const audio of container.querySelectorAll("audio")) add(audio, audio);
+    const hosts = container.querySelectorAll(
+      ".mx-player-shadow-root, .mx-audio-view, .internal-embed, .media-embed, .audio-embed, [class*='audio-view'], [class*='player-shadow']"
+    );
+    for (const host of hosts) {
+      let root = null;
+      try { root = host.shadowRoot || null; } catch (_) { root = null; }
+      if (!root) continue;
+      for (const audio of root.querySelectorAll("audio")) add(audio, host);
+    }
+    return found;
+  }
+
+  /**
+   * 找到本轮（最近的“第 N 轮”标题之后、点击位置之前）的音频播放器。
    * 必须同名 mp3；找不到返回 null，绝不改用上一轮的播放器或跳转。
    */
-  findRoundPlayer(container, link, wantedFileName) {
-    const audios = Array.from(container.querySelectorAll("audio")).filter((a) => isBefore(a, link));
-    if (!audios.length) return null;
+  findRoundPlayer(container, anchor, wantedFileName, providedRecords) {
+    const records = providedRecords || this.collectPlayers(container);
+    const before = records.filter((r) => isBefore(r.host, anchor));
+    if (!before.length) return null;
 
     const headings = Array.from(container.querySelectorAll(HEADING_SELECTOR)).filter(isRoundHeading);
     let boundary = null;
     for (const heading of headings) {
-      if (isBefore(heading, link)) boundary = heading;
+      if (isBefore(heading, anchor)) boundary = heading;
       else break;
     }
 
     const wanted = wantedFileName.toLowerCase();
-    for (let i = audios.length - 1; i >= 0; i--) {
-      const audio = audios[i];
+    for (let i = before.length - 1; i >= 0; i--) {
+      const record = before[i];
       // 播放器必须在本轮标题之后；标题之前的属于上一轮。
-      if (boundary && !isBefore(boundary, audio)) continue;
-      if (audioFileName(audio).toLowerCase() === wanted) return audio;
+      if (boundary && !isBefore(boundary, record.host)) continue;
+      if (audioFileName(record.audio, record.host).toLowerCase() === wanted) return record.audio;
     }
     return null;
   }

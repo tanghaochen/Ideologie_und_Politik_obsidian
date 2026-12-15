@@ -6261,7 +6261,7 @@
   },
   "语言学习/德语/AI对话数据/对话概览/概览模板.md": {
     "scrollState": {
-      "top": 240,
+      "top": 0,
       "left": 0,
       "clientHeight": 1522,
       "clientWidth": 2042,
@@ -6561,21 +6561,21 @@
   },
   "语言学习/德语/AI对话数据/对话概览/2026-12-13_SESSION_003_BAKERY_001.md": {
     "scrollState": {
-      "top": 3376.800048828125,
+      "top": 3093.60009765625,
       "left": 0,
       "clientHeight": 1522,
-      "clientWidth": 2042,
+      "clientWidth": 2105,
       "height": 1522,
-      "width": 2054
+      "width": 2117
     },
     "cursor": {
       "from": {
-        "ch": 41,
-        "line": 74
+        "ch": 0,
+        "line": 67
       },
       "to": {
-        "ch": 41,
-        "line": 74
+        "ch": 0,
+        "line": 67
       }
     }
   }

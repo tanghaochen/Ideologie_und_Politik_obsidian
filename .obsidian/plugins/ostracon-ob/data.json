@@ -9734,6 +9734,78 @@
   ],
   "logs": [
     {
+      "id": "log-mxpc9k4k-6361db5227be",
+      "level": "info",
+      "message": "plugin loaded",
+      "at": "2026-12-15T23:34:42.980Z"
+    },
+    {
+      "id": "log-mxpc9k47-765ca12d8481",
+      "level": "info",
+      "message": "ws listening on ws://[::1]:27123",
+      "at": "2026-12-15T23:34:42.967Z"
+    },
+    {
+      "id": "log-mxpc6vj4-cee5cb8c0caf",
+      "level": "info",
+      "message": "plugin loaded",
+      "at": "2026-12-15T23:32:37.792Z"
+    },
+    {
+      "id": "log-mxpc6vis-7ad792d3a29a",
+      "level": "info",
+      "message": "ws listening on ws://[::1]:27123",
+      "at": "2026-12-15T23:32:37.780Z"
+    },
+    {
+      "id": "log-mxpc4vbk-2118c675e477",
+      "level": "info",
+      "message": "plugin loaded",
+      "at": "2026-12-15T23:31:04.208Z"
+    },
+    {
+      "id": "log-mxpc4vb8-d38865eb174e",
+      "level": "info",
+      "message": "ws listening on ws://[::1]:27123",
+      "at": "2026-12-15T23:31:04.196Z"
+    },
+    {
+      "id": "log-mxpc3kfu-3f94d4050b09",
+      "level": "info",
+      "message": "plugin loaded",
+      "at": "2026-12-15T23:30:03.450Z"
+    },
+    {
+      "id": "log-mxpc3kfi-e9fd49aaca92",
+      "level": "info",
+      "message": "ws listening on ws://[::1]:27123",
+      "at": "2026-12-15T23:30:03.438Z"
+    },
+    {
+      "id": "log-mxpc2gvx-cbea923ff7f1",
+      "level": "info",
+      "message": "plugin loaded",
+      "at": "2026-12-15T23:29:12.189Z"
+    },
+    {
+      "id": "log-mxpc2gvk-4f10ed362bdf",
+      "level": "info",
+      "message": "ws listening on ws://[::1]:27123",
+      "at": "2026-12-15T23:29:12.176Z"
+    },
+    {
+      "id": "log-mxpc17c6-626948aa4055",
+      "level": "info",
+      "message": "plugin loaded",
+      "at": "2026-12-15T23:28:13.158Z"
+    },
+    {
+      "id": "log-mxpc17bu-be6d869b24df",
+      "level": "info",
+      "message": "ws listening on ws://[::1]:27123",
+      "at": "2026-12-15T23:28:13.146Z"
+    },
+    {
       "id": "log-mxp3c9vv-67e6a61dce0f",
       "level": "info",
       "message": "plugin loaded",
@@ -10260,78 +10332,6 @@
       "level": "info",
       "message": "plugin loaded",
       "at": "2026-11-06T05:36:15.164Z"
-    },
-    {
-      "id": "log-mw4jkf8o-79dac8c523c7",
-      "level": "info",
-      "message": "ws listening on ws://[::1]:27123",
-      "at": "2026-11-06T05:36:15.144Z"
-    },
-    {
-      "id": "log-mw1qm0em-13ed1c352697",
-      "level": "info",
-      "message": "plugin loaded",
-      "at": "2026-11-04T06:30:08.014Z"
-    },
-    {
-      "id": "log-mw1qm0e8-f67fc05cba77",
-      "level": "info",
-      "message": "ws listening on ws://[::1]:27123",
-      "at": "2026-11-04T06:30:08.000Z"
-    },
-    {
-      "id": "log-mvrkhlix-1a7eb264d8b5",
-      "level": "info",
-      "message": "plugin loaded",
-      "at": "2026-10-28T03:41:02.649Z"
-    },
-    {
-      "id": "log-mvrkhli4-d325c92b08f4",
-      "level": "info",
-      "message": "ws listening on ws://[::1]:27123",
-      "at": "2026-10-28T03:41:02.620Z"
-    },
-    {
-      "id": "log-mvqntdb0-674c085dcf39",
-      "level": "info",
-      "message": "plugin loaded",
-      "at": "2026-10-27T12:26:24.540Z"
-    },
-    {
-      "id": "log-mvqntdaj-2233926be6e4",
-      "level": "info",
-      "message": "ws listening on ws://[::1]:27123",
-      "at": "2026-10-27T12:26:24.523Z"
-    },
-    {
-      "id": "log-mvnt07m2-51e209f04485",
-      "level": "info",
-      "message": "plugin loaded",
-      "at": "2026-10-25T12:28:23.306Z"
-    },
-    {
-      "id": "log-mvnt07lg-85bb73a051c6",
-      "level": "info",
-      "message": "ws listening on ws://[::1]:27123",
-      "at": "2026-10-25T12:28:23.284Z"
-    },
-    {
-      "id": "log-mvnns71t-8a3d03680e90",
-      "level": "info",
-      "message": "plugin loaded",
-      "at": "2026-10-25T10:02:11.249Z"
-    },
-    {
-      "id": "log-mvnns71f-36a8c93342f7",
-      "level": "info",
-      "message": "ws listening on ws://[::1]:27123",
-      "at": "2026-10-25T10:02:11.235Z"
-    },
-    {
-      "id": "log-mvi9t9ho-a4c987716d53",
-      "level": "info",
-      "message": "ingested packet ostracon-mvi9zmqr-nhwbuy",
-      "at": "2026-10-21T15:32:15.564Z"
     }
   ]
 }
