@@ -1,9 +1,14 @@
 {
-  "editor": false,
+  "editor": true,
   "search": false,
   "pdf-plus-citation-link": true,
   "sidebar-highlights": false,
   "git-view": false,
   "properties": false,
-  "bookmarks": false
+  "bookmarks": false,
+  "excalidraw-visual-resources": false,
+  "gogoga-outline": false,
+  "gogoga-mindmap": false,
+  "recent-files": false,
+  "tab-header": false
 }

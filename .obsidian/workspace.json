@@ -137,8 +137,7 @@
               "title": "Notebook Navigator"
             }
           }
-        ],
-        "currentTab": 3
+        ]
       }
     ],
     "direction": "horizontal",
@@ -353,7 +352,7 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "7d007b4b6a467e0f",
+  "active": "abbd6433f71b711a",
   "lastOpenFiles": [
     "语言学习/德语/AI对话数据/00_输出规范.md.bak-20261216-180948",
     "语言学习/德语/AI对话数据/对话概览/2026-12-13_SESSION_003_BAKERY_001.md.bak-20261216-180948",
