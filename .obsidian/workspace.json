@@ -268,8 +268,7 @@
               "title": "Excalidraw 侧边面板"
             }
           }
-        ],
-        "currentTab": 8
+        ]
       },
       {
         "id": "28e75bfc7e894da7",
@@ -350,11 +349,18 @@
       "daily-notes:打开/创建今天的日记": false,
       "obsidian-excalidraw-plugin:新建绘图文件": false,
       "realclaudian:Open Claudian": false,
-      "tech-tree-companion:科技树模板中心": false
+      "tech-tree-companion:科技树模板中心": false,
+      "periodic-notes:Open today": false
     }
   },
   "active": "7d007b4b6a467e0f",
   "lastOpenFiles": [
+    "语言学习/德语/AI对话数据/00_输出规范.md.bak-20261216-180948",
+    "语言学习/德语/AI对话数据/对话概览/2026-12-13_SESSION_003_BAKERY_001.md.bak-20261216-180948",
+    "语言学习/德语/AI对话数据/对话概览/概览模板.md.bak-20261216-180948",
+    "语言学习/德语/AI对话数据/00_输出规范.md.bak-20261216-180455",
+    "语言学习/德语/AI对话数据/对话概览/2026-12-13_SESSION_003_BAKERY_001.md.bak-20261216-180455",
+    "语言学习/德语/AI对话数据/对话概览/概览模板.md.bak-20261216-180455",
     "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m25.mp3",
     "语言学习/德语/AI对话数据/对话概览/2026-12-13_SESSION_003_BAKERY_001.md",
     "语言学习/德语/AI对话数据/对话概览/概览模板.md",
@@ -362,18 +368,13 @@
     "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m23.mp3",
     "语言学习/德语/AI对话数据/对话概览/2026-12-13_SESSION_003_BAKERY_001.md.bak-20261215-160652",
     "语言学习/德语/AI对话数据/场景数据库/视觉锚点.BAKERY_001.json.bak-20261215-160533",
-    "语言学习/德语/AI对话数据/场景数据库/场景档案.jsonl.bak-20261215-160533",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/MARKET_001_stall_night.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/MARKET_001_atm_night.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/HOTEL_001_reception.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/BAKERY_001_counter.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/BAKERY_001_counter_annotated.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/BAKERY_001_annotated.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/成品",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/_work/BAKERY_001.31932.rendering.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_work/BAKERY_001_blocks.json",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_work",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/底图/OBS_Brot_001.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/底图/OBS_Brotvergleich_001.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/底图/MARKET_001_stall_night.png",

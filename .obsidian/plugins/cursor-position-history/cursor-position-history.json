@@ -6561,7 +6561,7 @@
   },
   "语言学习/德语/AI对话数据/对话概览/2026-12-13_SESSION_003_BAKERY_001.md": {
     "scrollState": {
-      "top": 3093.60009765625,
+      "top": 1891.2000732421875,
       "left": 0,
       "clientHeight": 1522,
       "clientWidth": 2105,
@@ -6571,11 +6571,11 @@
     "cursor": {
       "from": {
         "ch": 0,
-        "line": 67
+        "line": 5
       },
       "to": {
         "ch": 0,
-        "line": 67
+        "line": 5
       }
     }
   }
