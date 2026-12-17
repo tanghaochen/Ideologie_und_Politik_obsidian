@@ -33,9 +33,21 @@
               "icon": "lucide-file",
               "title": "被动态"
             }
+          },
+          {
+            "id": "0b999ecff1e9d6f1",
+            "type": "leaf",
+            "state": {
+              "type": "excalidraw",
+              "state": {
+                "file": "语言学习/德语/公共知识语法/格; 限定词.md"
+              },
+              "icon": "excalidraw-icon",
+              "title": "格; 限定词"
+            }
           }
         ],
-        "currentTab": 1
+        "currentTab": 2
       }
     ],
     "direction": "vertical"
@@ -313,8 +325,9 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "b0acd4719d278040",
+  "active": "0b999ecff1e9d6f1",
   "lastOpenFiles": [
+    "语言学习/德语/公共知识语法/10句型/被动态.md",
     "语言学习/德语/公共知识语法/时态.md",
     "file:E:/AI workpace/Cubase正确发声四步_离线文章/文章.md",
     "file:E:/AI workpace/Cubase正确发声四步_离线文章/README.md",
@@ -359,7 +372,6 @@
     "思想思维心理哲学/阅读/《认知天性》/DW_EB_认知天性.md",
     "语言学习/德语/AI学习记录/2026-12-14 训练摘要.md",
     "语言学习/德语/AI对话数据/训练记录/2026-12-13_SESSION_003_BAKERY_001.md",
-    "语言学习/德语/学习记录日记-技巧/德语学习规划.md",
-    "电脑、软件、系统/obsidian plugin/obsidian样式技巧.md"
+    "语言学习/德语/学习记录日记-技巧/德语学习规划.md"
   ]
 }
