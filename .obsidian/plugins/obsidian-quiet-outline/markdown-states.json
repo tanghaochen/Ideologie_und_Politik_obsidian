@@ -18190,12 +18190,12 @@
     "scroll": 0,
     "cursor": {
       "from": {
-        "line": 31,
-        "ch": 0
+        "line": 17,
+        "ch": 47
       },
       "to": {
-        "line": 31,
-        "ch": 0
+        "line": 17,
+        "ch": 47
       }
     }
   },
