@@ -45,9 +45,19 @@
               "icon": "excalidraw-icon",
               "title": "格; 限定词"
             }
+          },
+          {
+            "id": "b044941af47dbdea",
+            "type": "leaf",
+            "state": {
+              "type": "empty",
+              "state": {},
+              "icon": "lucide-file",
+              "title": "新标签页"
+            }
           }
         ],
-        "currentTab": 2
+        "currentTab": 3
       }
     ],
     "direction": "vertical"
@@ -325,8 +335,9 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "0b999ecff1e9d6f1",
+  "active": "b044941af47dbdea",
   "lastOpenFiles": [
+    "语言学习/德语/公共知识语法/格; 限定词.md",
     "语言学习/德语/公共知识语法/10句型/被动态.md",
     "语言学习/德语/公共知识语法/时态.md",
     "file:E:/AI workpace/Cubase正确发声四步_离线文章/文章.md",
@@ -371,7 +382,6 @@
     "语言学习/德语/AI对话数据/对话概览/2026-12-12_SESSION_002_BAKERY_001.md",
     "思想思维心理哲学/阅读/《认知天性》/DW_EB_认知天性.md",
     "语言学习/德语/AI学习记录/2026-12-14 训练摘要.md",
-    "语言学习/德语/AI对话数据/训练记录/2026-12-13_SESSION_003_BAKERY_001.md",
-    "语言学习/德语/学习记录日记-技巧/德语学习规划.md"
+    "语言学习/德语/AI对话数据/训练记录/2026-12-13_SESSION_003_BAKERY_001.md"
   ]
 }
