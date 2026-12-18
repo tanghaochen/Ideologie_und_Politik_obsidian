@@ -12,9 +12,24 @@
 /* 阅读视图里用的是 Obsidian 自己的图片元素（点开放大、右键菜单都还在），外面包着一层 span */
 .ggi-cell > .internal-embed { display: block; }
 .ggi-row .ggi-cell > .internal-embed { width: 100%; height: 100%; }
-.ggi-block img { display: block; max-width: 100%; height: auto; margin: 0; border-radius: 4px; }
+.ggi-block img, .ggi-block video { display: block; max-width: 100%; height: auto; margin: 0; border-radius: 4px; }
 .ggi-cell.has-w { width: var(--ggi-w); }
-.ggi-cell.has-w img { width: 100%; height: var(--ggi-h, auto); }
+.ggi-cell.has-w img, .ggi-cell.has-w video { width: 100%; height: var(--ggi-h, auto); }
+.ggi-block video { background: #000; }
+
+/* 视频：点画面是原生播放，选中、拖动靠右上角的小把手。只在实时预览里有（阅读视图不能挪） */
+.ggi-grip { display: none; }
+.ggi-lp .ggi-cell.is-video > .ggi-grip {
+  display: block; position: absolute; top: 8px; right: 8px; z-index: 3; width: 24px; height: 24px; border-radius: 6px;
+  background: radial-gradient(circle, #fff 1.5px, transparent 2px) 0 0 / 8px 8px content-box, rgba(0, 0, 0, 0.5);
+  padding: 4px; box-sizing: border-box; cursor: grab; touch-action: none; opacity: 0; transition: opacity 0.15s;
+}
+.ggi-lp .ggi-cell.is-video:hover > .ggi-grip, .ggi-lp .ggi-cell.is-video.is-selected > .ggi-grip { opacity: 1; }
+.ggi-lp .ggi-cell.is-video > .ggi-grip:hover { background-color: rgba(0, 0, 0, 0.7); }
+/* 手机没有悬停：停着时一直淡淡地显示，播放时收起来，不挡画面 */
+.is-mobile .ggi-lp .ggi-cell.is-video > .ggi-grip { opacity: 0.6; }
+.is-mobile .ggi-lp .ggi-cell.is-video.is-selected > .ggi-grip { opacity: 1; }
+.is-mobile .ggi-lp .ggi-cell.is-video.is-playing > .ggi-grip { opacity: 0; pointer-events: none; }
 
 /* 题注：不撑宽，跟着图片宽度折行 */
 .ggi-cap { width: 0; min-width: 100%; margin-top: 0.45em; white-space: pre-line; text-align: center; font-size: var(--font-smaller, 0.875em); line-height: 1.45; color: var(--text-muted); overflow-wrap: anywhere; }
@@ -34,7 +49,7 @@
 /* 并排、拼图整组的四个角：上面两个在第一行、下面两个在最后一行 */
 .ggi-row .ggi-imgs { position: relative; }
 .ggi-row .ggi-cell { flex: var(--ggi-grow, 1.5) 1 0; aspect-ratio: var(--ggi-ar, 1.5); overflow: visible; }
-.ggi-row .ggi-cell img { width: 100%; height: 100%; object-fit: cover; }
+.ggi-row .ggi-cell img, .ggi-row .ggi-cell video { width: 100%; height: 100%; object-fit: cover; }
 /* 拖过缝的：每张按自己的宽高比，高矮不一，底边对齐（题注都紧挨着图片下面那一排） */
 .ggi-imgs.has-cols { align-items: flex-end; }
 /* 多行拼图：每行和整块一样宽、各自等高，行与行之间和列之间一样的缝 */
@@ -115,6 +130,7 @@
 /* ---------- 拖动 ---------- */
 .ggi-ghost { position: fixed; left: 0; top: 0; z-index: var(--layer-dragged-item, 80); width: 120px; pointer-events: none; opacity: 0.85; border-radius: 6px; overflow: hidden; box-shadow: var(--shadow-l); transform: translate(calc(var(--x) + 12px), calc(var(--y) + 12px)); }
 .ggi-ghost img { display: block; width: 100%; }
+.ggi-ghost-video { display: flex; align-items: center; justify-content: center; height: 68px; background: #000; color: #fff; }
 .ggi-drop-mark { position: fixed; left: var(--x); top: var(--y); width: var(--w); height: var(--h); z-index: var(--layer-dragged-item, 80); border-radius: 2px; background: var(--interactive-accent); pointer-events: none; }
 .ggi-drop-mark.is-bad { background: var(--text-error); }
 .ggi-drop-mark.is-hidden { display: none; }
@@ -122,18 +138,31 @@
 /* ---------- 看大图（core/image-viewer.ts，和表格、脑图同一份） ---------- */
 .ggi-lightbox { position: fixed; inset: 0; z-index: var(--layer-modal, 50); display: flex; align-items: center; justify-content: center; overflow: hidden; background: rgba(0, 0, 0, 0.78); cursor: zoom-out; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .ggi-lightbox img { max-width: 92vw; max-height: 92vh; object-fit: contain; border-radius: 6px; box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5); }
-.ggi-lightbox.is-ready img { position: absolute; left: 0; top: 0; width: var(--iv-w) !important; height: var(--iv-h) !important; max-width: none !important; max-height: none !important; margin: 0 !important; transform: translate(var(--iv-x), var(--iv-y)); cursor: zoom-in; }
+.ggi-lightbox.is-ready img { position: absolute; left: 0; top: 0; width: var(--iv-w) !important; height: var(--iv-h) !important; max-width: none !important; max-height: none !important; margin: 0 !important; transform: translate(var(--iv-x), var(--iv-y)) rotate(var(--iv-r, 0deg)); cursor: zoom-in; }
+/* 没读到尺寸时旋转：绕中心转，转了 90°、270° 的最大宽高对调 */
+.ggi-lightbox:not(.is-ready) img { flex: none; transform: rotate(var(--iv-r, 0deg)); }
+.ggi-lightbox.is-turned:not(.is-ready) img { max-width: 92vh !important; max-height: 92vw !important; }
 .ggi-lightbox.is-pannable img { cursor: grab; }
 .ggi-lightbox.is-dragging, .ggi-lightbox.is-dragging img { cursor: grabbing; }
 .ggi-lightbox > button.ggi-lightbox-close.ggi-lightbox-close { position: absolute; top: calc(12px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px))); right: calc(12px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px))); z-index: 1; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; box-shadow: none; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 24px; line-height: 36px; text-align: center; cursor: pointer; }
 .ggi-lightbox > button.ggi-lightbox-close.ggi-lightbox-close:hover { background: rgba(0, 0, 0, 0.8); }
-/* 一组图切换：左右两边的箭头、右下角「3 / 7」 */
+.is-mobile .ggi-lightbox > button.ggi-lightbox-close.ggi-lightbox-close { width: 44px; height: 44px; line-height: 44px; }
+/* 旋转按钮：关闭按钮左边 */
+.ggi-lightbox > button.ggi-lightbox-rotate.ggi-lightbox-rotate { position: absolute; top: calc(12px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px))); right: calc(56px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px))); z-index: 1; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; box-shadow: none; background: rgba(0, 0, 0, 0.55); color: #fff; cursor: pointer; }
+.ggi-lightbox > button.ggi-lightbox-rotate.ggi-lightbox-rotate:hover { background: rgba(0, 0, 0, 0.8); }
+.is-mobile .ggi-lightbox > button.ggi-lightbox-rotate.ggi-lightbox-rotate { right: calc(64px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px))); width: 44px; height: 44px; }
+/* 一组图切换：电脑上箭头在左右两边、右下角「3 / 7」 */
 .ggi-lightbox > button.ggi-lightbox-nav.ggi-lightbox-nav { position: absolute; top: 50%; z-index: 1; width: 40px; height: 56px; margin-top: -28px; padding: 0; border: 0; border-radius: 8px; box-shadow: none; background: rgba(0, 0, 0, 0.45); color: #fff; font-size: 32px; line-height: 52px; text-align: center; cursor: pointer; }
 .ggi-lightbox > button.ggi-lightbox-prev { left: calc(12px + max(var(--safe-area-inset-left, 0px), env(safe-area-inset-left, 0px))); }
 .ggi-lightbox > button.ggi-lightbox-next { right: calc(12px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px))); }
 .ggi-lightbox > button.ggi-lightbox-nav.ggi-lightbox-nav:hover { background: rgba(0, 0, 0, 0.75); }
 .ggi-lightbox > button.ggi-lightbox-nav.ggi-lightbox-nav:disabled { opacity: 0.25; cursor: default; }
 .ggi-lightbox > .ggi-lightbox-count { position: absolute; right: 16px; bottom: calc(14px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px))); z-index: 1; padding: 2px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 13px; font-variant-numeric: tabular-nums; pointer-events: none; }
+/* 手机上屏幕窄，箭头放两边会压住图：移到底部「3 / 7」的两边，图片让开这一条（image-viewer.ts 的 foot）。平板、手机都算 */
+.is-mobile .ggi-lightbox > button.ggi-lightbox-nav.ggi-lightbox-nav { top: auto; bottom: calc(12px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px))); width: 44px; height: 44px; margin-top: 0; line-height: 40px; }
+.is-mobile .ggi-lightbox > button.ggi-lightbox-prev { left: auto; right: calc(50% + 60px); }
+.is-mobile .ggi-lightbox > button.ggi-lightbox-next { left: calc(50% + 60px); right: auto; }
+.is-mobile .ggi-lightbox > .ggi-lightbox-count { right: auto; left: 50%; bottom: calc(34px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px))); transform: translate(-50%, 50%); white-space: nowrap; }
 
 /* 编辑器给块部件加了 contain: paint !important：会裁掉块外面的工具条、把浮动的图关在块里（文字绕不过去） */
 .markdown-source-view.mod-cm6 .cm-content > .ggi-lp { contain: none !important; }

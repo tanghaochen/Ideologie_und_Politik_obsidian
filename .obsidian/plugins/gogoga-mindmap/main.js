@@ -227,6 +227,7 @@ var MENU_ITEMS = [
   { id: "convert", place: "more", label: "menuLayout.convert" },
   { id: "split", place: "more", label: "menu.splitInto" },
   { id: "hide", place: "more", label: "menu.hideNode" },
+  { id: "progress", place: "more", label: "menu.progressSum" },
   { id: "branchLayout", place: "more", label: "menu.branchLayout" },
   { id: "float", place: "more", label: "menu.toFloat" },
   { id: "nodeTable", place: "more", label: "menuLayout.nodeTable" },
@@ -2574,7 +2575,7 @@ var CELL_COLORS = ["gray", "red", "orange", "yellow", "green", "blue", "purple"]
 var CALCS = ["sum", "avg", "count", "max", "min"];
 var VALIGNS = ["middle", "bottom"];
 var CURRENCIES = ["\xA5", "$", "\u20AC", "\xA3"];
-var TABLE_STYLES = ["default", "minimal", "academic", "theme"];
+var TABLE_STYLES = ["default", "minimal", "academic", "borderless", "theme"];
 var TABLE_DENSITIES = ["comfortable", "compact"];
 var FONT_SIZES = [0.75, 0.85, 1, 1.15, 1.3];
 var fontSizeOk = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0.5 && v <= 3;
@@ -2692,8 +2693,14 @@ function sanitizeMeta(raw) {
     if (tr.some(Boolean)) meta.trunc = tr;
     else delete meta.trunc;
   }
+  if (raw.hide !== void 0) {
+    const hd = Array.isArray(raw.hide) ? raw.hide.map((x) => x === 1 ? 1 : null) : [];
+    if (hd.some(Boolean)) meta.hide = hd;
+    else delete meta.hide;
+  }
   if (raw.wide !== void 0 && raw.wide !== 1) delete meta.wide;
-  if (raw.head !== void 0 && !(raw.head === 2 || raw.head === 3)) delete meta.head;
+  if (raw.fit !== void 0 && raw.fit !== 1) delete meta.fit;
+  if (raw.head !== void 0 && !(raw.head === 0 || raw.head === 2 || raw.head === 3)) delete meta.head;
   if (raw.calc !== void 0) {
     const calc = Array.isArray(raw.calc) ? raw.calc.map((x) => CALCS.includes(x) ? x : null) : [];
     if (calc.some(Boolean)) meta.calc = calc;
@@ -2865,7 +2872,7 @@ function metaToWrite(meta, cols) {
   if (out.fz && !Object.keys(out.fz).length) delete out.fz;
   if (out.al && !Object.keys(out.al).length) delete out.al;
   if (out.rh && !Object.keys(out.rh).length) delete out.rh;
-  for (const key of ["calc", "opts", "va", "ty", "trunc"]) {
+  for (const key of ["calc", "opts", "va", "ty", "trunc", "hide"]) {
     const a = out[key];
     if (!a) continue;
     const b = a.slice(0, cols);
@@ -3124,7 +3131,7 @@ function blockTable(lines, b) {
 }
 
 // src/model.ts
-var BRANCH_LAYOUTS = ["logic-right", "logic-left", "mindmap", "org-down", "org-up", "tree-right", "timeline-h", "timeline-h-alt", "timeline-v-right", "timeline-v-left", "timeline-v-alt", "timeline-v-both", "fishbone"];
+var BRANCH_LAYOUTS = ["logic-right", "logic-left", "mindmap", "org-down", "org-up", "tree-right", "timeline-h", "timeline-h-alt", "timeline-v-right", "timeline-v-left", "timeline-v-alt", "timeline-v-both", "fishbone", "table"];
 function isBranchLayout(s) {
   return BRANCH_LAYOUTS.includes(s);
 }
@@ -3183,6 +3190,7 @@ function createNode(init) {
     foldId: init.foldId,
     hidden: init.hidden,
     table: init.table,
+    progress: init.progress,
     numbered: init.numbered,
     numStyle: init.numStyle,
     anchor: init.anchor,
@@ -3998,6 +4006,7 @@ function splitMarker(text) {
     } else if (lower === "fold") marker.folded = true;
     else if (lower === "hide") marker.hidden = true;
     else if (lower === "table") marker.table = true;
+    else if (lower === "progress") marker.progress = true;
     else if (lower === "num") marker.num = true;
     else if (/^num=/.test(lower) && isNumStyle(t3.slice(4))) {
       marker.num = true;
@@ -4026,6 +4035,7 @@ function formatMarker(node, noTopic = false, frameTitle = true) {
   if (node.folded) parts.push("fold");
   if (node.hidden) parts.push("hide");
   if (node.table) parts.push("table");
+  if (node.progress) parts.push("progress");
   const kids = node.children ?? [];
   if (node.numbered && node.numStyle) parts.push(`num=${node.numStyle}`);
   else if (node.numbered && kids.some((c) => c.kind === "heading")) parts.push("num");
@@ -4399,6 +4409,7 @@ function parseMarkdown(src, opts = {}) {
         root.frame = marker.frame;
         root.hidden = marker.hidden;
         root.table = marker.table;
+        root.progress = marker.progress;
         root.numbered = marker.num;
         root.numStyle = marker.numStyle;
         root.callout = marker.callout;
@@ -4417,7 +4428,7 @@ function parseMarkdown(src, opts = {}) {
       } else {
         while (headingStack.length > 1 && headingStack[headingStack.length - 1].level >= tok.level) headingStack.pop();
         const parent = headingStack[headingStack.length - 1];
-        const node = createNode({ parent, kind: "heading", level: tok.level, text, color: marker.color, folded: marker.folded, box: marker.box, summary: marker.summary, width: marker.width, textScale: marker.textScale, imgSide: marker.imgSide, side: marker.side, layout: marker.layout, review: marker.review, reviewId: marker.reviewId, float: marker.float, frame: marker.frame, callout: marker.callout, calloutColor: marker.calloutColor, hidden: marker.hidden, table: marker.table, numbered: marker.num, numStyle: marker.numStyle, anchor: marker.anchor, rels: marker.rels, xsummary: marker.xsummary, topicSpan: marker.summaryTopic, foldId: fid.foldId });
+        const node = createNode({ parent, kind: "heading", level: tok.level, text, color: marker.color, folded: marker.folded, box: marker.box, summary: marker.summary, width: marker.width, textScale: marker.textScale, imgSide: marker.imgSide, side: marker.side, layout: marker.layout, review: marker.review, reviewId: marker.reviewId, float: marker.float, frame: marker.frame, callout: marker.callout, calloutColor: marker.calloutColor, hidden: marker.hidden, table: marker.table, progress: marker.progress, numbered: marker.num, numStyle: marker.numStyle, anchor: marker.anchor, rels: marker.rels, xsummary: marker.xsummary, topicSpan: marker.summaryTopic, foldId: fid.foldId });
         if (markerGap) node.markerGap = markerGap;
         parent.children.push(node);
         headingStack.push(node);
@@ -4446,7 +4457,7 @@ function parseMarkdown(src, opts = {}) {
         blockId = void 0;
         marker.folded = true;
       }
-      const node = createNode({ parent, kind: "list", level: 0, text, color: marker.color, folded: marker.folded, box: marker.box, summary: marker.summary, width: marker.width, textScale: marker.textScale, imgSide: marker.imgSide, side: marker.side, layout: marker.layout, review: marker.review, reviewId: marker.reviewId, float: marker.float, frame: marker.frame, callout: marker.callout, calloutColor: marker.calloutColor, hidden: marker.hidden, table: marker.table, numbered: marker.num, numStyle: marker.numStyle, anchor: marker.anchor, rels: marker.rels, xsummary: marker.xsummary, topicSpan: marker.summaryTopic, bullet: tok.bullet, blockId, foldId });
+      const node = createNode({ parent, kind: "list", level: 0, text, color: marker.color, folded: marker.folded, box: marker.box, summary: marker.summary, width: marker.width, textScale: marker.textScale, imgSide: marker.imgSide, side: marker.side, layout: marker.layout, review: marker.review, reviewId: marker.reviewId, float: marker.float, frame: marker.frame, callout: marker.callout, calloutColor: marker.calloutColor, hidden: marker.hidden, table: marker.table, progress: marker.progress, numbered: marker.num, numStyle: marker.numStyle, anchor: marker.anchor, rels: marker.rels, xsummary: marker.xsummary, topicSpan: marker.summaryTopic, bullet: tok.bullet, blockId, foldId });
       if (/\S {2,}$/.test(tok.text)) node.hardBreak = true;
       const pending = tailBuf.get(parent);
       if (pending?.some((l) => l.trim() !== "")) {
@@ -6123,6 +6134,68 @@ function showUpdateNotice(plugin, opts, version2, notes) {
 // src/whatsnew-data.ts
 var WHATS_NEW = [
   {
+    "version": "1.48.0",
+    "date": "2026-12-17",
+    "zh": "### \u6539\u8FDB\n- \u624B\u673A\u4E0A\uFF08gogoga-mindmap#92\uFF09\uFF1A\u5F39\u51FA\u8F93\u5165\u6CD5\u7ED9\u8282\u70B9\u6253\u5B57\u65F6\uFF0C\u5E95\u90E8\u5DE5\u5177\u680F\u81EA\u52A8\u8BA9\u5F00\uFF0C\u4E0D\u518D\u6321\u4F4F\u6B63\u5728\u7F16\u8F91\u7684\u8282\u70B9\uFF0C\u8282\u70B9\u4E5F\u4F1A\u632A\u56DE\u8F93\u5165\u6CD5\u4E0A\u9762\u3002\u6536\u8D77\u8F93\u5165\u6CD5\u6216\u7F16\u8F91\u5B8C\uFF0C\u5DE5\u5177\u680F\u56DE\u6765\uFF1B\u4F60\u539F\u6765\u6709\u6CA1\u6709\u6536\u8D77\u5DE5\u5177\u680F\u4E0D\u53D7\u5F71\u54CD\u3002\n- iPad \u7B49\u89E6\u5C4F\uFF1A\u624B\u6307\u6216\u7B14\u5728\u8282\u70B9\u3001\u5C55\u5F00\u7684\u5907\u6CE8\u5361\u7247\u4E0A\u6ED1\u52A8\uFF0C\u73B0\u5728\u53EA\u662F\u62D6\u52A8\u753B\u5E03\uFF0C\u4E0D\u4F1A\u9009\u4E2D\u8282\u70B9\u3001\u4E5F\u4E0D\u5F39\u6D6E\u52A8\u5DE5\u5177\u680F\u3002\u70B9\u4E00\u4E0B\u8282\u70B9\u662F\u9009\u4E2D\uFF0C\u6309\u4F4F\u7167\u65E7\u62D6\u52A8\u8282\u70B9\uFF1B\u7B14\u548C\u624B\u6307\u4E00\u6837\u3002\u957F\u6309\u5907\u6CE8\u5361\u7247\u91CC\u7684\u6587\u5B57\u5C31\u662F\u9009\u6587\u5B57\uFF0C\u4E0D\u5F39\u83DC\u5355\u3002\u9F20\u6807\u64CD\u4F5C\u4E0D\u53D8\u3002\n- \u7B14\u8BB0\u91CC\u7684\u5927\u8868\u683C\u5207\u5230\u9605\u8BFB\u89C6\u56FE\u66F4\u5FEB\uFF08\u8DDF\u4E0A\u8868\u683C\u63D2\u4EF6\uFF09\uFF1A\u8868\u683C\u753B\u51FA\u6765\u4EE5\u540E\u4E0D\u518D\u8BA9\u9875\u9762\u591A\u6392\u597D\u51E0\u904D\u7248\u3002\n\n### \u4FEE\u590D\n- \u5B89\u5353\uFF1A\u53CC\u51FB\u5907\u6CE8\u5361\u7247\u7F16\u8F91\u65F6\uFF0C\u8F93\u5165\u6CD5\u4E00\u5F39\u51FA\u7F16\u8F91\u6846\u5C31\u5173\u6389\u7684\u95EE\u9898\u4FEE\u597D\u4E86\u3002\u8F93\u5165\u6CD5\u4F1A\u6321\u4F4F\u6B63\u5728\u6253\u7684\u90A3\u4E00\u884C\u65F6\uFF0C\u8111\u56FE\u548C\u7F16\u8F91\u6846\u4E00\u8D77\u5F80\u4E0A\u632A\u3002\n- \u7B14\u8BB0\u6539\u540D\u6216\u79FB\u5230\u522B\u7684\u6587\u4EF6\u5939\u4EE5\u540E\uFF0C\u91CC\u9762\u7684\u8111\u56FE\uFF08\u4EE3\u7801\u5757\u3001`![[\u8111\u56FE]]` \u5D4C\u5165\uFF09\u5728\u91CD\u5F00\u7B14\u8BB0\u524D\u4E00\u76F4\u7528\u65E7\u8DEF\u5F84\uFF1A\u4EE3\u7801\u5757\u8111\u56FE\u91CC\u6539\u8282\u70B9\u5199\u4E0D\u56DE\u53BB\uFF08\u63D0\u793A\u627E\u4E0D\u5230\u6587\u4EF6\uFF09\uFF0C\u91CD\u5F00\u540E\u6539\u52A8\u5C31\u6CA1\u4E86\uFF1B\u76F8\u5BF9\u8DEF\u5F84\u7684\u56FE\u7247\u3001\u94FE\u63A5\u548C\u94FE\u63A5\u8865\u5168\u4E5F\u6309\u65E7\u4F4D\u7F6E\u7B97\u3002\u73B0\u5728\u8DDF\u7740\u7B14\u8BB0\u73B0\u5728\u7684\u8DEF\u5F84\u8D70\u3002",
+    "en": "### Improved\n- Phones (gogoga-mindmap#92): while you type in a node with the on-screen keyboard up, the bottom toolbar steps aside so it no longer covers the node, and the node is moved back above the keyboard. The toolbar comes back when the keyboard closes or you finish editing; whether you had it collapsed is kept.\n- iPad and other touch screens: swiping a finger or pen across a node or an open note card now just moves the map; it no longer selects the node or pops up the floating toolbar. Tap a node to select it, or hold it to drag as before; a pen works like a finger. Long-pressing text in a note card selects text without opening a menu. The mouse works as before.\n- Big tables in notes open faster in reading view (from gogoga Table): the page no longer re-lays itself out several extra times right after the table is drawn.\n\n### Fixed\n- Android: double-tapping a note card to edit it no longer closes the editor as soon as the keyboard comes up. If the keyboard would cover the line you're typing, the map and the editor move up together.\n- After renaming a note or moving it to another folder, mind maps in it (code blocks and embedded `![[map]]`) used the note's old path until the note was reopened: edits in a code-block map failed to save (\"file not found\") and were lost on reopen, and relative image paths, links and link suggestions were resolved from the old location. They now follow the note's current path."
+  },
+  {
+    "version": "1.47.0",
+    "date": "2026-12-16",
+    "zh": "### \u65B0\u589E\n- \u8282\u70B9\u91CC\u7684\u8868\u683C\u53EF\u4EE5\u9690\u85CF\u5217\uFF08\u8DDF\u4E0A\u8868\u683C\u63D2\u4EF6 0.59.0\uFF09\uFF1A\u5217\u83DC\u5355\u300C\u9690\u85CF\u8FD9\u4E00\u5217\u300D\uFF0C\u9009\u7740\u51E0\u5217\u65F6\u53F3\u952E\u300C\u9690\u85CF\u8FD9\u51E0\u5217\u300D\u3002\u9690\u85CF\u540E\u8282\u70B9\u8DDF\u7740\u53D8\u7A84\uFF0C\u8868\u5934\u8FB9\u7EBF\u4E0A\u7559\u4E00\u4E2A\u5C0F\u6807\u8BB0\uFF0C\u70B9\u4E00\u4E0B\u5C31\u663E\u793A\u56DE\u6765\u3002\u683C\u5B50\u91CC\u7684\u5185\u5BB9\u90FD\u8FD8\u5728\u7B14\u8BB0\u91CC\uFF0C\u53EA\u662F\u4E0D\u663E\u793A\u3002\n\n### \u6539\u8FDB\n- \u53EA\u8BFB\u7684\u8111\u56FE\u548C\u80CC\u8BF5\u6A21\u5F0F\u91CC\uFF0C\u5355\u51FB\u8282\u70B9\u8868\u683C\u91CC\u7684\u56FE\u7247\u5C31\u6253\u5F00\u770B\u5927\u56FE\uFF0C\u80FD\u5728\u8FD9\u5F20\u8868\u770B\u5F97\u89C1\u7684\u56FE\u7247\u4E4B\u95F4\u5DE6\u53F3\u5207\u6362\u3002\n- \u753B\u5E03\u4E0A\u663E\u793A\u7684\u5907\u6CE8\u91CC\u6709\u8868\u683C\u65F6\uFF0C\u5355\u51FB\u8868\u683C\u91CC\u7684\u56FE\u7247\u4E5F\u6253\u5F00\u770B\u5927\u56FE\uFF0C\u80FD\u5728\u6574\u5F20\u8868\u7684\u56FE\u7247\u4E4B\u95F4\u5DE6\u53F3\u5207\u6362\u3002",
+    "en": "### Added\n- Tables in nodes can hide columns (matching gogoga Table 0.59.0): **Hide this column** in the column menu, or right-click a selection that spans several columns and choose **Hide these columns**. The node gets narrower, and a small mark on that header border shows the columns again with one click. The cells stay in the note; they just aren't shown.\n\n### Improved\n- In a read-only map and in recite mode, a single click on an image in a node's table opens it large, and you can step through the table's visible images.\n- When a note shown on the canvas has a table, a single click on an image in it opens it large too, stepping through the images in that table."
+  },
+  {
+    "version": "1.46.0",
+    "date": "2026-12-16",
+    "zh": '### \u6539\u8FDB\n- \u8111\u56FE\u91CC\u7684\u8868\u683C\u8DDF\u4E0A\u8868\u683C\u63D2\u4EF6 0.58.0\uFF1A\u8282\u70B9\u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u7684\u5217\u5BBD\u9009\u300C\u6491\u6EE1\u300D\u65F6\uFF0C\u8868\u683C\u6CE8\u91CA\u91CC\u4E5F\u4F1A\u8BB0\u4E0A\u6491\u6EE1\uFF08`"fit":1`\uFF09\uFF0C\u300C\u6491\u6EE1\u300D\u6309\u94AE\u4E00\u76F4\u4EAE\u7740\u3002\u8FD9\u7BC7\u7B14\u8BB0\u7528\u88C5\u4E86\u8868\u683C\u63D2\u4EF6 0.58.0 \u7684\u7F16\u8F91\u5668\u6253\u5F00\u65F6\uFF0C\u8FD9\u5F20\u8868\u4F1A\u8DDF\u7740\u9875\u9762\u5BBD\u5EA6\u653E\u5927\u7F29\u5C0F\u3002\u8282\u70B9\u91CC\u3001\u5907\u6CE8\u9762\u677F\u91CC\u7684\u8868\u683C\u548C\u4EE5\u524D\u4E00\u6837\uFF0C\u6309\u5B58\u7684\u5217\u5BBD\u663E\u793A\u3002',
+    "en": '### Changed\n- Tables in mind maps follow gogoga Table 0.58.0: choosing **Fit** under Widths in a node table\'s menu now also marks the table as Fit (`"fit":1` in its comment), and the Fit button stays lit. If the note is opened in the editor with gogoga Table 0.58.0, that table keeps filling the page as it gets wider or narrower. Inside nodes and in the note panel, tables look the same as before and keep their saved widths.'
+  },
+  {
+    "version": "1.45.0",
+    "date": "2026-12-16",
+    "zh": "### \u65B0\u589E\n- \u4E00\u4E0B\u9009\u4E2D\u6574\u4E2A\u5206\u652F\uFF08gogoga-mindmap#91\uFF09\uFF1A\u53F3\u952E \u2192\u300C\u6298\u53E0\u4E0E\u89C6\u56FE\u300D\u2192\u300C\u9009\u4E2D\u6574\u4E2A\u5206\u652F\u300D\uFF0C\u8FD9\u4E2A\u8282\u70B9\u548C\u5B83\u4E0B\u9762\u6240\u6709\u8282\u70B9\u4E00\u8D77\u9009\u4E0A\uFF0C\u6298\u53E0\u8D77\u6765\u7684\u4E5F\u7B97\uFF1B\u591A\u9009\u51E0\u4E2A\u8282\u70B9\u518D\u7528\uFF0C\u5C31\u628A\u8FD9\u51E0\u4E2A\u5206\u652F\u90FD\u9009\u4E0A\u3002\u9009\u4E2D\u540E\u53EF\u4EE5\u6574\u4E2A\u5206\u652F\u4E00\u8D77\u6E05\u9664\u989C\u8272\u3001\u6E05\u9664\u6807\u8BB0\u3001\u56FA\u5B9A\u663E\u793A\u6216\u6536\u8D77\u5907\u6CE8\u3002\u4E5F\u6CE8\u518C\u6210\u4E86\u547D\u4EE4\uFF0C\u53EF\u4EE5\u5728\u300C\u8BBE\u7F6E \u2192 \u5FEB\u6377\u952E\u300D\u91CC\u7ED1\u952E\u3002",
+    "en": "### Added\n- Select a whole branch at once (gogoga-mindmap#91): right-click \u2192 Fold & view \u2192 Select whole branch selects the node and every topic below it, folded ones included; with several nodes selected, it selects all their branches. Then clear colors or markers, or show or hide notes, for the whole branch in one go. It's also a command you can bind a key to in Settings \u2192 Hotkeys."
+  },
+  {
+    "version": "1.44.0",
+    "date": "2026-12-16",
+    "zh": "### \u65B0\u589E\n- \u5728\u4EFB\u610F\u8282\u70B9\u4E0A\u6C47\u603B\u4EFB\u52A1\u5B8C\u6210\u5EA6\uFF08gogoga-mindmap#91\uFF09\uFF1A\u53F3\u952E \u2192\u300C\u66F4\u591A\u300D\u2192\u300C\u663E\u793A\u4EFB\u52A1\u6C47\u603B\u300D\uFF0C\u8FD9\u4E2A\u8282\u70B9\u663E\u793A\u5B83\u4E0B\u9762\u6240\u6709\u4EFB\u52A1\u5B8C\u6210\u4E86\u591A\u5C11\uFF0C\u6BD4\u5982\u51E0\u4E2A\u5206\u7EC4\u7684\u4E0A\u4E00\u7EA7\u3001\u4E2D\u5FC3\u4E3B\u9898\u3002\u8BB0\u5728\u8282\u70B9\u7684\u6CE8\u91CA\u91CC\uFF08`%%progress%%`\uFF09\uFF1B\u591A\u53F0\u8BBE\u5907\u540C\u6B65\u7684\u8BDD\u8BF7\u90FD\u66F4\u65B0\uFF0C\u65E7\u7248\u672C\u4E0D\u8BA4\u8BC6\u8FD9\u4E2A\u6807\u8BB0\uFF0C\u4F1A\u628A\u8FD9\u4E2A\u8282\u70B9\u7684\u6574\u6BB5\u6CE8\u91CA\u5F53\u666E\u901A\u6587\u5B57\u3002\u8BBE\u7F6E\u300C\u4EFB\u52A1\u5B8C\u6210\u5EA6\u300D\u5F00\u7740\u65F6\u624D\u6709\u8FD9\u4E00\u9879\u3002\n\n### \u6539\u8FDB\n- \u4EFB\u52A1\u5B8C\u6210\u5EA6\u8FDE\u4E2D\u95F4\u9694\u7740\u666E\u901A\u8282\u70B9\uFF08\u6BD4\u5982\u5206\u7EC4\uFF09\u7684\u4EFB\u52A1\u4E5F\u4E00\u8D77\u7B97\uFF08gogoga-mindmap#91\uFF09\uFF1A\u300C\u6E05\u5355\u300D\u4E0B\u9762\u6709\u4EFB\u52A1 A\u3001B\uFF0C\u8FD8\u6709\u4E2A\u5206\u7EC4\u300C\u5F85\u529E\u300D\u91CC\u653E\u7740\u4EFB\u52A1 C\uFF0C\u300C\u6E05\u5355\u300D\u73B0\u5728\u663E\u793A 0/3\uFF0C\u4E0D\u518D\u662F 0/2\uFF1B\u300C\u5F85\u529E\u300D\u7167\u6837\u663E\u793A\u5B83\u81EA\u5DF1\u7684 0/1\u3002\u54EA\u4E9B\u8282\u70B9\u663E\u793A\u5B8C\u6210\u5EA6\u4E0D\u53D8\u3002\n\n### \u4FEE\u590D\n- \u4EFB\u52A1\u5B8C\u6210\u5EA6\u653E\u5728\u6587\u5B57\u4E0B\u9762\u65F6\uFF0C\u8282\u70B9\u7684\u6298\u53E0\u6309\u94AE\u6BD4\u8FDE\u7EBF\u4F4E\u4E00\u622A\uFF0C\u6CA1\u5BF9\u9F50\u3002\n- \u4F7F\u7528\u6307\u5357\u548C README \u91CC\u8BF4\u70B9\u65B9\u6846\u4F1A\u5728\u300C\u672A\u5B8C\u6210 \u2192 \u5B8C\u6210 \u2192 \u53BB\u6389\u300D\u4E4B\u95F4\u5207\u6362\uFF0C\u5B9E\u9645\u53EA\u5728\u672A\u5B8C\u6210\u548C\u5B8C\u6210\u4E4B\u95F4\u5207\u6362\uFF08gogoga-mindmap#91\uFF09\u3002\u8BF4\u660E\u6539\u6B63\u4E86\uFF1A\u53BB\u6389\u65B9\u6846\u7528\u53F3\u952E\u83DC\u5355\u300C\u4EFB\u52A1\u590D\u9009\u6846\u300D\u6216 Ctrl/\u2318 + L\u3002",
+    "en": `### Added
+- Task progress totals on any node (gogoga-mindmap#91): right-click \u2192 More \u2192 Show task summary, and the node shows how many of all the tasks below it are done, for example on the node above several groups or on the central topic. It's saved in the node's comment (\`%%progress%%\`); if you sync across devices, update them all, since older versions don't know this marker and treat that node's whole comment as plain text. The item appears while the Task progress setting is on.
+
+### Improved
+- Task progress now also counts tasks under plain nodes in between, such as groups (gogoga-mindmap#91): if "List" has tasks A and B plus a group "To do" holding task C, "List" shows 0/3 instead of 0/2, and "To do" still shows its own 0/1. Which nodes show progress is unchanged.
+
+### Fixed
+- With task progress below the text, the node's fold button sat lower than the branch line.
+- The usage guide and README said clicking a checkbox cycles through incomplete, complete and removed; it only toggles between incomplete and complete (gogoga-mindmap#91). The docs now say so: remove the checkbox with Task checkbox in the right-click menu or Ctrl/\u2318 + L.`
+  },
+  {
+    "version": "1.43.0",
+    "date": "2026-12-16",
+    "zh": "### \u65B0\u589E\n- \u5D4C\u5165\u7684\u8111\u56FE\u53EF\u4EE5\u505C\u5728\u4E0A\u6B21\u7684\u4F4D\u7F6E\uFF08gogoga-mindmap#90\uFF09\uFF1A\u8BBE\u7F6E\u300C\u5D4C\u5165\u7684\u8111\u56FE\u6253\u5F00\u65F6\u505C\u5728\u54EA\u300D\u9009\u300C\u4E0A\u6B21\u7684\u4F4D\u7F6E\u300D\uFF0C`![[\u8111\u56FE]]` \u548C\u4EE3\u7801\u5757\u91CC\u7684\u8111\u56FE\u90FD\u505C\u5728\u4E0A\u6B21\u62D6\u5230\u3001\u7F29\u653E\u5230\u7684\u5730\u65B9\uFF0C\u91CD\u542F Obsidian \u540E\u4E5F\u8BB0\u5F97\uFF1B\u70B9\u5DE5\u5177\u680F\u7684\u300C\u9002\u5E94\u753B\u5E03\u300D\u56DE\u5230\u6574\u5F20\u56FE\u3002\u9ED8\u8BA4\u8FD8\u662F\u300C\u9002\u5E94\u753B\u5E03\u5E76\u5C45\u4E2D\u300D\u3002\n\n### \u6539\u8FDB\n- \u8282\u70B9\u91CC\u7684\u8868\u683C\uFF1A\u9009\u4E2D\u6574\u5F20\u8868\u6309 Backspace \u5148\u6E05\u7A7A\uFF0C\u683C\u5B50\u90FD\u7A7A\u4E86\u518D\u6309\u4E00\u6B21\u5220\u6389\u8FD9\u5F20\u8868\uFF08\u548C\u8868\u683C\u63D2\u4EF6\u4E00\u6837\uFF09\uFF0C\u2318Z \u80FD\u64A4\u56DE\u3002",
+    "en": '### Added\n- Embedded mind maps can open where you left them (gogoga-mindmap#90): set "Where embedded maps open" to "Where I left it", and `![[map]]` embeds and mindmap code blocks open at the position and zoom you last dragged to, also after restarting Obsidian; click Fit on the toolbar to go back to the whole map. "Fit and center" stays the default.\n\n### Improved\n- Tables in topics: with the whole table selected, Backspace clears it first; pressing it again on the now empty table deletes it (same as the Table plugin), and \u2318Z undoes.'
+  },
+  {
+    "version": "1.42.0",
+    "date": "2026-12-15",
+    "zh": "### \u65B0\u589E\n- \u8111\u56FE\u91CC\u7684\u8868\u683C\u52A0\u4E86\u300C\u65E0\u8FB9\u6846\u300D\u6837\u5F0F\uFF08\u548C\u8868\u683C\u63D2\u4EF6 0.56.0 \u4E00\u6837\uFF09\uFF1A\u4E00\u6761\u7EBF\u90FD\u6CA1\u6709\uFF0C\u9002\u5408\u591A\u680F\u6392\u7248\uFF1B\u7F16\u8F91\u65F6\u9F20\u6807\u79FB\u4E0A\u53BB\u663E\u793A\u6DE1\u6DE1\u7684\u865A\u7EBF\uFF0C\u9605\u8BFB\u89C6\u56FE\u3001\u5BFC\u51FA PDF \u91CC\u6CA1\u6709\u7EBF\u3002\n\n### \u6539\u8FDB\n- \u8111\u56FE\u91CC\u8868\u683C\u5DE6\u4E0A\u89D2\u7684\u83DC\u5355\u6574\u7406\u4E86\u4E00\u904D\uFF08\u548C\u8868\u683C\u63D2\u4EF6 0.56.0 \u4E00\u6837\uFF09\uFF1A\u6837\u5F0F\u3001\u884C\u8DDD\u3001\u6587\u5B57\u5927\u5C0F\u3001\u5BF9\u9F50\u3001\u5217\u5BBD\u3001\u8868\u5934\u884C\u6570\u90FD\u6392\u6210\u4E00\u6392\u6309\u94AE\uFF0C\u540D\u5B57\u5728\u5DE6\u8FB9\u5BF9\u6210\u4E00\u5217\uFF1B\u5F00\u5173\u653E\u5728\u4E00\u8D77\u3002\u6837\u5F0F\u6539\u540D\u4E3A\u7F51\u683C\u3001\u6781\u7B80\u3001\u4E09\u7EBF\u8868\u3001\u65E0\u8FB9\u6846\u3001\u4E3B\u9898\uFF1B\u53BB\u6389\u300C\u8DDF\u968F\u8BBE\u7F6E\u300D\uFF0C\u8BBE\u7F6E\u91CC\u9009\u7684\u90A3\u4E2A\u5E26\u5C0F\u5706\u70B9\uFF1B\u5217\u5BBD\u53D8\u6210\u81EA\u52A8\u3001\u5E73\u5747\u3001\u6491\u6EE1\u4E09\u9009\u4E00\u3002\n\n### \u4FEE\u590D\n- \u8111\u56FE\u91CC\u8868\u683C\u83DC\u5355\u7684\u6309\u94AE\u9F20\u6807\u505C\u4E0A\u53BB\u5192\u51FA\u4E24\u4E2A\u4E00\u6837\u7684\u63D0\u793A\u3002",
+    "en": '### Added\n- Tables in mind maps get the **None** style (same as gogoga Table 0.56.0): no lines at all, handy for side-by-side layouts; faint dashed lines show while you hover to edit, none in reading view or PDF export.\n\n### Changed\n- The table menu for tables in mind maps is tidier (same as gogoga Table 0.56.0): style, row spacing, text size, align, column widths and header rows are each one row of buttons with names lined up on the left, and the toggles sit together. Styles are renamed Grid, Minimal, 3-line, None and Theme; "Follow settings" is gone and the button chosen in settings has a small dot; column widths are a choice of Auto, Even and Fit.\n\n### Fixed\n- Buttons in the table menu for tables in mind maps showed the same tooltip twice.'
+  },
+  {
+    "version": "1.41.0",
+    "date": "2026-12-15",
+    "zh": "### \u65B0\u589E\n- \u591A\u4E86\u4E00\u79CD\u7ED3\u6784\u300C\u8868\u683C\u300D\uFF1A\u8111\u56FE\u6392\u6210\u4E00\u5F20\u6811\u72B6\u8868\u683C\uFF0C\u540C\u4E00\u5C42\u7684\u4E3B\u9898\u5728\u540C\u4E00\u5217\uFF0C\u4E0A\u7EA7\u683C\u5B50\u76D6\u4F4F\u5B83\u4E0B\u9762\u7684\u51E0\u884C\uFF0C\u6CA1\u6709\u4E0B\u7EA7\u7684\u683C\u5B50\u4E00\u76F4\u5EF6\u4F38\u5230\u6700\u540E\u4E00\u5217\u3002\u6574\u5F20\u56FE\u7528\uFF1A\u5DE5\u5177\u680F\u7684\u7ED3\u6784\u83DC\u5355\u91CC\u9009\u300C\u8868\u683C\u300D\uFF1B\u53EA\u8BA9\u67D0\u4E2A\u5206\u652F\u7528\uFF1A\u53F3\u952E\u5B83 \u2192\u300C\u66F4\u591A\u300D\u2192\u300C\u5206\u652F\u7ED3\u6784\u300D\u2192\u300C\u8868\u683C\u300D\u3002\u5206\u652F\u6302\u5728\u4E2D\u5FC3\u4E3B\u9898\u5DE6\u8FB9\u65F6\uFF0C\u8868\u683C\u5F80\u5DE6\u5C55\u5F00\u3002\n- \u8868\u683C\u91CC\u7528\u65B9\u5411\u952E\u5728\u683C\u5B50\u4E4B\u95F4\u8D70\uFF1A\u2192 \u8FDB\u4E0B\u4E00\u5217\uFF0C\u2190 \u56DE\u4E0A\u4E00\u7EA7\uFF0C\u2191\u2193 \u5230\u6B63\u4E0A\u65B9\u3001\u6B63\u4E0B\u65B9\u7684\u683C\u5B50\uFF1BTab\u3001Enter \u65B0\u5EFA\u7684\u4E3B\u9898\u76F4\u63A5\u662F\u683C\u5B50\uFF0C\u6298\u53E0\u3001\u64A4\u9500\u7167\u5E38\u7528\u3002\u8868\u683C\u91CC\u7684\u4E3B\u9898\u8DDF\u7740\u8868\u683C\u6392\uFF0C\u4E0D\u80FD\u518D\u5355\u72EC\u8BBE\u7ED3\u6784\uFF1B\u5907\u6CE8\u4E0D\u5C55\u5F00\u6210\u5361\u7247\uFF08\u70B9\u5907\u6CE8\u56FE\u6807\u770B\uFF09\uFF0C\u6807\u6CE8\u4E0D\u663E\u793A\uFF0C\u5916\u6846\u548C\u6982\u8981\u52A0\u5728\u6574\u5F20\u8868\u5916\u9762\u3002\u591A\u53F0\u8BBE\u5907\u540C\u6B65\u7684\u8BDD\u8BF7\u90FD\u66F4\u65B0\uFF0C\u65E7\u7248\u672C\u4E0D\u8BA4\u8BC6\u8FD9\u79CD\u7ED3\u6784\uFF0C\u4F1A\u6309\u9ED8\u8BA4\u7ED3\u6784\u663E\u793A\u3002",
+    "en": "### Added\n- New structure: Table. The map is laid out as a tree table: topics at the same level share a column, a parent cell spans the rows below it, and cells without subtopics stretch to the last column. For the whole map, pick Table in the structure menu on the toolbar; for one branch, right-click it \u2192 More \u2192 Branch structure \u2192 Table. A table branch on the left of the central topic grows to the left.\n- Move between cells with the arrow keys: \u2192 goes to the next column, \u2190 back to the parent, \u2191 and \u2193 to the cell right above or below. Topics added with Tab or Enter become cells, and folding and undo work as usual. Topics inside a table follow the table and can't have their own structure; notes stay collapsed (click the note icon), callouts aren't shown, and boundaries and summaries go around the whole table. If you sync across devices, update them all: older versions don't know this structure and show the default one instead."
+  },
+  {
+    "version": "1.40.0",
+    "date": "2026-12-15",
+    "zh": "### \u65B0\u589E\n- \u8111\u56FE\u91CC\u7684\u8868\u683C\u4E5F\u53EF\u4EE5\u4E0D\u8981\u8868\u5934\uFF08\u548C\u8868\u683C\u63D2\u4EF6 0.55.0 \u4E00\u6837\uFF0CB \u7AD9 ZhangLe_1949101 \u5EFA\u8BAE\uFF09\uFF1A\u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u300C\u8868\u5934\u884C\u6570\u300D\u9009 0\uFF0C\u7B2C\u4E00\u884C\u5C31\u753B\u6210\u666E\u901A\u7684\u884C\uFF0C\u4E0D\u52A0\u7C97\u3001\u6CA1\u6709\u5E95\u8272\uFF1B\u80FD\u5728\u5B83\u4E0A\u9762\u63D2\u884C\u3001\u5220\u6389\u3001\u62D6\u52A8\uFF0C\u6392\u5E8F\u3001\u5408\u8BA1\u4E5F\u7B97\u4E0A\u5B83\u3002",
+    "en": "### Added\n- Tables in mind maps can go without a header, same as gogoga Table 0.55.0 (suggested by ZhangLe_1949101 on Bilibili): pick 0 under **Header rows** in the table menu and the first row is drawn as an ordinary row, without bold text or tint. You can insert rows above it, delete it and drag it, and sorting and totals include it."
+  },
+  {
     "version": "1.39.0",
     "date": "2026-12-14",
     "zh": "### \u65B0\u589E\n- \u8111\u56FE\u53EF\u4EE5\u6574\u7BC7\u7528\u5217\u8868\u6765\u5199\uFF0C\u6539\u8D77\u6765\u50CF\u5927\u7EB2\u7B14\u8BB0\uFF0C\u5B57\u53F7\u7EDF\u4E00\u3001\u5C42\u7EA7\u4E0D\u9650\uFF08B \u7AD9 U092A\u30013C\u7535\u5B50\u9ED1\u79D1\u6280\u5EFA\u8BAE\uFF09\u3002\u8BBE\u7F6E\u300C\u65B0\u5EFA\u8111\u56FE\u9ED8\u8BA4\u7528\u300D\u9009\u300C\u5217\u8868\u300D\uFF0C\u65B0\u5EFA\u7684\u548C\u7A7A\u767D\u7684\u8111\u56FE\u5C31\u4ECE\u5217\u8868\u5199\u8D77\uFF0C\u9ED8\u8BA4\u8FD8\u662F\u6807\u9898\uFF1B\u5DF2\u7ECF\u6709\u8282\u70B9\u7684\u8111\u56FE\u7167\u539F\u6765\u7684\u5199\u6CD5\uFF0C\u4E0D\u53D7\u5F71\u54CD\u3002\n- \u6574\u7BC7\u5728\u6807\u9898\u548C\u5217\u8868\u4E4B\u95F4\u8F6C\u6362\uFF1A\u53F3\u952E\u4E2D\u5FC3\u4E3B\u9898 \u2192\u300C\u66F4\u591A\u300D\u2192\u300C\u6574\u7BC7\u8F6C\u4E3A\u5217\u8868\u300D\u6216\u300C\u6574\u7BC7\u8F6C\u4E3A\u6807\u9898\u300D\uFF0C\u4E5F\u6709\u5BF9\u5E94\u7684\u547D\u4EE4\uFF0C\u53EF\u4EE5\u64A4\u9500\u3002\u989C\u8272\u3001\u5907\u6CE8\u3001\u6982\u8981\u3001\u5173\u8054\u7EBF\u90FD\u8DDF\u7740\u8D70\u3002\u8F6C\u6210\u6807\u9898\u65F6\u53EA\u8F6C\u5230\u300C\u6807\u9898\u7684\u6700\u6DF1\u7EA7\u522B\u300D\uFF0C\u66F4\u6DF1\u7684\u8FD8\u662F\u5217\u8868\u3002\u522B\u7684\u7B14\u8BB0\u91CC\u6709\u94FE\u63A5\u6307\u5411\u8FD9\u7BC7\u7684\u6807\u9898\u65F6\uFF0C\u8F6C\u6210\u5217\u8868\u524D\u4F1A\u5148\u95EE\u4E00\u4E0B\u3002\n\n### \u6539\u8FDB\n- \u5F00\u7740\u300C\u53EA\u628A\u6807\u9898\u5F53\u8282\u70B9\u300D\u65F6\uFF0C\u6574\u7BC7\u6CA1\u6709\u6807\u9898\u3001\u53EA\u6709\u5217\u8868\u7684\u7B14\u8BB0\u4EE5\u524D\u6253\u5F00\u662F\u7A7A\u7684\uFF0C\u73B0\u5728\u5217\u8868\u7167\u6837\u662F\u8282\u70B9\u3002\n\n### \u4FEE\u590D\n- \u5217\u8868\u9879\u7684\u5B50\u5217\u8868\u540E\u9762\u518D\u5199\u51E0\u884C\u6587\u5B57\u6216\u4E00\u4E2A\u4EE3\u7801\u5757\uFF0C\u8111\u56FE\u4F1A\u628A\u5B83\u62C6\u6210\u4E24\u622A\uFF1B\u8FD9\u65F6\u5220\u6389\u90A3\u4E2A\u5B50\u8282\u70B9\uFF0C\u6216\u8005\u6539\u8FD9\u4E2A\u8282\u70B9\u7684\u5907\u6CE8\uFF0C\u4EE3\u7801\u5757\u4F1A\u7F3A\u884C\u3002\u73B0\u5728\u662F\u5B8C\u6574\u7684\u4E00\u6BB5\u3002\n- \u6CA1\u5199\u5B57\u7684\u5217\u8868\u8282\u70B9\u5B58\u8FDB\u7B14\u8BB0\u540E\uFF0C\u91CD\u65B0\u6253\u5F00\u5C31\u4E0D\u89C1\u4E86\u3002\n- \u88C5\u4E86 Outliner \u65F6\uFF0C\u5728 Markdown \u91CC\u5BF9\u5E26\u989C\u8272\u3001\u6298\u53E0\u8FD9\u4E9B\u6807\u8BB0\u7684\u5217\u8868\u9879\u884C\u5C3E\u6309\u56DE\u8F66\uFF0C\u6807\u8BB0\u4F1A\u8FDE\u540C\u5B50\u8282\u70B9\u4E00\u8D77\u8DD1\u5230\u65B0\u7684\u4E00\u884C\uFF1B\u5728\u4E0B\u4E00\u9879\u5F00\u5934\u9000\u683C\u63A5\u4E0A\u6765\uFF0C\u6807\u8BB0\u4F1A\u5939\u5728\u6587\u5B57\u4E2D\u95F4\u5931\u6548\u3002\u6807\u8BB0\u85CF\u8D77\u6765\u7684\u4E24\u79CD\u663E\u793A\u65B9\u5F0F\u4E0B\u90FD\u4FEE\u597D\u4E86\u3002",
@@ -6137,76 +6210,6 @@ var WHATS_NEW = [
 - Several lines of text or a code block after a list item's sub-list were split in two. Deleting that child node or editing the item's note then dropped lines from the code block. They now stay in one piece.
 - List nodes without text disappeared when the note was opened again.
 - With Outliner installed, pressing Enter at the end of a list item that has a color, fold or other marker moved the marker and all child items to the new line, and Backspace at the start of the next item left the marker stuck in the middle of the text. Both are fixed for the two settings that hide markers in notes.`
-  },
-  {
-    "version": "1.38.0",
-    "date": "2026-12-14",
-    "zh": "### \u65B0\u589E\n- \u591A\u4E86\u4E00\u79CD\u7ED3\u6784\u300C\u7EB5\u5411\u65F6\u95F4\u8F74\uFF08\u5DE6\u53F3\u4E24\u4FA7\uFF09\u300D\uFF08\u7FA4\u53CB\u5EFA\u8BAE\uFF09\uFF1A\u4E3B\u4E3B\u9898\u90FD\u5728\u4E3B\u8F74\u4E0A\uFF0C\u6BCF\u4E2A\u4E3B\u4E3B\u9898\u7684\u5B50\u4E3B\u9898\u5DE6\u53F3\u4E24\u8FB9\u90FD\u80FD\u6709\u3002\u4E2D\u95F4\u63D2\u4E00\u4E2A\u4E3B\u4E3B\u9898\uFF0C\u5176\u4ED6\u7684\u5206\u652F\u4E0D\u4F1A\u6362\u8FB9\uFF1B\u5B50\u4E3B\u9898\u62D6\u5230\u54EA\u8FB9\u5C31\u56FA\u5B9A\u5728\u54EA\u8FB9\uFF0C\u52A0\u3001\u5220\u522B\u7684\u5B50\u4E3B\u9898\u5B83\u4E5F\u4E0D\u52A8\u3002\u5728\u5DE5\u5177\u680F\u7684\u7ED3\u6784\u83DC\u5355\u91CC\u9009\uFF0C\u5206\u652F\u548C\u81EA\u7531\u4E3B\u9898\u4E5F\u80FD\u5355\u72EC\u7528\u5B83\u3002\u539F\u6765\u7684\u300C\u5DE6\u53F3\u4EA4\u9519\u300D\u4E0D\u53D8\u3002\u591A\u53F0\u8BBE\u5907\u540C\u6B65\u7684\u8BDD\u8BF7\u90FD\u66F4\u65B0\uFF0C\u65E7\u7248\u672C\u4E0D\u8BA4\u8BC6\u8FD9\u79CD\u7ED3\u6784\uFF0C\u4F1A\u6309\u9ED8\u8BA4\u7ED3\u6784\u663E\u793A\u3002\u5BFC\u51FA XMind \u65F6\u6362\u6210\u5B83\u7684\u7EB5\u5411\u65F6\u95F4\u8F74\uFF08\u5DE6\u53F3\u4EA4\u9519\uFF09\u3002",
-    "en": "### Added\n- New structure, Timeline (vertical, both sides), suggested in the user group: main topics sit on the axis, and each can have subtopics on the left and the right. Inserting a main topic never flips the others, and a subtopic stays on the side you drag it to even as you add or delete others. Pick it from the structure menu in the toolbar; single branches and floating topics can use it too. The alternating timeline is unchanged. If you sync several devices, update all of them: older versions don't know this structure and fall back to the default one. XMind export turns it into XMind's vertical timeline (alternating)."
-  },
-  {
-    "version": "1.37.2",
-    "date": "2026-12-14",
-    "zh": "### \u6539\u8FDB\n- \u8BBE\u7F6E\u91CC\u8C03\u300C\u8282\u70B9\u5B57\u53F7\u300D\uFF0C\u6807\u6CE8\u548C\u5173\u8054\u7EBF\u4E0A\u7684\u6587\u5B57\u4E5F\u6309\u540C\u6837\u6BD4\u4F8B\u653E\u5927\u7F29\u5C0F\uFF08#89\uFF0Ccaomei2015 \u5EFA\u8BAE\uFF09\u3002\u4EE5\u524D\u53EA\u6709\u8282\u70B9\u3001\u6982\u8981\u548C\u5907\u6CE8\u53D8\uFF0C\u8FD9\u4E24\u6837\u4E00\u76F4\u662F\u56FA\u5B9A\u5927\u5C0F\u3002\u5DF2\u7ECF\u8C03\u8FC7\u8FD9\u4E2A\u8BBE\u7F6E\u7684\u8BDD\uFF0C\u66F4\u65B0\u540E\u5B83\u4EEC\u4F1A\u8DDF\u7740\u53D8\uFF1B\u6CA1\u8C03\u8FC7\u7684\u5916\u89C2\u4E0D\u53D8\u3002",
-    "en": '### Changed\n- "Node text size" in settings now scales callouts and relationship labels too (#89, suggested by caomei2015). Before, only nodes, summaries and notes changed while these two stayed at a fixed size. If you have already changed this setting they will follow it after updating; at 100% nothing looks different.'
-  },
-  {
-    "version": "1.37.1",
-    "date": "2026-12-14",
-    "zh": "### \u4FEE\u590D\n- \u6362\u4E3B\u9898\u3001\u5F00\u5173 CSS \u7247\u6BB5\u540E\u8282\u70B9\u5927\u5C0F\u53D8\u4E86\uFF0C\u6253\u5F00\u7740\u7684\u8111\u56FE\u6CA1\u6709\u8DDF\u7740\u91CD\u65B0\u6392\u7248\uFF0C\u8282\u70B9\u95F4\u8DDD\u4E0D\u5BF9\uFF0C\u8981\u5173\u6389\u7B14\u8BB0\u518D\u6253\u5F00\u624D\u597D\uFF08#87\uFF0CAirpy \u53D1\u73B0\uFF09\u3002\u73B0\u5728\u4F1A\u81EA\u52A8\u91CD\u65B0\u6392\u7248\uFF0C\u6B63\u5728\u770B\u7684\u8282\u70B9\u7559\u5728\u539F\u5904\u3002",
-    "en": "### Fixed\n- When switching themes or toggling a CSS snippet changed node sizes, open mind maps were not laid out again, so spacing was off until you reopened the note (#87, found by Airpy). They now update automatically, keeping the node you are looking at in place."
-  },
-  {
-    "version": "1.37.0",
-    "date": "2026-12-14",
-    "zh": "### \u65B0\u589E\n- \u8282\u70B9\u53EF\u4EE5\u8BBE\u6210\u300C\u65E0\u80CC\u666F\u300D\uFF08#88\uFF0CBin-T \u5EFA\u8BAE\uFF09\uFF1A\u9009\u4E2D\u8282\u70B9\uFF0C\u70B9\u6D6E\u52A8\u5DE5\u5177\u680F\u7684\u7B2C\u4E8C\u4E2A\u5706\u70B9\u300C\u2298\u300D\uFF0C\u6216\u8005\u5728\u300C\xB7\xB7\xB7\u300D\u8272\u677F\u91CC\u9009\uFF0C\u8282\u70B9\u53D8\u900F\u660E\uFF0C\u5E95\u4E0B\u5C31\u662F\u753B\u5E03\uFF0C\u8FDE\u7EBF\u4E0D\u53D8\u3002\u5199\u8FDB\u7B14\u8BB0\u662F `%%none%%`\u3002\u5BFC\u51FA XMind \u65F6\u4E5F\u662F\u65E0\u586B\u5145\uFF0C\u5BFC\u5165 XMind \u65F6\u6CA1\u6709\u586B\u5145\u7684\u4E3B\u9898\u540C\u6837\u663E\u793A\u6210\u65E0\u80CC\u666F\u3002\u591A\u53F0\u8BBE\u5907\u540C\u6B65\u7684\u8BDD\u8BF7\u90FD\u66F4\u65B0\u5230\u8FD9\u4E00\u7248\uFF0C\u65E7\u7248\u672C\u4F1A\u628A `%%none%%` \u5F53\u6210\u666E\u901A\u6587\u5B57\u663E\u793A\u3002\n\n### \u6539\u8FDB\n- \u6D6E\u52A8\u5DE5\u5177\u680F\u7684\u300C\u6E05\u9664\u989C\u8272\u300D\u6539\u540D\u300C\u4E3B\u9898\u9ED8\u8BA4\u8272\u300D\uFF0C\u5706\u70B9\u76F4\u63A5\u663E\u793A\u5F53\u524D\u4E3B\u9898\u7ED9\u8FD9\u4E2A\u8282\u70B9\u7684\u5E95\u8272\uFF0C\u70B9\u4E86\u6062\u590D\u6210\u5B83\u3002\u4F4D\u7F6E\u548C\u4F5C\u7528\u4E0D\u53D8\u3002",
-    "en": '### Added\n- Nodes can have no background (#88, suggested by Bin-T): select a node and click the second dot (\u2298) on the floating toolbar, or pick it in the "\xB7\xB7\xB7" palette. The node turns transparent and shows the canvas behind it; its lines stay. It is saved in the note as `%%none%%`. XMind export writes no fill, and XMind topics without a fill import as no background. If you sync several devices, update all of them: older versions show `%%none%%` as plain text.\n\n### Changed\n- "Clear color" on the floating toolbar is now "Theme default color". Its dot shows the color the theme gives the selected node, and clicking it goes back to that color. Its place and effect are the same.'
-  },
-  {
-    "version": "1.36.0",
-    "date": "2026-12-14",
-    "zh": "### \u65B0\u589E\n- \u8282\u70B9\u8868\u683C\u91CC\u7684\u56FE\u7247\u80FD\u62D6\u52A8\u8C03\u6574\u5927\u5C0F\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u9F20\u6807\u79FB\u5230\u56FE\u7247\u4E0A\uFF0C\u6309\u4F4F\u53F3\u4E0B\u89D2\u7684\u5C0F\u65B9\u5757\u5DE6\u53F3\u62D6\uFF0C\u5BBD\u5EA6\u5199\u8FDB\u56FE\u7247\u94FE\u63A5\uFF0C\u53CC\u51FB\u5C0F\u65B9\u5757\u6062\u590D\u9ED8\u8BA4\u5927\u5C0F\u3002\u624B\u673A\u3001\u5E73\u677F\u4E0A\u70B9\u4E00\u4E0B\u56FE\u7247\u5C31\u51FA\u73B0\u5C0F\u65B9\u5757\uFF0C\u518D\u70B9\u4E00\u4E0B\u8FDB\u5165\u7F16\u8F91\u3002\n\n### \u6539\u8FDB\n- \u8282\u70B9\u8868\u683C\u91CC\uFF0C\u56FE\u7247\u94FE\u63A5\u5199\u4E86\u5BBD\u5EA6\u7684\uFF08\u6BD4\u5982 `![[\u56FE.png\\|500]]`\uFF09\u6309\u5199\u7684\u5BBD\u5EA6\u663E\u793A\uFF0C\u5217\u8DDF\u7740\u53D8\u5BBD\uFF1B\u4EE5\u524D\u81EA\u52A8\u5217\u5BBD\u6700\u5BBD\u53EA\u5230 240 \u50CF\u7D20\u3002",
-    "en": "### Added\n- Drag to resize images in node tables (Bilibili feedback): hover an image and drag the small square at its bottom-right corner. The width is saved in the image link, and double-clicking the square resets the size. On phones and tablets, tap the image to show the square, and tap again to edit the cell.\n\n### Changed\n- In node tables, images with a width in their link (such as `![[image.png\\|500]]`) now show at that width and the column grows with them. Auto-width columns used to stop at 240 px."
-  },
-  {
-    "version": "1.35.1",
-    "date": "2026-12-14",
-    "zh": "### \u4FEE\u590D\n- \u8BBE\u7F6E\u300C\u67E5\u770B\u5907\u6CE8\u7A97\u53E3\u7684\u9ED8\u8BA4\u5927\u5C0F\u300D\u5BF9\u65B0\u5EFA\u5907\u6CE8\u4E0D\u8D77\u4F5C\u7528\uFF0C\u6DFB\u52A0\u5907\u6CE8\u65F6\u6253\u5F00\u7684\u7F16\u8F91\u6846\u603B\u662F\u4E00\u6837\u5927\uFF08#86\uFF0Ccaomei2015 \u53CD\u9988\uFF09\u3002\u73B0\u5728\u4E5F\u6309\u8BBE\u7F6E\u7684\u5927\u5C0F\u6253\u5F00\uFF0C\u7559\u7A7A\u65F6\u548C\u4EE5\u524D\u4E00\u6837\u3002",
-    "en": '### Fixed\n- "Default size of the note window" was ignored when adding a note, so the editor always opened at the same size (#86, reported by caomei2015). It now opens at the size you set; if you leave the setting empty, nothing changes.'
-  },
-  {
-    "version": "1.35.0",
-    "date": "2026-12-13",
-    "zh": "### \u65B0\u589E\n- \u8282\u70B9\u91CC\u7684\u8868\u683C\u63D2\u5165\u884C\u3001\u5217\u65F6\u53EF\u4EE5\u8F93\u5165\u6570\u5B57\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\uFF1A\u53F3\u952E\u83DC\u5355\u91CC\u300C\u63D2\u5165\u884C\u300D\u300C\u63D2\u5165\u5217\u300D\u53F3\u8FB9\u591A\u4E86\u4E00\u4E2A\u6570\u5B57\u6846\uFF0C\u5199 10 \u5C31\u4E00\u6B21\u63D2 10 \u884C\u3002",
-    "en": "### Added\n- Type how many rows or columns to insert in tables inside nodes (group chat feedback): the insert row / column items in the right-click menu now have a number box. Type 10 to insert 10 at once."
-  },
-  {
-    "version": "1.34.0",
-    "date": "2026-12-13",
-    "zh": "### \u65B0\u589E\n- \u5BFC\u51FA\u4E3A XMind\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\uFF1A\u89C6\u56FE\u83DC\u5355\uFF08\u53F3\u4E0A\u89D2 \u22EF\uFF09\u6216\u547D\u4EE4\u300C\u5BFC\u51FA\u4E3A XMind\u300D\uFF0C\u5B58\u6210 `.xmind` \u6587\u4EF6\uFF0C\u56FE\u7247\u6253\u5305\u5728\u91CC\u9762\uFF0C\u522B\u4EBA\u7528 XMind \u6253\u5F00\u80FD\u63A5\u7740\u7F16\u8F91\u3002\u8282\u70B9\u3001\u5907\u6CE8\u3001\u989C\u8272\u3001\u6298\u53E0\u3001\u7ED3\u6784\u3001\u5916\u6846\u3001\u6982\u8981\u3001\u6807\u6CE8\u3001\u5173\u8054\u7EBF\u3001\u81EA\u7531\u4E3B\u9898\u90FD\u5E26\u8FC7\u53BB\uFF1B\u6709\u5185\u5BB9\u53D8\u4E86\u6837\uFF08\u6BD4\u5982\u8282\u70B9\u91CC\u7684\u8868\u683C\u653E\u8FDB\u4E86\u5907\u6CE8\uFF09\uFF0C\u5BFC\u51FA\u5B8C\u4F1A\u5217\u51FA\u6765\u3002\n\n### \u4FEE\u590D\n- \u6253\u5F00\u3001\u8F6C\u6362 `.xmind` \u6587\u4EF6\u65F6\uFF0C\u65B0\u7248 XMind \u91CC\u7ED9\u4E3B\u9898\u586B\u7684\u989C\u8272\u6CA1\u5E26\u8FC7\u6765\u3002",
-    "en": '### Added\n- Export as XMind (group chat feedback): from the view menu (\u22EF in the top-right corner) or the "Export as XMind" command. Images are packed into the `.xmind` file, so others can open it in XMind and keep editing. Topics, notes, colors, folding, structure, boundaries, summaries, callouts, relationships and floating topics come along; if anything changed (for example, a table in a node moved to the note), a notice lists it after the export.\n\n### Fixed\n- Opening or converting `.xmind` files from recent XMind versions dropped the fill color of topics.'
-  },
-  {
-    "version": "1.33.0",
-    "date": "2026-12-13",
-    "zh": "### \u65B0\u589E\n- \u5927\u7EB2\u9762\u677F\u591A\u4E86\u300C\u5907\u6CE8\u300D\u9875\uFF08#85\uFF09\uFF1A\u6309\u5927\u7EB2\u7684\u987A\u5E8F\u5217\u51FA\u8FD9\u5F20\u56FE\u7684\u6240\u6709\u5907\u6CE8\uFF0C\u5355\u51FB\u5B9A\u4F4D\u5230\u8282\u70B9\uFF0C\u53CC\u51FB\u76F4\u63A5\u7F16\u8F91\uFF0C\u4E0D\u7528\u5728\u56FE\u4E0A\u5C55\u5F00\u3002\n- \u5927\u7EB2\u9762\u677F\u52A0\u4E86\u641C\u7D22\u6846\uFF0C\u5927\u7EB2\u548C\u5907\u6CE8\u5171\u7528\u3002\n- \u5927\u7EB2\u9762\u677F\u53EF\u4EE5\u653E\u5230\u8111\u56FE\u53F3\u8FB9\uFF08#85\uFF09\uFF1A\u70B9\u9762\u677F\u53F3\u4E0A\u89D2\u7684\u300C\u6362\u5230\u53F3\u8FB9\u300D\uFF0C\u4F1A\u8BB0\u4F4F\uFF0C\u9ED8\u8BA4\u8FD8\u662F\u5DE6\u8FB9\u3002\u5DE5\u5177\u680F\u3001\u7F29\u7565\u56FE\u8DDF\u7740\u8BA9\u4F4D\u3002\n- \u5907\u6CE8\u6846\u7684\u53F3\u952E\u83DC\u5355\u591A\u4E86\u300C\u6536\u8D77\u5168\u90E8\u5907\u6CE8\u300D\uFF08#85\uFF09\uFF1A\u5355\u72EC\u56FA\u5B9A\u7684\u4E5F\u4E00\u8D77\u6536\u3002\n\n### \u6539\u8FDB\n- \u4F18\u5148\u7EA7\u6807\u8BB0\u4ECE 5 \u4E2A\u52A0\u5230 9 \u4E2A\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\n- \u8BBE\u7F6E\u300C\u6F14\u793A\u65F6\u53F6\u5B50\u4E3B\u9898\u4E5F\u5355\u72EC\u5360\u4E00\u6B65\u300D\u6539\u6210\u300C\u6F14\u793A\u65F6\u6CA1\u6709\u5B50\u4E3B\u9898\u7684\u4E3B\u9898\u4E5F\u5355\u72EC\u5360\u4E00\u6B65\u300D\uFF0C\u8BF4\u6CD5\u66F4\u597D\u61C2\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\n- \u7126\u70B9\u5728\u5927\u7EB2\u9762\u677F\u91CC\u65F6\u4E5F\u80FD\u6309 \u2318Z \u64A4\u9500\u3001\u2318\u21E7Z \u91CD\u505A\u3002\n- \u753B\u5E03\u5F88\u7A84\u3001\u5E95\u90E8\u5DE5\u5177\u680F\u6392\u6EE1\u65F6\uFF0C\u7F29\u7565\u56FE\u62AC\u5230\u5DE5\u5177\u680F\u4E0A\u9762\uFF0C\u4E0D\u518D\u538B\u4F4F\u6309\u94AE\u3002\n- \u6253\u5F00\u5907\u6CE8\u7F16\u8F91\u6846\u3001\u4EC0\u4E48\u90FD\u6CA1\u6539\u5C31\u5173\u6389\uFF0C\u7B14\u8BB0\u539F\u6587\u4E00\u4E2A\u5B57\u7B26\u90FD\u4E0D\u52A8\uFF1B\u4EE5\u524D\u4F1A\u53BB\u6389\u5F15\u7528\u7A7A\u884C\u7684\u884C\u5C3E\u7A7A\u683C\u3002\n- \u81EA\u7531\u4E3B\u9898\u7684\u300C\u5206\u652F\u7ED3\u6784\u300D\u83DC\u5355\u5199\u6E05\u695A\u4E86\u6CA1\u5355\u72EC\u8BBE\u65F6\u6309\u4EC0\u4E48\u6392\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u4E2D\u5FC3\u4E3B\u9898\u662F\u65F6\u95F4\u8F74\u3001\u9C7C\u9AA8\u56FE\u65F6\u5199\u300C\u9ED8\u8BA4\uFF1A\u903B\u8F91\u56FE\uFF08\u5411\u53F3\uFF09\u300D\uFF0C\u4E0D\u518D\u5199\u300C\u8DDF\u968F\u4E0A\u7EA7\u300D\u8BA9\u4EBA\u4EE5\u4E3A\u6539\u4E0D\u4E86\uFF1B\u771F\u7684\u8DDF\u7740\u8D70\u65F6\u5199\u300C\u8DDF\u968F\u4E2D\u5FC3\u4E3B\u9898\u300D\u3002\n- \u81EA\u7531\u4E3B\u9898\u53EF\u4EE5\u9009\u300C\u903B\u8F91\u56FE\uFF08\u5411\u5DE6\uFF09\u300D\u4E86\uFF1B\u5DE6\u53F3\u5206\u5E03\u7684\u56FE\u91CC\uFF0C\u653E\u5728\u5DE6\u8FB9\u7684\u81EA\u7531\u4E3B\u9898\u4E5F\u80FD\u9009\u6A2A\u5411\u65F6\u95F4\u8F74\u3002\u4EE5\u524D\u662F\u7070\u7684\u3002\n\n### \u4FEE\u590D\n- \u88C5\u4E86 gogoga Table \u65F6\uFF0C\u5F80\u7A7A\u5907\u6CE8\u91CC\uFF08\u6216\u5168\u9009\u5907\u6CE8\u540E\uFF09\u7C98\u8D34\u8868\u683C\uFF0C\u56FE\u4E0A\u4F1A\u591A\u51FA\u4E00\u4E2A\u540C\u6837\u7684\u8868\u683C\u8282\u70B9\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u73B0\u5728\u53EA\u8D34\u8FDB\u5907\u6CE8\u3002",
-    "en": `### Added
-- The outline panel has a Notes tab (#85): it lists every note in the map in outline order. Click one to go to its node, double-click to edit it, without expanding notes on the map.
-- The outline panel has a search box, shared by the outline and the notes.
-- The outline panel can sit to the right of the map (#85): click "Move to the right" at the top of the panel. It's remembered; the default is still left. The toolbar and minimap make room for it.
-- The right-click menu of a note box has "Collapse all notes" (#85), which also collapses notes you kept shown one by one.
-
-### Changed
-- Priority markers now go up to 9 instead of 5 (group chat feedback).
-- The setting "Leaf topics get their own step when presenting" is now called "Topics without subtopics get their own step when presenting", which is easier to understand (group chat feedback).
-- \u2318/Ctrl+Z and \u2318/Ctrl+Shift+Z undo and redo while the outline panel has the focus.
-- On a narrow canvas where the bottom toolbar takes the full width, the minimap moves above the toolbar instead of covering its buttons.
-- Opening a note's editor and closing it without typing leaves the text exactly as it was. It used to drop trailing spaces on empty quote lines.
-- The Branch structure menu on a floating topic now says which layout applies when none is set (Bilibili feedback): "Default: \u2026" when the central topic is a timeline or fishbone, instead of "Same as parent", and "Same as central topic" when it really follows.
-- Floating topics can now use the logic chart that grows left, and floating topics on the left of a two-sided map can use horizontal timelines. These were grayed out.
-
-### Fixed
-- With gogoga Table installed, pasting a table into an empty note (or over a fully selected one) also added the same table to the map as a new topic (group chat feedback). It now only goes into the note.`
   }
 ];
 
@@ -6235,6 +6238,7 @@ var en = {
   "command.toggleFold": "Fold or unfold the selected node",
   "command.showLevel": "Show {n} levels below the selected node (whole map when nothing or the central topic is selected)",
   "command.fitBranch": "Zoom to the selected branch",
+  "command.selectBranch": "Select the whole selected branch (folded topics included)",
   "command.toggleBox": "Add or remove a boundary",
   "command.toggleRecite": "Toggle recite mode",
   "command.toggleZen": "Toggle zen mode",
@@ -6344,6 +6348,7 @@ var en = {
   "structure.timelineVBoth": "Timeline (vertical, both sides)",
   "structure.fishboneRight": "Fishbone (head on the right)",
   "structure.fishboneLeft": "Fishbone (head on the left)",
+  "structure.table": "Table",
   "theme.label": "{name} \xB7 {desc}",
   "theme.snow": "Snow",
   "theme.snow.desc": "Dark center, gray nodes",
@@ -6605,6 +6610,7 @@ var en = {
   "menu.branchLayoutMainTopic": "Main topics of a timeline or fishbone can't have their own structure; set it on a topic below",
   "menu.branchLayoutRoot": "The central topic's structure is set from the toolbar",
   "menu.branchLayoutTopic": "Summary topics can't have their own structure",
+  "menu.branchLayoutInTable": "Topics inside a table follow the table and can't have their own structure",
   "structure.fishbone": "Fishbone",
   "menu.attachFloat": "Attach to central topic",
   "menu.revealInMarkdown": "Show in Markdown",
@@ -6849,6 +6855,7 @@ var en = {
   "menu.task": "Task checkbox",
   "menu.addBox": "Add boundary",
   "menu.fitBranch": "Zoom to this branch",
+  "menu.selectBranch": "Select whole branch",
   "menu.resetWidth": "Reset to automatic width",
   "menu.oneLine": "Fit on one line",
   "menu.widthGroup": "Node width",
@@ -6904,6 +6911,7 @@ var en = {
   "menu.allToHeading": "Convert whole map to headings",
   "menu.allToList": "Convert whole map to a list",
   "menu.hideNode": "Hide in mind map",
+  "menu.progressSum": "Show task summary",
   "menu.unhideNode": "Unhide",
   "menu.copy": "Copy",
   "menu.copyImage": "Copy image",
@@ -7102,6 +7110,10 @@ var en = {
   "settings.embedWheel.desc": "For mind maps embedded in a note (![[map]] or a code block). Click first: the wheel scrolls the note until you click the map, then it pans the map (click outside to give it back); hold Ctrl / \u2318 to zoom at any time. Always pan the map: the wheel always moves the map, as before.",
   "settings.embedWheel.click": "Click the map first",
   "settings.embedWheel.always": "Always pan the map",
+  "settings.embedView.name": "Where embedded maps open",
+  "settings.embedView.desc": "For mind maps embedded in a note (![[map]] or a code block). Fit and center: show the whole map in the middle each time. Where I left it: open at the position and zoom you last dragged to, also after restarting Obsidian; click Fit on the toolbar to go back to the whole map.",
+  "settings.embedView.fit": "Fit and center",
+  "settings.embedView.last": "Where I left it",
   "canvas.wheelHint": "Click the map to pan with the wheel \xB7 {key} + wheel to zoom",
   "settings.wheel.name": "Mouse wheel",
   "settings.wheel.desc": "Pan: the wheel scrolls the map, Cmd/Ctrl + wheel zooms. Zoom: the wheel zooms, Shift + wheel scrolls.",
@@ -7368,7 +7380,7 @@ var en = {
   "settings.quoteListNotes.name": "Write notes under list items as blockquotes (> before each line)",
   "settings.quoteListNotes.desc": "In Obsidian, indented lines right below a list item count as part of that item's text, so styles like a first-line indent line up badly. With this on, a list item's note is written with > before every line, which makes it a separate blockquote inside the item. The mind map strips one > when reading, so you won't see them in the note. Only notes you change are rewritten. Notes under headings and node tables are not affected.",
   "settings.taskProgress.name": "Task progress",
-  "settings.taskProgress.desc": "On the node right above a checklist (a node that isn't a task itself but has tasks as children), show how many of the tasks below it are done. Every task connected below counts, sub-tasks included; tasks under a plain node in between count toward that node instead. Not shown in recite mode (there these are multiple-choice questions, and the count would give the answer away). Display only \u2014 nothing is written to your file.",
+  "settings.taskProgress.desc": "On the node right above a checklist (a node that isn't a task itself but has tasks as children), show how many of the tasks below it are done. Every task below it counts, sub-tasks included, and so do tasks under plain nodes in between (such as groups). To see the total on another node too, such as the one above several groups, right-click it \u2192 More \u2192 Show task summary. Not shown in recite mode (there these are multiple-choice questions, and the count would give the answer away). Display only \u2014 nothing is written to your file.",
   "settings.taskProgress.off": "Off",
   "settings.taskProgress.percent": "Percentage (20%)",
   "settings.taskProgress.count": "Done / total (1/5)",
@@ -7475,6 +7487,7 @@ var zh3 = {
   "command.toggleFold": "\u6298\u53E0 / \u5C55\u5F00\u9009\u4E2D\u8282\u70B9",
   "command.showLevel": "\u9009\u4E2D\u8282\u70B9\u5F80\u4E0B\u53EA\u663E\u793A {n} \u5C42\uFF08\u6CA1\u9009\u6216\u9009\u4E2D\u4E2D\u5FC3\u4E3B\u9898\u65F6\u4E3A\u6574\u5F20\u56FE\uFF09",
   "command.fitBranch": "\u7F29\u653E\u5230\u9009\u4E2D\u5206\u652F",
+  "command.selectBranch": "\u9009\u4E2D\u6574\u4E2A\u5206\u652F\uFF08\u5305\u62EC\u6298\u53E0\u7684\uFF09",
   "command.toggleBox": "\u6DFB\u52A0 / \u79FB\u9664\u5916\u6846",
   "command.toggleRecite": "\u5207\u6362\u80CC\u8BF5\u6A21\u5F0F",
   "command.toggleZen": "\u5207\u6362\u7985\u6A21\u5F0F",
@@ -7579,6 +7592,7 @@ var zh3 = {
   "structure.timelineVBoth": "\u7EB5\u5411\u65F6\u95F4\u8F74\uFF08\u5DE6\u53F3\u4E24\u4FA7\uFF09",
   "structure.fishboneRight": "\u9C7C\u9AA8\u56FE\uFF08\u9C7C\u5934\u5411\u53F3\uFF09",
   "structure.fishboneLeft": "\u9C7C\u9AA8\u56FE\uFF08\u9C7C\u5934\u5411\u5DE6\uFF09",
+  "structure.table": "\u8868\u683C",
   "theme.label": "{name} \xB7 {desc}",
   "theme.snow": "\u96EA\u677E",
   "theme.snow.desc": "\u6DF1\u8272\u4E2D\u5FC3\uFF0C\u7070\u5E95\u8282\u70B9",
@@ -7835,6 +7849,7 @@ var zh3 = {
   "menu.branchLayoutMainTopic": "\u65F6\u95F4\u8F74\u3001\u9C7C\u9AA8\u56FE\u7684\u4E3B\u4E3B\u9898\u4E0D\u80FD\u5355\u72EC\u8BBE\u7ED3\u6784\uFF0C\u53EF\u4EE5\u7ED9\u5B83\u4E0B\u9762\u7684\u4E3B\u9898\u8BBE",
   "menu.branchLayoutRoot": "\u4E2D\u5FC3\u4E3B\u9898\u7684\u7ED3\u6784\u5728\u5DE5\u5177\u680F\u91CC\u6539",
   "menu.branchLayoutTopic": "\u6982\u8981\u4E3B\u9898\u4E0D\u80FD\u5355\u72EC\u8BBE\u7ED3\u6784",
+  "menu.branchLayoutInTable": "\u8868\u683C\u91CC\u7684\u4E3B\u9898\u8DDF\u7740\u8868\u683C\u6392\uFF0C\u4E0D\u80FD\u5355\u72EC\u8BBE\u7ED3\u6784",
   "structure.fishbone": "\u9C7C\u9AA8\u56FE",
   "menu.attachFloat": "\u6302\u56DE\u4E2D\u5FC3\u4E3B\u9898",
   "menu.revealInMarkdown": "\u5728 Markdown \u4E2D\u5B9A\u4F4D",
@@ -8079,6 +8094,7 @@ var zh3 = {
   "menu.task": "\u4EFB\u52A1\u590D\u9009\u6846",
   "menu.addBox": "\u6DFB\u52A0\u5916\u6846",
   "menu.fitBranch": "\u7F29\u653E\u5230\u6B64\u5206\u652F",
+  "menu.selectBranch": "\u9009\u4E2D\u6574\u4E2A\u5206\u652F",
   "menu.resetWidth": "\u6062\u590D\u81EA\u52A8\u5BBD\u5EA6",
   "menu.oneLine": "\u62C9\u6210\u4E00\u884C",
   "menu.widthGroup": "\u8282\u70B9\u5BBD\u5EA6",
@@ -8134,6 +8150,7 @@ var zh3 = {
   "menu.allToHeading": "\u6574\u7BC7\u8F6C\u4E3A\u6807\u9898",
   "menu.allToList": "\u6574\u7BC7\u8F6C\u4E3A\u5217\u8868",
   "menu.hideNode": "\u5728\u8111\u56FE\u4E2D\u9690\u85CF",
+  "menu.progressSum": "\u663E\u793A\u4EFB\u52A1\u6C47\u603B",
   "menu.unhideNode": "\u53D6\u6D88\u9690\u85CF",
   "menu.copy": "\u590D\u5236",
   "menu.copyImage": "\u590D\u5236\u56FE\u7247",
@@ -8328,6 +8345,10 @@ var zh3 = {
   "settings.embedWheel.desc": "\u7B14\u8BB0\u91CC\u5D4C\u5165\u7684\u8111\u56FE\uFF08![[\u8111\u56FE]] \u6216\u4EE3\u7801\u5757\uFF09\u3002\u5148\u70B9\u4E00\u4E0B\uFF1A\u6CA1\u70B9\u8FC7\u65F6\u6EDA\u8F6E\u7167\u5E38\u6EDA\u7B14\u8BB0\uFF0C\u70B9\u4E00\u4E0B\u8111\u56FE\u540E\u6EDA\u8F6E\u624D\u62FF\u6765\u5E73\u79FB\u8111\u56FE\uFF0C\u70B9\u5230\u5916\u9762\u518D\u8FD8\u7ED9\u7B14\u8BB0\uFF1B\u6309\u4F4F \u2318 / Ctrl \u6EDA\u52A8\u968F\u65F6\u90FD\u80FD\u7F29\u653E\u3002\u76F4\u63A5\u5E73\u79FB\u8111\u56FE\uFF1A\u9F20\u6807\u5728\u8111\u56FE\u4E0A\u6EDA\u8F6E\u5C31\u5E73\u79FB\u8111\u56FE\uFF08\u539F\u6765\u7684\u505A\u6CD5\uFF09\u3002",
   "settings.embedWheel.click": "\u5148\u70B9\u4E00\u4E0B\u8111\u56FE",
   "settings.embedWheel.always": "\u76F4\u63A5\u5E73\u79FB\u8111\u56FE",
+  "settings.embedView.name": "\u5D4C\u5165\u7684\u8111\u56FE\u6253\u5F00\u65F6\u505C\u5728\u54EA",
+  "settings.embedView.desc": "\u7B14\u8BB0\u91CC\u5D4C\u5165\u7684\u8111\u56FE\uFF08![[\u8111\u56FE]] \u6216\u4EE3\u7801\u5757\uFF09\u3002\u9002\u5E94\u753B\u5E03\u5E76\u5C45\u4E2D\uFF1A\u6BCF\u6B21\u90FD\u663E\u793A\u6574\u5F20\u56FE\uFF0C\u653E\u5728\u4E2D\u95F4\u3002\u4E0A\u6B21\u7684\u4F4D\u7F6E\uFF1A\u505C\u5728\u4E0A\u6B21\u62D6\u5230\u3001\u7F29\u653E\u5230\u7684\u5730\u65B9\uFF0C\u91CD\u542F Obsidian \u540E\u4E5F\u8BB0\u5F97\uFF1B\u70B9\u5DE5\u5177\u680F\u7684\u300C\u9002\u5E94\u753B\u5E03\u300D\u56DE\u5230\u6574\u5F20\u56FE\u3002",
+  "settings.embedView.fit": "\u9002\u5E94\u753B\u5E03\u5E76\u5C45\u4E2D",
+  "settings.embedView.last": "\u4E0A\u6B21\u7684\u4F4D\u7F6E",
   "canvas.wheelHint": "\u70B9\u4E00\u4E0B\u8111\u56FE\u540E\u53EF\u4EE5\u7528\u6EDA\u8F6E\u5E73\u79FB \xB7 {key} + \u6EDA\u8F6E\u7F29\u653E",
   "settings.wheel.name": "\u9F20\u6807\u6EDA\u8F6E",
   "settings.wheel.desc": "\u5E73\u79FB\uFF1A\u6EDA\u8F6E\u79FB\u52A8\u753B\u5E03\uFF0CCmd/Ctrl + \u6EDA\u8F6E\u7F29\u653E\u3002\u7F29\u653E\uFF1A\u6EDA\u8F6E\u76F4\u63A5\u7F29\u653E\uFF0CShift + \u6EDA\u8F6E\u79FB\u52A8\u753B\u5E03\u3002",
@@ -8594,7 +8615,7 @@ var zh3 = {
   "settings.quoteListNotes.name": "\u5217\u8868\u9879\u4E0B\u7684\u5907\u6CE8\u5199\u6210\u5F15\u7528\u5757\uFF08\u6BCF\u884C\u524D\u52A0 >\uFF09",
   "settings.quoteListNotes.desc": "Obsidian \u628A\u7D27\u8DDF\u5728\u5217\u8868\u9879\u4E0B\u9762\u7684\u7F29\u8FDB\u884C\u5F53\u6210\u8FD9\u4E00\u9879\u6587\u5B57\u7684\u7EED\u884C\uFF0C\u9996\u884C\u7F29\u8FDB\u4E4B\u7C7B\u7684\u6837\u5F0F\u4F1A\u5BF9\u4E0D\u9F50\u3002\u6253\u5F00\u540E\uFF0C\u5217\u8868\u9879\u7684\u5907\u6CE8\u6BCF\u884C\u524D\u52A0 > \u5199\u8FDB\u6587\u4EF6\uFF0C\u6210\u4E3A\u8FD9\u4E00\u9879\u91CC\u4E00\u4E2A\u72EC\u7ACB\u7684\u5F15\u7528\u5757\uFF1B\u8111\u56FE\u8BFB\u7684\u65F6\u5019\u53BB\u6389\u4E00\u5C42 >\uFF0C\u5907\u6CE8\u91CC\u770B\u4E0D\u5230\u3002\u53EA\u6539\u5199\u4F60\u6539\u52A8\u8FC7\u7684\u5907\u6CE8\u3002\u6807\u9898\u4E0B\u7684\u5907\u6CE8\u3001\u8282\u70B9\u91CC\u7684\u8868\u683C\u4E0D\u53D7\u5F71\u54CD\u3002",
   "settings.taskProgress.name": "\u4EFB\u52A1\u5B8C\u6210\u5EA6",
-  "settings.taskProgress.desc": "\u5728\u6E05\u5355\u7684\u4E0A\u4E00\u7EA7\u8282\u70B9\uFF08\u81EA\u5DF1\u4E0D\u662F\u4EFB\u52A1\u3001\u76F4\u63A5\u5B50\u8282\u70B9\u91CC\u6709\u4EFB\u52A1\uFF09\u540E\u9762\u663E\u793A\u4E0B\u9762\u7684\u4EFB\u52A1\u5B8C\u6210\u4E86\u591A\u5C11\u3002\u4E0B\u9762\u4E00\u8DEF\u8FDE\u7740\u7684\u4EFB\u52A1\u90FD\u7B97\uFF0C\u5B50\u4EFB\u52A1\u4E5F\u5404\u7B97\u4E00\u9879\uFF1B\u4E2D\u95F4\u9694\u7740\u666E\u901A\u8282\u70B9\u7684\uFF0C\u7B97\u5728\u90A3\u4E2A\u666E\u901A\u8282\u70B9\u4E0A\u3002\u80CC\u8BF5\u6A21\u5F0F\u4E0B\u4E0D\u663E\u793A\uFF08\u90A3\u65F6\u8FD9\u4E9B\u662F\u9009\u62E9\u9898\uFF0C\u663E\u793A\u6570\u91CF\u7B49\u4E8E\u6CC4\u9732\u7B54\u6848\uFF09\u3002\u53EA\u662F\u663E\u793A\uFF0C\u4E0D\u5199\u8FDB\u6587\u4EF6\u3002",
+  "settings.taskProgress.desc": "\u5728\u6E05\u5355\u7684\u4E0A\u4E00\u7EA7\u8282\u70B9\uFF08\u81EA\u5DF1\u4E0D\u662F\u4EFB\u52A1\u3001\u76F4\u63A5\u5B50\u8282\u70B9\u91CC\u6709\u4EFB\u52A1\uFF09\u540E\u9762\u663E\u793A\u4E0B\u9762\u7684\u4EFB\u52A1\u5B8C\u6210\u4E86\u591A\u5C11\u3002\u4E0B\u9762\u6240\u6709\u7684\u4EFB\u52A1\u90FD\u7B97\uFF0C\u5B50\u4EFB\u52A1\u4E5F\u5404\u7B97\u4E00\u9879\uFF0C\u4E2D\u95F4\u9694\u7740\u666E\u901A\u8282\u70B9\uFF08\u6BD4\u5982\u5206\u7EC4\uFF09\u7684\u4E5F\u7B97\u3002\u522B\u7684\u8282\u70B9\u4E5F\u60F3\u770B\u6C47\u603B\uFF08\u6BD4\u5982\u51E0\u4E2A\u5206\u7EC4\u7684\u4E0A\u4E00\u7EA7\uFF09\uFF0C\u53F3\u952E\u5B83 \u2192\u300C\u66F4\u591A\u300D\u2192\u300C\u663E\u793A\u4EFB\u52A1\u6C47\u603B\u300D\u3002\u80CC\u8BF5\u6A21\u5F0F\u4E0B\u4E0D\u663E\u793A\uFF08\u90A3\u65F6\u8FD9\u4E9B\u662F\u9009\u62E9\u9898\uFF0C\u663E\u793A\u6570\u91CF\u7B49\u4E8E\u6CC4\u9732\u7B54\u6848\uFF09\u3002\u53EA\u662F\u663E\u793A\uFF0C\u4E0D\u5199\u8FDB\u6587\u4EF6\u3002",
   "settings.taskProgress.off": "\u5173",
   "settings.taskProgress.percent": "\u767E\u5206\u6BD4\uFF0820%\uFF09",
   "settings.taskProgress.count": "\u5B8C\u6210\u6570/\u603B\u6570\uFF081/5\uFF09",
@@ -8871,6 +8892,12 @@ var zh4 = {
   unfreezeCols: "\u53D6\u6D88\u51BB\u7ED3\u5217",
   whyFreezeLast: "\u6700\u540E\u4E00\u5217\u4E0D\u80FD\u51BB\u7ED3\uFF1A\u81F3\u5C11\u8981\u7559\u4E00\u5217\u80FD\u5DE6\u53F3\u6EDA\u52A8",
   truncText: "\u6587\u5B57\u8FC7\u957F\u65F6\u622A\u65AD\uFF08\u2026\uFF09",
+  hideCol: "\u9690\u85CF\u8FD9\u4E00\u5217",
+  hideCols: "\u9690\u85CF\u8FD9\u51E0\u5217",
+  showAllCols: "\u663E\u793A\u5168\u90E8\u5217\uFF08{n}\uFF09",
+  showHiddenCols: "\u663E\u793A\u9690\u85CF\u7684 {n} \u5217",
+  hiddenColsNote: "\u8FD9\u91CC\u9690\u85CF\u4E86 {n} \u5217",
+  whyLastCol: "\u81F3\u5C11\u8981\u7559\u4E00\u5217\u663E\u793A",
   autoRowHeight: "\u6062\u590D\u81EA\u52A8\u884C\u9AD8",
   rowResize: "\u62D6\u52A8\u6539\u884C\u9AD8\uFF0C\u53CC\u51FB\u6062\u590D\u81EA\u52A8",
   statsTitle: "\u9009\u4E2D\u683C\u5B50\u7684\u7EDF\u8BA1\uFF0C\u70B9\u6570\u5B57\u590D\u5236",
@@ -8885,17 +8912,29 @@ var zh4 = {
   tableMenu: "\u8868\u683C\u8BBE\u7F6E",
   fullscreen: "\u5168\u5C4F\u67E5\u770B",
   exitFullscreen: "\u9000\u51FA\u5168\u5C4F\uFF08Esc\uFF09",
-  tableStyle: "\u8FD9\u5F20\u8868\u7684\u6837\u5F0F",
+  tableStyle: "\u6837\u5F0F",
+  colWidthRow: "\u5217\u5BBD",
+  widthChipEven: "\u5E73\u5747",
+  widthChipFit: "\u6491\u6EE1",
+  widthChipAuto: "\u81EA\u52A8",
+  widthChipLock: "\u9501\u5B9A",
   rowSpacing: "\u884C\u8DDD",
-  followSettings: "\u8DDF\u968F\u8BBE\u7F6E",
-  style_default: "\u9ED8\u8BA4",
+  style_default: "\u7F51\u683C",
+  styleIsDefault: "\uFF08\u8BBE\u7F6E\u91CC\u9009\u7684\uFF09",
+  styleTipSep: "\uFF1A",
+  styleTip_default: "\u6A2A\u7AD6\u7EBF\u90FD\u6709\uFF0C\u8868\u5934\u6D45\u5E95",
+  styleTip_minimal: "\u53EA\u6709\u6A2A\u7EBF",
+  styleTip_academic: "\u9876\u7EBF\u3001\u8868\u5934\u4E0B\u7684\u7EBF\u3001\u5E95\u7EBF\u4E09\u6761\u6A2A\u7EBF",
+  styleTip_borderless: "\u4E00\u6761\u7EBF\u90FD\u6CA1\u6709\uFF0C\u7F16\u8F91\u65F6\u9F20\u6807\u79FB\u4E0A\u53BB\u663E\u793A\u6DE1\u6DE1\u7684\u865A\u7EBF",
+  styleTip_theme: "\u7EBF\u548C\u8868\u5934\u989C\u8272\u7528\u5F53\u524D\u4E3B\u9898\u7ED9\u8868\u683C\u8BBE\u7684",
   zebra: "\u6591\u9A6C\u7EB9\uFF08\u9694\u884C\u6362\u8272\uFF09",
-  style_minimal: "\u6781\u7B80\u7EBF",
+  style_minimal: "\u6781\u7B80",
   style_academic: "\u4E09\u7EBF\u8868",
-  style_theme: "\u8DDF\u968F\u4E3B\u9898",
+  style_borderless: "\u65E0\u8FB9\u6846",
+  style_theme: "\u4E3B\u9898",
   textColor: "\u6587\u5B57\u989C\u8272",
   fontSize: "\u6587\u5B57\u5927\u5C0F",
-  tableFontSize: "\u6574\u8868\u6587\u5B57\u5927\u5C0F",
+  tableFontSize: "\u6587\u5B57\u5927\u5C0F",
   fontSize_xs: "\u5F88\u5C0F",
   fontSize_s: "\u5C0F",
   fontSize_m: "\u6B63\u5E38",
@@ -9057,6 +9096,7 @@ var zh4 = {
   freezeHeaderCol: "\u51BB\u7ED3\u6807\u9898\u5217\uFF08\u5DE6\u53F3\u6EDA\u52A8\u65F6\u4E0D\u52A8\uFF09",
   headerRows: "\u8868\u5934\u884C\u6570",
   headerRowsN: "{n} \u884C",
+  headerRowsNone: "\u6CA1\u6709\u8868\u5934\uFF08\u7B2C\u4E00\u884C\u4E5F\u662F\u666E\u901A\u7684\u884C\uFF09",
   distributeCols: "\u5E73\u5747\u5206\u5E03\u5217\u5BBD",
   fitWidth: "\u6491\u6EE1\u9875\u9762\u5BBD\u5EA6",
   density_comfortable: "\u8212\u9002",
@@ -9088,6 +9128,7 @@ var zh4 = {
   whyHeadRowsFew: "\u8868\u683C\u884C\u6570\u4E0D\u591F\uFF1A\u8868\u5934\u8BBE\u6210 {n} \u884C\u540E\u5C31\u6CA1\u6709\u6570\u636E\u884C\u4E86",
   whyHeadRowsMerge: "\u6709\u5408\u5E76\u7684\u683C\u5B50\u8DE8\u8FC7\u8868\u5934\u7684\u8FB9\u754C\uFF0C\u8868\u5934\u8BBE\u4E0D\u6210 {n} \u884C\u3002\u5148\u53D6\u6D88\u8FD9\u4E2A\u5408\u5E76",
   whyFoldNoRows: "\u8868\u683C\u53EA\u6709\u8868\u5934\uFF0C\u6CA1\u6709\u53EF\u4EE5\u6298\u53E0\u7684\u884C",
+  whyFoldNoHead: "\u6CA1\u6709\u8868\u5934\uFF1A\u6298\u53E0\u540E\u53EA\u663E\u793A\u8868\u5934\uFF0C\u5148\u628A\u8868\u5934\u884C\u6570\u8BBE\u6210 1 \u884C\u4EE5\u4E0A",
   whyDupHead: "\u8868\u5934\u884C\u4E0D\u80FD\u590D\u5236",
   whySortEnc: "\u52A0\u5BC6\u5217\u4E0D\u80FD\u6392\u5E8F",
   whySortMerge: "\u6709\u8DE8\u884C\u5408\u5E76\u7684\u683C\u5B50\uFF0C\u6392\u5E8F\u4F1A\u628A\u5B83\u62C6\u4E71\u3002\u5148\u53D6\u6D88\u5408\u5E76\u518D\u6392\u5E8F",
@@ -9234,6 +9275,12 @@ var en2 = {
   unfreezeCols: "Unfreeze columns",
   whyFreezeLast: "The last column can't be frozen: at least one column has to scroll",
   truncText: "Truncate long text (\u2026)",
+  hideCol: "Hide this column",
+  hideCols: "Hide these columns",
+  showAllCols: "Show all columns ({n})",
+  showHiddenCols: "Show {n} hidden column(s)",
+  hiddenColsNote: "{n} column(s) hidden here",
+  whyLastCol: "At least one column has to stay visible",
   autoRowHeight: "Auto row height",
   rowResize: "Drag to resize the row, double-click for auto",
   statsTitle: "Stats of the selected cells. Click a number to copy it",
@@ -9248,17 +9295,29 @@ var en2 = {
   tableMenu: "Table options",
   fullscreen: "View full screen",
   exitFullscreen: "Exit full screen (Esc)",
-  tableStyle: "Style for this table",
+  tableStyle: "Style",
+  colWidthRow: "Widths",
+  widthChipEven: "Even",
+  widthChipFit: "Fit",
+  widthChipAuto: "Auto",
+  widthChipLock: "Lock",
   rowSpacing: "Row spacing",
-  followSettings: "Follow settings",
-  style_default: "Default",
+  style_default: "Grid",
+  styleIsDefault: " (set in settings)",
+  styleTipSep: ": ",
+  styleTip_default: "lines between all cells, shaded header",
+  styleTip_minimal: "horizontal lines only",
+  styleTip_academic: "three rules: top, under the header, bottom",
+  styleTip_borderless: "no lines; faint dashed guides while you hover to edit",
+  styleTip_theme: "lines and header colors from your theme's table style",
   zebra: "Zebra stripes",
   style_minimal: "Minimal",
-  style_academic: "Three-line",
-  style_theme: "Follow theme",
+  style_academic: "3-line",
+  style_borderless: "None",
+  style_theme: "Theme",
   textColor: "Text color",
   fontSize: "Text size",
-  tableFontSize: "Table text size",
+  tableFontSize: "Text size",
   fontSize_xs: "Smallest",
   fontSize_s: "Small",
   fontSize_m: "Normal",
@@ -9420,6 +9479,7 @@ var en2 = {
   freezeHeaderCol: "Freeze header column (stays put when scrolling sideways)",
   headerRows: "Header rows",
   headerRowsN: "{n}",
+  headerRowsNone: "No header (the first row is an ordinary row)",
   distributeCols: "Distribute columns evenly",
   fitWidth: "Fit to page width",
   density_comfortable: "Comfortable",
@@ -9451,6 +9511,7 @@ var en2 = {
   whyHeadRowsFew: "Not enough rows: with {n} header rows there would be no data rows left",
   whyHeadRowsMerge: "A merged cell crosses the header boundary, so the header can't be {n} rows. Unmerge it first",
   whyFoldNoRows: "The table only has header rows, nothing to fold",
+  whyFoldNoHead: "No header: a folded table shows only its header, so set at least 1 header row first",
   whyDupHead: "The header row can't be duplicated",
   whySortEnc: "Encrypted columns can't be sorted",
   whySortMerge: "Cells merged across rows would be broken apart by sorting. Unmerge them first",
@@ -10033,6 +10094,90 @@ function isAncestor2(n, of) {
   return false;
 }
 
+// src/layout-table.ts
+var TABLE_LINE = 1;
+function layoutTable(root, measure, leftward = false, skip) {
+  const L3 = TABLE_LINE;
+  const kidsOf = (n) => {
+    if (n.folded) return [];
+    return n === root && skip?.size ? n.children.filter((c) => !skip.has(c)) : n.children;
+  };
+  const sizes = /* @__PURE__ */ new Map();
+  const sizeOf = (n) => {
+    let s = sizes.get(n.id);
+    if (!s) {
+      s = measure(n);
+      sizes.set(n.id, s);
+    }
+    return s;
+  };
+  const needW = (n) => sizeOf(n).w + 1;
+  const col = /* @__PURE__ */ new Map();
+  let cols = 1;
+  const visit = (n, d) => {
+    col.set(n.id, d);
+    cols = Math.max(cols, d + 1);
+    for (const c of kidsOf(n)) visit(c, d + 1);
+  };
+  visit(root, 0);
+  const colW = new Array(cols).fill(0);
+  const leaves = [];
+  const widen = (n) => {
+    const d = col.get(n.id);
+    if (kidsOf(n).length || d === cols - 1) colW[d] = Math.max(colW[d], needW(n));
+    else leaves.push(n);
+    for (const c of kidsOf(n)) widen(c);
+  };
+  widen(root);
+  const spanW = (d) => {
+    let w = 0;
+    for (let i = d; i < cols; i++) w += colW[i];
+    return w - (cols - 1 - d) * L3;
+  };
+  let short = 0;
+  for (const n of leaves) short = Math.max(short, needW(n) - spanW(col.get(n.id)));
+  if (short > 0) colW[cols - 1] += short;
+  const colX = [0];
+  for (let i = 1; i < cols; i++) colX[i] = colX[i - 1] + colW[i - 1] - L3;
+  const need = /* @__PURE__ */ new Map();
+  const measureH = (n) => {
+    const kids = kidsOf(n);
+    let sum = 0;
+    for (const c of kids) sum += measureH(c);
+    if (kids.length) sum -= (kids.length - 1) * L3;
+    const h = Math.max(sizeOf(n).h, sum);
+    need.set(n.id, h);
+    return h;
+  };
+  const total = measureH(root);
+  const placed = /* @__PURE__ */ new Map();
+  const side = leftward ? "left" : "right";
+  const x0 = -colW[0] / 2;
+  const y0 = -total / 2;
+  const width2 = spanW(0);
+  const put = (n, top, h) => {
+    const d = col.get(n.id);
+    const kids = kidsOf(n);
+    const w = kids.length ? colW[d] : spanW(d);
+    const x = x0 + colX[d];
+    placed.set(n.id, { node: n, x: leftward ? -(x + w) : x, y: top, w, h, side, cell: root.id });
+    if (!kids.length) return;
+    let sum = 0;
+    for (const c of kids) sum += need.get(c.id);
+    sum -= (kids.length - 1) * L3;
+    const extra = (h - sum) / kids.length;
+    let y = top;
+    for (const c of kids) {
+      const ch = need.get(c.id) + extra;
+      put(c, y, ch);
+      y += ch - L3;
+    }
+  };
+  put(root, y0, total);
+  const bounds = { x: leftward ? -(x0 + width2) : x0, y: y0, w: width2, h: total };
+  return { placed, boxes: [], summaries: [], callouts: [], notes: [], bounds };
+}
+
 // src/layout.ts
 var STRUCTURES = [
   { id: "logic-right", get label() {
@@ -10076,6 +10221,9 @@ var STRUCTURES = [
   } },
   { id: "fishbone-left", get label() {
     return t("structure.fishboneLeft");
+  } },
+  { id: "table", get label() {
+    return t("structure.table");
   } }
 ];
 function isFishbone(s) {
@@ -10114,6 +10262,7 @@ function branchStructure(layout, leftward) {
   if (layout === "logic-left") return { structure: "logic-right", leftward: true, toggle: "left" };
   if (layout === "org-up") return { structure: layout, leftward: false, toggle: "up" };
   if (layout === "mindmap") return { structure: layout, leftward: false, toggle: "right" };
+  if (layout === "table") return { structure: layout, leftward, toggle: leftward ? "left" : "right" };
   return { structure: layout, leftward: false, toggle: layout === "org-down" || layout.startsWith("timeline-v") ? "down" : "right" };
 }
 function branchOptions(opts, b) {
@@ -10182,6 +10331,7 @@ function settleSides(kids, was) {
 function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, measureNote) {
   if (opts.structure === "logic-left") return layoutTree(root, measure, { ...opts, structure: "logic-right", leftward: true }, measureSummary, skip, measureCallout, measureNote);
   if (opts.structure === "org-up") return mirrorUp(layoutTree(root, measure, { ...opts, structure: "org-down", upward: true }, measureSummary, skip, measureCallout, measureNote), root);
+  if (opts.structure === "table") return layoutTable(root, measure, !!opts.leftward, skip);
   const childrenOf = (p) => skip?.size && p === root ? p.children.filter((c) => !skip.has(c)) : p.children;
   const sizes = /* @__PURE__ */ new Map();
   const extents = /* @__PURE__ */ new Map();
@@ -11043,7 +11193,7 @@ function relayoutFloats(prev, floats, ...args) {
   return root ? withCrosses(r3, root, args[1], args[2]).result : r3;
 }
 function floatDefault(map) {
-  return map === "org-down" || map === "org-up" || map === "tree-right" || map === "logic-left" ? map : "logic-right";
+  return map === "org-down" || map === "org-up" || map === "tree-right" || map === "logic-left" || map === "table" ? map : "logic-right";
 }
 function addFloats(main, floats, ...[measure, opts, measureSummary, measureCallout, measureNote]) {
   const structure = floatDefault(opts.structure);
@@ -11642,6 +11792,7 @@ function nodeZone(p, wx, wy) {
 function childSide(s) {
   switch (s) {
     case "logic-right":
+    case "table":
       return "right";
     case "logic-left":
       return "left";
@@ -12580,13 +12731,15 @@ function plainText(text) {
 // src/task-progress.ts
 function taskProgress(node) {
   if (taskState(node.text)) return null;
+  if (!node.progress && !node.children.some((c) => taskState(c.text))) return null;
   let done = 0;
   let total = 0;
   const walk2 = (n) => {
     const s = taskState(n.text);
-    if (!s) return;
-    total += 1;
-    if (s === "done") done += 1;
+    if (s) {
+      total += 1;
+      if (s === "done") done += 1;
+    }
     for (const c of n.children) walk2(c);
   };
   for (const c of node.children) walk2(c);
@@ -15343,6 +15496,7 @@ function cloneMeta(m) {
   if (m.al) out.al = { ...m.al };
   if (m.rh) out.rh = { ...m.rh };
   if (m.trunc) out.trunc = m.trunc.slice();
+  if (m.hide) out.hide = m.hide.slice();
   if (m.calc) out.calc = m.calc.slice();
   if (m.fx) out.fx = m.fx.slice();
   if (m.fxd) out.fxd = m.fxd.slice();
@@ -15356,14 +15510,19 @@ var rowCount = (t3) => t3.cells.length;
 var MAX_HEAD_ROWS = 3;
 function headRows(t3) {
   const h = t3.meta.head;
+  if (h === 0) return 0;
   return typeof h === "number" && h > 1 ? Math.max(1, Math.min(h, MAX_HEAD_ROWS, t3.cells.length - 1)) : 1;
 }
+function firstMovable(t3) {
+  return headRows(t3) === 0 ? 0 : 1;
+}
 function canSetHead(t3, h) {
+  if (h === 0) return true;
   if (h < 1 || h > MAX_HEAD_ROWS || t3.cells.length - h < 1) return false;
   return !merges(t3).some((m) => m.r1 < h && m.r2 >= h);
 }
 function withHead(n, h) {
-  if (h > 1) n.meta.head = h;
+  if (h !== 1) n.meta.head = h;
   else delete n.meta.head;
 }
 var colCount = (t3) => t3.align.length;
@@ -15414,7 +15573,7 @@ function remapMerges(meta, fr, fc, grow) {
   }
   meta.merge = out;
 }
-var COL_KEYS = ["w", "calc", "opts", "va", "fx", "fxd", "ty", "cv", "trunc"];
+var COL_KEYS = ["w", "calc", "opts", "va", "fx", "fxd", "ty", "cv", "trunc", "hide"];
 function spliceCols(meta, n, op) {
   for (const key of COL_KEYS) {
     const src = meta[key];
@@ -15437,7 +15596,7 @@ function setCell(t3, r3, c, text) {
   return n;
 }
 function insertRow(t3, at) {
-  let i = Math.max(1, Math.min(at, rowCount(t3)));
+  let i = Math.max(firstMovable(t3), Math.min(at, rowCount(t3)));
   if (hasTotal(t3) && i === rowCount(t3)) i = rowCount(t3) - 1;
   const n = cloneTable(t3);
   const h = headRows(t3);
@@ -15646,6 +15805,15 @@ function setWide(t3, wide) {
   else delete n.meta.wide;
   return n;
 }
+function setFit(t3, fit) {
+  if (!!t3.meta.fit === fit && !(fit && t3.meta.wide)) return t3;
+  const n = cloneTable(t3);
+  if (fit) {
+    n.meta.fit = 1;
+    delete n.meta.wide;
+  } else delete n.meta.fit;
+  return n;
+}
 function setWidths(t3, ws) {
   const n = cloneTable(t3);
   n.meta.w = Array.from({ length: colCount(t3) }, (_, c) => ws[c] ? Math.max(40, Math.min(2e3, Math.round(ws[c]))) : null);
@@ -15764,7 +15932,10 @@ function setTableLook(t3, look) {
     if (look.freeze && n.meta.headerCol) n.meta.freeze = 1;
     else delete n.meta.freeze;
   }
-  if (look.head !== void 0) withHead(n, look.head);
+  if (look.head !== void 0) {
+    withHead(n, look.head);
+    if (look.head === 0) delete n.meta.fold;
+  }
   if (look.style !== void 0) {
     if (look.style) n.meta.style = look.style;
     else delete n.meta.style;
@@ -15777,11 +15948,11 @@ function setTableLook(t3, look) {
     if (look.zebra === null) delete n.meta.zebra;
     else n.meta.zebra = look.zebra ? 1 : 0;
   }
-  return n;
+  return look.head !== void 0 ? followRenames(t3, n) : n;
 }
 function setFolded(t3, on) {
   if (on === (t3.meta.fold === 1)) return t3;
-  if (on && rowCount(t3) <= headRows(t3)) return t3;
+  if (on && (headRows(t3) === 0 || rowCount(t3) <= headRows(t3))) return t3;
   const n = cloneTable(t3);
   if (on) n.meta.fold = 1;
   else delete n.meta.fold;
@@ -15790,8 +15961,10 @@ function setFolded(t3, on) {
 function setColLock(t3, on) {
   if (on === (t3.meta.lock === 1)) return t3;
   const n = cloneTable(t3);
-  if (on) n.meta.lock = 1;
-  else delete n.meta.lock;
+  if (on) {
+    n.meta.lock = 1;
+    delete n.meta.fit;
+  } else delete n.meta.lock;
   return n;
 }
 function frozenCols(t3) {
@@ -15837,6 +16010,44 @@ function setTrunc(t3, cols, on) {
   else delete n.meta.trunc;
   return n;
 }
+function hiddenCols(t3) {
+  const n = colCount(t3);
+  const out = [];
+  for (let c = 0; c < n; c++) if (t3.meta.hide?.[c] === 1) out.push(c);
+  return out.length >= n ? [] : out;
+}
+function visibleCols(t3) {
+  const h = new Set(hiddenCols(t3));
+  return Array.from({ length: colCount(t3) }, (_, c) => c).filter((c) => !h.has(c));
+}
+function setHidden(t3, cols, on) {
+  const n0 = colCount(t3);
+  const ok = cols.filter((c) => c >= 0 && c < n0);
+  const now = new Set(hiddenCols(t3));
+  if (ok.every((c) => now.has(c) === on)) return t3;
+  const a = Array.from({ length: n0 }, (_, i) => now.has(i) ? 1 : null);
+  for (const c of ok) a[c] = on ? 1 : null;
+  if (a.every(Boolean)) return t3;
+  const n = cloneTable(t3);
+  if (a.some(Boolean)) n.meta.hide = a;
+  else delete n.meta.hide;
+  return n;
+}
+function withoutHiddenCols(t3) {
+  const hid = new Set(hiddenCols(t3));
+  if (!hid.size) return t3;
+  let n = cloneTable(t3);
+  for (const m of merges(t3)) {
+    if (!hid.has(m.c1)) continue;
+    let keep = m.c1;
+    while (keep <= m.c2 && hid.has(keep)) keep++;
+    if (keep > m.c2) continue;
+    n.cells[m.r1][keep] = mergedText(t3, m);
+  }
+  for (const c of [...hid].sort((a, b) => b - a)) n = deleteCol(n, c);
+  delete n.meta.hide;
+  return n;
+}
 function alignAll(t3, a) {
   const n = cloneTable(t3);
   n.align = n.align.map(() => a);
@@ -15852,10 +16063,11 @@ function clearAllBg(t3) {
   return n;
 }
 function autoWidthAll(t3) {
-  if (!t3.meta.w?.some((x) => x != null)) return t3;
+  if (!t3.meta.w?.some((x) => x != null) && !t3.meta.fit && !t3.meta.wide) return t3;
   const n = cloneTable(t3);
   delete n.meta.w;
   delete n.meta.wide;
+  delete n.meta.fit;
   return n;
 }
 function mergedText(t3, m) {
@@ -15933,7 +16145,7 @@ function sortRows(t3, c, desc, lastFixed = false, parseNote) {
   return n;
 }
 function duplicateRow(t3, r3) {
-  if (r3 < 1 || r3 >= rowCount(t3)) return t3;
+  if (r3 < firstMovable(t3) || r3 >= rowCount(t3)) return t3;
   const n = insertRow(t3, r3 + 1);
   n.cells[r3 + 1] = t3.cells[r3].slice();
   for (const key of ["bg", "fg", "fz", "al"]) {
@@ -16217,6 +16429,7 @@ function isFxCell(t3, r3, c) {
 }
 function columnNames(t3) {
   const r3 = headRows(t3) - 1;
+  if (r3 < 0) return Array.from({ length: colCount(t3) }, (_, c) => colName(c));
   return Array.from({ length: colCount(t3) }, (_, c) => {
     const m = mergeAt(t3, r3, c);
     const src = m ? t3.cells[m.r1][m.c1] : t3.cells[r3]?.[c] ?? "";
@@ -16430,8 +16643,8 @@ function subTable(t3, rect) {
   };
   const meta = { ...cloneMeta(t3.meta) };
   const oldHead = headRows(t3);
-  const head = r1 < oldHead ? Math.max(1, oldHead - r1) : 1;
-  if (head > 1) meta.head = head;
+  const head = oldHead === 0 ? 0 : r1 < oldHead ? Math.max(1, oldHead - r1) : 1;
+  if (head !== 1) meta.head = head;
   else delete meta.head;
   meta.w = cols(t3.meta.w);
   meta.opts = cols(t3.meta.opts);
@@ -16444,6 +16657,7 @@ function subTable(t3, rect) {
   meta.fz = shift(t3.meta.fz);
   meta.al = shift(t3.meta.al);
   meta.trunc = cols(t3.meta.trunc);
+  meta.hide = cols(t3.meta.hide);
   if (t3.meta.rh) {
     const rh = {};
     for (const [k, v] of Object.entries(t3.meta.rh)) {
@@ -16496,11 +16710,13 @@ function filterRows(t3, query) {
   const ms = merges(t3);
   for (const m of ms) for (let r3 = m.r1 + 1; r3 <= m.r2; r3++) parent[root(r3)] = root(m.r1);
   const hit = /* @__PURE__ */ new Set();
+  const hidden = new Set(hiddenCols(t3));
   for (let r3 = head; r3 < rows; r3++) {
     if (r3 === total) continue;
     for (let c = 0; c < cols; c++) {
       const m = ms.find((x) => r3 >= x.r1 && r3 <= x.r2 && c >= x.c1 && c <= x.c2);
       if (m && (m.r1 !== r3 || m.c1 !== c)) continue;
+      if (hidden.has(c) && !(m && Array.from({ length: m.c2 - m.c1 + 1 }, (_, i) => m.c1 + i).some((x) => !hidden.has(x)))) continue;
       if (searchText(t3.cells[r3][c] ?? "").toLocaleLowerCase().includes(q)) {
         hit.add(root(r3));
         break;
@@ -18289,7 +18505,8 @@ function lineIndexAt(v, lines, rev, extend = false) {
   for (let i = 0; i < n; i++) if (w < L3[i].b) return i;
   if (!extend) return n - 1;
   const last = L3[n - 1];
-  return n - 1 + Math.ceil((w - last.b) / Math.max(20, last.b - last.a));
+  const sized = [...L3].reverse().find((l) => l.b - l.a > 0) ?? last;
+  return n - 1 + Math.ceil((w - last.b) / Math.max(20, sized.b - sized.a));
 }
 var INSERT_ROWS_MAX = 200;
 var INSERT_COLS_MAX = 50;
@@ -18478,6 +18695,8 @@ var TableEditor = class _TableEditor {
     this.anchor = null;
     /** 选区是点行 / 列手柄选的整行 / 整列：不因为碰到合并格往外扩 */
     this.lineSel = false;
+    /** 整张表被当成一块选中（从表格下一行行首按 Backspace）：再按 Backspace / Delete 删掉整张表 */
+    this.deleteArmed = false;
     /** 折着的表在这张编辑器里临时展开了（阅读视图点「展开」、搜索跳到藏着的行），不改文件 */
     this.localUnfold = false;
     this.editing = false;
@@ -18513,6 +18732,7 @@ var TableEditor = class _TableEditor {
     this.menuAt = { x: 0, y: 0 };
     /** 关掉浮层前要做的事（编辑选项面板：提交没提交的改名）；换浮层时清掉 */
     this.popoverFlush = null;
+    /** 正在拖的列宽。pair：撑满时和右边相邻的这一列互相让宽度（-1 是不成对），frozen 是按下时各列的宽度 */
     this.resize = null;
     this.destroyed = false;
     /** 横向滚动条占的高度（覆盖式滚动条是 0） */
@@ -18539,6 +18759,7 @@ var TableEditor = class _TableEditor {
     /** 表头吸顶用滚动驱动动画（否则每次滚动后用 JS 挪，旧环境、被缩放的脑图画布里走这条） */
     this.scrollDriven = false;
     this.stickKey = "";
+    this.stickyPad = null;
     /**
      * 表头往下挪 y 像素（0 是不挪）。挪每个格子，不挪整个 thead：iOS（WebKit）给 thead 加 transform 时
      * 文字跟着挪、格子底色留在原地，表头变透明压在正文上（#15）
@@ -18549,6 +18770,11 @@ var TableEditor = class _TableEditor {
     this.decrypting = false;
     /** 十字高亮：悬停模式下鼠标所在的格子，否则（或鼠标不在表格上）选中的格子 */
     this.crossAt = null;
+    /** 第一帧的 update 跑过以后才读位置摆浮层（见 markSel） */
+    this.laidOut = false;
+    this.rangeAny = false;
+    /** 隐藏的列（按表格对象记一份，表没换就不重算） */
+    this.hidCache = null;
     // ---------- 格式栏 ----------
     this.formatBar = null;
     this.formatBarKey = "";
@@ -18758,6 +18984,34 @@ var TableEditor = class _TableEditor {
   select(r3, c) {
     this.revealRow(r3);
     this.setSel({ r: r3, c }, true);
+  }
+  /**
+   * 选中整张表。armed：当成一块选中（标红），再按 Backspace / Delete 就删表，和 Notion 删块一样。
+   * 不能删表、只读、卡片视图时不选，返回 false
+   */
+  selectWhole(armed) {
+    if (this.host.readonly || this.cardMode() || this.shown) return false;
+    const tb = this.table;
+    const rows = this.shownRows();
+    const cols = colCount(tb);
+    if (!rows || !cols) return false;
+    const vis = visibleCols(tb);
+    const c0 = vis[0] ?? 0;
+    this.setSel({ r: 0, c: c0 }, true);
+    this.anchor = { r: 0, c: c0 };
+    this.sel = { r: rows - 1, c: vis[vis.length - 1] ?? cols - 1 };
+    this.lineSel = true;
+    this.deleteArmed = armed && !!this.host.onDeleteTable;
+    this.root.classList.toggle("is-delete-armed", this.deleteArmed);
+    this.markSel();
+    this.input.focus();
+    return true;
+  }
+  /** 选区是不是整张表（折着时是画出来的那几行） */
+  wholeSelected() {
+    const r3 = this.rangeRect();
+    const vis = visibleCols(this.table);
+    return !!r3 && r3.r1 === 0 && r3.c1 <= (vis[0] ?? 0) && r3.r2 >= this.shownRows() - 1 && r3.c2 >= (vis[vis.length - 1] ?? colCount(this.table) - 1);
   }
   /** 折着的表：在这一张编辑器里先展开（不改文件），要去的那一行藏着的时候用（搜索跳过来、宿主要选某一格） */
   revealRow(r3) {
@@ -19043,13 +19297,14 @@ var TableEditor = class _TableEditor {
     const tb = this.table;
     const r3 = this.rangeRect() ?? { r1: p.r, c1: p.c, r2: p.r, c2: p.c };
     const rows = r3.r2 - r3.r1 + 1;
-    const cols = r3.c2 - r3.c1 + 1;
+    const vcols = this.rangeVisCols(r3);
+    const cols = Math.max(1, vcols.length);
     switch (id) {
       case "search-rows":
         this.openFilter();
         return true;
       case "insert-row-above":
-        if (r3.r1 === 0) return false;
+        if (r3.r1 < firstMovable(tb)) return false;
         this.apply(insertRows(tb, r3.r1, rows), { r: r3.r1, c: p.c });
         return true;
       case "insert-row-below":
@@ -19062,7 +19317,7 @@ var TableEditor = class _TableEditor {
         else this.apply(insertCols(tb, r3.c2 + 1, cols), { r: p.r, c: r3.c2 + 1 });
         return true;
       case "duplicate-row":
-        if (p.r === 0) return false;
+        if (p.r < firstMovable(tb)) return false;
         this.apply(duplicateRow(tb, p.r), { r: p.r + 1, c: p.c });
         return true;
       case "duplicate-col":
@@ -19075,7 +19330,7 @@ var TableEditor = class _TableEditor {
           this.apply(n2, { r: 0, c: p.c });
           return true;
         }
-        if (r3.r1 === 0 || rowCount(tb) - rows < 2) return false;
+        if (r3.r1 < firstMovable(tb) || rowCount(tb) - rows < 2) return false;
         if (deleteRow(tb, r3.r2) === tb) return false;
         let n = tb;
         for (let i = r3.r2; i >= r3.r1; i--) n = deleteRow(n, i);
@@ -19083,9 +19338,9 @@ var TableEditor = class _TableEditor {
         return true;
       }
       case "delete-col": {
-        if (colCount(tb) - cols < 1) return false;
+        if (visibleCols(tb).length - vcols.length < 1) return false;
         let n = tb;
-        for (let i = r3.c2; i >= r3.c1; i--) n = deleteCol(n, i);
+        for (const i of vcols.slice().reverse()) n = deleteCol(n, i);
         this.apply(n, { r: p.r, c: Math.min(r3.c1, colCount(n) - 1) });
         return true;
       }
@@ -19110,13 +19365,13 @@ var TableEditor = class _TableEditor {
       case "align-right": {
         const a = id.slice(6);
         let n = tb;
-        for (let c = r3.c1; c <= r3.c2; c++) n = setAlign(n, c, a);
+        for (const c of vcols) n = setAlign(n, c, a);
         this.applyKeepRange(n);
         return true;
       }
       case "select-row":
-        this.anchor = { r: p.r, c: 0 };
-        this.sel = { r: p.r, c: colCount(tb) - 1 };
+        this.anchor = { r: p.r, c: visibleCols(tb)[0] ?? 0 };
+        this.sel = { r: p.r, c: visibleCols(tb).pop() ?? colCount(tb) - 1 };
         this.lineSel = true;
         this.markSel();
         return true;
@@ -19190,20 +19445,30 @@ var TableEditor = class _TableEditor {
       const sc2 = this.scroller;
       this.syncDir();
       const offset = this.leftOffset(sc2);
-      this.root.classList.toggle("can-left", offset > 1);
-      this.root.classList.toggle("can-right", offset + sc2.clientWidth < sc2.scrollWidth - 1);
+      const canLeft = offset > 1;
+      const canRight = offset + sc2.clientWidth < sc2.scrollWidth - 1;
       const bar = Math.max(0, sc2.offsetHeight - sc2.clientHeight);
+      const stick = this.measureStick();
+      this.placeHBar();
+      const early = stick.kind === "js" && stick.shift !== this.headShift;
+      if (early) this.applyStick(stick);
+      if (!this.laidOut) {
+        this.laidOut = true;
+        this.placeSelOverlays();
+      } else {
+        this.placeHandles();
+        if (this.resizeBar.classList.contains("is-touch")) this.placeTouchResize();
+        if (this.rowResizeBar.classList.contains("is-touch")) this.placeTouchRowResize();
+      }
+      this.placeImgHandle();
+      if (this.root.classList.contains("is-freeze") && this.crossBands.some((b) => b.classList.contains("is-shown"))) this.markCross();
+      this.root.classList.toggle("can-left", canLeft);
+      this.root.classList.toggle("can-right", canRight);
+      if (!early) this.applyStick(stick);
       if (bar !== this.scrollbarH) {
         this.scrollbarH = bar;
         this.root.style.setProperty("--ggt-sb", `${bar}px`);
       }
-      this.stickHeader();
-      this.placeHBar();
-      this.placeHandles();
-      if (this.resizeBar.classList.contains("is-touch")) this.placeTouchResize();
-      if (this.rowResizeBar.classList.contains("is-touch")) this.placeTouchRowResize();
-      this.placeImgHandle();
-      if (this.root.classList.contains("is-freeze") && this.crossBands.some((b) => b.classList.contains("is-shown"))) this.markCross();
     };
     const onScroll = () => win.requestAnimationFrame(update);
     const onScrollEv = () => {
@@ -19242,9 +19507,7 @@ var TableEditor = class _TableEditor {
       update();
     });
     let parentW = -1;
-    const onParent = () => {
-      const p = this.root.parentElement;
-      const w = p ? p.clientWidth : 0;
+    const onParent = (w) => {
       if (w === parentW) return;
       parentW = w;
       if (!this.resize) this.fitCols();
@@ -19255,7 +19518,10 @@ var TableEditor = class _TableEditor {
     const tro = new win.ResizeObserver(() => this.placeFrozen());
     tro.observe(this.tableEl);
     this.cleanups.push(() => tro.disconnect());
-    const pro = new win.ResizeObserver(() => win.requestAnimationFrame(onParent));
+    const pro = new win.ResizeObserver((entries) => {
+      const w = entries[entries.length - 1]?.contentRect.width ?? 0;
+      win.requestAnimationFrame(() => onParent(w));
+    });
     if (this.root.parentElement) pro.observe(this.root.parentElement);
     this.cleanups.push(() => pro.disconnect());
     this.cleanups.push(() => ro.disconnect());
@@ -19329,34 +19595,61 @@ var TableEditor = class _TableEditor {
     return k > 0 && Number.isFinite(k) ? k : 1;
   }
   stickHeader() {
+    this.applyStick(this.measureStick());
+  }
+  /**
+   * 表头吸顶要的位置，只读不改（update 里先量完再统一改，免得大表格反复重排）。
+   * 还没找到外面的滚动区（刚建好）时什么都不用量：表头不挪
+   */
+  measureStick() {
     const head = this.tableEl.tHead;
-    if (!head) return;
+    if (!head) return { kind: "none" };
     const outer = this.outer;
+    if (!outer) return { kind: "js", shift: 0, stuck: false };
+    const top = outer.getBoundingClientRect().top;
+    const t3 = this.tableEl.getBoundingClientRect();
+    const h = head.getBoundingClientRect().height;
     let offset = 0;
-    if (outer) {
-      const top = outer.getBoundingClientRect().top;
-      const t3 = this.tableEl.getBoundingClientRect();
-      const h = head.getBoundingClientRect().height;
-      if (t3.top < top && t3.bottom - h > top) offset = Math.min(top - t3.top, t3.height - h * 2);
-    }
+    if (t3.top < top && t3.bottom - h > top) offset = Math.min(top - t3.top, t3.height - h * 2);
     const stuck = offset > 0;
-    this.root.classList.toggle("is-stuck", stuck);
-    const native = !!outer && Math.abs(this.scale() - 1) < 0.01 && this.canStickNatively(outer);
-    this.root.classList.toggle("is-native-stick", native);
-    if (native && outer) {
-      this.root.classList.remove("is-sd");
+    const k = this.scale();
+    const unscaled = Math.abs(k - 1) < 0.01;
+    if (unscaled && this.canStickNatively(outer)) {
       const pad2 = parseFloat((outer.ownerDocument.defaultView ?? window).getComputedStyle(outer).paddingTop) || 0;
-      this.root.style.setProperty("--ggt-sticky-top", `${-pad2}px`);
+      return { kind: "native", stuck, pad: pad2 };
+    }
+    if (this.scrollDriven && unscaled) {
+      const len = Math.round(t3.height - head.offsetHeight * 2);
+      const a = Math.round(outer.scrollTop + t3.top - top - outer.clientTop);
+      const dpr = (this.root.ownerDocument.defaultView ?? window).devicePixelRatio || 1;
+      return { kind: "sd", stuck, len, a, dpr };
+    }
+    return { kind: "js", stuck, shift: stuck ? Math.round(offset / k) : 0 };
+  }
+  applyStick(s) {
+    const head = this.tableEl.tHead;
+    if (s.kind === "none" || !head) {
+      this.root.classList.remove("is-stuck", "is-native-stick", "is-sd");
+      return;
+    }
+    this.root.classList.toggle("is-stuck", s.stuck);
+    this.root.classList.toggle("is-native-stick", s.kind === "native");
+    if (s.kind === "native") {
+      this.root.classList.remove("is-sd");
+      if (s.pad !== this.stickyPad) {
+        this.stickyPad = s.pad;
+        this.root.style.setProperty("--ggt-sticky-top", `${-s.pad}px`);
+      }
       this.moveHead(head, 0);
       return;
     }
-    if (outer && this.scrollDriven && Math.abs(this.scale() - 1) < 0.01) {
-      this.stickRange(outer, head);
+    if (s.kind === "sd") {
+      this.stickRange(s.a, s.len, s.dpr);
       this.moveHead(head, 0);
       return;
     }
     this.root.classList.remove("is-sd");
-    this.moveHead(head, stuck ? Math.round(offset / this.scale()) : 0);
+    this.moveHead(head, s.shift);
   }
   moveHead(head, y) {
     if (y === this.headShift && !head.hasAttribute("style")) return;
@@ -19385,15 +19678,11 @@ var TableEditor = class _TableEditor {
    * 滚动驱动的吸顶：外面容器滚到「表格顶端碰到容器顶端」(a) 时表头开始跟着往下挪，挪到「表格只剩两行表头高」为止。
    * a 和长度不随滚动变，只在布局变了时更新；滚动过程中表头位置全由浏览器算
    */
-  stickRange(outer, head) {
-    const t3 = this.tableEl.getBoundingClientRect();
-    const len = Math.round(t3.height - head.offsetHeight * 2);
+  stickRange(a, len, dpr) {
     if (len <= 0) {
       this.root.classList.remove("is-sd");
       return;
     }
-    const a = Math.round(outer.scrollTop + t3.top - outer.getBoundingClientRect().top - outer.clientTop);
-    const dpr = (this.root.ownerDocument.defaultView ?? window).devicePixelRatio || 1;
     const key = `${a}|${len}|${dpr}`;
     if (key !== this.stickKey) {
       this.stickKey = key;
@@ -19459,6 +19748,8 @@ var TableEditor = class _TableEditor {
     const rows = this.shownRows();
     const cols = colCount(tb);
     if (this.sel) this.sel = this.canon({ r: Math.min(this.sel.r, rows - 1), c: Math.min(this.sel.c, cols - 1) });
+    if (this.sel && !this.shownAt(this.sel.r, this.sel.c)) this.sel = this.canon({ r: this.sel.r, c: this.landCol(this.sel.r, this.sel.c) });
+    if (this.anchor && !this.shownAt(this.anchor.r, this.anchor.c)) this.anchor = null;
     if (this.anchor) this.anchor = { r: Math.min(this.anchor.r, rows - 1), c: Math.min(this.anchor.c, cols - 1) };
     this.root.classList.toggle("is-folded", folded);
     this.root.classList.toggle("is-filtering", !!this.shown);
@@ -19476,27 +19767,36 @@ var TableEditor = class _TableEditor {
     this.marked = [];
     this.crossed = [];
     const colgroup = this.tableEl.appendChild(doc.createElement("colgroup"));
-    const ws = Array.from({ length: cols }, (_, c) => widthOf(tb, c) ?? 0);
+    const hid = cards ? /* @__PURE__ */ new Set() : this.hiddenSet();
+    const ws = Array.from({ length: cols }, (_, c) => hid.has(c) ? 0 : widthOf(tb, c) ?? 0);
     const set = ws.filter((w) => w > 0);
     const avg = set.length ? set.reduce((a, b) => a + b, 0) / set.length : 0;
-    const total = ws.reduce((a, w) => a + (w || avg), 0);
+    const total = ws.reduce((a, w, c) => hid.has(c) ? a : a + (w || avg), 0);
     if (set.length) this.tableEl.setCssProps({ "--ggt-total": `${Math.ceil(total)}px` });
     else this.tableEl.style.removeProperty("--ggt-total");
     for (let c = 0; c < cols; c++) {
       const col = colgroup.appendChild(doc.createElement("col"));
+      if (hid.has(c)) {
+        col.className = "ggt-hidden-col";
+        continue;
+      }
       const w = ws[c];
       if (w) col.style.width = `${w}px`;
       if (set.length) col.setCssProps({ "--ggt-pct": `${((w || avg) / total * 100).toFixed(3)}%` });
     }
-    const thead = this.tableEl.appendChild(doc.createElement("thead"));
+    this.root.classList.toggle("has-hidden-cols", hid.size > 0);
+    let firstVis = 0;
+    while (hid.has(firstVis)) firstVis++;
+    const head = headRows(tb);
+    this.root.classList.toggle("is-no-head", head === 0);
+    const thead = head > 0 ? this.tableEl.appendChild(doc.createElement("thead")) : null;
     this.headShift = 0;
     const tbody = this.tableEl.appendChild(doc.createElement("tbody"));
-    const head = headRows(tb);
     const frz = frozenCols(tb);
     const freeze = frz > 0;
     this.root.classList.toggle("is-freeze", freeze);
     for (let r3 = 0; r3 < rows; r3++) {
-      const tr = (r3 < head ? thead : tbody).appendChild(doc.createElement("tr"));
+      const tr = (r3 < head && thead ? thead : tbody).appendChild(doc.createElement("tr"));
       if (this.shown && !this.shown.has(r3)) tr.className = "ggt-filtered-out";
       const rh = rowHeightOf(tb, r3);
       if (rh) {
@@ -19506,16 +19806,23 @@ var TableEditor = class _TableEditor {
       for (let c = 0; c < cols; c++) {
         const m = ms.find((x) => r3 >= x.r1 && r3 <= x.r2 && c >= x.c1 && c <= x.c2);
         if (m && (m.r1 !== r3 || m.c1 !== c)) continue;
+        let span = 1;
+        if (m) {
+          span = 0;
+          for (let j = m.c1; j <= m.c2; j++) if (!hid.has(j)) span++;
+          if (!span) continue;
+        } else if (hid.has(c)) continue;
         const cell = tr.appendChild(doc.createElement(r3 < head ? "th" : "td"));
         cell.className = "ggt-cell";
         if (m) {
-          cell.colSpan = m.c2 - m.c1 + 1;
+          cell.colSpan = span;
           cell.rowSpan = Math.min(m.r2, rows - 1) - m.r1 + 1;
           cell.classList.add("is-merged");
           for (let i = m.r1; i <= m.r2; i++) for (let j = m.c1; j <= m.c2; j++) this.grid[i][j] = cell;
         } else this.grid[r3][c] = cell;
         cell.dataset.r = String(r3);
         cell.dataset.c = String(c);
+        if (firstVis > 0 && c <= firstVis) cell.classList.add("is-first-vis");
         const a = cellAlignOf(tb, r3, c);
         if (a) cell.dataset.align = a;
         const va = vAlignOf(tb, c);
@@ -19551,7 +19858,7 @@ var TableEditor = class _TableEditor {
     if (folded && !cards) {
       const bar = tbody.createEl("tr").createEl("td");
       bar.className = "ggt-fold-bar";
-      bar.colSpan = cols;
+      bar.colSpan = cols - hid.size;
       const btn = bar.createEl("button");
       btn.type = "button";
       btn.className = "ggt-fold-btn";
@@ -19568,6 +19875,7 @@ var TableEditor = class _TableEditor {
     }
     if (cards) this.renderCards();
     else if (this.cardsEl.firstChild) this.cardsEl.replaceChildren();
+    if (hid.size && !cards) this.markHiddenCols(hid);
     this.fitCols();
     this.placeFrozen();
     this.markSel();
@@ -19580,6 +19888,65 @@ var TableEditor = class _TableEditor {
     this.hideImgHandle();
   }
   /**
+   * 隐藏的列留个记号：每段连着的隐藏列，在表头那一行它们原来所在的边线上画一个小标记，点一下把这几列显示出来。
+   * 标记放进边线右边那一格（后面没有看得见的列时放进左边那一格）的里面贴着边；那一格是横跨这条边线的合并格时，
+   * 往下找一行边线露出来的。只读时只显示、点了没反应（不写文件）
+   */
+  markHiddenCols(hid) {
+    const tb = this.table;
+    const cols = colCount(tb);
+    const vis = visibleCols(tb);
+    const visSet = new Set(vis);
+    const runs = [];
+    for (let c = 0; c < cols; c++) {
+      if (!hid.has(c)) continue;
+      const last = runs[runs.length - 1];
+      if (last && last[1] === c - 1) last[1] = c;
+      else runs.push([c, c]);
+    }
+    const span = (r3, c) => {
+      const m = mergeAt(tb, r3, c);
+      if (!m) return [c, c];
+      const v = vis.filter((x) => x >= m.c1 && x <= m.c2);
+      return [v[0], v[v.length - 1]];
+    };
+    for (const [a, b] of runs) {
+      const next = vis.find((x) => x > b);
+      const prev = vis.filter((x) => x < a).pop();
+      const col = next ?? prev;
+      if (col === void 0 || !visSet.has(col)) continue;
+      const atStart = next !== void 0;
+      let host = null;
+      for (let r3 = 0; r3 < this.grid.length && !host; r3++) {
+        const el = this.grid[r3]?.[col];
+        if (!el || el.parentElement?.classList.contains("ggt-filtered-out")) continue;
+        const [s0, s1] = span(r3, col);
+        if (atStart ? s0 === col : s1 === col) host = el;
+      }
+      if (!host) continue;
+      const n = b - a + 1;
+      const label = t2("showHiddenCols").replace("{n}", String(n));
+      const mark = host.createEl("button", { cls: `ggt-hidden-mark ${atStart ? "is-start" : "is-end"}` });
+      mark.type = "button";
+      mark.dataset.c1 = String(a);
+      mark.dataset.c2 = String(b);
+      mark.setAttribute("aria-label", label);
+      mark.title = this.host.readonly ? t2("hiddenColsNote").replace("{n}", String(n)) : label;
+      mark.tabIndex = -1;
+      mark.addEventListener("pointerdown", (ev) => {
+        ev.stopPropagation();
+        ev.preventDefault();
+      });
+      mark.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (this.host.readonly) return;
+        const all = Array.from({ length: n }, (_, i) => a + i);
+        this.apply(setHidden(this.table, all, false), { r: this.sel?.r ?? Math.min(headRows(this.table), rowCount(this.table) - 1), c: a });
+      });
+    }
+  }
+  /**
    * 冻结了好几列：第二列起的格子要贴在前面几列的右边，离左边（从右到左时离右边）多远按列的实际位置量，写进 --ggt-fl。
    * 列宽变了（拖列宽、编辑时自动列宽变宽、按比例缩放）都要重新量
    */
@@ -19587,10 +19954,11 @@ var TableEditor = class _TableEditor {
     const fz = this.root.classList.contains("is-freeze") ? frozenCols(this.table) : 0;
     if (fz <= 1) return;
     const boxes = this.colBoxes();
-    const first = boxes[0];
-    if (!first || !first.width) return;
+    const first = boxes.slice(0, fz).find((b) => b.width > 0);
+    if (!first) return;
     const k = this.scale();
     const off = boxes.slice(0, fz).map((b) => Math.max(0, Math.round((this.rtl ? first.right - b.right : b.left - first.left) / k * 100) / 100));
+    for (let c = fz - 2; c >= 0; c--) if (!boxes[c].width) off[c] = off[c + 1];
     const seen = /* @__PURE__ */ new Set();
     for (const row of this.grid)
       for (let c = 0; c < fz; c++) {
@@ -19621,9 +19989,9 @@ var TableEditor = class _TableEditor {
   frozenWidth() {
     const fz = this.root.classList.contains("is-freeze") ? frozenCols(this.table) : 0;
     if (!fz) return 0;
-    const boxes = this.colBoxes();
-    const a = boxes[0];
-    const b = boxes[fz - 1];
+    const vis = this.colBoxes().slice(0, fz).filter((x) => x.width > 0);
+    const a = vis[0];
+    const b = vis[vis.length - 1];
     return a && b ? Math.max(a.right, b.right) - Math.min(a.left, b.left) : 0;
   }
   /** 状态列的数据格画成彩色标签，别的照常 */
@@ -19996,6 +20364,19 @@ var TableEditor = class _TableEditor {
     }
     return r3;
   }
+  /** (r, c) 是不是画出来的那一格（合并格看它左上角那一行、看得见的第一列） */
+  isShownAnchor(r3, c) {
+    const m = mergeAt(this.table, r3, c);
+    if (!m) return true;
+    return m.r1 === r3 && (this.visSpan(m.c1, m.c2)?.[0] ?? m.c1) === c;
+  }
+  /** 这片里看得见的列 */
+  rangeVisCols(r3) {
+    const hid = this.hiddenSet();
+    const out = [];
+    for (let c = r3.c1; c <= r3.c2; c++) if (!hid.has(c)) out.push(c);
+    return out;
+  }
   /** 选了不止一格（一整块合并的格子算一格） */
   isMulti() {
     const r3 = this.rangeRect();
@@ -20008,7 +20389,8 @@ var TableEditor = class _TableEditor {
     const r3 = this.rangeRect();
     if (!r3) return [];
     const out = [];
-    for (let i = r3.r1; i <= r3.r2; i++) for (let j = r3.c1; j <= r3.c2; j++) out.push({ r: i, c: j });
+    const hid = this.hiddenSet();
+    for (let i = r3.r1; i <= r3.r2; i++) for (let j = r3.c1; j <= r3.c2; j++) if (!hid.has(j) || this.shownAt(i, j)) out.push({ r: i, c: j });
     return out;
   }
   /** 选区（或选中的一格）在滚动容器里的位置 */
@@ -20017,8 +20399,10 @@ var TableEditor = class _TableEditor {
     if (!r3) return null;
     const top = this.lineBox(r3.r1, true);
     const bottom = this.lineBox(r3.r2, true);
-    const c1 = this.lineBox(r3.c1, false);
-    const c2 = this.lineBox(r3.c2, false);
+    const vs = this.visSpan(r3.c1, r3.c2);
+    if (!vs) return null;
+    const c1 = this.lineBox(vs[0], false);
+    const c2 = this.lineBox(vs[1], false);
     const left = { a: Math.min(c1.a, c2.a) };
     const right = { b: Math.max(c1.b, c2.b) };
     if (bottom.b > top.a && right.b > left.a) {
@@ -20075,8 +20459,9 @@ var TableEditor = class _TableEditor {
     const y = (v) => (v - base.top) / k + this.scroller.scrollTop;
     const top = y(this.lineBox(r1, true).a);
     const bottom = y(this.lineBox(r22, true).b);
-    const left = x(this.lineBox(c1, false).a);
-    const right = x(this.lineBox(c2, false).b);
+    const vs = this.visSpan(c1, c2) ?? [c1, c2];
+    const left = x(this.lineBox(vs[0], false).a);
+    const right = x(this.lineBox(vs[1], false).b);
     const tl = x(tb.left);
     const tr = x(tb.right);
     const tt = y(tb.top);
@@ -20149,6 +20534,13 @@ var TableEditor = class _TableEditor {
       }
       if (this.input.el.parentElement !== cell) cell.appendChild(this.input.el);
     } else this.input.detach();
+    this.rangeAny = any;
+    if (!this.laidOut) return;
+    this.placeSelOverlays();
+  }
+  /** markSel 的后半段：只读位置、摆选区框、填充柄、手柄这些浮层 */
+  placeSelOverlays() {
+    const any = this.rangeAny;
     const sb = any ? this.selBox() : null;
     this.rangeBox.classList.toggle("is-shown", !!sb);
     if (sb) this.rangeBox.setAttribute("style", `left:${sb.x}px;top:${sb.y}px;width:${sb.w}px;height:${sb.h}px`);
@@ -20169,6 +20561,10 @@ var TableEditor = class _TableEditor {
     if (this.shown) extend = false;
     if (this.shown && p && !this.shown.has(p.r)) return;
     this.lineSel = false;
+    if (this.deleteArmed) {
+      this.deleteArmed = false;
+      this.root.classList.remove("is-delete-armed");
+    }
     if (extend && this.sel && p) this.anchor = this.anchor ?? this.sel;
     else this.anchor = null;
     this.sel = p && this.canon(p);
@@ -20380,30 +20776,39 @@ var TableEditor = class _TableEditor {
     if (!this.sel) return;
     const rows = this.shownRows();
     const cols = colCount(this.table);
+    const hid = this.hiddenSet();
+    const vis = visibleCols(this.table);
     const m = mergeAt(this.table, this.sel.r, this.sel.c);
     let { r: r3, c } = this.sel;
     if (m) {
       if (dr > 0) r3 = m.r2;
       if (dc > 0) c = m.c2;
     }
+    const step2 = (from) => {
+      let x = from + dc;
+      while (dc && x >= 0 && x < cols && hid.has(x)) x += dc;
+      return x;
+    };
     if (extend && !this.shown) {
       const nr = Math.max(0, Math.min(rows - 1, r3 + dr));
-      const nc = Math.max(0, Math.min(cols - 1, c + dc));
+      let nc = step2(c);
+      if (nc < 0 || nc >= cols) nc = c;
       this.setSel({ r: nr, c: nc }, true, true);
       return;
     }
-    c += dc;
+    const c0 = c;
+    c = step2(c);
     if (wrap2 && c >= cols) {
-      c = 0;
+      c = vis[0] ?? 0;
       r3++;
     } else if (wrap2 && c < 0) {
-      c = cols - 1;
+      c = vis[vis.length - 1] ?? cols - 1;
       r3--;
-    }
+    } else if (c < 0 || c >= cols) c = c0;
     r3 += dr;
     if (this.shown) {
-      const step2 = dr < 0 ? -1 : 1;
-      while (r3 >= 0 && r3 < rows && !this.shown.has(r3)) r3 += step2;
+      const step3 = dr < 0 ? -1 : 1;
+      while (r3 >= 0 && r3 < rows && !this.shown.has(r3)) r3 += step3;
     }
     if (r3 < 0) {
       this.setSel(null, false);
@@ -20412,14 +20817,44 @@ var TableEditor = class _TableEditor {
     }
     if (r3 >= rows) {
       if (wrap2 && !this.folded() && !this.shown) {
-        this.apply(insertRow(this.table, rows), { r: rows, c: 0 });
+        this.apply(insertRow(this.table, rows), { r: rows, c: vis[0] ?? 0 });
         return;
       }
       this.setSel(null, false);
       this.host.onLeave?.("below");
       return;
     }
-    this.setSel({ r: r3, c: Math.max(0, Math.min(cols - 1, c)) }, true);
+    this.setSel({ r: r3, c: this.landCol(r3, Math.max(0, Math.min(cols - 1, c))) }, true);
+  }
+  /**
+   * 这一格画出来了没有：隐藏的列不画，除非它在横跨到看得见的列的合并格里（那块画在看得见的列上）
+   */
+  shownAt(r3, c) {
+    const hid = this.hiddenSet();
+    if (!hid.has(c)) return true;
+    const m = mergeAt(this.table, r3, c);
+    if (!m) return false;
+    for (let j = m.c1; j <= m.c2; j++) if (!hid.has(j)) return true;
+    return false;
+  }
+  /** 上下走到隐藏的列里（从横跨隐藏列的合并格往下走）：换成右边（没有就左边）最近的看得见的列 */
+  landCol(r3, c) {
+    if (this.shownAt(r3, c)) return c;
+    const vis = visibleCols(this.table);
+    return vis.find((x) => x > c) ?? vis.filter((x) => x < c).pop() ?? c;
+  }
+  hiddenSet() {
+    if (this.hidCache?.t !== this.table) this.hidCache = { t: this.table, set: new Set(hiddenCols(this.table)) };
+    return this.hidCache.set;
+  }
+  /** c1～c2 里看得见的第一列和最后一列（选区框、十字高亮按它们量位置）；都藏着是 null */
+  visSpan(c1, c2) {
+    const hid = this.hiddenSet();
+    let a = c1;
+    let b = c2;
+    while (a <= c2 && hid.has(a)) a++;
+    while (b >= c1 && hid.has(b)) b--;
+    return a <= b ? [a, b] : null;
   }
   // ---------- 事件 ----------
   on(el, type, fn, opts) {
@@ -20452,6 +20887,13 @@ var TableEditor = class _TableEditor {
         ev.preventDefault();
         ev.stopPropagation();
         void this.secretButton(btn.dataset.act ?? "", { r: Number(val.dataset.r), c: Number(val.dataset.c) });
+        return;
+      }
+      const img = target.closest(".ggt-card-val img");
+      if (img) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        this.openLightbox(img, [...el.querySelectorAll(".ggt-card-val img")]);
       }
     });
     this.on(el, "auxclick", (ev) => {
@@ -20632,6 +21074,19 @@ var TableEditor = class _TableEditor {
       }
       if (target.closest(".ggt-cell") && !this.editing) this.startEdit(true);
     });
+    let down = null;
+    this.on(this.tableEl, "pointerdown", (ev) => {
+      down = { x: ev.clientX, y: ev.clientY };
+    });
+    this.on(this.tableEl, "click", (ev) => {
+      if (!this.host.readonly || ev.button !== 0) return;
+      const target = ev.target;
+      const img = target.closest(".ggt-cell") ? target.closest(".ggt-content img") : null;
+      if (!img || img.closest("a") || down && Math.hypot(ev.clientX - down.x, ev.clientY - down.y) > 6) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      this.openLightbox(img);
+    });
     this.on(this.tableEl, "contextmenu", (ev) => {
       const target = ev.target;
       const cellEl = target.closest(".ggt-cell");
@@ -20764,7 +21219,9 @@ var TableEditor = class _TableEditor {
     this.on(this.resizeBar, "dblclick", (ev) => {
       ev.preventDefault();
       const c = Number(this.resizeBar.dataset.c);
-      if (!Number.isNaN(c) && !this.colLocked()) this.apply(setWidth(this.table, c, null));
+      if (Number.isNaN(c) || this.colLocked()) return;
+      if (this.fillMode()) this.apply(this.fillSetWidths([c], this.contentWidth(c)));
+      else this.apply(setWidth(this.table, c, null));
     });
     this.on(this.root, "pointermove", (ev) => {
       if (this.imgDragging) return;
@@ -20960,6 +21417,10 @@ var TableEditor = class _TableEditor {
       case "Backspace":
       case "Delete":
         stop();
+        if (this.sel && this.host.onDeleteTable && !this.host.readonly && (this.deleteArmed || this.wholeSelected() && this.table.cells.every((row) => row.every((v) => v.trim() === "")))) {
+          this.host.onDeleteTable();
+          return;
+        }
         if (this.sel) {
           const keep = this.anchor;
           this.apply(clearCells(this.table, this.rangeCells()), this.sel);
@@ -21728,7 +22189,7 @@ var TableEditor = class _TableEditor {
     this.root.classList.add("is-filling");
     const state = { plan: null, copy: ev.altKey };
     const rows = Array.from({ length: rowCount(this.table) }, (_, r3) => this.lineBox(r3, true));
-    const cols = Array.from({ length: colCount(this.table) }, (_, c) => this.lineBox(c, false));
+    const cols = this.colLines();
     const indexAt = (v, lines) => lineIndexAt(v, lines, lines === cols && this.rtl, true);
     const move = (e) => {
       state.copy = e.altKey;
@@ -21752,7 +22213,8 @@ var TableEditor = class _TableEditor {
       this.fillPreview.classList.remove("is-shown");
       const p = state.plan;
       if (!p) return;
-      const { table, filled } = fillRange(this.table, src, p.dir, p.count, state.copy);
+      const { table: filledTable, filled } = fillRange(this.table, src, p.dir, p.count, state.copy);
+      const table = this.keepHiddenCells(this.table, filledTable, filled);
       if (table === this.table) return;
       this.apply(table, { r: filled.r2, c: filled.c2 });
       this.anchor = { r: filled.r1, c: filled.c1 };
@@ -21765,6 +22227,24 @@ var TableEditor = class _TableEditor {
     handle.addEventListener("pointermove", move);
     handle.addEventListener("pointerup", up);
     handle.addEventListener("pointercancel", cancel);
+  }
+  /**
+   * 填充跨过隐藏的列：隐藏列里看不见的格子不改（原来的行留原来的字，新加的行空着）。
+   * 横跨到看得见的列的合并格照常填
+   */
+  keepHiddenCells(prev, next, area) {
+    const hid = this.hiddenSet();
+    if (!hid.size || next === prev) return next;
+    const old = rowCount(prev) - (hasTotal(prev) ? 1 : 0);
+    let out = next;
+    for (let c = area.c1; c <= area.c2; c++) {
+      if (!hid.has(c) || c >= colCount(prev)) continue;
+      for (let r3 = area.r1; r3 <= area.r2; r3++) {
+        if (mergeAt(next, r3, c) && this.shownAt(r3, c)) continue;
+        out = setCell(out, r3, c, r3 < old ? prev.cells[r3]?.[c] ?? "" : "");
+      }
+    }
+    return out;
   }
   /** 手指按住选区右下角的圆点拖：从选区左上角扩到手指下的格子，松手出菜单（合并在最上面） */
   rangeDrag(ev) {
@@ -21781,11 +22261,11 @@ var TableEditor = class _TableEditor {
     this.touched = true;
     const start = { r: src.r1, c: src.c1 };
     const rows = Array.from({ length: rowCount(this.table) }, (_, r3) => this.lineBox(r3, true));
-    const cols = Array.from({ length: colCount(this.table) }, (_, c) => this.lineBox(c, false));
+    const cols = this.colLines();
     const indexAt = (v, lines) => lineIndexAt(v, lines, lines === cols && this.rtl);
     let last = "";
     const move = (e) => {
-      const to = { r: Math.max(start.r, indexAt(e.clientY, rows)), c: Math.max(start.c, indexAt(e.clientX, cols)) };
+      const to = { r: Math.max(start.r, indexAt(e.clientY, rows)), c: Math.max(start.c, this.visColAt(indexAt(e.clientX, cols))) };
       const key = `${to.r},${to.c}`;
       if (key === last) return;
       last = key;
@@ -21814,6 +22294,29 @@ var TableEditor = class _TableEditor {
     if (!a) return void 0;
     const bottom = Math.max(this.lineBox(r3.r2, true).b, f ? f.bottom + 12 : 0);
     return { top: a.top, bottom };
+  }
+  /**
+   * 每列在屏幕上的起止（按位置找第几列用）。隐藏的列缩成前一列末尾的一条线（前面没有就是后一列开头），
+   * 按位置找不会落到它上面（表格左边外面除外，见 visColAt）
+   */
+  colLines() {
+    const hid = this.hiddenSet();
+    const out = Array.from({ length: colCount(this.table) }, (_, c) => hid.has(c) ? null : this.lineBox(c, false));
+    let prev = null;
+    for (let c = 0; c < out.length; c++) {
+      const b = out[c];
+      if (b) prev = b;
+      else if (prev) out[c] = this.rtl ? { a: prev.a, b: prev.a } : { a: prev.b, b: prev.b };
+    }
+    const next = out.find((b) => b);
+    const lines = out.map((b) => b ?? (next ? this.rtl ? { a: next.b, b: next.b } : { a: next.a, b: next.a } : { a: 0, b: 0 }));
+    return lines;
+  }
+  /** 按位置找到的列是隐藏的（只会在表格左边外面）：换成最近的看得见的列 */
+  visColAt(c) {
+    if (!this.hiddenSet().has(c)) return c;
+    const vis = visibleCols(this.table);
+    return vis.find((x) => x > c) ?? vis.filter((x) => x < c).pop() ?? c;
   }
   /** 第 i 行（或列）在屏幕上的起止 */
   lineBox(i, row) {
@@ -21860,9 +22363,10 @@ var TableEditor = class _TableEditor {
     const r3 = this.rangeRect();
     if (!r3) return [];
     const grid = [];
+    const cols = this.rangeVisCols(r3);
     for (let i = r3.r1; i <= r3.r2; i++) {
       const row = [];
-      for (let j = r3.c1; j <= r3.c2; j++) row.push(isCovered(this.table, i, j) ? "" : shownText(this.table, i, j));
+      for (const j of cols) row.push(this.isShownAnchor(i, j) ? shownText(this.table, i, j) : "");
       grid.push(row);
     }
     return grid;
@@ -21883,7 +22387,7 @@ var TableEditor = class _TableEditor {
     const grid = this.rangeGrid();
     const r3 = this.rangeRect();
     ev.clipboardData.setData("text/plain", toTSV(grid));
-    ev.clipboardData.setData("text/html", r3 ? this.styledHTML(r3, this.sourceOf(r3)) : toHTML(grid, false));
+    ev.clipboardData.setData("text/html", r3 ? this.styledHTML(r3, this.sourceOf(r3), false, true) : toHTML(grid, false));
     if (cut && !this.host.readonly) this.applyKeepRange(clearCells(this.table, this.rangeCells()));
   }
   /**
@@ -21892,8 +22396,8 @@ var TableEditor = class _TableEditor {
    */
   /** 这片格子截成的表格原文（带设置注释）：至少 2 行 2 列才算一张表，不然返回 null */
   sourceOf(rect) {
-    if (rect.r2 - rect.r1 < 1 || rect.c2 - rect.c1 < 1) return null;
-    return serializeTable(subTable(this.table, rect));
+    if (rect.r2 - rect.r1 < 1 || this.rangeVisCols(rect).length < 2) return null;
+    return serializeTable(withoutHiddenCols(subTable(this.table, rect)));
   }
   /** 表格菜单里的复制：整张表带样式（粘到别的笔记原样还原），或者只要 Markdown 表格 */
   copyWhole(markdownOnly, cut = false) {
@@ -21922,31 +22426,55 @@ var TableEditor = class _TableEditor {
    * 复制出去的 HTML 表格（粘到 Word、飞书、邮件）。颜色一律按浅色主题取、半透明的叠在白底上算成实色：
    * 暗色主题下屏幕上的表头、标签是深底浅字，原样带过去在白纸上很难看。plain：只要表格，不带任何颜色
    */
-  styledHTML(rect, source2 = null, plain2 = false) {
+  styledHTML(rect, source2 = null, plain2 = false, skipHidden = false) {
     const body = this.root.ownerDocument.body;
     const dark = body.classList.contains("theme-dark");
     if (dark && !plain2) body.classList.replace("theme-dark", "theme-light");
     try {
-      return this.buildHTML(rect, source2, plain2);
+      return this.buildHTML(rect, source2, plain2, skipHidden);
     } finally {
       if (dark && !plain2) body.classList.replace("theme-light", "theme-dark");
     }
   }
-  buildHTML(rect, source2, plain2) {
+  buildHTML(rect, source2, plain2, skipHidden = false) {
     const tb = this.table;
     const esc2 = (v) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     const win = this.root.ownerDocument.defaultView ?? window;
     const cols = Array.from(this.tableEl.querySelectorAll("col"));
+    const hid = skipHidden ? this.hiddenSet() : /* @__PURE__ */ new Set();
+    const width2 = (a, b) => {
+      let n = 0;
+      for (let j = a; j <= b; j++) if (!hid.has(j)) n++;
+      return n;
+    };
     let html = `<table data-ggt="1"${source2 ? sourceAttr(source2) : ""} style="border-collapse:collapse">`;
     html += "<colgroup>";
     const k = this.scale();
-    for (let c = rect.c1; c <= rect.c2; c++) html += `<col style="width:${Math.round((cols[c] ? this.colBox(c).width || 80 * k : 80 * k) / k)}px">`;
+    for (let c = rect.c1; c <= rect.c2; c++) if (!hid.has(c)) html += `<col style="width:${Math.round((cols[c] ? this.colBox(c).width || 80 * k : 80 * k) / k)}px">`;
     html += "</colgroup>";
     for (let r3 = rect.r1; r3 <= rect.r2; r3++) {
       html += "<tr>";
       for (let c = rect.c1; c <= rect.c2; c++) {
         const m = mergeAt(tb, r3, c);
-        if (m && (m.r1 !== r3 || m.c1 !== c) && m.r1 >= rect.r1 && m.c1 >= rect.c1) continue;
+        let span = "";
+        if (hid.size) {
+          if (m) {
+            const first = this.visSpan(Math.max(m.c1, rect.c1), Math.min(m.c2, rect.c2))?.[0];
+            if (first !== c || Math.max(m.r1, rect.r1) !== r3) continue;
+            const cs2 = width2(c, Math.min(m.c2, rect.c2));
+            const rs2 = Math.min(m.r2, rect.r2) - r3 + 1;
+            if (cs2 > 1) span += ` colspan="${cs2}"`;
+            if (rs2 > 1) span += ` rowspan="${rs2}"`;
+          } else if (hid.has(c)) continue;
+        } else {
+          if (m && (m.r1 !== r3 || m.c1 !== c) && m.r1 >= rect.r1 && m.c1 >= rect.c1) continue;
+          if (m && m.r1 === r3 && m.c1 === c) {
+            const cs2 = Math.min(m.c2, rect.c2) - c + 1;
+            const rs2 = Math.min(m.r2, rect.r2) - r3 + 1;
+            if (cs2 > 1) span += ` colspan="${cs2}"`;
+            if (rs2 > 1) span += ` rowspan="${rs2}"`;
+          }
+        }
         const el = this.cellEl({ r: r3, c });
         const cs = el ? win.getComputedStyle(el) : null;
         const styles = ["border:1px solid #d9d9d9", "padding:6px 10px", `vertical-align:${vAlignOf(tb, c) ?? "top"}`];
@@ -21960,13 +22488,6 @@ var TableEditor = class _TableEditor {
         }
         const size = (tb.meta.fs ?? this.defFontSize()) * (fontSizeOf(tb, r3, c) ?? 1);
         if (!plain2 && size !== 1) styles.push(`font-size:${Math.round(size * 100)}%`);
-        let span = "";
-        if (m && m.r1 === r3 && m.c1 === c) {
-          const cs2 = Math.min(m.c2, rect.c2) - c + 1;
-          const rs2 = Math.min(m.r2, rect.r2) - r3 + 1;
-          if (cs2 > 1) span += ` colspan="${cs2}"`;
-          if (rs2 > 1) span += ` rowspan="${rs2}"`;
-        }
         let inner2 = esc2(shownText(tb, r3, c)).replace(/\n/g, "<br>");
         const content = el?.querySelector(".ggt-content");
         if (content && el && !el.classList.contains("is-editing")) {
@@ -22033,11 +22554,23 @@ var TableEditor = class _TableEditor {
   /** 贴一张剪贴板里的表：格子、合并（#36） */
   pasteClip(clip, r0, c0) {
     const { grid } = clip;
-    let next = pasteGrid(this.table, r0, c0, grid);
-    for (const m of clip.merges) next = mergeCells(next, { r1: m.r1 + r0, c1: m.c1 + c0, r2: m.r2 + r0, c2: m.c2 + c0 });
+    const hid = this.hiddenSet();
+    const width2 = Math.max(...grid.map((x) => x.length));
+    const to = [];
+    for (let c = c0; to.length < width2; c++) if (!hid.has(c) || c >= colCount(this.table)) to.push(c);
+    const span = to[to.length - 1] - c0 + 1;
+    const wide = span === width2 ? grid : grid.map((row, i) => {
+      const tb = this.table;
+      const end = rowCount(tb) - (hasTotal(tb) && r0 < rowCount(tb) - 1 ? 1 : 0);
+      const out = Array.from({ length: span }, (_, j) => r0 + i < end ? tb.cells[r0 + i]?.[c0 + j] ?? "" : "");
+      row.forEach((v, k) => out[to[k] - c0] = v);
+      return out;
+    });
+    let next = pasteGrid(this.table, r0, c0, wide);
+    for (const m of clip.merges) next = mergeCells(next, { r1: m.r1 + r0, c1: to[m.c1] ?? m.c1 + c0, r2: m.r2 + r0, c2: to[m.c2] ?? m.c2 + c0 });
     this.anchor = null;
     this.apply(next, { r: r0, c: c0 });
-    if (grid.length > 1 || grid[0].length > 1) this.setSel({ r: r0 + grid.length - 1, c: c0 + Math.max(...grid.map((x) => x.length)) - 1 }, true, true);
+    if (grid.length > 1 || width2 > 1) this.setSel({ r: r0 + grid.length - 1, c: to[width2 - 1] ?? c0 + width2 - 1 }, true, true);
   }
   /** 表里有嵌在网页里、在电脑上的图：先存成附件，再贴（#36） */
   async pasteClipImages(clip, r0, c0) {
@@ -22194,10 +22727,13 @@ var TableEditor = class _TableEditor {
       if (img) this.showImgHandle(img);
     }, 200);
   }
-  /** 双击格子里的图片：看大图，能缩放、拖动，点空白处或按 Esc 关掉（见 core/image-viewer.ts） */
-  openLightbox(img) {
+  /**
+   * 看大图：能缩放、拖动，点空白处或按 Esc 关掉（见 core/image-viewer.ts）。
+   * all 是同一组的图（默认这张表看得见的格子里的图，按格子顺序；隐藏的列不画格子，搜索筛掉、折叠起来的行
+   * 格子还在但 display:none，不算进去）：←/→、两边的箭头、左右滑切换
+   */
+  openLightbox(img, all = [...this.root.querySelectorAll(".ggt-cell img")].filter((x) => x === img || x.getClientRects().length > 0)) {
     if (this.root.ownerDocument.querySelector(".ggt-lightbox")) return;
-    const all = [...this.root.querySelectorAll(".ggt-cell img")];
     const gallery = { items: all.map((x) => ({ src: x.dataset.full || x.currentSrc || x.src, alt: x.alt })), index: Math.max(0, all.indexOf(img)) };
     openImageViewer2(img, "ggt-lightbox", t2("closeImage"), void 0, gallery);
   }
@@ -22257,10 +22793,10 @@ var TableEditor = class _TableEditor {
     }, 500);
     const measure = () => {
       rows = Array.from({ length: rowCount(this.table) }, (_, r3) => this.lineBox(r3, true));
-      cols = Array.from({ length: colCount(this.table) }, (_, c) => this.lineBox(c, false));
+      cols = this.colLines();
     };
     const selectAt = (x, y) => {
-      const to = { r: indexAt(y, rows), c: indexAt(x, cols) };
+      const to = { r: indexAt(y, rows), c: this.visColAt(indexAt(x, cols)) };
       const key = `${to.r},${to.c}`;
       if (key === last) return;
       last = key;
@@ -22378,16 +22914,22 @@ var TableEditor = class _TableEditor {
     let at = 0;
     const fb = this.fillHandle.classList.contains("is-shown") ? this.fillHandle.getBoundingClientRect() : null;
     const onFill = !!fb && x >= fb.left - 4 && x <= fb.right + 4 && y >= fb.top - 4 && y <= fb.bottom + 4;
-    if (!onFill && y >= t3.top && y <= t3.bottom && !this.root.classList.contains("is-dragging")) {
+    const onMark = Array.from(this.tableEl.querySelectorAll(".ggt-hidden-mark")).some((m) => {
+      const b = m.getBoundingClientRect();
+      return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom;
+    });
+    if (!onFill && !onMark && y >= t3.top && y <= t3.bottom && !this.root.classList.contains("is-dragging")) {
       const under2 = Array.from(this.tableEl.querySelectorAll(".ggt-cell")).find((el) => {
         const b = el.getBoundingClientRect();
         return x >= b.left - 4 && x <= b.right + 4 && y >= b.top && y <= b.bottom && el.colSpan > 1;
       });
-      const c1 = under2 ? Number(under2.dataset.c) : -1;
-      const c2 = under2 ? c1 + under2.colSpan - 1 : -1;
+      let c1 = under2 ? Number(under2.dataset.c) : -1;
+      let c2 = under2 ? c1 + under2.colSpan - 1 : -1;
+      const um = under2 ? mergeAt(this.table, Number(under2.dataset.r), c1) : null;
+      if (um) [c1, c2] = this.visSpan(um.c1, um.c2) ?? [um.c1, um.c2];
       const boxes = this.colBoxes();
       boxes.forEach((box, c) => {
-        if (c >= c1 && c < c2) return;
+        if (c >= c1 && c < c2 || !box.width) return;
         const end = this.rtl ? box.left : box.right;
         if (hit < 0 && Math.abs(x - end) <= 4) {
           hit = c;
@@ -22450,7 +22992,18 @@ var TableEditor = class _TableEditor {
     const col = this.tableEl.querySelectorAll("col")[c];
     if (!col || Number.isNaN(c)) return;
     const k = this.scale();
-    this.resize = { c, startX: ev.clientX, startW: this.colBox(c).width / k, col, fitW: this.root.classList.contains("is-fit") ? parseFloat(this.tableEl.style.width) || 0 : 0, scale: this.fitScale };
+    const fill = this.fillLike();
+    const nextVis = visibleCols(this.table).find((x) => x > c);
+    const pair = fill && nextVis !== void 0 ? nextVis : -1;
+    let frozen = [];
+    if (pair >= 0) {
+      frozen = this.colWidths();
+      const cols = Array.from(this.tableEl.querySelectorAll("colgroup > col"));
+      cols.forEach((x, i) => x.style.width = `${frozen[i]}px`);
+      this.tableEl.style.width = `${frozen.reduce((a, b) => a + b, 0)}px`;
+      this.root.classList.add("is-fit");
+    }
+    this.resize = { c, startX: ev.clientX, startW: this.colBox(c).width / k, col, fitW: pair < 0 && this.root.classList.contains("is-fit") ? parseFloat(this.tableEl.style.width) || 0 : 0, scale: this.fitScale, pair, frozen, fill };
     const startLeft = parseFloat(handle.style.left) || 0;
     const grip = handle.style.getPropertyValue("--ggt-grip-y");
     handle.classList.add("is-active");
@@ -22462,7 +23015,13 @@ var TableEditor = class _TableEditor {
     const move = (e) => {
       const r3 = this.resize;
       if (!r3) return;
-      const w = Math.max(40, Math.round(r3.startW + (e.clientX - r3.startX) / k * (this.rtl ? -1 : 1)));
+      let w = Math.max(40, Math.round(r3.startW + (e.clientX - r3.startX) / k * (this.rtl ? -1 : 1)));
+      if (r3.pair >= 0) {
+        const both = r3.frozen[r3.c] + r3.frozen[r3.pair];
+        w = Math.min(w, Math.floor(both - 40));
+        const next = this.tableEl.querySelectorAll("colgroup > col")[r3.pair];
+        if (next) next.style.width = `${both - w}px`;
+      }
       r3.col.style.width = `${w}px`;
       this.placeFrozen();
       if (r3.fitW) this.tableEl.style.width = `${r3.fitW - r3.startW + w}px`;
@@ -22482,14 +23041,27 @@ var TableEditor = class _TableEditor {
       this.resize = null;
       if (!r3) return;
       const w = parseFloat(r3.col.style.width);
-      if (Math.abs(w - r3.startW) < 1) {
+      if (!(Math.abs(w - r3.startW) >= 1)) {
         this.fitCols();
+        return;
+      }
+      if (r3.pair >= 0) {
+        const ws = r3.frozen.slice();
+        ws[r3.c] = w;
+        ws[r3.pair] = r3.frozen[r3.c] + r3.frozen[r3.pair] - w;
+        this.apply(setFit(this.visWidths(ws), true));
+        return;
+      }
+      if (r3.fill && this.fillMode()) {
+        const avail2 = this.availWidth();
+        const wide2 = this.root.dataset.defFit === "1" && avail2 > 0 && this.tableEl.offsetWidth > avail2 + 1;
+        this.apply(setWide(setFit(this.visWidths(this.colWidths()), false), wide2));
         return;
       }
       const fit = this.root.dataset.defFit === "1";
       const avail = this.availWidth();
       const wide = fit && avail > 0 && this.tableEl.offsetWidth > avail + 1;
-      if (wide) this.apply(setWide(r3.scale !== 1 ? setWidths(this.table, this.colWidths()) : setWidth(this.table, r3.c, w), true));
+      if (wide) this.apply(setWide(r3.scale !== 1 ? this.visWidths(this.colWidths()) : setWidth(this.table, r3.c, w), true));
       else {
         const n = setWidth(this.table, r3.c, Math.round(w / r3.scale));
         this.apply(fit ? setWide(n, false) : n);
@@ -22571,7 +23143,8 @@ var TableEditor = class _TableEditor {
   /** 拖第 r 行的下边线时一起改高度的行：选着整几行（点行手柄选的）、拖的是其中一行时是这几行，否则只有这一行 */
   rowsWith(r3) {
     const rect = this.isMulti() ? this.rangeRect() : null;
-    if (rect && rect.c1 === 0 && rect.c2 === colCount(this.table) - 1 && r3 >= rect.r1 && r3 <= rect.r2) return Array.from({ length: rect.r2 - rect.r1 + 1 }, (_, i) => rect.r1 + i);
+    const vis = visibleCols(this.table);
+    if (rect && rect.c1 <= (vis[0] ?? 0) && rect.c2 >= (vis[vis.length - 1] ?? colCount(this.table) - 1) && r3 >= rect.r1 && r3 <= rect.r2) return Array.from({ length: rect.r2 - rect.r1 + 1 }, (_, i) => rect.r1 + i);
     return [r3];
   }
   /** 拖动时先直接改这一行的样子（松手才写进文件） */
@@ -22750,9 +23323,12 @@ var TableEditor = class _TableEditor {
     } catch {
     }
     const marked = () => Array.from(this.tableEl.querySelectorAll(row ? `.ggt-cell[data-r="${from}"]` : `.ggt-cell[data-c="${from}"]`));
+    const top = firstMovable(this.table);
     const slotAt = (x, y) => {
-      const cells = row ? Array.from({ length: rowCount(this.table) - 1 }, (_, i) => this.cellEl({ r: i + 1, c: 0 })) : Array.from({ length: colCount(this.table) }, (_, c) => this.cellEl({ r: 0, c }));
-      const rects = cells.map((c) => c?.getBoundingClientRect()).filter((r3) => !!r3);
+      const keys = row ? Array.from({ length: rowCount(this.table) - top }, (_, i) => i + top) : visibleCols(this.table);
+      const found2 = keys.map((k) => ({ k, b: (row ? this.cellEl({ r: k, c: this.visColAt(0) }) : this.cellEl({ r: 0, c: k }))?.getBoundingClientRect() }));
+      const hits = found2.filter((x2) => !!x2.b);
+      const rects = hits.map((x2) => x2.b);
       let slot = rects.length;
       for (let i = 0; i < rects.length; i++) {
         const mid = row ? rects[i].top + rects[i].height / 2 : rects[i].left + rects[i].width / 2;
@@ -22762,11 +23338,11 @@ var TableEditor = class _TableEditor {
         }
       }
       const edge = slot < rects.length ? row ? rects[slot].top : this.rtl ? rects[slot].right : rects[slot].left : row ? rects[rects.length - 1].bottom : this.rtl ? rects[rects.length - 1].left : rects[rects.length - 1].right;
-      const fromIdx = row ? from - 1 : from;
-      const dest = slot > fromIdx ? slot - 1 : slot;
-      return { index: row ? dest + 1 : dest, at: edge };
+      if (slot >= hits.length) return { index: hits[hits.length - 1].k, at: edge };
+      const before = hits[slot].k;
+      return { index: before > from ? before - 1 : before, at: edge };
     };
-    const fixed = row && from === 0;
+    const fixed = row && from < top;
     const move = (e) => {
       if (fixed) return;
       if (!dragging) {
@@ -22793,8 +23369,8 @@ var TableEditor = class _TableEditor {
       for (const c of marked()) c.classList.remove("is-drag-source");
       if (!dragging) {
         if (this.editing) this.commit();
-        this.anchor = row ? { r: p.r, c: 0 } : { r: 0, c: p.c };
-        this.sel = row ? { r: p.r, c: colCount(this.table) - 1 } : { r: this.shownRows() - 1, c: p.c };
+        this.anchor = row ? { r: p.r, c: this.visColAt(0) } : { r: 0, c: p.c };
+        this.sel = row ? { r: p.r, c: visibleCols(this.table).pop() ?? colCount(this.table) - 1 } : { r: this.shownRows() - 1, c: p.c };
         this.lineSel = true;
         this.markSel();
         if (ev.pointerType === "touch") doc.activeElement?.blur?.();
@@ -22881,7 +23457,7 @@ var TableEditor = class _TableEditor {
     const atRowStart = (q) => {
       if (q.c === 0) return true;
       let covered = true;
-      for (let c = 0; c < q.c && covered; c++) covered = isCovered(this.table, q.r, c);
+      for (let c = 0; c < q.c && covered; c++) covered = isCovered(this.table, q.r, c) || this.hiddenSet().has(c);
       if (covered) return true;
       const el = this.cellEl(q);
       if (!el) return false;
@@ -23038,16 +23614,42 @@ var TableEditor = class _TableEditor {
     const tb = this.table;
     const keep = (next) => this.applyKeepRange(next);
     const lockedWhy = this.lockedWhy();
+    const defStyle = this.root.dataset.defPreset ?? "default";
     const look = (style) => ({
-      title: style ? t2(`style_${style}`) : t2("followSettings"),
-      checked: (tb.meta.style ?? null) === style,
-      run: () => keep(setTableLook(this.table, { style }))
+      chipText: t2(`style_${style}`),
+      chipGap: false,
+      rowLabel: style === TABLE_STYLES[0] ? t2("tableStyle") : void 0,
+      // 设置里选的那个带小圆点：点它就回到跟着设置走
+      chipDot: style === defStyle,
+      title: t2(`style_${style}`) + (style === defStyle ? t2("styleIsDefault") : "") + t2("styleTipSep") + t2(`styleTip_${style}`),
+      checked: (tb.meta.style ?? defStyle) === style,
+      run: () => keep(setTableLook(this.table, { style: style === defStyle ? null : style }))
     });
-    const dens = (density) => ({
-      title: density ? t2(`density_${density}`) : t2("followSettings"),
-      checked: (tb.meta.density ?? null) === density,
-      run: () => keep(setTableLook(this.table, { density }))
+    const defDensity = this.root.dataset.defDensity ?? "comfortable";
+    const dens = (density, i) => ({
+      chipText: t2(`density_${density}`),
+      chipGap: false,
+      chipDot: density === defDensity,
+      rowLabel: i === 0 ? t2("rowSpacing") : void 0,
+      title: t2(`density_${density}`) + (density === defDensity ? t2("styleIsDefault") : ""),
+      checked: (tb.meta.density ?? defDensity) === density,
+      run: () => keep(setTableLook(this.table, { density: density === defDensity ? null : density }))
     });
+    const widthChips = () => {
+      const w = tb.meta.w ?? [];
+      const all = colCount(tb) > 0 && Array.from({ length: colCount(tb) }, (_, c) => w[c]).every((x) => x != null);
+      const ws = all ? w.slice(0, colCount(tb)) : [];
+      const fit = tb.meta.fit === 1;
+      const even = all && !fit && Math.max(...ws) - Math.min(...ws) <= 1;
+      const auto = !w.some((x) => x != null) && !fit;
+      return [
+        { chipText: t2("widthChipAuto"), chipGap: false, rowLabel: t2("colWidthRow"), title: t2("autoWidthAll"), checked: auto, ...lockedWhy, run: () => keep(autoWidthAll(this.table)) },
+        // 平均：按眼前的总宽平分、写成像素，不再撑满
+        { chipText: t2("widthChipEven"), chipGap: false, title: t2("distributeCols"), checked: even, ...lockedWhy, run: () => keep(setFit(this.visWidths(this.colWidths().map((_, _i, all2) => all2.reduce((a, b) => a + b, 0) / Math.max(1, all2.length - this.hiddenSet().size))), false)) },
+        // 撑满：按现在的正文宽度算成像素写进 w（旧版本照常显示），再记上 fit，以后按正文宽度放大缩小
+        { chipText: t2("widthChipFit"), chipGap: false, title: t2("fitWidth"), checked: fit, ...lockedWhy, run: () => keep(setFit(this.visWidths(this.fitWidths()), true)) }
+      ];
+    };
     const align = (a, title, icon2) => ({
       title,
       icon: icon2,
@@ -23060,29 +23662,15 @@ var TableEditor = class _TableEditor {
       ...this.host.fullscreen && !this.inFullscreen ? [{ title: t2("fullscreen"), icon: "maximize-2", inline: true, run: () => this.openFullscreen() }] : [],
       { title: t2("searchRows"), icon: "search", inline: true, run: () => this.openFilter() },
       ...this.host.cards ? [{ title: t2("cardView"), icon: "layout-grid", inline: true, run: () => this.setView(true) }] : [],
+      // 有隐藏的列时才出现（菜单平时不加高）
+      ...hiddenCols(tb).length ? [{ title: t2("showAllCols").replace("{n}", String(hiddenCols(tb).length)), icon: "eye", run: () => keep(setHidden(this.table, hiddenCols(this.table), false)) }] : [],
       { separator: true },
-      { title: t2("tableStyle") },
-      look(null),
+      // 外观：样式、斑马纹、行距、文字大小、对齐。名字都写在左边对成一列（菜单渲染时量最宽的那个），不再单占一行
       ...TABLE_STYLES.map((x) => look(x)),
-      // 斑马纹是另一个开关，哪种样式都能加（#28）；切到和设置一样时就去掉表格自己的，跟着设置走
-      {
-        title: t2("zebra"),
-        icon: "rows-3",
-        checked: this.zebraOn(),
-        run: () => {
-          const next = !this.zebraOn();
-          keep(setTableLook(this.table, { zebra: next === (this.root.dataset.defZebra === "1") ? null : next }));
-        }
-      },
-      { separator: true },
-      { title: t2("rowSpacing") },
-      dens(null),
-      ...TABLE_DENSITIES.map((x) => dens(x)),
+      ...TABLE_DENSITIES.map((x, i) => dens(x, i)),
       // 选到设置里的默认就去掉表格自己的（跟着设置走）；其余的写进表格，包括「正常」
       ...this.sizeItems(t2("tableFontSize"), tb.meta.fs ?? this.defFontSize(), (v) => keep(setTableFontSize(this.table, v)), this.defFontSize()),
-      { separator: true },
-      { title: t2("align") },
-      align("left", t2("alignAllLeft"), "align-left"),
+      { ...align("left", t2("alignAllLeft"), "align-left"), rowLabel: t2("align") },
       align("center", t2("alignAllCenter"), "align-center"),
       align("right", t2("alignAllRight"), "align-right"),
       ...["top", "middle", "bottom"].map((v) => {
@@ -23095,25 +23683,38 @@ var TableEditor = class _TableEditor {
           run: () => keep(vAlignAll(this.table, val))
         };
       }),
-      { separator: true },
-      // 表头行数排成一排（1 2 3），菜单矮一些，矮窗口里不用滚
-      ...Array.from({ length: MAX_HEAD_ROWS }, (_, i) => ({
-        chipText: String(i + 1),
+      // 列宽也是多选一：自动（没设列宽、按内容排，默认）/ 平均（各列一样宽）/ 撑满（加起来正好是页面宽度）；
+      // 自己拖过的三个都不亮。平均、撑满点了是按现在的页面宽度算好写进去
+      ...widthChips(),
+      // 表头行数排成一排（0 1 2 3），菜单矮一些，矮窗口里不用滚。0 是没有表头
+      ...Array.from({ length: MAX_HEAD_ROWS + 1 }, (_, i) => ({
+        chipText: String(i),
         rowLabel: i === 0 ? t2("headerRows") : void 0,
-        title: t2("headerRowsN").replace("{n}", String(i + 1)),
-        checked: headRows(tb) === i + 1,
-        disabled: headRows(tb) !== i + 1 && !canSetHead(tb, i + 1),
-        why: rowCount(tb) - (i + 1) < 1 ? t2("whyHeadRowsFew").replace("{n}", String(i + 1)) : t2("whyHeadRowsMerge").replace("{n}", String(i + 1)),
-        run: () => keep(setTableLook(this.table, { head: i + 1 }))
+        title: i === 0 ? t2("headerRowsNone") : t2("headerRowsN").replace("{n}", String(i)),
+        checked: headRows(tb) === i,
+        disabled: headRows(tb) !== i && !canSetHead(tb, i),
+        why: rowCount(tb) - i < 1 ? t2("whyHeadRowsFew").replace("{n}", String(i)) : t2("whyHeadRowsMerge").replace("{n}", String(i)),
+        run: () => keep(setTableLook(this.table, { head: i }))
       })),
       ...this.captionItems(),
       { separator: true },
+      // 开关都是打勾的行，放在一起：斑马纹、折叠、标题列、冻结、锁定列宽
+      // 斑马纹是另一个开关，哪种样式都能加（#28）；切到和设置一样时就去掉表格自己的，跟着设置走
+      {
+        title: t2("zebra"),
+        icon: "rows-3",
+        checked: this.zebraOn(),
+        run: () => {
+          const next = !this.zebraOn();
+          keep(setTableLook(this.table, { zebra: next === (this.root.dataset.defZebra === "1") ? null : next }));
+        }
+      },
       {
         title: t2("foldTable"),
         icon: "chevrons-down-up",
         checked: tb.meta.fold === 1,
-        disabled: tb.meta.fold !== 1 && rowCount(tb) <= headRows(tb),
-        why: t2("whyFoldNoRows"),
+        disabled: tb.meta.fold !== 1 && (headRows(tb) === 0 || rowCount(tb) <= headRows(tb)),
+        why: headRows(tb) === 0 ? t2("whyFoldNoHead") : t2("whyFoldNoRows"),
         run: () => {
           this.localUnfold = false;
           keep(setFolded(this.table, this.table.meta.fold !== 1));
@@ -23123,20 +23724,15 @@ var TableEditor = class _TableEditor {
       // 冻结是标题列的选项：标题列开着才出现
       // 从列菜单冻结了好几列时也算勾着：再点一下是取消冻结
       ...tb.meta.headerCol ? [{ title: t2("freezeHeaderCol"), icon: "pin", checked: frozenCols(tb) > 0, run: () => keep(frozenCols(this.table) > 0 ? setFreeze(this.table, null) : setTableLook(this.table, { freeze: true })) }] : [],
-      { separator: true },
-      { title: t2("distributeCols"), icon: "columns-3", ...lockedWhy, run: () => keep(setWidths(this.table, this.colWidths().map((_, _i, all) => all.reduce((a, b) => a + b, 0) / all.length))) },
-      { title: t2("fitWidth"), icon: "move-horizontal", ...lockedWhy, run: () => keep(setWide(setWidths(this.table, this.fitWidths()), false)) },
-      // 没拖过列宽、没上过色时不出现（灰着不说原因，会被当成功能坏了）
-      ...tb.meta.w?.some((x) => x != null) ? [{ title: t2("autoWidthAll"), icon: "move-horizontal", ...lockedWhy, run: () => keep(autoWidthAll(this.table)) }] : [],
-      { title: t2("lockColWidth"), icon: "lock", checked: tb.meta.lock === 1, run: () => keep(setColLock(this.table, this.table.meta.lock !== 1)) },
-      ...Object.keys(tb.meta.bg ?? {}).length || Object.keys(tb.meta.fg ?? {}).length ? [{ title: t2("clearAllBg"), icon: "paintbrush", run: () => keep(clearAllBg(this.table)) }] : [],
+      // 撑满的表锁上：锁成眼前看到的宽度（setColLock 去掉撑满），以后电脑、手机都按这个宽度
+      { title: t2("lockColWidth"), icon: "lock", checked: tb.meta.lock === 1, run: () => keep(setColLock(this.table.meta.lock !== 1 && this.fillMode() ? this.visWidths(this.colWidths()) : this.table, this.table.meta.lock !== 1)) },
       { separator: true },
       { title: t2("copyTable"), icon: "copy", run: () => this.copyWhole(false) },
       // 移动表格用：复制整张表（带样式）再删掉。不能删表的地方（没有删除入口）不出现
       ...this.host.onDeleteTable ? [{ title: t2("cutTable"), icon: "scissors", run: () => this.copyWhole(false, true) }] : [],
       { title: t2("copyMarkdown"), icon: "file-code", run: () => this.copyWhole(true) },
+      ...Object.keys(tb.meta.bg ?? {}).length || Object.keys(tb.meta.fg ?? {}).length ? [{ title: t2("clearAllBg"), icon: "paintbrush", run: () => keep(clearAllBg(this.table)) }] : [],
       ...this.host.indentTable ? [
-        { separator: true },
         // 表格上方是列表项才能缩进、本来在列表里才能减少缩进：用不了的不出现
         ...[1, -1].filter((dir) => this.host.canIndentTable?.(dir)).map((dir) => ({
           title: t2(dir > 0 ? "indentTable" : "outdentTable"),
@@ -23176,7 +23772,7 @@ var TableEditor = class _TableEditor {
   }
   colRectsUsable() {
     if (this.colRectsOk !== null) return this.colRectsOk;
-    const cols = this.tableEl.querySelectorAll("col");
+    const cols = this.tableEl.querySelectorAll("col:not(.ggt-hidden-col)");
     if (cols.length < 2) return true;
     const a = cols[0].getBoundingClientRect();
     const b = cols[1].getBoundingClientRect();
@@ -23205,20 +23801,28 @@ var TableEditor = class _TableEditor {
   colBoxes() {
     const cols = Array.from(this.tableEl.querySelectorAll("col"));
     const rects = cols.map((col) => col.getBoundingClientRect());
-    if (rects.every((b) => b.width > 0) && this.colRectsUsable()) return rects.map((b) => ({ left: b.left, right: b.right, width: b.width }));
+    const hidden = cols.map((col) => col.classList.contains("ggt-hidden-col"));
+    const none = { left: 0, right: 0, width: 0 };
+    if (rects.every((b, i) => hidden[i] || b.width > 0) && this.colRectsUsable()) return rects.map((b, i) => hidden[i] ? none : { left: b.left, right: b.right, width: b.width });
     const fromCells = this.cellColBoxes();
-    return cols.map((_c, i) => fromCells[i] ?? (rects[i].width > 0 ? { left: rects[i].left, right: rects[i].right, width: rects[i].width } : { left: 0, right: 0, width: 0 }));
+    return cols.map((_c, i) => hidden[i] ? none : fromCells[i] ?? (rects[i].width > 0 ? { left: rects[i].left, right: rects[i].right, width: rects[i].width } : none));
   }
   /** 从格子量每列的起止（合并格只算它两头那一列）。只要第 only 列时找到就停 */
   cellColBoxes(only) {
     const n = this.tableEl.querySelectorAll("col").length;
     const left = new Array(n).fill(NaN);
     const right = new Array(n).fill(NaN);
-    let missing = only === void 0 ? 2 * n : 2;
+    const hid = this.hiddenSet();
+    let missing = only === void 0 ? 2 * (n - hid.size) : 2;
     const want = (i) => only === void 0 || i === only;
     for (const el of Array.from(this.tableEl.querySelectorAll(".ggt-cell"))) {
-      const c0 = Number(el.dataset.c);
-      const c1 = c0 + (el.colSpan || 1) - 1;
+      let c0 = Number(el.dataset.c);
+      let c1 = c0 + (el.colSpan || 1) - 1;
+      if (hid.size && (el.colSpan > 1 || hid.has(c0))) {
+        const m = mergeAt(this.table, Number(el.dataset.r), c0);
+        const v = m ? this.visSpan(m.c1, m.c2) : null;
+        if (v) [c0, c1] = v;
+      }
       if (!(c0 >= 0 && c0 < n)) continue;
       if (!want(c0) && !want(c1)) continue;
       const r3 = el.getBoundingClientRect();
@@ -23236,13 +23840,32 @@ var TableEditor = class _TableEditor {
     }
     return left.map((l, i) => Number.isNaN(l) || Number.isNaN(right[i]) ? void 0 : { left: l, right: right[i], width: right[i] - l });
   }
-  /** 每列现在实际的宽度 */
+  /** 按眼前的宽度存列宽：隐藏的列量不到宽度，留着它原来存的（再显示出来时还是原来的宽度） */
+  visWidths(ws) {
+    const hid = this.hiddenSet();
+    return setWidths(
+      this.table,
+      ws.map((w, c) => hid.has(c) ? widthOf(this.table, c) ?? 0 : w)
+    );
+  }
+  /** 每列现在实际的宽度（隐藏的列是 0） */
   colWidths() {
     const k = this.scale();
     return this.colBoxes().map((b) => b.width / k);
   }
+  /** 撑满模式（TableMeta.fit）：列宽只当比例，按正文宽度铺满。宿主不给 fill、卡片视图时不算 */
+  fillMode() {
+    return !!this.host.fill && this.table.meta.fit === 1 && this.table.meta.lock !== 1 && !this.cardMode();
+  }
+  /**
+   * 拖列宽、设置列宽时按「总宽不变」处理的表：撑满模式的，和设置「表格默认撑满」下还没设过列宽、正铺满着的（改完带上撑满标记）
+   */
+  fillLike() {
+    return this.fillMode() || !!this.host.fill && this.root.classList.contains("is-full") && !this.table.meta.w?.some((x) => x != null) && !this.cardMode();
+  }
   /**
    * 设置「列宽按比例缩放」（#10）：设过列宽的表格比正文宽时，各列按现在的比例缩到正好放下，不出横向滚动条。
+   * 撑满模式（fit:1）的表不管这个设置，比正文窄时也按比例放大，一直正好铺满（换大屏、开关侧栏）。
    * 只改显示（col 的 style），文件里还是原来的像素列宽。每列最窄 MIN_FIT_COL，列太多缩不下的照样横向滚动
    */
   fitCols() {
@@ -23258,28 +23881,38 @@ var TableEditor = class _TableEditor {
       this.root.classList.remove("is-fit");
       this.fitScale = 1;
     }
-    if (this.root.dataset.defFit !== "1" || tb.meta.wide || !tb.meta.w?.some((x) => x != null) || this.resize) return;
-    const avail = this.availWidth();
+    if (this.resize) return;
+    const fill = this.fillMode();
+    const hid = this.hiddenSet();
+    if (!fill && (this.root.dataset.defFit !== "1" || tb.meta.wide || !tb.meta.w?.some((x, c) => x != null && !hid.has(c)))) return;
+    const avail = fill ? this.fullAvail() : this.availWidth();
     const natural = t3.offsetWidth;
-    if (avail <= 0 || !natural || natural <= avail + 1) return;
+    if (avail <= 0 || !natural || !fill && natural <= avail + 1) return;
     const k = this.scale();
     const all = this.colBoxes();
     const ws = cols.map((_c, i) => (all[i]?.width ?? 0) / k);
     const sum = ws.reduce((a, b) => a + b, 0);
     if (!sum) return;
     const floor = this.nowrapWidths(cols.length);
-    const fixed = /* @__PURE__ */ new Set();
-    let f = avail / sum;
+    const fixed = new Set(hid);
+    let f = 1;
+    const share = () => {
+      const rest = ws.reduce((a, w, i) => fixed.has(i) ? a : a + w, 0);
+      const room = avail - [...fixed].reduce((a, i) => a + floor[i], 0);
+      f = rest > 0 && room > 0 ? room / rest : 0;
+    };
+    share();
     for (let pass = 0; pass < cols.length; pass++) {
       const grow = ws.findIndex((w, i) => !fixed.has(i) && floor[i] > w * f);
       if (grow < 0) break;
       fixed.add(grow);
-      const rest = ws.reduce((a, w, i) => fixed.has(i) ? a : a + w, 0);
-      const room = avail - [...fixed].reduce((a, i) => a + floor[i], 0);
-      f = rest > 0 && room > 0 ? room / rest : 0;
+      share();
     }
-    if (f >= 1) return;
+    if (!fill && f >= 1) return;
     const px = ws.map((w, i) => fixed.has(i) ? Math.ceil(floor[i]) : Math.max(MIN_FIT_COL, Math.floor(w * f)));
+    const left = avail - px.reduce((a, b) => a + b, 0);
+    const last = px.map((_w, i) => i).filter((i) => !fixed.has(i)).pop();
+    if (fill && left > 0 && last !== void 0) px[last] += Math.floor(left);
     cols.forEach((col, c) => col.style.width = `${px[c]}px`);
     t3.style.width = `${px.reduce((a, b) => a + b, 0)}px`;
     this.root.classList.add("is-fit");
@@ -23314,13 +23947,55 @@ var TableEditor = class _TableEditor {
   mobileRoom() {
     return this.root.ownerDocument.body.classList.contains("is-mobile") ? 26 : 0;
   }
+  /** 撑满时表格的宽度：正文的可用宽度（表格外层左右各有一点留白，放手柄、加号） */
+  fullAvail() {
+    const host = this.root.parentElement;
+    return host ? host.clientWidth - 4 - this.mobileRoom() : 0;
+  }
   /** 撑满页面：按现在各列的比例放大 / 缩小到正文的可用宽度 */
   fitWidths() {
     const ws = this.colWidths();
     const sum = ws.reduce((a, b) => a + b, 0) || 1;
-    const host = this.root.parentElement;
-    const avail = (host?.clientWidth ?? sum) - 4 - this.mobileRoom();
+    const avail = this.fullAvail() || sum;
     return ws.map((w) => w / sum * avail);
+  }
+  /**
+   * 这一列按内容排要多宽（双击列边自适应用）：临时让这一列自动宽、表格按内容展开量一下再放回去。
+   */
+  contentWidth(c) {
+    const t3 = this.tableEl;
+    const cols = Array.from(t3.querySelectorAll("colgroup > col"));
+    const keep = cols.map((x) => x.style.width);
+    const keepW = t3.style.width;
+    const fit = this.root.classList.contains("is-fit");
+    const others = this.colWidths();
+    this.root.classList.remove("is-fit");
+    cols.forEach((x, i) => x.style.width = i === c ? "" : `${others[i]}px`);
+    t3.classList.add("ggt-measure");
+    const w = this.colBox(c).width / (this.scale() || 1);
+    t3.classList.remove("ggt-measure");
+    cols.forEach((x, i) => x.style.width = keep[i]);
+    t3.style.width = keepW;
+    if (fit) this.root.classList.add("is-fit");
+    const total = others.reduce((a, b) => a + b, 0);
+    return Math.max(40, Math.min(Math.ceil(w), Math.floor(total * 2 / 3), total - MIN_FIT_COL * (cols.length - this.hiddenSet().size - 1)));
+  }
+  /**
+   * 撑满的表改几列的宽度、总宽不变：cols 这几列设成 w（眼前看到的像素），别的列按现在的比例分剩下的。
+   * 别的列分不到每列 40 像素（或者全选了）就没法撑满：按填的宽度存、去掉撑满。存的都是现在正文宽度下的像素
+   */
+  fillSetWidths(cols, w) {
+    const ws = this.colWidths();
+    const total = ws.reduce((a, b) => a + b, 0);
+    const hid = this.hiddenSet();
+    const rest = ws.map((_x, i) => i).filter((i) => !cols.includes(i) && !hid.has(i));
+    const restSum = rest.reduce((a, i) => a + ws[i], 0);
+    const room = total - w * cols.length;
+    const next = ws.slice();
+    for (const c of cols) next[c] = w;
+    if (!rest.length || room < 40 * rest.length || restSum <= 0) return setFit(this.visWidths(next), false);
+    for (const i of rest) next[i] = ws[i] / restSum * room;
+    return setFit(this.visWidths(next), true);
   }
   /**
    * 灰掉、又写了原因的项：不用原生 disabled（点了什么事件都没有），改成看着灰、悬停显示原因、
@@ -23332,7 +24007,9 @@ var TableEditor = class _TableEditor {
     b.disabled = false;
     b.classList.add("is-disabled");
     b.setAttribute("aria-disabled", "true");
-    b.title = why;
+    const label = b.getAttribute("aria-label");
+    if (label) b.setAttribute("aria-label", label + t2("styleTipSep") + why);
+    else b.title = why;
     b.addEventListener("click", (ev) => {
       ev.preventDefault();
       this.host.notice?.(why);
@@ -23344,7 +24021,7 @@ var TableEditor = class _TableEditor {
     const head = p.r < headRows(tb);
     return [
       ...this.insertRowItems(p),
-      { title: t2("duplicateRow"), icon: "copy-plus", disabled: p.r === 0, why: t2("whyDupHead"), run: () => this.apply(duplicateRow(tb, p.r), { r: p.r + 1, c: p.c }) },
+      { title: t2("duplicateRow"), icon: "copy-plus", disabled: p.r < firstMovable(tb), why: t2("whyDupHead"), run: () => this.apply(duplicateRow(tb, p.r), { r: p.r + 1, c: p.c }) },
       { separator: true },
       { title: t2("moveRowUp"), icon: "arrow-up", disabled: head || moveRow(tb, p.r, p.r - 1) === tb, run: () => this.apply(moveRow(tb, p.r, p.r - 1), { r: p.r - 1, c: p.c }) },
       { title: t2("moveRowDown"), icon: "arrow-down", disabled: head || moveRow(tb, p.r, p.r + 1) === tb, run: () => this.apply(moveRow(tb, p.r, p.r + 1), { r: p.r + 1, c: p.c }) },
@@ -23357,10 +24034,11 @@ var TableEditor = class _TableEditor {
       })(),
       { separator: true },
       // 选中了好几行时和插入一样按选区来
-      this.isMulti() ? this.deleteItems(p)[0] : { title: p.r === 0 ? t2("deleteHeadRow") : t2("deleteRow"), icon: "trash-2", danger: true, disabled: deleteRow(tb, p.r) === tb, run: () => this.apply(deleteRow(tb, p.r), { r: Math.min(p.r, rowCount(tb) - 2), c: p.c }) }
+      this.isMulti() ? this.deleteItems(p)[0] : { title: p.r < firstMovable(tb) ? t2("deleteHeadRow") : t2("deleteRow"), icon: "trash-2", danger: true, disabled: deleteRow(tb, p.r) === tb, run: () => this.apply(deleteRow(tb, p.r), { r: Math.min(p.r, rowCount(tb) - 2), c: p.c }) }
     ];
   }
-  colMenu(p) {
+  colMenu(q) {
+    const p = this.hiddenSet().has(q.c) ? { r: q.r, c: this.visColAt(q.c) } : q;
     const tb = this.table;
     return [
       ...this.insertColItems(p),
@@ -23380,9 +24058,14 @@ var TableEditor = class _TableEditor {
       { separator: true },
       // 菜单写的「左 / 右」是屏幕上的方向：从右到左的表格里左边是下一列（#23）
       ...(() => {
-        const step2 = (dir) => () => this.apply(moveCol(tb, p.c, p.c + dir), { r: p.r, c: p.c + dir });
+        const vis = visibleCols(tb);
+        const to = (dir) => dir < 0 ? vis.filter((c) => c < p.c).pop() : vis.find((c) => c > p.c);
+        const step2 = (dir) => () => {
+          const at = to(dir) ?? p.c + dir;
+          this.apply(moveCol(tb, p.c, at), { r: p.r, c: at });
+        };
         const [l, r3] = this.rtl ? [1, -1] : [-1, 1];
-        const off = (dir) => dir < 0 ? p.c === 0 : p.c >= colCount(tb) - 1;
+        const off = (dir) => to(dir) === void 0;
         return [
           { title: t2("moveColLeft"), icon: "arrow-left", disabled: off(l), run: step2(l) },
           { title: t2("moveColRight"), icon: "arrow-right", disabled: off(r3), run: step2(r3) }
@@ -23393,11 +24076,29 @@ var TableEditor = class _TableEditor {
       { title: t2("setColWidth"), icon: "ruler", ...this.lockedWhy(), run: () => this.openWidthBox(p) },
       ...widthOf(tb, p.c) != null ? [{ title: t2("autoWidth"), icon: "move-horizontal", ...this.lockedWhy(), run: () => this.apply(setWidth(tb, p.c, null), p) }] : [],
       ...this.freezeTruncItems(p),
+      this.hideColsItem(this.isMulti() ? this.rangeVisCols(this.rangeRect() ?? { r1: p.r, r2: p.r, c1: p.c, c2: p.c }) : [p.c]),
       { separator: true },
       ...this.colorItems(Array.from({ length: rowCount(tb) }, (_, r3) => ({ r: r3, c: p.c }))),
       { separator: true },
-      this.isMulti() ? this.deleteItems(p)[1] : { title: t2("deleteCol"), icon: "trash-2", danger: true, disabled: colCount(tb) <= 1, run: () => this.apply(deleteCol(tb, p.c), { r: p.r, c: Math.min(p.c, colCount(tb) - 2) }) }
+      this.isMulti() ? this.deleteItems(p)[1] : { title: t2("deleteCol"), icon: "trash-2", danger: true, disabled: visibleCols(tb).length <= 1, run: () => this.apply(deleteCol(tb, p.c), { r: p.r, c: Math.min(p.c, colCount(tb) - 2) }) }
     ];
+  }
+  /** 「隐藏这一列 / 这几列」：一列都不剩时灰掉 */
+  hideColsItem(cols) {
+    const tb = this.table;
+    const left = visibleCols(tb).filter((c) => !cols.includes(c)).length;
+    return {
+      title: t2(cols.length > 1 ? "hideCols" : "hideCol"),
+      icon: "eye-off",
+      disabled: !left,
+      why: t2("whyLastCol"),
+      run: () => {
+        const next = setHidden(this.table, cols, true);
+        this.anchor = null;
+        this.lineSel = false;
+        this.apply(next);
+      }
+    };
   }
   /**
    * 列菜单里的「冻结到这一列」「取消冻结列」（B 站反馈：要冻结好几列）和「文字过长时截断」。
@@ -23408,7 +24109,7 @@ var TableEditor = class _TableEditor {
     const fz = frozenCols(tb);
     const here = p.c + 1;
     const rect = this.isMulti() ? this.rangeRect() : null;
-    const cols = rect ? Array.from({ length: rect.c2 - rect.c1 + 1 }, (_, i) => rect.c1 + i) : [p.c];
+    const cols = rect ? this.rangeVisCols(rect) : [p.c];
     const trunc = cols.every((c) => truncOf(tb, c));
     return [
       {
@@ -23433,7 +24134,7 @@ var TableEditor = class _TableEditor {
     if (merged) mergeItems.push({ title: t2("unmergeCells"), icon: "split", run: () => this.apply(unmergeAt(tb, p.r, p.c), { r: merged.r1, c: merged.c1 }) });
     if (this.touched && !multi && !this.host.readonly) mergeItems.push({ title: t2("dragToSelect") });
     const cells = multi ? this.rangeCells() : [p];
-    const cols = multi && rect ? Array.from({ length: rect.c2 - rect.c1 + 1 }, (_, i) => rect.c1 + i) : [p.c];
+    const cols = multi && rect ? this.rangeVisCols(rect) : [p.c];
     const mergeFirst = this.touched && multi;
     return [
       ...mergeFirst ? [...mergeItems, { separator: true }] : [],
@@ -23445,6 +24146,7 @@ var TableEditor = class _TableEditor {
       // 点列头选中整列（选区上下到头）还是按整列对齐；选的是格子就只改这些格子（yan 2026-12-10）
       ...multi && rect && rect.r1 === 0 && rect.r2 === rowCount(tb) - 1 ? this.alignItems(cols) : this.cellAlignItems(cells, cols),
       ...cols.length > 1 && !this.host.readonly ? [{ title: t2("setColWidth"), icon: "ruler", ...this.lockedWhy(), run: () => this.openWidthBox(p, cols) }] : [],
+      ...cols.length > 1 && !this.host.readonly ? [this.hideColsItem(cols)] : [],
       { separator: true },
       ...this.statusColorItems(p),
       ...this.colorItems(cells),
@@ -23522,20 +24224,20 @@ var TableEditor = class _TableEditor {
     const tb = this.table;
     const r3 = this.isMulti() && this.rangeRect() || { r1: p.r, c1: p.c, r2: p.r, c2: p.c };
     const rows = r3.r2 - r3.r1 + 1;
-    const cols = r3.c2 - r3.c1 + 1;
+    const cols = this.rangeVisCols(r3).length;
     return [
       {
-        title: rows > 1 ? t2("deleteRows").replace("{n}", String(rows)) : r3.r1 === 0 ? t2("deleteHeadRow") : t2("deleteRow"),
+        title: rows > 1 ? t2("deleteRows").replace("{n}", String(rows)) : r3.r1 < firstMovable(tb) ? t2("deleteHeadRow") : t2("deleteRow"),
         icon: "trash-2",
         danger: true,
-        disabled: rows === 1 ? deleteRow(tb, r3.r1) === tb : r3.r1 === 0 || rowCount(tb) - rows < 2 || deleteRow(tb, r3.r2) === tb,
+        disabled: rows === 1 ? deleteRow(tb, r3.r1) === tb : r3.r1 < firstMovable(tb) || rowCount(tb) - rows < 2 || deleteRow(tb, r3.r2) === tb,
         run: () => this.runCommand("delete-row")
       },
       {
         title: cols > 1 ? t2("deleteCols").replace("{n}", String(cols)) : t2("deleteCol"),
         icon: "trash-2",
         danger: true,
-        disabled: colCount(tb) - cols < 1,
+        disabled: visibleCols(tb).length - cols < 1,
         run: () => this.runCommand("delete-col")
       }
     ];
@@ -23549,7 +24251,7 @@ var TableEditor = class _TableEditor {
     const bottom = this.isMulti() && r3 ? r3.r2 : below;
     const item = (one, many, icon2, at) => this.countItem(icon2, { value: k, max: INSERT_ROWS_MAX, title: (n) => t2(n > 1 ? many : one).replace("{n}", String(n)), run: (n) => this.apply(insertRows(tb, at, n), { r: at, c: p.c }) });
     return [
-      { ...item("insertRowAbove", "insertRowsAbove", "arrow-up-to-line", top), disabled: top === 0 },
+      { ...item("insertRowAbove", "insertRowsAbove", "arrow-up-to-line", top), disabled: top < firstMovable(tb) },
       item("insertRowBelow", "insertRowsBelow", "arrow-down-to-line", bottom + 1)
     ];
   }
@@ -23560,7 +24262,7 @@ var TableEditor = class _TableEditor {
   insertColItems(p, right = p.c) {
     const tb = this.table;
     const r3 = this.rangeRect();
-    const k = this.isMulti() && r3 ? r3.c2 - r3.c1 + 1 : 1;
+    const k = this.isMulti() && r3 ? Math.max(1, this.rangeVisCols(r3).length) : 1;
     const left = this.isMulti() && r3 ? r3.c1 : p.c;
     const rr = this.isMulti() && r3 ? r3.c2 : right;
     const item = (one, many, icon2, at) => this.countItem(icon2, { value: k, max: INSERT_COLS_MAX, title: (n) => t2(n > 1 ? many : one).replace("{n}", String(n)), run: (n) => this.apply(insertCols(tb, at, n), { r: p.r, c: at }) });
@@ -23820,7 +24522,6 @@ var TableEditor = class _TableEditor {
             b.type = "button";
             b.dataset.bg = color;
             b.setAttribute("aria-label", t2(color));
-            b.title = t2(color);
             b.addEventListener("click", () => {
               openColors = null;
               change(recolorOption(this.table, c, cur, color), { v: cur, at: "swatch" });
@@ -23908,7 +24609,7 @@ var TableEditor = class _TableEditor {
       if (v.trim() && !this.destroyed) this.applyKeepRange(addOption(this.table, c, v));
     };
     draw();
-    const anchor = this.cellEl({ r: headRows(this.table) - 1, c }) ?? this.root;
+    const anchor = this.cellEl({ r: Math.max(0, headRows(this.table) - 1), c }) ?? this.root;
     const win = doc.defaultView ?? window;
     const place = () => {
       if (this.popover !== pop) return;
@@ -24073,11 +24774,11 @@ var TableEditor = class _TableEditor {
         b2.className = "ggt-size-chip" + (item.checked ? " is-checked" : "");
         b2.textContent = item.chipText ?? "A";
         if (item.chipGap) b2.classList.add("is-gap");
+        if (item.chipDot) b2.classList.add("has-dot");
         if ((item.chipText?.length ?? 0) > 1 && item.chipGap !== void 0) b2.classList.add("is-wide");
         if (item.sizeChip) b2.setCssProps({ "--ggt-chip": String(item.sizeChip) });
         b2.disabled = !!item.disabled;
         b2.setAttribute("aria-label", item.title ?? "");
-        b2.title = item.title ?? "";
         if (this.explainDisabled(b2, item)) continue;
         b2.addEventListener("click", () => {
           this.closePopover();
@@ -24098,7 +24799,6 @@ var TableEditor = class _TableEditor {
           b2.textContent = "A";
         } else b2.dataset.bg = item.swatch;
         b2.setAttribute("aria-label", item.title ?? "");
-        b2.title = item.title ?? "";
         b2.addEventListener("click", () => {
           this.closePopover();
           item.run?.();
@@ -24106,11 +24806,16 @@ var TableEditor = class _TableEditor {
         continue;
       }
       if (item.inline && item.run) {
-        if (!swatches || !swatches.classList.contains("ggt-menu-icons")) {
+        if (!swatches || !swatches.classList.contains("ggt-menu-icons") || item.rowLabel) {
           swatches = pop.appendChild(doc.createElement("div"));
-          swatches.className = "ggt-menu-icons";
+          swatches.className = "ggt-menu-icons" + (item.rowLabel ? " is-chips" : "");
+          if (item.rowLabel) {
+            const label = swatches.appendChild(doc.createElement("span"));
+            label.className = "ggt-menu-sizes-label";
+            label.textContent = item.rowLabel;
+          }
         }
-        if (item.inline && swatches.childElementCount && swatches.lastElementChild.dataset.group !== (item.icon?.startsWith("align-vertical") ? "v" : "h")) swatches.appendChild(doc.createElement("span")).className = "ggt-menu-icons-sep";
+        if (item.inline && swatches.querySelector("button") && swatches.lastElementChild.dataset.group !== (item.icon?.startsWith("align-vertical") ? "v" : "h")) swatches.appendChild(doc.createElement("span")).className = "ggt-menu-icons-sep";
         const b2 = swatches.appendChild(doc.createElement("button"));
         b2.type = "button";
         b2.className = "ggt-menu-item is-icon" + (item.checked ? " is-checked" : "");
@@ -24118,7 +24823,6 @@ var TableEditor = class _TableEditor {
         b2.disabled = !!item.disabled;
         b2.setAttribute("role", "menuitem");
         b2.setAttribute("aria-label", item.title ?? "");
-        b2.title = item.title ?? "";
         if (item.icon && this.host.setIcon) this.host.setIcon(b2, item.icon);
         else b2.textContent = (item.title ?? "").slice(0, 2);
         b2.addEventListener("click", () => {
@@ -24171,6 +24875,11 @@ var TableEditor = class _TableEditor {
       });
     }
     if (pop.lastElementChild?.classList.contains("ggt-menu-sep")) pop.lastElementChild.remove();
+    const rowLabels = Array.from(pop.querySelectorAll(".ggt-menu-sizes-label"));
+    if (rowLabels.length >= 2) {
+      pop.classList.add("is-label-col");
+      pop.setCssProps({ "--ggt-label-w": Math.ceil(Math.max(...rowLabels.map((l) => l.getBoundingClientRect().width))) + "px" });
+    }
     const place = () => {
       const win = doc.defaultView ?? window;
       const vv2 = win.visualViewport;
@@ -24334,7 +25043,8 @@ var TableEditor = class _TableEditor {
     input.max = "2000";
     input.step = "1";
     input.inputMode = "numeric";
-    input.value = String(Math.round(widthOf(tb, p.c) ?? this.colWidths()[p.c] ?? 120));
+    const fill = this.fillLike();
+    input.value = String(Math.round((fill ? null : widthOf(tb, p.c)) ?? this.colWidths()[p.c] ?? 120));
     el(pop, "div", "ggt-fx-hint", t2("colWidthHint"));
     const actions = el(pop, "div", "ggt-fx-actions");
     const cancel = el(actions, "button", "ggt-fx-cancel", t2("fxCancel"));
@@ -24357,7 +25067,8 @@ var TableEditor = class _TableEditor {
       if (w === null) return;
       this.closePopover();
       let n = this.table;
-      for (const c of cols) n = setWidth(n, c, w);
+      if (fill) n = this.fillSetWidths(cols, w);
+      else for (const c of cols) n = setWidth(n, c, w);
       this.apply(n, this.sel ?? p);
       this.input.focus();
     };
@@ -24375,7 +25086,7 @@ var TableEditor = class _TableEditor {
       } else return;
       ev.stopPropagation();
     });
-    const anchor = this.cellEl({ r: headRows(tb) - 1, c: p.c }) ?? this.root;
+    const anchor = this.cellEl({ r: Math.max(0, headRows(tb) - 1), c: p.c }) ?? this.root;
     const ar = anchor.getBoundingClientRect();
     const vw = doc.documentElement.clientWidth;
     const vh = doc.documentElement.clientHeight;
@@ -24511,7 +25222,7 @@ var TableEditor = class _TableEditor {
       if (ok.disabled) return;
       const src = input.value.trim();
       this.closePopover();
-      this.apply(setFormula(this.table, c, src, places), this.sel ?? { r: headRows(this.table) - 1, c });
+      this.apply(setFormula(this.table, c, src, places), this.sel ?? { r: Math.max(0, headRows(this.table) - 1), c });
       this.input.focus();
     };
     cancel.addEventListener("click", close);
@@ -24543,7 +25254,7 @@ var TableEditor = class _TableEditor {
       } else return;
       ev.stopPropagation();
     });
-    const anchor = this.cellEl({ r: headRows(tb) - 1, c }) ?? this.root;
+    const anchor = this.cellEl({ r: Math.max(0, headRows(tb) - 1), c }) ?? this.root;
     const ar = anchor.getBoundingClientRect();
     const vw = doc.documentElement.clientWidth;
     const vh = doc.documentElement.clientHeight;
@@ -25203,6 +25914,10 @@ var MindMapCanvas = class _MindMapCanvas {
     this.naturalSizes = /* @__PURE__ */ new Map();
     /** 被同层对齐写过 style.width 的节点 */
     this.alignedEls = /* @__PURE__ */ new Set();
+    /** 表格结构里撑满格子的节点（is-cell）：量自然尺寸前要先撤掉 */
+    this.cellEls = /* @__PURE__ */ new Set();
+    /** 有节点框、但这次没排进去的节点（表格里的概要主题），藏着 */
+    this.unplacedEls = /* @__PURE__ */ new Set();
     /** 节点内容的签名，用来判断能否原样复用元素 */
     this.elSigs = /* @__PURE__ */ new WeakMap();
     /** 只跟「节点里画什么」有关的签名；它没变就别动 DOM 子节点（iframe 重新插入会重新加载） */
@@ -25332,6 +26047,8 @@ var MindMapCanvas = class _MindMapCanvas {
     this.pendingSelectPath = null;
     /** 触屏：按住节点不动一段时间才进入拖拽，期间手指移动视为平移 */
     this.touchPress = null;
+    /** 上一次在备注卡片里开始选字的时间（selectstart） */
+    this.noteSelectAt = -Infinity;
     /** 触屏长按拖节点时系统又发来的 contextmenu：先存着，松手时没拖动才弹菜单，拖动了就作废（安卓长按到时会发，曾把拖动打断） */
     this.touchMenu = null;
     /** 正在拖的节点是触屏长按拖起来的（系统长按发的 contextmenu 的 button 是 2，靠它分不出来） */
@@ -25500,6 +26217,7 @@ var MindMapCanvas = class _MindMapCanvas {
      * 别的分支不会因为重新分一半跑到对面。想让新节点去哪边也写在这里（putOnSide）
      */
     this.sidesWere = /* @__PURE__ */ new Map();
+    this.kbEditing = false;
     this.insetTimer = null;
     // ---------- 原地复习 ----------
     // ---------- 禅模式（#43） ----------
@@ -25630,7 +26348,12 @@ var MindMapCanvas = class _MindMapCanvas {
         this.readViewSize();
         const kept = this.linkNode && performance.now() < this.linkNode.until ? this.nodeById.get(this.linkNode.id) : null;
         if (kept) this.el.win.requestAnimationFrame(() => this.revealLinkNode(kept));
-        if (this.viewAnchor) {
+        const holdView = !!this.popover?.isConnected;
+        if (holdView) {
+          this.liftPopover();
+          window.setTimeout(() => this.liftPopover(), 300);
+        }
+        if (this.viewAnchor && !holdView) {
           this.applyViewAnchor();
           this.applyTransform();
         }
@@ -25641,7 +26364,7 @@ var MindMapCanvas = class _MindMapCanvas {
         if (!this.hasView && this.initialFit()) {
           this.hasView = true;
           this.refitSize = `${this.el.clientWidth}x${this.el.clientHeight}`;
-        } else this.autoRefitIfNeeded();
+        } else if (!holdView) this.autoRefitIfNeeded();
         const visible2 = this.el.clientWidth > 0 && this.el.clientHeight > 0;
         if (visible2 && this.styleSizes) this.scheduleRestyle();
         if (visible2 && !this.wasVisible) this.scheduleSizeCheck();
@@ -25650,6 +26373,7 @@ var MindMapCanvas = class _MindMapCanvas {
         this.settleBottomInset();
         this.positionNodebar();
         this.scheduleMinimap();
+        this.updateKeyboardEditing();
       });
       this.ro.observe(this.el);
       this.noteRo = new ResizeObserver(() => this.scheduleReflow());
@@ -25659,6 +26383,20 @@ var MindMapCanvas = class _MindMapCanvas {
       const onFonts = () => this.scheduleSizeCheck();
       fonts.addEventListener("loadingdone", onFonts);
       this.sizeCheckCleanup = () => fonts.removeEventListener("loadingdone", onFonts);
+    }
+    const doc = this.el.ownerDocument;
+    if (doc.body.classList.contains("is-mobile")) {
+      const onKb = () => {
+        if (this.editing || this.kbEditing) this.updateKeyboardEditing();
+      };
+      const vv = (doc.defaultView ?? window).visualViewport;
+      if (vv) {
+        vv.addEventListener("resize", onKb);
+        this.disposers.push(() => vv.removeEventListener("resize", onKb));
+      }
+      const mo2 = new MutationObserver(onKb);
+      mo2.observe(doc.documentElement, { attributes: true, attributeFilter: ["style"] });
+      this.disposers.push(() => mo2.disconnect());
     }
   }
   // ---------- 公共 API ----------
@@ -26958,6 +27696,8 @@ var MindMapCanvas = class _MindMapCanvas {
     this.styleSizes = null;
     const aligned = [...this.alignedEls].map((el) => [el, el.style.width]);
     for (const [el] of aligned) el.setCssStyles({ width: "" });
+    const cells = [...this.cellEls];
+    for (const el of cells) el.classList.remove("is-cell");
     let changed = false;
     for (const [id, el] of this.els) {
       const s = was.get(id);
@@ -26967,6 +27707,7 @@ var MindMapCanvas = class _MindMapCanvas {
       }
     }
     for (const [el, width2] of aligned) el.setCssStyles({ width: width2 });
+    for (const el of cells) el.classList.add("is-cell");
     if (!changed) return;
     this.sizeStore.clear();
     this.tierSig = "";
@@ -27045,11 +27786,14 @@ var MindMapCanvas = class _MindMapCanvas {
       const el = this.els.get(remeasure.id);
       if (el) {
         if (this.alignedEls.delete(el)) el.setCssStyles({ width: "" });
+        if (this.cellEls.delete(el)) el.classList.remove("is-cell");
         this.naturalSizes.set(remeasure.id, { w: el.offsetWidth, h: el.offsetHeight });
       }
     } else {
       for (const el of this.alignedEls) el.setCssStyles({ width: "" });
       this.alignedEls.clear();
+      for (const el of this.cellEls) el.classList.remove("is-cell");
+      this.cellEls.clear();
       this.naturalSizes.clear();
       for (const [id, el] of this.els) this.naturalSizes.set(id, { w: el.offsetWidth, h: el.offsetHeight });
     }
@@ -27111,6 +27855,18 @@ var MindMapCanvas = class _MindMapCanvas {
       if (el.dataset.side !== p.side) el.dataset.side = p.side;
       const toggle = p.toggle ?? (p.side === "left" || p.side === "down" || p.side === "up" ? p.side : "right");
       if (el.dataset.toggle !== toggle) el.dataset.toggle = toggle;
+      if (p.cell) {
+        const cw = `${round2(p.w)}px`;
+        const ch = `${round2(p.h)}px`;
+        if (el.style.getPropertyValue("--mm-cell-w") !== cw) el.style.setProperty("--mm-cell-w", cw);
+        if (el.style.getPropertyValue("--mm-cell-h") !== ch) el.style.setProperty("--mm-cell-h", ch);
+        if (!this.cellEls.has(el)) {
+          el.classList.add("is-cell");
+          this.cellEls.add(el);
+        }
+        continue;
+      }
+      if (this.cellEls.delete(el)) el.classList.remove("is-cell");
       const space = toggleSpace(p, toggle, this.layout, foldedGap(p.node, p.node === base, toggle, this.layoutGaps));
       const spaceCss = space === null ? "" : `${space}px`;
       if (el.style.getPropertyValue("--mm-toggle-space") !== spaceCss) {
@@ -27118,10 +27874,19 @@ var MindMapCanvas = class _MindMapCanvas {
         else el.style.removeProperty("--mm-toggle-space");
       }
     }
+    const anyCell = this.cellEls.size > 0;
+    for (const [id, el] of this.els) {
+      const off = anyCell && !this.layout.placed.has(id);
+      if (off !== this.unplacedEls.has(el)) {
+        el.classList.toggle("is-unplaced", off);
+        if (off) this.unplacedEls.add(el);
+        else this.unplacedEls.delete(el);
+      }
+    }
     const spines = allSpines(this.layout);
     let edgeIndex = 0;
     const cover = this.virtual ? this.covered : null;
-    const anchorBottom = (p) => isUnderlineAt(theme, p.node.depth - base.depth) && (!p.node.color || p.node.color === NO_FILL);
+    const anchorBottom = (p) => !p.cell && isUnderlineAt(theme, p.node.depth - base.depth) && (!p.node.color || p.node.color === NO_FILL);
     for (const child of this.layout.placed.values()) {
       const parentNode = child.node.parent;
       if (!parentNode) continue;
@@ -27129,6 +27894,7 @@ var MindMapCanvas = class _MindMapCanvas {
       const parent = this.layout.placed.get(parentNode.id);
       if (!parent) continue;
       if (cover && !edgeInRect(parent, child, cover)) continue;
+      if (child.cell && child.cell === parent.cell) continue;
       let seg;
       for (const sp of spines) if (seg = sp.segs.get(child.node.id)) break;
       let g = edgeGeometry(parent, child);
@@ -27283,6 +28049,8 @@ var MindMapCanvas = class _MindMapCanvas {
     this.frames.delete(id);
     this.dropMapPreviews(id);
     this.alignedEls.delete(el);
+    this.cellEls.delete(el);
+    this.unplacedEls.delete(el);
     this.naturalSizes.delete(id);
     this.els.delete(id);
     el.remove();
@@ -29441,7 +30209,7 @@ var MindMapCanvas = class _MindMapCanvas {
   /** 布局前把要显示的标注气泡建好（布局要量它的尺寸）；隐藏时只建临时浮出的那一条 */
   syncCallouts(base) {
     const need = /* @__PURE__ */ new Set();
-    const show = (n) => n.callout !== void 0 && (!this.calloutsHidden || this.peekCallout === n || this.editingCallout === n);
+    const show = (n) => n.callout !== void 0 && (!this.calloutsHidden || this.peekCallout === n || this.editingCallout === n) && !this.inTable(n);
     const visit = (n) => {
       if (show(n)) {
         need.add(n.id);
@@ -30377,15 +31145,38 @@ var MindMapCanvas = class _MindMapCanvas {
     this.ty = ty;
     this.applyTransform();
   }
-  applyTransform() {
+  /** keepPopover：弹窗跟着画布一起挪了（见 liftPopover），这次不关它 */
+  applyTransform(keepPopover = false) {
     this.viewport.style.transform = `translate(${this.tx}px, ${this.ty}px) scale(${this.k})`;
     this.scheduleWindowCheck();
     this.placeMinimapFrame();
     this.updateZoomLabel();
     this.positionNodebar();
     this.positionMapReview();
-    this.closePopover();
+    if (!keepPopover) this.closePopover();
     this.opts.onViewChange?.(this.getViewState());
+  }
+  /**
+   * 画布变矮（手机、平板弹出键盘）时开着的备注弹窗：正在打字的那一行落到了下边外面（被键盘盖住），
+   * 把画布连同弹窗一起往上挪，挪到那一行露出来。没有编辑器的弹窗按顶上一小段算
+   */
+  liftPopover() {
+    const pop = this.popover;
+    if (!pop?.isConnected) return;
+    const view = this.el.getBoundingClientRect();
+    if (!view.height) return;
+    const box = pop.getBoundingClientRect();
+    const sel = this.el.win.getSelection();
+    const caret = sel?.rangeCount && pop.contains(sel.focusNode) ? sel.getRangeAt(0).getBoundingClientRect() : null;
+    const line = caret && caret.height ? caret : pop.querySelector(".cm-active-line")?.getBoundingClientRect();
+    const bottom = line && line.height ? line.bottom : Math.min(box.bottom, box.top + 48);
+    const need = bottom - (view.bottom - 8);
+    if (need <= 0) return;
+    this.stopPanAnim();
+    this.ty -= need;
+    pop.style.top = `${pop.offsetTop - need}px`;
+    this.applyTransform(true);
+    this.drawPopoverLink();
   }
   updateZoomLabel() {
     if (this.zoomLabel) this.zoomLabel.textContent = `${Math.round(this.k * 100)}%`;
@@ -31157,6 +31948,10 @@ var MindMapCanvas = class _MindMapCanvas {
     }
     return this.opts.structure;
   }
+  /** node 在表格里（表格的根格子也算）：子节点按表格排，格子里不画展开的备注、标注 */
+  inTable(node) {
+    return this.kidsStructure(node) === "table";
+  }
   /**
    * 混合结构：node 不能单独设结构的原因（能设返回 null）。中心主题在工具栏里改；概要主题、自由主题不行；
    * 时间轴、鱼骨图的主主题沿主轴 / 主骨排，第一期也不行（它们下面的主题可以）
@@ -31170,6 +31965,7 @@ var MindMapCanvas = class _MindMapCanvas {
     const pl = ownLayout(p);
     const ps = p === base ? this.baseStructure() : pl && !this.branchLayoutBlocked(p) ? branchStructure(pl, false).structure : void 0;
     if (ps && (isTimeline(ps) || isFishbone(ps))) return t("menu.branchLayoutMainTopic");
+    if (this.kidsStructure(p) === "table") return t("menu.branchLayoutInTable");
     return null;
   }
   branchLayoutMenu(node) {
@@ -31436,6 +32232,32 @@ var MindMapCanvas = class _MindMapCanvas {
       else this.el.style.removeProperty("--mm-bottom-inset");
       this.scheduleMinimap();
     }
+  }
+  /**
+   * 手机上软键盘弹着时，屏幕上看得见的最下沿（client 坐标）；没弹出（或不是手机）返回 null。
+   * 安卓上 Obsidian 写 --keyboard-height 并把整个界面缩短；iOS 上键盘盖在网页上面，按 --keyboard-height 或 visualViewport 变矮算
+   */
+  keyboardTop() {
+    const doc = this.el.ownerDocument;
+    if (!doc.body.classList.contains("is-mobile")) return null;
+    const win = doc.defaultView ?? window;
+    const kb = parseFloat(win.getComputedStyle(doc.documentElement).getPropertyValue("--keyboard-height")) || 0;
+    const vv = win.visualViewport;
+    const vvBottom = vv ? vv.offsetTop + vv.height : win.innerHeight;
+    if (kb < 1 && vvBottom > win.innerHeight - 40) return null;
+    return Math.min(vvBottom, win.innerHeight - kb);
+  }
+  /**
+   * 手机上编辑节点、软键盘弹着（#92）：底部工具栏（和收起后的小把手）先让开，免得被顶到键盘上方盖住编辑框；
+   * 编辑的节点挪回键盘上方看得见的地方。收起键盘、结束编辑就恢复，不动用户自己收起 / 展开工具栏的状态（只加一个类名）
+   */
+  updateKeyboardEditing() {
+    const on = !!this.editing && this.keyboardTop() !== null;
+    if (on !== this.kbEditing) {
+      this.kbEditing = on;
+      this.el.classList.toggle("is-kb-editing", on);
+    }
+    if (on && this.editing) this.ensureVisible(this.editing);
   }
   /** 画布旁边的面板底部被状态栏（手机上是导航栏）盖住多高 */
   coverOver(panel) {
@@ -32408,11 +33230,8 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       this.downOnPreview = target.closest(".mm-map-preview")?.dataset.key ?? null;
       this.downOnImage = this.imageAt(target, ev.clientX, ev.clientY);
       const nodeEl = target.closest(".gg-mm-node");
-      if (nodeEl) this.setSearchQuiet(false);
-      if (nodeEl && this.quietSel) {
-        this.quietSel = false;
-        this.positionNodebar();
-      }
+      const touchLike = ev.pointerType !== "mouse";
+      if (nodeEl && !touchLike) this.revealPressed();
       this.cancelTapCenter();
       if (ev.isPrimary && ev.pointerType !== "mouse" && this.pointers.size) this.dropTouch();
       this.pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
@@ -32422,6 +33241,13 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
         this.pan = null;
         this.pendingDrag = null;
         this.cancelTouchPress();
+        return;
+      }
+      const card = touchLike && !nodeEl ? target.closest(".mm-note-card") : null;
+      if (card) {
+        const layers = [];
+        for (let n = target; n && card.contains(n); n = n.parentElement) layers.push(n);
+        this.pan = { x: ev.clientX, y: ev.clientY, tx: this.tx, ty: this.ty, moved: false, onNode: true, card: layers };
         return;
       }
       if (nodeEl) {
@@ -32442,20 +33268,8 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
         if (this.editing) this.commitEdit();
         this.closePopover();
         this.el.focus({ preventScroll: true });
-        if (ev.shiftKey) {
-          if (!this.selectRange(node)) this.select(node, "add");
-        } else if (ev.metaKey || ev.ctrlKey) {
-          this.select(node, "toggle");
-          this.rangeAnchor = node.id;
-        } else if (!this.selected.has(node)) {
-          this.select(node, "replace");
-          this.rangeAnchor = node.id;
-        } else {
-          this.rangeAnchor = node.id;
-          this.setPrimary(node);
-          this.opts.onSelectionChange?.(this.primary, [...this.selected]);
-        }
-        if (ev.pointerType === "touch") {
+        if (!touchLike) this.pressSelect(node, ev);
+        if (touchLike) {
           this.cancelTouchPress();
           const timer = window.setTimeout(() => this.beginTouchDrag(), 400);
           this.touchPress = { node, timer, ev };
@@ -32529,7 +33343,20 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       const dx = ev.clientX - this.pan.x;
       const dy = ev.clientY - this.pan.y;
       if (!this.pan.moved && Math.hypot(dx, dy) < 3) return;
+      if (!this.pan.moved && this.pan.card) {
+        const sc2 = this.pan.card.find((n) => {
+          const cs = this.el.win.getComputedStyle(n);
+          return /auto|scroll/.test(cs.overflowX + cs.overflowY) && _MindMapCanvas.canScroll(n, { deltaX: -dx, deltaY: -dy });
+        });
+        if (sc2) this.pan.scroll = { el: sc2, top: sc2.scrollTop, left: sc2.scrollLeft };
+      }
       this.pan.moved = true;
+      const scroll = this.pan.scroll;
+      if (scroll) {
+        scroll.el.scrollTop = scroll.top - dy;
+        scroll.el.scrollLeft = scroll.left - dx;
+        return;
+      }
       this.panTo(this.pan.tx + dx, this.pan.ty + dy);
     });
     const endPointer = (ev) => {
@@ -32561,8 +33388,10 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
         if (ev.type === "pointerup" && (at.clientX !== ev.clientX || at.clientY !== ev.clientY)) this.updateDrag(ev);
         this.endDrag(ev.type === "pointerup");
       }
-      const touched2 = this.touchPress?.node ?? null;
+      const press = this.touchPress;
+      const touched2 = press?.node ?? null;
       this.cancelTouchPress();
+      if (press && ev.type === "pointerup") this.touchPressSelect(press.node, press.ev);
       const tapped = (this.pendingDrag?.carry?.kind === "table" ? null : this.pendingDrag?.node) ?? touched2;
       this.pendingDrag = null;
       if (tapped && ev.type === "pointerup") {
@@ -32613,6 +33442,18 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     this.on(el, "pointerup", endPointer);
     this.on(el, "pointercancel", endPointer);
     this.on(el, "touchstart", (ev) => this.touchTarget = ev.target, { capture: true, passive: true });
+    this.on(
+      el,
+      "selectstart",
+      (ev) => {
+        if (!(ev.target instanceof Node)) return;
+        const at = ev.target instanceof Element ? ev.target : ev.target.parentElement;
+        if (!at?.closest(".mm-note-card")) return;
+        this.noteSelectAt = performance.now();
+        if (this.pan?.card) this.pan = null;
+      },
+      { capture: true }
+    );
     this.on(
       el,
       "wheel",
@@ -32750,6 +33591,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       const target = ev.target;
       if (target.closest(".gg-mm-toolbar, .mm-popover, .mm-nodebar, .gg-mm-search, .mm-menu, .mm-crumbs")) return;
       if (this.nativeTextMenu(ev)) return;
+      if (!this.pointers.size && this.noteTextSelecting()) return;
       ev.preventDefault();
       if (this.opts.embedded) ev.stopPropagation();
       if (this.pan?.button === 2) {
@@ -33393,6 +34235,17 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     this.primary = node;
     this.positionNodebar();
   }
+  /**
+   * 「选中整个分支」（#91）：这个节点连同下面所有节点一起选中，折叠起来看不见的也选上（清颜色、清标记要能改到它们）。
+   * 右键的是多选里的一个，就把选中的这几个分支都选上；主选中节点是右键的那个
+   */
+  selectBranch(node) {
+    const roots = this.selected.size > 1 && this.selected.has(node) ? [...this.selected] : [node];
+    this.selected.clear();
+    for (const r3 of roots) walkMap(r3, (n) => this.selected.add(n));
+    this.setPrimary(node);
+    this.syncSelectionClasses();
+  }
   selectAll() {
     if (!this.doc) return;
     this.selected.clear();
@@ -33446,13 +34299,31 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       if (isFishbone(structure) && this.navigateFishbone(node, p, key, forward, parent, structure)) return;
     }
     if (root && own !== structure && own !== "mindmap" && !isTimeline(own) && !isFishbone(own)) {
-      const into = own === "org-down" ? "ArrowDown" : own === "org-up" ? "ArrowUp" : own === "logic-right" && this.layout.placed.get(visibleChildren(node)[0]?.id ?? "")?.side === "left" ? "ArrowLeft" : "ArrowRight";
+      const into = own === "org-down" ? "ArrowDown" : own === "org-up" ? "ArrowUp" : (own === "logic-right" || own === "table") && this.layout.placed.get(visibleChildren(node)[0]?.id ?? "")?.side === "left" ? "ArrowLeft" : "ArrowRight";
       if (key === into) {
         const kids = visibleChildren(node);
-        if (kids.length && own === "tree-right") this.select(kids[0]);
+        if (kids.length && (own === "tree-right" || own === "table")) this.select(kids[0]);
         else forward(kids);
         return;
       }
+    }
+    if (p.cell && (p.cell !== node.id || own === structure)) {
+      const toward = p.side === "left" ? "ArrowLeft" : "ArrowRight";
+      if (key === toward) {
+        const kids = visibleChildren(node);
+        if (kids.length) this.select(kids[0]);
+        else forward(kids);
+      } else if (key === "ArrowLeft" || key === "ArrowRight") back(node);
+      else {
+        const x = p.side === "left" ? p.x + p.w - 2 : p.x + 2;
+        const y = key === "ArrowUp" ? p.y - 2 : p.y + p.h + 2;
+        for (const q of this.layout.placed.values()) {
+          if (q.cell !== p.cell || q === p || x < q.x || x > q.x + q.w || y < q.y || y > q.y + q.h) continue;
+          this.select(q.node);
+          break;
+        }
+      }
+      return;
     }
     if (structure === "org-down" || structure === "org-up") {
       const down = structure === "org-down";
@@ -33760,7 +34631,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     const pos = target.kind === "node" ? -1 : target.slot !== void 0 ? target.slot >= kids.length ? -1 : target.slot : kids.findIndex((k) => target.parent.children.indexOf(k.node) >= target.index);
     const base = this.focusRoot ?? this.doc.root;
     const rootStructure = this.isStructureRoot(target.parent) ? this.kidsStructure(target.parent) : null;
-    const axis2 = !!rootStructure && (isTimeline(rootStructure) || isFishbone(rootStructure));
+    const axis2 = !!rootStructure && (isTimeline(rootStructure) || isFishbone(rootStructure)) || this.inTable(target.parent);
     const grand = target.parent.parent;
     const hang = grand && this.isStructureRoot(grand) ? this.kidsStructure(grand) : null;
     const leaf = hang && isFishbone(hang) ? "rib" : hang && isTimelineH(hang) ? parent.side === "up" ? "tree-up" : parent.side === "down" ? "tree" : parent.side : parent.side === "rib" ? "tree" : parent.side;
@@ -34757,6 +35628,10 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
         if (this.editing === node) this.updateFormatBar();
       });
     }
+    this.updateKeyboardEditing();
+    if (this.el.ownerDocument.body.classList.contains("is-mobile")) {
+      for (const ms of [350, 700]) window.setTimeout(() => this.editing === node && this.updateKeyboardEditing(), ms);
+    }
   }
   /** 新节点的默认名字：主题1、主题2……，接着同级里已有的最大编号往下排 */
   defaultNodeName(node) {
@@ -34781,6 +35656,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     this.nodeEditor?.destroy();
     this.nodeEditor = null;
     this.updateFormatBar();
+    this.updateKeyboardEditing();
     const text = cancel || raw === this.fromEdit(this.toEdit(node.text)) ? node.text : raw;
     if (text === "" && isNew && !node.note) {
       const parent = node.parent;
@@ -35294,6 +36170,15 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
   nativeTextMenu(ev) {
     return this.touchUi() && !!ev.target?.closest?.(".cm-editor, [contenteditable='true']");
   }
+  /** 手机、平板上正在（或刚刚长按）选备注卡片里的字 */
+  noteTextSelecting() {
+    if (!this.touchUi()) return false;
+    if (performance.now() - this.noteSelectAt < 600) return true;
+    const sel = this.el.win.getSelection();
+    const a = sel && !sel.isCollapsed ? sel.anchorNode : null;
+    const at = a instanceof Element ? a : a?.parentElement;
+    return !!at && this.el.contains(at) && !!at.closest(".mm-note-card");
+  }
   setSearchList(open) {
     const s = this.search;
     if (!s) return;
@@ -35451,7 +36336,9 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     if (!p) return;
     const m = 56;
     const cw = this.el.clientWidth;
-    const ch = this.el.clientHeight;
+    let ch = this.el.clientHeight;
+    const kbTop = this.editing ? this.keyboardTop() : null;
+    if (kbTop !== null) ch = Math.max(2 * m, Math.min(ch, kbTop - this.el.getBoundingClientRect().top));
     const shift = (lo, hi, max) => hi - lo > max - 2 * m ? m - lo : lo < m ? m - lo : hi > max - m ? max - m - hi : 0;
     const dx = shift(this.tx + p.x * this.k, this.tx + (p.x + p.w) * this.k, cw);
     const dy = shift(this.ty + p.y * this.k, this.ty + (p.y + p.h) * this.k, ch);
@@ -35766,6 +36653,21 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     this.render();
     this.notify();
   }
+  /** 「显示任务汇总」有没有意义：任务完成度开着（不在背诵里）、节点自己不是任务、子树里有任务 */
+  canSumProgress(node) {
+    if (this.recite || (this.opts.taskProgress?.() ?? "off") === "off" || taskState(node.text)) return false;
+    const has = (n) => n.children.some((c) => !!taskState(c.text) || has(c));
+    return has(node);
+  }
+  /** 右键「显示任务汇总」：写 / 去掉 %%progress%%（#91）。多选时跟着点的那个节点一起开或关 */
+  toggleSumProgress(node) {
+    if (!this.opts.editable || this.isFileRoot(node)) return;
+    const on = !node.progress;
+    const group2 = this.selected.size > 1 && this.selected.has(node) ? [...this.selected] : [node];
+    for (const n of group2) if (!this.isFileRoot(n) && (!on || this.canSumProgress(n))) n.progress = on || void 0;
+    this.render();
+    this.notify();
+  }
   fileRootNotice() {
     this.opts.host?.notice?.(t("why.fileRoot"));
   }
@@ -35975,13 +36877,44 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     for (const id of this.pointers.keys()) if (this.el.hasPointerCapture(id)) this.el.releasePointerCapture(id);
     this.pointers.clear();
   }
-  /** 触屏按住到时：开始拖按着的节点 */
+  /** 按到节点（鼠标是按下时，触屏、触控笔是轻点松手或按住到时）：定位过来没出的浮动工具栏照常出 */
+  revealPressed() {
+    this.setSearchQuiet(false);
+    if (this.quietSel) {
+      this.quietSel = false;
+      this.positionNodebar();
+    }
+  }
+  /** 点了节点：按修饰键选中（Shift 连选、⌘/Ctrl 增减、否则单选；点的是已选中的就只换主选中并通知联动） */
+  pressSelect(node, ev) {
+    if (ev.shiftKey) {
+      if (!this.selectRange(node)) this.select(node, "add");
+    } else if (ev.metaKey || ev.ctrlKey) {
+      this.select(node, "toggle");
+      this.rangeAnchor = node.id;
+    } else if (!this.selected.has(node)) {
+      this.select(node, "replace");
+      this.rangeAnchor = node.id;
+    } else {
+      this.rangeAnchor = node.id;
+      this.setPrimary(node);
+      this.opts.onSelectionChange?.(this.primary, [...this.selected]);
+    }
+  }
+  /** 触屏、触控笔按在节点上没挪动，轻点松手或按住到时：这时才算点了它 */
+  touchPressSelect(node, ev) {
+    if (!this.doc || !this.els.has(node.id)) return;
+    this.revealPressed();
+    this.pressSelect(node, ev);
+  }
+  /** 触屏按住到时：选中按着的节点，开始拖它 */
   beginTouchDrag() {
     const tp = this.touchPress;
     if (!tp) return;
     window.clearTimeout(tp.timer);
     this.touchPress = null;
     this.pan = null;
+    this.touchPressSelect(tp.node, tp.ev);
     if (this.opts.editable && tp.node.depth > 0) {
       this.startDrag(tp.node, tp.ev);
       this.touchDrag = !!this.drag;
@@ -36098,6 +37031,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
           sep,
           this.focusRoot === node ? { title: t("menu.exitFocus"), icon: "minimize", run: () => this.exitFocus() } : { title: t("menu.focusBranch"), icon: "focus", disabled: leaf, why: t("why.leaf"), run: () => this.focusOn(node) },
           { title: `${t("menu.fitBranch")}  ${sc("Mod", "Shift", "0")}`, icon: "scan", run: () => this.fitBranch(node) },
+          { title: t("menu.selectBranch"), icon: "list-tree", disabled: leaf, why: t("why.leaf"), run: () => this.selectBranch(node) },
           ...this.opts.embedded ? [] : [{ title: t("menu.presentFromHere"), icon: "presentation", run: () => this.startPresent(node) }]
         ]
       },
@@ -36203,6 +37137,10 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
         more.push(
           node.hidden ? { id: "hide", title: t("menu.unhideNode"), icon: "eye", run: () => this.unhideSelected() } : { id: "hide", title: t("menu.hideNode"), icon: "eye-off", run: () => this.hideSelected() }
         );
+      }
+      if (this.canSumProgress(node)) {
+        const fileRoot2 = this.isFileRoot(node);
+        more.push({ id: "progress", title: t("menu.progressSum"), icon: "list-checks", checked: !!node.progress, disabled: fileRoot2, why: t("why.fileRoot"), run: () => this.toggleSumProgress(node) });
       }
       more.push({ id: "branchLayout", title: t("menu.branchLayout"), icon: "network", submenu: this.branchLayoutMenu(node) });
       if (this.isFloating(node)) more.push({ id: "float", title: t("menu.attachFloat"), icon: "link", run: () => this.attachFloat(node) });
@@ -36867,7 +37805,10 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     if (!items.length) return null;
     return { id: "editImage", title, icon: "crop", submenu: items.map((it) => ({ title: it.title, icon: it.icon, run: it.run })) };
   }
-  /** 图片文件改过：画布上的图重新取地址（资源地址带修改时间，变了浏览器才重新加载） */
+  /**
+   * 图片文件改过：画布上的图重新取地址（资源地址带修改时间，变了浏览器才重新加载）。
+   * 所在笔记改名、移动后也调：相对路径的图要从新位置重新找
+   */
   reloadImages() {
     const resolve2 = this.opts.host?.resolveImage;
     if (!resolve2) return;
@@ -37643,7 +38584,7 @@ ${rest}` : source2, node.kind === "list");
       const note = this.noteShown(n);
       if (note) {
         const card = this.cardState.get(n.id);
-        const text = this.notesExpanded || card?.pinned ? this.cardText(n) : "";
+        const text = (this.notesExpanded || card?.pinned) && !this.inTable(n) ? this.cardText(n) : "";
         const shown = !!text && this.cardOpen(card);
         const icon2 = this.els.get(n.id)?.querySelector(".mm-note-icon");
         const state = !text || !this.notesExpanded && !shown ? "popover" : shown ? "open" : "closed";
@@ -37697,7 +38638,9 @@ ${rest}` : source2, node.kind === "list");
       const n = this.noteNode.get(el);
       if (n) this.toggleNoteCard(n);
     });
-    el.addEventListener("pointerdown", (ev) => ev.stopPropagation());
+    el.addEventListener("pointerdown", (ev) => {
+      if (ev.pointerType === "mouse") ev.stopPropagation();
+    });
     el.addEventListener("click", (ev) => {
       ev.stopPropagation();
       if (this.recite && ev.target.closest("mark")) {
@@ -37716,7 +38659,7 @@ ${rest}` : source2, node.kind === "list");
       if (n && this.opts.editable && !this.recite) this.editNoteCard(n, el, body2 ? this.noteSpot(body2, ev, n) : void 0);
     });
     el.addEventListener("contextmenu", (ev) => {
-      if (this.nativeTextMenu(ev)) return ev.stopPropagation();
+      if (this.nativeTextMenu(ev) || this.noteTextSelecting()) return ev.stopPropagation();
       ev.preventDefault();
       ev.stopPropagation();
       const n = this.noteNode.get(el);
@@ -41248,6 +42191,7 @@ var DEFAULT_SETTINGS = {
   embedToolbar: "full",
   embedBarAutoHide: false,
   embedWheel: "click",
+  embedView: "fit",
   embedToolbarLayout: [],
   fileNameAsRoot: false,
   renameWithRoot: true,
@@ -41546,6 +42490,7 @@ var MindMapSettingTab = class extends import_obsidian13.PluginSettingTab {
         text("newNoteFolderPath", t("settings.newNoteFolderPath.name"), t("settings.newNoteFolderPath.desc"), t("settings.newNoteFolderPath.placeholder"), ["folder", "\u6587\u4EF6\u5939", "\u8DEF\u5F84"]),
         dropdown("wheelAction", t("settings.wheel.name"), t("settings.wheel.desc"), { pan: t("settings.wheel.pan"), zoom: t("settings.wheel.zoom") }, ["scroll", "\u6EDA\u52A8", "\u7F29\u653E"]),
         dropdown("embedWheel", t("settings.embedWheel.name"), t("settings.embedWheel.desc"), { click: t("settings.embedWheel.click"), always: t("settings.embedWheel.always") }, ["embed", "\u5D4C\u5165", "\u6EDA\u8F6E", "scroll", "\u9501\u5B9A"]),
+        dropdown("embedView", t("settings.embedView.name"), t("settings.embedView.desc"), { fit: t("settings.embedView.fit"), last: t("settings.embedView.last") }, ["embed", "\u5D4C\u5165", "\u5C45\u4E2D", "\u4F4D\u7F6E", "center", "position", "\u8BB0\u4F4F"]),
         dropdown("leftDrag", t("settings.leftDrag.name"), t("settings.leftDrag.desc"), { pan: t("settings.leftDrag.pan"), select: t("settings.leftDrag.select") }, ["marquee", "\u6846\u9009", "\u5E73\u79FB"]),
         toggle("dragToFloat", t("settings.dragToFloat.name"), t("settings.dragToFloat.desc")),
         toggle("centerOnSelect", t("settings.centerOnSelect.name"), t("settings.centerOnSelect.desc"), ["center", "\u5C45\u4E2D", "\u8DDF\u968F"]),
@@ -42515,7 +43460,10 @@ var INLINE_PROPS = [
   "stroke",
   "stroke-width",
   "stroke-linecap",
-  "stroke-linejoin"
+  "stroke-linejoin",
+  // 表格结构的格子线画在 outline 上
+  "outline",
+  "outline-offset"
 ];
 var fontCssCache = /* @__PURE__ */ new Map();
 function blobToDataUrl(blob) {
@@ -42835,7 +43783,9 @@ var STRUCTURE_CLASS = {
   "timeline-v-alt": "org.xmind.ui.timeline.vertical",
   "timeline-v-both": "org.xmind.ui.timeline.vertical",
   "fishbone-left": "org.xmind.ui.fishbone.leftHeaded",
-  "fishbone-right": "org.xmind.ui.fishbone.rightHeaded"
+  "fishbone-right": "org.xmind.ui.fishbone.rightHeaded",
+  // 官方 xmind-model 的结构表里没有树状表格，这个标识没在 XMind 里核对过
+  table: "org.xmind.ui.treetable"
 };
 var classOf = (s) => STRUCTURE_CLASS[s === "fishbone" ? "fishbone-left" : s];
 var NAMED = {
@@ -43268,7 +44218,8 @@ var XMIND_STRUCTURES = {
   "org.xmind.ui.timeline.horizontal.up": "timeline-h",
   "org.xmind.ui.timeline.vertical": "timeline-v-alt",
   "org.xmind.ui.fishbone.leftHeaded": "fishbone-left",
-  "org.xmind.ui.fishbone.rightHeaded": "fishbone-right"
+  "org.xmind.ui.fishbone.rightHeaded": "fishbone-right",
+  "org.xmind.ui.treetable": "table"
 };
 function xmindRootStructure(cls) {
   return cls ? XMIND_STRUCTURES[cls] : void 0;
@@ -45398,6 +46349,10 @@ var MindMapView = class extends import_obsidian18.TextFileView {
     this.excerptAction = this.addAction("file-input", t("action.stopExcerpt"), () => this.plugin.pdfExcerpt.toggle(this));
     this.excerptAction.addClass("is-active", "mm-excerpt-action");
   }
+  selectSelectedBranch() {
+    const n = this.canvas?.getPrimary();
+    if (n) this.canvas?.selectBranch(n);
+  }
   fitSelectedBranch() {
     const n = this.canvas?.getPrimary();
     if (n) this.canvas?.fitBranch(n);
@@ -47183,7 +48138,7 @@ function noteTagsExtension() {
 }
 
 // examples/Mind Map 使用指南.md
-var Mind_Map_default = '---\nmindmap: true\nicon: lucide:mindmap-tree\nmindmap-structure: mindmap\n---\n\n# Mind Map \u4F7F\u7528\u6307\u5357\n%%w=504%%\n\n\u8FD9\u5F20\u56FE\u672C\u8EAB\u5C31\u662F\u4E00\u7BC7\u666E\u901A\u7684 Markdown \u7B14\u8BB0\uFF0C\u7528\u8111\u56FE\u89C6\u56FE\u6253\u5F00\u800C\u5DF2\u3002\u5207\u5230 Markdown \u5C31\u80FD\u770B\u5230\u5B83\u7684\u6E90\u7801\uFF0C\u6539\u54EA\u8FB9\u53E6\u4E00\u8FB9\u90FD\u8DDF\u7740\u53D8\u3002\n\n\u6309 `/` \u6298\u53E0\u5C55\u5F00\u4E00\u652F\uFF0C\u5DE5\u5177\u680F\u7684\u5C42\u7EA7\u6309\u94AE\u53EF\u4EE5\u4E00\u952E\u300C\u5C55\u5F00\u5168\u90E8\u300D\u3002\n\n## \u4ECE\u8FD9\u91CC\u5F00\u59CB\n%%green fold%%\n\n### \u600E\u4E48\u65B0\u5EFA\n\n- \u6587\u4EF6\u5939\u53F3\u952E \u2192 **\u65B0\u5EFA\u601D\u7EF4\u5BFC\u56FE**\n- \u547D\u4EE4\u9762\u677F \u2192 **\u65B0\u5EFA\u601D\u7EF4\u5BFC\u56FE**\n- \u5DE6\u4FA7\u8FB9\u680F\u7684\u8111\u56FE\u56FE\u6807\n- \u60F3\u6BCF\u6B21\u90FD\u4ECE\u81EA\u5DF1\u7684\u7ED3\u6784\u5F00\u59CB\uFF0C\u5728\u8BBE\u7F6E\u300C\u65B0\u5EFA\u601D\u7EF4\u5BFC\u56FE\u7684\u6A21\u677F\u300D\u91CC\u9009\u4E00\u7BC7\u7B14\u8BB0\uFF0C`{{title}}`\u3001`{{date}}`\u3001`{{time}}` \u4F1A\u81EA\u52A8\u66FF\u6362\n\n### \u600E\u4E48\u628A\u5DF2\u6709\u7B14\u8BB0\u53D8\u6210\u8111\u56FE\n\nfrontmatter \u5C31\u662F\u7B14\u8BB0\u6700\u5F00\u5934 `---` \u5305\u8D77\u6765\u7684\u90A3\u51E0\u884C\u3002\n\n- \u5728 frontmatter \u91CC\u52A0\u4E00\u884C `mindmap: true`\uFF0C\u4E4B\u540E\u8FD9\u7BC7\u7B14\u8BB0\u9ED8\u8BA4\u5C31\u4EE5\u8111\u56FE\u6253\u5F00\n- \u6216\u8005\u7B14\u8BB0\u53F3\u952E \u2192 **\u4EE5\u601D\u7EF4\u5BFC\u56FE\u6253\u5F00**\uFF0C\u53EA\u770B\u4E00\u6B21\u4E0D\u6539\u6587\u4EF6\n\n### \u600E\u4E48\u5207\u56DE Markdown\n\n- \u8111\u56FE\u53F3\u4E0A\u89D2\u7684\u6587\u6863\u6309\u94AE\uFF0C\u6216\u547D\u4EE4 **\u5728\u601D\u7EF4\u5BFC\u56FE\u548C Markdown \u4E4B\u95F4\u5207\u6362**\n- \u6587\u4EF6\u53F3\u952E \u2192 **\u4EE5 Markdown \u6253\u5F00**\uFF1B\u5207\u8FC7\u53BB\u4E4B\u540E\u53F3\u4E0A\u89D2\u6709\u6309\u94AE\u5207\u56DE\u8111\u56FE\n- \u4E24\u4E2A\u89C6\u56FE\u5171\u7528\u4E00\u4E2A\u6587\u4EF6\uFF0C\u6765\u56DE\u5207\u4E0D\u4F1A\u4E22\u4E1C\u897F\n- \u4E0D\u60F3\u8BA9\u5207\u6362\u5199\u5165 `mindmap: true`\uFF0C\u5728\u8BBE\u7F6E\u91CC\u5173\u6389\u300C\u5207\u6362\u6210\u601D\u7EF4\u5BFC\u56FE\u65F6\u8BB0\u4F4F\u300D\n\n### \u8FB9\u5199\u8FB9\u770B\n\n- \u547D\u4EE4 **Markdown \u548C\u601D\u7EF4\u5BFC\u56FE\u5206\u5C4F\u5BF9\u7167**\uFF08\u6587\u4EF6\u53F3\u952E\u83DC\u5355\u3001\u8111\u56FE\u7A7A\u767D\u5904\u53F3\u952E\u83DC\u5355\u91CC\u4E5F\u6709\uFF09\uFF1A\u5DE6\u8FB9\u7167\u5E38\u5199 Markdown\uFF0C\u53F3\u8FB9\u5B9E\u65F6\u957F\u51FA\u8111\u56FE\uFF1B\u6B63\u770B\u7740\u8111\u56FE\u65F6\u7528\uFF0C\u5DE6\u8FB9\u4F1A\u5207\u56DE Markdown\n- \u4E0D\u6539\u6587\u4EF6\uFF0C\u9002\u5408\u53EA\u60F3\u7528\u8111\u56FE\u770B\u4E00\u773C\u5927\u7EB2\n\n### \u4E09\u79CD\u6253\u5F00\u65B9\u5F0F\n\n- \u6574\u7BC7\u7B14\u8BB0\uFF1A\u4E00\u5F20\u5927\u56FE\uFF0C\u5360\u6EE1\u6807\u7B7E\u9875\n- \u4EE3\u7801\u5757\u5D4C\u5165\uFF1A\u666E\u901A\u7B14\u8BB0\u91CC\u63D2\u4E00\u6BB5 mindmap \u4EE3\u7801\u5757\uFF0C\u6E32\u67D3\u6210\u5C0F\u56FE\n- \u5D4C\u5165\u5DF2\u6709\u8111\u56FE\uFF1A`![[\u8111\u56FE\u7B14\u8BB0]]`\u3001`![[\u6587\u4EF6.xmind]]` \u663E\u793A\u53EA\u8BFB\u9884\u89C8\n- `.xmind` \u6587\u4EF6\uFF1A\u76F4\u63A5\u62D6\u8FDB vault \u5C31\u80FD\u6253\u5F00\n\n## \u7F16\u8F91\u8282\u70B9\n%%blue%%\n\n### \u589E\u5220\u6539\n%%fold%%\n\n- Tab \u52A0\u5B50\u8282\u70B9\uFF0CEnter \u52A0\u5144\u5F1F\u8282\u70B9\uFF0CShift+Enter \u63D2\u5230\u5F53\u524D\u8282\u70B9\u524D\u9762\uFF0C\u2318\u21B5 \u63D2\u5165\u7236\u8282\u70B9\n- \u53CC\u51FB / \u7A7A\u683C / F2 \u8FDB\u5165\u7F16\u8F91\uFF0C\u9ED8\u8BA4\u5168\u9009\u6587\u5B57\u3001\u6253\u5B57\u76F4\u63A5\u66FF\u6362\uFF1B\u60F3\u63A5\u7740\u5199\u53EF\u4EE5\u5728\u8BBE\u7F6E\u300C\u8FDB\u5165\u7F16\u8F91\u8282\u70B9\u65F6\u300D\u6539\u6210\u5149\u6807\u5728\u672B\u5C3E\u3002Enter \u63D0\u4EA4\uFF0CEsc \u53D6\u6D88\n- Delete / Backspace \u5220\u9664\u8282\u70B9\u548C\u5B83\u4E0B\u9762\u7684\u6574\u68F5\u5B50\u6811\n- \u2318\u232B \u53EA\u5220\u8FD9\u4E00\u4E2A\u8282\u70B9\uFF0C\u5B83\u7684\u5B50\u8282\u70B9\u63A5\u5230\u539F\u6765\u7684\u4F4D\u7F6E\uFF08\u53F3\u952E\u83DC\u5355\u300C\u4EC5\u5220\u9664\u6B64\u8282\u70B9\u300D\uFF09\n- \u7F16\u8F91\u65F6 Shift+Enter \u6362\u884C\uFF0C\u591A\u884C\u6587\u672C\u5B58\u6210 `<br>`\n\n### \u632A\u4F4D\u7F6E\n%%fold%%\n\n- **\u62D6\u62FD\u8282\u70B9**\u5230\u53E6\u4E00\u4E2A\u8282\u70B9\u4E0A\uFF0C\u6216\u8005\u5B83\u540E\u9762\u7684\u7A7A\u767D\u5904\uFF0C\u6210\u4E3A\u5B83\u7684\u5B50\u8282\u70B9\uFF1B\u5148\u591A\u9009\u51E0\u4E2A\u518D\u62D6\uFF0C\u6574\u7EC4\u4E00\u8D77\u8D70\n- \u62D6\u5230\u753B\u5E03\u8FB9\u7F18\uFF0C\u753B\u5E03\u4F1A\u81EA\u52A8\u8DDF\u7740\u6EDA\n- \u62D6\u5230\u5B50\u8282\u70B9\u4E4B\u95F4\u7684\u7A7A\u9699\u91CC\uFF0C\u63D2\u5230\u90A3\u4E2A\u4F4D\u7F6E\n- \u62D6\u52A8\u65F6\u843D\u70B9\u5904\u4F1A\u51FA\u73B0\u865A\u7EBF\u5360\u4F4D\u5757\uFF1B\u538B\u5728\u8282\u70B9\u9760\u7236\u8282\u70B9\u90A3\u4E00\u4FA7\u7684\u4E0A / \u4E0B\u8FB9\u7F18\u4E00\u5C0F\u622A\uFF0C\u63D2\u6210\u5B83\u7684\u524D / \u540E\u4E00\u4E2A\u5144\u5F1F\uFF0C\u538B\u5728\u5176\u4F59\u4F4D\u7F6E\u4ECD\u7136\u662F\u5B83\u7684\u5B50\u8282\u70B9\n- \u5DE6\u53F3\u5206\u5E03\u7ED3\u6784\u91CC\uFF0C\u62D6\u5230\u53E6\u4E00\u4FA7\u4E5F\u53EF\u4EE5\uFF0C\u62D6\u5230\u54EA\u8FB9\u5C31\u56FA\u5B9A\u5728\u54EA\u8FB9\uFF08`%%left%%` / `%%right%%`\uFF09\uFF0C\u522B\u7684\u5206\u652F\u4E0D\u4F1A\u88AB\u6324\u8FC7\u53BB\n- Alt+\u2191\u2193 \u5728\u5144\u5F1F\u4E4B\u95F4\u6392\u5E8F\uFF0CAlt+\u2190\u2192 \u5347\u7EA7\u964D\u7EA7\uFF0C\u591A\u9009\u65F6\u6574\u7EC4\u4E00\u8D77\u52A8\n\n### \u9009\u4E2D\n%%fold%%\n\n- \u5355\u51FB\u9009\u4E2D\uFF0CShift \u70B9\u51FB\u52A0\u9009\uFF0C\u2318 \u70B9\u51FB\u53CD\u9009\n- Shift \u5728\u7A7A\u767D\u5904\u62D6\u52A8 = \u6846\u9009\n- \u4E60\u60EF XMind\uFF1A\u8BBE\u7F6E\u91CC\u300C\u5DE6\u952E\u62D6\u52A8\u7A7A\u767D\u5904\u300D\u9009\u300C\u6846\u9009\u300D\uFF0C\u5DE6\u952E\u76F4\u63A5\u6846\u9009\uFF0C\u53F3\u952E\u6216\u4E2D\u952E\u62D6\u52A8\u5E73\u79FB\n- \u2318A \u5168\u9009\uFF1B\u591A\u9009\u540E\u4E0A\u8272\u3001\u5220\u9664\u5BF9\u6574\u7EC4\u751F\u6548\n\n### \u6D6E\u52A8\u5DE5\u5177\u680F\n%%fold%%\n\n\u9009\u4E2D\u8282\u70B9\u540E\uFF0C\u8282\u70B9\u4E0A\u65B9\u4F1A\u6D6E\u51FA\u4E00\u6761\u5C0F\u5DE5\u5177\u680F\u3002\n\n- \u4E5D\u79CD\u989C\u8272 + \u6E05\u9664\u989C\u8272\n- \u52A0\u5B50\u8282\u70B9 / \u52A0\u5144\u5F1F\u8282\u70B9\n- \u6807\u8BB0\u3001\u5907\u6CE8\u3001\u5916\u6846\u3001\u94FE\u63A5\u7B14\u8BB0\n- \u590D\u5236\u5B50\u6811 / \u7C98\u8D34\u4E3A\u5B50\u8282\u70B9 / \u5220\u9664\n\n### \u53F3\u952E\u83DC\u5355\n%%fold%%\n\n- \u8282\u70B9\u4E0A\uFF1A\u7F16\u8F91\u3001\u589E\u5220\u3001\u805A\u7126\u3001\u6298\u53E0\u3001\u94FE\u63A5\u3001\u5907\u6CE8\u3001\u6807\u8BB0\u3001\u4EFB\u52A1\u3001\u8F6C\u6807\u9898/\u5217\u8868\u3001\u590D\u5236\u94FE\u63A5\n- \u7A7A\u767D\u5904\uFF1A\u7C98\u8D34\u3001\u5C55\u5F00\u5168\u90E8\u3001\u53EA\u663E\u793A\u4E3B\u4E3B\u9898\u3001\u9002\u5E94\u753B\u5E03\n- \u5DE5\u5177\u680F\u4E0A\uFF1A\u5207\u6362\u5DE5\u5177\u680F\u4F4D\u7F6E\n\n## \u8282\u70B9\u80FD\u505A\u4EC0\u4E48\n%%purple%%\n\n### \u989C\u8272\n%%fold%%\n\n\u989C\u8272\u4EE5 `%%green%%` \u7684\u5F62\u5F0F\u5B58\u4E0B\u6765\uFF1A\u5217\u8868\u9879\u5199\u5728\u884C\u5C3E\uFF0C\u6807\u9898\u5199\u5728\u6807\u9898\u4E0B\u9762\u5355\u72EC\u4E00\u884C\uFF08\u8FD9\u6837 `[[\u7B14\u8BB0#\u6807\u9898]]` \u7684\u94FE\u63A5\u4E0D\u4F1A\u65AD\uFF09\u3002\u8FD9\u662F Obsidian \u7684\u6CE8\u91CA\u8BED\u6CD5\uFF0C\u9605\u8BFB\u6A21\u5F0F\u91CC\u770B\u4E0D\u89C1\u3002\n\n- \u{1F7E5} \u7EA2 %%red%%\n- \u{1F7E7} \u6A59 %%orange%%\n- \u{1F7E8} \u9EC4 %%yellow%%\n- \u{1F7E9} \u7EFF %%green%%\n- \u{1F7E6} \u84DD %%blue%%\n- \u{1F7EA} \u7D2B %%purple%%\n- \u9752 / \u7C89 / \u7070 %%teal%%\n\n### \u6807\u8BB0\n%%fold%%\n\n\u6807\u8BB0\u5C31\u662F\u5B58\u5728\u6587\u5B57\u5F00\u5934\u7684 emoji\uFF0C\u4EFB\u4F55\u5730\u65B9\u90FD\u663E\u793A\u5F97\u51FA\u6765\uFF0C\u522B\u7684\u8F6F\u4EF6\u6253\u5F00\u4E5F\u4E0D\u4F1A\u4E71\u3002\n\n- 1\uFE0F\u20E3 \u4F18\u5148\u7EA7 \xB7 \u4E94\u4E2A\u6570\u5B57\uFF0C\u540C\u7EC4\u4E92\u65A5\n- \u23F3 \u8FDB\u5EA6 \xB7 \u5F85\u529E\u3001\u5B8C\u6210\u3001\u653E\u5F03\n- \u{1F6A9} \u65D7\u5E1C \xB7 \u516D\u79CD\u989C\u8272\n- \u2B50 \u7B26\u53F7 \xB7 \u661F\u3001\u611F\u53F9\u3001\u95EE\u53F7\u3001\u706F\u6CE1\u3001\u8B66\u544A\u3001\u706B\u3001\u5FC3\u3001\u56FE\u9489\n- \u{1F3AF} \u81EA\u5B9A\u4E49 \xB7 \u5728\u8BBE\u7F6E\u91CC\u586B\u81EA\u5DF1\u5E38\u7528\u7684 emoji \u6216\u7B26\u53F7\uFF08\u7A7A\u683C\u9694\u5F00\uFF09\uFF0C\u6807\u8BB0\u9762\u677F\u91CC\u591A\u51FA\u4E00\u7EC4\uFF1B\u53EF\u4EE5\u8BBE\u6210\u6BCF\u4E2A\u8282\u70B9\u53EA\u80FD\u9009\u4E00\u4E2A\n\n### \u5907\u6CE8\n%%fold%%\n\n\u8FD9\u6BB5\u8BDD\u672C\u8EAB\u5C31\u662F\u4E00\u6761\u5907\u6CE8\u3002\u5907\u6CE8\u91CC\u53EF\u4EE5\u5199\u4EE3\u7801\uFF1A\n\n```js\nconsole.log("hello");\n```\n\n\u5199\u56DE\u6587\u4EF6\u65F6\u5B83\u5C31\u8001\u8001\u5B9E\u5B9E\u5F85\u5728\u8282\u70B9\u4E0B\u9762\u3002\n\n- \u8282\u70B9\u4E0B\u9762\u7684\u6BB5\u843D\u5C31\u662F\u5907\u6CE8\uFF0C\u8282\u70B9\u4E0A\u4F1A\u51FA\u73B0\u4E00\u4E2A \u2261 \u56FE\u6807\n- \u70B9 \u2261 \u67E5\u770B\uFF0C\u5DE5\u5177\u680F\u7684\u5907\u6CE8\u6309\u94AE\u76F4\u63A5\u7F16\u8F91\n- \u67E5\u770B\u5F39\u7A97\u53F3\u4E0B\u89D2\u53EF\u4EE5\u62D6\u52A8\u6539\u5927\u5C0F\uFF0C\u4E0B\u6B21\u6253\u5F00\u6CBF\u7528\uFF0C\u70B9\u300C\u7F16\u8F91\u300D\u65F6\u5927\u5C0F\u548C\u4F4D\u7F6E\u4E0D\u53D8\uFF1B\u5907\u6CE8\u91CC\u7684\u56FE\u7247\u70B9\u4E00\u4E0B\u5168\u5C4F\u653E\u5927\uFF0C`[[\u53CC\u94FE]]` \u70B9\u51FB\u5C31\u80FD\u6253\u5F00\n- \u7F16\u8F91\u5907\u6CE8\u65F6\u76F4\u63A5\u7C98\u8D34\u6216\u62D6\u5165\u56FE\u7247\uFF0C\u81EA\u52A8\u5B58\u8FDB\u9644\u4EF6\u3001\u63D2\u5728\u5149\u6807\u5904\uFF1B\u7F16\u8F91\u8282\u70B9\u6587\u5B57\u65F6\u7C98\u8D34\u56FE\u7247\uFF0C\u4F1A\u52A0\u5230\u8FD9\u4E2A\u8282\u70B9\u7684\u5907\u6CE8\u91CC\n- \u8282\u70B9\u53F3\u952E \u2192 \u66F4\u591A \u2192 \u5728 Markdown \u4E2D\u5B9A\u4F4D\uFF0C\u76F4\u63A5\u8DF3\u5230\u8FD9\u4E00\u884C\uFF1B\u5207\u56DE\u8111\u56FE\u4F1A\u9009\u4E2D\u5149\u6807\u6240\u5728\u7684\u8282\u70B9\n- \u5DE6\u53F3\u5206\u5C4F\u540C\u65F6\u5F00\u7740\u8111\u56FE\u548C Markdown \u65F6\uFF0C\u5728\u8BBE\u7F6E\u91CC\u6253\u5F00\u300C\u548C Markdown \u5206\u5C4F\u8054\u52A8\u300D\uFF1A\u9009\u4E2D\u8282\u70B9\uFF0CMarkdown \u6EDA\u5230\u90A3\u4E00\u884C\uFF1BMarkdown \u91CC\u5149\u6807\u6362\u884C\uFF0C\u8111\u56FE\u9009\u4E2D\u5BF9\u5E94\u8282\u70B9\uFF0C\u8DF3\u5230\u7684\u90A3\u4E00\u884C\u6216\u8282\u70B9\u4F1A\u95EA\u4E00\u4E0B\n- \u5907\u6CE8\u652F\u6301 Markdown\uFF1A\u5217\u8868\u3001\u4EE3\u7801\u5757\u3001\u52A0\u7C97\u90FD\u884C\n\n### \u81EA\u7531\u4E3B\u9898\n%%fold%%\n\n\u4E0D\u548C\u4E2D\u5FC3\u4E3B\u9898\u8FDE\u7EBF\u3001\u53EF\u4EE5\u968F\u4FBF\u6446\u7684\u4E3B\u9898\uFF0C\u9002\u5408\u653E\u7075\u611F\u3001\u5F85\u5B9A\u7684\u95EE\u9898\u3002\n\n- \u53CC\u51FB\u7A7A\u767D\u5904\uFF0C\u6216\u8005\u53F3\u952E\u7A7A\u767D\u5904 \u2192 \u5728\u8FD9\u91CC\u65B0\u5EFA\u81EA\u7531\u4E3B\u9898\n- \u8282\u70B9\u53F3\u952E \u2192 \u66F4\u591A \u2192 \u8F6C\u4E3A\u81EA\u7531\u4E3B\u9898\uFF0C\u8FDE\u540C\u5206\u652F\u539F\u5730\u8131\u79BB\u51FA\u6765\uFF1B\u4F1A\u548C\u522B\u7684\u5185\u5BB9\u91CD\u53E0\u5C31\u653E\u5230\u6700\u8FD1\u7684\u7A7A\u767D\u5904\n- \u62D6\u52A8\u5B83\u5C31\u80FD\u632A\u4F4D\u7F6E\uFF1B\u62D6\u5230\u67D0\u4E2A\u8282\u70B9\u4E0A\u5C31\u6302\u8FC7\u53BB\uFF0C\u53F3\u952E \u2192 \u66F4\u591A \u2192 \u6302\u56DE\u4E2D\u5FC3\u4E3B\u9898\u4E5F\u884C\n- \u5728\u81EA\u7531\u4E3B\u9898\u4E0A\u6309 Enter\uFF0C\u5728\u5B83\u4E0B\u65B9\u518D\u5EFA\u4E00\u4E2A\n- \u8BBE\u7F6E\u91CC\u6253\u5F00\u300C\u628A\u8282\u70B9\u62D6\u5230\u7A7A\u767D\u5904\u53D8\u6210\u81EA\u7531\u4E3B\u9898\u300D\uFF0C\u5C31\u80FD\u50CF XMind \u90A3\u6837\u76F4\u63A5\u62D6\u51FA\u6765\uFF08\u9ED8\u8BA4\u5173\uFF09\n- \u5B58\u6210\u4E2D\u5FC3\u4E3B\u9898\u4E0B\u5E26 `%%float x=320 y=-80%%` \u7684\u666E\u901A\u7AE0\u8282\uFF0CMarkdown \u91CC\u7167\u6837\u80FD\u8BFB\n\n### \u5916\u6846\n%%fold%%\n\n\u628A\u4E00\u4E2A\u8282\u70B9\u8FDE\u540C\u5B83\u7684\u5206\u652F\u6846\u8D77\u6765\uFF0C\u6216\u8005\u628A\u51E0\u4E2A\u76F8\u90BB\u7684\u5144\u5F1F\u6846\u6210\u4E00\u7EC4\u3002\n\n- \u9009\u4E2D\u540E\u70B9\u5DE5\u5177\u680F\u7684\u5916\u6846\u6309\u94AE\uFF0C\u6216\u6309 \u2318\u21E7B\uFF1B\u2318\u21E7B \u518D\u6309\u4E00\u6B21\u53BB\u6389\n- \u5148\u591A\u9009\u51E0\u4E2A\u76F8\u90BB\u7684\u5144\u5F1F\u518D\u52A0\uFF0C\u5C31\u6846\u6210\u4E00\u4E2A %%box=2 "\u8FD9\u4E24\u6761\u662F\u4E00\u7EC4"%%\n- \u52A0\u6807\u9898\uFF1A\u53CC\u51FB\u5916\u6846\u91CC\u7684\u7A7A\u767D\u5904\u76F4\u63A5\u5199\uFF1B\u53F3\u952E\u5916\u6846\u91CC\u7684\u7A7A\u767D\u5904\uFF0C\u6216\u9009\u4E2D\u6846\u5185\u8282\u70B9\u518D\u70B9\u4E00\u6B21\u5916\u6846\u6309\u94AE\uFF0C\u53EF\u4EE5\u52A0 / \u6539\u6807\u9898\u3001\u79FB\u9664\u5916\u6846\n- \u6539\u6846\u4F4F\u7684\u8303\u56F4\uFF1A\u5355\u51FB\u5916\u6846\u91CC\u7684\u7A7A\u767D\u5904\u9009\u4E2D\u5B83\uFF0C\u62D6\u4E0A\u4E0B\u4E24\u5934\u7684\u5C0F\u624B\u67C4\uFF1B\u53F3\u952E\u4E5F\u6709\u300C\u8303\u56F4\u591A\u62EC\u4E00\u4E2A / \u5C11\u62EC\u4E00\u4E2A\u8282\u70B9\u300D\n- \u5B58\u6210 `%%box%%`\u3001`%%box=2 "\u6807\u9898"%%`\uFF0C\u5BFC\u51FA\u56FE\u7247\u65F6\u4E00\u8D77\u5E26\u4E0A\n\n### \u6982\u8981\n%%fold%%\n\n\u51E0\u4E2A\u76F8\u90BB\u7684\u5144\u5F1F\u5916\u4FA7\u753B\u4E00\u4E2A\u5927\u62EC\u53F7\uFF0C\u540E\u9762\u6302\u4E00\u53E5\u6982\u62EC\u3002\n\n- \u9009\u4E2D\u4E00\u4E2A\u6216\u51E0\u4E2A\u76F8\u90BB\u7684\u5144\u5F1F\uFF0C\u53F3\u952E \u2192 \u6DFB\u52A0\u6982\u8981\uFF0C\u52A0\u4E0A\u5C31\u76F4\u63A5\u5199\u6587\u5B57 %%summary=2 "\u524D\u4E24\u6761\u662F\u64CD\u4F5C"%%\n- \u6587\u5B57\u652F\u6301\u884C\u5185 Markdown\uFF0C\u53EF\u4EE5\u653E [[\u94FE\u63A5]]\u3001**\u52A0\u7C97**\n- \u53CC\u51FB\u6982\u8981\u6587\u5B57\u4FEE\u6539\uFF0C\u53F3\u952E\u6982\u8981\u53EF\u4EE5\u79FB\u9664\uFF1B\u6E05\u7A7A\u6587\u5B57\u4E5F\u7B49\u4E8E\u79FB\u9664\n- \u8F93\u5165\u6982\u8981\u6587\u5B57\u65F6 Shift+Enter \u6362\u884C\uFF1B\u6309 Tab \u5728\u6982\u8981\u540E\u9762\u63A5\u7740\u52A0\u5B50\u4E3B\u9898\uFF08\u6982\u8981\u53D8\u6210\u7B14\u8BB0\u91CC\u5355\u72EC\u7684\u4E00\u884C\uFF09\n- \u62D6\u6982\u8981\u5916\u4FA7\u8FB9\u7F18\u7684\u5C0F\u7AD6\u6761\u6539\u5BBD\u5EA6\uFF0C\u6587\u5B57\u8DDF\u7740\u6362\u884C\uFF1B\u53CC\u51FB\u7AD6\u6761\u6062\u590D\u81EA\u9002\u5E94\n- \u6539\u62EC\u4F4F\u7684\u8303\u56F4\uFF1A\u5355\u51FB\u6982\u8981\u6587\u5B57\uFF0C\u5927\u62EC\u53F7\u4E24\u5934\u51FA\u73B0\u5C0F\u624B\u67C4\uFF0C\u62D6\u5230\u54EA\u4E2A\u5144\u5F1F\u5C31\u62EC\u5230\u54EA\uFF1B\u53F3\u952E\u4E5F\u6709\u300C\u8303\u56F4\u591A\u62EC\u4E00\u4E2A / \u5C11\u62EC\u4E00\u4E2A\u8282\u70B9\u300D\n- \u62EC\u53F7\u4F1A\u62EC\u4F4F\u8FD9\u51E0\u4E2A\u8282\u70B9\u8FDE\u540C\u5B83\u4EEC\u7684\u5206\u652F\uFF0C\u5DE6\u53F3\u5206\u5E03\u65F6\u5DE6\u8FB9\u7684\u671D\u5DE6\uFF0C\u7EC4\u7EC7\u7ED3\u6784\u56FE\u91CC\u753B\u5728\u4E0B\u65B9\n- \u5B58\u6210 `%%summary=2 "\u6587\u5B57"%%`\uFF0C\u5BFC\u51FA\u56FE\u7247\u65F6\u4E00\u8D77\u5E26\u4E0A\n- \u8DE8\u5206\u652F\uFF1A\u9009\u4E2D\u7684\u8282\u70B9\u4E0D\u5728\u540C\u4E00\u4E2A\u7236\u8282\u70B9\u4E0B\u65F6\uFF0C\u52A0\u6210\u4E00\u4E2A\u6982\u8981\uFF0C\u4ECE\u6700\u524D\u9762\u7684\u4E00\u4E2A\u62EC\u5230\u6700\u540E\u9762\u7684\u4E00\u4E2A\uFF0C\u4E2D\u95F4\u7684\u90FD\u62EC\u8FDB\u53BB\uFF1B\u62D6\u4E24\u5934\u7684\u624B\u67C4\u53EF\u4EE5\u6362\u5230\u522B\u7684\u8282\u70B9\u4E0A\u3002\u5B58\u6210\u4E00\u5934\u7684 `summary-to=r1 "\u6587\u5B57"` \u548C\u53E6\u4E00\u5934\u7684 `id=r1`\n\n### \u6807\u6CE8\n%%fold%%\n\n\u6302\u5728\u8282\u70B9\u65C1\u8FB9\u7684\u4E00\u4E2A\u5C0F\u6C14\u6CE1\uFF0C\u76F8\u5F53\u4E8E\u770B\u5F97\u89C1\u7684\u5907\u6CE8\uFF0C\u9002\u5408\u5199\u4E00\u53E5\u63D0\u9192\u3002\n\n- \u53F3\u952E\u8282\u70B9 \u2192 \u6DFB\u52A0\u6807\u6CE8\uFF0C\u76F4\u63A5\u8F93\u5165\uFF1BEnter \u5B8C\u6210\uFF0CShift+Enter \u6362\u884C\uFF0CEsc \u53D6\u6D88 %%callout "\u8FD9\u5C31\u662F\u4E00\u6761\u6807\u6CE8"%%\n- \u6587\u5B57\u652F\u6301\u884C\u5185 Markdown\uFF0C\u53EF\u4EE5\u653E [[\u94FE\u63A5]]\u3001**\u52A0\u7C97**\u3001\u516C\u5F0F\n- \u53CC\u51FB\u6C14\u6CE1\u4FEE\u6539\uFF0C\u53F3\u952E\u6C14\u6CE1\u53EF\u4EE5\u5220\u9664\uFF1B\u6E05\u7A7A\u6587\u5B57\u4E5F\u7B49\u4E8E\u5220\u9664\n- \u91CD\u8981\u7684\u6807\u6CE8\u53EF\u4EE5\u4E0A\u8272\uFF1A\u53F3\u952E\u6C14\u6CE1 \u2192 \u6807\u6CE8\u989C\u8272 %%callout "\u8FD9\u6761\u662F\u9EC4\u8272\u7684" cc=yellow%%\n- \u6C14\u6CE1\u6392\u5728\u8282\u70B9\u4E0A\u65B9\u5E76\u8BA9\u51FA\u4F4D\u7F6E\uFF0C\u4E0D\u4F1A\u538B\u5230\u522B\u7684\u8282\u70B9\uFF1B\u7EC4\u7EC7\u7ED3\u6784\u56FE\u91CC\u653E\u5728\u8282\u70B9\u53F3\u8FB9\n- \u6807\u6CE8\u4E00\u591A\u5ACC\u4E71\uFF1A\u70B9\u5DE5\u5177\u680F\u7684\u6C14\u6CE1\u6309\u94AE\u6574\u4F53\u9690\u85CF\uFF0C\u8282\u70B9\u4E0A\u7559\u4E2A\u5C0F\u56FE\u6807\uFF0C\u70B9\u4E00\u4E0B\u4E34\u65F6\u770B\u90A3\u4E00\u6761\uFF1B\u6BCF\u4E2A\u6587\u4EF6\u8BB0\u4F4F\u5404\u81EA\u7684\u663E\u793A / \u9690\u85CF\n- \u5B58\u6210 `%%callout "\u7B2C\u4E00\u884C<br>\u7B2C\u4E8C\u884C"%%`\uFF0C\u5BFC\u51FA\u56FE\u7247\u65F6\u663E\u793A\u4E2D\u7684\u6807\u6CE8\u4E00\u8D77\u5E26\u4E0A\uFF1B.xmind \u91CC\u7684\u6807\u6CE8\u4E5F\u80FD\u5BFC\u5165\n\n### \u8282\u70B9\u5BBD\u5EA6\n%%fold%%\n\n- \u9009\u4E2D\u8282\u70B9\uFF0C\u62D6\u5B83\u5916\u4FA7\u8FB9\u7F18\u7684\u5C0F\u7AD6\u6761\u6539\u5BBD\u5EA6\uFF0C\u6587\u5B57\u8DDF\u7740\u6362\u884C\uFF1B\u62D6\u5230\u753B\u5E03\u8FB9\u7F18\u4F1A\u81EA\u52A8\u8DDF\u7740\u6EDA\n- \u53CC\u51FB\u7AD6\u6761\u6216\u53F3\u952E **\u6062\u590D\u81EA\u52A8\u5BBD\u5EA6** \u8FD8\u539F\n- \u5B58\u6210 `%%w=240%%`\uFF0C\u4E2D\u5FC3\u4E3B\u9898\u300CMind Map \u4F7F\u7528\u6307\u5357\u300D\u5C31\u8BBE\u4E86\u5BBD\u5EA6\n\n### \u4EFB\u52A1\u590D\u9009\u6846\n%%fold%%\n\n- [ ] \u8FD8\u6CA1\u505A\u7684\u4E8B\n- [x] \u5DF2\u7ECF\u505A\u5B8C\u7684\u4E8B\n- [ ] \u70B9\u4E00\u4E0B\u65B9\u6846\u5728\u300C\u672A\u5B8C\u6210 \u2192 \u5B8C\u6210 \u2192 \u53BB\u6389\u300D\u4E4B\u95F4\u5207\u6362\n\n### \u6807\u7B7E\u4E0E\u516C\u5F0F\n\n- \u5199 `#\u6807\u7B7E` \u4F1A\u6E32\u67D3\u6210\u6807\u7B7E\u6837\u5F0F\uFF0C\u70B9\u51FB\u6253\u5F00\u5168\u5C40\u641C\u7D22 #\u8111\u56FE/\u793A\u4F8B\n- \u5199 `$E = mc^2$` \u6E32\u67D3\u6210\u516C\u5F0F\uFF1A$E = mc^2$\n- \u4E24\u5BF9 `$$` \u6309\u5C55\u793A\u6837\u5F0F\u6392\uFF0C\u5927\u4E00\u53F7\uFF1A$$\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}$$\n- \u591A\u884C\u516C\u5F0F\u7528 aligned \u73AF\u5883\uFF1A$\\begin{aligned} a &= b + c \\\\ d &= e \\end{aligned}$\n- \u66F4\u957F\u7684\u516C\u5F0F\u5199\u8FDB\u5907\u6CE8\u91CC\uFF0C\u7528 `$$` \u5757\uFF0C\u8DDF\u666E\u901A\u7B14\u8BB0\u4E00\u6837\n- \u52A0\u7C97 **\u50CF\u8FD9\u6837**\uFF0C\u659C\u4F53 *\u50CF\u8FD9\u6837*\uFF0C\u2318B / \u2318I \u5BF9\u6574\u4E2A\u8282\u70B9\u751F\u6548\n\n### \u56FE\u7247\n%%fold%%\n\n- \u62D6\u4E00\u5F20\u56FE\u7247\u8FDB\u753B\u5E03\uFF0C\u6216\u8005\u76F4\u63A5 \u2318V \u7C98\u8D34\uFF0C\u4F1A\u5B58\u8FDB\u9644\u4EF6\u76EE\u5F55\u5E76\u751F\u6210\u56FE\u7247\u8282\u70B9\n- \u56FE\u7247\u8282\u70B9\u53F3\u952E\u9009\u300C\u590D\u5236\u56FE\u7247\u300D\uFF0C\u628A\u56FE\u7247\u672C\u8EAB\u590D\u5236\u51FA\u53BB\uFF0C\u53EF\u4EE5\u7C98\u5230\u5176\u4ED6\u8F6F\u4EF6\u91CC\n- \u8BED\u6CD5\u5C31\u662F Obsidian \u81EA\u5DF1\u7684 `![[\u56FE\u7247.png|160]]`\uFF0C\u7AD6\u7EBF\u540E\u9762\u662F\u5BBD\u5EA6\n- \u9009\u4E2D\u56FE\u7247\u8282\u70B9\uFF0C\u53F3\u4E0B\u89D2\u6709\u4E2A\u624B\u67C4\uFF0C**\u62D6\u52A8\u6539\u5927\u5C0F**\uFF0C\u53CC\u51FB\u624B\u67C4\u6062\u590D\u539F\u59CB\u5C3A\u5BF8\n- **\u53CC\u51FB\u56FE\u7247\u770B\u5927\u56FE**\uFF0C\u6EDA\u8F6E\u6216\u53CC\u6307\u7F29\u653E\uFF0C\u6309\u4F4F\u62D6\u52A8\uFF0C\u70B9\u7A7A\u767D\u5904\u3001\u53F3\u4E0A\u89D2\u7684 \xD7 \u6216\u6309 Esc \u5173\u95ED\uFF1B\u53CC\u51FB\u8282\u70B9\u7684\u6587\u5B57\u90E8\u5206\u8FD8\u662F\u7F16\u8F91\n- \u7F51\u56FE\u4E5F\u80FD\u76F4\u63A5\u5F15\uFF1A![Obsidian|120](https://obsidian.md/images/obsidian-logo-gradient.svg)\n\n### \u89C6\u9891\u5D4C\u5165\n%%fold%%\n\n\u4ECE B \u7AD9\u3001YouTube \u90A3\u91CC\u590D\u5236\u7684 `<iframe \u2026>` \u5D4C\u5165\u4EE3\u7801\uFF0C\u76F4\u63A5\u7C98\u8FDB\u8282\u70B9\u5C31\u6E32\u67D3\u6210\u64AD\u653E\u5668\u3002\n\n- <iframe width="278" height="157" src="https://player.bilibili.com/player.html?bvid=BV1WAuG6wEWZ&page=1&high_quality=1&danmaku=0" title="Bilibili video player" frameborder="0" allowfullscreen></iframe>\n- \u53EA\u8BA4 iframe \u8FD9\u4E00\u4E2A\u6807\u7B7E\uFF0C`src` \u5FC5\u987B\u662F http(s)\uFF1B`javascript:` \u548C\u522B\u7684\u6807\u7B7E\u4E00\u5F8B\u5F53\u666E\u901A\u6587\u5B57\u663E\u793A\n- \u5BBD\u9AD8\u53D6\u4EE3\u7801\u91CC\u7684 width / height\uFF0C\u94B3\u5728 80\u20131200 \u4E4B\u95F4\n- \u64AD\u653E\u5668\u4E0A\u76D6\u4E86\u4E00\u5C42\u6321\u677F\uFF1A\u5355\u51FB\u53EA\u662F\u9009\u4E2D\u8282\u70B9\uFF0C\u6FC0\u6D3B\u4E4B\u540E\u624D\u80FD\u64AD\u653E\u3001\u624D\u70B9\u5F97\u5230\u300C\u8FDB\u5165 B \u7AD9\u300D\u90A3\u79CD\u8DF3\u8F6C\u6309\u94AE\n- \u4E24\u79CD\u6FC0\u6D3B\u65B9\u5F0F\uFF1A**\u53CC\u51FB\u753B\u9762**\uFF0C\u6216\u8005\u70B9\u53F3\u4E0B\u89D2\u6D6E\u51FA\u6765\u7684**\u300C\u6FC0\u6D3B\u300D\u6309\u94AE**\uFF08\u9F20\u6807\u60AC\u505C\u65F6\u51FA\u73B0\uFF0C\u8282\u70B9\u9009\u4E2D\u65F6\u5E38\u9A7B\uFF09\n- \u6FC0\u6D3B\u7684\u8282\u70B9\u5E26\u4E00\u5708\u865A\u7EBF\uFF1B\u70B9\u753B\u5E03\u7A7A\u767D\u5904\u6216\u9009\u522B\u7684\u8282\u70B9\u5C31\u81EA\u52A8\u6536\u56DE\u6321\u677F\n- \u9009\u4E2D\u540E\u53F3\u4E0B\u89D2\u6709\u624B\u67C4\uFF0C**\u62D6\u52A8\u6539\u5927\u5C0F**\uFF08\u9ED8\u8BA4\u9501 16:9\uFF0C\u6309\u4F4F Shift \u5355\u72EC\u62C9\u9AD8\u5EA6\uFF09\uFF0C\u53CC\u51FB\u6062\u590D 560\xD7315\n- \u9ED8\u8BA4**\u4E0D\u81EA\u52A8\u64AD\u653E**\uFF0C\u5C55\u5F00\u4E5F\u53EA\u662F\u628A\u64AD\u653E\u5668\u6446\u5728\u90A3\u513F\uFF0C\u60F3\u770B\u70B9\u4E00\u4E0B\n- \u771F\u8981\u5B83\u81EA\u5DF1\u64AD\uFF0C\u5728\u5730\u5740\u91CC\u5199 `autoplay=1`\n- \u6298\u53E0\u7740\u7684\u5206\u652F\u6839\u672C\u4E0D\u52A0\u8F7D\uFF0C\u5C55\u5F00\u624D\u5EFA iframe\n- \u5907\u6CE8\u91CC\u4E5F\u80FD\u653E\uFF0C\u90A3\u6761\u8DEF\u8D70 Obsidian \u81EA\u5DF1\u7684\u6E32\u67D3\u5668\uFF0C\u70B9\u5F00 \u2261 \u624D\u52A0\u8F7D\n\n### \u94FE\u63A5\u5230\u7B14\u8BB0\n%%fold%%\n\n- \u7F16\u8F91\u65F6\u76F4\u63A5\u6253 `[[`\uFF08\u4E2D\u6587\u8F93\u5165\u6CD5\u6253 `\u3010\u3010` \u4E5F\u884C\uFF09\uFF0C\u5F39\u51FA\u6587\u4EF6\u5217\u8868\uFF0C\u56DE\u8F66\u63D2\u5165\n- \u6253 `[[#` \u5217\u51FA\u5F53\u524D\u7B14\u8BB0\u7684\u6807\u9898\uFF0C\u6253 `[[\u7B14\u8BB0#` \u5217\u51FA\u90A3\u7BC7\u7B14\u8BB0\u7684\u6807\u9898\n- \u5148\u9009\u4E2D\u6587\u5B57\u518D\u6253 `\u3010`\uFF0C\u5305\u6210\u3010\u6587\u5B57\u3011\uFF1B\u518D\u6253\u4E00\u6B21\u53D8\u6210 `[[\u6587\u5B57]]` \u94FE\u63A5\n- \u2318K \u6216\u5DE5\u5177\u680F\u7684\u94FE\u63A5\u6309\u94AE\uFF0C\u641C\u4E00\u7BC7\u5DF2\u6709\u7B14\u8BB0\u6302\u4E0A\u53BB\n- \u641C\u4E0D\u5230\u5C31\u76F4\u63A5\u6309\u8FD9\u4E2A\u540D\u5B57\u65B0\u5EFA\u4E00\u7BC7\uFF0C\u5E76\u5728\u53F3\u4FA7\u5206\u680F\u6253\u5F00\n- \u6302\u4E0A\u4E4B\u540E\u6807\u7B7E\u53D8\u6210 `[[\u7B14\u8BB0\u540D|\u539F\u6765\u7684\u6587\u5B57]]`\uFF0C\u6309\u4F4F \u2318 \u60AC\u505C\u6709\u9884\u89C8\n- \u4ECE\u6587\u4EF6\u5217\u8868\u628A\u7B14\u8BB0\u62D6\u5230\u8282\u70B9\u4E0A\uFF0C\u4E5F\u4F1A\u53D8\u6210\u4E00\u4E2A\u94FE\u63A5\u5B50\u8282\u70B9\n- \u5C31\u50CF\u8FD9\u4E00\u4E2A \u2192 [[\u8111\u56FE\u4EE3\u7801\u5757\u5D4C\u5165\u793A\u4F8B|\u4E00\u7BC7\u5E26\u5D4C\u5165\u8111\u56FE\u7684\u7B14\u8BB0]]\uFF0C\u6309\u4F4F \u2318 \u60AC\u505C\u80FD\u9884\u89C8\n- \u5916\u90E8\u7F51\u5740\u5199\u6210 Markdown \u94FE\u63A5\u5C31\u884C\uFF0C\u6BD4\u5982 [Obsidian \u5B98\u7F51](https://obsidian.md)\uFF0C\u70B9\u51FB\u7528\u6D4F\u89C8\u5668\u6253\u5F00\n- \u76F4\u63A5\u7C98\u4E00\u4E2A\u88F8\u7F51\u5740\u4E5F\u4F1A\u81EA\u52A8\u6210\u94FE\uFF0C\u53E5\u5C3E\u7684\u6807\u70B9\u4E0D\u4F1A\u88AB\u5403\u8FDB\u53BB\n- \u5B98\u7F51\u662F https://obsidian.md \u53EF\u4EE5\u70B9\n\n### \u590D\u5236\u8282\u70B9\u94FE\u63A5\n%%fold%%\n\n- \u6807\u9898\u8282\u70B9\u7ED9 `[[\u7B14\u8BB0#\u6807\u9898]]`\n- \u5217\u8868\u8282\u70B9\u81EA\u52A8\u8865\u4E00\u4E2A\u5757 id\uFF0C\u7ED9 `[[\u7B14\u8BB0#^id]]`\n- \u522B\u7684\u7B14\u8BB0\u91CC\u53EF\u4EE5\u76F4\u63A5\u5F15\u7528\u8111\u56FE\u91CC\u7684\u67D0\u4E00\u4E2A\u8282\u70B9\n\n## \u770B\u56FE\u4E0E\u627E\u4E1C\u897F\n%%teal%%\n\n### \u7F29\u653E\u5E73\u79FB\n%%fold%%\n\n- \u6EDA\u8F6E / \u62D6\u7A7A\u767D\u5904 = \u5E73\u79FB\n- \u2318+\u6EDA\u8F6E / \u53CC\u6307\u634F\u5408 / \u2318= \u2318- = \u7F29\u653E\n- \u4E60\u60EF XMind \u7684\u8BDD\uFF0C\u8BBE\u7F6E\u91CC\u628A\u300C\u9F20\u6807\u6EDA\u8F6E\u300D\u6539\u6210\u7F29\u653E\uFF0CShift+\u6EDA\u8F6E\u5E73\u79FB\n- \u23180 \u9002\u5E94\u753B\u5E03\uFF0C\u2318\u21E70 \u7F29\u653E\u5230\u9009\u4E2D\u7684\u5206\u652F\uFF0C\u70B9\u5DE5\u5177\u680F\u7684\u767E\u5206\u6BD4\u56DE\u5230 100%\n\n### \u6298\u53E0\n%%fold%%\n\n- \u8282\u70B9\u53F3\u8FB9\u7684\u5C0F\u5706\u70B9\uFF0C\u6216\u8005\u6309 `/`\n- \u6570\u5B57\u952E 1\u20139\uFF1A\u9009\u4E2D\u8282\u70B9\u5F80\u4E0B\u53EA\u663E\u793A N \u5C42\uFF0C0 \u628A\u8FD9\u4E00\u652F\u5168\u90E8\u5C55\u5F00\uFF0C\u5176\u4ED6\u5206\u652F\u4E0D\u52A8\uFF1B\u9009\u4E2D\u4E2D\u5FC3\u4E3B\u9898\u65F6\u4F5C\u7528\u4E8E\u6574\u5F20\u56FE\u5E76\u9002\u5E94\u753B\u5E03\n- \u5DE5\u5177\u680F\u5C42\u7EA7\u6309\u94AE\uFF1A\u5C55\u5F00\u5168\u90E8\u3001\u53EA\u663E\u793A\u4E3B\u4E3B\u9898\u3001\u663E\u793A\u5230\u7B2C 2 / 3 \u5C42\n- \u6298\u53E0\u72B6\u6001\u5B58\u5728\u6587\u4EF6\u91CC\uFF08`%%fold%%`\uFF09\uFF0C\u4E0B\u6B21\u6253\u5F00\u8FD8\u662F\u8FD9\u6837\n\n### \u805A\u7126\u5206\u652F\n%%fold%%\n\n- \u53F3\u952E \u2192 **\u805A\u7126\u6B64\u5206\u652F**\uFF0C\u628A\u8FD9\u4E00\u652F\u5F53\u6210\u6839\u5355\u72EC\u770B\n- \u9876\u90E8\u51FA\u73B0\u9762\u5305\u5C51\uFF0C\u70B9\u4E00\u4E0B\u56DE\u5230\u5168\u56FE\u6216\u4EFB\u610F\u4E00\u5C42\u7956\u5148\n- Esc \u4E5F\u80FD\u9000\u51FA\n\n### \u641C\u7D22\n%%fold%%\n\n- \u2318F \u6253\u5F00\u641C\u7D22\u6846\n- \u5339\u914D\u7684\u8282\u70B9\u9AD8\u4EAE\uFF0CEnter / Shift+Enter \u5728\u7ED3\u679C\u4E4B\u95F4\u8DF3\n- \u6298\u53E0\u7740\u7684\u7956\u5148\u4F1A\u81EA\u52A8\u5C55\u5F00\uFF0C\u8DF3\u5230\u54EA\u91CC\u5C31\u5C45\u4E2D\u5230\u54EA\u91CC\n\n### \u5927\u7EB2\u9762\u677F\n%%fold%%\n\n- \u5DE5\u5177\u680F\u6700\u5DE6\u8FB9\u7684\u6309\u94AE\uFF0C\u6216\u547D\u4EE4**\u5207\u6362\u5927\u7EB2\u9762\u677F**\n- \u5DE6\u4FA7\u51FA\u73B0\u6811\u5F62\u5217\u8868\uFF0C\u548C\u753B\u5E03\u53CC\u5411\u8054\u52A8\n- \u5728\u5927\u7EB2\u91CC\u5C31\u80FD\u6539\u540D\u5B57\u3001\u8C03\u5C42\u7EA7\n\n### \u9501\u5B9A\u7F16\u8F91\n%%fold%%\n\n- \u5DE5\u5177\u680F\u5927\u7EB2\u65C1\u8FB9\u7684\u9501\u6309\u94AE\uFF0C\u6216\u547D\u4EE4**\u9501\u5B9A / \u89E3\u9501\u7F16\u8F91**\n- \u9501\u4E0A\u540E\u53EA\u80FD\u770B\uFF1A\u7F29\u653E\u3001\u5E73\u79FB\u3001\u6298\u53E0\u3001\u641C\u7D22\u7167\u5E38\uFF0C\u62D6\u753B\u5E03\u4E0D\u4F1A\u8BEF\u78B0\u8282\u70B9\n- \u6309\u6587\u4EF6\u8BB0\u4F4F\uFF0C\u4E0D\u5199\u8FDB\u7B14\u8BB0\n\n### \u80CC\u8BF5\u6A21\u5F0F\n%%fold%%\n\n\u628A\u8111\u56FE\u5F53\u590D\u4E60\u5361\u7528\uFF1A\u5DE5\u5177\u680F\u7684\u773C\u775B\u6309\u94AE\uFF0C\u6216\u547D\u4EE4**\u5207\u6362\u80CC\u8BF5\u6A21\u5F0F**\u3002\u53EA\u6539\u663E\u793A\uFF0C\u4E0D\u5199\u8FDB\u6587\u4EF6\u3002\n\n- \u586B\u7A7A\uFF1A\u8282\u70B9\u91CC\u7528 ==\u9AD8\u4EAE== \u6807\u51FA\u8981\u80CC\u7684\u8BCD\uFF0C\u80CC\u8BF5\u6A21\u5F0F\u4E0B\u906E\u6210\u6A2A\u7EBF\uFF0C\u70B9\u4E00\u4E0B\u63ED\u5F00\u3001\u518D\u70B9\u76D6\u56DE\n- \u9009\u62E9\u9898\uFF1A\u9898\u76EE\u7684\u5B50\u8282\u70B9\u5199\u6210 `[x] \u6B63\u786E\u9009\u9879`\u3001`[ ] \u9519\u8BEF\u9009\u9879`\uFF0C\u80CC\u8BF5\u6A21\u5F0F\u4E0B\u5168\u90FD\u663E\u793A\u6210\u6CA1\u52FE\uFF0C\u70B9\u9898\u76EE\u63ED\u6653\uFF1A\u5BF9\u7684\u53D8\u7EFF\u3001\u9519\u7684\u53D8\u6DE1\n- \u6B63\u786E\u9009\u9879\u6709\u4E24\u4E2A\u4EE5\u4E0A\u7684\u9898\u76EE\u81EA\u52A8\u6807\u300C\u591A\u9009\u300D\n- \u7B54\u6848\uFF1A\u7ED9\u8282\u70B9\u52A0\u4E0A \u{1F648} \u6807\u8BB0\uFF08\u6807\u8BB0\u9762\u677F\u7684\u300C\u80CC\u8BF5\u300D\u7EC4\uFF09\uFF0C\u80CC\u8BF5\u6A21\u5F0F\u4E0B\u8FDE\u540C\u5B50\u8282\u70B9\u4E00\u8D77\u906E\u4F4F\uFF0C\u56FE\u7247\u4E5F\u906E\uFF0C\u70B9\u4E00\u4E0B\u63ED\u5F00\u3001\u518D\u70B9\u76D6\u56DE\u3002\u622A\u56FE\u9898\u5C31\u628A\u9898\u76EE\u56FE\u7247\u548C\u5E26 \u{1F648} \u7684\u7B54\u6848\u56FE\u7247\u5206\u6210\u4E0A\u4E0B\u4E24\u4E2A\u8282\u70B9\n\n## \u6362\u4E2A\u6837\u5B50\n%%orange%%\n\n### \u4E03\u4E2A\u4E3B\u9898\n%%fold%%\n\n\u5DE5\u5177\u680F\u7684\u8C03\u8272\u76D8\u6309\u94AE\u5207\u6362\u3002\u5207\u5B8C\u4F1A\u5199\u8FDB frontmatter \u7684 `mindmap-theme`\uFF0C\u8FD9\u4E00\u7BC7\u5C31\u56FA\u5B9A\u7528\u5B83\u3002\n\n- \u96EA\u677E \xB7 \u6DF1\u8272\u4E2D\u5FC3\uFF0C\u7070\u5E95\u8282\u70B9\uFF08\u9ED8\u8BA4\uFF09\n- \u5F69\u8679 \xB7 \u5206\u652F\u5404\u4E00\u8272\uFF0C\u66F2\u7EBF\n- \u5546\u52A1 \xB7 \u84DD\u8272\u7CFB\uFF0C\u76F4\u89D2\u6298\u7EBF\n- \u6696\u9633 \xB7 \u6A59\u8C03\uFF0C\u5927\u5706\u89D2\u66F2\u7EBF\n- \u6781\u7B80 \xB7 \u9ED1\u767D\u63CF\u8FB9\uFF0C\u7EC6\u7EBF\n- \u7EBF\u6761 \xB7 \u7EAF\u6587\u5B57\u8282\u70B9\uFF0C\u7EC6\u6298\u7EBF\n- \u68EE\u6797 \xB7 \u7EFF\u8C03\u5206\u652F\uFF0C\u66F2\u7EBF\n\n### \u81EA\u5B9A\u4E49\u4E3B\u9898\n%%fold%%\n\n\u8BBE\u7F6E \u2192 \u81EA\u5B9A\u4E49\u4E3B\u9898 \u2192 \u65B0\u5EFA\uFF0C\u9009\u4E00\u4E2A\u5185\u7F6E\u4E3B\u9898\u5F53\u8D77\u70B9\uFF0C\u53F3\u8FB9\u5B9E\u65F6\u9884\u89C8\u3002\n\n- \u6309 4 \u6863\u5C42\u7EA7\u6539\uFF1A\u4E2D\u5FC3\u4E3B\u9898 \xB7 \u4E3B\u4E3B\u9898 \xB7 \u5B50\u4E3B\u9898 \xB7 \u7B2C 3 \u5C42\u53CA\u4EE5\u4E0B\n- \u6BCF\u6863\u53EF\u6539\u5B57\u53F7\u3001\u7C97\u4F53\u659C\u4F53\u3001\u6587\u5B57\u8272\u3001\u80CC\u666F\u6216\u4E0B\u5212\u7EBF\u3001\u5706\u89D2\u3001\u8FB9\u6846\u3001\u6700\u5927\u5BBD\u5EA6\uFF08\u53EF\u9009\u540C\u5C42\u5BBD\u5EA6\u5BF9\u9F50\uFF09\u3001\u8FDE\u7EBF\u989C\u8272\u7C97\u7EC6\n- \u6574\u4F53\u53EF\u6539\u8FDE\u7EBF\u7C7B\u578B\u3001\u62D0\u89D2\u3001\u865A\u7EBF\u3001\u5206\u652F\u5404\u4E00\u8272\u3001\u95F4\u8DDD\n- \u6DF1\u8272\u914D\u8272\u81EA\u52A8\u63A8\u7B97\uFF1B\u4FDD\u5B58\u540E\u5728\u8C03\u8272\u76D8\u83DC\u5355\u91CC\u9009\u7528\n\n### \u95F4\u8DDD\u548C\u5B57\u53F7\n%%fold%%\n\n- \u8BBE\u7F6E\u91CC\u7684\u300C\u8282\u70B9\u95F4\u8DDD\u300D\u300C\u8282\u70B9\u5B57\u53F7\u300D\uFF0C\u6309\u767E\u5206\u6BD4\u8C03\u6574\u6240\u6709\u4E3B\u9898\n- 100% \u662F\u4E3B\u9898\u539F\u6837\uFF0C\u8C03\u5C0F\u4E00\u70B9\u4E00\u5C4F\u80FD\u770B\u5230\u66F4\u591A\n- \u4E0D\u7528\u5F00\u8BBE\u7F6E\uFF1A\u53F3\u952E\u5DE5\u5177\u680F\u7684\u300C\u7ED3\u6784\u300D\u6309\u94AE\u8C03\u95F4\u8DDD\uFF0825%\uFF5E300%\uFF09\uFF0C\u53F3\u952E\u300C\u4E3B\u9898\u300D\u6309\u94AE\u8C03\u5B57\u53F7\uFF0C\u62D6\u52A8\u65F6\u9A6C\u4E0A\u80FD\u770B\u5230\u6548\u679C\n\n### \u8FDE\u7EBF\u6837\u5F0F\n%%fold%%\n\n\u5DE5\u5177\u680F\u8C03\u8272\u76D8\u65C1\u8FB9\u7684\u8FDE\u7EBF\u6309\u94AE\uFF0C\u548C\u4E3B\u9898\u914D\u8272\u5206\u5F00\u9009\uFF0C\u5199\u8FDB `mindmap-edge` / `mindmap-edge-dash` / `mindmap-edge-corner`\u3002\n\n- \u8DDF\u968F\u4E3B\u9898 \xB7 \u66F2\u7EBF \xB7 \u76F4\u89D2\u6298\u7EBF \xB7 \u76F4\u7EBF\n- \u865A\u7EBF\u5F00\u5173\n- \u5706\u89D2\u62D0\u89D2\u5F00\u5173\uFF1A\u5173\u6389\u5C31\u662F\u5C16\u89D2\n\n### \u56DB\u79CD\u7ED3\u6784\n%%fold%%\n\n\u5DE5\u5177\u680F\u7684\u7ED3\u6784\u6309\u94AE\u5207\u6362\uFF0C\u5199\u8FDB `mindmap-structure`\u3002\n\n- \u903B\u8F91\u56FE\uFF08\u5411\u53F3\uFF09\xB7 \u5168\u90E8\u5F80\u53F3\u94FA\u5F00\n- \u601D\u7EF4\u5BFC\u56FE\uFF08\u5DE6\u53F3\u5206\u5E03\uFF09\xB7 \u4E2D\u5FC3\u5728\u4E2D\u95F4\uFF0C\u5DE6\u53F3\u5404\u4E00\u534A \u2190 \u8FD9\u5F20\u56FE\u7528\u7684\u5C31\u662F\u5B83\n- \u7EC4\u7EC7\u7ED3\u6784\u56FE\uFF08\u5411\u4E0B\uFF09\xB7 \u81EA\u4E0A\u800C\u4E0B\uFF0C\u50CF\u7EC4\u7EC7\u67B6\u6784\n- \u6811\u5F62\u56FE \xB7 \u7F29\u8FDB\u5F0F\uFF0C\u50CF\u6587\u4EF6\u6811\n\n### \u5DE5\u5177\u680F\u4F4D\u7F6E\n%%fold%%\n\n- \u4E0A\u65B9 / \u4E0B\u65B9\u662F\u6C34\u5E73\u6761\uFF0C\u5DE6\u4FA7 / \u53F3\u4FA7\u662F\u5782\u76F4\u6761\n- \u8BBE\u7F6E\u91CC\u6539\uFF0C\u6216\u8005\u76F4\u63A5\u5728\u5DE5\u5177\u680F\u4E0A\u53F3\u952E\n\n## Markdown \u5C31\u662F\u6570\u636E\n%%gray%%\n\n### \u6620\u5C04\u89C4\u5219\n%%fold%%\n\n\u9ED8\u8BA4\u524D\u4E09\u7EA7\u7528\u6807\u9898\uFF0C\u518D\u5F80\u4E0B\u7528\u5217\u8868\uFF0C\u53EF\u4EE5\u5728\u8BBE\u7F6E\u91CC\u6539\u3002\n\n- `# \u4E00\u7EA7\u6807\u9898` \u2192 \u4E2D\u5FC3\u4E3B\u9898\uFF08\u6CA1\u6709\u5C31\u7528\u6587\u4EF6\u540D\uFF09\n- `## \uFF5E ###### \u6807\u9898` \u2192 \u5404\u7EA7\u8282\u70B9\n- `- \u5217\u8868\u9879`\uFF08\u7F29\u8FDB\u5D4C\u5957\uFF09\u2192 \u66F4\u6DF1\u7684\u5C42\u7EA7\n- \u8282\u70B9\u4E0B\u9762\u7684\u6BB5\u843D \u2192 \u5907\u6CE8\n- \u5728\u8111\u56FE\u91CC\u6539\u4E86\u4EC0\u4E48\u5C31\u53EA\u5199\u56DE\u90A3\u51E0\u884C\uFF0C\u7A7A\u884C\u3001\u7F29\u8FDB\u3001\u5217\u8868\u7B26\u53F7\u8FD9\u4E9B\u539F\u6837\u4E0D\u52A8\n\n### \u85CF\u5728\u6CE8\u91CA\u91CC\u7684\u4E1C\u897F\n%%fold%%\n\n\u7528\u7684\u662F Obsidian \u7684 `%%\u6CE8\u91CA%%` \u8BED\u6CD5\uFF0C\u9605\u8BFB\u6A21\u5F0F\u548C\u522B\u7684\u7F16\u8F91\u5668\u91CC\u90FD\u770B\u4E0D\u89C1\uFF0C\u4E0D\u4F1A\u6C61\u67D3\u6B63\u6587\u3002\n\n- \u989C\u8272\uFF1A`%%green%%` \u6216 `%%#a3e5a2%%`\n- \u6298\u53E0\uFF1A`%%fold%%`\n- \u8282\u70B9\u5BBD\u5EA6\uFF1A`%%w=240%%`\n- \u6587\u5B57\u5927\u5C0F\uFF1A`%%fs=1.15%%`\uFF0C\u662F\u4E3B\u9898\u5B57\u53F7\u7684\u500D\u6570\n- \u5DE6\u53F3\u5206\u5E03\u91CC\u56FA\u5B9A\u5728\u54EA\u8FB9\uFF1A`%%left%%` / `%%right%%`\n- \u5916\u6846\uFF1A`%%box%%`\u3001`%%box=3 "\u6807\u9898"%%`\n- \u6982\u8981\uFF1A`%%summary%%`\u3001`%%summary=3 "\u6587\u5B57"%%`\n- \u6807\u6CE8\uFF1A`%%callout "\u6587\u5B57"%%`\uFF0C\u6362\u884C\u5199\u6210 `<br>`\uFF0C`cc=yellow` \u662F\u6C14\u6CE1\u989C\u8272\n- \u81EA\u7531\u4E3B\u9898\uFF1A`%%float x=320 y=-80%%`\uFF08\u53EA\u8BA4\u4E2D\u5FC3\u4E3B\u9898\u4E0B\u7684\uFF09\n- \u51E0\u4E2A\u4E00\u8D77\u5199\u5C31 `%%green fold w=240%%`\n\n### \u4E3A\u4EC0\u4E48\u8FD9\u4E48\u8BBE\u8BA1\n%%fold%%\n\n- \u8111\u56FE\u89C6\u56FE\u53EA\u662F\u540C\u4E00\u4E2A `.md` \u7684\u53E6\u4E00\u4E2A\u7F16\u8F91\u5668\uFF0C\u6CA1\u6709\u79C1\u6709\u683C\u5F0F\n- \u63D2\u4EF6\u54EA\u5929\u4E0D\u7528\u4E86\uFF0C\u7B14\u8BB0\u8FD8\u662F\u597D\u597D\u7684 Markdown\n- \u53CC\u94FE\u3001\u6807\u7B7E\u3001\u641C\u7D22\u3001\u540C\u6B65\u3001\u7248\u672C\u7BA1\u7406\u5168\u90FD\u7167\u5E38\n- XMind \u5BFC\u51FA\u7684 Markdown \u5C31\u662F\u8FD9\u5957\u5C42\u7EA7\uFF0C\u53EF\u4EE5\u76F4\u63A5\u6253\u5F00\uFF1B\u53CD\u8FC7\u6765\u4E5F\u80FD\u88AB XMind \u5BFC\u5165\n\n## \u8FDB\u51FA\u4E0E\u5D4C\u5165\n%%pink%%\n\n### \u5BFC\u51FA\n%%fold%%\n\n- \u5BFC\u51FA\u4E3A PNG \xB7 \u4E24\u500D\u5206\u8FA8\u7387\uFF0C\u5B57\u4F53\u5185\u5D4C\uFF0C\u548C\u5C4F\u5E55\u4E0A\u4E00\u6A21\u4E00\u6837\n- \u5BFC\u51FA\u4E3A SVG \xB7 \u77E2\u91CF\uFF0C\u653E\u591A\u5927\u90FD\u6E05\u695A\n- \u5BFC\u51FA\u4E3A PDF \xB7 \u77E2\u91CF\uFF0C\u957F\u56FE\u81EA\u52A8\u5206\u9875\uFF1B\u624B\u673A\u4E0A\u8D70\u7CFB\u7EDF\u6253\u5370\n- \u590D\u5236\u4E3A\u56FE\u7247 \xB7 \u76F4\u63A5\u7C98\u5230\u522B\u7684\u5730\u65B9\n- \u6587\u4EF6\u653E\u54EA\uFF1A\u8BBE\u7F6E\u300C\u5BFC\u51FA \u2192 \u5BFC\u51FA\u4F4D\u7F6E\u300D\uFF0C\u9ED8\u8BA4\u6BCF\u6B21\u9009\u62E9\uFF08\u7535\u8111\u5F39\u300C\u5B58\u50A8\u4E3A\u300D\uFF0C\u624B\u673A\u5F39\u5206\u4EAB\u9762\u677F\uFF09\uFF0C\u4E5F\u80FD\u76F4\u63A5\u5B58\u8FDB\u9644\u4EF6\u6587\u4EF6\u5939\u3001\u8111\u56FE\u6240\u5728\u6587\u4EF6\u5939\u6216\u6307\u5B9A\u6587\u4EF6\u5939\n\n### \u6253\u5F00 .xmind\n%%fold%%\n\n- `.xmind` \u6587\u4EF6\u653E\u8FDB vault \u5C31\u80FD\u76F4\u63A5\u6253\u5F00\uFF0C\u53EA\u8BFB\u6E32\u67D3\n- \u591A\u4E2A\u5DE5\u4F5C\u8868\u53EF\u4EE5\u5207\u6362\n- \u53F3\u4E0A\u89D2\u4E00\u952E**\u8F6C\u6362\u4E3A Markdown \u7B14\u8BB0**\uFF0C\u8F6C\u5B8C\u5C31\u80FD\u7F16\u8F91\n- XMind Zen / 2020 \u4E4B\u540E\u7684 content.json \u548C XMind 8 \u7684 content.xml \u90FD\u8BA4\n- \u5916\u6846\u3001\u6982\u8981\u3001\u6807\u6CE8\u548C\u4E2D\u5FC3\u4E3B\u9898\u4E0B\u7684\u81EA\u7531\u4E3B\u9898\u4F1A\u4E00\u8D77\u8F6C\u8FC7\u6765\uFF1B\u8054\u7CFB\u7EBF\u3001\u6982\u8981\u4E0B\u9762\u6302\u7684\u5B50\u4E3B\u9898\u3001\u8BC4\u8BBA\u6682\u4E0D\u652F\u6301\uFF0C\u53F3\u4E0A\u89D2\u4F1A\u63D0\u793A\u4E22\u4E86\u51E0\u9879\n\n### \u4EE3\u7801\u5757\u5D4C\u5165\n\n\u5728\u4EFB\u4F55\u666E\u901A\u7B14\u8BB0\u91CC\u5199\u4E00\u4E2A mindmap \u4EE3\u7801\u5757\uFF0C\u5757\u91CC\u653E\u540C\u6837\u7684 Markdown\uFF0C\u9605\u8BFB\u6A21\u5F0F\u548C\u5B9E\u65F6\u9884\u89C8\u90FD\u4F1A\u6E32\u67D3\u6210\u4E00\u5F20\u5C0F\u56FE\u3002\n\n- \u4EE3\u7801\u5757\u540D\u5199\u6210 gogoga-mindmap \u4E5F\u884C\uFF1B\u540C\u65F6\u88C5\u4E86 Markmind \u7684\u8BDD\uFF0C\u53EF\u4EE5\u5728\u8BBE\u7F6E\u91CC\u5173\u6389\u300C\u6E32\u67D3 ```mindmap \u4EE3\u7801\u5757\u300D\uFF0C\u628A mindmap \u8BA9\u7ED9\u5B83\n- \u9ED8\u8BA4\u53EA\u8BFB\uFF0C\u70B9\u94C5\u7B14\u6216\u53CC\u51FB\u8282\u70B9\u8FDB\u5165\u7F16\u8F91\n- \u6539\u52A8\u76F4\u63A5\u5199\u56DE\u8FD9\u4E2A\u4EE3\u7801\u5757\n- \u64A4\u9500\u91CD\u505A\u53EA\u4F5C\u7528\u5728\u5757\u91CC\uFF0C\u4E0D\u4F1A\u6CE2\u53CA\u6574\u7BC7\u7B14\u8BB0\n- \u9AD8\u5EA6\u6309\u5185\u5BB9\u81EA\u9002\u5E94\uFF0C\u4E0A\u9650\u5728\u8BBE\u7F6E\u91CC\u8C03\n- \u5ACC\u5DE5\u5177\u680F\u788D\u773C\uFF0C\u5728\u8BBE\u7F6E\u91CC\u6253\u5F00\u300C\u5D4C\u5165\u7684\u8111\u56FE\u9690\u85CF\u5DE5\u5177\u680F\u300D\uFF1A\u9605\u8BFB\u6A21\u5F0F\u4E0D\u663E\u793A\uFF0C\u7F16\u8F91\u6A21\u5F0F\u9F20\u6807\u79FB\u4E0A\u53BB\u624D\u51FA\u73B0\n- \u6D3B\u7684\u4F8B\u5B50\uFF1A[[\u8111\u56FE\u4EE3\u7801\u5757\u5D4C\u5165\u793A\u4F8B]]\uFF0C\u91CC\u9762\u63D2\u4E86\u4E24\u5757\uFF0C\u7ED3\u6784\u548C\u4E3B\u9898\u5404\u4E0D\u4E00\u6837\n\n### \u5D4C\u5165\u5DF2\u6709\u7684\u8111\u56FE\n\n\u60F3\u5F15\u7528\u4E00\u5F20\u5DF2\u7ECF\u753B\u597D\u7684\u8111\u56FE\uFF0C\u50CF\u5D4C\u5165\u666E\u901A\u7B14\u8BB0\u4E00\u6837\u5199 `![[\u8111\u56FE\u7B14\u8BB0\u540D]]`\uFF0CXMind \u6587\u4EF6\u5199 `![[\u6587\u4EF6\u540D.xmind]]`\u3002\n\n- \u663E\u793A\u53EA\u8BFB\u9884\u89C8\uFF0C\u539F\u6587\u4EF6\u6539\u4E86\u9884\u89C8\u8DDF\u7740\u53D8\n- \u70B9\u5DE5\u5177\u680F\u7684\u300C\u6253\u5F00\u300D\u6216\u53CC\u51FB\u8282\u70B9\uFF0C\u6253\u5F00\u539F\u6587\u4EF6\u7F16\u8F91\n- \u94FE\u63A5\u5E26\u4E0A\u8282\u70B9\u53EA\u663E\u793A\u90A3\u4E00\u652F\uFF1A`![[\u8111\u56FE#\u8282\u70B9\u540D]]`\u3001\u91CD\u540D\u5199\u8DEF\u5F84 `![[\u8111\u56FE#\u4E0A\u7EA7#\u8282\u70B9\u540D]]`\uFF0C\u6216\u5757\u5F15\u7528 `![[\u8111\u56FE#^id]]`\n- \u62D6\u8FDB\u767D\u677F\uFF08Canvas\uFF09\u4E5F\u663E\u793A\u6210\u8111\u56FE\uFF0C\u94FA\u6EE1\u5361\u7247\n- \u666E\u901A\u7B14\u8BB0\u7167\u5E38\u663E\u793A\n\n### \u590D\u5236\u7C98\u8D34\n%%fold%%\n\n- \u2318C / \u2318X \u590D\u5236\u3001\u526A\u5207\u6574\u68F5\u5B50\u6811\n- \u526A\u8D34\u677F\u91CC\u662F\u7F29\u8FDB\u5217\u8868\u5F62\u5F0F\u7684 Markdown\uFF0C\u53EF\u4EE5\u7C98\u5230\u4EFB\u4F55\u5730\u65B9\n- \u2318V \u628A\u526A\u8D34\u677F\u91CC\u7684\u5185\u5BB9\u7C98\u6210\u5B50\u8282\u70B9\uFF0C\u4ECE\u522B\u5904\u6284\u6765\u7684\u5217\u8868\u4E5F\u80FD\u76F4\u63A5\u53D8\u6210\u5206\u652F\n\n## \u8BBE\u7F6E\u9879\n\n### \u6253\u5F00\u65B9\u5F0F\n%%fold%%\n\n- \u5207\u6362\u6210\u601D\u7EF4\u5BFC\u56FE\u65F6\u8BB0\u4F4F \xB7 \u5173\u6389\u540E\u5207\u6362\u53EA\u6362\u5F53\u524D\u6807\u7B7E\u9875\uFF0C\u4E0D\u5199 `mindmap: true`\n- \u6253\u5F00\u8111\u56FE\u65F6 \xB7 \u6CA1\u6709\u8BB0\u4F4F\u7684\u4F4D\u7F6E\u65F6\u663E\u793A\u6574\u5F20\u56FE\uFF08\u9002\u5E94\u753B\u5E03\uFF09\uFF0C\u6216\u8005\u4E2D\u5FC3\u4E3B\u9898 100% \u5927\u5C0F\n- \u548C Markdown \u5206\u5C4F\u8054\u52A8 \xB7 \u9ED8\u8BA4\u5173\uFF0C\u6253\u5F00\u540E\u4E24\u8FB9\u7684\u9009\u4E2D\u548C\u5149\u6807\u4E92\u76F8\u8DDF\u968F\n- \u8DDF\u968F\u5F53\u524D\u7B14\u8BB0 \xB7 \u9ED8\u8BA4\u5173\uFF0C\u7F16\u8F91\u5668\u91CC\u6362\u7B14\u8BB0\u65F6\u65C1\u8FB9\u7684\u8111\u56FE\u8DDF\u7740\u6362\uFF0C\u9489\u4F4F\u7684\u4E0D\u8DDF\n\n### \u65B0\u6587\u4EF6\u7528\u4EC0\u4E48\n%%fold%%\n\n- \u65B0\u5EFA\u601D\u7EF4\u5BFC\u56FE\u7684\u6A21\u677F \xB7 \u9009\u4E00\u7BC7\u7B14\u8BB0\u5F53\u521D\u59CB\u5185\u5BB9\uFF0C\u7559\u7A7A\u7528\u300C\u4E3B\u9898 1/2/3\u300D\n- \u7528\u6587\u4EF6\u540D\u4F5C\u4E2D\u5FC3\u4E3B\u9898 \xB7 \u9ED8\u8BA4\u5173\uFF0C\u552F\u4E00\u7684\u4E00\u7EA7\u6807\u9898\u5C31\u662F\u4E2D\u5FC3\u4E3B\u9898\uFF1B\u6253\u5F00\u540E\u4E00\u7EA7\u6807\u9898\u4F5C\u4E3A\u7B2C\u4E00\u7EA7\u5206\u652F\n- \u9ED8\u8BA4\u7ED3\u6784 \xB7 \u5355\u7BC7\u53EF\u4EE5\u7528 `mindmap-structure` \u8986\u76D6\n- \u9ED8\u8BA4\u4E3B\u9898 \xB7 \u5355\u7BC7\u53EF\u4EE5\u7528 `mindmap-theme` \u8986\u76D6\n- \u6807\u9898\u7684\u6700\u6DF1\u7EA7\u522B \xB7 \u6BD4\u8FD9\u66F4\u6DF1\u5C31\u7528\u5217\u8868\u5199\u56DE\n- \u65B0\u6587\u4EF6\u7684\u5217\u8868\u7F29\u8FDB \xB7 Tab \u6216\u7A7A\u683C\n\n### \u754C\u9762\n%%fold%%\n\n- \u6587\u4EF6\u5217\u8868\u91CC\u7684\u56FE\u6807 \xB7 \u7ED9\u8111\u56FE\u7B14\u8BB0\u914D\u4E00\u4E2A icon\uFF0C\u652F\u6301\u641C\u7D22\u9009\u62E9\n- \u5DE5\u5177\u680F\u4F4D\u7F6E \xB7 \u4E0A\u4E0B\u5DE6\u53F3\n- \u9F20\u6807\u6EDA\u8F6E \xB7 \u5E73\u79FB\uFF08\u9ED8\u8BA4\uFF09\u6216\u7F29\u653E\n- \u4EE3\u7801\u5757\u5D4C\u5165\u7684\u6700\u5927\u9AD8\u5EA6\n\n### \u60AC\u505C\u9884\u89C8\n%%fold%%\n\n- \u6309\u4F4F \u2318 / Ctrl \u505C\u5728\u94FE\u63A5\u8282\u70B9\u4E0A\uFF0C\u5F39\u51FA\u7B14\u8BB0\u9884\u89C8\n- \u60F3\u4E0D\u6309\u952E\u5C31\u663E\u793A\uFF0C\u53BB\u6838\u5FC3\u63D2\u4EF6\u300C\u9875\u9762\u9884\u89C8\u300D\u7684\u8BBE\u7F6E\u91CC\u627E\u300C\u601D\u7EF4\u5BFC\u56FE\u300D\u90A3\u4E00\u9879\n\n## \u5FEB\u6377\u952E\n\n### \u589E\u5220\u6539\n%%fold%%\n\n- Tab \xB7 \u52A0\u5B50\u8282\u70B9\n- Enter \xB7 \u52A0\u5144\u5F1F\u8282\u70B9\uFF08\u5728\u4E2D\u5FC3\u4E3B\u9898\u4E0A\u662F\u52A0\u5B50\u8282\u70B9\uFF09\uFF0CShift+Enter \u63D2\u5230\u524D\u9762\n- \u7A7A\u683C / F2 / \u53CC\u51FB \xB7 \u7F16\u8F91\n- Delete / Backspace \xB7 \u5220\u9664\n- \u2318\u232B \xB7 \u4EC5\u5220\u9664\u6B64\u8282\u70B9\uFF0C\u4FDD\u7559\u5B50\u8282\u70B9\n- \u2318\u21B5 \xB7 \u63D2\u5165\u7236\u8282\u70B9\uFF0C\u9009\u4E2D\u7684\u5144\u5F1F\u4E00\u8D77\u6536\u8FDB\u53BB\n- \u2318B / \u2318I \xB7 \u52A0\u7C97 / \u659C\u4F53\n- \u2318\u21E7B \xB7 \u52A0\u5916\u6846 / \u53BB\u6389\u5916\u6846\n\n### \u9009\u62E9\u4E0E\u79FB\u52A8\n%%fold%%\n\n- \u65B9\u5411\u952E \xB7 \u5728\u8282\u70B9\u4E4B\u95F4\u8D70\n- Shift+\u70B9\u51FB / \u2318+\u70B9\u51FB / Shift+\u62D6\u62FD / \u2318A \xB7 \u52A0\u9009 / \u53CD\u9009 / \u6846\u9009 / \u5168\u9009\n- Alt+\u2191\u2193 \xB7 \u5144\u5F1F\u95F4\u6392\u5E8F\n- Alt+\u2190\u2192 \xB7 \u5347\u7EA7 / \u964D\u7EA7\n\n### \u89C6\u56FE\n%%fold%%\n\n- `/` \xB7 \u6298\u53E0\u3001\u5C55\u5F00\n- 1\u20139 / 0 \xB7 \u9009\u4E2D\u8282\u70B9\u5F80\u4E0B\u53EA\u663E\u793A N \u5C42 / \u8FD9\u4E00\u652F\u5168\u90E8\u5C55\u5F00\uFF08\u53F3\u952E\u83DC\u5355\u300C\u6298\u53E0 / \u5C55\u5F00\u300D\u91CC\u4E5F\u6709\u300C\u53EA\u5C55\u5F00\u4E0B\u4E00\u7EA7\u300D\u300C\u5C55\u5F00\u5168\u90E8\u5B50\u5206\u652F\u300D\uFF09\n- \u2318F \xB7 \u641C\u7D22\n- \u2318= / \u2318- / \u23180 \xB7 \u653E\u5927 / \u7F29\u5C0F / \u9002\u5E94\u753B\u5E03\n- \u2318\u21E70 \xB7 \u7F29\u653E\u5230\u9009\u4E2D\u7684\u5206\u652F\n- Esc \xB7 \u53D6\u6D88\u9009\u62E9\uFF0C\u518D\u6309\u9000\u51FA\u805A\u7126\n\n### \u5176\u4ED6\n\n- \u2318C / \u2318X / \u2318V \xB7 \u590D\u5236 / \u526A\u5207 / \u7C98\u8D34\u5B50\u6811\n- \u2318K \xB7 \u94FE\u63A5\u5230\u7B14\u8BB0\n- \u2318Z / \u2318\u21E7Z \xB7 \u64A4\u9500 / \u91CD\u505A\n- \u52A0\u5B50\u8282\u70B9\u3001\u52A0\u5144\u5F1F\u3001\u5728\u524D\u9762\u63D2\u5165\u3001\u5220\u9664\u3001\u4EC5\u5220\u9664\u6B64\u8282\u70B9\u3001\u4E0A\u79FB\u4E0B\u79FB\u3001\u5347\u964D\u7EA7\u3001\u6298\u53E0\u3001\u5C42\u7EA7\u3001\u5916\u6846\u3001\u6982\u8981\u90FD\u662F\u547D\u4EE4\uFF0C\u53EF\u4EE5\u5728\u300C\u8BBE\u7F6E \u2192 \u5FEB\u6377\u952E\u300D\u91CC\u641C gogoga Mind Map \u7ED1\u6210\u81EA\u5DF1\u7684\u4E60\u60EF\n\n## \u624B\u673A\u4E0A\u4E5F\u80FD\u7528\n%%fold%%\n\n### \u624B\u52BF\n%%fold%%\n\n- \u5355\u6307\u62D6\u52A8 = \u5E73\u79FB\u753B\u5E03\n- \u53CC\u6307\u634F\u5408 = \u7F29\u653E\n- \u8F7B\u70B9 = \u9009\u4E2D\n- \u6309\u4F4F 0.4 \u79D2\u518D\u62D6 = \u6362\u7236\u8282\u70B9\n\n### \u754C\u9762\n%%fold%%\n\n- \u6309\u94AE\u5728\u89E6\u5C4F\u4E0A\u81EA\u52A8\u653E\u5927\n- \u8282\u70B9\u5DE5\u5177\u680F\u6709\u52A0\u5B50\u8282\u70B9\u3001\u52A0\u5144\u5F1F\n- \u5E95\u90E8\u5DE5\u5177\u680F\u6709\u64A4\u9500\u91CD\u505A\n- \u6CA1\u6709\u952E\u76D8\u4E5F\u80FD\u5B8C\u6574\u5730\u7F16\u8F91\u4E00\u5F20\u56FE\n';
+var Mind_Map_default = '---\nmindmap: true\nicon: lucide:mindmap-tree\nmindmap-structure: mindmap\n---\n\n# Mind Map \u4F7F\u7528\u6307\u5357\n%%w=504%%\n\n\u8FD9\u5F20\u56FE\u672C\u8EAB\u5C31\u662F\u4E00\u7BC7\u666E\u901A\u7684 Markdown \u7B14\u8BB0\uFF0C\u7528\u8111\u56FE\u89C6\u56FE\u6253\u5F00\u800C\u5DF2\u3002\u5207\u5230 Markdown \u5C31\u80FD\u770B\u5230\u5B83\u7684\u6E90\u7801\uFF0C\u6539\u54EA\u8FB9\u53E6\u4E00\u8FB9\u90FD\u8DDF\u7740\u53D8\u3002\n\n\u6309 `/` \u6298\u53E0\u5C55\u5F00\u4E00\u652F\uFF0C\u5DE5\u5177\u680F\u7684\u5C42\u7EA7\u6309\u94AE\u53EF\u4EE5\u4E00\u952E\u300C\u5C55\u5F00\u5168\u90E8\u300D\u3002\n\n## \u4ECE\u8FD9\u91CC\u5F00\u59CB\n%%green fold%%\n\n### \u600E\u4E48\u65B0\u5EFA\n\n- \u6587\u4EF6\u5939\u53F3\u952E \u2192 **\u65B0\u5EFA\u601D\u7EF4\u5BFC\u56FE**\n- \u547D\u4EE4\u9762\u677F \u2192 **\u65B0\u5EFA\u601D\u7EF4\u5BFC\u56FE**\n- \u5DE6\u4FA7\u8FB9\u680F\u7684\u8111\u56FE\u56FE\u6807\n- \u60F3\u6BCF\u6B21\u90FD\u4ECE\u81EA\u5DF1\u7684\u7ED3\u6784\u5F00\u59CB\uFF0C\u5728\u8BBE\u7F6E\u300C\u65B0\u5EFA\u601D\u7EF4\u5BFC\u56FE\u7684\u6A21\u677F\u300D\u91CC\u9009\u4E00\u7BC7\u7B14\u8BB0\uFF0C`{{title}}`\u3001`{{date}}`\u3001`{{time}}` \u4F1A\u81EA\u52A8\u66FF\u6362\n\n### \u600E\u4E48\u628A\u5DF2\u6709\u7B14\u8BB0\u53D8\u6210\u8111\u56FE\n\nfrontmatter \u5C31\u662F\u7B14\u8BB0\u6700\u5F00\u5934 `---` \u5305\u8D77\u6765\u7684\u90A3\u51E0\u884C\u3002\n\n- \u5728 frontmatter \u91CC\u52A0\u4E00\u884C `mindmap: true`\uFF0C\u4E4B\u540E\u8FD9\u7BC7\u7B14\u8BB0\u9ED8\u8BA4\u5C31\u4EE5\u8111\u56FE\u6253\u5F00\n- \u6216\u8005\u7B14\u8BB0\u53F3\u952E \u2192 **\u4EE5\u601D\u7EF4\u5BFC\u56FE\u6253\u5F00**\uFF0C\u53EA\u770B\u4E00\u6B21\u4E0D\u6539\u6587\u4EF6\n\n### \u600E\u4E48\u5207\u56DE Markdown\n\n- \u8111\u56FE\u53F3\u4E0A\u89D2\u7684\u6587\u6863\u6309\u94AE\uFF0C\u6216\u547D\u4EE4 **\u5728\u601D\u7EF4\u5BFC\u56FE\u548C Markdown \u4E4B\u95F4\u5207\u6362**\n- \u6587\u4EF6\u53F3\u952E \u2192 **\u4EE5 Markdown \u6253\u5F00**\uFF1B\u5207\u8FC7\u53BB\u4E4B\u540E\u53F3\u4E0A\u89D2\u6709\u6309\u94AE\u5207\u56DE\u8111\u56FE\n- \u4E24\u4E2A\u89C6\u56FE\u5171\u7528\u4E00\u4E2A\u6587\u4EF6\uFF0C\u6765\u56DE\u5207\u4E0D\u4F1A\u4E22\u4E1C\u897F\n- \u4E0D\u60F3\u8BA9\u5207\u6362\u5199\u5165 `mindmap: true`\uFF0C\u5728\u8BBE\u7F6E\u91CC\u5173\u6389\u300C\u5207\u6362\u6210\u601D\u7EF4\u5BFC\u56FE\u65F6\u8BB0\u4F4F\u300D\n\n### \u8FB9\u5199\u8FB9\u770B\n\n- \u547D\u4EE4 **Markdown \u548C\u601D\u7EF4\u5BFC\u56FE\u5206\u5C4F\u5BF9\u7167**\uFF08\u6587\u4EF6\u53F3\u952E\u83DC\u5355\u3001\u8111\u56FE\u7A7A\u767D\u5904\u53F3\u952E\u83DC\u5355\u91CC\u4E5F\u6709\uFF09\uFF1A\u5DE6\u8FB9\u7167\u5E38\u5199 Markdown\uFF0C\u53F3\u8FB9\u5B9E\u65F6\u957F\u51FA\u8111\u56FE\uFF1B\u6B63\u770B\u7740\u8111\u56FE\u65F6\u7528\uFF0C\u5DE6\u8FB9\u4F1A\u5207\u56DE Markdown\n- \u4E0D\u6539\u6587\u4EF6\uFF0C\u9002\u5408\u53EA\u60F3\u7528\u8111\u56FE\u770B\u4E00\u773C\u5927\u7EB2\n\n### \u4E09\u79CD\u6253\u5F00\u65B9\u5F0F\n\n- \u6574\u7BC7\u7B14\u8BB0\uFF1A\u4E00\u5F20\u5927\u56FE\uFF0C\u5360\u6EE1\u6807\u7B7E\u9875\n- \u4EE3\u7801\u5757\u5D4C\u5165\uFF1A\u666E\u901A\u7B14\u8BB0\u91CC\u63D2\u4E00\u6BB5 mindmap \u4EE3\u7801\u5757\uFF0C\u6E32\u67D3\u6210\u5C0F\u56FE\n- \u5D4C\u5165\u5DF2\u6709\u8111\u56FE\uFF1A`![[\u8111\u56FE\u7B14\u8BB0]]`\u3001`![[\u6587\u4EF6.xmind]]` \u663E\u793A\u53EA\u8BFB\u9884\u89C8\n- `.xmind` \u6587\u4EF6\uFF1A\u76F4\u63A5\u62D6\u8FDB vault \u5C31\u80FD\u6253\u5F00\n\n## \u7F16\u8F91\u8282\u70B9\n%%blue%%\n\n### \u589E\u5220\u6539\n%%fold%%\n\n- Tab \u52A0\u5B50\u8282\u70B9\uFF0CEnter \u52A0\u5144\u5F1F\u8282\u70B9\uFF0CShift+Enter \u63D2\u5230\u5F53\u524D\u8282\u70B9\u524D\u9762\uFF0C\u2318\u21B5 \u63D2\u5165\u7236\u8282\u70B9\n- \u53CC\u51FB / \u7A7A\u683C / F2 \u8FDB\u5165\u7F16\u8F91\uFF0C\u9ED8\u8BA4\u5168\u9009\u6587\u5B57\u3001\u6253\u5B57\u76F4\u63A5\u66FF\u6362\uFF1B\u60F3\u63A5\u7740\u5199\u53EF\u4EE5\u5728\u8BBE\u7F6E\u300C\u8FDB\u5165\u7F16\u8F91\u8282\u70B9\u65F6\u300D\u6539\u6210\u5149\u6807\u5728\u672B\u5C3E\u3002Enter \u63D0\u4EA4\uFF0CEsc \u53D6\u6D88\n- Delete / Backspace \u5220\u9664\u8282\u70B9\u548C\u5B83\u4E0B\u9762\u7684\u6574\u68F5\u5B50\u6811\n- \u2318\u232B \u53EA\u5220\u8FD9\u4E00\u4E2A\u8282\u70B9\uFF0C\u5B83\u7684\u5B50\u8282\u70B9\u63A5\u5230\u539F\u6765\u7684\u4F4D\u7F6E\uFF08\u53F3\u952E\u83DC\u5355\u300C\u4EC5\u5220\u9664\u6B64\u8282\u70B9\u300D\uFF09\n- \u7F16\u8F91\u65F6 Shift+Enter \u6362\u884C\uFF0C\u591A\u884C\u6587\u672C\u5B58\u6210 `<br>`\n\n### \u632A\u4F4D\u7F6E\n%%fold%%\n\n- **\u62D6\u62FD\u8282\u70B9**\u5230\u53E6\u4E00\u4E2A\u8282\u70B9\u4E0A\uFF0C\u6216\u8005\u5B83\u540E\u9762\u7684\u7A7A\u767D\u5904\uFF0C\u6210\u4E3A\u5B83\u7684\u5B50\u8282\u70B9\uFF1B\u5148\u591A\u9009\u51E0\u4E2A\u518D\u62D6\uFF0C\u6574\u7EC4\u4E00\u8D77\u8D70\n- \u62D6\u5230\u753B\u5E03\u8FB9\u7F18\uFF0C\u753B\u5E03\u4F1A\u81EA\u52A8\u8DDF\u7740\u6EDA\n- \u62D6\u5230\u5B50\u8282\u70B9\u4E4B\u95F4\u7684\u7A7A\u9699\u91CC\uFF0C\u63D2\u5230\u90A3\u4E2A\u4F4D\u7F6E\n- \u62D6\u52A8\u65F6\u843D\u70B9\u5904\u4F1A\u51FA\u73B0\u865A\u7EBF\u5360\u4F4D\u5757\uFF1B\u538B\u5728\u8282\u70B9\u9760\u7236\u8282\u70B9\u90A3\u4E00\u4FA7\u7684\u4E0A / \u4E0B\u8FB9\u7F18\u4E00\u5C0F\u622A\uFF0C\u63D2\u6210\u5B83\u7684\u524D / \u540E\u4E00\u4E2A\u5144\u5F1F\uFF0C\u538B\u5728\u5176\u4F59\u4F4D\u7F6E\u4ECD\u7136\u662F\u5B83\u7684\u5B50\u8282\u70B9\n- \u5DE6\u53F3\u5206\u5E03\u7ED3\u6784\u91CC\uFF0C\u62D6\u5230\u53E6\u4E00\u4FA7\u4E5F\u53EF\u4EE5\uFF0C\u62D6\u5230\u54EA\u8FB9\u5C31\u56FA\u5B9A\u5728\u54EA\u8FB9\uFF08`%%left%%` / `%%right%%`\uFF09\uFF0C\u522B\u7684\u5206\u652F\u4E0D\u4F1A\u88AB\u6324\u8FC7\u53BB\n- Alt+\u2191\u2193 \u5728\u5144\u5F1F\u4E4B\u95F4\u6392\u5E8F\uFF0CAlt+\u2190\u2192 \u5347\u7EA7\u964D\u7EA7\uFF0C\u591A\u9009\u65F6\u6574\u7EC4\u4E00\u8D77\u52A8\n\n### \u9009\u4E2D\n%%fold%%\n\n- \u5355\u51FB\u9009\u4E2D\uFF0CShift \u70B9\u51FB\u52A0\u9009\uFF0C\u2318 \u70B9\u51FB\u53CD\u9009\n- Shift \u5728\u7A7A\u767D\u5904\u62D6\u52A8 = \u6846\u9009\n- \u4E60\u60EF XMind\uFF1A\u8BBE\u7F6E\u91CC\u300C\u5DE6\u952E\u62D6\u52A8\u7A7A\u767D\u5904\u300D\u9009\u300C\u6846\u9009\u300D\uFF0C\u5DE6\u952E\u76F4\u63A5\u6846\u9009\uFF0C\u53F3\u952E\u6216\u4E2D\u952E\u62D6\u52A8\u5E73\u79FB\n- \u2318A \u5168\u9009\uFF1B\u591A\u9009\u540E\u4E0A\u8272\u3001\u5220\u9664\u5BF9\u6574\u7EC4\u751F\u6548\n\n### \u6D6E\u52A8\u5DE5\u5177\u680F\n%%fold%%\n\n\u9009\u4E2D\u8282\u70B9\u540E\uFF0C\u8282\u70B9\u4E0A\u65B9\u4F1A\u6D6E\u51FA\u4E00\u6761\u5C0F\u5DE5\u5177\u680F\u3002\n\n- \u4E5D\u79CD\u989C\u8272 + \u6E05\u9664\u989C\u8272\n- \u52A0\u5B50\u8282\u70B9 / \u52A0\u5144\u5F1F\u8282\u70B9\n- \u6807\u8BB0\u3001\u5907\u6CE8\u3001\u5916\u6846\u3001\u94FE\u63A5\u7B14\u8BB0\n- \u590D\u5236\u5B50\u6811 / \u7C98\u8D34\u4E3A\u5B50\u8282\u70B9 / \u5220\u9664\n\n### \u53F3\u952E\u83DC\u5355\n%%fold%%\n\n- \u8282\u70B9\u4E0A\uFF1A\u7F16\u8F91\u3001\u589E\u5220\u3001\u805A\u7126\u3001\u6298\u53E0\u3001\u94FE\u63A5\u3001\u5907\u6CE8\u3001\u6807\u8BB0\u3001\u4EFB\u52A1\u3001\u8F6C\u6807\u9898/\u5217\u8868\u3001\u590D\u5236\u94FE\u63A5\n- \u7A7A\u767D\u5904\uFF1A\u7C98\u8D34\u3001\u5C55\u5F00\u5168\u90E8\u3001\u53EA\u663E\u793A\u4E3B\u4E3B\u9898\u3001\u9002\u5E94\u753B\u5E03\n- \u5DE5\u5177\u680F\u4E0A\uFF1A\u5207\u6362\u5DE5\u5177\u680F\u4F4D\u7F6E\n\n## \u8282\u70B9\u80FD\u505A\u4EC0\u4E48\n%%purple%%\n\n### \u989C\u8272\n%%fold%%\n\n\u989C\u8272\u4EE5 `%%green%%` \u7684\u5F62\u5F0F\u5B58\u4E0B\u6765\uFF1A\u5217\u8868\u9879\u5199\u5728\u884C\u5C3E\uFF0C\u6807\u9898\u5199\u5728\u6807\u9898\u4E0B\u9762\u5355\u72EC\u4E00\u884C\uFF08\u8FD9\u6837 `[[\u7B14\u8BB0#\u6807\u9898]]` \u7684\u94FE\u63A5\u4E0D\u4F1A\u65AD\uFF09\u3002\u8FD9\u662F Obsidian \u7684\u6CE8\u91CA\u8BED\u6CD5\uFF0C\u9605\u8BFB\u6A21\u5F0F\u91CC\u770B\u4E0D\u89C1\u3002\n\n- \u{1F7E5} \u7EA2 %%red%%\n- \u{1F7E7} \u6A59 %%orange%%\n- \u{1F7E8} \u9EC4 %%yellow%%\n- \u{1F7E9} \u7EFF %%green%%\n- \u{1F7E6} \u84DD %%blue%%\n- \u{1F7EA} \u7D2B %%purple%%\n- \u9752 / \u7C89 / \u7070 %%teal%%\n\n### \u6807\u8BB0\n%%fold%%\n\n\u6807\u8BB0\u5C31\u662F\u5B58\u5728\u6587\u5B57\u5F00\u5934\u7684 emoji\uFF0C\u4EFB\u4F55\u5730\u65B9\u90FD\u663E\u793A\u5F97\u51FA\u6765\uFF0C\u522B\u7684\u8F6F\u4EF6\u6253\u5F00\u4E5F\u4E0D\u4F1A\u4E71\u3002\n\n- 1\uFE0F\u20E3 \u4F18\u5148\u7EA7 \xB7 \u4E94\u4E2A\u6570\u5B57\uFF0C\u540C\u7EC4\u4E92\u65A5\n- \u23F3 \u8FDB\u5EA6 \xB7 \u5F85\u529E\u3001\u5B8C\u6210\u3001\u653E\u5F03\n- \u{1F6A9} \u65D7\u5E1C \xB7 \u516D\u79CD\u989C\u8272\n- \u2B50 \u7B26\u53F7 \xB7 \u661F\u3001\u611F\u53F9\u3001\u95EE\u53F7\u3001\u706F\u6CE1\u3001\u8B66\u544A\u3001\u706B\u3001\u5FC3\u3001\u56FE\u9489\n- \u{1F3AF} \u81EA\u5B9A\u4E49 \xB7 \u5728\u8BBE\u7F6E\u91CC\u586B\u81EA\u5DF1\u5E38\u7528\u7684 emoji \u6216\u7B26\u53F7\uFF08\u7A7A\u683C\u9694\u5F00\uFF09\uFF0C\u6807\u8BB0\u9762\u677F\u91CC\u591A\u51FA\u4E00\u7EC4\uFF1B\u53EF\u4EE5\u8BBE\u6210\u6BCF\u4E2A\u8282\u70B9\u53EA\u80FD\u9009\u4E00\u4E2A\n\n### \u5907\u6CE8\n%%fold%%\n\n\u8FD9\u6BB5\u8BDD\u672C\u8EAB\u5C31\u662F\u4E00\u6761\u5907\u6CE8\u3002\u5907\u6CE8\u91CC\u53EF\u4EE5\u5199\u4EE3\u7801\uFF1A\n\n```js\nconsole.log("hello");\n```\n\n\u5199\u56DE\u6587\u4EF6\u65F6\u5B83\u5C31\u8001\u8001\u5B9E\u5B9E\u5F85\u5728\u8282\u70B9\u4E0B\u9762\u3002\n\n- \u8282\u70B9\u4E0B\u9762\u7684\u6BB5\u843D\u5C31\u662F\u5907\u6CE8\uFF0C\u8282\u70B9\u4E0A\u4F1A\u51FA\u73B0\u4E00\u4E2A \u2261 \u56FE\u6807\n- \u70B9 \u2261 \u67E5\u770B\uFF0C\u5DE5\u5177\u680F\u7684\u5907\u6CE8\u6309\u94AE\u76F4\u63A5\u7F16\u8F91\n- \u67E5\u770B\u5F39\u7A97\u53F3\u4E0B\u89D2\u53EF\u4EE5\u62D6\u52A8\u6539\u5927\u5C0F\uFF0C\u4E0B\u6B21\u6253\u5F00\u6CBF\u7528\uFF0C\u70B9\u300C\u7F16\u8F91\u300D\u65F6\u5927\u5C0F\u548C\u4F4D\u7F6E\u4E0D\u53D8\uFF1B\u5907\u6CE8\u91CC\u7684\u56FE\u7247\u70B9\u4E00\u4E0B\u5168\u5C4F\u653E\u5927\uFF0C`[[\u53CC\u94FE]]` \u70B9\u51FB\u5C31\u80FD\u6253\u5F00\n- \u7F16\u8F91\u5907\u6CE8\u65F6\u76F4\u63A5\u7C98\u8D34\u6216\u62D6\u5165\u56FE\u7247\uFF0C\u81EA\u52A8\u5B58\u8FDB\u9644\u4EF6\u3001\u63D2\u5728\u5149\u6807\u5904\uFF1B\u7F16\u8F91\u8282\u70B9\u6587\u5B57\u65F6\u7C98\u8D34\u56FE\u7247\uFF0C\u4F1A\u52A0\u5230\u8FD9\u4E2A\u8282\u70B9\u7684\u5907\u6CE8\u91CC\n- \u8282\u70B9\u53F3\u952E \u2192 \u66F4\u591A \u2192 \u5728 Markdown \u4E2D\u5B9A\u4F4D\uFF0C\u76F4\u63A5\u8DF3\u5230\u8FD9\u4E00\u884C\uFF1B\u5207\u56DE\u8111\u56FE\u4F1A\u9009\u4E2D\u5149\u6807\u6240\u5728\u7684\u8282\u70B9\n- \u5DE6\u53F3\u5206\u5C4F\u540C\u65F6\u5F00\u7740\u8111\u56FE\u548C Markdown \u65F6\uFF0C\u5728\u8BBE\u7F6E\u91CC\u6253\u5F00\u300C\u548C Markdown \u5206\u5C4F\u8054\u52A8\u300D\uFF1A\u9009\u4E2D\u8282\u70B9\uFF0CMarkdown \u6EDA\u5230\u90A3\u4E00\u884C\uFF1BMarkdown \u91CC\u5149\u6807\u6362\u884C\uFF0C\u8111\u56FE\u9009\u4E2D\u5BF9\u5E94\u8282\u70B9\uFF0C\u8DF3\u5230\u7684\u90A3\u4E00\u884C\u6216\u8282\u70B9\u4F1A\u95EA\u4E00\u4E0B\n- \u5907\u6CE8\u652F\u6301 Markdown\uFF1A\u5217\u8868\u3001\u4EE3\u7801\u5757\u3001\u52A0\u7C97\u90FD\u884C\n\n### \u81EA\u7531\u4E3B\u9898\n%%fold%%\n\n\u4E0D\u548C\u4E2D\u5FC3\u4E3B\u9898\u8FDE\u7EBF\u3001\u53EF\u4EE5\u968F\u4FBF\u6446\u7684\u4E3B\u9898\uFF0C\u9002\u5408\u653E\u7075\u611F\u3001\u5F85\u5B9A\u7684\u95EE\u9898\u3002\n\n- \u53CC\u51FB\u7A7A\u767D\u5904\uFF0C\u6216\u8005\u53F3\u952E\u7A7A\u767D\u5904 \u2192 \u5728\u8FD9\u91CC\u65B0\u5EFA\u81EA\u7531\u4E3B\u9898\n- \u8282\u70B9\u53F3\u952E \u2192 \u66F4\u591A \u2192 \u8F6C\u4E3A\u81EA\u7531\u4E3B\u9898\uFF0C\u8FDE\u540C\u5206\u652F\u539F\u5730\u8131\u79BB\u51FA\u6765\uFF1B\u4F1A\u548C\u522B\u7684\u5185\u5BB9\u91CD\u53E0\u5C31\u653E\u5230\u6700\u8FD1\u7684\u7A7A\u767D\u5904\n- \u62D6\u52A8\u5B83\u5C31\u80FD\u632A\u4F4D\u7F6E\uFF1B\u62D6\u5230\u67D0\u4E2A\u8282\u70B9\u4E0A\u5C31\u6302\u8FC7\u53BB\uFF0C\u53F3\u952E \u2192 \u66F4\u591A \u2192 \u6302\u56DE\u4E2D\u5FC3\u4E3B\u9898\u4E5F\u884C\n- \u5728\u81EA\u7531\u4E3B\u9898\u4E0A\u6309 Enter\uFF0C\u5728\u5B83\u4E0B\u65B9\u518D\u5EFA\u4E00\u4E2A\n- \u8BBE\u7F6E\u91CC\u6253\u5F00\u300C\u628A\u8282\u70B9\u62D6\u5230\u7A7A\u767D\u5904\u53D8\u6210\u81EA\u7531\u4E3B\u9898\u300D\uFF0C\u5C31\u80FD\u50CF XMind \u90A3\u6837\u76F4\u63A5\u62D6\u51FA\u6765\uFF08\u9ED8\u8BA4\u5173\uFF09\n- \u5B58\u6210\u4E2D\u5FC3\u4E3B\u9898\u4E0B\u5E26 `%%float x=320 y=-80%%` \u7684\u666E\u901A\u7AE0\u8282\uFF0CMarkdown \u91CC\u7167\u6837\u80FD\u8BFB\n\n### \u5916\u6846\n%%fold%%\n\n\u628A\u4E00\u4E2A\u8282\u70B9\u8FDE\u540C\u5B83\u7684\u5206\u652F\u6846\u8D77\u6765\uFF0C\u6216\u8005\u628A\u51E0\u4E2A\u76F8\u90BB\u7684\u5144\u5F1F\u6846\u6210\u4E00\u7EC4\u3002\n\n- \u9009\u4E2D\u540E\u70B9\u5DE5\u5177\u680F\u7684\u5916\u6846\u6309\u94AE\uFF0C\u6216\u6309 \u2318\u21E7B\uFF1B\u2318\u21E7B \u518D\u6309\u4E00\u6B21\u53BB\u6389\n- \u5148\u591A\u9009\u51E0\u4E2A\u76F8\u90BB\u7684\u5144\u5F1F\u518D\u52A0\uFF0C\u5C31\u6846\u6210\u4E00\u4E2A %%box=2 "\u8FD9\u4E24\u6761\u662F\u4E00\u7EC4"%%\n- \u52A0\u6807\u9898\uFF1A\u53CC\u51FB\u5916\u6846\u91CC\u7684\u7A7A\u767D\u5904\u76F4\u63A5\u5199\uFF1B\u53F3\u952E\u5916\u6846\u91CC\u7684\u7A7A\u767D\u5904\uFF0C\u6216\u9009\u4E2D\u6846\u5185\u8282\u70B9\u518D\u70B9\u4E00\u6B21\u5916\u6846\u6309\u94AE\uFF0C\u53EF\u4EE5\u52A0 / \u6539\u6807\u9898\u3001\u79FB\u9664\u5916\u6846\n- \u6539\u6846\u4F4F\u7684\u8303\u56F4\uFF1A\u5355\u51FB\u5916\u6846\u91CC\u7684\u7A7A\u767D\u5904\u9009\u4E2D\u5B83\uFF0C\u62D6\u4E0A\u4E0B\u4E24\u5934\u7684\u5C0F\u624B\u67C4\uFF1B\u53F3\u952E\u4E5F\u6709\u300C\u8303\u56F4\u591A\u62EC\u4E00\u4E2A / \u5C11\u62EC\u4E00\u4E2A\u8282\u70B9\u300D\n- \u5B58\u6210 `%%box%%`\u3001`%%box=2 "\u6807\u9898"%%`\uFF0C\u5BFC\u51FA\u56FE\u7247\u65F6\u4E00\u8D77\u5E26\u4E0A\n\n### \u6982\u8981\n%%fold%%\n\n\u51E0\u4E2A\u76F8\u90BB\u7684\u5144\u5F1F\u5916\u4FA7\u753B\u4E00\u4E2A\u5927\u62EC\u53F7\uFF0C\u540E\u9762\u6302\u4E00\u53E5\u6982\u62EC\u3002\n\n- \u9009\u4E2D\u4E00\u4E2A\u6216\u51E0\u4E2A\u76F8\u90BB\u7684\u5144\u5F1F\uFF0C\u53F3\u952E \u2192 \u6DFB\u52A0\u6982\u8981\uFF0C\u52A0\u4E0A\u5C31\u76F4\u63A5\u5199\u6587\u5B57 %%summary=2 "\u524D\u4E24\u6761\u662F\u64CD\u4F5C"%%\n- \u6587\u5B57\u652F\u6301\u884C\u5185 Markdown\uFF0C\u53EF\u4EE5\u653E [[\u94FE\u63A5]]\u3001**\u52A0\u7C97**\n- \u53CC\u51FB\u6982\u8981\u6587\u5B57\u4FEE\u6539\uFF0C\u53F3\u952E\u6982\u8981\u53EF\u4EE5\u79FB\u9664\uFF1B\u6E05\u7A7A\u6587\u5B57\u4E5F\u7B49\u4E8E\u79FB\u9664\n- \u8F93\u5165\u6982\u8981\u6587\u5B57\u65F6 Shift+Enter \u6362\u884C\uFF1B\u6309 Tab \u5728\u6982\u8981\u540E\u9762\u63A5\u7740\u52A0\u5B50\u4E3B\u9898\uFF08\u6982\u8981\u53D8\u6210\u7B14\u8BB0\u91CC\u5355\u72EC\u7684\u4E00\u884C\uFF09\n- \u62D6\u6982\u8981\u5916\u4FA7\u8FB9\u7F18\u7684\u5C0F\u7AD6\u6761\u6539\u5BBD\u5EA6\uFF0C\u6587\u5B57\u8DDF\u7740\u6362\u884C\uFF1B\u53CC\u51FB\u7AD6\u6761\u6062\u590D\u81EA\u9002\u5E94\n- \u6539\u62EC\u4F4F\u7684\u8303\u56F4\uFF1A\u5355\u51FB\u6982\u8981\u6587\u5B57\uFF0C\u5927\u62EC\u53F7\u4E24\u5934\u51FA\u73B0\u5C0F\u624B\u67C4\uFF0C\u62D6\u5230\u54EA\u4E2A\u5144\u5F1F\u5C31\u62EC\u5230\u54EA\uFF1B\u53F3\u952E\u4E5F\u6709\u300C\u8303\u56F4\u591A\u62EC\u4E00\u4E2A / \u5C11\u62EC\u4E00\u4E2A\u8282\u70B9\u300D\n- \u62EC\u53F7\u4F1A\u62EC\u4F4F\u8FD9\u51E0\u4E2A\u8282\u70B9\u8FDE\u540C\u5B83\u4EEC\u7684\u5206\u652F\uFF0C\u5DE6\u53F3\u5206\u5E03\u65F6\u5DE6\u8FB9\u7684\u671D\u5DE6\uFF0C\u7EC4\u7EC7\u7ED3\u6784\u56FE\u91CC\u753B\u5728\u4E0B\u65B9\n- \u5B58\u6210 `%%summary=2 "\u6587\u5B57"%%`\uFF0C\u5BFC\u51FA\u56FE\u7247\u65F6\u4E00\u8D77\u5E26\u4E0A\n- \u8DE8\u5206\u652F\uFF1A\u9009\u4E2D\u7684\u8282\u70B9\u4E0D\u5728\u540C\u4E00\u4E2A\u7236\u8282\u70B9\u4E0B\u65F6\uFF0C\u52A0\u6210\u4E00\u4E2A\u6982\u8981\uFF0C\u4ECE\u6700\u524D\u9762\u7684\u4E00\u4E2A\u62EC\u5230\u6700\u540E\u9762\u7684\u4E00\u4E2A\uFF0C\u4E2D\u95F4\u7684\u90FD\u62EC\u8FDB\u53BB\uFF1B\u62D6\u4E24\u5934\u7684\u624B\u67C4\u53EF\u4EE5\u6362\u5230\u522B\u7684\u8282\u70B9\u4E0A\u3002\u5B58\u6210\u4E00\u5934\u7684 `summary-to=r1 "\u6587\u5B57"` \u548C\u53E6\u4E00\u5934\u7684 `id=r1`\n\n### \u6807\u6CE8\n%%fold%%\n\n\u6302\u5728\u8282\u70B9\u65C1\u8FB9\u7684\u4E00\u4E2A\u5C0F\u6C14\u6CE1\uFF0C\u76F8\u5F53\u4E8E\u770B\u5F97\u89C1\u7684\u5907\u6CE8\uFF0C\u9002\u5408\u5199\u4E00\u53E5\u63D0\u9192\u3002\n\n- \u53F3\u952E\u8282\u70B9 \u2192 \u6DFB\u52A0\u6807\u6CE8\uFF0C\u76F4\u63A5\u8F93\u5165\uFF1BEnter \u5B8C\u6210\uFF0CShift+Enter \u6362\u884C\uFF0CEsc \u53D6\u6D88 %%callout "\u8FD9\u5C31\u662F\u4E00\u6761\u6807\u6CE8"%%\n- \u6587\u5B57\u652F\u6301\u884C\u5185 Markdown\uFF0C\u53EF\u4EE5\u653E [[\u94FE\u63A5]]\u3001**\u52A0\u7C97**\u3001\u516C\u5F0F\n- \u53CC\u51FB\u6C14\u6CE1\u4FEE\u6539\uFF0C\u53F3\u952E\u6C14\u6CE1\u53EF\u4EE5\u5220\u9664\uFF1B\u6E05\u7A7A\u6587\u5B57\u4E5F\u7B49\u4E8E\u5220\u9664\n- \u91CD\u8981\u7684\u6807\u6CE8\u53EF\u4EE5\u4E0A\u8272\uFF1A\u53F3\u952E\u6C14\u6CE1 \u2192 \u6807\u6CE8\u989C\u8272 %%callout "\u8FD9\u6761\u662F\u9EC4\u8272\u7684" cc=yellow%%\n- \u6C14\u6CE1\u6392\u5728\u8282\u70B9\u4E0A\u65B9\u5E76\u8BA9\u51FA\u4F4D\u7F6E\uFF0C\u4E0D\u4F1A\u538B\u5230\u522B\u7684\u8282\u70B9\uFF1B\u7EC4\u7EC7\u7ED3\u6784\u56FE\u91CC\u653E\u5728\u8282\u70B9\u53F3\u8FB9\n- \u6807\u6CE8\u4E00\u591A\u5ACC\u4E71\uFF1A\u70B9\u5DE5\u5177\u680F\u7684\u6C14\u6CE1\u6309\u94AE\u6574\u4F53\u9690\u85CF\uFF0C\u8282\u70B9\u4E0A\u7559\u4E2A\u5C0F\u56FE\u6807\uFF0C\u70B9\u4E00\u4E0B\u4E34\u65F6\u770B\u90A3\u4E00\u6761\uFF1B\u6BCF\u4E2A\u6587\u4EF6\u8BB0\u4F4F\u5404\u81EA\u7684\u663E\u793A / \u9690\u85CF\n- \u5B58\u6210 `%%callout "\u7B2C\u4E00\u884C<br>\u7B2C\u4E8C\u884C"%%`\uFF0C\u5BFC\u51FA\u56FE\u7247\u65F6\u663E\u793A\u4E2D\u7684\u6807\u6CE8\u4E00\u8D77\u5E26\u4E0A\uFF1B.xmind \u91CC\u7684\u6807\u6CE8\u4E5F\u80FD\u5BFC\u5165\n\n### \u8282\u70B9\u5BBD\u5EA6\n%%fold%%\n\n- \u9009\u4E2D\u8282\u70B9\uFF0C\u62D6\u5B83\u5916\u4FA7\u8FB9\u7F18\u7684\u5C0F\u7AD6\u6761\u6539\u5BBD\u5EA6\uFF0C\u6587\u5B57\u8DDF\u7740\u6362\u884C\uFF1B\u62D6\u5230\u753B\u5E03\u8FB9\u7F18\u4F1A\u81EA\u52A8\u8DDF\u7740\u6EDA\n- \u53CC\u51FB\u7AD6\u6761\u6216\u53F3\u952E **\u6062\u590D\u81EA\u52A8\u5BBD\u5EA6** \u8FD8\u539F\n- \u5B58\u6210 `%%w=240%%`\uFF0C\u4E2D\u5FC3\u4E3B\u9898\u300CMind Map \u4F7F\u7528\u6307\u5357\u300D\u5C31\u8BBE\u4E86\u5BBD\u5EA6\n\n### \u4EFB\u52A1\u590D\u9009\u6846\n%%fold%%\n\n- [ ] \u8FD8\u6CA1\u505A\u7684\u4E8B\n- [x] \u5DF2\u7ECF\u505A\u5B8C\u7684\u4E8B\n- [ ] \u70B9\u4E00\u4E0B\u65B9\u6846\u5728\u300C\u672A\u5B8C\u6210 \u21C4 \u5B8C\u6210\u300D\u4E4B\u95F4\u5207\u6362\uFF0C\u53BB\u6389\u65B9\u6846\u7528\u53F3\u952E\u300C\u4EFB\u52A1\u590D\u9009\u6846\u300D\u6216 Ctrl/\u2318 + L\n- \u8BBE\u7F6E\u91CC\u6253\u5F00\u300C\u4EFB\u52A1\u5B8C\u6210\u5EA6\u300D\uFF0C\u6E05\u5355\u7684\u4E0A\u4E00\u7EA7\u663E\u793A\u5B8C\u6210\u4E86\u591A\u5C11\uFF1B\u522B\u7684\u8282\u70B9\u4E5F\u60F3\u770B\u6C47\u603B\uFF0C\u53F3\u952E \u2192\u300C\u66F4\u591A\u300D\u2192\u300C\u663E\u793A\u4EFB\u52A1\u6C47\u603B\u300D\n\n### \u6807\u7B7E\u4E0E\u516C\u5F0F\n\n- \u5199 `#\u6807\u7B7E` \u4F1A\u6E32\u67D3\u6210\u6807\u7B7E\u6837\u5F0F\uFF0C\u70B9\u51FB\u6253\u5F00\u5168\u5C40\u641C\u7D22 #\u8111\u56FE/\u793A\u4F8B\n- \u5199 `$E = mc^2$` \u6E32\u67D3\u6210\u516C\u5F0F\uFF1A$E = mc^2$\n- \u4E24\u5BF9 `$$` \u6309\u5C55\u793A\u6837\u5F0F\u6392\uFF0C\u5927\u4E00\u53F7\uFF1A$$\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}$$\n- \u591A\u884C\u516C\u5F0F\u7528 aligned \u73AF\u5883\uFF1A$\\begin{aligned} a &= b + c \\\\ d &= e \\end{aligned}$\n- \u66F4\u957F\u7684\u516C\u5F0F\u5199\u8FDB\u5907\u6CE8\u91CC\uFF0C\u7528 `$$` \u5757\uFF0C\u8DDF\u666E\u901A\u7B14\u8BB0\u4E00\u6837\n- \u52A0\u7C97 **\u50CF\u8FD9\u6837**\uFF0C\u659C\u4F53 *\u50CF\u8FD9\u6837*\uFF0C\u2318B / \u2318I \u5BF9\u6574\u4E2A\u8282\u70B9\u751F\u6548\n\n### \u56FE\u7247\n%%fold%%\n\n- \u62D6\u4E00\u5F20\u56FE\u7247\u8FDB\u753B\u5E03\uFF0C\u6216\u8005\u76F4\u63A5 \u2318V \u7C98\u8D34\uFF0C\u4F1A\u5B58\u8FDB\u9644\u4EF6\u76EE\u5F55\u5E76\u751F\u6210\u56FE\u7247\u8282\u70B9\n- \u56FE\u7247\u8282\u70B9\u53F3\u952E\u9009\u300C\u590D\u5236\u56FE\u7247\u300D\uFF0C\u628A\u56FE\u7247\u672C\u8EAB\u590D\u5236\u51FA\u53BB\uFF0C\u53EF\u4EE5\u7C98\u5230\u5176\u4ED6\u8F6F\u4EF6\u91CC\n- \u8BED\u6CD5\u5C31\u662F Obsidian \u81EA\u5DF1\u7684 `![[\u56FE\u7247.png|160]]`\uFF0C\u7AD6\u7EBF\u540E\u9762\u662F\u5BBD\u5EA6\n- \u9009\u4E2D\u56FE\u7247\u8282\u70B9\uFF0C\u53F3\u4E0B\u89D2\u6709\u4E2A\u624B\u67C4\uFF0C**\u62D6\u52A8\u6539\u5927\u5C0F**\uFF0C\u53CC\u51FB\u624B\u67C4\u6062\u590D\u539F\u59CB\u5C3A\u5BF8\n- **\u53CC\u51FB\u56FE\u7247\u770B\u5927\u56FE**\uFF0C\u6EDA\u8F6E\u6216\u53CC\u6307\u7F29\u653E\uFF0C\u6309\u4F4F\u62D6\u52A8\uFF0C\u70B9\u7A7A\u767D\u5904\u3001\u53F3\u4E0A\u89D2\u7684 \xD7 \u6216\u6309 Esc \u5173\u95ED\uFF1B\u53CC\u51FB\u8282\u70B9\u7684\u6587\u5B57\u90E8\u5206\u8FD8\u662F\u7F16\u8F91\n- \u7F51\u56FE\u4E5F\u80FD\u76F4\u63A5\u5F15\uFF1A![Obsidian|120](https://obsidian.md/images/obsidian-logo-gradient.svg)\n\n### \u89C6\u9891\u5D4C\u5165\n%%fold%%\n\n\u4ECE B \u7AD9\u3001YouTube \u90A3\u91CC\u590D\u5236\u7684 `<iframe \u2026>` \u5D4C\u5165\u4EE3\u7801\uFF0C\u76F4\u63A5\u7C98\u8FDB\u8282\u70B9\u5C31\u6E32\u67D3\u6210\u64AD\u653E\u5668\u3002\n\n- <iframe width="278" height="157" src="https://player.bilibili.com/player.html?bvid=BV1WAuG6wEWZ&page=1&high_quality=1&danmaku=0" title="Bilibili video player" frameborder="0" allowfullscreen></iframe>\n- \u53EA\u8BA4 iframe \u8FD9\u4E00\u4E2A\u6807\u7B7E\uFF0C`src` \u5FC5\u987B\u662F http(s)\uFF1B`javascript:` \u548C\u522B\u7684\u6807\u7B7E\u4E00\u5F8B\u5F53\u666E\u901A\u6587\u5B57\u663E\u793A\n- \u5BBD\u9AD8\u53D6\u4EE3\u7801\u91CC\u7684 width / height\uFF0C\u94B3\u5728 80\u20131200 \u4E4B\u95F4\n- \u64AD\u653E\u5668\u4E0A\u76D6\u4E86\u4E00\u5C42\u6321\u677F\uFF1A\u5355\u51FB\u53EA\u662F\u9009\u4E2D\u8282\u70B9\uFF0C\u6FC0\u6D3B\u4E4B\u540E\u624D\u80FD\u64AD\u653E\u3001\u624D\u70B9\u5F97\u5230\u300C\u8FDB\u5165 B \u7AD9\u300D\u90A3\u79CD\u8DF3\u8F6C\u6309\u94AE\n- \u4E24\u79CD\u6FC0\u6D3B\u65B9\u5F0F\uFF1A**\u53CC\u51FB\u753B\u9762**\uFF0C\u6216\u8005\u70B9\u53F3\u4E0B\u89D2\u6D6E\u51FA\u6765\u7684**\u300C\u6FC0\u6D3B\u300D\u6309\u94AE**\uFF08\u9F20\u6807\u60AC\u505C\u65F6\u51FA\u73B0\uFF0C\u8282\u70B9\u9009\u4E2D\u65F6\u5E38\u9A7B\uFF09\n- \u6FC0\u6D3B\u7684\u8282\u70B9\u5E26\u4E00\u5708\u865A\u7EBF\uFF1B\u70B9\u753B\u5E03\u7A7A\u767D\u5904\u6216\u9009\u522B\u7684\u8282\u70B9\u5C31\u81EA\u52A8\u6536\u56DE\u6321\u677F\n- \u9009\u4E2D\u540E\u53F3\u4E0B\u89D2\u6709\u624B\u67C4\uFF0C**\u62D6\u52A8\u6539\u5927\u5C0F**\uFF08\u9ED8\u8BA4\u9501 16:9\uFF0C\u6309\u4F4F Shift \u5355\u72EC\u62C9\u9AD8\u5EA6\uFF09\uFF0C\u53CC\u51FB\u6062\u590D 560\xD7315\n- \u9ED8\u8BA4**\u4E0D\u81EA\u52A8\u64AD\u653E**\uFF0C\u5C55\u5F00\u4E5F\u53EA\u662F\u628A\u64AD\u653E\u5668\u6446\u5728\u90A3\u513F\uFF0C\u60F3\u770B\u70B9\u4E00\u4E0B\n- \u771F\u8981\u5B83\u81EA\u5DF1\u64AD\uFF0C\u5728\u5730\u5740\u91CC\u5199 `autoplay=1`\n- \u6298\u53E0\u7740\u7684\u5206\u652F\u6839\u672C\u4E0D\u52A0\u8F7D\uFF0C\u5C55\u5F00\u624D\u5EFA iframe\n- \u5907\u6CE8\u91CC\u4E5F\u80FD\u653E\uFF0C\u90A3\u6761\u8DEF\u8D70 Obsidian \u81EA\u5DF1\u7684\u6E32\u67D3\u5668\uFF0C\u70B9\u5F00 \u2261 \u624D\u52A0\u8F7D\n\n### \u94FE\u63A5\u5230\u7B14\u8BB0\n%%fold%%\n\n- \u7F16\u8F91\u65F6\u76F4\u63A5\u6253 `[[`\uFF08\u4E2D\u6587\u8F93\u5165\u6CD5\u6253 `\u3010\u3010` \u4E5F\u884C\uFF09\uFF0C\u5F39\u51FA\u6587\u4EF6\u5217\u8868\uFF0C\u56DE\u8F66\u63D2\u5165\n- \u6253 `[[#` \u5217\u51FA\u5F53\u524D\u7B14\u8BB0\u7684\u6807\u9898\uFF0C\u6253 `[[\u7B14\u8BB0#` \u5217\u51FA\u90A3\u7BC7\u7B14\u8BB0\u7684\u6807\u9898\n- \u5148\u9009\u4E2D\u6587\u5B57\u518D\u6253 `\u3010`\uFF0C\u5305\u6210\u3010\u6587\u5B57\u3011\uFF1B\u518D\u6253\u4E00\u6B21\u53D8\u6210 `[[\u6587\u5B57]]` \u94FE\u63A5\n- \u2318K \u6216\u5DE5\u5177\u680F\u7684\u94FE\u63A5\u6309\u94AE\uFF0C\u641C\u4E00\u7BC7\u5DF2\u6709\u7B14\u8BB0\u6302\u4E0A\u53BB\n- \u641C\u4E0D\u5230\u5C31\u76F4\u63A5\u6309\u8FD9\u4E2A\u540D\u5B57\u65B0\u5EFA\u4E00\u7BC7\uFF0C\u5E76\u5728\u53F3\u4FA7\u5206\u680F\u6253\u5F00\n- \u6302\u4E0A\u4E4B\u540E\u6807\u7B7E\u53D8\u6210 `[[\u7B14\u8BB0\u540D|\u539F\u6765\u7684\u6587\u5B57]]`\uFF0C\u6309\u4F4F \u2318 \u60AC\u505C\u6709\u9884\u89C8\n- \u4ECE\u6587\u4EF6\u5217\u8868\u628A\u7B14\u8BB0\u62D6\u5230\u8282\u70B9\u4E0A\uFF0C\u4E5F\u4F1A\u53D8\u6210\u4E00\u4E2A\u94FE\u63A5\u5B50\u8282\u70B9\n- \u5C31\u50CF\u8FD9\u4E00\u4E2A \u2192 [[\u8111\u56FE\u4EE3\u7801\u5757\u5D4C\u5165\u793A\u4F8B|\u4E00\u7BC7\u5E26\u5D4C\u5165\u8111\u56FE\u7684\u7B14\u8BB0]]\uFF0C\u6309\u4F4F \u2318 \u60AC\u505C\u80FD\u9884\u89C8\n- \u5916\u90E8\u7F51\u5740\u5199\u6210 Markdown \u94FE\u63A5\u5C31\u884C\uFF0C\u6BD4\u5982 [Obsidian \u5B98\u7F51](https://obsidian.md)\uFF0C\u70B9\u51FB\u7528\u6D4F\u89C8\u5668\u6253\u5F00\n- \u76F4\u63A5\u7C98\u4E00\u4E2A\u88F8\u7F51\u5740\u4E5F\u4F1A\u81EA\u52A8\u6210\u94FE\uFF0C\u53E5\u5C3E\u7684\u6807\u70B9\u4E0D\u4F1A\u88AB\u5403\u8FDB\u53BB\n- \u5B98\u7F51\u662F https://obsidian.md \u53EF\u4EE5\u70B9\n\n### \u590D\u5236\u8282\u70B9\u94FE\u63A5\n%%fold%%\n\n- \u6807\u9898\u8282\u70B9\u7ED9 `[[\u7B14\u8BB0#\u6807\u9898]]`\n- \u5217\u8868\u8282\u70B9\u81EA\u52A8\u8865\u4E00\u4E2A\u5757 id\uFF0C\u7ED9 `[[\u7B14\u8BB0#^id]]`\n- \u522B\u7684\u7B14\u8BB0\u91CC\u53EF\u4EE5\u76F4\u63A5\u5F15\u7528\u8111\u56FE\u91CC\u7684\u67D0\u4E00\u4E2A\u8282\u70B9\n\n## \u770B\u56FE\u4E0E\u627E\u4E1C\u897F\n%%teal%%\n\n### \u7F29\u653E\u5E73\u79FB\n%%fold%%\n\n- \u6EDA\u8F6E / \u62D6\u7A7A\u767D\u5904 = \u5E73\u79FB\n- \u2318+\u6EDA\u8F6E / \u53CC\u6307\u634F\u5408 / \u2318= \u2318- = \u7F29\u653E\n- \u4E60\u60EF XMind \u7684\u8BDD\uFF0C\u8BBE\u7F6E\u91CC\u628A\u300C\u9F20\u6807\u6EDA\u8F6E\u300D\u6539\u6210\u7F29\u653E\uFF0CShift+\u6EDA\u8F6E\u5E73\u79FB\n- \u23180 \u9002\u5E94\u753B\u5E03\uFF0C\u2318\u21E70 \u7F29\u653E\u5230\u9009\u4E2D\u7684\u5206\u652F\uFF0C\u70B9\u5DE5\u5177\u680F\u7684\u767E\u5206\u6BD4\u56DE\u5230 100%\n\n### \u6298\u53E0\n%%fold%%\n\n- \u8282\u70B9\u53F3\u8FB9\u7684\u5C0F\u5706\u70B9\uFF0C\u6216\u8005\u6309 `/`\n- \u6570\u5B57\u952E 1\u20139\uFF1A\u9009\u4E2D\u8282\u70B9\u5F80\u4E0B\u53EA\u663E\u793A N \u5C42\uFF0C0 \u628A\u8FD9\u4E00\u652F\u5168\u90E8\u5C55\u5F00\uFF0C\u5176\u4ED6\u5206\u652F\u4E0D\u52A8\uFF1B\u9009\u4E2D\u4E2D\u5FC3\u4E3B\u9898\u65F6\u4F5C\u7528\u4E8E\u6574\u5F20\u56FE\u5E76\u9002\u5E94\u753B\u5E03\n- \u5DE5\u5177\u680F\u5C42\u7EA7\u6309\u94AE\uFF1A\u5C55\u5F00\u5168\u90E8\u3001\u53EA\u663E\u793A\u4E3B\u4E3B\u9898\u3001\u663E\u793A\u5230\u7B2C 2 / 3 \u5C42\n- \u6298\u53E0\u72B6\u6001\u5B58\u5728\u6587\u4EF6\u91CC\uFF08`%%fold%%`\uFF09\uFF0C\u4E0B\u6B21\u6253\u5F00\u8FD8\u662F\u8FD9\u6837\n\n### \u805A\u7126\u5206\u652F\n%%fold%%\n\n- \u53F3\u952E \u2192 **\u805A\u7126\u6B64\u5206\u652F**\uFF0C\u628A\u8FD9\u4E00\u652F\u5F53\u6210\u6839\u5355\u72EC\u770B\n- \u9876\u90E8\u51FA\u73B0\u9762\u5305\u5C51\uFF0C\u70B9\u4E00\u4E0B\u56DE\u5230\u5168\u56FE\u6216\u4EFB\u610F\u4E00\u5C42\u7956\u5148\n- Esc \u4E5F\u80FD\u9000\u51FA\n\n### \u641C\u7D22\n%%fold%%\n\n- \u2318F \u6253\u5F00\u641C\u7D22\u6846\n- \u5339\u914D\u7684\u8282\u70B9\u9AD8\u4EAE\uFF0CEnter / Shift+Enter \u5728\u7ED3\u679C\u4E4B\u95F4\u8DF3\n- \u6298\u53E0\u7740\u7684\u7956\u5148\u4F1A\u81EA\u52A8\u5C55\u5F00\uFF0C\u8DF3\u5230\u54EA\u91CC\u5C31\u5C45\u4E2D\u5230\u54EA\u91CC\n\n### \u5927\u7EB2\u9762\u677F\n%%fold%%\n\n- \u5DE5\u5177\u680F\u6700\u5DE6\u8FB9\u7684\u6309\u94AE\uFF0C\u6216\u547D\u4EE4**\u5207\u6362\u5927\u7EB2\u9762\u677F**\n- \u5DE6\u4FA7\u51FA\u73B0\u6811\u5F62\u5217\u8868\uFF0C\u548C\u753B\u5E03\u53CC\u5411\u8054\u52A8\n- \u5728\u5927\u7EB2\u91CC\u5C31\u80FD\u6539\u540D\u5B57\u3001\u8C03\u5C42\u7EA7\n\n### \u9501\u5B9A\u7F16\u8F91\n%%fold%%\n\n- \u5DE5\u5177\u680F\u5927\u7EB2\u65C1\u8FB9\u7684\u9501\u6309\u94AE\uFF0C\u6216\u547D\u4EE4**\u9501\u5B9A / \u89E3\u9501\u7F16\u8F91**\n- \u9501\u4E0A\u540E\u53EA\u80FD\u770B\uFF1A\u7F29\u653E\u3001\u5E73\u79FB\u3001\u6298\u53E0\u3001\u641C\u7D22\u7167\u5E38\uFF0C\u62D6\u753B\u5E03\u4E0D\u4F1A\u8BEF\u78B0\u8282\u70B9\n- \u6309\u6587\u4EF6\u8BB0\u4F4F\uFF0C\u4E0D\u5199\u8FDB\u7B14\u8BB0\n\n### \u80CC\u8BF5\u6A21\u5F0F\n%%fold%%\n\n\u628A\u8111\u56FE\u5F53\u590D\u4E60\u5361\u7528\uFF1A\u5DE5\u5177\u680F\u7684\u773C\u775B\u6309\u94AE\uFF0C\u6216\u547D\u4EE4**\u5207\u6362\u80CC\u8BF5\u6A21\u5F0F**\u3002\u53EA\u6539\u663E\u793A\uFF0C\u4E0D\u5199\u8FDB\u6587\u4EF6\u3002\n\n- \u586B\u7A7A\uFF1A\u8282\u70B9\u91CC\u7528 ==\u9AD8\u4EAE== \u6807\u51FA\u8981\u80CC\u7684\u8BCD\uFF0C\u80CC\u8BF5\u6A21\u5F0F\u4E0B\u906E\u6210\u6A2A\u7EBF\uFF0C\u70B9\u4E00\u4E0B\u63ED\u5F00\u3001\u518D\u70B9\u76D6\u56DE\n- \u9009\u62E9\u9898\uFF1A\u9898\u76EE\u7684\u5B50\u8282\u70B9\u5199\u6210 `[x] \u6B63\u786E\u9009\u9879`\u3001`[ ] \u9519\u8BEF\u9009\u9879`\uFF0C\u80CC\u8BF5\u6A21\u5F0F\u4E0B\u5168\u90FD\u663E\u793A\u6210\u6CA1\u52FE\uFF0C\u70B9\u9898\u76EE\u63ED\u6653\uFF1A\u5BF9\u7684\u53D8\u7EFF\u3001\u9519\u7684\u53D8\u6DE1\n- \u6B63\u786E\u9009\u9879\u6709\u4E24\u4E2A\u4EE5\u4E0A\u7684\u9898\u76EE\u81EA\u52A8\u6807\u300C\u591A\u9009\u300D\n- \u7B54\u6848\uFF1A\u7ED9\u8282\u70B9\u52A0\u4E0A \u{1F648} \u6807\u8BB0\uFF08\u6807\u8BB0\u9762\u677F\u7684\u300C\u80CC\u8BF5\u300D\u7EC4\uFF09\uFF0C\u80CC\u8BF5\u6A21\u5F0F\u4E0B\u8FDE\u540C\u5B50\u8282\u70B9\u4E00\u8D77\u906E\u4F4F\uFF0C\u56FE\u7247\u4E5F\u906E\uFF0C\u70B9\u4E00\u4E0B\u63ED\u5F00\u3001\u518D\u70B9\u76D6\u56DE\u3002\u622A\u56FE\u9898\u5C31\u628A\u9898\u76EE\u56FE\u7247\u548C\u5E26 \u{1F648} \u7684\u7B54\u6848\u56FE\u7247\u5206\u6210\u4E0A\u4E0B\u4E24\u4E2A\u8282\u70B9\n\n## \u6362\u4E2A\u6837\u5B50\n%%orange%%\n\n### \u4E03\u4E2A\u4E3B\u9898\n%%fold%%\n\n\u5DE5\u5177\u680F\u7684\u8C03\u8272\u76D8\u6309\u94AE\u5207\u6362\u3002\u5207\u5B8C\u4F1A\u5199\u8FDB frontmatter \u7684 `mindmap-theme`\uFF0C\u8FD9\u4E00\u7BC7\u5C31\u56FA\u5B9A\u7528\u5B83\u3002\n\n- \u96EA\u677E \xB7 \u6DF1\u8272\u4E2D\u5FC3\uFF0C\u7070\u5E95\u8282\u70B9\uFF08\u9ED8\u8BA4\uFF09\n- \u5F69\u8679 \xB7 \u5206\u652F\u5404\u4E00\u8272\uFF0C\u66F2\u7EBF\n- \u5546\u52A1 \xB7 \u84DD\u8272\u7CFB\uFF0C\u76F4\u89D2\u6298\u7EBF\n- \u6696\u9633 \xB7 \u6A59\u8C03\uFF0C\u5927\u5706\u89D2\u66F2\u7EBF\n- \u6781\u7B80 \xB7 \u9ED1\u767D\u63CF\u8FB9\uFF0C\u7EC6\u7EBF\n- \u7EBF\u6761 \xB7 \u7EAF\u6587\u5B57\u8282\u70B9\uFF0C\u7EC6\u6298\u7EBF\n- \u68EE\u6797 \xB7 \u7EFF\u8C03\u5206\u652F\uFF0C\u66F2\u7EBF\n\n### \u81EA\u5B9A\u4E49\u4E3B\u9898\n%%fold%%\n\n\u8BBE\u7F6E \u2192 \u81EA\u5B9A\u4E49\u4E3B\u9898 \u2192 \u65B0\u5EFA\uFF0C\u9009\u4E00\u4E2A\u5185\u7F6E\u4E3B\u9898\u5F53\u8D77\u70B9\uFF0C\u53F3\u8FB9\u5B9E\u65F6\u9884\u89C8\u3002\n\n- \u6309 4 \u6863\u5C42\u7EA7\u6539\uFF1A\u4E2D\u5FC3\u4E3B\u9898 \xB7 \u4E3B\u4E3B\u9898 \xB7 \u5B50\u4E3B\u9898 \xB7 \u7B2C 3 \u5C42\u53CA\u4EE5\u4E0B\n- \u6BCF\u6863\u53EF\u6539\u5B57\u53F7\u3001\u7C97\u4F53\u659C\u4F53\u3001\u6587\u5B57\u8272\u3001\u80CC\u666F\u6216\u4E0B\u5212\u7EBF\u3001\u5706\u89D2\u3001\u8FB9\u6846\u3001\u6700\u5927\u5BBD\u5EA6\uFF08\u53EF\u9009\u540C\u5C42\u5BBD\u5EA6\u5BF9\u9F50\uFF09\u3001\u8FDE\u7EBF\u989C\u8272\u7C97\u7EC6\n- \u6574\u4F53\u53EF\u6539\u8FDE\u7EBF\u7C7B\u578B\u3001\u62D0\u89D2\u3001\u865A\u7EBF\u3001\u5206\u652F\u5404\u4E00\u8272\u3001\u95F4\u8DDD\n- \u6DF1\u8272\u914D\u8272\u81EA\u52A8\u63A8\u7B97\uFF1B\u4FDD\u5B58\u540E\u5728\u8C03\u8272\u76D8\u83DC\u5355\u91CC\u9009\u7528\n\n### \u95F4\u8DDD\u548C\u5B57\u53F7\n%%fold%%\n\n- \u8BBE\u7F6E\u91CC\u7684\u300C\u8282\u70B9\u95F4\u8DDD\u300D\u300C\u8282\u70B9\u5B57\u53F7\u300D\uFF0C\u6309\u767E\u5206\u6BD4\u8C03\u6574\u6240\u6709\u4E3B\u9898\n- 100% \u662F\u4E3B\u9898\u539F\u6837\uFF0C\u8C03\u5C0F\u4E00\u70B9\u4E00\u5C4F\u80FD\u770B\u5230\u66F4\u591A\n- \u4E0D\u7528\u5F00\u8BBE\u7F6E\uFF1A\u53F3\u952E\u5DE5\u5177\u680F\u7684\u300C\u7ED3\u6784\u300D\u6309\u94AE\u8C03\u95F4\u8DDD\uFF0825%\uFF5E300%\uFF09\uFF0C\u53F3\u952E\u300C\u4E3B\u9898\u300D\u6309\u94AE\u8C03\u5B57\u53F7\uFF0C\u62D6\u52A8\u65F6\u9A6C\u4E0A\u80FD\u770B\u5230\u6548\u679C\n\n### \u8FDE\u7EBF\u6837\u5F0F\n%%fold%%\n\n\u5DE5\u5177\u680F\u8C03\u8272\u76D8\u65C1\u8FB9\u7684\u8FDE\u7EBF\u6309\u94AE\uFF0C\u548C\u4E3B\u9898\u914D\u8272\u5206\u5F00\u9009\uFF0C\u5199\u8FDB `mindmap-edge` / `mindmap-edge-dash` / `mindmap-edge-corner`\u3002\n\n- \u8DDF\u968F\u4E3B\u9898 \xB7 \u66F2\u7EBF \xB7 \u76F4\u89D2\u6298\u7EBF \xB7 \u76F4\u7EBF\n- \u865A\u7EBF\u5F00\u5173\n- \u5706\u89D2\u62D0\u89D2\u5F00\u5173\uFF1A\u5173\u6389\u5C31\u662F\u5C16\u89D2\n\n### \u56DB\u79CD\u7ED3\u6784\n%%fold%%\n\n\u5DE5\u5177\u680F\u7684\u7ED3\u6784\u6309\u94AE\u5207\u6362\uFF0C\u5199\u8FDB `mindmap-structure`\u3002\n\n- \u903B\u8F91\u56FE\uFF08\u5411\u53F3\uFF09\xB7 \u5168\u90E8\u5F80\u53F3\u94FA\u5F00\n- \u601D\u7EF4\u5BFC\u56FE\uFF08\u5DE6\u53F3\u5206\u5E03\uFF09\xB7 \u4E2D\u5FC3\u5728\u4E2D\u95F4\uFF0C\u5DE6\u53F3\u5404\u4E00\u534A \u2190 \u8FD9\u5F20\u56FE\u7528\u7684\u5C31\u662F\u5B83\n- \u7EC4\u7EC7\u7ED3\u6784\u56FE\uFF08\u5411\u4E0B\uFF09\xB7 \u81EA\u4E0A\u800C\u4E0B\uFF0C\u50CF\u7EC4\u7EC7\u67B6\u6784\n- \u6811\u5F62\u56FE \xB7 \u7F29\u8FDB\u5F0F\uFF0C\u50CF\u6587\u4EF6\u6811\n\n### \u5DE5\u5177\u680F\u4F4D\u7F6E\n%%fold%%\n\n- \u4E0A\u65B9 / \u4E0B\u65B9\u662F\u6C34\u5E73\u6761\uFF0C\u5DE6\u4FA7 / \u53F3\u4FA7\u662F\u5782\u76F4\u6761\n- \u8BBE\u7F6E\u91CC\u6539\uFF0C\u6216\u8005\u76F4\u63A5\u5728\u5DE5\u5177\u680F\u4E0A\u53F3\u952E\n\n## Markdown \u5C31\u662F\u6570\u636E\n%%gray%%\n\n### \u6620\u5C04\u89C4\u5219\n%%fold%%\n\n\u9ED8\u8BA4\u524D\u4E09\u7EA7\u7528\u6807\u9898\uFF0C\u518D\u5F80\u4E0B\u7528\u5217\u8868\uFF0C\u53EF\u4EE5\u5728\u8BBE\u7F6E\u91CC\u6539\u3002\n\n- `# \u4E00\u7EA7\u6807\u9898` \u2192 \u4E2D\u5FC3\u4E3B\u9898\uFF08\u6CA1\u6709\u5C31\u7528\u6587\u4EF6\u540D\uFF09\n- `## \uFF5E ###### \u6807\u9898` \u2192 \u5404\u7EA7\u8282\u70B9\n- `- \u5217\u8868\u9879`\uFF08\u7F29\u8FDB\u5D4C\u5957\uFF09\u2192 \u66F4\u6DF1\u7684\u5C42\u7EA7\n- \u8282\u70B9\u4E0B\u9762\u7684\u6BB5\u843D \u2192 \u5907\u6CE8\n- \u5728\u8111\u56FE\u91CC\u6539\u4E86\u4EC0\u4E48\u5C31\u53EA\u5199\u56DE\u90A3\u51E0\u884C\uFF0C\u7A7A\u884C\u3001\u7F29\u8FDB\u3001\u5217\u8868\u7B26\u53F7\u8FD9\u4E9B\u539F\u6837\u4E0D\u52A8\n\n### \u85CF\u5728\u6CE8\u91CA\u91CC\u7684\u4E1C\u897F\n%%fold%%\n\n\u7528\u7684\u662F Obsidian \u7684 `%%\u6CE8\u91CA%%` \u8BED\u6CD5\uFF0C\u9605\u8BFB\u6A21\u5F0F\u548C\u522B\u7684\u7F16\u8F91\u5668\u91CC\u90FD\u770B\u4E0D\u89C1\uFF0C\u4E0D\u4F1A\u6C61\u67D3\u6B63\u6587\u3002\n\n- \u989C\u8272\uFF1A`%%green%%` \u6216 `%%#a3e5a2%%`\n- \u6298\u53E0\uFF1A`%%fold%%`\n- \u8282\u70B9\u5BBD\u5EA6\uFF1A`%%w=240%%`\n- \u6587\u5B57\u5927\u5C0F\uFF1A`%%fs=1.15%%`\uFF0C\u662F\u4E3B\u9898\u5B57\u53F7\u7684\u500D\u6570\n- \u5DE6\u53F3\u5206\u5E03\u91CC\u56FA\u5B9A\u5728\u54EA\u8FB9\uFF1A`%%left%%` / `%%right%%`\n- \u5916\u6846\uFF1A`%%box%%`\u3001`%%box=3 "\u6807\u9898"%%`\n- \u6982\u8981\uFF1A`%%summary%%`\u3001`%%summary=3 "\u6587\u5B57"%%`\n- \u6807\u6CE8\uFF1A`%%callout "\u6587\u5B57"%%`\uFF0C\u6362\u884C\u5199\u6210 `<br>`\uFF0C`cc=yellow` \u662F\u6C14\u6CE1\u989C\u8272\n- \u81EA\u7531\u4E3B\u9898\uFF1A`%%float x=320 y=-80%%`\uFF08\u53EA\u8BA4\u4E2D\u5FC3\u4E3B\u9898\u4E0B\u7684\uFF09\n- \u51E0\u4E2A\u4E00\u8D77\u5199\u5C31 `%%green fold w=240%%`\n\n### \u4E3A\u4EC0\u4E48\u8FD9\u4E48\u8BBE\u8BA1\n%%fold%%\n\n- \u8111\u56FE\u89C6\u56FE\u53EA\u662F\u540C\u4E00\u4E2A `.md` \u7684\u53E6\u4E00\u4E2A\u7F16\u8F91\u5668\uFF0C\u6CA1\u6709\u79C1\u6709\u683C\u5F0F\n- \u63D2\u4EF6\u54EA\u5929\u4E0D\u7528\u4E86\uFF0C\u7B14\u8BB0\u8FD8\u662F\u597D\u597D\u7684 Markdown\n- \u53CC\u94FE\u3001\u6807\u7B7E\u3001\u641C\u7D22\u3001\u540C\u6B65\u3001\u7248\u672C\u7BA1\u7406\u5168\u90FD\u7167\u5E38\n- XMind \u5BFC\u51FA\u7684 Markdown \u5C31\u662F\u8FD9\u5957\u5C42\u7EA7\uFF0C\u53EF\u4EE5\u76F4\u63A5\u6253\u5F00\uFF1B\u53CD\u8FC7\u6765\u4E5F\u80FD\u88AB XMind \u5BFC\u5165\n\n## \u8FDB\u51FA\u4E0E\u5D4C\u5165\n%%pink%%\n\n### \u5BFC\u51FA\n%%fold%%\n\n- \u5BFC\u51FA\u4E3A PNG \xB7 \u4E24\u500D\u5206\u8FA8\u7387\uFF0C\u5B57\u4F53\u5185\u5D4C\uFF0C\u548C\u5C4F\u5E55\u4E0A\u4E00\u6A21\u4E00\u6837\n- \u5BFC\u51FA\u4E3A SVG \xB7 \u77E2\u91CF\uFF0C\u653E\u591A\u5927\u90FD\u6E05\u695A\n- \u5BFC\u51FA\u4E3A PDF \xB7 \u77E2\u91CF\uFF0C\u957F\u56FE\u81EA\u52A8\u5206\u9875\uFF1B\u624B\u673A\u4E0A\u8D70\u7CFB\u7EDF\u6253\u5370\n- \u590D\u5236\u4E3A\u56FE\u7247 \xB7 \u76F4\u63A5\u7C98\u5230\u522B\u7684\u5730\u65B9\n- \u6587\u4EF6\u653E\u54EA\uFF1A\u8BBE\u7F6E\u300C\u5BFC\u51FA \u2192 \u5BFC\u51FA\u4F4D\u7F6E\u300D\uFF0C\u9ED8\u8BA4\u6BCF\u6B21\u9009\u62E9\uFF08\u7535\u8111\u5F39\u300C\u5B58\u50A8\u4E3A\u300D\uFF0C\u624B\u673A\u5F39\u5206\u4EAB\u9762\u677F\uFF09\uFF0C\u4E5F\u80FD\u76F4\u63A5\u5B58\u8FDB\u9644\u4EF6\u6587\u4EF6\u5939\u3001\u8111\u56FE\u6240\u5728\u6587\u4EF6\u5939\u6216\u6307\u5B9A\u6587\u4EF6\u5939\n\n### \u6253\u5F00 .xmind\n%%fold%%\n\n- `.xmind` \u6587\u4EF6\u653E\u8FDB vault \u5C31\u80FD\u76F4\u63A5\u6253\u5F00\uFF0C\u53EA\u8BFB\u6E32\u67D3\n- \u591A\u4E2A\u5DE5\u4F5C\u8868\u53EF\u4EE5\u5207\u6362\n- \u53F3\u4E0A\u89D2\u4E00\u952E**\u8F6C\u6362\u4E3A Markdown \u7B14\u8BB0**\uFF0C\u8F6C\u5B8C\u5C31\u80FD\u7F16\u8F91\n- XMind Zen / 2020 \u4E4B\u540E\u7684 content.json \u548C XMind 8 \u7684 content.xml \u90FD\u8BA4\n- \u5916\u6846\u3001\u6982\u8981\u3001\u6807\u6CE8\u548C\u4E2D\u5FC3\u4E3B\u9898\u4E0B\u7684\u81EA\u7531\u4E3B\u9898\u4F1A\u4E00\u8D77\u8F6C\u8FC7\u6765\uFF1B\u8054\u7CFB\u7EBF\u3001\u6982\u8981\u4E0B\u9762\u6302\u7684\u5B50\u4E3B\u9898\u3001\u8BC4\u8BBA\u6682\u4E0D\u652F\u6301\uFF0C\u53F3\u4E0A\u89D2\u4F1A\u63D0\u793A\u4E22\u4E86\u51E0\u9879\n\n### \u4EE3\u7801\u5757\u5D4C\u5165\n\n\u5728\u4EFB\u4F55\u666E\u901A\u7B14\u8BB0\u91CC\u5199\u4E00\u4E2A mindmap \u4EE3\u7801\u5757\uFF0C\u5757\u91CC\u653E\u540C\u6837\u7684 Markdown\uFF0C\u9605\u8BFB\u6A21\u5F0F\u548C\u5B9E\u65F6\u9884\u89C8\u90FD\u4F1A\u6E32\u67D3\u6210\u4E00\u5F20\u5C0F\u56FE\u3002\n\n- \u4EE3\u7801\u5757\u540D\u5199\u6210 gogoga-mindmap \u4E5F\u884C\uFF1B\u540C\u65F6\u88C5\u4E86 Markmind \u7684\u8BDD\uFF0C\u53EF\u4EE5\u5728\u8BBE\u7F6E\u91CC\u5173\u6389\u300C\u6E32\u67D3 ```mindmap \u4EE3\u7801\u5757\u300D\uFF0C\u628A mindmap \u8BA9\u7ED9\u5B83\n- \u9ED8\u8BA4\u53EA\u8BFB\uFF0C\u70B9\u94C5\u7B14\u6216\u53CC\u51FB\u8282\u70B9\u8FDB\u5165\u7F16\u8F91\n- \u6539\u52A8\u76F4\u63A5\u5199\u56DE\u8FD9\u4E2A\u4EE3\u7801\u5757\n- \u64A4\u9500\u91CD\u505A\u53EA\u4F5C\u7528\u5728\u5757\u91CC\uFF0C\u4E0D\u4F1A\u6CE2\u53CA\u6574\u7BC7\u7B14\u8BB0\n- \u9AD8\u5EA6\u6309\u5185\u5BB9\u81EA\u9002\u5E94\uFF0C\u4E0A\u9650\u5728\u8BBE\u7F6E\u91CC\u8C03\n- \u5ACC\u5DE5\u5177\u680F\u788D\u773C\uFF0C\u5728\u8BBE\u7F6E\u91CC\u6253\u5F00\u300C\u5D4C\u5165\u7684\u8111\u56FE\u9690\u85CF\u5DE5\u5177\u680F\u300D\uFF1A\u9605\u8BFB\u6A21\u5F0F\u4E0D\u663E\u793A\uFF0C\u7F16\u8F91\u6A21\u5F0F\u9F20\u6807\u79FB\u4E0A\u53BB\u624D\u51FA\u73B0\n- \u6D3B\u7684\u4F8B\u5B50\uFF1A[[\u8111\u56FE\u4EE3\u7801\u5757\u5D4C\u5165\u793A\u4F8B]]\uFF0C\u91CC\u9762\u63D2\u4E86\u4E24\u5757\uFF0C\u7ED3\u6784\u548C\u4E3B\u9898\u5404\u4E0D\u4E00\u6837\n\n### \u5D4C\u5165\u5DF2\u6709\u7684\u8111\u56FE\n\n\u60F3\u5F15\u7528\u4E00\u5F20\u5DF2\u7ECF\u753B\u597D\u7684\u8111\u56FE\uFF0C\u50CF\u5D4C\u5165\u666E\u901A\u7B14\u8BB0\u4E00\u6837\u5199 `![[\u8111\u56FE\u7B14\u8BB0\u540D]]`\uFF0CXMind \u6587\u4EF6\u5199 `![[\u6587\u4EF6\u540D.xmind]]`\u3002\n\n- \u663E\u793A\u53EA\u8BFB\u9884\u89C8\uFF0C\u539F\u6587\u4EF6\u6539\u4E86\u9884\u89C8\u8DDF\u7740\u53D8\n- \u70B9\u5DE5\u5177\u680F\u7684\u300C\u6253\u5F00\u300D\u6216\u53CC\u51FB\u8282\u70B9\uFF0C\u6253\u5F00\u539F\u6587\u4EF6\u7F16\u8F91\n- \u94FE\u63A5\u5E26\u4E0A\u8282\u70B9\u53EA\u663E\u793A\u90A3\u4E00\u652F\uFF1A`![[\u8111\u56FE#\u8282\u70B9\u540D]]`\u3001\u91CD\u540D\u5199\u8DEF\u5F84 `![[\u8111\u56FE#\u4E0A\u7EA7#\u8282\u70B9\u540D]]`\uFF0C\u6216\u5757\u5F15\u7528 `![[\u8111\u56FE#^id]]`\n- \u62D6\u8FDB\u767D\u677F\uFF08Canvas\uFF09\u4E5F\u663E\u793A\u6210\u8111\u56FE\uFF0C\u94FA\u6EE1\u5361\u7247\n- \u666E\u901A\u7B14\u8BB0\u7167\u5E38\u663E\u793A\n\n### \u590D\u5236\u7C98\u8D34\n%%fold%%\n\n- \u2318C / \u2318X \u590D\u5236\u3001\u526A\u5207\u6574\u68F5\u5B50\u6811\n- \u526A\u8D34\u677F\u91CC\u662F\u7F29\u8FDB\u5217\u8868\u5F62\u5F0F\u7684 Markdown\uFF0C\u53EF\u4EE5\u7C98\u5230\u4EFB\u4F55\u5730\u65B9\n- \u2318V \u628A\u526A\u8D34\u677F\u91CC\u7684\u5185\u5BB9\u7C98\u6210\u5B50\u8282\u70B9\uFF0C\u4ECE\u522B\u5904\u6284\u6765\u7684\u5217\u8868\u4E5F\u80FD\u76F4\u63A5\u53D8\u6210\u5206\u652F\n\n## \u8BBE\u7F6E\u9879\n\n### \u6253\u5F00\u65B9\u5F0F\n%%fold%%\n\n- \u5207\u6362\u6210\u601D\u7EF4\u5BFC\u56FE\u65F6\u8BB0\u4F4F \xB7 \u5173\u6389\u540E\u5207\u6362\u53EA\u6362\u5F53\u524D\u6807\u7B7E\u9875\uFF0C\u4E0D\u5199 `mindmap: true`\n- \u6253\u5F00\u8111\u56FE\u65F6 \xB7 \u6CA1\u6709\u8BB0\u4F4F\u7684\u4F4D\u7F6E\u65F6\u663E\u793A\u6574\u5F20\u56FE\uFF08\u9002\u5E94\u753B\u5E03\uFF09\uFF0C\u6216\u8005\u4E2D\u5FC3\u4E3B\u9898 100% \u5927\u5C0F\n- \u548C Markdown \u5206\u5C4F\u8054\u52A8 \xB7 \u9ED8\u8BA4\u5173\uFF0C\u6253\u5F00\u540E\u4E24\u8FB9\u7684\u9009\u4E2D\u548C\u5149\u6807\u4E92\u76F8\u8DDF\u968F\n- \u8DDF\u968F\u5F53\u524D\u7B14\u8BB0 \xB7 \u9ED8\u8BA4\u5173\uFF0C\u7F16\u8F91\u5668\u91CC\u6362\u7B14\u8BB0\u65F6\u65C1\u8FB9\u7684\u8111\u56FE\u8DDF\u7740\u6362\uFF0C\u9489\u4F4F\u7684\u4E0D\u8DDF\n\n### \u65B0\u6587\u4EF6\u7528\u4EC0\u4E48\n%%fold%%\n\n- \u65B0\u5EFA\u601D\u7EF4\u5BFC\u56FE\u7684\u6A21\u677F \xB7 \u9009\u4E00\u7BC7\u7B14\u8BB0\u5F53\u521D\u59CB\u5185\u5BB9\uFF0C\u7559\u7A7A\u7528\u300C\u4E3B\u9898 1/2/3\u300D\n- \u7528\u6587\u4EF6\u540D\u4F5C\u4E2D\u5FC3\u4E3B\u9898 \xB7 \u9ED8\u8BA4\u5173\uFF0C\u552F\u4E00\u7684\u4E00\u7EA7\u6807\u9898\u5C31\u662F\u4E2D\u5FC3\u4E3B\u9898\uFF1B\u6253\u5F00\u540E\u4E00\u7EA7\u6807\u9898\u4F5C\u4E3A\u7B2C\u4E00\u7EA7\u5206\u652F\n- \u9ED8\u8BA4\u7ED3\u6784 \xB7 \u5355\u7BC7\u53EF\u4EE5\u7528 `mindmap-structure` \u8986\u76D6\n- \u9ED8\u8BA4\u4E3B\u9898 \xB7 \u5355\u7BC7\u53EF\u4EE5\u7528 `mindmap-theme` \u8986\u76D6\n- \u6807\u9898\u7684\u6700\u6DF1\u7EA7\u522B \xB7 \u6BD4\u8FD9\u66F4\u6DF1\u5C31\u7528\u5217\u8868\u5199\u56DE\n- \u65B0\u6587\u4EF6\u7684\u5217\u8868\u7F29\u8FDB \xB7 Tab \u6216\u7A7A\u683C\n\n### \u754C\u9762\n%%fold%%\n\n- \u6587\u4EF6\u5217\u8868\u91CC\u7684\u56FE\u6807 \xB7 \u7ED9\u8111\u56FE\u7B14\u8BB0\u914D\u4E00\u4E2A icon\uFF0C\u652F\u6301\u641C\u7D22\u9009\u62E9\n- \u5DE5\u5177\u680F\u4F4D\u7F6E \xB7 \u4E0A\u4E0B\u5DE6\u53F3\n- \u9F20\u6807\u6EDA\u8F6E \xB7 \u5E73\u79FB\uFF08\u9ED8\u8BA4\uFF09\u6216\u7F29\u653E\n- \u4EE3\u7801\u5757\u5D4C\u5165\u7684\u6700\u5927\u9AD8\u5EA6\n\n### \u60AC\u505C\u9884\u89C8\n%%fold%%\n\n- \u6309\u4F4F \u2318 / Ctrl \u505C\u5728\u94FE\u63A5\u8282\u70B9\u4E0A\uFF0C\u5F39\u51FA\u7B14\u8BB0\u9884\u89C8\n- \u60F3\u4E0D\u6309\u952E\u5C31\u663E\u793A\uFF0C\u53BB\u6838\u5FC3\u63D2\u4EF6\u300C\u9875\u9762\u9884\u89C8\u300D\u7684\u8BBE\u7F6E\u91CC\u627E\u300C\u601D\u7EF4\u5BFC\u56FE\u300D\u90A3\u4E00\u9879\n\n## \u5FEB\u6377\u952E\n\n### \u589E\u5220\u6539\n%%fold%%\n\n- Tab \xB7 \u52A0\u5B50\u8282\u70B9\n- Enter \xB7 \u52A0\u5144\u5F1F\u8282\u70B9\uFF08\u5728\u4E2D\u5FC3\u4E3B\u9898\u4E0A\u662F\u52A0\u5B50\u8282\u70B9\uFF09\uFF0CShift+Enter \u63D2\u5230\u524D\u9762\n- \u7A7A\u683C / F2 / \u53CC\u51FB \xB7 \u7F16\u8F91\n- Delete / Backspace \xB7 \u5220\u9664\n- \u2318\u232B \xB7 \u4EC5\u5220\u9664\u6B64\u8282\u70B9\uFF0C\u4FDD\u7559\u5B50\u8282\u70B9\n- \u2318\u21B5 \xB7 \u63D2\u5165\u7236\u8282\u70B9\uFF0C\u9009\u4E2D\u7684\u5144\u5F1F\u4E00\u8D77\u6536\u8FDB\u53BB\n- \u2318B / \u2318I \xB7 \u52A0\u7C97 / \u659C\u4F53\n- \u2318\u21E7B \xB7 \u52A0\u5916\u6846 / \u53BB\u6389\u5916\u6846\n\n### \u9009\u62E9\u4E0E\u79FB\u52A8\n%%fold%%\n\n- \u65B9\u5411\u952E \xB7 \u5728\u8282\u70B9\u4E4B\u95F4\u8D70\n- Shift+\u70B9\u51FB / \u2318+\u70B9\u51FB / Shift+\u62D6\u62FD / \u2318A \xB7 \u52A0\u9009 / \u53CD\u9009 / \u6846\u9009 / \u5168\u9009\n- Alt+\u2191\u2193 \xB7 \u5144\u5F1F\u95F4\u6392\u5E8F\n- Alt+\u2190\u2192 \xB7 \u5347\u7EA7 / \u964D\u7EA7\n\n### \u89C6\u56FE\n%%fold%%\n\n- `/` \xB7 \u6298\u53E0\u3001\u5C55\u5F00\n- 1\u20139 / 0 \xB7 \u9009\u4E2D\u8282\u70B9\u5F80\u4E0B\u53EA\u663E\u793A N \u5C42 / \u8FD9\u4E00\u652F\u5168\u90E8\u5C55\u5F00\uFF08\u53F3\u952E\u83DC\u5355\u300C\u6298\u53E0 / \u5C55\u5F00\u300D\u91CC\u4E5F\u6709\u300C\u53EA\u5C55\u5F00\u4E0B\u4E00\u7EA7\u300D\u300C\u5C55\u5F00\u5168\u90E8\u5B50\u5206\u652F\u300D\uFF09\n- \u2318F \xB7 \u641C\u7D22\n- \u2318= / \u2318- / \u23180 \xB7 \u653E\u5927 / \u7F29\u5C0F / \u9002\u5E94\u753B\u5E03\n- \u2318\u21E70 \xB7 \u7F29\u653E\u5230\u9009\u4E2D\u7684\u5206\u652F\n- Esc \xB7 \u53D6\u6D88\u9009\u62E9\uFF0C\u518D\u6309\u9000\u51FA\u805A\u7126\n\n### \u5176\u4ED6\n\n- \u2318C / \u2318X / \u2318V \xB7 \u590D\u5236 / \u526A\u5207 / \u7C98\u8D34\u5B50\u6811\n- \u2318K \xB7 \u94FE\u63A5\u5230\u7B14\u8BB0\n- \u2318Z / \u2318\u21E7Z \xB7 \u64A4\u9500 / \u91CD\u505A\n- \u52A0\u5B50\u8282\u70B9\u3001\u52A0\u5144\u5F1F\u3001\u5728\u524D\u9762\u63D2\u5165\u3001\u5220\u9664\u3001\u4EC5\u5220\u9664\u6B64\u8282\u70B9\u3001\u4E0A\u79FB\u4E0B\u79FB\u3001\u5347\u964D\u7EA7\u3001\u6298\u53E0\u3001\u5C42\u7EA7\u3001\u5916\u6846\u3001\u6982\u8981\u90FD\u662F\u547D\u4EE4\uFF0C\u53EF\u4EE5\u5728\u300C\u8BBE\u7F6E \u2192 \u5FEB\u6377\u952E\u300D\u91CC\u641C gogoga Mind Map \u7ED1\u6210\u81EA\u5DF1\u7684\u4E60\u60EF\n\n## \u624B\u673A\u4E0A\u4E5F\u80FD\u7528\n%%fold%%\n\n### \u624B\u52BF\n%%fold%%\n\n- \u5355\u6307\u62D6\u52A8 = \u5E73\u79FB\u753B\u5E03\n- \u53CC\u6307\u634F\u5408 = \u7F29\u653E\n- \u8F7B\u70B9 = \u9009\u4E2D\n- \u6309\u4F4F 0.4 \u79D2\u518D\u62D6 = \u6362\u7236\u8282\u70B9\n\n### \u754C\u9762\n%%fold%%\n\n- \u6309\u94AE\u5728\u89E6\u5C4F\u4E0A\u81EA\u52A8\u653E\u5927\n- \u8282\u70B9\u5DE5\u5177\u680F\u6709\u52A0\u5B50\u8282\u70B9\u3001\u52A0\u5144\u5F1F\n- \u5E95\u90E8\u5DE5\u5177\u680F\u6709\u64A4\u9500\u91CD\u505A\n- \u6CA1\u6709\u952E\u76D8\u4E5F\u80FD\u5B8C\u6574\u5730\u7F16\u8F91\u4E00\u5F20\u56FE\n';
 
 // examples/脑图代码块嵌入示例.md
 var __default = "# \u8111\u56FE\u4EE3\u7801\u5757\u5D4C\u5165\u793A\u4F8B\n\n\u8FD9\u662F\u4E00\u7BC7**\u666E\u901A\u7B14\u8BB0**\uFF0Cfrontmatter \u91CC\u6CA1\u6709 `mindmap: true`\u3002\u5B83\u7167\u5E38\u662F\u6587\u5B57\uFF0C\u53EA\u662F\u4E2D\u95F4\u63D2\u4E86\u51E0\u6BB5 `mindmap` \u4EE3\u7801\u5757\uFF0C\u9605\u8BFB\u6A21\u5F0F\u548C\u5B9E\u65F6\u9884\u89C8\u90FD\u4F1A\u628A\u5B83\u4EEC\u6E32\u67D3\u6210\u5C0F\u8111\u56FE\u3002\n\n\u5199\u4F5C\u7684\u65F6\u5019\u7528\u6587\u5B57\uFF0C\u9700\u8981\u7406\u6E05\u7ED3\u6784\u7684\u5730\u65B9\u5C31\u63D2\u4E00\u5F20\u56FE\uFF0C\u4E0D\u7528\u4E3A\u4E86\u4E00\u5F20\u5C0F\u56FE\u5355\u72EC\u5F00\u4E00\u4E2A\u6587\u4EF6\u3002\n\n## \u63D2\u4E00\u5F20\u8FDB\u6765\n\n\u56F4\u680F\u8BED\u8A00\u5199 `mindmap`\uFF0C\u5757\u91CC\u7684\u5185\u5BB9\u548C\u6574\u7BC7\u8111\u56FE\u7B14\u8BB0\u662F\u540C\u4E00\u5957 Markdown \u6620\u5C04\uFF1A\n\n```mindmap\n# \u672C\u5468\u8BA1\u5212\n\n## \u4EA7\u54C1\n%%blue%%\n\n- 1\uFE0F\u20E3 \u9700\u6C42\u8BC4\u5BA1\n- 2\uFE0F\u20E3 \u539F\u578B\u8D70\u67E5\n\n## \u7814\u53D1\n%%green%%\n\n- \u23F3 \u63A5\u53E3\u8054\u8C03\n- \u2705 \u57CB\u70B9\u4E0A\u7EBF\n\n## \u98CE\u9669\n%%red%%\n\n- \u2757 \u8BBE\u8BA1\u7A3F\u8FD8\u6CA1\u5B9A\n```\n\n\u989C\u8272\u3001\u6807\u8BB0\u3001\u6298\u53E0\u8FD9\u4E9B\u5728\u5757\u91CC\u4E00\u6837\u7BA1\u7528\uFF0C\u56E0\u4E3A\u5B83\u4EEC\u672C\u6765\u5C31\u53EA\u662F\u6587\u672C\u3002\n\n## \u6BCF\u4E00\u5757\u53EF\u4EE5\u4E0D\u4E00\u6837\n\n\u5757\u91CC\u53EF\u4EE5\u518D\u5199\u4E00\u5C42 frontmatter\uFF0C\u53EA\u5BF9\u8FD9\u4E00\u5757\u751F\u6548\uFF1A\n\n```mindmap\n---\nmindmap-structure: org-down\nmindmap-theme: business\n---\n\n# \u53D1\u5E03\u6D41\u7A0B\n\n## \u63D0\u6D4B\n\n## \u56DE\u5F52\n\n## \u7070\u5EA6\n\n## \u5168\u91CF\n```\n\n\u540C\u4E00\u7BC7\u7B14\u8BB0\u91CC\uFF0C\u4E0A\u9762\u90A3\u5757\u662F\u9ED8\u8BA4\u7684\u903B\u8F91\u56FE + \u96EA\u677E\u4E3B\u9898\uFF0C\u8FD9\u5757\u662F\u7EC4\u7EC7\u7ED3\u6784\u56FE + \u5546\u52A1\u4E3B\u9898\u3002\n\n## \u600E\u4E48\u73A9\n\n- \u9ED8\u8BA4**\u53EA\u8BFB**\uFF0C\u514D\u5F97\u770B\u7B14\u8BB0\u7684\u65F6\u5019\u624B\u6ED1\u6539\u4E86\u4E1C\u897F\n- \u70B9\u5DE5\u5177\u680F\u6700\u5DE6\u8FB9\u7684\u94C5\u7B14\uFF0C\u6216\u8005\u53CC\u51FB\u4EFB\u610F\u8282\u70B9\uFF0C\u5C31\u8FDB\u5165\u7F16\u8F91\n- \u6539\u5B8C\u7ACB\u523B\u5199\u56DE\u8FD9\u4E2A\u4EE3\u7801\u5757\uFF0C\u5207\u8D70\u518D\u56DE\u6765\u8FD8\u662F\u4F60\u6539\u7684\u6837\u5B50\n- \u2318Z \u64A4\u9500\u53EA\u4F5C\u7528\u5728\u5757\u91CC\uFF0C\u4E0D\u4F1A\u628A\u6574\u7BC7\u7B14\u8BB0\u4E00\u8D77\u56DE\u6EDA\n- \u9AD8\u5EA6\u6309\u5185\u5BB9\u81EA\u9002\u5E94\uFF0C\u8D85\u8FC7\u8BBE\u7F6E\u91CC\u7684\u4E0A\u9650\u5C31\u51FA\u6EDA\u52A8\u6761\n- \u5DE5\u5177\u680F\u3001\u53F3\u952E\u83DC\u5355\u3001\u62D6\u62FD\u3001\u6298\u53E0\uFF0C\u548C\u6574\u9875\u8111\u56FE\u5B8C\u5168\u4E00\u6837\n\n## \u4EC0\u4E48\u65F6\u5019\u7528\u54EA\u79CD\n\n| | \u6574\u7BC7\u8111\u56FE\u7B14\u8BB0 | \u4EE3\u7801\u5757\u5D4C\u5165 |\n|---|---|---|\n| \u52A0\u4EC0\u4E48 | frontmatter \u91CC `mindmap: true` | \u4E00\u6BB5 `mindmap` \u56F4\u680F |\n| \u4E00\u7BC7\u51E0\u5F20 | \u4E00\u5F20 | \u60F3\u63D2\u51E0\u5F20\u63D2\u51E0\u5F20 |\n| \u9002\u5408 | \u56FE\u5C31\u662F\u8FD9\u7BC7\u7B14\u8BB0\u672C\u8EAB | \u6587\u7AE0\u91CC\u987A\u624B\u753B\u4E00\u5F20\u8BF4\u660E\u7ED3\u6784 |\n| \u9ED8\u8BA4\u53EF\u7F16\u8F91 | \u662F | \u5426\uFF0C\u70B9\u94C5\u7B14\u624D\u7F16\u8F91 |\n\n\u56DE\u5230 [[Mind Map \u4F7F\u7528\u6307\u5357]]\u3002\n";
@@ -48149,6 +49104,7 @@ var MindMapEmbed = class extends import_obsidian23.Component {
       this.ctx.containerEl.addClass("mm-file-embed");
       const wrap2 = this.ctx.containerEl.createDiv({ cls: "mm-codeblock" });
       this.wrap = wrap2;
+      const hostPath = this.plugin.livePath(this.ctx.sourcePath);
       this.canvas = new MindMapCanvas(wrap2, {
         virtualize: () => settings.virtualize !== false,
         structure: isStructure(structure) ? structure : settings.defaultStructure,
@@ -48204,10 +49160,18 @@ var MindMapEmbed = class extends import_obsidian23.Component {
           if (this.zoomFromLink() !== null) return;
           this.rememberZoom(k);
         },
-        // 点「适应画布」：忘掉记住的缩放，回到自动适应
-        onUserFit: () => this.forgetZoom(),
-        host: this.plugin.canvasHost(() => this.ctx.sourcePath, this, void 0, { mapPreview: !this.inNode }),
-        onOpenFile: () => void this.plugin.app.workspace.openLinkText(this.file.path, this.ctx.sourcePath),
+        // 点「适应画布」：忘掉记住的缩放、位置，回到自动适应
+        onUserFit: () => {
+          this.forgetZoom();
+          this.plugin.forgetEmbedView(this.zoomKey());
+        },
+        // 设置选了「上次的位置」（#90）：拖过、缩放过就记下位置
+        onViewChange: (v) => {
+          if (this.canvas?.hasUserView()) this.plugin.rememberEmbedView(this.zoomKey(), v);
+        },
+        // 宿主笔记改名、移动后嵌入不重画：用时取宿主现在的路径
+        host: this.plugin.canvasHost(hostPath, this, void 0, { mapPreview: !this.inNode }),
+        onOpenFile: () => void this.plugin.app.workspace.openLinkText(this.file.path, hostPath()),
         onLayout: (bounds) => {
           this.bounds = bounds;
           this.ctx.containerEl.win.requestAnimationFrame(() => this.resize());
@@ -48222,6 +49186,11 @@ var MindMapEmbed = class extends import_obsidian23.Component {
       });
       ro.observe(wrap2);
       this.register(() => ro.disconnect());
+      this.registerEvent(
+        this.plugin.app.vault.on("rename", (f, oldPath) => {
+          if (f.path === hostPath() && oldPath !== f.path) this.canvas?.reloadImages();
+        })
+      );
     }
     this.canvas.setBackground(fm(BACKGROUND_KEY));
     const cards = this.plugin.getNoteCards(this.file.path);
@@ -48259,6 +49228,11 @@ var MindMapEmbed = class extends import_obsidian23.Component {
   fitAndZoom() {
     const canvas = this.canvas;
     if (!canvas) return;
+    const saved = this.inNode ? null : this.plugin.embedView(this.zoomKey());
+    if (saved) {
+      canvas.setViewState(saved);
+      return;
+    }
     canvas.fit();
     const k = this.zoomFromLink() ?? this.plugin.settings.embedZooms?.[this.zoomKey()];
     if (k) canvas.zoomBy(k / canvas.getViewState().k);
@@ -48646,6 +49620,7 @@ var MindMapPlugin = class extends import_obsidian24.Plugin {
         this.saveSettingsSoon();
       }
     };
+    this.embedViewTimers = /* @__PURE__ */ new Map();
     this.saveTimer = null;
     /**
      * 嵌入的脑图（![[笔记]]、代码块）各自登记一个「按记下的备注状态对齐」的回调。同一张图常常同时开着好几份
@@ -49433,6 +50408,43 @@ var MindMapPlugin = class extends import_obsidian24.Plugin {
   }
   async saveSettings() {
     await this.saveData(this.settings);
+  }
+  /** 嵌入的脑图记住的位置（#90）：设置选了「上次的位置」才有 */
+  embedView(key) {
+    if (this.settings.embedView !== "last" || !key) return null;
+    return this.settings.embedViews?.[key] ?? null;
+  }
+  /** 用户拖过、缩放过的嵌入脑图：记下这次的位置（攒一下再存；平移时每一帧都会报） */
+  rememberEmbedView(key, v) {
+    if (this.settings.embedView !== "last" || !key) return;
+    if (![v.tx, v.ty, v.k].every((x) => Number.isFinite(x)) || v.k <= 0) return;
+    const old = this.embedViewTimers.get(key);
+    if (old !== void 0) window.clearTimeout(old);
+    this.embedViewTimers.set(
+      key,
+      window.setTimeout(() => {
+        this.embedViewTimers.delete(key);
+        const r3 = (x) => Math.round(x * 1e3) / 1e3;
+        const map = { ...this.settings.embedViews ?? {} };
+        delete map[key];
+        map[key] = { tx: r3(v.tx), ty: r3(v.ty), k: r3(v.k), ...v.cw && v.ch ? { cw: Math.round(v.cw), ch: Math.round(v.ch) } : {} };
+        const keys = Object.keys(map);
+        for (const k of keys.slice(0, Math.max(0, keys.length - 300))) delete map[k];
+        this.settings.embedViews = map;
+        this.saveSettingsSoon();
+      }, 400)
+    );
+  }
+  /** 点了「适应画布」：忘掉记住的位置 */
+  forgetEmbedView(key) {
+    const old = this.embedViewTimers.get(key);
+    if (old !== void 0) window.clearTimeout(old);
+    this.embedViewTimers.delete(key);
+    if (this.settings.embedViews?.[key] === void 0) return;
+    const map = { ...this.settings.embedViews };
+    delete map[key];
+    this.settings.embedViews = map;
+    this.saveSettingsSoon();
   }
   /** 连续改设置（拖滑块之类）时攒一下再写 data.json */
   saveSettingsSoon() {
@@ -50667,6 +51679,7 @@ var MindMapPlugin = class extends import_obsidian24.Plugin {
     exportCommand("toggle-fold", t("command.toggleFold"), async (v) => v.toggleFoldSelected());
     for (const n of [1, 2, 3, 4, 5]) exportCommand(`show-level-${n}`, t("command.showLevel", { n }), async (v) => v.showLevelFromSelected(n));
     exportCommand("fit-branch", t("command.fitBranch"), async (v) => v.fitSelectedBranch());
+    exportCommand("select-branch", t("command.selectBranch"), async (v) => v.selectSelectedBranch());
     exportCommand("toggle-box", t("command.toggleBox"), async (v) => v.toggleBoxOnSelected());
     exportCommand("toggle-summary", t("command.toggleSummary"), async (v) => v.toggleSummaryOnSelected());
     exportCommand("toggle-numbering", t("command.toggleNumbering"), async (v) => v.toggleNumberingOnSelected());
@@ -50866,7 +51879,9 @@ ${topics}`;
       const wrap2 = el.createDiv({ cls: "mm-codeblock" });
       const child = new import_obsidian24.MarkdownRenderChild(wrap2);
       const info = ctx.getSectionInfo(el);
-      const key = `${ctx.sourcePath}:${info?.lineStart ?? "?"}`;
+      const src = this.livePath(ctx.sourcePath);
+      let key = `${ctx.sourcePath}:${info?.lineStart ?? "?"}`;
+      const viewKey = info ? key : "";
       const state = this.blockStates.get(key) ?? { view: null, viewAuto: true, keepView: false, selected: null, editable: false, focused: false, history: new History() };
       this.blockStates.set(key, state);
       const style = { maxHeadingLevel: this.settings.maxHeadingLevel, listRoot: this.settings.newMapFormat === "list", indent: indentString(this.settings.indent) };
@@ -50919,9 +51934,15 @@ ${topics}`;
         state.viewAuto = !canvas.hasUserView();
         state.keepView = true;
         state.focused = wrap2.contains(wrap2.ownerDocument.activeElement);
+        const liveKey = `${src()}:${info?.lineStart ?? "?"}`;
+        if (liveKey !== key) {
+          this.blockStates.delete(key);
+          key = liveKey;
+          this.blockStates.set(key, state);
+        }
         writing = writing.then(async () => {
           try {
-            await this.replaceCodeBlock(ctx, el, prev, next);
+            await this.replaceCodeBlock(ctx, el, src, prev, next);
           } catch (e) {
             new import_obsidian24.Notice(t("notice.writeBackFailed", { error: e.message }));
           }
@@ -50948,10 +51969,10 @@ ${topics}`;
           this.syncNotesSoon();
         },
         toolbarLayout: () => embedToolbarLayout(this.settings),
-        host: this.canvasHost(() => ctx.sourcePath, child),
+        host: this.canvasHost(src, child),
         onBigEdit: () => {
           state.focused = false;
-          this.openBlockEditor(ctx, el, state, current2);
+          this.openBlockEditor(ctx, el, src, state, current2);
         },
         onChange: (d) => {
           if (promoteRoot(d) === "full") {
@@ -51008,7 +52029,9 @@ ${topics}`;
         onViewChange: (v) => {
           state.view = v;
           state.viewAuto = !canvas.hasUserView();
+          if (!state.viewAuto) this.rememberEmbedView(viewKey, v);
         },
+        onUserFit: () => this.forgetEmbedView(viewKey),
         onEditableChange: (e) => {
           state.editable = e;
           wrap2.classList.toggle("is-editable", e);
@@ -51016,6 +52039,10 @@ ${topics}`;
       });
       wrap2.classList.toggle("is-editable", state.editable);
       if (state.view && (!state.viewAuto || state.keepView)) canvas.setViewState(state.view, state.viewAuto);
+      else {
+        const saved = this.embedView(viewKey);
+        if (saved) canvas.setViewState(saved);
+      }
       state.keepView = false;
       if (state.noteCards) canvas.setNoteCards(state.noteCards);
       canvas.setDoc(doc);
@@ -51051,6 +52078,11 @@ ${topics}`;
         if (wrap2.contains(wrap2.ownerDocument.activeElement)) state.focused = true;
         canvas.destroy();
       });
+      child.registerEvent(
+        this.app.vault.on("rename", (f, oldPath) => {
+          if (f.path === src() && oldPath !== f.path) canvas.reloadImages();
+        })
+      );
       ctx.addChild(child);
     };
     this.registerMarkdownCodeBlockProcessor("gogoga-mindmap", processor);
@@ -51130,12 +52162,12 @@ ${topics}`;
    * 代码块的「大窗口编辑」（#41）：铺满窗口的编辑框里放一张完整的脑图，改动照样实时写回代码块，
    * 撤销记录和嵌入的图共用；关掉框就回到笔记，嵌入的图已经是改好的样子
    */
-  openBlockEditor(ctx, el, state, source2) {
-    const target = this.blockTarget(ctx, el);
+  openBlockEditor(ctx, el, src, state, source2) {
+    const target = this.blockTarget(ctx, el, src);
     const style = { maxHeadingLevel: this.settings.maxHeadingLevel, listRoot: this.settings.newMapFormat === "list", indent: indentString(this.settings.indent) };
     let current2 = source2.replace(/\n$/, "");
     let writing = Promise.resolve();
-    const name = this.app.vault.getAbstractFileByPath(ctx.sourcePath)?.name.replace(/\.md$/, "") ?? "";
+    const name = target.file?.basename ?? "";
     const modal = new BlockEditorModal(
       this.app,
       t("blockEditor.title", { name }),
@@ -51168,7 +52200,7 @@ ${topics}`;
           background: frontmatterValue(doc.frontmatter, BACKGROUND_KEY),
           editable: true,
           toolbarLayout: () => mergeLayout(this.settings.toolbarLayout, TOOLBAR_DEFAULT),
-          host: this.canvasHost(() => ctx.sourcePath, component),
+          host: this.canvasHost(target.sourcePath, component),
           onChange: (d) => {
             if (promoteRoot(d) === "full") {
               new import_obsidian24.Notice(t("notice.rootNoRoom"));
@@ -51233,15 +52265,18 @@ ${topics}`;
     );
     modal.open();
   }
-  async replaceCodeBlock(ctx, el, expectedInner, nextInner) {
-    await this.replaceBlockAt(this.blockTarget(ctx, el), expectedInner, nextInner);
+  async replaceCodeBlock(ctx, el, src, expectedInner, nextInner) {
+    await this.replaceBlockAt(this.blockTarget(ctx, el, src), expectedInner, nextInner);
   }
   /** 代码块在哪：宿主笔记、渲染时的行号、所在的编辑器视图或白板卡片。大窗口编辑时块的元素会被重画掉，要先记下来 */
-  blockTarget(ctx, el) {
+  blockTarget(ctx, el, sourcePath) {
     const info = ctx.getSectionInfo(el);
-    const views = this.app.workspace.getLeavesOfType("markdown").map((l) => l.view).filter((v) => v.file?.path === ctx.sourcePath);
+    const found2 = this.app.vault.getAbstractFileByPath(sourcePath());
+    const file = found2 instanceof import_obsidian24.TFile ? found2 : null;
+    const views = this.app.workspace.getLeavesOfType("markdown").map((l) => l.view).filter((v) => v.file?.path === sourcePath());
     return {
-      sourcePath: ctx.sourcePath,
+      sourcePath,
+      file,
       hint: info ? { lineStart: info.lineStart, lineEnd: info.lineEnd } : null,
       // 白板的文本卡片没有宿主笔记（sourcePath 是空的），块在卡片自己的文字里
       card: this.canvasTextCard(el),
@@ -51257,8 +52292,9 @@ ${topics}`;
       card.canvas.requestSave();
       return;
     }
-    const file = this.app.vault.getAbstractFileByPath(target.sourcePath);
-    if (!(file instanceof import_obsidian24.TFile)) throw new Error(t("error.fileNotFound", { path: target.sourcePath }));
+    const found2 = target.file && this.app.vault.getAbstractFileByPath(target.file.path) === target.file ? target.file : this.app.vault.getAbstractFileByPath(target.sourcePath());
+    if (!(found2 instanceof import_obsidian24.TFile)) throw new Error(t("error.fileNotFound", { path: target.sourcePath() }));
+    const file = found2;
     const views = this.app.workspace.getLeavesOfType("markdown").map((l) => l.view).filter((v) => v.file?.path === file.path);
     const editorView = target.view && views.includes(target.view) ? target.view : views[0];
     if (editorView && editorView.getMode() === "source") {
@@ -51406,6 +52442,15 @@ ${topics}`;
     } catch {
       return null;
     }
+  }
+  /**
+   * 笔记现在的路径。笔记改名、移到别的文件夹时 Obsidian 不重画里面的代码块和嵌入，ctx.sourcePath 一直是渲染时的旧路径：
+   * 相对路径的图片、链接、补全按旧位置算，代码块写回找不到文件、改动丢掉。Obsidian 改名时原地改 TFile 的 path，
+   * 记住文件对象就能跟着走；找不到文件（白板卡片的 sourcePath 是空的等）照旧用传进来的路径
+   */
+  livePath(sourcePath) {
+    const file = this.app.vault.getAbstractFileByPath(sourcePath);
+    return file instanceof import_obsidian24.TFile ? () => file.path : () => sourcePath;
   }
   canvasHost(sourcePath, component, hoverParent, opts = {}) {
     return {

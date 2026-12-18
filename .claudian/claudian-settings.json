@@ -188,7 +188,7 @@
     "codex": "auto-review",
     "opencode": "yolo"
   },
-  "enableAutoScroll": true,
+  "autoScrollMode": "prompt",
   "enableFlavorTexts": true,
   "deferMathRenderingDuringStreaming": true,
   "enableWidgets": true,

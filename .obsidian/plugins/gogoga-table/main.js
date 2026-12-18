@@ -135,6 +135,12 @@ var zh = {
   unfreezeCols: "\u53D6\u6D88\u51BB\u7ED3\u5217",
   whyFreezeLast: "\u6700\u540E\u4E00\u5217\u4E0D\u80FD\u51BB\u7ED3\uFF1A\u81F3\u5C11\u8981\u7559\u4E00\u5217\u80FD\u5DE6\u53F3\u6EDA\u52A8",
   truncText: "\u6587\u5B57\u8FC7\u957F\u65F6\u622A\u65AD\uFF08\u2026\uFF09",
+  hideCol: "\u9690\u85CF\u8FD9\u4E00\u5217",
+  hideCols: "\u9690\u85CF\u8FD9\u51E0\u5217",
+  showAllCols: "\u663E\u793A\u5168\u90E8\u5217\uFF08{n}\uFF09",
+  showHiddenCols: "\u663E\u793A\u9690\u85CF\u7684 {n} \u5217",
+  hiddenColsNote: "\u8FD9\u91CC\u9690\u85CF\u4E86 {n} \u5217",
+  whyLastCol: "\u81F3\u5C11\u8981\u7559\u4E00\u5217\u663E\u793A",
   autoRowHeight: "\u6062\u590D\u81EA\u52A8\u884C\u9AD8",
   rowResize: "\u62D6\u52A8\u6539\u884C\u9AD8\uFF0C\u53CC\u51FB\u6062\u590D\u81EA\u52A8",
   statsTitle: "\u9009\u4E2D\u683C\u5B50\u7684\u7EDF\u8BA1\uFF0C\u70B9\u6570\u5B57\u590D\u5236",
@@ -149,17 +155,29 @@ var zh = {
   tableMenu: "\u8868\u683C\u8BBE\u7F6E",
   fullscreen: "\u5168\u5C4F\u67E5\u770B",
   exitFullscreen: "\u9000\u51FA\u5168\u5C4F\uFF08Esc\uFF09",
-  tableStyle: "\u8FD9\u5F20\u8868\u7684\u6837\u5F0F",
+  tableStyle: "\u6837\u5F0F",
+  colWidthRow: "\u5217\u5BBD",
+  widthChipEven: "\u5E73\u5747",
+  widthChipFit: "\u6491\u6EE1",
+  widthChipAuto: "\u81EA\u52A8",
+  widthChipLock: "\u9501\u5B9A",
   rowSpacing: "\u884C\u8DDD",
-  followSettings: "\u8DDF\u968F\u8BBE\u7F6E",
-  style_default: "\u9ED8\u8BA4",
+  style_default: "\u7F51\u683C",
+  styleIsDefault: "\uFF08\u8BBE\u7F6E\u91CC\u9009\u7684\uFF09",
+  styleTipSep: "\uFF1A",
+  styleTip_default: "\u6A2A\u7AD6\u7EBF\u90FD\u6709\uFF0C\u8868\u5934\u6D45\u5E95",
+  styleTip_minimal: "\u53EA\u6709\u6A2A\u7EBF",
+  styleTip_academic: "\u9876\u7EBF\u3001\u8868\u5934\u4E0B\u7684\u7EBF\u3001\u5E95\u7EBF\u4E09\u6761\u6A2A\u7EBF",
+  styleTip_borderless: "\u4E00\u6761\u7EBF\u90FD\u6CA1\u6709\uFF0C\u7F16\u8F91\u65F6\u9F20\u6807\u79FB\u4E0A\u53BB\u663E\u793A\u6DE1\u6DE1\u7684\u865A\u7EBF",
+  styleTip_theme: "\u7EBF\u548C\u8868\u5934\u989C\u8272\u7528\u5F53\u524D\u4E3B\u9898\u7ED9\u8868\u683C\u8BBE\u7684",
   zebra: "\u6591\u9A6C\u7EB9\uFF08\u9694\u884C\u6362\u8272\uFF09",
-  style_minimal: "\u6781\u7B80\u7EBF",
+  style_minimal: "\u6781\u7B80",
   style_academic: "\u4E09\u7EBF\u8868",
-  style_theme: "\u8DDF\u968F\u4E3B\u9898",
+  style_borderless: "\u65E0\u8FB9\u6846",
+  style_theme: "\u4E3B\u9898",
   textColor: "\u6587\u5B57\u989C\u8272",
   fontSize: "\u6587\u5B57\u5927\u5C0F",
-  tableFontSize: "\u6574\u8868\u6587\u5B57\u5927\u5C0F",
+  tableFontSize: "\u6587\u5B57\u5927\u5C0F",
   fontSize_xs: "\u5F88\u5C0F",
   fontSize_s: "\u5C0F",
   fontSize_m: "\u6B63\u5E38",
@@ -184,6 +202,7 @@ var zh = {
   fxPlaces: "\u5C0F\u6570\u4F4D",
   fxAuto: "\u81EA\u52A8",
   closeImage: "\u5173\u95ED",
+  rotateImage: "\u65CB\u8F6C 90\xB0\uFF08\u4E0D\u6539\u56FE\u7247\uFF09",
   fxStart: "\u5199\u4E00\u4E2A\u516C\u5F0F\uFF0C\u6BD4\u5982 {\u5355\u4EF7} * {\u6570\u91CF}",
   fxPreview: "\u7B2C 1 \u884C\uFF1A{expr} = {v}",
   fxPreviewEmpty: "\u7B2C 1 \u884C\uFF1A\u7ED3\u679C\u4E3A\u7A7A\uFF08{why}\uFF09",
@@ -321,6 +340,7 @@ var zh = {
   freezeHeaderCol: "\u51BB\u7ED3\u6807\u9898\u5217\uFF08\u5DE6\u53F3\u6EDA\u52A8\u65F6\u4E0D\u52A8\uFF09",
   headerRows: "\u8868\u5934\u884C\u6570",
   headerRowsN: "{n} \u884C",
+  headerRowsNone: "\u6CA1\u6709\u8868\u5934\uFF08\u7B2C\u4E00\u884C\u4E5F\u662F\u666E\u901A\u7684\u884C\uFF09",
   distributeCols: "\u5E73\u5747\u5206\u5E03\u5217\u5BBD",
   fitWidth: "\u6491\u6EE1\u9875\u9762\u5BBD\u5EA6",
   density_comfortable: "\u8212\u9002",
@@ -352,6 +372,7 @@ var zh = {
   whyHeadRowsFew: "\u8868\u683C\u884C\u6570\u4E0D\u591F\uFF1A\u8868\u5934\u8BBE\u6210 {n} \u884C\u540E\u5C31\u6CA1\u6709\u6570\u636E\u884C\u4E86",
   whyHeadRowsMerge: "\u6709\u5408\u5E76\u7684\u683C\u5B50\u8DE8\u8FC7\u8868\u5934\u7684\u8FB9\u754C\uFF0C\u8868\u5934\u8BBE\u4E0D\u6210 {n} \u884C\u3002\u5148\u53D6\u6D88\u8FD9\u4E2A\u5408\u5E76",
   whyFoldNoRows: "\u8868\u683C\u53EA\u6709\u8868\u5934\uFF0C\u6CA1\u6709\u53EF\u4EE5\u6298\u53E0\u7684\u884C",
+  whyFoldNoHead: "\u6CA1\u6709\u8868\u5934\uFF1A\u6298\u53E0\u540E\u53EA\u663E\u793A\u8868\u5934\uFF0C\u5148\u628A\u8868\u5934\u884C\u6570\u8BBE\u6210 1 \u884C\u4EE5\u4E0A",
   whyDupHead: "\u8868\u5934\u884C\u4E0D\u80FD\u590D\u5236",
   whySortEnc: "\u52A0\u5BC6\u5217\u4E0D\u80FD\u6392\u5E8F",
   whySortMerge: "\u6709\u8DE8\u884C\u5408\u5E76\u7684\u683C\u5B50\uFF0C\u6392\u5E8F\u4F1A\u628A\u5B83\u62C6\u4E71\u3002\u5148\u53D6\u6D88\u5408\u5E76\u518D\u6392\u5E8F",
@@ -498,6 +519,12 @@ var en = {
   unfreezeCols: "Unfreeze columns",
   whyFreezeLast: "The last column can't be frozen: at least one column has to scroll",
   truncText: "Truncate long text (\u2026)",
+  hideCol: "Hide this column",
+  hideCols: "Hide these columns",
+  showAllCols: "Show all columns ({n})",
+  showHiddenCols: "Show {n} hidden column(s)",
+  hiddenColsNote: "{n} column(s) hidden here",
+  whyLastCol: "At least one column has to stay visible",
   autoRowHeight: "Auto row height",
   rowResize: "Drag to resize the row, double-click for auto",
   statsTitle: "Stats of the selected cells. Click a number to copy it",
@@ -512,17 +539,29 @@ var en = {
   tableMenu: "Table options",
   fullscreen: "View full screen",
   exitFullscreen: "Exit full screen (Esc)",
-  tableStyle: "Style for this table",
+  tableStyle: "Style",
+  colWidthRow: "Widths",
+  widthChipEven: "Even",
+  widthChipFit: "Fit",
+  widthChipAuto: "Auto",
+  widthChipLock: "Lock",
   rowSpacing: "Row spacing",
-  followSettings: "Follow settings",
-  style_default: "Default",
+  style_default: "Grid",
+  styleIsDefault: " (set in settings)",
+  styleTipSep: ": ",
+  styleTip_default: "lines between all cells, shaded header",
+  styleTip_minimal: "horizontal lines only",
+  styleTip_academic: "three rules: top, under the header, bottom",
+  styleTip_borderless: "no lines; faint dashed guides while you hover to edit",
+  styleTip_theme: "lines and header colors from your theme's table style",
   zebra: "Zebra stripes",
   style_minimal: "Minimal",
-  style_academic: "Three-line",
-  style_theme: "Follow theme",
+  style_academic: "3-line",
+  style_borderless: "None",
+  style_theme: "Theme",
   textColor: "Text color",
   fontSize: "Text size",
-  tableFontSize: "Table text size",
+  tableFontSize: "Text size",
   fontSize_xs: "Smallest",
   fontSize_s: "Small",
   fontSize_m: "Normal",
@@ -547,6 +586,7 @@ var en = {
   fxPlaces: "Decimals",
   fxAuto: "Auto",
   closeImage: "Close",
+  rotateImage: "Rotate 90\xB0 (view only)",
   fxStart: "Write a formula, e.g. {Price} * {Qty}",
   fxPreview: "Row 1: {expr} = {v}",
   fxPreviewEmpty: "Row 1: empty ({why})",
@@ -684,6 +724,7 @@ var en = {
   freezeHeaderCol: "Freeze header column (stays put when scrolling sideways)",
   headerRows: "Header rows",
   headerRowsN: "{n}",
+  headerRowsNone: "No header (the first row is an ordinary row)",
   distributeCols: "Distribute columns evenly",
   fitWidth: "Fit to page width",
   density_comfortable: "Comfortable",
@@ -715,6 +756,7 @@ var en = {
   whyHeadRowsFew: "Not enough rows: with {n} header rows there would be no data rows left",
   whyHeadRowsMerge: "A merged cell crosses the header boundary, so the header can't be {n} rows. Unmerge it first",
   whyFoldNoRows: "The table only has header rows, nothing to fold",
+  whyFoldNoHead: "No header: a folded table shows only its header, so set at least 1 header row first",
   whyDupHead: "The header row can't be duplicated",
   whySortEnc: "Encrypted columns can't be sorted",
   whySortMerge: "Cells merged across rows would be broken apart by sorting. Unmerge them first",
@@ -1483,7 +1525,7 @@ var CELL_COLORS = ["gray", "red", "orange", "yellow", "green", "blue", "purple"]
 var CALCS = ["sum", "avg", "count", "max", "min"];
 var VALIGNS = ["middle", "bottom"];
 var CURRENCIES = ["\xA5", "$", "\u20AC", "\xA3"];
-var TABLE_STYLES = ["default", "minimal", "academic", "theme"];
+var TABLE_STYLES = ["default", "minimal", "academic", "borderless", "theme"];
 var TABLE_DENSITIES = ["comfortable", "compact"];
 var FONT_SIZES = [0.75, 0.85, 1, 1.15, 1.3];
 var fontSizeOk = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0.5 && v <= 3;
@@ -1601,8 +1643,14 @@ function sanitizeMeta(raw) {
     if (tr.some(Boolean)) meta.trunc = tr;
     else delete meta.trunc;
   }
+  if (raw.hide !== void 0) {
+    const hd = Array.isArray(raw.hide) ? raw.hide.map((x) => x === 1 ? 1 : null) : [];
+    if (hd.some(Boolean)) meta.hide = hd;
+    else delete meta.hide;
+  }
   if (raw.wide !== void 0 && raw.wide !== 1) delete meta.wide;
-  if (raw.head !== void 0 && !(raw.head === 2 || raw.head === 3)) delete meta.head;
+  if (raw.fit !== void 0 && raw.fit !== 1) delete meta.fit;
+  if (raw.head !== void 0 && !(raw.head === 0 || raw.head === 2 || raw.head === 3)) delete meta.head;
   if (raw.calc !== void 0) {
     const calc = Array.isArray(raw.calc) ? raw.calc.map((x) => CALCS.includes(x) ? x : null) : [];
     if (calc.some(Boolean)) meta.calc = calc;
@@ -1723,9 +1771,9 @@ function parseTable(lines, meta = null) {
   const header = splitRow(lines[0]);
   const delim = splitRow(lines[1]);
   if (header.length !== delim.length) return null;
-  const rows = [header, ...lines.slice(2).map(splitRow)];
-  const width2 = Math.max(...rows.map((r) => r.length));
-  const cells = rows.map((r) => Array.from({ length: width2 }, (_, i) => cellFromSource(r[i] ?? "")));
+  const rows2 = [header, ...lines.slice(2).map(splitRow)];
+  const width2 = Math.max(...rows2.map((r) => r.length));
+  const cells = rows2.map((r) => Array.from({ length: width2 }, (_, i) => cellFromSource(r[i] ?? "")));
   const align = Array.from({ length: width2 }, (_, i) => i < delim.length ? alignOf(delim[i]) : null);
   const all = [lines[0], lines[1], ...lines.slice(2)];
   return {
@@ -1774,7 +1822,7 @@ function metaToWrite(meta, cols) {
   if (out.fz && !Object.keys(out.fz).length) delete out.fz;
   if (out.al && !Object.keys(out.al).length) delete out.al;
   if (out.rh && !Object.keys(out.rh).length) delete out.rh;
-  for (const key of ["calc", "opts", "va", "ty", "trunc"]) {
+  for (const key of ["calc", "opts", "va", "ty", "trunc", "hide"]) {
     const a = out[key];
     if (!a) continue;
     const b = a.slice(0, cols);
@@ -1815,9 +1863,9 @@ function serializeTable(t2) {
   if (meta) out.push(metaLine(meta));
   return out;
 }
-function emptyTable(rows, cols) {
+function emptyTable(rows2, cols) {
   return {
-    cells: Array.from({ length: Math.max(2, rows) }, () => Array.from({ length: Math.max(1, cols) }, () => "")),
+    cells: Array.from({ length: Math.max(2, rows2) }, () => Array.from({ length: Math.max(1, cols) }, () => "")),
     align: Array.from({ length: Math.max(1, cols) }, () => null),
     meta: {},
     style: { outerPipes: true, padded: false }
@@ -2302,6 +2350,7 @@ function cloneMeta(m) {
   if (m.al) out.al = { ...m.al };
   if (m.rh) out.rh = { ...m.rh };
   if (m.trunc) out.trunc = m.trunc.slice();
+  if (m.hide) out.hide = m.hide.slice();
   if (m.calc) out.calc = m.calc.slice();
   if (m.fx) out.fx = m.fx.slice();
   if (m.fxd) out.fxd = m.fxd.slice();
@@ -2315,14 +2364,19 @@ var rowCount = (t2) => t2.cells.length;
 var MAX_HEAD_ROWS = 3;
 function headRows(t2) {
   const h = t2.meta.head;
+  if (h === 0) return 0;
   return typeof h === "number" && h > 1 ? Math.max(1, Math.min(h, MAX_HEAD_ROWS, t2.cells.length - 1)) : 1;
 }
+function firstMovable(t2) {
+  return headRows(t2) === 0 ? 0 : 1;
+}
 function canSetHead(t2, h) {
+  if (h === 0) return true;
   if (h < 1 || h > MAX_HEAD_ROWS || t2.cells.length - h < 1) return false;
   return !merges(t2).some((m) => m.r1 < h && m.r2 >= h);
 }
 function withHead(n, h) {
-  if (h > 1) n.meta.head = h;
+  if (h !== 1) n.meta.head = h;
   else delete n.meta.head;
 }
 var colCount = (t2) => t2.align.length;
@@ -2366,14 +2420,14 @@ function remapMerges(meta, fr, fc, grow) {
   for (const m of meta.merge) {
     const r = parseRange(m);
     if (!r) continue;
-    const rows = span(r.r1, r.r2, fr);
+    const rows2 = span(r.r1, r.r2, fr);
     const cols = span(r.c1, r.c2, fc);
-    if (!rows || !cols || rows[0] === rows[1] && cols[0] === cols[1]) continue;
-    out.push(rangeRef({ r1: rows[0], r2: rows[1], c1: cols[0], c2: cols[1] }));
+    if (!rows2 || !cols || rows2[0] === rows2[1] && cols[0] === cols[1]) continue;
+    out.push(rangeRef({ r1: rows2[0], r2: rows2[1], c1: cols[0], c2: cols[1] }));
   }
   meta.merge = out;
 }
-var COL_KEYS = ["w", "calc", "opts", "va", "fx", "fxd", "ty", "cv", "trunc"];
+var COL_KEYS = ["w", "calc", "opts", "va", "fx", "fxd", "ty", "cv", "trunc", "hide"];
 function spliceCols(meta, n, op) {
   for (const key of COL_KEYS) {
     const src = meta[key];
@@ -2396,7 +2450,7 @@ function setCell(t2, r, c, text) {
   return n;
 }
 function insertRow(t2, at) {
-  let i = Math.max(1, Math.min(at, rowCount(t2)));
+  let i = Math.max(firstMovable(t2), Math.min(at, rowCount(t2)));
   if (hasTotal(t2) && i === rowCount(t2)) i = rowCount(t2) - 1;
   const n = cloneTable(t2);
   const h = headRows(t2);
@@ -2605,6 +2659,15 @@ function setWide(t2, wide) {
   else delete n.meta.wide;
   return n;
 }
+function setFit(t2, fit) {
+  if (!!t2.meta.fit === fit && !(fit && t2.meta.wide)) return t2;
+  const n = cloneTable(t2);
+  if (fit) {
+    n.meta.fit = 1;
+    delete n.meta.wide;
+  } else delete n.meta.fit;
+  return n;
+}
 function setWidths(t2, ws) {
   const n = cloneTable(t2);
   n.meta.w = Array.from({ length: colCount(t2) }, (_, c) => ws[c] ? Math.max(40, Math.min(2e3, Math.round(ws[c]))) : null);
@@ -2620,13 +2683,13 @@ var mergeCache = /* @__PURE__ */ new WeakMap();
 function merges(t2) {
   const list = t2.meta.merge;
   if (!list || list.length === 0) return [];
-  const rows = rowCount(t2);
+  const rows2 = rowCount(t2);
   const cols = colCount(t2);
   const sig = list.join(",");
   const hit = mergeCache.get(list);
-  if (hit && hit.sig === sig && hit.rows === rows && hit.cols === cols) return hit.rects.slice();
-  const rects = list.map(parseRange).filter((r) => r !== null && r.r2 < rows && r.c2 < cols);
-  mergeCache.set(list, { sig, rows, cols, rects });
+  if (hit && hit.sig === sig && hit.rows === rows2 && hit.cols === cols) return hit.rects.slice();
+  const rects = list.map(parseRange).filter((r) => r !== null && r.r2 < rows2 && r.c2 < cols);
+  mergeCache.set(list, { sig, rows: rows2, cols, rects });
   return rects.slice();
 }
 function mergeAt(t2, r, c) {
@@ -2723,7 +2786,10 @@ function setTableLook(t2, look) {
     if (look.freeze && n.meta.headerCol) n.meta.freeze = 1;
     else delete n.meta.freeze;
   }
-  if (look.head !== void 0) withHead(n, look.head);
+  if (look.head !== void 0) {
+    withHead(n, look.head);
+    if (look.head === 0) delete n.meta.fold;
+  }
   if (look.style !== void 0) {
     if (look.style) n.meta.style = look.style;
     else delete n.meta.style;
@@ -2736,11 +2802,11 @@ function setTableLook(t2, look) {
     if (look.zebra === null) delete n.meta.zebra;
     else n.meta.zebra = look.zebra ? 1 : 0;
   }
-  return n;
+  return look.head !== void 0 ? followRenames(t2, n) : n;
 }
 function setFolded(t2, on) {
   if (on === (t2.meta.fold === 1)) return t2;
-  if (on && rowCount(t2) <= headRows(t2)) return t2;
+  if (on && (headRows(t2) === 0 || rowCount(t2) <= headRows(t2))) return t2;
   const n = cloneTable(t2);
   if (on) n.meta.fold = 1;
   else delete n.meta.fold;
@@ -2749,8 +2815,10 @@ function setFolded(t2, on) {
 function setColLock(t2, on) {
   if (on === (t2.meta.lock === 1)) return t2;
   const n = cloneTable(t2);
-  if (on) n.meta.lock = 1;
-  else delete n.meta.lock;
+  if (on) {
+    n.meta.lock = 1;
+    delete n.meta.fit;
+  } else delete n.meta.lock;
   return n;
 }
 function frozenCols(t2) {
@@ -2769,9 +2837,9 @@ function setFreeze(t2, n) {
 function rowHeightOf(t2, r) {
   return t2.meta.rh?.[String(r + 1)] ?? null;
 }
-function setRowHeight(t2, rows, h) {
+function setRowHeight(t2, rows2, h) {
   const v = h === null ? null : Math.round(Math.max(ROW_MIN_H, Math.min(ROW_MAX_H, h)));
-  const ok = rows.filter((r) => r >= 0 && r < rowCount(t2));
+  const ok = rows2.filter((r) => r >= 0 && r < rowCount(t2));
   if (ok.every((r) => rowHeightOf(t2, r) === v)) return t2;
   const n = cloneTable(t2);
   const rh = { ...n.meta.rh ?? {} };
@@ -2796,6 +2864,44 @@ function setTrunc(t2, cols, on) {
   else delete n.meta.trunc;
   return n;
 }
+function hiddenCols(t2) {
+  const n = colCount(t2);
+  const out = [];
+  for (let c = 0; c < n; c++) if (t2.meta.hide?.[c] === 1) out.push(c);
+  return out.length >= n ? [] : out;
+}
+function visibleCols(t2) {
+  const h = new Set(hiddenCols(t2));
+  return Array.from({ length: colCount(t2) }, (_, c) => c).filter((c) => !h.has(c));
+}
+function setHidden(t2, cols, on) {
+  const n0 = colCount(t2);
+  const ok = cols.filter((c) => c >= 0 && c < n0);
+  const now = new Set(hiddenCols(t2));
+  if (ok.every((c) => now.has(c) === on)) return t2;
+  const a = Array.from({ length: n0 }, (_, i) => now.has(i) ? 1 : null);
+  for (const c of ok) a[c] = on ? 1 : null;
+  if (a.every(Boolean)) return t2;
+  const n = cloneTable(t2);
+  if (a.some(Boolean)) n.meta.hide = a;
+  else delete n.meta.hide;
+  return n;
+}
+function withoutHiddenCols(t2) {
+  const hid = new Set(hiddenCols(t2));
+  if (!hid.size) return t2;
+  let n = cloneTable(t2);
+  for (const m of merges(t2)) {
+    if (!hid.has(m.c1)) continue;
+    let keep = m.c1;
+    while (keep <= m.c2 && hid.has(keep)) keep++;
+    if (keep > m.c2) continue;
+    n.cells[m.r1][keep] = mergedText(t2, m);
+  }
+  for (const c of [...hid].sort((a, b) => b - a)) n = deleteCol(n, c);
+  delete n.meta.hide;
+  return n;
+}
 function alignAll(t2, a) {
   const n = cloneTable(t2);
   n.align = n.align.map(() => a);
@@ -2811,10 +2917,11 @@ function clearAllBg(t2) {
   return n;
 }
 function autoWidthAll(t2) {
-  if (!t2.meta.w?.some((x) => x != null)) return t2;
+  if (!t2.meta.w?.some((x) => x != null) && !t2.meta.fit && !t2.meta.wide) return t2;
   const n = cloneTable(t2);
   delete n.meta.w;
   delete n.meta.wide;
+  delete n.meta.fit;
   return n;
 }
 function mergedText(t2, m) {
@@ -2892,7 +2999,7 @@ function sortRows(t2, c, desc, lastFixed = false, parseNote) {
   return n;
 }
 function duplicateRow(t2, r) {
-  if (r < 1 || r >= rowCount(t2)) return t2;
+  if (r < firstMovable(t2) || r >= rowCount(t2)) return t2;
   const n = insertRow(t2, r + 1);
   n.cells[r + 1] = t2.cells[r].slice();
   for (const key of ["bg", "fg", "fz", "al"]) {
@@ -3176,6 +3283,7 @@ function isFxCell(t2, r, c) {
 }
 function columnNames(t2) {
   const r = headRows(t2) - 1;
+  if (r < 0) return Array.from({ length: colCount(t2) }, (_, c) => colName(c));
   return Array.from({ length: colCount(t2) }, (_, c) => {
     const m = mergeAt(t2, r, c);
     const src = m ? t2.cells[m.r1][m.c1] : t2.cells[r]?.[c] ?? "";
@@ -3389,8 +3497,8 @@ function subTable(t2, rect) {
   };
   const meta = { ...cloneMeta(t2.meta) };
   const oldHead = headRows(t2);
-  const head = r1 < oldHead ? Math.max(1, oldHead - r1) : 1;
-  if (head > 1) meta.head = head;
+  const head = oldHead === 0 ? 0 : r1 < oldHead ? Math.max(1, oldHead - r1) : 1;
+  if (head !== 1) meta.head = head;
   else delete meta.head;
   meta.w = cols(t2.meta.w);
   meta.opts = cols(t2.meta.opts);
@@ -3403,6 +3511,7 @@ function subTable(t2, rect) {
   meta.fz = shift(t2.meta.fz);
   meta.al = shift(t2.meta.al);
   meta.trunc = cols(t2.meta.trunc);
+  meta.hide = cols(t2.meta.hide);
   if (t2.meta.rh) {
     const rh = {};
     for (const [k, v] of Object.entries(t2.meta.rh)) {
@@ -3446,20 +3555,22 @@ function searchText(md) {
 function filterRows(t2, query) {
   const q = query.trim().toLocaleLowerCase();
   if (!q) return null;
-  const rows = rowCount(t2);
+  const rows2 = rowCount(t2);
   const cols = colCount(t2);
   const head = headRows(t2);
-  const total = hasTotal(t2) && rows - 1 >= head ? rows - 1 : -1;
-  const parent = Array.from({ length: rows }, (_, i) => i);
+  const total = hasTotal(t2) && rows2 - 1 >= head ? rows2 - 1 : -1;
+  const parent = Array.from({ length: rows2 }, (_, i) => i);
   const root = (i) => parent[i] === i ? i : parent[i] = root(parent[i]);
   const ms = merges(t2);
   for (const m of ms) for (let r = m.r1 + 1; r <= m.r2; r++) parent[root(r)] = root(m.r1);
   const hit = /* @__PURE__ */ new Set();
-  for (let r = head; r < rows; r++) {
+  const hidden = new Set(hiddenCols(t2));
+  for (let r = head; r < rows2; r++) {
     if (r === total) continue;
     for (let c = 0; c < cols; c++) {
       const m = ms.find((x) => r >= x.r1 && r <= x.r2 && c >= x.c1 && c <= x.c2);
       if (m && (m.r1 !== r || m.c1 !== c)) continue;
+      if (hidden.has(c) && !(m && Array.from({ length: m.c2 - m.c1 + 1 }, (_, i) => m.c1 + i).some((x) => !hidden.has(x)))) continue;
       if (searchText(t2.cells[r][c] ?? "").toLocaleLowerCase().includes(q)) {
         hit.add(root(r));
         break;
@@ -3467,7 +3578,7 @@ function filterRows(t2, query) {
     }
   }
   const shown2 = /* @__PURE__ */ new Set();
-  for (let r = 0; r < rows; r++) if (r < head || r === total || hit.has(root(r))) shown2.add(r);
+  for (let r = 0; r < rows2; r++) if (r < head || r === total || hit.has(root(r))) shown2.add(r);
   return shown2;
 }
 function safeWhileFiltered(prev, next, shown2) {
@@ -3526,10 +3637,10 @@ function cardLabels(t2) {
   }
   return out;
 }
-function looksLikeCover(t2, c, rows) {
+function looksLikeCover(t2, c, rows2) {
   let filled = 0;
   let imgs = 0;
-  for (const r of rows) {
+  for (const r of rows2) {
     const v = t2.cells[r][c];
     if (!v.trim()) continue;
     filled++;
@@ -3539,14 +3650,14 @@ function looksLikeCover(t2, c, rows) {
 }
 function autoCover(t2) {
   const merged = vMergedCols(t2);
-  const rows = cardRows(t2);
-  for (let c = 0; c < colCount(t2); c++) if (!merged.has(c) && cardColOf(t2, c) === null && looksLikeCover(t2, c, rows)) return c;
+  const rows2 = cardRows(t2);
+  for (let c = 0; c < colCount(t2); c++) if (!merged.has(c) && cardColOf(t2, c) === null && looksLikeCover(t2, c, rows2)) return c;
   return -1;
 }
 function cardLayout(t2) {
   const cols = colCount(t2);
   const merged = vMergedCols(t2);
-  const rows = cardRows(t2);
+  const rows2 = cardRows(t2);
   const ok = (c) => !merged.has(c) && cardColOf(t2, c) !== 0;
   let cover = -1;
   for (let c = 0; c < cols && cover < 0; c++) if (ok(c) && cardColOf(t2, c) === 2) cover = c;
@@ -3564,7 +3675,7 @@ function cardLayout(t2) {
       auto++;
     }
   }
-  return { title, cover, fields, labels: cardLabels(t2), merged, rows };
+  return { title, cover, fields, labels: cardLabels(t2), merged, rows: rows2 };
 }
 function withCv(t2, edit) {
   const n = cloneTable(t2);
@@ -3598,11 +3709,11 @@ function setCardField(t2, c, show) {
 }
 function setCardCover(t2, c) {
   if (typeof c === "number" && (c < 0 || c >= colCount(t2))) return t2;
-  const rows = cardRows(t2);
+  const rows2 = cardRows(t2);
   const n = withCv(t2, (cv) => {
     for (let i = 0; i < cv.length; i++) {
       if (cv[i] === 2) cv[i] = null;
-      else if (c === "auto" && cv[i] === 1 && looksLikeCover(t2, i, rows)) cv[i] = null;
+      else if (c === "auto" && cv[i] === 1 && looksLikeCover(t2, i, rows2)) cv[i] = null;
     }
     if (typeof c === "number") cv[c] = 2;
   });
@@ -3744,28 +3855,42 @@ function presetFromColumn(t2, c) {
 }
 
 // src/core/image-viewer.ts
+function turnedSize(w, h, turns) {
+  return turns % 2 ? { iw: h, ih: w } : { iw: w, ih: h };
+}
 var FILL = 0.92;
 var LONG_RATIO = 2.5;
 var READABLE = 480;
 var OPEN_GUARD = 400;
+var FOOT_GAP = 8;
+function rows(s) {
+  const edge = s.vh * (1 - FILL) / 2;
+  const bottom = s.vh - Math.max(edge, s.foot ?? 0);
+  return { top: edge, bottom, room: bottom - edge };
+}
 function fitScale(s) {
-  return Math.min(1, s.vw * FILL / s.iw, s.vh * FILL / s.ih);
+  return Math.min(1, s.vw * FILL / s.iw, rows(s).room / s.ih);
+}
+function fitView(s) {
+  return clampView({ x: 0, y: 0, k: fitScale(s) }, s);
+}
+function overflow(v, s) {
+  return { x: s.iw * v.k > s.vw * FILL + 1, y: s.ih * v.k > rows(s).room + 1 };
 }
 function clampView(v, s) {
-  const axis = (pos, size, win) => {
-    const edge = win * (1 - FILL) / 2;
-    return size <= win * FILL ? (win - size) / 2 : Math.min(edge, Math.max(win - edge - size, pos));
-  };
-  return { k: v.k, x: axis(v.x, s.iw * v.k, s.vw), y: axis(v.y, s.ih * v.k, s.vh) };
+  const axis = (pos, size, win, from, to) => size <= to - from ? Math.min((win - size) / 2, to - size) : Math.min(from, Math.max(to - size, pos));
+  const edge = s.vw * (1 - FILL) / 2;
+  const { top, bottom } = rows(s);
+  return { k: v.k, x: axis(v.x, s.iw * v.k, s.vw, edge, s.vw - edge), y: axis(v.y, s.ih * v.k, s.vh, top, bottom) };
 }
 function initialView(s) {
   const fit = fitScale(s);
   const tall = s.ih >= s.iw;
   const short = tall ? s.iw : s.ih;
   const long = tall ? s.ih : s.iw;
-  const room = (tall ? s.vw : s.vh) * FILL;
+  const room = tall ? s.vw * FILL : rows(s).room;
   const readable = Math.min(short, READABLE, room);
-  if (long / short < LONG_RATIO || short * fit >= readable * 0.6) return clampView({ x: 0, y: 0, k: fit }, s);
+  if (long / short < LONG_RATIO || short * fit >= readable * 0.6) return fitView(s);
   return clampView({ x: s.vw, y: s.vh, k: Math.min(1, room / short) }, s);
 }
 function zoomView(v, s, factor, px, py) {
@@ -3793,9 +3918,18 @@ function swipeDir(dx, dy) {
   if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return 0;
   return dx < 0 ? 1 : -1;
 }
-function openImageViewer(img, cls, closeLabel, onClose, gallery) {
+var SVG = "http://www.w3.org/2000/svg";
+function rotateIcon(doc) {
+  const svg = doc.createElementNS(SVG, "svg");
+  for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", width: "20", height: "20", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" })) svg.setAttribute(k, v);
+  for (const d of ["M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8", "M21 3v5h-5"]) svg.appendChild(doc.createElementNS(SVG, "path")).setAttribute("d", d);
+  return svg;
+}
+function openImageViewer(img, cls, labels, onClose, gallery) {
   const doc = img.ownerDocument;
   const win = doc.defaultView;
+  const focused = doc.activeElement;
+  if (doc.body.classList.contains("is-mobile") && focused?.matches("input, textarea, [contenteditable='true']")) focused.blur();
   const box = doc.body.appendChild(doc.createElement("div"));
   box.className = cls;
   box.dataset.ignoreSwipe = "true";
@@ -3806,7 +3940,12 @@ function openImageViewer(img, cls, closeLabel, onClose, gallery) {
   x.type = "button";
   x.className = `${cls}-close`;
   x.textContent = "\xD7";
-  x.setAttribute("aria-label", closeLabel);
+  x.setAttribute("aria-label", labels.close);
+  const turn = box.appendChild(doc.createElement("button"));
+  turn.type = "button";
+  turn.className = `${cls}-rotate`;
+  turn.appendChild(rotateIcon(doc));
+  turn.setAttribute("aria-label", labels.rotate);
   const items = gallery && gallery.items.length > 1 ? gallery.items : null;
   let index = items ? Math.min(items.length - 1, Math.max(0, gallery.index)) : 0;
   const navBtn = (dir) => {
@@ -3820,8 +3959,9 @@ function openImageViewer(img, cls, closeLabel, onClose, gallery) {
   const next = items ? navBtn(1) : null;
   const count = items ? box.appendChild(doc.createElement("div")) : null;
   if (count) count.className = `${cls}-count`;
-  const isButton = (t2) => [x, prev, next].some((b) => b && b.contains(t2));
+  const isButton = (t2) => [x, turn, prev, next].some((b) => b && b.contains(t2));
   let view = null;
+  let turns = 0;
   let closed = false;
   const opened = win.performance.now();
   const points = /* @__PURE__ */ new Map();
@@ -3829,17 +3969,35 @@ function openImageViewer(img, cls, closeLabel, onClose, gallery) {
   let start = { x: 0, y: 0 };
   let multi = false;
   let lastTap = { t: -Infinity, x: 0, y: 0 };
-  const size = () => ({ iw: big.naturalWidth, ih: big.naturalHeight, vw: box.clientWidth || win.innerWidth, vh: box.clientHeight || win.innerHeight });
+  const foot = (vh) => prev && prev.offsetTop >= vh / 2 ? vh - prev.offsetTop + FOOT_GAP : 0;
+  const size = () => {
+    const vh = box.clientHeight || win.innerHeight;
+    return { ...turnedSize(big.naturalWidth, big.naturalHeight, turns), vw: box.clientWidth || win.innerWidth, vh, foot: foot(vh) };
+  };
   const show = (v) => {
     view = v;
     const s = size();
-    for (const [name, n] of [["--iv-x", v.x], ["--iv-y", v.y], ["--iv-w", s.iw * v.k], ["--iv-h", s.ih * v.k]]) box.style.setProperty(name, `${n}px`);
-    box.classList.toggle("is-pannable", s.iw * v.k > s.vw * FILL + 1 || s.ih * v.k > s.vh * FILL + 1);
+    const w = big.naturalWidth * v.k;
+    const h = big.naturalHeight * v.k;
+    const x0 = v.x + (s.iw * v.k - w) / 2;
+    const y0 = v.y + (s.ih * v.k - h) / 2;
+    for (const [name, n] of [["--iv-x", x0], ["--iv-y", y0], ["--iv-w", w], ["--iv-h", h]]) box.style.setProperty(name, `${n}px`);
+    const over = overflow(v, s);
+    box.classList.toggle("is-pannable", over.x || over.y);
   };
   const ready = () => {
     if (closed || view || !big.naturalWidth || !big.naturalHeight) return;
     box.classList.add("is-ready");
-    show(initialView(size()));
+    show(turns ? fitView(size()) : initialView(size()));
+  };
+  const setTurns = (n) => {
+    turns = n % 4;
+    box.style.setProperty("--iv-r", `${turns * 90}deg`);
+    box.classList.toggle("is-turned", turns % 2 === 1);
+  };
+  const rotate = () => {
+    setTurns(turns + 1);
+    if (view) show(fitView(size()));
   };
   const close = () => {
     if (closed) return;
@@ -3855,6 +4013,7 @@ function openImageViewer(img, cls, closeLabel, onClose, gallery) {
     if (i === index) return;
     index = i;
     view = null;
+    setTurns(0);
     box.classList.remove("is-ready", "is-pannable", "is-dragging");
     big.alt = items[i].alt;
     big.src = items[i].src;
@@ -3897,7 +4056,10 @@ function openImageViewer(img, cls, closeLabel, onClose, gallery) {
   box.addEventListener("pointerdown", (ev) => {
     ev.stopPropagation();
     if (ev.button !== 0) return;
-    if (isButton(ev.target)) return;
+    if (isButton(ev.target)) {
+      moved = true;
+      return;
+    }
     if (ev.isPrimary) {
       points.clear();
       moved = false;
@@ -3951,8 +4113,7 @@ function openImageViewer(img, cls, closeLabel, onClose, gallery) {
     const had = points.has(ev.pointerId);
     up(ev);
     if (!items || !had || points.size || multi || !moved || !view) return;
-    const s = size();
-    if (s.iw * view.k > s.vw * FILL + 1) return;
+    if (overflow(view, size()).x) return;
     const dir = swipeDir(ev.clientX - start.x, ev.clientY - start.y);
     if (dir) go(dir);
   });
@@ -3966,6 +4127,10 @@ function openImageViewer(img, cls, closeLabel, onClose, gallery) {
     if (now - opened < OPEN_GUARD) return;
     if (x.contains(ev.target)) {
       close();
+      return;
+    }
+    if (turn.contains(ev.target)) {
+      rotate();
       return;
     }
     if (prev?.contains(ev.target) || next?.contains(ev.target)) {
@@ -4111,7 +4276,7 @@ function toTSV(grid) {
 }
 function fromTSV(text) {
   const s = text.replace(/\r\n?/g, "\n");
-  const rows = [];
+  const rows2 = [];
   let row = [];
   let cell = "";
   let i = 0;
@@ -4149,7 +4314,7 @@ function fromTSV(text) {
     }
     if (ch === "\n") {
       row.push(cell);
-      rows.push(row);
+      rows2.push(row);
       row = [];
       cell = "";
       atStart = true;
@@ -4161,17 +4326,17 @@ function fromTSV(text) {
     i++;
   }
   row.push(cell);
-  rows.push(row);
-  while (rows.length > 1 && rows[rows.length - 1].every((c) => c === "")) rows.pop();
-  return rows;
+  rows2.push(row);
+  while (rows2.length > 1 && rows2[rows2.length - 1].every((c) => c === "")) rows2.pop();
+  return rows2;
 }
 var esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 function toHTML(grid, headerRow) {
-  const rows = grid.map((row, i) => {
+  const rows2 = grid.map((row, i) => {
     const tag = headerRow && i === 0 ? "th" : "td";
     return `<tr>${row.map((c) => `<${tag}>${esc(c).replace(/\n/g, "<br>")}</${tag}>`).join("")}</tr>`;
   });
-  return `<table>${rows.join("")}</table>`;
+  return `<table>${rows2.join("")}</table>`;
 }
 var SOURCE_ATTR = "data-ggt-src";
 function sourceAttr(lines) {
@@ -5377,7 +5542,8 @@ function lineIndexAt(v, lines, rev, extend = false) {
   for (let i = 0; i < n; i++) if (w < L3[i].b) return i;
   if (!extend) return n - 1;
   const last = L3[n - 1];
-  return n - 1 + Math.ceil((w - last.b) / Math.max(20, last.b - last.a));
+  const sized = [...L3].reverse().find((l) => l.b - l.a > 0) ?? last;
+  return n - 1 + Math.ceil((w - last.b) / Math.max(20, sized.b - sized.a));
 }
 var INSERT_ROWS_MAX = 200;
 var INSERT_COLS_MAX = 50;
@@ -5591,6 +5757,8 @@ var TableEditor = class _TableEditor {
     this.anchor = null;
     /** 选区是点行 / 列手柄选的整行 / 整列：不因为碰到合并格往外扩 */
     this.lineSel = false;
+    /** 整张表被当成一块选中（从表格下一行行首按 Backspace）：再按 Backspace / Delete 删掉整张表 */
+    this.deleteArmed = false;
     /** 折着的表在这张编辑器里临时展开了（阅读视图点「展开」、搜索跳到藏着的行），不改文件 */
     this.localUnfold = false;
     this.editing = false;
@@ -5616,6 +5784,10 @@ var TableEditor = class _TableEditor {
     this.fxNoticeAt = 0;
     /** 编辑时的补全列表（[[ 链接、# 标签） */
     this.suggest = null;
+    /** 刚从补全列表里选中、填进编辑框的整段文字：文字没再变之前不重新弹列表（见 updateSuggest） */
+    this.suggestDone = null;
+    /** 鼠标、手指正按在状态选项上（松开才选中）：这期间不重画列表，不然按着的那一项没了，这次点击就丢了 */
+    this.suggestPress = false;
     /** 日期列编辑时的日历：view 是正在看的月份，picked 是格子里现在的日期 */
     this.cal = null;
     /** 这次编辑里打过字（日期列「自动识别日期写法」只换打过字的格子） */
@@ -5626,6 +5798,7 @@ var TableEditor = class _TableEditor {
     this.menuAt = { x: 0, y: 0 };
     /** 关掉浮层前要做的事（编辑选项面板：提交没提交的改名）；换浮层时清掉 */
     this.popoverFlush = null;
+    /** 正在拖的列宽。pair：撑满时和右边相邻的这一列互相让宽度（-1 是不成对），frozen 是按下时各列的宽度 */
     this.resize = null;
     this.destroyed = false;
     /** 横向滚动条占的高度（覆盖式滚动条是 0） */
@@ -5652,6 +5825,7 @@ var TableEditor = class _TableEditor {
     /** 表头吸顶用滚动驱动动画（否则每次滚动后用 JS 挪，旧环境、被缩放的脑图画布里走这条） */
     this.scrollDriven = false;
     this.stickKey = "";
+    this.stickyPad = null;
     /**
      * 表头往下挪 y 像素（0 是不挪）。挪每个格子，不挪整个 thead：iOS（WebKit）给 thead 加 transform 时
      * 文字跟着挪、格子底色留在原地，表头变透明压在正文上（#15）
@@ -5662,6 +5836,11 @@ var TableEditor = class _TableEditor {
     this.decrypting = false;
     /** 十字高亮：悬停模式下鼠标所在的格子，否则（或鼠标不在表格上）选中的格子 */
     this.crossAt = null;
+    /** 第一帧的 update 跑过以后才读位置摆浮层（见 markSel） */
+    this.laidOut = false;
+    this.rangeAny = false;
+    /** 隐藏的列（按表格对象记一份，表没换就不重算） */
+    this.hidCache = null;
     // ---------- 格式栏 ----------
     this.formatBar = null;
     this.formatBarKey = "";
@@ -5871,6 +6050,34 @@ var TableEditor = class _TableEditor {
   select(r, c) {
     this.revealRow(r);
     this.setSel({ r, c }, true);
+  }
+  /**
+   * 选中整张表。armed：当成一块选中（标红），再按 Backspace / Delete 就删表，和 Notion 删块一样。
+   * 不能删表、只读、卡片视图时不选，返回 false
+   */
+  selectWhole(armed) {
+    if (this.host.readonly || this.cardMode() || this.shown) return false;
+    const tb = this.table;
+    const rows2 = this.shownRows();
+    const cols = colCount(tb);
+    if (!rows2 || !cols) return false;
+    const vis = visibleCols(tb);
+    const c0 = vis[0] ?? 0;
+    this.setSel({ r: 0, c: c0 }, true);
+    this.anchor = { r: 0, c: c0 };
+    this.sel = { r: rows2 - 1, c: vis[vis.length - 1] ?? cols - 1 };
+    this.lineSel = true;
+    this.deleteArmed = armed && !!this.host.onDeleteTable;
+    this.root.classList.toggle("is-delete-armed", this.deleteArmed);
+    this.markSel();
+    this.input.focus();
+    return true;
+  }
+  /** 选区是不是整张表（折着时是画出来的那几行） */
+  wholeSelected() {
+    const r = this.rangeRect();
+    const vis = visibleCols(this.table);
+    return !!r && r.r1 === 0 && r.c1 <= (vis[0] ?? 0) && r.r2 >= this.shownRows() - 1 && r.c2 >= (vis[vis.length - 1] ?? colCount(this.table) - 1);
   }
   /** 折着的表：在这一张编辑器里先展开（不改文件），要去的那一行藏着的时候用（搜索跳过来、宿主要选某一格） */
   revealRow(r) {
@@ -6155,18 +6362,19 @@ var TableEditor = class _TableEditor {
     if (this.editing) this.commit();
     const tb = this.table;
     const r = this.rangeRect() ?? { r1: p.r, c1: p.c, r2: p.r, c2: p.c };
-    const rows = r.r2 - r.r1 + 1;
-    const cols = r.c2 - r.c1 + 1;
+    const rows2 = r.r2 - r.r1 + 1;
+    const vcols = this.rangeVisCols(r);
+    const cols = Math.max(1, vcols.length);
     switch (id) {
       case "search-rows":
         this.openFilter();
         return true;
       case "insert-row-above":
-        if (r.r1 === 0) return false;
-        this.apply(insertRows(tb, r.r1, rows), { r: r.r1, c: p.c });
+        if (r.r1 < firstMovable(tb)) return false;
+        this.apply(insertRows(tb, r.r1, rows2), { r: r.r1, c: p.c });
         return true;
       case "insert-row-below":
-        this.apply(insertRows(tb, r.r2 + 1, rows), { r: r.r2 + 1, c: p.c });
+        this.apply(insertRows(tb, r.r2 + 1, rows2), { r: r.r2 + 1, c: p.c });
         return true;
       // 命令名里的左右是屏幕上的方向：从右到左的表格里左边是后面（#23）
       case "insert-col-left":
@@ -6175,20 +6383,20 @@ var TableEditor = class _TableEditor {
         else this.apply(insertCols(tb, r.c2 + 1, cols), { r: p.r, c: r.c2 + 1 });
         return true;
       case "duplicate-row":
-        if (p.r === 0) return false;
+        if (p.r < firstMovable(tb)) return false;
         this.apply(duplicateRow(tb, p.r), { r: p.r + 1, c: p.c });
         return true;
       case "duplicate-col":
         this.apply(duplicateCol(tb, p.c), { r: p.r, c: p.c + 1 });
         return true;
       case "delete-row": {
-        if (rows === 1 && r.r1 === 0) {
+        if (rows2 === 1 && r.r1 === 0) {
           const n2 = deleteRow(tb, 0);
           if (n2 === tb) return false;
           this.apply(n2, { r: 0, c: p.c });
           return true;
         }
-        if (r.r1 === 0 || rowCount(tb) - rows < 2) return false;
+        if (r.r1 < firstMovable(tb) || rowCount(tb) - rows2 < 2) return false;
         if (deleteRow(tb, r.r2) === tb) return false;
         let n = tb;
         for (let i = r.r2; i >= r.r1; i--) n = deleteRow(n, i);
@@ -6196,9 +6404,9 @@ var TableEditor = class _TableEditor {
         return true;
       }
       case "delete-col": {
-        if (colCount(tb) - cols < 1) return false;
+        if (visibleCols(tb).length - vcols.length < 1) return false;
         let n = tb;
-        for (let i = r.c2; i >= r.c1; i--) n = deleteCol(n, i);
+        for (const i of vcols.slice().reverse()) n = deleteCol(n, i);
         this.apply(n, { r: p.r, c: Math.min(r.c1, colCount(n) - 1) });
         return true;
       }
@@ -6223,13 +6431,13 @@ var TableEditor = class _TableEditor {
       case "align-right": {
         const a = id.slice(6);
         let n = tb;
-        for (let c = r.c1; c <= r.c2; c++) n = setAlign(n, c, a);
+        for (const c of vcols) n = setAlign(n, c, a);
         this.applyKeepRange(n);
         return true;
       }
       case "select-row":
-        this.anchor = { r: p.r, c: 0 };
-        this.sel = { r: p.r, c: colCount(tb) - 1 };
+        this.anchor = { r: p.r, c: visibleCols(tb)[0] ?? 0 };
+        this.sel = { r: p.r, c: visibleCols(tb).pop() ?? colCount(tb) - 1 };
         this.lineSel = true;
         this.markSel();
         return true;
@@ -6303,20 +6511,30 @@ var TableEditor = class _TableEditor {
       const sc = this.scroller;
       this.syncDir();
       const offset = this.leftOffset(sc);
-      this.root.classList.toggle("can-left", offset > 1);
-      this.root.classList.toggle("can-right", offset + sc.clientWidth < sc.scrollWidth - 1);
+      const canLeft = offset > 1;
+      const canRight = offset + sc.clientWidth < sc.scrollWidth - 1;
       const bar = Math.max(0, sc.offsetHeight - sc.clientHeight);
+      const stick = this.measureStick();
+      this.placeHBar();
+      const early = stick.kind === "js" && stick.shift !== this.headShift;
+      if (early) this.applyStick(stick);
+      if (!this.laidOut) {
+        this.laidOut = true;
+        this.placeSelOverlays();
+      } else {
+        this.placeHandles();
+        if (this.resizeBar.classList.contains("is-touch")) this.placeTouchResize();
+        if (this.rowResizeBar.classList.contains("is-touch")) this.placeTouchRowResize();
+      }
+      this.placeImgHandle();
+      if (this.root.classList.contains("is-freeze") && this.crossBands.some((b) => b.classList.contains("is-shown"))) this.markCross();
+      this.root.classList.toggle("can-left", canLeft);
+      this.root.classList.toggle("can-right", canRight);
+      if (!early) this.applyStick(stick);
       if (bar !== this.scrollbarH) {
         this.scrollbarH = bar;
         this.root.style.setProperty("--ggt-sb", `${bar}px`);
       }
-      this.stickHeader();
-      this.placeHBar();
-      this.placeHandles();
-      if (this.resizeBar.classList.contains("is-touch")) this.placeTouchResize();
-      if (this.rowResizeBar.classList.contains("is-touch")) this.placeTouchRowResize();
-      this.placeImgHandle();
-      if (this.root.classList.contains("is-freeze") && this.crossBands.some((b) => b.classList.contains("is-shown"))) this.markCross();
     };
     const onScroll = () => win.requestAnimationFrame(update);
     const onScrollEv = () => {
@@ -6355,9 +6573,7 @@ var TableEditor = class _TableEditor {
       update();
     });
     let parentW = -1;
-    const onParent = () => {
-      const p = this.root.parentElement;
-      const w = p ? p.clientWidth : 0;
+    const onParent = (w) => {
       if (w === parentW) return;
       parentW = w;
       if (!this.resize) this.fitCols();
@@ -6368,7 +6584,10 @@ var TableEditor = class _TableEditor {
     const tro = new win.ResizeObserver(() => this.placeFrozen());
     tro.observe(this.tableEl);
     this.cleanups.push(() => tro.disconnect());
-    const pro = new win.ResizeObserver(() => win.requestAnimationFrame(onParent));
+    const pro = new win.ResizeObserver((entries) => {
+      const w = entries[entries.length - 1]?.contentRect.width ?? 0;
+      win.requestAnimationFrame(() => onParent(w));
+    });
     if (this.root.parentElement) pro.observe(this.root.parentElement);
     this.cleanups.push(() => pro.disconnect());
     this.cleanups.push(() => ro2.disconnect());
@@ -6442,34 +6661,61 @@ var TableEditor = class _TableEditor {
     return k > 0 && Number.isFinite(k) ? k : 1;
   }
   stickHeader() {
+    this.applyStick(this.measureStick());
+  }
+  /**
+   * 表头吸顶要的位置，只读不改（update 里先量完再统一改，免得大表格反复重排）。
+   * 还没找到外面的滚动区（刚建好）时什么都不用量：表头不挪
+   */
+  measureStick() {
     const head = this.tableEl.tHead;
-    if (!head) return;
+    if (!head) return { kind: "none" };
     const outer = this.outer;
+    if (!outer) return { kind: "js", shift: 0, stuck: false };
+    const top = outer.getBoundingClientRect().top;
+    const t2 = this.tableEl.getBoundingClientRect();
+    const h = head.getBoundingClientRect().height;
     let offset = 0;
-    if (outer) {
-      const top = outer.getBoundingClientRect().top;
-      const t2 = this.tableEl.getBoundingClientRect();
-      const h = head.getBoundingClientRect().height;
-      if (t2.top < top && t2.bottom - h > top) offset = Math.min(top - t2.top, t2.height - h * 2);
-    }
+    if (t2.top < top && t2.bottom - h > top) offset = Math.min(top - t2.top, t2.height - h * 2);
     const stuck = offset > 0;
-    this.root.classList.toggle("is-stuck", stuck);
-    const native = !!outer && Math.abs(this.scale() - 1) < 0.01 && this.canStickNatively(outer);
-    this.root.classList.toggle("is-native-stick", native);
-    if (native && outer) {
-      this.root.classList.remove("is-sd");
+    const k = this.scale();
+    const unscaled = Math.abs(k - 1) < 0.01;
+    if (unscaled && this.canStickNatively(outer)) {
       const pad2 = parseFloat((outer.ownerDocument.defaultView ?? window).getComputedStyle(outer).paddingTop) || 0;
-      this.root.style.setProperty("--ggt-sticky-top", `${-pad2}px`);
+      return { kind: "native", stuck, pad: pad2 };
+    }
+    if (this.scrollDriven && unscaled) {
+      const len = Math.round(t2.height - head.offsetHeight * 2);
+      const a = Math.round(outer.scrollTop + t2.top - top - outer.clientTop);
+      const dpr = (this.root.ownerDocument.defaultView ?? window).devicePixelRatio || 1;
+      return { kind: "sd", stuck, len, a, dpr };
+    }
+    return { kind: "js", stuck, shift: stuck ? Math.round(offset / k) : 0 };
+  }
+  applyStick(s) {
+    const head = this.tableEl.tHead;
+    if (s.kind === "none" || !head) {
+      this.root.classList.remove("is-stuck", "is-native-stick", "is-sd");
+      return;
+    }
+    this.root.classList.toggle("is-stuck", s.stuck);
+    this.root.classList.toggle("is-native-stick", s.kind === "native");
+    if (s.kind === "native") {
+      this.root.classList.remove("is-sd");
+      if (s.pad !== this.stickyPad) {
+        this.stickyPad = s.pad;
+        this.root.style.setProperty("--ggt-sticky-top", `${-s.pad}px`);
+      }
       this.moveHead(head, 0);
       return;
     }
-    if (outer && this.scrollDriven && Math.abs(this.scale() - 1) < 0.01) {
-      this.stickRange(outer, head);
+    if (s.kind === "sd") {
+      this.stickRange(s.a, s.len, s.dpr);
       this.moveHead(head, 0);
       return;
     }
     this.root.classList.remove("is-sd");
-    this.moveHead(head, stuck ? Math.round(offset / this.scale()) : 0);
+    this.moveHead(head, s.shift);
   }
   moveHead(head, y) {
     if (y === this.headShift && !head.hasAttribute("style")) return;
@@ -6498,15 +6744,11 @@ var TableEditor = class _TableEditor {
    * 滚动驱动的吸顶：外面容器滚到「表格顶端碰到容器顶端」(a) 时表头开始跟着往下挪，挪到「表格只剩两行表头高」为止。
    * a 和长度不随滚动变，只在布局变了时更新；滚动过程中表头位置全由浏览器算
    */
-  stickRange(outer, head) {
-    const t2 = this.tableEl.getBoundingClientRect();
-    const len = Math.round(t2.height - head.offsetHeight * 2);
+  stickRange(a, len, dpr) {
     if (len <= 0) {
       this.root.classList.remove("is-sd");
       return;
     }
-    const a = Math.round(outer.scrollTop + t2.top - outer.getBoundingClientRect().top - outer.clientTop);
-    const dpr = (this.root.ownerDocument.defaultView ?? window).devicePixelRatio || 1;
     const key = `${a}|${len}|${dpr}`;
     if (key !== this.stickKey) {
       this.stickKey = key;
@@ -6569,10 +6811,12 @@ var TableEditor = class _TableEditor {
     const tb = this.table;
     const all = rowCount(tb);
     const folded = this.folded();
-    const rows = this.shownRows();
+    const rows2 = this.shownRows();
     const cols = colCount(tb);
-    if (this.sel) this.sel = this.canon({ r: Math.min(this.sel.r, rows - 1), c: Math.min(this.sel.c, cols - 1) });
-    if (this.anchor) this.anchor = { r: Math.min(this.anchor.r, rows - 1), c: Math.min(this.anchor.c, cols - 1) };
+    if (this.sel) this.sel = this.canon({ r: Math.min(this.sel.r, rows2 - 1), c: Math.min(this.sel.c, cols - 1) });
+    if (this.sel && !this.shownAt(this.sel.r, this.sel.c)) this.sel = this.canon({ r: this.sel.r, c: this.landCol(this.sel.r, this.sel.c) });
+    if (this.anchor && !this.shownAt(this.anchor.r, this.anchor.c)) this.anchor = null;
+    if (this.anchor) this.anchor = { r: Math.min(this.anchor.r, rows2 - 1), c: Math.min(this.anchor.c, cols - 1) };
     this.root.classList.toggle("is-folded", folded);
     this.root.classList.toggle("is-filtering", !!this.shown);
     const cards = this.cardMode();
@@ -6589,27 +6833,36 @@ var TableEditor = class _TableEditor {
     this.marked = [];
     this.crossed = [];
     const colgroup = this.tableEl.appendChild(doc.createElement("colgroup"));
-    const ws = Array.from({ length: cols }, (_, c) => widthOf(tb, c) ?? 0);
+    const hid = cards ? /* @__PURE__ */ new Set() : this.hiddenSet();
+    const ws = Array.from({ length: cols }, (_, c) => hid.has(c) ? 0 : widthOf(tb, c) ?? 0);
     const set = ws.filter((w) => w > 0);
     const avg = set.length ? set.reduce((a, b) => a + b, 0) / set.length : 0;
-    const total = ws.reduce((a, w) => a + (w || avg), 0);
+    const total = ws.reduce((a, w, c) => hid.has(c) ? a : a + (w || avg), 0);
     if (set.length) this.tableEl.setCssProps({ "--ggt-total": `${Math.ceil(total)}px` });
     else this.tableEl.style.removeProperty("--ggt-total");
     for (let c = 0; c < cols; c++) {
       const col = colgroup.appendChild(doc.createElement("col"));
+      if (hid.has(c)) {
+        col.className = "ggt-hidden-col";
+        continue;
+      }
       const w = ws[c];
       if (w) col.style.width = `${w}px`;
       if (set.length) col.setCssProps({ "--ggt-pct": `${((w || avg) / total * 100).toFixed(3)}%` });
     }
-    const thead = this.tableEl.appendChild(doc.createElement("thead"));
+    this.root.classList.toggle("has-hidden-cols", hid.size > 0);
+    let firstVis = 0;
+    while (hid.has(firstVis)) firstVis++;
+    const head = headRows(tb);
+    this.root.classList.toggle("is-no-head", head === 0);
+    const thead = head > 0 ? this.tableEl.appendChild(doc.createElement("thead")) : null;
     this.headShift = 0;
     const tbody = this.tableEl.appendChild(doc.createElement("tbody"));
-    const head = headRows(tb);
     const frz = frozenCols(tb);
     const freeze = frz > 0;
     this.root.classList.toggle("is-freeze", freeze);
-    for (let r = 0; r < rows; r++) {
-      const tr = (r < head ? thead : tbody).appendChild(doc.createElement("tr"));
+    for (let r = 0; r < rows2; r++) {
+      const tr = (r < head && thead ? thead : tbody).appendChild(doc.createElement("tr"));
       if (this.shown && !this.shown.has(r)) tr.className = "ggt-filtered-out";
       const rh = rowHeightOf(tb, r);
       if (rh) {
@@ -6619,16 +6872,23 @@ var TableEditor = class _TableEditor {
       for (let c = 0; c < cols; c++) {
         const m = ms.find((x) => r >= x.r1 && r <= x.r2 && c >= x.c1 && c <= x.c2);
         if (m && (m.r1 !== r || m.c1 !== c)) continue;
+        let span = 1;
+        if (m) {
+          span = 0;
+          for (let j = m.c1; j <= m.c2; j++) if (!hid.has(j)) span++;
+          if (!span) continue;
+        } else if (hid.has(c)) continue;
         const cell = tr.appendChild(doc.createElement(r < head ? "th" : "td"));
         cell.className = "ggt-cell";
         if (m) {
-          cell.colSpan = m.c2 - m.c1 + 1;
-          cell.rowSpan = Math.min(m.r2, rows - 1) - m.r1 + 1;
+          cell.colSpan = span;
+          cell.rowSpan = Math.min(m.r2, rows2 - 1) - m.r1 + 1;
           cell.classList.add("is-merged");
           for (let i = m.r1; i <= m.r2; i++) for (let j = m.c1; j <= m.c2; j++) this.grid[i][j] = cell;
         } else this.grid[r][c] = cell;
         cell.dataset.r = String(r);
         cell.dataset.c = String(c);
+        if (firstVis > 0 && c <= firstVis) cell.classList.add("is-first-vis");
         const a = cellAlignOf(tb, r, c);
         if (a) cell.dataset.align = a;
         const va = vAlignOf(tb, c);
@@ -6664,7 +6924,7 @@ var TableEditor = class _TableEditor {
     if (folded && !cards) {
       const bar = tbody.createEl("tr").createEl("td");
       bar.className = "ggt-fold-bar";
-      bar.colSpan = cols;
+      bar.colSpan = cols - hid.size;
       const btn = bar.createEl("button");
       btn.type = "button";
       btn.className = "ggt-fold-btn";
@@ -6681,6 +6941,7 @@ var TableEditor = class _TableEditor {
     }
     if (cards) this.renderCards();
     else if (this.cardsEl.firstChild) this.cardsEl.replaceChildren();
+    if (hid.size && !cards) this.markHiddenCols(hid);
     this.fitCols();
     this.placeFrozen();
     this.markSel();
@@ -6693,6 +6954,65 @@ var TableEditor = class _TableEditor {
     this.hideImgHandle();
   }
   /**
+   * 隐藏的列留个记号：每段连着的隐藏列，在表头那一行它们原来所在的边线上画一个小标记，点一下把这几列显示出来。
+   * 标记放进边线右边那一格（后面没有看得见的列时放进左边那一格）的里面贴着边；那一格是横跨这条边线的合并格时，
+   * 往下找一行边线露出来的。只读时只显示、点了没反应（不写文件）
+   */
+  markHiddenCols(hid) {
+    const tb = this.table;
+    const cols = colCount(tb);
+    const vis = visibleCols(tb);
+    const visSet = new Set(vis);
+    const runs = [];
+    for (let c = 0; c < cols; c++) {
+      if (!hid.has(c)) continue;
+      const last = runs[runs.length - 1];
+      if (last && last[1] === c - 1) last[1] = c;
+      else runs.push([c, c]);
+    }
+    const span = (r, c) => {
+      const m = mergeAt(tb, r, c);
+      if (!m) return [c, c];
+      const v = vis.filter((x) => x >= m.c1 && x <= m.c2);
+      return [v[0], v[v.length - 1]];
+    };
+    for (const [a, b] of runs) {
+      const next = vis.find((x) => x > b);
+      const prev = vis.filter((x) => x < a).pop();
+      const col = next ?? prev;
+      if (col === void 0 || !visSet.has(col)) continue;
+      const atStart = next !== void 0;
+      let host = null;
+      for (let r = 0; r < this.grid.length && !host; r++) {
+        const el = this.grid[r]?.[col];
+        if (!el || el.parentElement?.classList.contains("ggt-filtered-out")) continue;
+        const [s0, s1] = span(r, col);
+        if (atStart ? s0 === col : s1 === col) host = el;
+      }
+      if (!host) continue;
+      const n = b - a + 1;
+      const label = t("showHiddenCols").replace("{n}", String(n));
+      const mark = host.createEl("button", { cls: `ggt-hidden-mark ${atStart ? "is-start" : "is-end"}` });
+      mark.type = "button";
+      mark.dataset.c1 = String(a);
+      mark.dataset.c2 = String(b);
+      mark.setAttribute("aria-label", label);
+      mark.title = this.host.readonly ? t("hiddenColsNote").replace("{n}", String(n)) : label;
+      mark.tabIndex = -1;
+      mark.addEventListener("pointerdown", (ev) => {
+        ev.stopPropagation();
+        ev.preventDefault();
+      });
+      mark.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (this.host.readonly) return;
+        const all = Array.from({ length: n }, (_, i) => a + i);
+        this.apply(setHidden(this.table, all, false), { r: this.sel?.r ?? Math.min(headRows(this.table), rowCount(this.table) - 1), c: a });
+      });
+    }
+  }
+  /**
    * 冻结了好几列：第二列起的格子要贴在前面几列的右边，离左边（从右到左时离右边）多远按列的实际位置量，写进 --ggt-fl。
    * 列宽变了（拖列宽、编辑时自动列宽变宽、按比例缩放）都要重新量
    */
@@ -6700,10 +7020,11 @@ var TableEditor = class _TableEditor {
     const fz = this.root.classList.contains("is-freeze") ? frozenCols(this.table) : 0;
     if (fz <= 1) return;
     const boxes = this.colBoxes();
-    const first = boxes[0];
-    if (!first || !first.width) return;
+    const first = boxes.slice(0, fz).find((b) => b.width > 0);
+    if (!first) return;
     const k = this.scale();
     const off = boxes.slice(0, fz).map((b) => Math.max(0, Math.round((this.rtl ? first.right - b.right : b.left - first.left) / k * 100) / 100));
+    for (let c = fz - 2; c >= 0; c--) if (!boxes[c].width) off[c] = off[c + 1];
     const seen = /* @__PURE__ */ new Set();
     for (const row of this.grid)
       for (let c = 0; c < fz; c++) {
@@ -6734,9 +7055,9 @@ var TableEditor = class _TableEditor {
   frozenWidth() {
     const fz = this.root.classList.contains("is-freeze") ? frozenCols(this.table) : 0;
     if (!fz) return 0;
-    const boxes = this.colBoxes();
-    const a = boxes[0];
-    const b = boxes[fz - 1];
+    const vis = this.colBoxes().slice(0, fz).filter((x) => x.width > 0);
+    const a = vis[0];
+    const b = vis[vis.length - 1];
     return a && b ? Math.max(a.right, b.right) - Math.min(a.left, b.left) : 0;
   }
   /** 状态列的数据格画成彩色标签，别的照常 */
@@ -7109,6 +7430,19 @@ var TableEditor = class _TableEditor {
     }
     return r;
   }
+  /** (r, c) 是不是画出来的那一格（合并格看它左上角那一行、看得见的第一列） */
+  isShownAnchor(r, c) {
+    const m = mergeAt(this.table, r, c);
+    if (!m) return true;
+    return m.r1 === r && (this.visSpan(m.c1, m.c2)?.[0] ?? m.c1) === c;
+  }
+  /** 这片里看得见的列 */
+  rangeVisCols(r) {
+    const hid = this.hiddenSet();
+    const out = [];
+    for (let c = r.c1; c <= r.c2; c++) if (!hid.has(c)) out.push(c);
+    return out;
+  }
   /** 选了不止一格（一整块合并的格子算一格） */
   isMulti() {
     const r = this.rangeRect();
@@ -7121,7 +7455,8 @@ var TableEditor = class _TableEditor {
     const r = this.rangeRect();
     if (!r) return [];
     const out = [];
-    for (let i = r.r1; i <= r.r2; i++) for (let j = r.c1; j <= r.c2; j++) out.push({ r: i, c: j });
+    const hid = this.hiddenSet();
+    for (let i = r.r1; i <= r.r2; i++) for (let j = r.c1; j <= r.c2; j++) if (!hid.has(j) || this.shownAt(i, j)) out.push({ r: i, c: j });
     return out;
   }
   /** 选区（或选中的一格）在滚动容器里的位置 */
@@ -7130,8 +7465,10 @@ var TableEditor = class _TableEditor {
     if (!r) return null;
     const top = this.lineBox(r.r1, true);
     const bottom = this.lineBox(r.r2, true);
-    const c1 = this.lineBox(r.c1, false);
-    const c2 = this.lineBox(r.c2, false);
+    const vs = this.visSpan(r.c1, r.c2);
+    if (!vs) return null;
+    const c1 = this.lineBox(vs[0], false);
+    const c2 = this.lineBox(vs[1], false);
     const left = { a: Math.min(c1.a, c2.a) };
     const right = { b: Math.max(c1.b, c2.b) };
     if (bottom.b > top.a && right.b > left.a) {
@@ -7188,8 +7525,9 @@ var TableEditor = class _TableEditor {
     const y = (v) => (v - base.top) / k + this.scroller.scrollTop;
     const top = y(this.lineBox(r1, true).a);
     const bottom = y(this.lineBox(r2, true).b);
-    const left = x(this.lineBox(c1, false).a);
-    const right = x(this.lineBox(c2, false).b);
+    const vs = this.visSpan(c1, c2) ?? [c1, c2];
+    const left = x(this.lineBox(vs[0], false).a);
+    const right = x(this.lineBox(vs[1], false).b);
     const tl = x(tb.left);
     const tr = x(tb.right);
     const tt = y(tb.top);
@@ -7262,6 +7600,13 @@ var TableEditor = class _TableEditor {
       }
       if (this.input.el.parentElement !== cell) cell.appendChild(this.input.el);
     } else this.input.detach();
+    this.rangeAny = any;
+    if (!this.laidOut) return;
+    this.placeSelOverlays();
+  }
+  /** markSel 的后半段：只读位置、摆选区框、填充柄、手柄这些浮层 */
+  placeSelOverlays() {
+    const any = this.rangeAny;
     const sb = any ? this.selBox() : null;
     this.rangeBox.classList.toggle("is-shown", !!sb);
     if (sb) this.rangeBox.setAttribute("style", `left:${sb.x}px;top:${sb.y}px;width:${sb.w}px;height:${sb.h}px`);
@@ -7282,6 +7627,10 @@ var TableEditor = class _TableEditor {
     if (this.shown) extend = false;
     if (this.shown && p && !this.shown.has(p.r)) return;
     this.lineSel = false;
+    if (this.deleteArmed) {
+      this.deleteArmed = false;
+      this.root.classList.remove("is-delete-armed");
+    }
     if (extend && this.sel && p) this.anchor = this.anchor ?? this.sel;
     else this.anchor = null;
     this.sel = p && this.canon(p);
@@ -7346,6 +7695,7 @@ var TableEditor = class _TableEditor {
     }
     this.editing = true;
     this.typed = false;
+    this.suggestDone = null;
     cell.classList.add("is-editing");
     this.fillHandle.classList.remove("is-shown");
     this.showMobileBar();
@@ -7491,48 +7841,87 @@ var TableEditor = class _TableEditor {
   /** 方向键、Tab、Enter 走格；extend 是 Shift+方向键扩大选区。从合并的格子出发时从它的边上走出去 */
   move(dr, dc, wrap = false, extend = false) {
     if (!this.sel) return;
-    const rows = this.shownRows();
+    const rows2 = this.shownRows();
     const cols = colCount(this.table);
+    const hid = this.hiddenSet();
+    const vis = visibleCols(this.table);
     const m = mergeAt(this.table, this.sel.r, this.sel.c);
     let { r, c } = this.sel;
     if (m) {
       if (dr > 0) r = m.r2;
       if (dc > 0) c = m.c2;
     }
+    const step = (from) => {
+      let x = from + dc;
+      while (dc && x >= 0 && x < cols && hid.has(x)) x += dc;
+      return x;
+    };
     if (extend && !this.shown) {
-      const nr = Math.max(0, Math.min(rows - 1, r + dr));
-      const nc = Math.max(0, Math.min(cols - 1, c + dc));
+      const nr = Math.max(0, Math.min(rows2 - 1, r + dr));
+      let nc = step(c);
+      if (nc < 0 || nc >= cols) nc = c;
       this.setSel({ r: nr, c: nc }, true, true);
       return;
     }
-    c += dc;
+    const c0 = c;
+    c = step(c);
     if (wrap && c >= cols) {
-      c = 0;
+      c = vis[0] ?? 0;
       r++;
     } else if (wrap && c < 0) {
-      c = cols - 1;
+      c = vis[vis.length - 1] ?? cols - 1;
       r--;
-    }
+    } else if (c < 0 || c >= cols) c = c0;
     r += dr;
     if (this.shown) {
-      const step = dr < 0 ? -1 : 1;
-      while (r >= 0 && r < rows && !this.shown.has(r)) r += step;
+      const step2 = dr < 0 ? -1 : 1;
+      while (r >= 0 && r < rows2 && !this.shown.has(r)) r += step2;
     }
     if (r < 0) {
       this.setSel(null, false);
       this.host.onLeave?.("above");
       return;
     }
-    if (r >= rows) {
+    if (r >= rows2) {
       if (wrap && !this.folded() && !this.shown) {
-        this.apply(insertRow(this.table, rows), { r: rows, c: 0 });
+        this.apply(insertRow(this.table, rows2), { r: rows2, c: vis[0] ?? 0 });
         return;
       }
       this.setSel(null, false);
       this.host.onLeave?.("below");
       return;
     }
-    this.setSel({ r, c: Math.max(0, Math.min(cols - 1, c)) }, true);
+    this.setSel({ r, c: this.landCol(r, Math.max(0, Math.min(cols - 1, c))) }, true);
+  }
+  /**
+   * 这一格画出来了没有：隐藏的列不画，除非它在横跨到看得见的列的合并格里（那块画在看得见的列上）
+   */
+  shownAt(r, c) {
+    const hid = this.hiddenSet();
+    if (!hid.has(c)) return true;
+    const m = mergeAt(this.table, r, c);
+    if (!m) return false;
+    for (let j = m.c1; j <= m.c2; j++) if (!hid.has(j)) return true;
+    return false;
+  }
+  /** 上下走到隐藏的列里（从横跨隐藏列的合并格往下走）：换成右边（没有就左边）最近的看得见的列 */
+  landCol(r, c) {
+    if (this.shownAt(r, c)) return c;
+    const vis = visibleCols(this.table);
+    return vis.find((x) => x > c) ?? vis.filter((x) => x < c).pop() ?? c;
+  }
+  hiddenSet() {
+    if (this.hidCache?.t !== this.table) this.hidCache = { t: this.table, set: new Set(hiddenCols(this.table)) };
+    return this.hidCache.set;
+  }
+  /** c1～c2 里看得见的第一列和最后一列（选区框、十字高亮按它们量位置）；都藏着是 null */
+  visSpan(c1, c2) {
+    const hid = this.hiddenSet();
+    let a = c1;
+    let b = c2;
+    while (a <= c2 && hid.has(a)) a++;
+    while (b >= c1 && hid.has(b)) b--;
+    return a <= b ? [a, b] : null;
   }
   // ---------- 事件 ----------
   on(el, type, fn, opts) {
@@ -7565,6 +7954,13 @@ var TableEditor = class _TableEditor {
         ev.preventDefault();
         ev.stopPropagation();
         void this.secretButton(btn.dataset.act ?? "", { r: Number(val.dataset.r), c: Number(val.dataset.c) });
+        return;
+      }
+      const img = target.closest(".ggt-card-val img");
+      if (img) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        this.openLightbox(img, [...el.querySelectorAll(".ggt-card-val img")]);
       }
     });
     this.on(el, "auxclick", (ev) => {
@@ -7745,6 +8141,19 @@ var TableEditor = class _TableEditor {
       }
       if (target.closest(".ggt-cell") && !this.editing) this.startEdit(true);
     });
+    let down = null;
+    this.on(this.tableEl, "pointerdown", (ev) => {
+      down = { x: ev.clientX, y: ev.clientY };
+    });
+    this.on(this.tableEl, "click", (ev) => {
+      if (!this.host.readonly || ev.button !== 0) return;
+      const target = ev.target;
+      const img = target.closest(".ggt-cell") ? target.closest(".ggt-content img") : null;
+      if (!img || img.closest("a") || down && Math.hypot(ev.clientX - down.x, ev.clientY - down.y) > 6) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      this.openLightbox(img);
+    });
     this.on(this.tableEl, "contextmenu", (ev) => {
       const target = ev.target;
       const cellEl = target.closest(".ggt-cell");
@@ -7799,8 +8208,8 @@ var TableEditor = class _TableEditor {
       ev.preventDefault();
       const r = Number(this.rowResizeBar.dataset.r);
       if (Number.isNaN(r)) return;
-      const rows = this.rowsWith(r);
-      this.applyKeepRange(setRowHeight(this.table, rows, null));
+      const rows2 = this.rowsWith(r);
+      this.applyKeepRange(setRowHeight(this.table, rows2, null));
     });
     this.on(this.imgHandle, "pointerdown", (ev) => this.startImgResize(ev));
     for (const type of ["mousedown", "click", "contextmenu"]) this.on(this.imgHandle, type, (ev) => ev.stopPropagation());
@@ -7877,7 +8286,9 @@ var TableEditor = class _TableEditor {
     this.on(this.resizeBar, "dblclick", (ev) => {
       ev.preventDefault();
       const c = Number(this.resizeBar.dataset.c);
-      if (!Number.isNaN(c) && !this.colLocked()) this.apply(setWidth(this.table, c, null));
+      if (Number.isNaN(c) || this.colLocked()) return;
+      if (this.fillMode()) this.apply(this.fillSetWidths([c], this.contentWidth(c)));
+      else this.apply(setWidth(this.table, c, null));
     });
     this.on(this.root, "pointermove", (ev) => {
       if (this.imgDragging) return;
@@ -8073,6 +8484,10 @@ var TableEditor = class _TableEditor {
       case "Backspace":
       case "Delete":
         stop();
+        if (this.sel && this.host.onDeleteTable && !this.host.readonly && (this.deleteArmed || this.wholeSelected() && this.table.cells.every((row) => row.every((v) => v.trim() === "")))) {
+          this.host.onDeleteTable();
+          return;
+        }
         if (this.sel) {
           const keep = this.anchor;
           this.apply(clearCells(this.table, this.rangeCells()), this.sel);
@@ -8550,7 +8965,11 @@ var TableEditor = class _TableEditor {
   updateSuggest() {
     if (!this.editing) return this.closeSuggest();
     const el = this.input;
-    if (el.composing) return;
+    if (el.composing || this.suggestPress) return;
+    if (this.suggestDone !== null) {
+      if (el.value === this.suggestDone) return this.closeSuggest();
+      this.suggestDone = null;
+    }
     {
       const v = el.value;
       const caret = el.selectionStart;
@@ -8627,15 +9046,36 @@ var TableEditor = class _TableEditor {
    */
   openSuggestList(kind, start, items, multi, heads) {
     const doc = this.root.ownerDocument;
-    const box = this.suggest?.el ?? doc.body.appendChild(doc.createElement("div"));
+    let box = this.suggest?.el;
+    if (!box) {
+      box = doc.body.appendChild(doc.createElement("div"));
+      box.addEventListener("mousedown", (e) => e.preventDefault());
+      box.addEventListener("pointerleave", () => this.markSuggest());
+    }
     box.className = "ggt-suggest";
     box.replaceChildren();
-    const first = multi ? -1 : 0;
+    const first = multi ? -1 : kind === "option" ? Math.max(0, items.indexOf(this.input.value.trim())) : 0;
     items.forEach((it, i) => {
       const row = box.appendChild(doc.createElement("div"));
       row.className = "ggt-suggest-item" + (i === first ? " is-active" : "");
       row.textContent = heads ? heads[i].name : kind === "tag" ? `#${it}` : it;
       if (heads) row.dataset.level = `H${heads[i].level}`;
+      row.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "touch" || !e.movementX && !e.movementY) return;
+        this.hoverSuggest(i);
+      });
+      if (kind === "option" && !multi) {
+        row.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          this.pressSuggest();
+        });
+        row.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          this.pickOption(it);
+        });
+        return;
+      }
       row.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         if (this.suggest) this.suggest.index = i;
@@ -8646,6 +9086,57 @@ var TableEditor = class _TableEditor {
     const r = (cell ?? this.input.el).getBoundingClientRect();
     box.setAttribute("style", `left:${Math.round(r.left)}px;top:${Math.round(r.bottom + 4)}px`);
     this.suggest = { kind, start, items, index: first, el: box, multi };
+    this.scrollSuggest();
+  }
+  /** 列表长了能滚动：选到哪儿滚到哪儿。只滚列表自己，scrollIntoView 会连页面一起滚 */
+  scrollSuggest() {
+    const sg = this.suggest;
+    const active = sg?.el.children[sg.index];
+    if (!sg || !active) return;
+    if (active.offsetTop < sg.el.scrollTop) sg.el.scrollTop = active.offsetTop;
+    else if (active.offsetTop + active.offsetHeight > sg.el.scrollTop + sg.el.clientHeight) sg.el.scrollTop = active.offsetTop + active.offsetHeight - sg.el.clientHeight;
+  }
+  /** 高亮选中的那一项；hover 是鼠标指着、但 Enter 不会选它的那一项（多选列还没用方向键挑时），样式不一样 */
+  markSuggest(hover = -1) {
+    const sg = this.suggest;
+    if (!sg) return;
+    Array.from(sg.el.children).forEach((c, i) => {
+      c.classList.toggle("is-active", i === sg.index);
+      c.classList.toggle("is-hover", i === hover && i !== sg.index);
+    });
+  }
+  /**
+   * 鼠标挪到一项上：和方向键共用一个高亮，Enter 选的总是高亮的那一项。
+   * 多选列还没用方向键挑时只标出来，不算选中：Enter 照常完成编辑
+   */
+  hoverSuggest(i) {
+    const sg = this.suggest;
+    if (!sg) return;
+    if (sg.index >= 0) sg.index = i;
+    this.markSuggest(i);
+  }
+  /** 按在状态选项上，到松开（click 之后）或手指滚动列表为止 */
+  pressSuggest() {
+    const win = this.root.ownerDocument.defaultView ?? window;
+    this.suggestPress = true;
+    const end = () => {
+      win.removeEventListener("pointerup", end, true);
+      win.removeEventListener("pointercancel", end, true);
+      win.setTimeout(() => this.suggestPress = false, 0);
+    };
+    win.addEventListener("pointerup", end, true);
+    win.addEventListener("pointercancel", end, true);
+    if (this.input.composing) {
+      this.root.ownerDocument.activeElement?.blur();
+      this.input.focus();
+    }
+  }
+  /** 状态列用鼠标、手指点了一个选项：填进去、保存并退出编辑，还选着这一格（和日期列点日历一样） */
+  pickOption(value) {
+    if (!this.editing || !this.sel) return;
+    this.input.reset(value);
+    this.commit();
+    this.input.focus();
   }
   /** 补全列表开着时的按键：上下选、Enter / Tab 确认、Esc 关掉。处理了返回 true */
   onSuggestKey(ev) {
@@ -8653,12 +9144,8 @@ var TableEditor = class _TableEditor {
     if (!sg) return false;
     if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
       sg.index = sg.index < 0 && ev.key === "ArrowUp" ? sg.items.length - 1 : (sg.index + (ev.key === "ArrowDown" ? 1 : -1) + sg.items.length) % sg.items.length;
-      Array.from(sg.el.children).forEach((c, i) => c.classList.toggle("is-active", i === sg.index));
-      const active = sg.el.children[sg.index];
-      if (active) {
-        if (active.offsetTop < sg.el.scrollTop) sg.el.scrollTop = active.offsetTop;
-        else if (active.offsetTop + active.offsetHeight > sg.el.scrollTop + sg.el.clientHeight) sg.el.scrollTop = active.offsetTop + active.offsetHeight - sg.el.clientHeight;
-      }
+      this.markSuggest();
+      this.scrollSuggest();
       return true;
     }
     if (ev.key === "Enter" || ev.key === "Tab") {
@@ -8696,6 +9183,7 @@ var TableEditor = class _TableEditor {
     if (sg.kind === "option") {
       el.value = pick;
       el.setSelectionRange(pick.length, pick.length);
+      this.suggestDone = el.value;
       this.closeSuggest();
       this.autosize();
       return;
@@ -8707,6 +9195,7 @@ var TableEditor = class _TableEditor {
     el.value = v.slice(0, sg.start) + insert + rest;
     const pos = sg.start + insert.length;
     el.setSelectionRange(pos, pos);
+    this.suggestDone = el.value;
     this.closeSuggest();
     this.autosize();
   }
@@ -8840,13 +9329,13 @@ var TableEditor = class _TableEditor {
     }
     this.root.classList.add("is-filling");
     const state = { plan: null, copy: ev.altKey };
-    const rows = Array.from({ length: rowCount(this.table) }, (_, r) => this.lineBox(r, true));
-    const cols = Array.from({ length: colCount(this.table) }, (_, c) => this.lineBox(c, false));
+    const rows2 = Array.from({ length: rowCount(this.table) }, (_, r) => this.lineBox(r, true));
+    const cols = this.colLines();
     const indexAt = (v, lines) => lineIndexAt(v, lines, lines === cols && this.rtl, true);
     const move = (e) => {
       state.copy = e.altKey;
       this.root.classList.toggle("is-fill-copy", e.altKey);
-      const r = indexAt(e.clientY, rows);
+      const r = indexAt(e.clientY, rows2);
       const c = indexAt(e.clientX, cols);
       const down = r - src.r2;
       const up2 = src.r1 - r;
@@ -8854,7 +9343,7 @@ var TableEditor = class _TableEditor {
       const left = src.c1 - c;
       const best = Math.max(down, up2, right, left);
       state.plan = best <= 0 ? null : best === down ? { dir: "down", count: down } : best === right ? { dir: "right", count: right } : best === up2 ? { dir: "up", count: up2 } : { dir: "left", count: left };
-      this.showFillPreview(src, state.plan, rows, cols);
+      this.showFillPreview(src, state.plan, rows2, cols);
     };
     const up = (e) => {
       if (e && e.type === "pointerup") state.copy = e.altKey;
@@ -8865,7 +9354,8 @@ var TableEditor = class _TableEditor {
       this.fillPreview.classList.remove("is-shown");
       const p = state.plan;
       if (!p) return;
-      const { table, filled } = fillRange(this.table, src, p.dir, p.count, state.copy);
+      const { table: filledTable, filled } = fillRange(this.table, src, p.dir, p.count, state.copy);
+      const table = this.keepHiddenCells(this.table, filledTable, filled);
       if (table === this.table) return;
       this.apply(table, { r: filled.r2, c: filled.c2 });
       this.anchor = { r: filled.r1, c: filled.c1 };
@@ -8878,6 +9368,24 @@ var TableEditor = class _TableEditor {
     handle.addEventListener("pointermove", move);
     handle.addEventListener("pointerup", up);
     handle.addEventListener("pointercancel", cancel);
+  }
+  /**
+   * 填充跨过隐藏的列：隐藏列里看不见的格子不改（原来的行留原来的字，新加的行空着）。
+   * 横跨到看得见的列的合并格照常填
+   */
+  keepHiddenCells(prev, next, area) {
+    const hid = this.hiddenSet();
+    if (!hid.size || next === prev) return next;
+    const old = rowCount(prev) - (hasTotal(prev) ? 1 : 0);
+    let out = next;
+    for (let c = area.c1; c <= area.c2; c++) {
+      if (!hid.has(c) || c >= colCount(prev)) continue;
+      for (let r = area.r1; r <= area.r2; r++) {
+        if (mergeAt(next, r, c) && this.shownAt(r, c)) continue;
+        out = setCell(out, r, c, r < old ? prev.cells[r]?.[c] ?? "" : "");
+      }
+    }
+    return out;
   }
   /** 手指按住选区右下角的圆点拖：从选区左上角扩到手指下的格子，松手出菜单（合并在最上面） */
   rangeDrag(ev) {
@@ -8893,12 +9401,12 @@ var TableEditor = class _TableEditor {
     }
     this.touched = true;
     const start = { r: src.r1, c: src.c1 };
-    const rows = Array.from({ length: rowCount(this.table) }, (_, r) => this.lineBox(r, true));
-    const cols = Array.from({ length: colCount(this.table) }, (_, c) => this.lineBox(c, false));
+    const rows2 = Array.from({ length: rowCount(this.table) }, (_, r) => this.lineBox(r, true));
+    const cols = this.colLines();
     const indexAt = (v, lines) => lineIndexAt(v, lines, lines === cols && this.rtl);
     let last = "";
     const move = (e) => {
-      const to = { r: Math.max(start.r, indexAt(e.clientY, rows)), c: Math.max(start.c, indexAt(e.clientX, cols)) };
+      const to = { r: Math.max(start.r, indexAt(e.clientY, rows2)), c: Math.max(start.c, this.visColAt(indexAt(e.clientX, cols))) };
       const key = `${to.r},${to.c}`;
       if (key === last) return;
       last = key;
@@ -8928,6 +9436,29 @@ var TableEditor = class _TableEditor {
     const bottom = Math.max(this.lineBox(r.r2, true).b, f ? f.bottom + 12 : 0);
     return { top: a.top, bottom };
   }
+  /**
+   * 每列在屏幕上的起止（按位置找第几列用）。隐藏的列缩成前一列末尾的一条线（前面没有就是后一列开头），
+   * 按位置找不会落到它上面（表格左边外面除外，见 visColAt）
+   */
+  colLines() {
+    const hid = this.hiddenSet();
+    const out = Array.from({ length: colCount(this.table) }, (_, c) => hid.has(c) ? null : this.lineBox(c, false));
+    let prev = null;
+    for (let c = 0; c < out.length; c++) {
+      const b = out[c];
+      if (b) prev = b;
+      else if (prev) out[c] = this.rtl ? { a: prev.a, b: prev.a } : { a: prev.b, b: prev.b };
+    }
+    const next = out.find((b) => b);
+    const lines = out.map((b) => b ?? (next ? this.rtl ? { a: next.b, b: next.b } : { a: next.a, b: next.a } : { a: 0, b: 0 }));
+    return lines;
+  }
+  /** 按位置找到的列是隐藏的（只会在表格左边外面）：换成最近的看得见的列 */
+  visColAt(c) {
+    if (!this.hiddenSet().has(c)) return c;
+    const vis = visibleCols(this.table);
+    return vis.find((x) => x > c) ?? vis.filter((x) => x < c).pop() ?? c;
+  }
   /** 第 i 行（或列）在屏幕上的起止 */
   lineBox(i, row) {
     if (row) {
@@ -8938,7 +9469,7 @@ var TableEditor = class _TableEditor {
     const b = this.colBox(i);
     return { a: b.left, b: b.right };
   }
-  showFillPreview(src, plan, rows, cols) {
+  showFillPreview(src, plan, rows2, cols) {
     const pv = this.fillPreview;
     if (!plan) {
       pv.classList.remove("is-shown");
@@ -8956,8 +9487,8 @@ var TableEditor = class _TableEditor {
     const r2 = plan.dir === "down" ? src.r2 + plan.count : plan.dir === "up" ? src.r1 - 1 : src.r2;
     const c1 = plan.dir === "left" ? src.c1 - plan.count : plan.dir === "right" ? src.c2 + 1 : src.c1;
     const c2 = plan.dir === "right" ? src.c2 + plan.count : plan.dir === "left" ? src.c1 - 1 : src.c2;
-    const top = ext(rows, Math.max(0, r1)).a;
-    const bottom = ext(rows, r2).b;
+    const top = ext(rows2, Math.max(0, r1)).a;
+    const bottom = ext(rows2, r2).b;
     const ca = ext(cols, Math.max(0, c1));
     const cb = ext(cols, c2);
     const left = Math.min(ca.a, cb.a);
@@ -8973,9 +9504,10 @@ var TableEditor = class _TableEditor {
     const r = this.rangeRect();
     if (!r) return [];
     const grid = [];
+    const cols = this.rangeVisCols(r);
     for (let i = r.r1; i <= r.r2; i++) {
       const row = [];
-      for (let j = r.c1; j <= r.c2; j++) row.push(isCovered(this.table, i, j) ? "" : shownText(this.table, i, j));
+      for (const j of cols) row.push(this.isShownAnchor(i, j) ? shownText(this.table, i, j) : "");
       grid.push(row);
     }
     return grid;
@@ -8996,7 +9528,7 @@ var TableEditor = class _TableEditor {
     const grid = this.rangeGrid();
     const r = this.rangeRect();
     ev.clipboardData.setData("text/plain", toTSV(grid));
-    ev.clipboardData.setData("text/html", r ? this.styledHTML(r, this.sourceOf(r)) : toHTML(grid, false));
+    ev.clipboardData.setData("text/html", r ? this.styledHTML(r, this.sourceOf(r), false, true) : toHTML(grid, false));
     if (cut && !this.host.readonly) this.applyKeepRange(clearCells(this.table, this.rangeCells()));
   }
   /**
@@ -9005,8 +9537,8 @@ var TableEditor = class _TableEditor {
    */
   /** 这片格子截成的表格原文（带设置注释）：至少 2 行 2 列才算一张表，不然返回 null */
   sourceOf(rect) {
-    if (rect.r2 - rect.r1 < 1 || rect.c2 - rect.c1 < 1) return null;
-    return serializeTable(subTable(this.table, rect));
+    if (rect.r2 - rect.r1 < 1 || this.rangeVisCols(rect).length < 2) return null;
+    return serializeTable(withoutHiddenCols(subTable(this.table, rect)));
   }
   /** 表格菜单里的复制：整张表带样式（粘到别的笔记原样还原），或者只要 Markdown 表格 */
   copyWhole(markdownOnly, cut = false) {
@@ -9035,31 +9567,55 @@ var TableEditor = class _TableEditor {
    * 复制出去的 HTML 表格（粘到 Word、飞书、邮件）。颜色一律按浅色主题取、半透明的叠在白底上算成实色：
    * 暗色主题下屏幕上的表头、标签是深底浅字，原样带过去在白纸上很难看。plain：只要表格，不带任何颜色
    */
-  styledHTML(rect, source = null, plain = false) {
+  styledHTML(rect, source = null, plain = false, skipHidden = false) {
     const body = this.root.ownerDocument.body;
     const dark = body.classList.contains("theme-dark");
     if (dark && !plain) body.classList.replace("theme-dark", "theme-light");
     try {
-      return this.buildHTML(rect, source, plain);
+      return this.buildHTML(rect, source, plain, skipHidden);
     } finally {
       if (dark && !plain) body.classList.replace("theme-light", "theme-dark");
     }
   }
-  buildHTML(rect, source, plain) {
+  buildHTML(rect, source, plain, skipHidden = false) {
     const tb = this.table;
     const esc3 = (v) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     const win = this.root.ownerDocument.defaultView ?? window;
     const cols = Array.from(this.tableEl.querySelectorAll("col"));
+    const hid = skipHidden ? this.hiddenSet() : /* @__PURE__ */ new Set();
+    const width2 = (a, b) => {
+      let n = 0;
+      for (let j = a; j <= b; j++) if (!hid.has(j)) n++;
+      return n;
+    };
     let html = `<table data-ggt="1"${source ? sourceAttr(source) : ""} style="border-collapse:collapse">`;
     html += "<colgroup>";
     const k = this.scale();
-    for (let c = rect.c1; c <= rect.c2; c++) html += `<col style="width:${Math.round((cols[c] ? this.colBox(c).width || 80 * k : 80 * k) / k)}px">`;
+    for (let c = rect.c1; c <= rect.c2; c++) if (!hid.has(c)) html += `<col style="width:${Math.round((cols[c] ? this.colBox(c).width || 80 * k : 80 * k) / k)}px">`;
     html += "</colgroup>";
     for (let r = rect.r1; r <= rect.r2; r++) {
       html += "<tr>";
       for (let c = rect.c1; c <= rect.c2; c++) {
         const m = mergeAt(tb, r, c);
-        if (m && (m.r1 !== r || m.c1 !== c) && m.r1 >= rect.r1 && m.c1 >= rect.c1) continue;
+        let span = "";
+        if (hid.size) {
+          if (m) {
+            const first = this.visSpan(Math.max(m.c1, rect.c1), Math.min(m.c2, rect.c2))?.[0];
+            if (first !== c || Math.max(m.r1, rect.r1) !== r) continue;
+            const cs2 = width2(c, Math.min(m.c2, rect.c2));
+            const rs2 = Math.min(m.r2, rect.r2) - r + 1;
+            if (cs2 > 1) span += ` colspan="${cs2}"`;
+            if (rs2 > 1) span += ` rowspan="${rs2}"`;
+          } else if (hid.has(c)) continue;
+        } else {
+          if (m && (m.r1 !== r || m.c1 !== c) && m.r1 >= rect.r1 && m.c1 >= rect.c1) continue;
+          if (m && m.r1 === r && m.c1 === c) {
+            const cs2 = Math.min(m.c2, rect.c2) - c + 1;
+            const rs2 = Math.min(m.r2, rect.r2) - r + 1;
+            if (cs2 > 1) span += ` colspan="${cs2}"`;
+            if (rs2 > 1) span += ` rowspan="${rs2}"`;
+          }
+        }
         const el = this.cellEl({ r, c });
         const cs = el ? win.getComputedStyle(el) : null;
         const styles = ["border:1px solid #d9d9d9", "padding:6px 10px", `vertical-align:${vAlignOf(tb, c) ?? "top"}`];
@@ -9073,13 +9629,6 @@ var TableEditor = class _TableEditor {
         }
         const size = (tb.meta.fs ?? this.defFontSize()) * (fontSizeOf(tb, r, c) ?? 1);
         if (!plain && size !== 1) styles.push(`font-size:${Math.round(size * 100)}%`);
-        let span = "";
-        if (m && m.r1 === r && m.c1 === c) {
-          const cs2 = Math.min(m.c2, rect.c2) - c + 1;
-          const rs2 = Math.min(m.r2, rect.r2) - r + 1;
-          if (cs2 > 1) span += ` colspan="${cs2}"`;
-          if (rs2 > 1) span += ` rowspan="${rs2}"`;
-        }
         let inner2 = esc3(shownText(tb, r, c)).replace(/\n/g, "<br>");
         const content = el?.querySelector(".ggt-content");
         if (content && el && !el.classList.contains("is-editing")) {
@@ -9146,11 +9695,23 @@ var TableEditor = class _TableEditor {
   /** 贴一张剪贴板里的表：格子、合并（#36） */
   pasteClip(clip, r0, c0) {
     const { grid } = clip;
-    let next = pasteGrid(this.table, r0, c0, grid);
-    for (const m of clip.merges) next = mergeCells(next, { r1: m.r1 + r0, c1: m.c1 + c0, r2: m.r2 + r0, c2: m.c2 + c0 });
+    const hid = this.hiddenSet();
+    const width2 = Math.max(...grid.map((x) => x.length));
+    const to = [];
+    for (let c = c0; to.length < width2; c++) if (!hid.has(c) || c >= colCount(this.table)) to.push(c);
+    const span = to[to.length - 1] - c0 + 1;
+    const wide = span === width2 ? grid : grid.map((row, i) => {
+      const tb = this.table;
+      const end = rowCount(tb) - (hasTotal(tb) && r0 < rowCount(tb) - 1 ? 1 : 0);
+      const out = Array.from({ length: span }, (_, j) => r0 + i < end ? tb.cells[r0 + i]?.[c0 + j] ?? "" : "");
+      row.forEach((v, k) => out[to[k] - c0] = v);
+      return out;
+    });
+    let next = pasteGrid(this.table, r0, c0, wide);
+    for (const m of clip.merges) next = mergeCells(next, { r1: m.r1 + r0, c1: to[m.c1] ?? m.c1 + c0, r2: m.r2 + r0, c2: to[m.c2] ?? m.c2 + c0 });
     this.anchor = null;
     this.apply(next, { r: r0, c: c0 });
-    if (grid.length > 1 || grid[0].length > 1) this.setSel({ r: r0 + grid.length - 1, c: c0 + Math.max(...grid.map((x) => x.length)) - 1 }, true, true);
+    if (grid.length > 1 || width2 > 1) this.setSel({ r: r0 + grid.length - 1, c: to[width2 - 1] ?? c0 + width2 - 1 }, true, true);
   }
   /** 表里有嵌在网页里、在电脑上的图：先存成附件，再贴（#36） */
   async pasteClipImages(clip, r0, c0) {
@@ -9307,12 +9868,15 @@ var TableEditor = class _TableEditor {
       if (img) this.showImgHandle(img);
     }, 200);
   }
-  /** 双击格子里的图片：看大图，能缩放、拖动，点空白处或按 Esc 关掉（见 core/image-viewer.ts） */
-  openLightbox(img) {
+  /**
+   * 看大图：能缩放、拖动，点空白处或按 Esc 关掉（见 core/image-viewer.ts）。
+   * all 是同一组的图（默认这张表看得见的格子里的图，按格子顺序；隐藏的列不画格子，搜索筛掉、折叠起来的行
+   * 格子还在但 display:none，不算进去）：←/→、箭头按钮、左右滑切换
+   */
+  openLightbox(img, all = [...this.root.querySelectorAll(".ggt-cell img")].filter((x) => x === img || x.getClientRects().length > 0)) {
     if (this.root.ownerDocument.querySelector(".ggt-lightbox")) return;
-    const all = [...this.root.querySelectorAll(".ggt-cell img")];
     const gallery = { items: all.map((x) => ({ src: x.dataset.full || x.currentSrc || x.src, alt: x.alt })), index: Math.max(0, all.indexOf(img)) };
-    openImageViewer(img, "ggt-lightbox", t("closeImage"), void 0, gallery);
+    openImageViewer(img, "ggt-lightbox", { close: t("closeImage"), rotate: t("rotateImage") }, void 0, gallery);
   }
   /** 图片存好以后插进格子：编辑中插在光标处；只是选中就接在格子原有内容后面（不覆盖） */
   async pasteImage(file) {
@@ -9348,7 +9912,7 @@ var TableEditor = class _TableEditor {
     let dragged = false;
     let lastX = x0;
     let lastY = y0;
-    let rows = [];
+    let rows2 = [];
     let cols = [];
     let last = "";
     const indexAt = (v, lines) => lineIndexAt(v, lines, lines === cols && this.rtl);
@@ -9369,11 +9933,11 @@ var TableEditor = class _TableEditor {
       }
     }, 500);
     const measure = () => {
-      rows = Array.from({ length: rowCount(this.table) }, (_, r) => this.lineBox(r, true));
-      cols = Array.from({ length: colCount(this.table) }, (_, c) => this.lineBox(c, false));
+      rows2 = Array.from({ length: rowCount(this.table) }, (_, r) => this.lineBox(r, true));
+      cols = this.colLines();
     };
     const selectAt = (x, y) => {
-      const to = { r: indexAt(y, rows), c: indexAt(x, cols) };
+      const to = { r: indexAt(y, rows2), c: this.visColAt(indexAt(x, cols)) };
       const key = `${to.r},${to.c}`;
       if (key === last) return;
       last = key;
@@ -9491,16 +10055,22 @@ var TableEditor = class _TableEditor {
     let at = 0;
     const fb = this.fillHandle.classList.contains("is-shown") ? this.fillHandle.getBoundingClientRect() : null;
     const onFill = !!fb && x >= fb.left - 4 && x <= fb.right + 4 && y >= fb.top - 4 && y <= fb.bottom + 4;
-    if (!onFill && y >= t2.top && y <= t2.bottom && !this.root.classList.contains("is-dragging")) {
+    const onMark = Array.from(this.tableEl.querySelectorAll(".ggt-hidden-mark")).some((m) => {
+      const b = m.getBoundingClientRect();
+      return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom;
+    });
+    if (!onFill && !onMark && y >= t2.top && y <= t2.bottom && !this.root.classList.contains("is-dragging")) {
       const under = Array.from(this.tableEl.querySelectorAll(".ggt-cell")).find((el) => {
         const b = el.getBoundingClientRect();
         return x >= b.left - 4 && x <= b.right + 4 && y >= b.top && y <= b.bottom && el.colSpan > 1;
       });
-      const c1 = under ? Number(under.dataset.c) : -1;
-      const c2 = under ? c1 + under.colSpan - 1 : -1;
+      let c1 = under ? Number(under.dataset.c) : -1;
+      let c2 = under ? c1 + under.colSpan - 1 : -1;
+      const um = under ? mergeAt(this.table, Number(under.dataset.r), c1) : null;
+      if (um) [c1, c2] = this.visSpan(um.c1, um.c2) ?? [um.c1, um.c2];
       const boxes = this.colBoxes();
       boxes.forEach((box, c) => {
-        if (c >= c1 && c < c2) return;
+        if (c >= c1 && c < c2 || !box.width) return;
         const end = this.rtl ? box.left : box.right;
         if (hit < 0 && Math.abs(x - end) <= 4) {
           hit = c;
@@ -9563,7 +10133,18 @@ var TableEditor = class _TableEditor {
     const col = this.tableEl.querySelectorAll("col")[c];
     if (!col || Number.isNaN(c)) return;
     const k = this.scale();
-    this.resize = { c, startX: ev.clientX, startW: this.colBox(c).width / k, col, fitW: this.root.classList.contains("is-fit") ? parseFloat(this.tableEl.style.width) || 0 : 0, scale: this.fitScale };
+    const fill = this.fillLike();
+    const nextVis = visibleCols(this.table).find((x) => x > c);
+    const pair = fill && nextVis !== void 0 ? nextVis : -1;
+    let frozen = [];
+    if (pair >= 0) {
+      frozen = this.colWidths();
+      const cols = Array.from(this.tableEl.querySelectorAll("colgroup > col"));
+      cols.forEach((x, i) => x.style.width = `${frozen[i]}px`);
+      this.tableEl.style.width = `${frozen.reduce((a, b) => a + b, 0)}px`;
+      this.root.classList.add("is-fit");
+    }
+    this.resize = { c, startX: ev.clientX, startW: this.colBox(c).width / k, col, fitW: pair < 0 && this.root.classList.contains("is-fit") ? parseFloat(this.tableEl.style.width) || 0 : 0, scale: this.fitScale, pair, frozen, fill };
     const startLeft = parseFloat(handle.style.left) || 0;
     const grip = handle.style.getPropertyValue("--ggt-grip-y");
     handle.classList.add("is-active");
@@ -9575,7 +10156,13 @@ var TableEditor = class _TableEditor {
     const move = (e) => {
       const r = this.resize;
       if (!r) return;
-      const w = Math.max(40, Math.round(r.startW + (e.clientX - r.startX) / k * (this.rtl ? -1 : 1)));
+      let w = Math.max(40, Math.round(r.startW + (e.clientX - r.startX) / k * (this.rtl ? -1 : 1)));
+      if (r.pair >= 0) {
+        const both = r.frozen[r.c] + r.frozen[r.pair];
+        w = Math.min(w, Math.floor(both - 40));
+        const next = this.tableEl.querySelectorAll("colgroup > col")[r.pair];
+        if (next) next.style.width = `${both - w}px`;
+      }
       r.col.style.width = `${w}px`;
       this.placeFrozen();
       if (r.fitW) this.tableEl.style.width = `${r.fitW - r.startW + w}px`;
@@ -9595,14 +10182,27 @@ var TableEditor = class _TableEditor {
       this.resize = null;
       if (!r) return;
       const w = parseFloat(r.col.style.width);
-      if (Math.abs(w - r.startW) < 1) {
+      if (!(Math.abs(w - r.startW) >= 1)) {
         this.fitCols();
+        return;
+      }
+      if (r.pair >= 0) {
+        const ws = r.frozen.slice();
+        ws[r.c] = w;
+        ws[r.pair] = r.frozen[r.c] + r.frozen[r.pair] - w;
+        this.apply(setFit(this.visWidths(ws), true));
+        return;
+      }
+      if (r.fill && this.fillMode()) {
+        const avail2 = this.availWidth();
+        const wide2 = this.root.dataset.defFit === "1" && avail2 > 0 && this.tableEl.offsetWidth > avail2 + 1;
+        this.apply(setWide(setFit(this.visWidths(this.colWidths()), false), wide2));
         return;
       }
       const fit = this.root.dataset.defFit === "1";
       const avail = this.availWidth();
       const wide = fit && avail > 0 && this.tableEl.offsetWidth > avail + 1;
-      if (wide) this.apply(setWide(r.scale !== 1 ? setWidths(this.table, this.colWidths()) : setWidth(this.table, r.c, w), true));
+      if (wide) this.apply(setWide(r.scale !== 1 ? this.visWidths(this.colWidths()) : setWidth(this.table, r.c, w), true));
       else {
         const n = setWidth(this.table, r.c, Math.round(w / r.scale));
         this.apply(fit ? setWide(n, false) : n);
@@ -9684,7 +10284,8 @@ var TableEditor = class _TableEditor {
   /** 拖第 r 行的下边线时一起改高度的行：选着整几行（点行手柄选的）、拖的是其中一行时是这几行，否则只有这一行 */
   rowsWith(r) {
     const rect = this.isMulti() ? this.rangeRect() : null;
-    if (rect && rect.c1 === 0 && rect.c2 === colCount(this.table) - 1 && r >= rect.r1 && r <= rect.r2) return Array.from({ length: rect.r2 - rect.r1 + 1 }, (_, i) => rect.r1 + i);
+    const vis = visibleCols(this.table);
+    if (rect && rect.c1 <= (vis[0] ?? 0) && rect.c2 >= (vis[vis.length - 1] ?? colCount(this.table) - 1) && r >= rect.r1 && r <= rect.r2) return Array.from({ length: rect.r2 - rect.r1 + 1 }, (_, i) => rect.r1 + i);
     return [r];
   }
   /** 拖动时先直接改这一行的样子（松手才写进文件） */
@@ -9709,8 +10310,8 @@ var TableEditor = class _TableEditor {
     const tr = this.tableEl.rows[r];
     if (!tr || Number.isNaN(r)) return;
     const k = this.scale();
-    const rows = this.rowsWith(r);
-    const st = { r, rows, startY: ev.clientY, startH: tr.getBoundingClientRect().height / k, k };
+    const rows2 = this.rowsWith(r);
+    const st = { r, rows: rows2, startY: ev.clientY, startH: tr.getBoundingClientRect().height / k, k };
     this.rowResize = st;
     const startTop = parseFloat(bar.style.top) || 0;
     let h = Math.round(st.startH);
@@ -9725,7 +10326,7 @@ var TableEditor = class _TableEditor {
       if (!moved && Math.abs(e.clientY - st.startY) < 1) return;
       moved = true;
       h = Math.max(ROW_MIN_H, Math.round(st.startH + (e.clientY - st.startY) / k));
-      for (const i of rows) this.liveRowHeight(i, h);
+      for (const i of rows2) this.liveRowHeight(i, h);
       const b = tr.getBoundingClientRect();
       const base = this.root.getBoundingClientRect();
       bar.style.top = `${(b.bottom - base.top) / k - 4}px`;
@@ -9744,7 +10345,7 @@ var TableEditor = class _TableEditor {
           const now = Date.now();
           if (now - this.rowGripTap < 400) {
             this.rowGripTap = 0;
-            this.applyKeepRange(setRowHeight(this.table, rows, null));
+            this.applyKeepRange(setRowHeight(this.table, rows2, null));
           } else this.rowGripTap = now;
         }
         return;
@@ -9755,7 +10356,7 @@ var TableEditor = class _TableEditor {
         this.render();
         return;
       }
-      this.applyKeepRange(setRowHeight(this.table, rows, h));
+      this.applyKeepRange(setRowHeight(this.table, rows2, h));
     };
     bar.addEventListener("pointermove", move);
     bar.addEventListener("pointerup", up);
@@ -9863,9 +10464,12 @@ var TableEditor = class _TableEditor {
     } catch {
     }
     const marked = () => Array.from(this.tableEl.querySelectorAll(row ? `.ggt-cell[data-r="${from}"]` : `.ggt-cell[data-c="${from}"]`));
+    const top = firstMovable(this.table);
     const slotAt = (x, y) => {
-      const cells = row ? Array.from({ length: rowCount(this.table) - 1 }, (_, i) => this.cellEl({ r: i + 1, c: 0 })) : Array.from({ length: colCount(this.table) }, (_, c) => this.cellEl({ r: 0, c }));
-      const rects = cells.map((c) => c?.getBoundingClientRect()).filter((r) => !!r);
+      const keys = row ? Array.from({ length: rowCount(this.table) - top }, (_, i) => i + top) : visibleCols(this.table);
+      const found = keys.map((k) => ({ k, b: (row ? this.cellEl({ r: k, c: this.visColAt(0) }) : this.cellEl({ r: 0, c: k }))?.getBoundingClientRect() }));
+      const hits = found.filter((x2) => !!x2.b);
+      const rects = hits.map((x2) => x2.b);
       let slot = rects.length;
       for (let i = 0; i < rects.length; i++) {
         const mid = row ? rects[i].top + rects[i].height / 2 : rects[i].left + rects[i].width / 2;
@@ -9875,11 +10479,11 @@ var TableEditor = class _TableEditor {
         }
       }
       const edge = slot < rects.length ? row ? rects[slot].top : this.rtl ? rects[slot].right : rects[slot].left : row ? rects[rects.length - 1].bottom : this.rtl ? rects[rects.length - 1].left : rects[rects.length - 1].right;
-      const fromIdx = row ? from - 1 : from;
-      const dest = slot > fromIdx ? slot - 1 : slot;
-      return { index: row ? dest + 1 : dest, at: edge };
+      if (slot >= hits.length) return { index: hits[hits.length - 1].k, at: edge };
+      const before = hits[slot].k;
+      return { index: before > from ? before - 1 : before, at: edge };
     };
-    const fixed = row && from === 0;
+    const fixed = row && from < top;
     const move = (e) => {
       if (fixed) return;
       if (!dragging) {
@@ -9906,8 +10510,8 @@ var TableEditor = class _TableEditor {
       for (const c of marked()) c.classList.remove("is-drag-source");
       if (!dragging) {
         if (this.editing) this.commit();
-        this.anchor = row ? { r: p.r, c: 0 } : { r: 0, c: p.c };
-        this.sel = row ? { r: p.r, c: colCount(this.table) - 1 } : { r: this.shownRows() - 1, c: p.c };
+        this.anchor = row ? { r: p.r, c: this.visColAt(0) } : { r: 0, c: p.c };
+        this.sel = row ? { r: p.r, c: visibleCols(this.table).pop() ?? colCount(this.table) - 1 } : { r: this.shownRows() - 1, c: p.c };
         this.lineSel = true;
         this.markSel();
         if (ev.pointerType === "touch") doc.activeElement?.blur?.();
@@ -9994,7 +10598,7 @@ var TableEditor = class _TableEditor {
     const atRowStart = (q) => {
       if (q.c === 0) return true;
       let covered = true;
-      for (let c = 0; c < q.c && covered; c++) covered = isCovered(this.table, q.r, c);
+      for (let c = 0; c < q.c && covered; c++) covered = isCovered(this.table, q.r, c) || this.hiddenSet().has(c);
       if (covered) return true;
       const el = this.cellEl(q);
       if (!el) return false;
@@ -10124,10 +10728,10 @@ var TableEditor = class _TableEditor {
   refilter() {
     if (!this.filterBar || !this.shown) return;
     const tb = this.table;
-    const rows = rowCount(tb);
-    if ([...this.shown].some((r) => r >= rows) || this.shownRowsAt !== rows) {
+    const rows2 = rowCount(tb);
+    if ([...this.shown].some((r) => r >= rows2) || this.shownRowsAt !== rows2) {
       this.shown = filterRows(tb, this.filterBar.input.value);
-      this.shownRowsAt = rows;
+      this.shownRowsAt = rows2;
     }
     this.updateFilterCount();
   }
@@ -10151,16 +10755,42 @@ var TableEditor = class _TableEditor {
     const tb = this.table;
     const keep = (next) => this.applyKeepRange(next);
     const lockedWhy = this.lockedWhy();
+    const defStyle = this.root.dataset.defPreset ?? "default";
     const look = (style) => ({
-      title: style ? t(`style_${style}`) : t("followSettings"),
-      checked: (tb.meta.style ?? null) === style,
-      run: () => keep(setTableLook(this.table, { style }))
+      chipText: t(`style_${style}`),
+      chipGap: false,
+      rowLabel: style === TABLE_STYLES[0] ? t("tableStyle") : void 0,
+      // 设置里选的那个带小圆点：点它就回到跟着设置走
+      chipDot: style === defStyle,
+      title: t(`style_${style}`) + (style === defStyle ? t("styleIsDefault") : "") + t("styleTipSep") + t(`styleTip_${style}`),
+      checked: (tb.meta.style ?? defStyle) === style,
+      run: () => keep(setTableLook(this.table, { style: style === defStyle ? null : style }))
     });
-    const dens = (density) => ({
-      title: density ? t(`density_${density}`) : t("followSettings"),
-      checked: (tb.meta.density ?? null) === density,
-      run: () => keep(setTableLook(this.table, { density }))
+    const defDensity = this.root.dataset.defDensity ?? "comfortable";
+    const dens = (density, i) => ({
+      chipText: t(`density_${density}`),
+      chipGap: false,
+      chipDot: density === defDensity,
+      rowLabel: i === 0 ? t("rowSpacing") : void 0,
+      title: t(`density_${density}`) + (density === defDensity ? t("styleIsDefault") : ""),
+      checked: (tb.meta.density ?? defDensity) === density,
+      run: () => keep(setTableLook(this.table, { density: density === defDensity ? null : density }))
     });
+    const widthChips = () => {
+      const w = tb.meta.w ?? [];
+      const all = colCount(tb) > 0 && Array.from({ length: colCount(tb) }, (_, c) => w[c]).every((x) => x != null);
+      const ws = all ? w.slice(0, colCount(tb)) : [];
+      const fit = tb.meta.fit === 1;
+      const even = all && !fit && Math.max(...ws) - Math.min(...ws) <= 1;
+      const auto = !w.some((x) => x != null) && !fit;
+      return [
+        { chipText: t("widthChipAuto"), chipGap: false, rowLabel: t("colWidthRow"), title: t("autoWidthAll"), checked: auto, ...lockedWhy, run: () => keep(autoWidthAll(this.table)) },
+        // 平均：按眼前的总宽平分、写成像素，不再撑满
+        { chipText: t("widthChipEven"), chipGap: false, title: t("distributeCols"), checked: even, ...lockedWhy, run: () => keep(setFit(this.visWidths(this.colWidths().map((_, _i, all2) => all2.reduce((a, b) => a + b, 0) / Math.max(1, all2.length - this.hiddenSet().size))), false)) },
+        // 撑满：按现在的正文宽度算成像素写进 w（旧版本照常显示），再记上 fit，以后按正文宽度放大缩小
+        { chipText: t("widthChipFit"), chipGap: false, title: t("fitWidth"), checked: fit, ...lockedWhy, run: () => keep(setFit(this.visWidths(this.fitWidths()), true)) }
+      ];
+    };
     const align = (a, title, icon) => ({
       title,
       icon,
@@ -10173,29 +10803,15 @@ var TableEditor = class _TableEditor {
       ...this.host.fullscreen && !this.inFullscreen ? [{ title: t("fullscreen"), icon: "maximize-2", inline: true, run: () => this.openFullscreen() }] : [],
       { title: t("searchRows"), icon: "search", inline: true, run: () => this.openFilter() },
       ...this.host.cards ? [{ title: t("cardView"), icon: "layout-grid", inline: true, run: () => this.setView(true) }] : [],
+      // 有隐藏的列时才出现（菜单平时不加高）
+      ...hiddenCols(tb).length ? [{ title: t("showAllCols").replace("{n}", String(hiddenCols(tb).length)), icon: "eye", run: () => keep(setHidden(this.table, hiddenCols(this.table), false)) }] : [],
       { separator: true },
-      { title: t("tableStyle") },
-      look(null),
+      // 外观：样式、斑马纹、行距、文字大小、对齐。名字都写在左边对成一列（菜单渲染时量最宽的那个），不再单占一行
       ...TABLE_STYLES.map((x) => look(x)),
-      // 斑马纹是另一个开关，哪种样式都能加（#28）；切到和设置一样时就去掉表格自己的，跟着设置走
-      {
-        title: t("zebra"),
-        icon: "rows-3",
-        checked: this.zebraOn(),
-        run: () => {
-          const next = !this.zebraOn();
-          keep(setTableLook(this.table, { zebra: next === (this.root.dataset.defZebra === "1") ? null : next }));
-        }
-      },
-      { separator: true },
-      { title: t("rowSpacing") },
-      dens(null),
-      ...TABLE_DENSITIES.map((x) => dens(x)),
+      ...TABLE_DENSITIES.map((x, i) => dens(x, i)),
       // 选到设置里的默认就去掉表格自己的（跟着设置走）；其余的写进表格，包括「正常」
       ...this.sizeItems(t("tableFontSize"), tb.meta.fs ?? this.defFontSize(), (v) => keep(setTableFontSize(this.table, v)), this.defFontSize()),
-      { separator: true },
-      { title: t("align") },
-      align("left", t("alignAllLeft"), "align-left"),
+      { ...align("left", t("alignAllLeft"), "align-left"), rowLabel: t("align") },
       align("center", t("alignAllCenter"), "align-center"),
       align("right", t("alignAllRight"), "align-right"),
       ...["top", "middle", "bottom"].map((v) => {
@@ -10208,25 +10824,38 @@ var TableEditor = class _TableEditor {
           run: () => keep(vAlignAll(this.table, val))
         };
       }),
-      { separator: true },
-      // 表头行数排成一排（1 2 3），菜单矮一些，矮窗口里不用滚
-      ...Array.from({ length: MAX_HEAD_ROWS }, (_, i) => ({
-        chipText: String(i + 1),
+      // 列宽也是多选一：自动（没设列宽、按内容排，默认）/ 平均（各列一样宽）/ 撑满（加起来正好是页面宽度）；
+      // 自己拖过的三个都不亮。平均、撑满点了是按现在的页面宽度算好写进去
+      ...widthChips(),
+      // 表头行数排成一排（0 1 2 3），菜单矮一些，矮窗口里不用滚。0 是没有表头
+      ...Array.from({ length: MAX_HEAD_ROWS + 1 }, (_, i) => ({
+        chipText: String(i),
         rowLabel: i === 0 ? t("headerRows") : void 0,
-        title: t("headerRowsN").replace("{n}", String(i + 1)),
-        checked: headRows(tb) === i + 1,
-        disabled: headRows(tb) !== i + 1 && !canSetHead(tb, i + 1),
-        why: rowCount(tb) - (i + 1) < 1 ? t("whyHeadRowsFew").replace("{n}", String(i + 1)) : t("whyHeadRowsMerge").replace("{n}", String(i + 1)),
-        run: () => keep(setTableLook(this.table, { head: i + 1 }))
+        title: i === 0 ? t("headerRowsNone") : t("headerRowsN").replace("{n}", String(i)),
+        checked: headRows(tb) === i,
+        disabled: headRows(tb) !== i && !canSetHead(tb, i),
+        why: rowCount(tb) - i < 1 ? t("whyHeadRowsFew").replace("{n}", String(i)) : t("whyHeadRowsMerge").replace("{n}", String(i)),
+        run: () => keep(setTableLook(this.table, { head: i }))
       })),
       ...this.captionItems(),
       { separator: true },
+      // 开关都是打勾的行，放在一起：斑马纹、折叠、标题列、冻结、锁定列宽
+      // 斑马纹是另一个开关，哪种样式都能加（#28）；切到和设置一样时就去掉表格自己的，跟着设置走
+      {
+        title: t("zebra"),
+        icon: "rows-3",
+        checked: this.zebraOn(),
+        run: () => {
+          const next = !this.zebraOn();
+          keep(setTableLook(this.table, { zebra: next === (this.root.dataset.defZebra === "1") ? null : next }));
+        }
+      },
       {
         title: t("foldTable"),
         icon: "chevrons-down-up",
         checked: tb.meta.fold === 1,
-        disabled: tb.meta.fold !== 1 && rowCount(tb) <= headRows(tb),
-        why: t("whyFoldNoRows"),
+        disabled: tb.meta.fold !== 1 && (headRows(tb) === 0 || rowCount(tb) <= headRows(tb)),
+        why: headRows(tb) === 0 ? t("whyFoldNoHead") : t("whyFoldNoRows"),
         run: () => {
           this.localUnfold = false;
           keep(setFolded(this.table, this.table.meta.fold !== 1));
@@ -10236,20 +10865,15 @@ var TableEditor = class _TableEditor {
       // 冻结是标题列的选项：标题列开着才出现
       // 从列菜单冻结了好几列时也算勾着：再点一下是取消冻结
       ...tb.meta.headerCol ? [{ title: t("freezeHeaderCol"), icon: "pin", checked: frozenCols(tb) > 0, run: () => keep(frozenCols(this.table) > 0 ? setFreeze(this.table, null) : setTableLook(this.table, { freeze: true })) }] : [],
-      { separator: true },
-      { title: t("distributeCols"), icon: "columns-3", ...lockedWhy, run: () => keep(setWidths(this.table, this.colWidths().map((_, _i, all) => all.reduce((a, b) => a + b, 0) / all.length))) },
-      { title: t("fitWidth"), icon: "move-horizontal", ...lockedWhy, run: () => keep(setWide(setWidths(this.table, this.fitWidths()), false)) },
-      // 没拖过列宽、没上过色时不出现（灰着不说原因，会被当成功能坏了）
-      ...tb.meta.w?.some((x) => x != null) ? [{ title: t("autoWidthAll"), icon: "move-horizontal", ...lockedWhy, run: () => keep(autoWidthAll(this.table)) }] : [],
-      { title: t("lockColWidth"), icon: "lock", checked: tb.meta.lock === 1, run: () => keep(setColLock(this.table, this.table.meta.lock !== 1)) },
-      ...Object.keys(tb.meta.bg ?? {}).length || Object.keys(tb.meta.fg ?? {}).length ? [{ title: t("clearAllBg"), icon: "paintbrush", run: () => keep(clearAllBg(this.table)) }] : [],
+      // 撑满的表锁上：锁成眼前看到的宽度（setColLock 去掉撑满），以后电脑、手机都按这个宽度
+      { title: t("lockColWidth"), icon: "lock", checked: tb.meta.lock === 1, run: () => keep(setColLock(this.table.meta.lock !== 1 && this.fillMode() ? this.visWidths(this.colWidths()) : this.table, this.table.meta.lock !== 1)) },
       { separator: true },
       { title: t("copyTable"), icon: "copy", run: () => this.copyWhole(false) },
       // 移动表格用：复制整张表（带样式）再删掉。不能删表的地方（没有删除入口）不出现
       ...this.host.onDeleteTable ? [{ title: t("cutTable"), icon: "scissors", run: () => this.copyWhole(false, true) }] : [],
       { title: t("copyMarkdown"), icon: "file-code", run: () => this.copyWhole(true) },
+      ...Object.keys(tb.meta.bg ?? {}).length || Object.keys(tb.meta.fg ?? {}).length ? [{ title: t("clearAllBg"), icon: "paintbrush", run: () => keep(clearAllBg(this.table)) }] : [],
       ...this.host.indentTable ? [
-        { separator: true },
         // 表格上方是列表项才能缩进、本来在列表里才能减少缩进：用不了的不出现
         ...[1, -1].filter((dir) => this.host.canIndentTable?.(dir)).map((dir) => ({
           title: t(dir > 0 ? "indentTable" : "outdentTable"),
@@ -10289,7 +10913,7 @@ var TableEditor = class _TableEditor {
   }
   colRectsUsable() {
     if (this.colRectsOk !== null) return this.colRectsOk;
-    const cols = this.tableEl.querySelectorAll("col");
+    const cols = this.tableEl.querySelectorAll("col:not(.ggt-hidden-col)");
     if (cols.length < 2) return true;
     const a = cols[0].getBoundingClientRect();
     const b = cols[1].getBoundingClientRect();
@@ -10318,20 +10942,28 @@ var TableEditor = class _TableEditor {
   colBoxes() {
     const cols = Array.from(this.tableEl.querySelectorAll("col"));
     const rects = cols.map((col) => col.getBoundingClientRect());
-    if (rects.every((b) => b.width > 0) && this.colRectsUsable()) return rects.map((b) => ({ left: b.left, right: b.right, width: b.width }));
+    const hidden = cols.map((col) => col.classList.contains("ggt-hidden-col"));
+    const none = { left: 0, right: 0, width: 0 };
+    if (rects.every((b, i) => hidden[i] || b.width > 0) && this.colRectsUsable()) return rects.map((b, i) => hidden[i] ? none : { left: b.left, right: b.right, width: b.width });
     const fromCells = this.cellColBoxes();
-    return cols.map((_c, i) => fromCells[i] ?? (rects[i].width > 0 ? { left: rects[i].left, right: rects[i].right, width: rects[i].width } : { left: 0, right: 0, width: 0 }));
+    return cols.map((_c, i) => hidden[i] ? none : fromCells[i] ?? (rects[i].width > 0 ? { left: rects[i].left, right: rects[i].right, width: rects[i].width } : none));
   }
   /** 从格子量每列的起止（合并格只算它两头那一列）。只要第 only 列时找到就停 */
   cellColBoxes(only) {
     const n = this.tableEl.querySelectorAll("col").length;
     const left = new Array(n).fill(NaN);
     const right = new Array(n).fill(NaN);
-    let missing = only === void 0 ? 2 * n : 2;
+    const hid = this.hiddenSet();
+    let missing = only === void 0 ? 2 * (n - hid.size) : 2;
     const want = (i) => only === void 0 || i === only;
     for (const el of Array.from(this.tableEl.querySelectorAll(".ggt-cell"))) {
-      const c0 = Number(el.dataset.c);
-      const c1 = c0 + (el.colSpan || 1) - 1;
+      let c0 = Number(el.dataset.c);
+      let c1 = c0 + (el.colSpan || 1) - 1;
+      if (hid.size && (el.colSpan > 1 || hid.has(c0))) {
+        const m = mergeAt(this.table, Number(el.dataset.r), c0);
+        const v = m ? this.visSpan(m.c1, m.c2) : null;
+        if (v) [c0, c1] = v;
+      }
       if (!(c0 >= 0 && c0 < n)) continue;
       if (!want(c0) && !want(c1)) continue;
       const r = el.getBoundingClientRect();
@@ -10349,13 +10981,32 @@ var TableEditor = class _TableEditor {
     }
     return left.map((l, i) => Number.isNaN(l) || Number.isNaN(right[i]) ? void 0 : { left: l, right: right[i], width: right[i] - l });
   }
-  /** 每列现在实际的宽度 */
+  /** 按眼前的宽度存列宽：隐藏的列量不到宽度，留着它原来存的（再显示出来时还是原来的宽度） */
+  visWidths(ws) {
+    const hid = this.hiddenSet();
+    return setWidths(
+      this.table,
+      ws.map((w, c) => hid.has(c) ? widthOf(this.table, c) ?? 0 : w)
+    );
+  }
+  /** 每列现在实际的宽度（隐藏的列是 0） */
   colWidths() {
     const k = this.scale();
     return this.colBoxes().map((b) => b.width / k);
   }
+  /** 撑满模式（TableMeta.fit）：列宽只当比例，按正文宽度铺满。宿主不给 fill、卡片视图时不算 */
+  fillMode() {
+    return !!this.host.fill && this.table.meta.fit === 1 && this.table.meta.lock !== 1 && !this.cardMode();
+  }
+  /**
+   * 拖列宽、设置列宽时按「总宽不变」处理的表：撑满模式的，和设置「表格默认撑满」下还没设过列宽、正铺满着的（改完带上撑满标记）
+   */
+  fillLike() {
+    return this.fillMode() || !!this.host.fill && this.root.classList.contains("is-full") && !this.table.meta.w?.some((x) => x != null) && !this.cardMode();
+  }
   /**
    * 设置「列宽按比例缩放」（#10）：设过列宽的表格比正文宽时，各列按现在的比例缩到正好放下，不出横向滚动条。
+   * 撑满模式（fit:1）的表不管这个设置，比正文窄时也按比例放大，一直正好铺满（换大屏、开关侧栏）。
    * 只改显示（col 的 style），文件里还是原来的像素列宽。每列最窄 MIN_FIT_COL，列太多缩不下的照样横向滚动
    */
   fitCols() {
@@ -10371,28 +11022,38 @@ var TableEditor = class _TableEditor {
       this.root.classList.remove("is-fit");
       this.fitScale = 1;
     }
-    if (this.root.dataset.defFit !== "1" || tb.meta.wide || !tb.meta.w?.some((x) => x != null) || this.resize) return;
-    const avail = this.availWidth();
+    if (this.resize) return;
+    const fill = this.fillMode();
+    const hid = this.hiddenSet();
+    if (!fill && (this.root.dataset.defFit !== "1" || tb.meta.wide || !tb.meta.w?.some((x, c) => x != null && !hid.has(c)))) return;
+    const avail = fill ? this.fullAvail() : this.availWidth();
     const natural = t2.offsetWidth;
-    if (avail <= 0 || !natural || natural <= avail + 1) return;
+    if (avail <= 0 || !natural || !fill && natural <= avail + 1) return;
     const k = this.scale();
     const all = this.colBoxes();
     const ws = cols.map((_c, i) => (all[i]?.width ?? 0) / k);
     const sum = ws.reduce((a, b) => a + b, 0);
     if (!sum) return;
     const floor = this.nowrapWidths(cols.length);
-    const fixed = /* @__PURE__ */ new Set();
-    let f = avail / sum;
+    const fixed = new Set(hid);
+    let f = 1;
+    const share = () => {
+      const rest = ws.reduce((a, w, i) => fixed.has(i) ? a : a + w, 0);
+      const room = avail - [...fixed].reduce((a, i) => a + floor[i], 0);
+      f = rest > 0 && room > 0 ? room / rest : 0;
+    };
+    share();
     for (let pass = 0; pass < cols.length; pass++) {
       const grow = ws.findIndex((w, i) => !fixed.has(i) && floor[i] > w * f);
       if (grow < 0) break;
       fixed.add(grow);
-      const rest = ws.reduce((a, w, i) => fixed.has(i) ? a : a + w, 0);
-      const room = avail - [...fixed].reduce((a, i) => a + floor[i], 0);
-      f = rest > 0 && room > 0 ? room / rest : 0;
+      share();
     }
-    if (f >= 1) return;
+    if (!fill && f >= 1) return;
     const px = ws.map((w, i) => fixed.has(i) ? Math.ceil(floor[i]) : Math.max(MIN_FIT_COL, Math.floor(w * f)));
+    const left = avail - px.reduce((a, b) => a + b, 0);
+    const last = px.map((_w, i) => i).filter((i) => !fixed.has(i)).pop();
+    if (fill && left > 0 && last !== void 0) px[last] += Math.floor(left);
     cols.forEach((col, c) => col.style.width = `${px[c]}px`);
     t2.style.width = `${px.reduce((a, b) => a + b, 0)}px`;
     this.root.classList.add("is-fit");
@@ -10427,13 +11088,55 @@ var TableEditor = class _TableEditor {
   mobileRoom() {
     return this.root.ownerDocument.body.classList.contains("is-mobile") ? 26 : 0;
   }
+  /** 撑满时表格的宽度：正文的可用宽度（表格外层左右各有一点留白，放手柄、加号） */
+  fullAvail() {
+    const host = this.root.parentElement;
+    return host ? host.clientWidth - 4 - this.mobileRoom() : 0;
+  }
   /** 撑满页面：按现在各列的比例放大 / 缩小到正文的可用宽度 */
   fitWidths() {
     const ws = this.colWidths();
     const sum = ws.reduce((a, b) => a + b, 0) || 1;
-    const host = this.root.parentElement;
-    const avail = (host?.clientWidth ?? sum) - 4 - this.mobileRoom();
+    const avail = this.fullAvail() || sum;
     return ws.map((w) => w / sum * avail);
+  }
+  /**
+   * 这一列按内容排要多宽（双击列边自适应用）：临时让这一列自动宽、表格按内容展开量一下再放回去。
+   */
+  contentWidth(c) {
+    const t2 = this.tableEl;
+    const cols = Array.from(t2.querySelectorAll("colgroup > col"));
+    const keep = cols.map((x) => x.style.width);
+    const keepW = t2.style.width;
+    const fit = this.root.classList.contains("is-fit");
+    const others = this.colWidths();
+    this.root.classList.remove("is-fit");
+    cols.forEach((x, i) => x.style.width = i === c ? "" : `${others[i]}px`);
+    t2.classList.add("ggt-measure");
+    const w = this.colBox(c).width / (this.scale() || 1);
+    t2.classList.remove("ggt-measure");
+    cols.forEach((x, i) => x.style.width = keep[i]);
+    t2.style.width = keepW;
+    if (fit) this.root.classList.add("is-fit");
+    const total = others.reduce((a, b) => a + b, 0);
+    return Math.max(40, Math.min(Math.ceil(w), Math.floor(total * 2 / 3), total - MIN_FIT_COL * (cols.length - this.hiddenSet().size - 1)));
+  }
+  /**
+   * 撑满的表改几列的宽度、总宽不变：cols 这几列设成 w（眼前看到的像素），别的列按现在的比例分剩下的。
+   * 别的列分不到每列 40 像素（或者全选了）就没法撑满：按填的宽度存、去掉撑满。存的都是现在正文宽度下的像素
+   */
+  fillSetWidths(cols, w) {
+    const ws = this.colWidths();
+    const total = ws.reduce((a, b) => a + b, 0);
+    const hid = this.hiddenSet();
+    const rest = ws.map((_x, i) => i).filter((i) => !cols.includes(i) && !hid.has(i));
+    const restSum = rest.reduce((a, i) => a + ws[i], 0);
+    const room = total - w * cols.length;
+    const next = ws.slice();
+    for (const c of cols) next[c] = w;
+    if (!rest.length || room < 40 * rest.length || restSum <= 0) return setFit(this.visWidths(next), false);
+    for (const i of rest) next[i] = ws[i] / restSum * room;
+    return setFit(this.visWidths(next), true);
   }
   /**
    * 灰掉、又写了原因的项：不用原生 disabled（点了什么事件都没有），改成看着灰、悬停显示原因、
@@ -10445,7 +11148,9 @@ var TableEditor = class _TableEditor {
     b.disabled = false;
     b.classList.add("is-disabled");
     b.setAttribute("aria-disabled", "true");
-    b.title = why;
+    const label = b.getAttribute("aria-label");
+    if (label) b.setAttribute("aria-label", label + t("styleTipSep") + why);
+    else b.title = why;
     b.addEventListener("click", (ev) => {
       ev.preventDefault();
       this.host.notice?.(why);
@@ -10457,7 +11162,7 @@ var TableEditor = class _TableEditor {
     const head = p.r < headRows(tb);
     return [
       ...this.insertRowItems(p),
-      { title: t("duplicateRow"), icon: "copy-plus", disabled: p.r === 0, why: t("whyDupHead"), run: () => this.apply(duplicateRow(tb, p.r), { r: p.r + 1, c: p.c }) },
+      { title: t("duplicateRow"), icon: "copy-plus", disabled: p.r < firstMovable(tb), why: t("whyDupHead"), run: () => this.apply(duplicateRow(tb, p.r), { r: p.r + 1, c: p.c }) },
       { separator: true },
       { title: t("moveRowUp"), icon: "arrow-up", disabled: head || moveRow(tb, p.r, p.r - 1) === tb, run: () => this.apply(moveRow(tb, p.r, p.r - 1), { r: p.r - 1, c: p.c }) },
       { title: t("moveRowDown"), icon: "arrow-down", disabled: head || moveRow(tb, p.r, p.r + 1) === tb, run: () => this.apply(moveRow(tb, p.r, p.r + 1), { r: p.r + 1, c: p.c }) },
@@ -10465,15 +11170,16 @@ var TableEditor = class _TableEditor {
       ...this.colorItems(Array.from({ length: colCount(tb) }, (_, c) => ({ r: p.r, c }))),
       // 拖过行高的行（选着整几行时其中有一行拖过）：恢复自动
       ...(() => {
-        const rows = this.rowsWith(p.r);
-        return rows.some((r) => rowHeightOf(tb, r) !== null) ? [{ title: t("autoRowHeight"), icon: "move-vertical", run: () => this.applyKeepRange(setRowHeight(this.table, rows, null)) }] : [];
+        const rows2 = this.rowsWith(p.r);
+        return rows2.some((r) => rowHeightOf(tb, r) !== null) ? [{ title: t("autoRowHeight"), icon: "move-vertical", run: () => this.applyKeepRange(setRowHeight(this.table, rows2, null)) }] : [];
       })(),
       { separator: true },
       // 选中了好几行时和插入一样按选区来
-      this.isMulti() ? this.deleteItems(p)[0] : { title: p.r === 0 ? t("deleteHeadRow") : t("deleteRow"), icon: "trash-2", danger: true, disabled: deleteRow(tb, p.r) === tb, run: () => this.apply(deleteRow(tb, p.r), { r: Math.min(p.r, rowCount(tb) - 2), c: p.c }) }
+      this.isMulti() ? this.deleteItems(p)[0] : { title: p.r < firstMovable(tb) ? t("deleteHeadRow") : t("deleteRow"), icon: "trash-2", danger: true, disabled: deleteRow(tb, p.r) === tb, run: () => this.apply(deleteRow(tb, p.r), { r: Math.min(p.r, rowCount(tb) - 2), c: p.c }) }
     ];
   }
-  colMenu(p) {
+  colMenu(q) {
+    const p = this.hiddenSet().has(q.c) ? { r: q.r, c: this.visColAt(q.c) } : q;
     const tb = this.table;
     return [
       ...this.insertColItems(p),
@@ -10493,9 +11199,14 @@ var TableEditor = class _TableEditor {
       { separator: true },
       // 菜单写的「左 / 右」是屏幕上的方向：从右到左的表格里左边是下一列（#23）
       ...(() => {
-        const step = (dir) => () => this.apply(moveCol(tb, p.c, p.c + dir), { r: p.r, c: p.c + dir });
+        const vis = visibleCols(tb);
+        const to = (dir) => dir < 0 ? vis.filter((c) => c < p.c).pop() : vis.find((c) => c > p.c);
+        const step = (dir) => () => {
+          const at = to(dir) ?? p.c + dir;
+          this.apply(moveCol(tb, p.c, at), { r: p.r, c: at });
+        };
         const [l, r] = this.rtl ? [1, -1] : [-1, 1];
-        const off = (dir) => dir < 0 ? p.c === 0 : p.c >= colCount(tb) - 1;
+        const off = (dir) => to(dir) === void 0;
         return [
           { title: t("moveColLeft"), icon: "arrow-left", disabled: off(l), run: step(l) },
           { title: t("moveColRight"), icon: "arrow-right", disabled: off(r), run: step(r) }
@@ -10506,11 +11217,29 @@ var TableEditor = class _TableEditor {
       { title: t("setColWidth"), icon: "ruler", ...this.lockedWhy(), run: () => this.openWidthBox(p) },
       ...widthOf(tb, p.c) != null ? [{ title: t("autoWidth"), icon: "move-horizontal", ...this.lockedWhy(), run: () => this.apply(setWidth(tb, p.c, null), p) }] : [],
       ...this.freezeTruncItems(p),
+      this.hideColsItem(this.isMulti() ? this.rangeVisCols(this.rangeRect() ?? { r1: p.r, r2: p.r, c1: p.c, c2: p.c }) : [p.c]),
       { separator: true },
       ...this.colorItems(Array.from({ length: rowCount(tb) }, (_, r) => ({ r, c: p.c }))),
       { separator: true },
-      this.isMulti() ? this.deleteItems(p)[1] : { title: t("deleteCol"), icon: "trash-2", danger: true, disabled: colCount(tb) <= 1, run: () => this.apply(deleteCol(tb, p.c), { r: p.r, c: Math.min(p.c, colCount(tb) - 2) }) }
+      this.isMulti() ? this.deleteItems(p)[1] : { title: t("deleteCol"), icon: "trash-2", danger: true, disabled: visibleCols(tb).length <= 1, run: () => this.apply(deleteCol(tb, p.c), { r: p.r, c: Math.min(p.c, colCount(tb) - 2) }) }
     ];
+  }
+  /** 「隐藏这一列 / 这几列」：一列都不剩时灰掉 */
+  hideColsItem(cols) {
+    const tb = this.table;
+    const left = visibleCols(tb).filter((c) => !cols.includes(c)).length;
+    return {
+      title: t(cols.length > 1 ? "hideCols" : "hideCol"),
+      icon: "eye-off",
+      disabled: !left,
+      why: t("whyLastCol"),
+      run: () => {
+        const next = setHidden(this.table, cols, true);
+        this.anchor = null;
+        this.lineSel = false;
+        this.apply(next);
+      }
+    };
   }
   /**
    * 列菜单里的「冻结到这一列」「取消冻结列」（B 站反馈：要冻结好几列）和「文字过长时截断」。
@@ -10521,7 +11250,7 @@ var TableEditor = class _TableEditor {
     const fz = frozenCols(tb);
     const here = p.c + 1;
     const rect = this.isMulti() ? this.rangeRect() : null;
-    const cols = rect ? Array.from({ length: rect.c2 - rect.c1 + 1 }, (_, i) => rect.c1 + i) : [p.c];
+    const cols = rect ? this.rangeVisCols(rect) : [p.c];
     const trunc = cols.every((c) => truncOf(tb, c));
     return [
       {
@@ -10546,7 +11275,7 @@ var TableEditor = class _TableEditor {
     if (merged) mergeItems.push({ title: t("unmergeCells"), icon: "split", run: () => this.apply(unmergeAt(tb, p.r, p.c), { r: merged.r1, c: merged.c1 }) });
     if (this.touched && !multi && !this.host.readonly) mergeItems.push({ title: t("dragToSelect") });
     const cells = multi ? this.rangeCells() : [p];
-    const cols = multi && rect ? Array.from({ length: rect.c2 - rect.c1 + 1 }, (_, i) => rect.c1 + i) : [p.c];
+    const cols = multi && rect ? this.rangeVisCols(rect) : [p.c];
     const mergeFirst = this.touched && multi;
     return [
       ...mergeFirst ? [...mergeItems, { separator: true }] : [],
@@ -10558,6 +11287,7 @@ var TableEditor = class _TableEditor {
       // 点列头选中整列（选区上下到头）还是按整列对齐；选的是格子就只改这些格子（yan 2026-12-10）
       ...multi && rect && rect.r1 === 0 && rect.r2 === rowCount(tb) - 1 ? this.alignItems(cols) : this.cellAlignItems(cells, cols),
       ...cols.length > 1 && !this.host.readonly ? [{ title: t("setColWidth"), icon: "ruler", ...this.lockedWhy(), run: () => this.openWidthBox(p, cols) }] : [],
+      ...cols.length > 1 && !this.host.readonly ? [this.hideColsItem(cols)] : [],
       { separator: true },
       ...this.statusColorItems(p),
       ...this.colorItems(cells),
@@ -10634,21 +11364,21 @@ var TableEditor = class _TableEditor {
   deleteItems(p) {
     const tb = this.table;
     const r = this.isMulti() && this.rangeRect() || { r1: p.r, c1: p.c, r2: p.r, c2: p.c };
-    const rows = r.r2 - r.r1 + 1;
-    const cols = r.c2 - r.c1 + 1;
+    const rows2 = r.r2 - r.r1 + 1;
+    const cols = this.rangeVisCols(r).length;
     return [
       {
-        title: rows > 1 ? t("deleteRows").replace("{n}", String(rows)) : r.r1 === 0 ? t("deleteHeadRow") : t("deleteRow"),
+        title: rows2 > 1 ? t("deleteRows").replace("{n}", String(rows2)) : r.r1 < firstMovable(tb) ? t("deleteHeadRow") : t("deleteRow"),
         icon: "trash-2",
         danger: true,
-        disabled: rows === 1 ? deleteRow(tb, r.r1) === tb : r.r1 === 0 || rowCount(tb) - rows < 2 || deleteRow(tb, r.r2) === tb,
+        disabled: rows2 === 1 ? deleteRow(tb, r.r1) === tb : r.r1 < firstMovable(tb) || rowCount(tb) - rows2 < 2 || deleteRow(tb, r.r2) === tb,
         run: () => this.runCommand("delete-row")
       },
       {
         title: cols > 1 ? t("deleteCols").replace("{n}", String(cols)) : t("deleteCol"),
         icon: "trash-2",
         danger: true,
-        disabled: colCount(tb) - cols < 1,
+        disabled: visibleCols(tb).length - cols < 1,
         run: () => this.runCommand("delete-col")
       }
     ];
@@ -10662,7 +11392,7 @@ var TableEditor = class _TableEditor {
     const bottom = this.isMulti() && r ? r.r2 : below;
     const item = (one, many, icon, at) => this.countItem(icon, { value: k, max: INSERT_ROWS_MAX, title: (n) => t(n > 1 ? many : one).replace("{n}", String(n)), run: (n) => this.apply(insertRows(tb, at, n), { r: at, c: p.c }) });
     return [
-      { ...item("insertRowAbove", "insertRowsAbove", "arrow-up-to-line", top), disabled: top === 0 },
+      { ...item("insertRowAbove", "insertRowsAbove", "arrow-up-to-line", top), disabled: top < firstMovable(tb) },
       item("insertRowBelow", "insertRowsBelow", "arrow-down-to-line", bottom + 1)
     ];
   }
@@ -10673,7 +11403,7 @@ var TableEditor = class _TableEditor {
   insertColItems(p, right = p.c) {
     const tb = this.table;
     const r = this.rangeRect();
-    const k = this.isMulti() && r ? r.c2 - r.c1 + 1 : 1;
+    const k = this.isMulti() && r ? Math.max(1, this.rangeVisCols(r).length) : 1;
     const left = this.isMulti() && r ? r.c1 : p.c;
     const rr = this.isMulti() && r ? r.c2 : right;
     const item = (one, many, icon, at) => this.countItem(icon, { value: k, max: INSERT_COLS_MAX, title: (n) => t(n > 1 ? many : one).replace("{n}", String(n)), run: (n) => this.apply(insertCols(tb, at, n), { r: p.r, c: at }) });
@@ -10933,7 +11663,6 @@ var TableEditor = class _TableEditor {
             b.type = "button";
             b.dataset.bg = color;
             b.setAttribute("aria-label", t(color));
-            b.title = t(color);
             b.addEventListener("click", () => {
               openColors = null;
               change(recolorOption(this.table, c, cur, color), { v: cur, at: "swatch" });
@@ -10956,8 +11685,8 @@ var TableEditor = class _TableEditor {
         grip.setPointerCapture(ev.pointerId);
       } catch {
       }
-      const rows = Array.from(list.querySelectorAll(".ggt-opt-row"));
-      const mids = rows.map((r) => {
+      const rows2 = Array.from(list.querySelectorAll(".ggt-opt-row"));
+      const mids = rows2.map((r) => {
         const b = r.getBoundingClientRect();
         return b.top + b.height / 2;
       });
@@ -10970,8 +11699,8 @@ var TableEditor = class _TableEditor {
         const y = mids[from] + dy;
         to = from;
         while (to > 0 && y < mids[to - 1]) to--;
-        while (to < rows.length - 1 && y > mids[to + 1]) to++;
-        rows.forEach((r, k) => {
+        while (to < rows2.length - 1 && y > mids[to + 1]) to++;
+        rows2.forEach((r, k) => {
           const off = k === from ? dy : k >= to && k < from ? h : k <= to && k > from ? -h : 0;
           if (off) r.style.setProperty("transform", `translateY(${off}px)`);
           else r.style.removeProperty("transform");
@@ -10981,7 +11710,7 @@ var TableEditor = class _TableEditor {
         grip.removeEventListener("pointermove", move);
         grip.removeEventListener("pointerup", up);
         grip.removeEventListener("pointercancel", up);
-        for (const r of rows) r.style.removeProperty("transform");
+        for (const r of rows2) r.style.removeProperty("transform");
         row.classList.remove("is-dragging");
         if (to !== from) change(moveOption(this.table, c, from, to));
       };
@@ -11021,7 +11750,7 @@ var TableEditor = class _TableEditor {
       if (v.trim() && !this.destroyed) this.applyKeepRange(addOption(this.table, c, v));
     };
     draw();
-    const anchor = this.cellEl({ r: headRows(this.table) - 1, c }) ?? this.root;
+    const anchor = this.cellEl({ r: Math.max(0, headRows(this.table) - 1), c }) ?? this.root;
     const win = doc.defaultView ?? window;
     const place = () => {
       if (this.popover !== pop) return;
@@ -11186,11 +11915,11 @@ var TableEditor = class _TableEditor {
         b2.className = "ggt-size-chip" + (item.checked ? " is-checked" : "");
         b2.textContent = item.chipText ?? "A";
         if (item.chipGap) b2.classList.add("is-gap");
+        if (item.chipDot) b2.classList.add("has-dot");
         if ((item.chipText?.length ?? 0) > 1 && item.chipGap !== void 0) b2.classList.add("is-wide");
         if (item.sizeChip) b2.setCssProps({ "--ggt-chip": String(item.sizeChip) });
         b2.disabled = !!item.disabled;
         b2.setAttribute("aria-label", item.title ?? "");
-        b2.title = item.title ?? "";
         if (this.explainDisabled(b2, item)) continue;
         b2.addEventListener("click", () => {
           this.closePopover();
@@ -11211,7 +11940,6 @@ var TableEditor = class _TableEditor {
           b2.textContent = "A";
         } else b2.dataset.bg = item.swatch;
         b2.setAttribute("aria-label", item.title ?? "");
-        b2.title = item.title ?? "";
         b2.addEventListener("click", () => {
           this.closePopover();
           item.run?.();
@@ -11219,11 +11947,16 @@ var TableEditor = class _TableEditor {
         continue;
       }
       if (item.inline && item.run) {
-        if (!swatches || !swatches.classList.contains("ggt-menu-icons")) {
+        if (!swatches || !swatches.classList.contains("ggt-menu-icons") || item.rowLabel) {
           swatches = pop.appendChild(doc.createElement("div"));
-          swatches.className = "ggt-menu-icons";
+          swatches.className = "ggt-menu-icons" + (item.rowLabel ? " is-chips" : "");
+          if (item.rowLabel) {
+            const label = swatches.appendChild(doc.createElement("span"));
+            label.className = "ggt-menu-sizes-label";
+            label.textContent = item.rowLabel;
+          }
         }
-        if (item.inline && swatches.childElementCount && swatches.lastElementChild.dataset.group !== (item.icon?.startsWith("align-vertical") ? "v" : "h")) swatches.appendChild(doc.createElement("span")).className = "ggt-menu-icons-sep";
+        if (item.inline && swatches.querySelector("button") && swatches.lastElementChild.dataset.group !== (item.icon?.startsWith("align-vertical") ? "v" : "h")) swatches.appendChild(doc.createElement("span")).className = "ggt-menu-icons-sep";
         const b2 = swatches.appendChild(doc.createElement("button"));
         b2.type = "button";
         b2.className = "ggt-menu-item is-icon" + (item.checked ? " is-checked" : "");
@@ -11231,7 +11964,6 @@ var TableEditor = class _TableEditor {
         b2.disabled = !!item.disabled;
         b2.setAttribute("role", "menuitem");
         b2.setAttribute("aria-label", item.title ?? "");
-        b2.title = item.title ?? "";
         if (item.icon && this.host.setIcon) this.host.setIcon(b2, item.icon);
         else b2.textContent = (item.title ?? "").slice(0, 2);
         b2.addEventListener("click", () => {
@@ -11284,6 +12016,11 @@ var TableEditor = class _TableEditor {
       });
     }
     if (pop.lastElementChild?.classList.contains("ggt-menu-sep")) pop.lastElementChild.remove();
+    const rowLabels = Array.from(pop.querySelectorAll(".ggt-menu-sizes-label"));
+    if (rowLabels.length >= 2) {
+      pop.classList.add("is-label-col");
+      pop.setCssProps({ "--ggt-label-w": Math.ceil(Math.max(...rowLabels.map((l) => l.getBoundingClientRect().width))) + "px" });
+    }
     const place = () => {
       const win = doc.defaultView ?? window;
       const vv2 = win.visualViewport;
@@ -11447,7 +12184,8 @@ var TableEditor = class _TableEditor {
     input.max = "2000";
     input.step = "1";
     input.inputMode = "numeric";
-    input.value = String(Math.round(widthOf(tb, p.c) ?? this.colWidths()[p.c] ?? 120));
+    const fill = this.fillLike();
+    input.value = String(Math.round((fill ? null : widthOf(tb, p.c)) ?? this.colWidths()[p.c] ?? 120));
     el(pop, "div", "ggt-fx-hint", t("colWidthHint"));
     const actions = el(pop, "div", "ggt-fx-actions");
     const cancel = el(actions, "button", "ggt-fx-cancel", t("fxCancel"));
@@ -11470,7 +12208,8 @@ var TableEditor = class _TableEditor {
       if (w === null) return;
       this.closePopover();
       let n = this.table;
-      for (const c of cols) n = setWidth(n, c, w);
+      if (fill) n = this.fillSetWidths(cols, w);
+      else for (const c of cols) n = setWidth(n, c, w);
       this.apply(n, this.sel ?? p);
       this.input.focus();
     };
@@ -11488,7 +12227,7 @@ var TableEditor = class _TableEditor {
       } else return;
       ev.stopPropagation();
     });
-    const anchor = this.cellEl({ r: headRows(tb) - 1, c: p.c }) ?? this.root;
+    const anchor = this.cellEl({ r: Math.max(0, headRows(tb) - 1), c: p.c }) ?? this.root;
     const ar = anchor.getBoundingClientRect();
     const vw = doc.documentElement.clientWidth;
     const vh = doc.documentElement.clientHeight;
@@ -11624,7 +12363,7 @@ var TableEditor = class _TableEditor {
       if (ok.disabled) return;
       const src = input.value.trim();
       this.closePopover();
-      this.apply(setFormula(this.table, c, src, places), this.sel ?? { r: headRows(this.table) - 1, c });
+      this.apply(setFormula(this.table, c, src, places), this.sel ?? { r: Math.max(0, headRows(this.table) - 1), c });
       this.input.focus();
     };
     cancel.addEventListener("click", close);
@@ -11656,7 +12395,7 @@ var TableEditor = class _TableEditor {
       } else return;
       ev.stopPropagation();
     });
-    const anchor = this.cellEl({ r: headRows(tb) - 1, c }) ?? this.root;
+    const anchor = this.cellEl({ r: Math.max(0, headRows(tb) - 1), c }) ?? this.root;
     const ar = anchor.getBoundingClientRect();
     const vw = doc.documentElement.clientWidth;
     const vh = doc.documentElement.clientHeight;
@@ -11777,10 +12516,10 @@ function tableFromClipboard(data, doc, keepImages = false) {
   return plain(fromTSV(text));
 }
 function htmlTableGrid(table, images) {
-  const rows = Array.from(table.querySelectorAll("tr")).filter((tr) => tr.closest("table") === table);
+  const rows2 = Array.from(table.querySelectorAll("tr")).filter((tr) => tr.closest("table") === table);
   const grid = [];
   const merges2 = [];
-  rows.forEach((tr, r) => {
+  rows2.forEach((tr, r) => {
     var _a;
     const line = grid[r] ?? (grid[r] = []);
     let c = 0;
@@ -11789,7 +12528,7 @@ function htmlTableGrid(table, images) {
       const num = (name) => Math.floor(Number(cell.getAttribute(name) ?? 1));
       const cs = Math.min(Math.max(1, num("colspan") || 1), 100);
       const rsRaw = num("rowspan");
-      const rs = Math.min(rsRaw === 0 ? rows.length - r : Math.max(1, rsRaw || 1), rows.length - r);
+      const rs = Math.min(rsRaw === 0 ? rows2.length - r : Math.max(1, rsRaw || 1), rows2.length - r);
       const text = htmlCellText(cell, images);
       for (let dr = 0; dr < rs; dr++) for (let dc = 0; dc < cs; dc++) (grid[_a = r + dr] ?? (grid[_a] = []))[c + dc] = dr || dc ? "" : text;
       if (cs > 1 || rs > 1) merges2.push({ r1: r, c1: c, r2: r + rs - 1, c2: c + cs - 1 });
@@ -11840,7 +12579,7 @@ function splitTextRows(text) {
   if (lines.every((l) => l.includes("|"))) {
     return lines.filter((l) => !/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l)).map((l) => splitPipes(l.trim()));
   }
-  const even = (rows) => rows.every((r) => r.length >= 2) && new Set(rows.map((r) => r.length)).size === 1;
+  const even = (rows2) => rows2.every((r) => r.length >= 2) && new Set(rows2.map((r) => r.length)).size === 1;
   const csv = lines.map(splitCSV);
   if (even(csv)) return csv;
   const wide = lines.map((l) => l.trim().split(/ {2,}|\u3000+/));
@@ -11961,11 +12700,11 @@ var GridModal = class extends import_obsidian.Modal {
   }
 };
 function textToTable(text) {
-  const rows = splitTextRows(text);
-  if (!rows.length) return null;
-  const width2 = Math.max(...rows.map((r) => r.length));
-  const t2 = emptyTable(Math.max(2, rows.length), width2);
-  rows.forEach((row, i) => row.forEach((v, j) => t2.cells[i][j] = v.trim()));
+  const rows2 = splitTextRows(text);
+  if (!rows2.length) return null;
+  const width2 = Math.max(...rows2.map((r) => r.length));
+  const t2 = emptyTable(Math.max(2, rows2.length), width2);
+  rows2.forEach((row, i) => row.forEach((v, j) => t2.cells[i][j] = v.trim()));
   return t2;
 }
 
@@ -12175,9 +12914,9 @@ function blockTable(lines, b) {
 var squash = (s) => s.replace(/\s+/g, "");
 function isTsvTable(text) {
   if (!text.includes("	")) return false;
-  const rows = fromTSV(text.replace(/[\r\n]+$/, ""));
-  if (rows.length < 2 || rows[0].length < 2 || !rows.every((r) => r.length === rows[0].length)) return false;
-  return !rows.every((r) => r[0] === "");
+  const rows2 = fromTSV(text.replace(/[\r\n]+$/, ""));
+  if (rows2.length < 2 || rows2[0].length < 2 || !rows2.every((r) => r.length === rows2[0].length)) return false;
+  return !rows2.every((r) => r[0] === "");
 }
 function pastedGrid(data, doc) {
   const html = data.getData("text/html");
@@ -12515,136 +13254,6 @@ function indentTable(lines, block, dir) {
 // src/obsidian/cap-align.ts
 var import_state3 = require("@codemirror/state");
 var import_view3 = require("@codemirror/view");
-var CAP = ".ggt-cap-title, .ggt-cap-note";
-var HOLDER = ".ggt-lp, .ggt-reading";
-function blockOf(e) {
-  if (e.matches(".cm-line")) return e;
-  let b = e;
-  while (b && !b.parentElement?.matches(".markdown-preview-section, .markdown-rendered")) b = b.parentElement;
-  return b;
-}
-function holderIn(b) {
-  return b.matches(HOLDER) ? b : b.querySelector(HOLDER);
-}
-function tableFor(e) {
-  const b = blockOf(e);
-  if (!b) return null;
-  const down = e.matches(".ggt-cap-title");
-  let n = down ? b.nextElementSibling : b.previousElementSibling;
-  for (let i = 0; n && i < 60; i++) {
-    const h = holderIn(n);
-    if (h) return h;
-    const skip = !n.textContent?.trim() || !down && n.matches(CAP) || !down && n.querySelector(CAP);
-    if (!skip) return null;
-    n = down ? n.nextElementSibling : n.previousElementSibling;
-  }
-  return null;
-}
-function insets(e, holder) {
-  const root = holder.querySelector(".ggt");
-  const t2 = root?.querySelector("table");
-  const capCenter = e.matches(".ggt-cap-title") && e.doc.body.classList.contains("ggt-cap-title-center");
-  if (!holder.classList.contains("ggt-center-host") && !capCenter || !root || !t2 || root.classList.contains("is-full")) return [0, 0];
-  const er = e.getBoundingClientRect(), tr = t2.getBoundingClientRect();
-  if (!er.width || !tr.width) return [0, 0];
-  const left = er.left, right = er.right;
-  return [Math.max(0, Math.round(tr.left - left)), Math.max(0, Math.round(right - tr.right))];
-}
-var setInsets = import_state3.StateEffect.define();
-var insetDeco = (l, r) => import_view3.Decoration.line({ attributes: { style: `--ggt-cap-l: ${l}px; --ggt-cap-r: ${r}px` } });
-var insetField = import_state3.StateField.define({
-  create: () => ({ list: [], deco: import_view3.Decoration.none }),
-  update(v, tr) {
-    for (const e of tr.effects) {
-      if (!e.is(setInsets)) continue;
-      const list2 = [...e.value].sort((a, b2) => a.pos - b2.pos);
-      const b = new import_state3.RangeSetBuilder();
-      for (const it of list2) b.add(it.pos, it.pos, insetDeco(it.l, it.r));
-      return { list: list2, deco: b.finish() };
-    }
-    if (!tr.docChanged || !v.list.length) return v;
-    const list = v.list.map((it) => ({ ...it, pos: tr.changes.mapPos(it.pos) }));
-    return { list, deco: v.deco.map(tr.changes) };
-  },
-  provide: (f) => import_view3.EditorView.decorations.from(f, (v) => v.deco)
-});
-var capInsetField = insetField;
-function alignCaptionsIn(scope) {
-  if (!scope) return;
-  const caps = Array.from(scope.querySelectorAll(CAP));
-  const view = scope.matches(".cm-content") ? import_view3.EditorView.findFromDOM(scope) : null;
-  if (view) {
-    if (!view.state.field(insetField, false)) return;
-    const list = [];
-    for (const e of caps) {
-      const h = tableFor(e);
-      const [l, r] = h ? insets(e, h) : [0, 0];
-      if (!l && !r) continue;
-      let pos;
-      try {
-        pos = view.state.doc.lineAt(view.posAtDOM(e)).from;
-      } catch {
-        continue;
-      }
-      list.push({ pos, l, r });
-    }
-    list.sort((a, b) => a.pos - b.pos);
-    const cur = view.state.field(insetField).list;
-    const same = cur.length === list.length && cur.every((c, i) => c.pos === list[i].pos && c.l === list[i].l && c.r === list[i].r);
-    if (!same) view.dispatch({ effects: setInsets.of(list) });
-    return;
-  }
-  if (!caps.length) return;
-  const todo = caps.map((e) => {
-    const h = tableFor(e);
-    return [e, h ? insets(e, h) : [0, 0]];
-  });
-  for (const [e, [l, r]] of todo) {
-    if (l || r) {
-      e.style.setProperty("--ggt-cap-l", `${l}px`);
-      e.style.setProperty("--ggt-cap-r", `${r}px`);
-    } else {
-      e.style.removeProperty("--ggt-cap-l");
-      e.style.removeProperty("--ggt-cap-r");
-    }
-  }
-}
-var scopeOf = (el) => el.closest(".cm-content, .markdown-preview-sizer, .markdown-rendered");
-var pending = /* @__PURE__ */ new Set();
-function queueAlign(el) {
-  const s = el && scopeOf(el);
-  if (!s || pending.has(s)) return;
-  pending.add(s);
-  window.requestAnimationFrame(() => {
-    pending.delete(s);
-    alignCaptionsIn(s);
-  });
-}
-function queueAlignAttached(el, tries = 10) {
-  if (el.isConnected) queueAlign(el);
-  else if (tries > 0) window.requestAnimationFrame(() => queueAlignAttached(el, tries - 1));
-}
-var ro = null;
-var watched = /* @__PURE__ */ new WeakSet();
-var shown = /* @__PURE__ */ new WeakSet();
-function watchTable(holder) {
-  queueAlign(holder);
-  const root = holder.querySelector(".ggt");
-  ro ?? (ro = new ResizeObserver((entries) => {
-    for (const en2 of entries) {
-      if (en2.target.isConnected) {
-        shown.add(en2.target);
-        queueAlign(en2.target);
-      } else if (shown.has(en2.target)) ro.unobserve(en2.target);
-    }
-  }));
-  for (const el of [holder, root]) {
-    if (el && !watched.has(el)) {
-      watched.add(el);
-      ro.observe(el);
-    }
-  }
-}
 
 // src/core/caption.ts
 function capHash(s) {
@@ -12654,6 +13263,10 @@ function capHash(s) {
     h = Math.imul(h, 16777619) >>> 0;
   }
   return h.toString(36);
+}
+function hangPrefixLength(text) {
+  const m = /^\s*(?:注|notes?)\s*[:：]\s*/i.exec(text);
+  return m && m[0].length < text.length ? m[0].length : 0;
 }
 function canCaption(b) {
   return b.indent === "" && b.quote === 0 && b.owner === null && !b.callout;
@@ -12709,6 +13322,182 @@ function setCaption(lines, b, kind, on, text) {
     return { lines: [...before, ...block, text, ...gap, ...after], select: metaAt };
   }
   return { lines: [...before, ...block, ...after.slice(cap.noteEnd - at + 1)], select: null };
+}
+
+// src/obsidian/cap-align.ts
+var CAP = ".ggt-cap-title, .ggt-cap-note";
+var HOLDER = ".ggt-lp, .ggt-reading";
+function blockOf(e) {
+  if (e.matches(".cm-line")) return e;
+  let b = e;
+  while (b && !b.parentElement?.matches(".markdown-preview-section, .markdown-rendered")) b = b.parentElement;
+  return b;
+}
+function holderIn(b) {
+  return b.matches(HOLDER) ? b : b.querySelector(HOLDER);
+}
+function tableFor(e) {
+  const b = blockOf(e);
+  if (!b) return null;
+  const down = e.matches(".ggt-cap-title");
+  let n = down ? b.nextElementSibling : b.previousElementSibling;
+  for (let i = 0; n && i < 60; i++) {
+    const h = holderIn(n);
+    if (h) return h;
+    const skip = !n.textContent?.trim() || !down && n.matches(CAP) || !down && n.querySelector(CAP);
+    if (!skip) return null;
+    n = down ? n.nextElementSibling : n.previousElementSibling;
+  }
+  return null;
+}
+function prefixWidth(e, n) {
+  const w = e.doc.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+  const r = e.doc.createRange();
+  let first = null;
+  let seen = 0;
+  for (let t2 = w.nextNode(); t2; t2 = w.nextNode()) {
+    for (let i = 0; i < t2.data.length; i++, seen++) {
+      if (seen !== 0 && seen !== n) continue;
+      r.setStart(t2, i);
+      r.setEnd(t2, i + 1);
+      const b = r.getClientRects()[0];
+      if (!b) return 0;
+      if (seen === 0) first = b;
+      else return first && Math.abs(b.top - first.top) < b.height / 2 ? Math.max(0, Math.round((b.left - first.left) * 100) / 100) : 0;
+    }
+  }
+  return 0;
+}
+var paraOf = (e) => e.matches("p") ? e : e.querySelector(":scope > p");
+function lpHang(first) {
+  if (!first.nextElementSibling?.matches(".ggt-cap-note")) return 0;
+  const n = hangPrefixLength(first.textContent ?? "");
+  return n ? prefixWidth(first, n) : 0;
+}
+function readingHang(e) {
+  const p = paraOf(e);
+  if (!p || !p.querySelector("br")) return 0;
+  const n = hangPrefixLength(p.textContent ?? "");
+  return n ? prefixWidth(p, n) : 0;
+}
+function insets(e, holder) {
+  const root = holder.querySelector(".ggt");
+  const t2 = root?.querySelector("table");
+  const capCenter = e.matches(".ggt-cap-title") && e.doc.body.classList.contains("ggt-cap-title-center");
+  if (!holder.classList.contains("ggt-center-host") && !capCenter || !root || !t2 || root.classList.contains("is-full")) return [0, 0];
+  const er = e.getBoundingClientRect(), tr = t2.getBoundingClientRect();
+  if (!er.width || !tr.width) return [0, 0];
+  const left = er.left, right = er.right;
+  return [Math.max(0, Math.round(tr.left - left)), Math.max(0, Math.round(right - tr.right))];
+}
+var setInsets = import_state3.StateEffect.define();
+function insetDeco(it) {
+  const style = [];
+  if (it.l || it.r) style.push(`--ggt-cap-l: ${it.l}px; --ggt-cap-r: ${it.r}px`);
+  if (it.h) style.push(`--ggt-cap-base: ${it.base}px; --ggt-cap-hang: ${it.h}px`);
+  return import_view3.Decoration.line({ attributes: { style: style.join("; "), ...it.h && it.first ? { class: "ggt-cap-hang-first" } : {} } });
+}
+var insetField = import_state3.StateField.define({
+  create: () => ({ list: [], deco: import_view3.Decoration.none }),
+  update(v, tr) {
+    for (const e of tr.effects) {
+      if (!e.is(setInsets)) continue;
+      const list2 = [...e.value].sort((a, b2) => a.pos - b2.pos);
+      const b = new import_state3.RangeSetBuilder();
+      for (const it of list2) b.add(it.pos, it.pos, insetDeco(it));
+      return { list: list2, deco: b.finish() };
+    }
+    if (!tr.docChanged || !v.list.length) return v;
+    const list = v.list.map((it) => ({ ...it, pos: tr.changes.mapPos(it.pos) }));
+    return { list, deco: v.deco.map(tr.changes) };
+  },
+  provide: (f) => import_view3.EditorView.decorations.from(f, (v) => v.deco)
+});
+var capInsetField = insetField;
+function alignCaptionsIn(scope) {
+  if (!scope) return;
+  const caps = Array.from(scope.querySelectorAll(CAP));
+  const view = scope.matches(".cm-content") ? import_view3.EditorView.findFromDOM(scope) : null;
+  if (view) {
+    if (!view.state.field(insetField, false)) return;
+    const list = [];
+    const plain = scope.querySelector(":scope > .cm-line:not(.ggt-cap-note):not(.ggt-cap-title)");
+    const base = plain ? parseFloat(plain.win.getComputedStyle(plain).paddingInlineStart) || 0 : 0;
+    let hang = 0;
+    for (const e of caps) {
+      const h = tableFor(e);
+      const [l, r] = h ? insets(e, h) : [0, 0];
+      const note = e.matches(".ggt-cap-note");
+      const first = note && !e.previousElementSibling?.matches(".ggt-cap-note");
+      if (!note) hang = 0;
+      else if (first) hang = lpHang(e);
+      if (!l && !r && !hang) continue;
+      let pos;
+      try {
+        pos = view.state.doc.lineAt(view.posAtDOM(e)).from;
+      } catch {
+        continue;
+      }
+      list.push({ pos, l, r, h: note ? hang : 0, first, base });
+    }
+    list.sort((a, b) => a.pos - b.pos);
+    const cur = view.state.field(insetField).list;
+    const same = cur.length === list.length && cur.every((c, i) => c.pos === list[i].pos && c.l === list[i].l && c.r === list[i].r && c.h === list[i].h && c.first === list[i].first && c.base === list[i].base);
+    if (!same) view.dispatch({ effects: setInsets.of(list) });
+    return;
+  }
+  if (!caps.length) return;
+  const todo = caps.map((e) => {
+    const h = tableFor(e);
+    return [e, h ? insets(e, h) : [0, 0], e.matches(".ggt-cap-note") ? readingHang(e) : 0];
+  });
+  for (const [e, [l, r], hang] of todo) {
+    if (hang) e.style.setProperty("--ggt-cap-hang", `${hang}px`);
+    else e.style.removeProperty("--ggt-cap-hang");
+    if (l || r) {
+      e.style.setProperty("--ggt-cap-l", `${l}px`);
+      e.style.setProperty("--ggt-cap-r", `${r}px`);
+    } else {
+      e.style.removeProperty("--ggt-cap-l");
+      e.style.removeProperty("--ggt-cap-r");
+    }
+  }
+}
+var scopeOf = (el) => el.closest(".cm-content, .markdown-preview-sizer, .markdown-rendered");
+var pending = /* @__PURE__ */ new Set();
+function queueAlign(el) {
+  const s = el && scopeOf(el);
+  if (!s || pending.has(s)) return;
+  pending.add(s);
+  window.requestAnimationFrame(() => {
+    pending.delete(s);
+    alignCaptionsIn(s);
+  });
+}
+function queueAlignAttached(el, tries = 10) {
+  if (el.isConnected) queueAlign(el);
+  else if (tries > 0) window.requestAnimationFrame(() => queueAlignAttached(el, tries - 1));
+}
+var ro = null;
+var watched = /* @__PURE__ */ new WeakSet();
+var shown = /* @__PURE__ */ new WeakSet();
+function watchTable(holder) {
+  queueAlign(holder);
+  const root = holder.querySelector(".ggt");
+  ro ?? (ro = new ResizeObserver((entries) => {
+    for (const en2 of entries) {
+      if (en2.target.isConnected) {
+        shown.add(en2.target);
+        queueAlign(en2.target);
+      } else if (shown.has(en2.target)) ro.unobserve(en2.target);
+    }
+  }));
+  for (const el of [holder, root]) {
+    if (el && !watched.has(el)) {
+      watched.add(el);
+      ro.observe(el);
+    }
+  }
 }
 
 // src/obsidian/diag-ref.ts
@@ -12788,7 +13577,7 @@ var TableWidget = class extends import_view4.WidgetType {
     const owner = new import_obsidian2.Component();
     owner.load();
     wrap.ggtOwner = owner;
-    const editor = new TableEditor(wrap, this.table, this.factory.host(view.state.field(import_obsidian2.editorInfoField, false)?.file?.path ?? "", owner, {
+    const editor = new TableEditor(wrap, this.table, this.factory.host(() => view.state.field(import_obsidian2.editorInfoField, false)?.file?.path ?? "", owner, {
       onChange: (next) => writeBack(view, wrap, next),
       undo: () => historyKeepingPlace(view, wrap, import_commands2.undo),
       redo: () => historyKeepingPlace(view, wrap, import_commands2.redo),
@@ -13120,6 +13909,11 @@ function leave(view, dom, where) {
   const at = blockAt(view, dom);
   if (!at) return;
   const doc = view.state.doc;
+  if (where === "above" && at.from === 0) {
+    writeDoc(view, { changes: { from: 0, insert: "\n\n" }, selection: { anchor: 0 }, scrollIntoView: true, userEvent: "input.table" });
+    view.focus();
+    return;
+  }
   const pos = where === "above" ? Math.max(0, at.from - 1) : Math.min(doc.length, at.to + 1);
   const stay = where === "escape" ? stayInCallout(doc, at.from, pos, !!at.block.callout) : null;
   const anchor = stay ?? (where === "above" || at.block.quote && at.to < doc.length ? besideTable(doc, at.from, pos) : pos);
@@ -13362,7 +14156,32 @@ function livePreviewTables(factory) {
   const capAlign = import_view4.EditorView.updateListener.of((u) => {
     if (factory.enabled() && (u.docChanged || u.geometryChanged || u.viewportChanged)) queueAlign(u.view.contentDOM);
   });
-  return [field, keepCursorOut, blockReformat, revealListener, rowListener, nativeCellListener, captionSync, capInsetField, capAlign];
+  const selectTableBeside = (view, back) => {
+    if (!factory.enabled() || !view.state.field(import_obsidian2.editorLivePreviewField, false)) return false;
+    const sel = view.state.selection;
+    if (sel.ranges.length !== 1 || !sel.main.empty) return false;
+    const doc = view.state.doc;
+    const line = doc.lineAt(sel.main.head);
+    if (sel.main.head !== (back ? line.from : line.to)) return false;
+    const n = line.number - 1;
+    const block = findTables(docLines(doc), { quotes: true }).find((b) => back ? b.stop === n : b.start === n + 1);
+    if (!block) return false;
+    const tableFrom = doc.line(block.start + 1).from;
+    for (const el of Array.from(view.contentDOM.querySelectorAll(".ggt-lp"))) {
+      const at = blockAt(view, el);
+      if (!at || at.from !== tableFrom) continue;
+      el.ggtEditor?.selectWhole(true);
+      return true;
+    }
+    return true;
+  };
+  const deleteBeside = import_state4.Prec.highest(
+    import_view4.keymap.of([
+      { key: "Backspace", run: (view) => selectTableBeside(view, true) },
+      { key: "Delete", run: (view) => selectTableBeside(view, false) }
+    ])
+  );
+  return [field, keepCursorOut, blockReformat, revealListener, rowListener, nativeCellListener, captionSync, capInsetField, capAlign, deleteBeside];
 }
 function parseAt(doc, from, to) {
   const a = doc.lineAt(Math.max(0, Math.min(from, doc.length))).number;
@@ -14040,6 +14859,10 @@ var DEFAULT_SETTINGS = {
   secretLock: 15,
   secretKeychain: ""
 };
+function livePath(app, sourcePath) {
+  const file = app.vault.getAbstractFileByPath(sourcePath);
+  return file instanceof import_obsidian7.TFile ? () => file.path : () => sourcePath;
+}
 function linkContextMenu(app, menu, linktext, sourcePath) {
   const ws = app.workspace;
   ws.handleLinkContextMenu?.(menu, linktext, sourcePath);
@@ -14288,22 +15111,25 @@ function makeFactory(app, settings, persist = () => {
     secrets,
     enabled: () => settings().enabled,
     readingReadonly: () => settings().readingReadonly,
-    host: (sourcePath, owner, own) => {
+    host: (note, owner, own) => {
+      const src = typeof note === "function" ? note : livePath(app, note);
       const hoverParent = { hoverPopover: null };
       return {
         // 卡片视图（#33）：笔记里的表格都认注释里的 view
         cards: true,
-        renderMarkdown: (el, md) => import_obsidian7.MarkdownRenderer.render(app, withFootnotes(app, sourcePath, md), el, sourcePath, owner),
+        // 撑满的表（fit:1）按正文宽度铺满：正文、阅读视图的外层宽度不随表格变
+        fill: true,
+        renderMarkdown: (el, md) => import_obsidian7.MarkdownRenderer.render(app, withFootnotes(app, src(), md), el, src(), owner),
         openFootnote: (n, id) => {
           hideFootnote();
-          openFootnote(app, sourcePath, n, id);
+          openFootnote(app, src(), n, id);
         },
-        hoverFootnote: (el, ev) => footnotePopover(app, sourcePath, el, ev, hoverParent),
+        hoverFootnote: (el, ev) => footnotePopover(app, src(), el, ev, hoverParent),
         setIcon: (el, name) => (0, import_obsidian7.setIcon)(el, name),
         notice: (message) => new import_obsidian7.Notice(message),
         // 格子里的双链：照 Obsidian 的习惯，⌘/Ctrl 点在新标签打开，⌘⌥ 点在右侧分屏
         openLink: (href, ev) => {
-          void app.workspace.openLinkText(href, sourcePath, import_obsidian7.Keymap.isModEvent(ev));
+          void app.workspace.openLinkText(href, src(), import_obsidian7.Keymap.isModEvent(ev));
         },
         // 悬停预览：和 Obsidian 自己的表格一样，格子里的链接按「预览模式」算（默认不用按 ⌘/Ctrl，按「页面预览」设置）。
         // Obsidian 在外层也会给渲染出来的链接弹一次，不拦住就弹出两个叠在一起
@@ -14315,7 +15141,7 @@ function makeFactory(app, settings, persist = () => {
             hoverParent,
             targetEl,
             linktext,
-            sourcePath
+            sourcePath: src()
           });
         },
         // 右键格子里的双链：和笔记里一样的原生菜单（新标签页打开、重命名、移动、在访达中显示……，别的插件加的项也在）
@@ -14324,17 +15150,17 @@ function makeFactory(app, settings, persist = () => {
         linkMenu: (ev, href) => {
           const menu = import_obsidian7.Menu.forEvent(ev);
           keepMenu(menu);
-          linkContextMenu(app, menu, href, sourcePath);
+          linkContextMenu(app, menu, href, src());
         },
         // 右键格子里的图片：复制图片 + 原生的文件菜单 + 删除图片（删文件前用 Obsidian 自己的确认框，删了再把格子里的嵌入去掉）
         imageMenu: (ev, img, link, remove) => {
           const menu = import_obsidian7.Menu.forEvent(ev);
           keepMenu(menu);
-          const file = link ? app.metadataCache.getFirstLinkpathDest(link, sourcePath) : null;
+          const file = link ? app.metadataCache.getFirstLinkpathDest(link, src()) : null;
           menu.addItem(
             (item) => item.setSection("action").setTitle(t("copyImage")).setIcon("copy").onClick(() => void copyImage(app, img, file).then((ok) => ok && new import_obsidian7.Notice(t("copiedImage"))))
           );
-          if (link && file) linkContextMenu(app, menu, link, sourcePath);
+          if (link && file) linkContextMenu(app, menu, link, src());
           if (file && remove)
             menu.addItem(
               (item) => item.setSection("danger").setTitle(t("deleteImage")).setIcon("trash-2").setWarning(true).onClick(async () => {
@@ -14353,7 +15179,7 @@ function makeFactory(app, settings, persist = () => {
           };
         },
         // 粘贴的图片：见 saveClipImage
-        saveImage: (file) => saveClipImage(app, file, sourcePath),
+        saveImage: (file) => saveClipImage(app, file, src()),
         localUrl,
         richEdit: () => settings().richEdit,
         smartDate: () => settings().smartDate,
@@ -14372,11 +15198,11 @@ function makeFactory(app, settings, persist = () => {
         // [[ 补全：排序和脑图一样（core/link-rank.ts），笔记排在图片等附件前面；插的是 Obsidian 生成的最短链接
         suggestLinks: (query) => {
           const files = app.vault.getFiles().sort((a, b) => b.stat.mtime - a.stat.mtime).map((f) => ({ file: f, name: f.extension === "md" ? f.basename : f.name, folder: f.parent && f.parent.path !== "/" ? f.parent.path : "", isNote: f.extension === "md" }));
-          return rankLinkTargets(files, query, 12).map((x) => app.metadataCache.fileToLinktext(x.file, sourcePath, true));
+          return rankLinkTargets(files, query, 12).map((x) => app.metadataCache.fileToLinktext(x.file, src(), true));
         },
         // [[笔记# 补全：标题从 Obsidian 的缓存里取，链接用它自己的方法生成，和正文里补全出来的一样
         suggestHeadings: (path) => {
-          const file = app.metadataCache.getFirstLinkpathDest(path, sourcePath);
+          const file = app.metadataCache.getFirstLinkpathDest(path, src());
           return headingCandidates((file && app.metadataCache.getFileCache(file)?.headings) ?? [], import_obsidian7.stripHeadingForLink);
         },
         // # 补全：库里已有的标签
@@ -14387,7 +15213,7 @@ function makeFactory(app, settings, persist = () => {
           ).map((x) => x.replace(/^#/, ""));
           return all.filter((x) => x.toLowerCase().includes(q)).sort((a, b) => Number(b.toLowerCase().startsWith(q)) - Number(a.toLowerCase().startsWith(q)) || a.length - b.length).slice(0, 12);
         },
-        docTitle: () => (sourcePath.split("/").pop() ?? "").replace(/\.md$/i, ""),
+        docTitle: () => (src().split("/").pop() ?? "").replace(/\.md$/i, ""),
         // 全屏层里那一张：样式、快捷键和笔记里的一样
         fullscreen: (twin) => {
           factory.style(twin.root);
@@ -14459,21 +15285,21 @@ function markWrap(child, holder) {
 }
 function spliceLines(p, first, count, holder) {
   const nodes = Array.from(p.childNodes);
-  const rows = [[]];
+  const rows2 = [[]];
   for (const n of nodes) {
-    if (n.nodeName === "BR") rows.push([]);
-    else rows[rows.length - 1].push(n);
+    if (n.nodeName === "BR") rows2.push([]);
+    else rows2[rows2.length - 1].push(n);
   }
-  if (rows.length < first + count) return null;
+  if (rows2.length < first + count) return null;
   const original = p.cloneNode(true);
   const after = p.ownerDocument.createElement("p");
-  const rest = rows.slice(first + count);
+  const rest = rows2.slice(first + count);
   rest.forEach((row, i) => {
     if (i > 0) after.appendChild(p.ownerDocument.createElement("br"));
     for (const n of row) after.appendChild(n);
   });
   p.replaceChildren();
-  rows.slice(0, first).forEach((row, i) => {
+  rows2.slice(0, first).forEach((row, i) => {
     if (i > 0) p.appendChild(p.ownerDocument.createElement("br"));
     for (const n of row) p.appendChild(n);
   });
@@ -14558,8 +15384,8 @@ function markExportCaption(root, tableEl, lines, block) {
   }
 }
 function domSize(tableEl) {
-  const rows = Array.from(tableEl.rows);
-  return [rows.length, rows[0]?.cells.length ?? 0];
+  const rows2 = Array.from(tableEl.rows);
+  return [rows2.length, rows2[0]?.cells.length ?? 0];
 }
 async function exportProcessor(app, factory, el, ctx, strict = false) {
   const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
@@ -14577,11 +15403,11 @@ async function exportProcessor(app, factory, el, ctx, strict = false) {
   const caps = mayHaveCaption(lines.join("\n"));
   let bi = 0;
   for (const tableEl of tables) {
-    const [rows, cols] = domSize(tableEl);
+    const [rows2, cols] = domSize(tableEl);
     let hit = -1;
     for (let j = bi; j < blocks.length; j++) {
       const t2 = blockTable(lines, blocks[j]);
-      if (t2 && t2.cells.length === rows && (t2.cells[0]?.length ?? 0) === cols && (!strict || headerLooksSame(tableEl, t2))) {
+      if (t2 && t2.cells.length === rows2 && (t2.cells[0]?.length ?? 0) === cols && (!strict || headerLooksSame(tableEl, t2))) {
         hit = j;
         break;
       }
@@ -14622,32 +15448,34 @@ async function exportProcessor(app, factory, el, ctx, strict = false) {
     child.editor = editor;
     factory.style(editor.root);
     if (table.meta.w?.some((w) => w)) {
-      if (strict) fitStoredWidths(editor.root, table.meta.w);
-      else sized.push(editor);
+      if (strict) fitStoredWidths(editor.root, table.meta.w, table.meta.fit === 1);
+      else sized.push([editor, table.meta.fit === 1]);
     }
   }
   if (!sized.length) return;
   await Promise.all(local);
-  for (const editor of sized) fitWidths(editor.root);
+  for (const [editor, full] of sized) fitWidths(editor.root, full);
 }
-function fitWidths(root) {
+function fitWidths(root, full) {
   const tableEl = root.querySelector("table.ggt-table");
   const cols = tableEl ? Array.from(tableEl.querySelectorAll("colgroup > col")) : [];
   if (!tableEl || !cols.length) return;
+  const hidden = cols.map((col) => col.classList.contains("ggt-hidden-col"));
   const widths2 = cols.map((_, c) => {
     let w = 0;
+    if (hidden[c]) return 0;
     tableEl.querySelectorAll(`.ggt-cell[data-c="${c}"]`).forEach((cell) => {
       if (cell.colSpan === 1) w = Math.max(w, cell.getBoundingClientRect().width);
     });
     return w;
   });
   const total = widths2.reduce((a, b) => a + b, 0);
-  if (!total || widths2.some((w) => !w)) return;
-  applyFit(tableEl, cols, widths2, total);
+  if (!total || widths2.some((w, c) => !w && !hidden[c])) return;
+  applyFit(tableEl, cols, widths2, total, full);
 }
-function applyFit(tableEl, cols, widths2, total) {
+function applyFit(tableEl, cols, widths2, total, full) {
   cols.forEach((col, c) => col.setCssProps({ "--ggt-fit-col": `${(widths2[c] / total * 100).toFixed(3)}%` }));
-  tableEl.setCssProps({ "--ggt-fit-w": `${Math.ceil(total)}px` });
+  tableEl.setCssProps({ "--ggt-fit-w": full ? "100%" : `${Math.ceil(total)}px` });
   tableEl.addClass("ggt-fitted");
 }
 var squash2 = (s) => s.replace(/\s+/g, "");
@@ -14664,8 +15492,8 @@ function plainText(s) {
   return squash2(s.replace(/<[^>]*>/g, "").replace(/[*_~=`\\]/g, ""));
 }
 function looksSame(tableEl, table) {
-  const [rows, cols] = domSize(tableEl);
-  if (rows !== table.cells.length || cols !== (table.cells[0]?.length ?? 0)) return false;
+  const [rows2, cols] = domSize(tableEl);
+  if (rows2 !== table.cells.length || cols !== (table.cells[0]?.length ?? 0)) return false;
   return table.cells.every(
     (row, r) => row.every((src, c) => {
       if (/\[|\]|\$|%%|https?:|&[#\w]+;|#\S|:\w+:/.test(src)) return true;
@@ -14796,11 +15624,11 @@ async function patchOffPage(app, host, ctx) {
   const pairs2 = [];
   let bi = 0;
   for (const tableEl of tables) {
-    const [rows, cols] = domSize(tableEl);
+    const [rows2, cols] = domSize(tableEl);
     let hit = -1;
     for (let j = bi; j < blocks.length; j++) {
       const t2 = blockTable(lines, blocks[j]);
-      if (t2 && t2.cells.length === rows && (t2.cells[0]?.length ?? 0) === cols && headerLooksSame(tableEl, t2)) {
+      if (t2 && t2.cells.length === rows2 && (t2.cells[0]?.length ?? 0) === cols && headerLooksSame(tableEl, t2)) {
         hit = j;
         break;
       }
@@ -14838,15 +15666,17 @@ async function patchOffPage(app, host, ctx) {
     }
   }
 }
-function fitStoredWidths(root, stored) {
+function fitStoredWidths(root, stored, full) {
   const tableEl = root.querySelector("table.ggt-table");
   const cols = tableEl ? Array.from(tableEl.querySelectorAll("colgroup > col")) : [];
   if (!tableEl || !cols.length) return;
-  const set = stored.filter((w) => !!w && w > 0);
+  const hidden = cols.map((col) => col.classList.contains("ggt-hidden-col"));
+  const set = stored.filter((w, c) => !!w && w > 0 && !hidden[c]);
+  if (!set.length) return;
   const avg = set.reduce((a, b) => a + b, 0) / set.length;
-  const widths2 = cols.map((_, c) => stored[c] || avg);
+  const widths2 = cols.map((_, c) => hidden[c] ? 0 : stored[c] || avg);
   const total = widths2.reduce((a, b) => a + b, 0);
-  applyFit(tableEl, cols, widths2, total);
+  applyFit(tableEl, cols, widths2, total, full);
 }
 var mounted = /* @__PURE__ */ new WeakMap();
 var sameCells = (a, b) => JSON.stringify([a.cells, a.align]) === JSON.stringify([b.cells, b.align]);
@@ -14911,6 +15741,7 @@ function readingProcessor(app, factory) {
     }
     const text = info.text || await sectionText(app, ctx, info.text);
     if (!text) return;
+    const src = livePath(app, ctx.sourcePath);
     let lines = text.split("\n");
     if (mayHaveCaption(text)) markCaption(el, lines, info.lineStart);
     let blocks = findTables(lines, { quotes: true }).filter((b) => b.start >= info.lineStart && b.start <= info.lineEnd);
@@ -14960,11 +15791,11 @@ function readingProcessor(app, factory) {
       markWrap(child, holder);
       child.extra = holder.ggtSplit ?? [];
       ctx.addChild(child);
-      const editor = new TableEditor(holder, table, anchored(factory.host(ctx.sourcePath, child, {
+      const editor = new TableEditor(holder, table, anchored(factory.host(src, child, {
         // 设置「阅读视图里表格只读」（默认开）：和 Obsidian 的阅读视图一致，点格子不进编辑、没有手柄和加号
         readonly: factory.readingReadonly(),
         onChange: (next, prev) => {
-          const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
+          const file = app.vault.getAbstractFileByPath(src());
           if (!(file instanceof import_obsidian8.TFile)) return;
           const near = embed ? block.start : ctx.getSectionInfo(el)?.lineStart ?? block.start;
           let written = false;
@@ -14987,7 +15818,7 @@ function readingProcessor(app, factory) {
         },
         // 往里缩 / 移出列表：按现在显示的这张在文件里找到，算出新文件
         indentTable: (dir) => {
-          const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
+          const file = app.vault.getAbstractFileByPath(src());
           if (!(file instanceof import_obsidian8.TFile)) return;
           const near = embed ? block.start : ctx.getSectionInfo(el)?.lineStart ?? block.start;
           const base = editor.getTable();
@@ -15001,7 +15832,7 @@ function readingProcessor(app, factory) {
         canIndentTable: (dir) => canIndent(lines, block, dir),
         // 删除整张表：按现在显示的这张在文件里找到，连同注释删掉；前后都是空行时多删一个
         onDeleteTable: () => {
-          const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
+          const file = app.vault.getAbstractFileByPath(src());
           if (!(file instanceof import_obsidian8.TFile)) return;
           const near = embed ? block.start : ctx.getSectionInfo(el)?.lineStart ?? block.start;
           const base = editor.getTable();
@@ -15852,6 +16683,70 @@ function showUpdateNotice(plugin, opts, version, notes) {
 // src/whatsnew-data.ts
 var WHATS_NEW = [
   {
+    "version": "0.61.0",
+    "date": "2026-12-17",
+    "zh": "### \u65B0\u589E\n- \u770B\u5927\u56FE\u65F6\u80FD\u4E34\u65F6\u65CB\u8F6C\uFF08gogoga-image#16\uFF09\uFF1A\u53F3\u4E0A\u89D2\u5173\u95ED\u6309\u94AE\u5DE6\u8FB9\u591A\u4E86\u65CB\u8F6C\u6309\u94AE\uFF0C\u70B9\u4E00\u4E0B\u987A\u65F6\u9488\u8F6C 90\xB0\uFF0C\u8F6C\u8FC7\u4EE5\u540E\u7167\u6837\u80FD\u7F29\u653E\u3001\u62D6\u52A8\u3002\u53EA\u662F\u770B\u7684\u65F6\u5019\u8F6C\uFF0C\u4E0D\u6539\u56FE\u7247\u6587\u4EF6\uFF1B\u5207\u5230\u522B\u7684\u56FE\u6216\u5173\u6389\u5C31\u6062\u590D\u3002\n\n### \u6539\u8FDB\n- \u72B6\u6001\u5217\uFF1A\u7F16\u8F91\u65F6\u7528\u9F20\u6807\u70B9\u4E0B\u62C9\u91CC\u7684\u9009\u9879\uFF0C\u76F4\u63A5\u4FDD\u5B58\u5E76\u9000\u51FA\u7F16\u8F91\uFF0C\u8FD8\u9009\u7740\u8FD9\u4E00\u683C\uFF0C\u548C\u65E5\u671F\u5217\u70B9\u65E5\u5386\u4E00\u6837\u3002\u952E\u76D8\u9009\u7684\u6B65\u9AA4\u4E0D\u53D8\uFF08Enter \u9009\u4E2D\uFF0C\u518D\u6309 Enter \u5B8C\u6210\uFF09\uFF1B\u591A\u9009\u5217\u70B9\u5B8C\u8FD8\u80FD\u63A5\u7740\u6311\u3002\n- \u9F20\u6807\u79FB\u5230\u4E0B\u62C9\u9009\u9879\u4E0A\u6709\u9AD8\u4EAE\u3002\n- \u624B\u673A\u548C\u5E73\u677F\u4E0A\u770B\u5927\u56FE\uFF08gogoga-image#16\uFF09\uFF1A\u5DE6\u53F3\u5207\u6362\u7684\u7BAD\u5934\u79FB\u5230\u5E95\u90E8\u3001\u300C3 / 7\u300D\u7684\u4E24\u8FB9\uFF0C\u4E0D\u518D\u538B\u5728\u56FE\u7247\u4E0A\uFF1B\u56FE\u7247\u4F1A\u8BA9\u5F00\u5E95\u90E8\u8FD9\u4E00\u6761\u3002\u6B63\u5728\u6253\u5B57\u65F6\u6253\u5F00\u5927\u56FE\uFF0C\u4F1A\u5148\u6536\u8D77\u952E\u76D8\u548C\u7F16\u8F91\u5DE5\u5177\u6761\uFF0C\u514D\u5F97\u76D6\u4F4F\u7BAD\u5934\u3002\n- \u770B\u5927\u56FE\u65F6\uFF0C\u5728\u6309\u94AE\u4E0A\u6309\u4E0B\u3001\u632A\u5230\u6309\u94AE\u5916\u9762\u518D\u677E\u624B\uFF0C\u4E0D\u4F1A\u518D\u628A\u5927\u56FE\u5173\u6389\u3002\n\n### \u4FEE\u590D\n- \u5F00\u7740\u300C\u7F16\u8F91\u683C\u5B50\u65F6\u76F4\u63A5\u663E\u793A\u683C\u5F0F\u300D\u65F6\uFF0C\u72B6\u6001\u5217\u9009\u4E2D\u4E00\u9879\u540E\uFF08\u5FAE\u4FE1\u7FA4\u53CD\u9988\uFF09\u4E0B\u62C9\u5217\u8868\u9A6C\u4E0A\u53C8\u5F39\u51FA\u6765\u3001\u505C\u5728\u7B2C\u4E00\u9879\uFF0C\u518D\u6309 Enter \u5C31\u6362\u6210\u4E86\u7B2C\u4E00\u9879\u3002\u73B0\u5728\u9009\u5B8C\u5217\u8868\u5C31\u5173\u6389\uFF0C\u5B58\u7684\u662F\u9009\u4E2D\u7684\u90A3\u4E00\u9879\u3002\n- \u72B6\u6001\u5217\uFF1A\u683C\u5B50\u91CC\u5DF2\u7ECF\u6709\u503C\u65F6\uFF0C\u8FDB\u7F16\u8F91\u540E\u76F4\u63A5\u6309 Enter \u6216 Tab\uFF0C\u4F1A\u6362\u6210\u4E0B\u62C9\u91CC\u7684\u7B2C\u4E00\u9879\uFF1B\u628A\u4E00\u4E2A\u9009\u9879\u7684\u540D\u5B57\u6253\u5B8C\u6574\u518D\u6309 Enter \u4E5F\u4E00\u6837\u3002\u73B0\u5728\u4E0B\u62C9\u9ED8\u8BA4\u9AD8\u4EAE\u683C\u5B50\u91CC\u73B0\u5728\u7684\u503C\uFF0C\u4E0D\u6311\u522B\u7684\u5C31\u4FDD\u6301\u539F\u6837\u3002",
+    "en": `### Added
+- Rotate an image while viewing it large (gogoga-image#16): a new button to the left of the close button turns it 90\xB0 clockwise per click, and you can still zoom and drag it afterwards. This only affects the current view: the image file isn't changed, and the rotation resets when you switch images or close the viewer.
+
+### Improved
+- Status columns: clicking an option in the dropdown now saves it and finishes editing right away, with the cell still selected, just like clicking a day in a date column. Choosing with the keyboard works as before (Enter picks, Enter again finishes), and multi-select columns still stay open so you can keep picking.
+- Options in the dropdown are highlighted as you move the mouse over them.
+- Viewing images large on phones and tablets (gogoga-image#16): the previous / next arrows are now at the bottom, on either side of "3 / 7", so they no longer sit on top of the image, and the image stays clear of that strip. If you were typing when you opened the image, the keyboard and editing toolbar are put away first so they don't cover the arrows.
+- Pressing a button in the image viewer and releasing outside it no longer closes the viewer.
+
+### Fixed
+- With "Show formatting while editing a cell" on, choosing an option in a status column (group chat feedback) made the dropdown pop up again with the first option highlighted, so pressing Enter replaced your choice with the first option. The dropdown now stays closed and your choice is saved.
+- Status columns: pressing Enter or Tab right after starting to edit a cell that already had a value replaced it with the first option in the dropdown, and so did typing an option's full name and pressing Enter. The dropdown now starts on the cell's current value, so it stays as it is unless you pick another one.`
+  },
+  {
+    "version": "0.60.0",
+    "date": "2026-12-17",
+    "zh": "### \u6539\u8FDB\n- \u8868\u6CE8\u4EE5\u300C\u6CE8:\u300D\u300C\u6CE8\uFF1A\u300D\u6216\u300CNote:\u300D\u5F00\u5934\u3001\u5199\u4E86\u597D\u51E0\u884C\u65F6\uFF0C\u7B2C\u4E8C\u884C\u8D77\u60AC\u6302\u7F29\u8FDB\uFF08B \u7AD9\u53CD\u9988\uFF09\uFF1A\u7B2C\u4E8C\u884C\u8D77\uFF08\u8FDE\u540C\u7B2C\u4E00\u884C\u592A\u957F\u6298\u4E0B\u6765\u7684\u90E8\u5206\uFF09\u548C\u7B2C\u4E00\u884C\u300C\u6CE8:\u300D\u540E\u9762\u7684\u5B57\u5BF9\u9F50\uFF0C\u4E0D\u518D\u9876\u5230\u300C\u6CE8\u300D\u5B57\u5E95\u4E0B\u3002\u5B9E\u65F6\u9884\u89C8\u3001\u9605\u8BFB\u89C6\u56FE\u90FD\u662F\u8FD9\u6837\uFF0C\u8868\u683C\u5C45\u4E2D\u65F6\u4E5F\u4E00\u6837\u3002\u53EA\u6709\u4E00\u884C\u7684\u8868\u6CE8\u3001\u4E0D\u662F\u8FD9\u6837\u5F00\u5934\u7684\u8868\u6CE8\u548C\u4EE5\u524D\u4E00\u6837\u3002",
+    "en": `### Improved
+- Table notes that start with "\u6CE8:", "\u6CE8\uFF1A" or "Note:" and run over several lines now hang-indent (Bilibili feedback): the second line onward, and any wrapped part of the first line, starts under the text after "Note:" instead of under "Note:" itself. Works in live preview and reading view, with centered tables too. One-line notes, and notes that don't start this way, look the same as before.`
+  },
+  {
+    "version": "0.59.1",
+    "date": "2026-12-17",
+    "zh": "### \u6539\u8FDB\n- \u5927\u8868\u683C\u5207\u5230\u9605\u8BFB\u89C6\u56FE\u66F4\u5FEB\uFF1A1000 \u884C \xD7 20 \u5217\u7684\u8868\u753B\u51FA\u6765\u4EE5\u540E\uFF0C\u4E0D\u518D\u8BA9\u9875\u9762\u591A\u6392\u56DB\u904D\u7248\uFF0C\u7A33\u5B9A\u4E0B\u6765\u5927\u7EA6\u5FEB 0.3 \u79D2\u3002\u6EDA\u52A8\u3001\u6539\u7A97\u53E3\u5927\u5C0F\u65F6\u4E5F\u5C11\u6392\u51E0\u904D\u3002\n\n### \u4FEE\u590D\n- \u7B14\u8BB0\u6539\u540D\u3001\u79FB\u5230\u522B\u7684\u6587\u4EF6\u5939\u4EE5\u540E\uFF0C\u91CC\u9762\u7684\u8868\u683C\u8FD8\u5728\u7528\u65E7\u540D\u5B57\uFF08\u5FAE\u4FE1\u7FA4\u53CD\u9988\uFF09\uFF1A\u5168\u5C4F\u67E5\u770B\u9876\u4E0A\u7684\u6807\u9898\u8FD8\u662F\u65E7\u7684\uFF08\u6BD4\u5982\u300C\u672A\u547D\u540D\u300D\uFF09\uFF0C\u683C\u5B50\u91CC\u7684\u811A\u6CE8\u4E0D\u518D\u663E\u793A\u6210\u4E0A\u6807\u3001\u70B9\u4E86\u4E0D\u8DF3\uFF0C\u9605\u8BFB\u89C6\u56FE\u91CC\u80FD\u7F16\u8F91\u65F6\u6539\u683C\u5B50\u5B58\u4E0D\u8FDB\u7B14\u8BB0\u3002\u73B0\u5728\u8868\u683C\u8DDF\u7740\u7B14\u8BB0\u73B0\u5728\u7684\u540D\u5B57\u8D70\u3002",
+    "en": `### Improved
+- Big tables open faster in reading view: a 1000 \xD7 20 table no longer makes the page re-lay itself out four extra times right after it's drawn, so it settles about 0.3 seconds sooner. Scrolling and window resizes also skip some of that work.
+
+### Fixed
+- After renaming or moving a note, its tables kept using the old name (group chat feedback): the full-screen view showed the old title (such as "Untitled"), footnotes in cells stopped showing as superscripts and didn't jump when clicked, and in an editable reading view, edits to cells weren't saved to the note. Tables now follow the note's current name.`
+  },
+  {
+    "version": "0.59.0",
+    "date": "2026-12-16",
+    "zh": "### \u65B0\u589E\n- \u9690\u85CF\u5217\uFF08\u5FAE\u4FE1\u7FA4\u53CD\u9988\uFF09\uFF1A\u5217\u83DC\u5355\u91CC\u300C\u9690\u85CF\u8FD9\u4E00\u5217\u300D\uFF0C\u9009\u7740\u51E0\u5217\u65F6\u53F3\u952E\u300C\u9690\u85CF\u8FD9\u51E0\u5217\u300D\u3002\u9690\u85CF\u7684\u5217\u5728\u8868\u683C\u91CC\u4E0D\u663E\u793A\uFF0C\u5DE6\u53F3\u4E24\u5217\u6328\u5728\u4E00\u8D77\uFF0C\u8868\u5934\u90A3\u6761\u8FB9\u7EBF\u4E0A\u7559\u4E00\u4E2A\u5C0F\u6807\u8BB0\uFF0C\u70B9\u4E00\u4E0B\u5C31\u663E\u793A\u56DE\u6765\uFF1B\u6709\u9690\u85CF\u5217\u65F6\u8868\u683C\u83DC\u5355\u91CC\u8FD8\u6709\u300C\u663E\u793A\u5168\u90E8\u5217\u300D\u3002\u53EA\u662F\u4E0D\u663E\u793A\uFF0C\u683C\u5B50\u91CC\u7684\u5185\u5BB9\u90FD\u8FD8\u5728\u7B14\u8BB0\u91CC\uFF0C\u516C\u5F0F\u3001\u5408\u8BA1\u7167\u5E38\u7B97\uFF1B\u65B9\u5411\u952E\u3001Tab\u3001\u9009\u533A\u3001\u7C98\u8D34\u3001\u586B\u5145\u90FD\u4F1A\u8DF3\u8FC7\u9690\u85CF\u7684\u5217\u3002\u65E7\u7248\u672C\u3001\u6CA1\u88C5\u63D2\u4EF6\u65F6\u7167\u6837\u663E\u793A\u5168\u90E8\u5217\u3002\n- \u5361\u7247\u89C6\u56FE\u91CC\u5355\u51FB\u56FE\u7247\u5C31\u80FD\u770B\u5927\u56FE\uFF08#38\uFF09\uFF1A\u5C01\u9762\u548C\u5B57\u6BB5\u91CC\u7684\u56FE\u90FD\u884C\uFF0C\u5DE6\u53F3\u5207\u6362\u6309\u5361\u7247\u987A\u5E8F\uFF0C\u53EA\u8BFB\u3001\u89E6\u5C4F\u4E5F\u80FD\u7528\u3002\n\n### \u6539\u8FDB\n- \u53EA\u8BFB\u7684\u8868\u683C\uFF08\u9605\u8BFB\u89C6\u56FE\u9ED8\u8BA4\u5C31\u662F\uFF09\u5355\u51FB\u683C\u5B50\u91CC\u7684\u56FE\u7247\u5C31\u6253\u5F00\u770B\u5927\u56FE\uFF0C\u80FD\u5DE6\u53F3\u5207\u6362\u8FD9\u5F20\u8868\u91CC\u7684\u56FE\uFF0C\u4E0D\u518D\u8D70 Obsidian \u81EA\u5E26\u7684\u770B\u56FE\u3002\u56FE\u7247\u5305\u5728\u94FE\u63A5\u91CC\u65F6\u7167\u65E7\u6253\u5F00\u94FE\u63A5\uFF1B\u80FD\u7F16\u8F91\u7684\u8868\u683C\u8FD8\u662F\u5355\u51FB\u9009\u4E2D\u683C\u5B50\u3001\u53CC\u51FB\u770B\u5927\u56FE\u3002\u770B\u5927\u56FE\u65F6\u5DE6\u53F3\u5207\u6362\u53EA\u5305\u62EC\u770B\u5F97\u89C1\u7684\u683C\u5B50\u91CC\u7684\u56FE\u3002\n\n### \u53D8\u66F4\n- \u8865\u5145 0.58.0 \u7684\u8BF4\u660E\uFF1A\u5347\u7EA7\u524D\u5C31\u70B9\u8FC7\u300C\u6491\u6EE1\u300D\u7684\u8868\u683C\uFF0C\u8FD8\u4E0D\u4F1A\u8DDF\u7740\u9875\u9762\u5BBD\u5EA6\u53D8\u3002\u5728\u8868\u683C\u83DC\u5355\u7684\u5217\u5BBD\u91CC\u518D\u70B9\u4E00\u6B21\u300C\u6491\u6EE1\u300D\uFF0C\u4E4B\u540E\u5C31\u4F1A\u8DDF\u7740\u9875\u9762\u653E\u5927\u7F29\u5C0F\u3002",
+    "en": "### Added\n- Hide columns (group chat feedback): **Hide this column** in the column menu, or right-click a selection that spans several columns and choose **Hide these columns**. Hidden columns aren't drawn and the columns on either side sit together; a small mark on that header border shows them again with one click, and the table menu gets **Show all columns** while any are hidden. Only the display changes: the cells stay in the note, and formulas and totals still count them. Arrow keys, Tab, selections, paste and fill skip hidden columns. Older versions, and Obsidian without the plugin, show every column.\n- Click an image in card view to open it large (#38): cover and field images both work, left/right steps through them in card order, and it works read-only and on touch.\n\n### Improved\n- In a read-only table (reading view is read-only by default), a single click on an image in a cell opens it large, and you can step through the table's images; Obsidian's own image zoom no longer opens instead. Images inside links still follow the link; editable tables keep click to select and double-click to view. Stepping through images only includes images in cells you can see.\n\n### Changed\n- A note on 0.58.0: tables you set to **Fit** before updating don't follow the page width yet. Choose **Fit** once more (under Widths in the table menu) and they'll grow and shrink with the page from then on."
+  },
+  {
+    "version": "0.58.0",
+    "date": "2026-12-16",
+    "zh": '### \u6539\u8FDB\n- \u70B9\u8FC7\u300C\u6491\u6EE1\u300D\uFF08\u8868\u683C\u83DC\u5355\u91CC\u7684\u5217\u5BBD\uFF09\u7684\u8868\u683C\u4F1A\u4E00\u76F4\u8DDF\u7740\u9875\u9762\u5BBD\u5EA6\u94FA\u6EE1\uFF08\u5FAE\u4FE1\u7FA4\u53CD\u9988\uFF09\uFF1A\u6362\u5927\u5C4F\u3001\u5F00\u5173\u4FA7\u680F\u65F6\u5404\u5217\u4E00\u8D77\u653E\u5927\u7F29\u5C0F\uFF0C\u4E0D\u518D\u505C\u5728\u539F\u6765\u7684\u50CF\u7D20\u5BBD\u5EA6\u3001\u7F29\u5728\u5DE6\u8FB9\u3002\u8868\u683C\u6CE8\u91CA\u91CC\u4F1A\u8BB0\u4E00\u4E2A `"fit":1`\uFF1B\u50CF\u7D20\u5217\u5BBD\u7167\u6837\u5B58\u7740\uFF0C\u65E7\u7248\u672C\u3001\u522B\u7684\u8BBE\u5907\u6253\u5F00\u8FD8\u548C\u4EE5\u524D\u4E00\u6837\u3002\u6CA1\u70B9\u8FC7\u6491\u6EE1\u7684\u8868\u683C\u4E0D\u53D7\u5F71\u54CD\u3002\n- \u6491\u6EE1\u7684\u8868\u683C\u62D6\u5217\u5BBD\u65F6\u8868\u683C\u8FD8\u662F\u94FA\u6EE1\uFF1A\u53EA\u5728\u8FD9\u6761\u7EBF\u4E24\u8FB9\u7684\u4E24\u5217\u4E4B\u95F4\u632A\u3002\u62D6\u6700\u53F3\u8FB9\u90A3\u6761\u7EBF\u662F\u6539\u6574\u5F20\u8868\u7684\u5BBD\u5EA6\uFF0C\u4F1A\u53D6\u6D88\u6491\u6EE1\u3002\u53CC\u51FB\u5217\u8FB9\u8BA9\u8FD9\u4E00\u5217\u6309\u5185\u5BB9\u5B9A\u5BBD\uFF0C\u522B\u7684\u5217\u5206\u5269\u4E0B\u7684\uFF1B\u300C\u8BBE\u7F6E\u5217\u5BBD\u2026\u300D\u4E5F\u4FDD\u6301\u603B\u5BBD\u4E0D\u53D8\u3002\n- \u5217\u5BBD\u9009\u300C\u81EA\u52A8\u300D\u300C\u5E73\u5747\u300D\u6216\u8005\u9501\u5B9A\u5217\u5BBD\uFF0C\u4F1A\u53D6\u6D88\u6491\u6EE1\u3002\u8BBE\u7F6E\u91CC\u5F00\u7740\u300C\u8868\u683C\u9ED8\u8BA4\u6491\u6EE1\u9875\u9762\u5BBD\u5EA6\u300D\u65F6\uFF0C\u62D6\u8FD8\u6CA1\u8BBE\u8FC7\u5217\u5BBD\u7684\u8868\u683C\uFF0C\u4E5F\u4F1A\u4FDD\u6301\u6491\u6EE1\u3002',
+    "en": "### Improved\n- Tables set to **Fit** (under Widths in the table menu) now keep filling the page when it gets wider or narrower (group chat feedback): on a bigger screen, or when you open or close the sidebars, the columns grow or shrink together instead of staying at their old pixel widths. The table remembers this in its comment (`\"fit\":1`); the pixel widths are still saved, so older versions and other devices show it as before. Tables you haven't set to Fit are unchanged.\n- Dragging a column border in a Fit table keeps the table filling the page: only the two columns next to the border change. Dragging the rightmost border sets the table's own width and turns Fit off. Double-clicking a border fits that column to its content and the other columns share the rest; **Set column width\u2026** keeps the total width the same too.\n- Choosing **Auto** or **Even** widths, or locking column widths, turns Fit off. With **Tables fill the page width** on in settings, dragging a column in a table that has no widths yet also keeps it filling the page."
+  },
+  {
+    "version": "0.57.0",
+    "date": "2026-12-16",
+    "zh": "### \u4FEE\u590D\n- \u8868\u683C\u5728\u7B14\u8BB0\u7B2C\u4E00\u884C\u65F6\u4E0A\u9762\u52A0\u4E0D\u4E86\u5B57\uFF08B \u7AD9\u53CD\u9988\uFF09\uFF1A\u5728\u8868\u5934\u6309 \u2191 \u4F1A\u5728\u8868\u683C\u4E0A\u9762\u8865\u4E00\u884C\uFF0C\u5149\u6807\u653E\u8FDB\u53BB\uFF0C\u63A5\u7740\u6253\u5B57\u5C31\u884C\u3002\n\n### \u6539\u8FDB\n- \u5220\u8868\u683C\u66F4\u987A\u624B\uFF08B \u7AD9\u53CD\u9988\uFF09\uFF1A\u5728\u8868\u683C\u4E0B\u4E00\u884C\u7684\u884C\u9996\u6309 Backspace\uFF08\u6216\u4E0A\u4E00\u884C\u884C\u5C3E\u6309 Delete\uFF09\uFF0C\u6574\u5F20\u8868\u5148\u88AB\u9009\u4E2D\u3001\u6807\u6210\u7EA2\u6846\uFF0C\u518D\u6309\u4E00\u6B21\u5C31\u5220\u6389\uFF0C\u2318Z \u80FD\u64A4\u56DE\u3002\u4EE5\u524D\u8FD9\u6837\u6309\u4F1A\u628A\u90A3\u4E00\u884C\u63A5\u8FDB\u8868\u683C\uFF0C\u628A\u8868\u683C\u6539\u574F\u3002\u5168\u9009\u683C\u5B50\u6309 Backspace \u5148\u6E05\u7A7A\uFF0C\u683C\u5B50\u90FD\u7A7A\u4E86\u518D\u6309\u4E00\u6B21\u4E5F\u4F1A\u5220\u8868\u3002",
+    "en": "### Fixed\n- You couldn't add text above a table on the first line of a note: pressing \u2191 in the header row now adds a line above the table and puts the cursor there.\n\n### Improved\n- Deleting a table is easier: press Backspace at the start of the line below a table (or Delete at the end of the line above) to select the whole table, shown with a red frame; press it again to delete the table (\u2318Z undoes). This used to join that line into the table and break it. With all cells selected, Backspace first clears them; pressing it again on an empty table deletes it."
+  },
+  {
+    "version": "0.56.0",
+    "date": "2026-12-15",
+    "zh": "### \u65B0\u589E\n- \u300C\u65E0\u8FB9\u6846\u300D\u6837\u5F0F\uFF08B \u7AD9 \u97E6\u5E08\u5085\u4E7E\u5764\u9762\u5EFA\u8BAE\uFF0C\u7528\u8868\u683C\u505A\u591A\u680F\u6392\u7248\uFF09\uFF1A\u4E00\u6761\u7EBF\u90FD\u6CA1\u6709\uFF0C\u8868\u5934\u7167\u6837\u52A0\u7C97\u3001\u6709\u5E95\u8272\uFF0C\u6591\u9A6C\u7EB9\u4E5F\u80FD\u52A0\u3002\u80FD\u7F16\u8F91\u7684\u8868\u9F20\u6807\u79FB\u4E0A\u53BB\u6216\u6B63\u5728\u7F16\u8F91\u65F6\u663E\u793A\u6DE1\u6DE1\u7684\u865A\u7EBF\uFF0C\u8868\u683C\u4E0D\u4F1A\u8DF3\uFF1B\u9605\u8BFB\u89C6\u56FE\u3001\u5BFC\u51FA PDF \u91CC\u6CA1\u6709\u7EBF\u3002\u5728\u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u6216\u8BBE\u7F6E\u7684\u300C\u6837\u5F0F\u300D\u91CC\u9009\u3002\n\n### \u6539\u8FDB\n- \u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u6574\u7406\u4E86\u4E00\u904D\uFF1A\u6837\u5F0F\u3001\u884C\u8DDD\u3001\u6587\u5B57\u5927\u5C0F\u3001\u5BF9\u9F50\u3001\u5217\u5BBD\u3001\u8868\u5934\u884C\u6570\u90FD\u6392\u6210\u4E00\u6392\u6309\u94AE\uFF0C\u540D\u5B57\u5728\u5DE6\u8FB9\u5BF9\u6210\u4E00\u5217\uFF0C\u83DC\u5355\u77EE\u4E86\u4E00\u622A\uFF1B\u6591\u9A6C\u7EB9\u3001\u6298\u53E0\u8868\u683C\u3001\u6807\u9898\u5217\u3001\u51BB\u7ED3\u3001\u9501\u5B9A\u5217\u5BBD\u8FD9\u4E9B\u5F00\u5173\u653E\u5728\u4E00\u8D77\uFF0C\u90FD\u662F\u6253\u52FE\u7684\u884C\u3002\n- \u6837\u5F0F\u6539\u540D\uFF1A\u7F51\u683C\uFF08\u539F\u6765\u7684\u300C\u9ED8\u8BA4\u300D\uFF09\u3001\u6781\u7B80\u3001\u4E09\u7EBF\u8868\u3001\u65E0\u8FB9\u6846\u3001\u4E3B\u9898\uFF08\u539F\u6765\u7684\u300C\u8DDF\u968F\u4E3B\u9898\u300D\uFF09\uFF0C\u9F20\u6807\u505C\u4E0A\u53BB\u6709\u4E00\u53E5\u8BF4\u660E\u3002\u5DF2\u6709\u7684\u8868\u4E0D\u53D7\u5F71\u54CD\u3002\n- \u6837\u5F0F\u3001\u884C\u8DDD\u91CC\u53BB\u6389\u4E86\u300C\u8DDF\u968F\u8BBE\u7F6E\u300D\uFF1A\u8BBE\u7F6E\u91CC\u9009\u7684\u90A3\u4E2A\u6309\u94AE\u53F3\u4E0A\u89D2\u6709\u4E2A\u5C0F\u5706\u70B9\uFF0C\u70B9\u5B83\u8FD9\u5F20\u8868\u5C31\u8DDF\u7740\u8BBE\u7F6E\u8D70\uFF1B\u9009\u522B\u7684\u624D\u5199\u8FDB\u8FD9\u5F20\u8868\u3002\n- \u5217\u5BBD\u53D8\u6210\u4E09\u9009\u4E00\uFF1A\u81EA\u52A8\uFF08\u6CA1\u8BBE\u5217\u5BBD\uFF0C\u6309\u5185\u5BB9\u6392\uFF09\u3001\u5E73\u5747\u3001\u6491\u6EE1\uFF0C\u73B0\u5728\u662F\u54EA\u79CD\u5C31\u4EAE\u54EA\u4E2A\uFF1B\u81EA\u5DF1\u62D6\u8FC7\u5217\u5BBD\u65F6\u4E09\u4E2A\u90FD\u4E0D\u4EAE\u3002\u300C\u9501\u5B9A\u5217\u5BBD\u300D\u632A\u5230\u5F00\u5173\u90A3\u7EC4\u3002\n\n### \u4FEE\u590D\n- \u83DC\u5355\u91CC\u7684\u6309\u94AE\u9F20\u6807\u505C\u4E0A\u53BB\u5192\u51FA\u4E24\u4E2A\u4E00\u6837\u7684\u63D0\u793A\u3002",
+    "en": '### Added\n- **None** style (suggested on Bilibili, for side-by-side layouts): no lines at all; the header stays bold and tinted, and zebra stripes still work. On an editable table, faint dashed lines appear while you hover or edit, without the table shifting; reading view and PDF export show no lines. Pick it in the table menu or under **Style** in settings.\n\n### Changed\n- The table menu is tidier: style, row spacing, text size, align, column widths and header rows are each one row of buttons with their names lined up on the left, so the menu is shorter. Zebra stripes, fold, header column, freeze and lock widths sit together as checked items.\n- Styles renamed: Grid (was Default), Minimal, 3-line, None, Theme (was Follow theme), each with a short hint on hover. Existing tables are unchanged.\n- No more "Follow settings" under style and row spacing: the button chosen in settings has a small dot; pick it and the table follows settings, pick another to set this table on its own.\n- Column widths are now a choice of Auto (no widths set, sized by content), Even and Fit, with the current one highlighted; none is lit after you drag a column yourself. **Lock column widths** moved to the toggles.\n\n### Fixed\n- Menu buttons showed the same tooltip twice on hover.'
+  },
+  {
+    "version": "0.55.0",
+    "date": "2026-12-15",
+    "zh": "### \u65B0\u589E\n- \u8868\u683C\u53EF\u4EE5\u4E0D\u8981\u8868\u5934\uFF08B \u7AD9 ZhangLe_1949101 \u5EFA\u8BAE\uFF09\uFF1A\u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u300C\u8868\u5934\u884C\u6570\u300D\u9009 0\uFF0C\u7B2C\u4E00\u884C\u5C31\u753B\u6210\u666E\u901A\u7684\u884C\uFF0C\u4E0D\u52A0\u7C97\u3001\u6CA1\u6709\u5E95\u8272\uFF0C\u4E5F\u4E0D\u5438\u9876\u3002\u7B2C\u4E00\u884C\u80FD\u5728\u4E0A\u9762\u63D2\u884C\u3001\u5220\u6389\u3001\u62D6\u52A8\uFF0C\u6392\u5E8F\u3001\u5408\u8BA1\u3001\u4E0B\u62C9\u586B\u5145\u90FD\u7B97\u4E0A\u5B83\uFF1B\u8BA1\u7B97\u5217\u6539\u6309\u5217\u53F7\u5F15\u7528\uFF08`{A}`\u3001`{B}`\uFF09\uFF0C\u5207\u6362\u8868\u5934\u65F6\u516C\u5F0F\u81EA\u52A8\u8DDF\u7740\u6539\u3002\u6CA1\u6709\u8868\u5934\u65F6\u4E0D\u80FD\u6298\u53E0\u8868\u683C\u3002Markdown \u89C4\u5B9A\u7B2C\u4E00\u884C\u662F\u8868\u5934\uFF0C\u6240\u4EE5\u6CA1\u88C5\u63D2\u4EF6\u65F6\u5B83\u8FD8\u662F\u663E\u793A\u6210\u8868\u5934\u3002",
+    "en": "### Added\n- Tables without a header (suggested by ZhangLe_1949101 on Bilibili): pick 0 under **Header rows** in the table menu and the first row is drawn as an ordinary row, without bold text, tint or sticking to the top. You can insert rows above it, delete it and drag it, and sorting, totals and fill include it. Calculated columns refer to columns by letter (`{A}`, `{B}`), and formulas are rewritten when you switch. A table without a header can't be folded. Markdown always treats the first row as the header, so it still shows as one without the plugin."
+  },
+  {
     "version": "0.54.0",
     "date": "2026-12-14",
     "zh": "### \u65B0\u589E\n- \u62D6\u52A8\u8C03\u6574\u683C\u5B50\u91CC\u56FE\u7247\u7684\u5927\u5C0F\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u9F20\u6807\u79FB\u5230\u56FE\u7247\u4E0A\uFF0C\u6309\u4F4F\u53F3\u4E0B\u89D2\u7684\u5C0F\u65B9\u5757\u5DE6\u53F3\u62D6\uFF1B\u624B\u673A\u3001\u5E73\u677F\u4E0A\u70B9\u4E00\u4E0B\u56FE\u7247\u5C31\u51FA\u73B0\uFF0C\u518D\u70B9\u4E00\u4E0B\u8FDB\u5165\u7F16\u8F91\u3002\u5BBD\u5EA6\u5199\u8FDB\u56FE\u7247\u94FE\u63A5\uFF08`![[\u56FE.png\\|200]]`\uFF09\uFF0C\u4E0D\u88C5\u63D2\u4EF6\u4E5F\u6709\u6548\uFF0C\u2318Z / Ctrl+Z \u4E00\u6B65\u64A4\u56DE\uFF0C\u53CC\u51FB\u5C0F\u65B9\u5757\u6062\u590D\u9ED8\u8BA4\u5927\u5C0F\u3002\u7F51\u7EDC\u56FE\u7247\u4E5F\u53EF\u4EE5\u3002\n\n### \u6539\u8FDB\n- \u56FE\u7247\u94FE\u63A5\u91CC\u5199\u4E86\u5BBD\u5EA6\u7684\uFF08\u6BD4\u5982 `![[\u56FE.png\\|500]]`\uFF09\uFF0C\u683C\u5B50\u91CC\u6309\u5199\u7684\u5BBD\u5EA6\u663E\u793A\uFF0C\u4E0D\u518D\u6700\u5BBD\u53EA\u5230 320 \u50CF\u7D20\uFF1B\u62D6\u8FC7\u5BBD\u5EA6\u7684\u5217\u91CC\uFF0C\u56FE\u7247\u6700\u5BBD\u5230\u683C\u5B50\u8FB9\u3002\n\n### \u4FEE\u590D\n- \u624B\u673A\u3001\u5E73\u677F\u4E0A\u70B9\u683C\u5B50\u91CC\u7684\u56FE\u7247\uFF0C\u521A\u8FDB\u7F16\u8F91\u5C31\u9000\u4E86\u51FA\u6765\u3002",
@@ -15862,56 +16757,6 @@ var WHATS_NEW = [
     "date": "2026-12-13",
     "zh": "### \u65B0\u589E\n- \u63D2\u5165\u884C\u3001\u5217\u65F6\u53EF\u4EE5\u8F93\u5165\u6570\u5B57\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\uFF1A\u53F3\u952E\u83DC\u5355\u548C\u884C\u5217\u624B\u67C4\u7684\u83DC\u5355\u91CC\uFF0C\u300C\u5728\u4E0A\u65B9 / \u4E0B\u65B9\u63D2\u5165\u884C\u300D\u300C\u5728\u5DE6\u4FA7 / \u53F3\u4FA7\u63D2\u5165\u5217\u300D\u53F3\u8FB9\u591A\u4E86\u4E00\u4E2A\u6570\u5B57\u6846\uFF0C\u5199 10 \u5C31\u4E00\u6B21\u63D2 10 \u884C\u3002\u4E0D\u6539\u6570\u5B57\u76F4\u63A5\u70B9\uFF0C\u548C\u4EE5\u524D\u4E00\u6837\u3002",
     "en": '### Added\n- Type how many rows or columns to insert (group chat feedback): in the right-click menu and the row and column handle menus, "Insert row above / below" and "Insert column left / right" now have a number box. Type 10 to insert 10 at once. Clicking without changing the number works as before.'
-  },
-  {
-    "version": "0.52.2",
-    "date": "2026-12-13",
-    "zh": "### \u6539\u8FDB\n- \u8868\u683C\u548C\u4E0B\u9762\u7684\u8868\u6CE8\u4E4B\u95F4\u7A7A\u4E86\u4E00\u5927\u5757\uFF0C\u50CF\u4E00\u884C\u5220\u4E0D\u6389\u7684\u7A7A\u884C\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u90A3\u662F\u7ED9\u300C\u52A0\u4E00\u884C\u300D\u6309\u94AE\u7559\u7684\u4F4D\u7F6E\u3002\u73B0\u5728\u6709\u8868\u6CE8\u7684\u8868\u683C\u53EA\u7559\u4E00\u6761\u7A84\u7F1D\uFF0C\u6309\u94AE\u653E\u5728\u7F1D\u91CC\uFF0C\u4E0D\u6321\u8868\u6CE8\uFF1B\u9605\u8BFB\u89C6\u56FE\u3001\u5BFC\u51FA PDF \u91CC\u4E5F\u4E00\u6837\u6536\u7A84\u3002",
-    "en": "### Changed\n- The large gap between a table and its note, which looked like a blank line you couldn't delete (Bilibili feedback), was room for the add-row button. Tables with a note now keep only a narrow strip that holds the button without covering the note. Reading view and PDF export are tightened too."
-  },
-  {
-    "version": "0.52.1",
-    "date": "2026-12-13",
-    "zh": "### \u4FEE\u590D\n- \u7528\u683C\u5F0F\u680F\u52A0\u4E0B\u5212\u7EBF\u3001\u52A0\u7C97\u3001\u4E0A\u8272\u65F6\uFF0C\u9009\u4E2D\u7684\u5B57\u6328\u7740\u5DF2\u6709\u7684\u9AD8\u4EAE\u3001\u52A0\u7C97\u6216\u989C\u8272\u7684\u5F00\u5934\u6216\u7ED3\u5C3E\uFF0C\u52A0\u4E0A\u7684\u683C\u5F0F\u4F1A\u548C\u539F\u6765\u7684\u4EA4\u9519\uFF0C\u663E\u793A\u65F6\u9732\u51FA `==`\u3001`</u>`\u3001`<span \u2026>` \u8FD9\u4E9B\u6E90\u7801\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\u3002\u73B0\u5728\u9009\u533A\u78B0\u5230\u770B\u4E0D\u89C1\u7684\u6807\u8BB0\u4F1A\u81EA\u52A8\u9000\u5230\u91CC\u9762\uFF0C\u53EA\u76D6\u4F4F\u4E00\u6BB5\u683C\u5F0F\u4E00\u534A\u65F6\u6269\u5230\u6574\u6BB5\uFF0C\u6807\u7B7E\u4E0D\u518D\u4EA4\u9519\u3002",
-    "en": "### Fixed\n- Adding underline, bold or color from the format bar to text right at the start or end of existing highlight, bold or color could interleave the tags, so markup like `==`, `</u>` or `<span \u2026>` showed up (group chat feedback). Selections now step inside hidden markers and grow to cover a whole format they only half cover, so tags no longer cross."
-  },
-  {
-    "version": "0.52.0",
-    "date": "2026-12-13",
-    "zh": "### \u65B0\u589E\n- \u8BBE\u7F6E\u91CC\u65B0\u589E\u300C\u8868\u6807\u9898\u5BF9\u9F50\u300D\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u9009\u300C\u5C45\u4E2D\u300D\u540E\uFF0C\u8868\u6807\u9898\u5728\u8868\u683C\u5DE6\u53F3\u8FB9\u6846\u4E4B\u95F4\u5C45\u4E2D\uFF0C\u8868\u683C\u9760\u5DE6\u3001\u5C45\u4E2D\u90FD\u4E00\u6837\uFF1B\u5B9E\u65F6\u9884\u89C8\u3001\u9605\u8BFB\u89C6\u56FE\u3001\u5BFC\u51FA PDF \u90FD\u6309\u8FD9\u4E2A\u663E\u793A\u3002\u8868\u6CE8\u4E0D\u53D8\uFF0C\u4E5F\u4E0D\u5F80\u7B14\u8BB0\u91CC\u5199\u4E1C\u897F\u3002",
-    "en": "### Added\n- New setting Table title alignment (Bilibili feedback): with Center, a table's title is centered between the table's left and right edges, whether the table sits on the left or in the middle, in Live Preview, reading view and PDF export. Table notes are unchanged, and nothing is written to your notes."
-  },
-  {
-    "version": "0.51.1",
-    "date": "2026-12-13",
-    "zh": "### \u4FEE\u590D\n- \u7B2C\u4E00\u5217\u7AD6\u7740\u5408\u5E76\u5355\u5143\u683C\u540E\uFF0C\u5408\u5E76\u533A\u4E0B\u9762\u51E0\u884C\u7684\u7B2C\u4E8C\u5217\u4F1A\u53D8\u7C97\uFF08\u6216\u6362\u4E86\u5B57\u4F53\uFF09\uFF0C\u7B14\u8BB0\u91CC\u5E76\u6CA1\u6709\u52A0\u7C97\uFF1A\u4E3B\u9898\u6216 CSS \u7247\u6BB5\u7ED9\u6BCF\u884C\u7B2C\u4E00\u4E2A\u683C\u5B50\u8BBE\u4E86\u6837\u5F0F\u65F6\u4F1A\u8FD9\u6837\u3002\u73B0\u5728\u53EA\u6709\u771F\u6B63\u7684\u7B2C\u4E00\u5217\u8DDF\u7740\u8FD9\u7C7B\u6837\u5F0F\u8D70\u3002",
-    "en": "### Fixed\n- After merging cells down the first column, the next cell in the merge's lower rows could turn bold (or change font) even though the note had no formatting. This happened with themes or CSS snippets that style the first cell of each row. Only the real first column follows that style now."
-  },
-  {
-    "version": "0.51.0",
-    "date": "2026-12-12",
-    "zh": "### \u65B0\u589E\n- \u6837\u5F0F\u52A0\u300C\u8DDF\u968F\u4E3B\u9898\u300D\uFF08#37\uFF09\uFF1A\u8868\u5934\u5E95\u8272\u3001\u8868\u5934\u6587\u5B57\u989C\u8272\u548C\u5B57\u91CD\u3001\u8868\u5934\u4E0B\u9762\u90A3\u6761\u7EBF\u3001\u8FB9\u6846\u90FD\u7528\u4E3B\u9898\uFF08\u6216 CSS \u7247\u6BB5\u3001Style Settings\uFF09\u7ED9 Obsidian \u8868\u683C\u8BBE\u7684\u6837\u5F0F\uFF0C\u6BD4\u5982\u4E3B\u9898\u5F3A\u8C03\u8272\u8868\u5934\u52A0\u4E00\u9053\u6DF1\u8272\u7EBF\u3002\u8BBE\u7F6E\u91CC\u7684\u300C\u6837\u5F0F\u300D\u548C\u5355\u5F20\u8868\u7684\u8868\u683C\u83DC\u5355\u90FD\u80FD\u9009\uFF1B\u4E3B\u9898\u6CA1\u8BBE\u8FD9\u4E9B\u65F6\u548C Obsidian \u81EA\u5DF1\u7684\u8868\u683C\u4E00\u6837\u3002",
-    "en": `### Added
-- A "Follow theme" style (#37): the header background, header text color and weight, the line under the header and the borders come from what your theme (or a CSS snippet, or Style Settings) sets for Obsidian tables, such as an accent-colored header with a dark line under it. Pick it under Style in settings or from a single table's menu; when the theme sets none of these, tables look like Obsidian's own.`
-  },
-  {
-    "version": "0.50.2",
-    "date": "2026-12-12",
-    "zh": "### \u4FEE\u590D\n- \u683C\u5B50\u91CC\u4E00\u6574\u884C\u53EA\u6709 `#`\u3001`-`\u3001`*`\u3001`+`\u3001`>`\u3001`1.`\u3001`---` \u8FD9\u7C7B\u7B26\u53F7\u65F6\u663E\u793A\u4E0D\u51FA\u6765\uFF08\u6210\u4E86\u7A7A\u6807\u9898\u3001\u53EA\u5269\u5706\u70B9\u7684\u5217\u8868\u3001\u7A7A\u5F15\u7528\u6216\u5206\u9694\u7EBF\uFF09\uFF1A\u73B0\u5728\u548C Obsidian \u81EA\u5DF1\u7684\u8868\u683C\u4E00\u6837\u539F\u6837\u663E\u793A\u3002\u53EA\u6539\u663E\u793A\uFF0C\u7B14\u8BB0\u91CC\u4E0D\u52A0\u8F6C\u4E49\u3002",
-    "en": "### Fixed\n- A cell line holding only `#`, `-`, `*`, `+`, `>`, `1.`, `---` and the like showed up blank (an empty heading, a bare bullet, an empty quote or a rule). It now shows the characters as typed, like Obsidian's own tables. Display only; nothing is escaped in your notes."
-  },
-  {
-    "version": "0.50.1",
-    "date": "2026-12-12",
-    "zh": "### \u4FEE\u590D\n- \u7A84\u5C4F\u4E0A\u300C\u5217\u5BBD\u6309\u6BD4\u4F8B\u7F29\u653E\u300D\u628A\u65E5\u671F\u5217\u538B\u5F97\u6BD4\u65E5\u671F\u8FD8\u7A84\uFF0C\u65E5\u671F\u4F38\u8FDB\u53F3\u8FB9\u7684\u683C\u5B50\uFF08\u624B\u673A\u7AD6\u5C4F\u6700\u660E\u663E\uFF09\uFF1A\u65E5\u671F\u8FD9\u7C7B\u4E0D\u6362\u884C\u7684\u5217\u73B0\u5728\u81F3\u5C11\u7559\u591F\u653E\u4E0B\u5185\u5BB9\u7684\u5BBD\u5EA6\uFF0C\u5176\u4F59\u5217\u518D\u6309\u6BD4\u4F8B\u5206\u3002",
-    "en": `### Fixed
-- On narrow screens, "Scale column widths to fit" squeezed date columns narrower than the dates, so the dates ran into the next cell (most visible on phones in portrait). Columns that don't wrap, like dates, now keep enough width for their content; the other columns share the rest proportionally.`
-  },
-  {
-    "version": "0.50.0",
-    "date": "2026-12-11",
-    "zh": "### \u6539\u8FDB\n- \u7C98\u8D34\u5E26\u56FE\u7247\u3001\u5E26\u5408\u5E76\u5355\u5143\u683C\u7684\u8868\u683C\uFF08GitHub #36\uFF09\uFF1A\u4ECE Excel\u3001\u98DE\u4E66\u3001\u7F51\u9875\u590D\u5236\u7684\u8868\u683C\uFF0C\u56FE\u7247\u4E0D\u518D\u4E22\u2014\u2014\u7F51\u4E0A\u7684\u56FE\u5199\u6210 `![](\u7F51\u5740)`\uFF0C\u5D4C\u5728\u7F51\u9875\u91CC\u6216\u7535\u8111\u4E0A\u7684\u56FE\u5B58\u6210\u9644\u4EF6\uFF08\u88C5\u4E86 gogoga Image \u65F6\u6309\u5B83\u7684\u547D\u540D\u548C\u538B\u7F29\u8BBE\u7F6E\u5B58\uFF09\uFF1B\u539F\u8868\u91CC\u5408\u5E76\u7684\u5355\u5143\u683C\u8D34\u8FC7\u6765\u4E5F\u662F\u5408\u5E76\u7684\u3002\u7C98\u8FDB\u5DF2\u6709\u8868\u683C\u3001\u5728\u6B63\u6587\u91CC\u7C98\u6210\u65B0\u8868\u683C\u90FD\u4E00\u6837\u3002",
-    "en": "### Improved\n- Pasting tables with images and merged cells (GitHub #36): tables copied from Excel, Feishu or web pages keep their images \u2014 web images become `![](url)`, and images embedded in the page or stored on your computer are saved as attachments (using gogoga Image's naming and compression when it is installed). Merged cells in the source stay merged. Works both when pasting into a table and when pasting a new table into a note."
   }
 ];
 
@@ -16254,9 +17099,9 @@ function settingSpecs(hasKeychain) {
     {
       key: "preset",
       name: zh4 ? "\u6837\u5F0F" : "Style",
-      desc: zh4 ? "\u300C\u8DDF\u968F\u4E3B\u9898\u300D\uFF1A\u8868\u5934\u5E95\u8272\u3001\u6587\u5B57\u989C\u8272\u3001\u8868\u5934\u4E0B\u7684\u7EBF\u548C\u8FB9\u6846\u7528\u4E3B\u9898\uFF08\u6216 CSS \u7247\u6BB5\u3001Style Settings\uFF09\u7ED9 Obsidian \u8868\u683C\u8BBE\u7684\u6837\u5F0F\u3002" : "Follow theme: the header background, text color, the line under the header and the borders come from what your theme (or a CSS snippet, or Style Settings) sets for Obsidian tables.",
+      desc: zh4 ? "\u7F51\u683C\uFF1A\u6A2A\u7AD6\u7EBF\u90FD\u6709\u3002\u6781\u7B80\uFF1A\u53EA\u6709\u6A2A\u7EBF\u3002\u4E09\u7EBF\u8868\uFF1A\u9876\u7EBF\u3001\u8868\u5934\u4E0B\u7684\u7EBF\u3001\u5E95\u7EBF\u3002\u65E0\u8FB9\u6846\uFF1A\u4E00\u6761\u7EBF\u90FD\u6CA1\u6709\uFF0C\u9002\u5408\u591A\u680F\u6392\u7248\uFF0C\u7F16\u8F91\u65F6\u9F20\u6807\u79FB\u4E0A\u53BB\u663E\u793A\u6DE1\u6DE1\u7684\u865A\u7EBF\u3002\u4E3B\u9898\uFF1A\u8868\u5934\u5E95\u8272\u3001\u6587\u5B57\u989C\u8272\u3001\u8868\u5934\u4E0B\u7684\u7EBF\u548C\u8FB9\u6846\u7528\u4E3B\u9898\uFF08\u6216 CSS \u7247\u6BB5\u3001Style Settings\uFF09\u7ED9 Obsidian \u8868\u683C\u8BBE\u7684\u6837\u5F0F\u3002\u5355\u5F20\u8868\u53EF\u4EE5\u5728\u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u91CC\u53E6\u9009\u3002" : "Grid: lines between all cells. Minimal: horizontal lines only. 3-line: top rule, a rule under the header, bottom rule. None: no lines at all, handy for side-by-side columns; faint dashed lines show while you hover to edit. Theme: the header background, text color and lines come from what your theme (or a CSS snippet, or Style Settings) sets for Obsidian tables. Pick a different one for a single table from its table menu.",
       type: "dropdown",
-      options: zh4 ? { default: "\u9ED8\u8BA4", minimal: "\u6781\u7B80\u7EBF", academic: "\u4E09\u7EBF\u8868", theme: "\u8DDF\u968F\u4E3B\u9898" } : { default: "Default", minimal: "Minimal", academic: "Three-line", theme: "Follow theme" }
+      options: zh4 ? { default: "\u7F51\u683C", minimal: "\u6781\u7B80", academic: "\u4E09\u7EBF\u8868", borderless: "\u65E0\u8FB9\u6846", theme: "\u4E3B\u9898" } : { default: "Grid", minimal: "Minimal", academic: "3-line", borderless: "None", theme: "Theme" }
     },
     {
       key: "zebra",
@@ -16300,7 +17145,7 @@ function settingSpecs(hasKeychain) {
     {
       key: "fullWidth",
       name: zh4 ? "\u8868\u683C\u9ED8\u8BA4\u6491\u6EE1\u9875\u9762\u5BBD\u5EA6" : "Tables fill the page width",
-      desc: zh4 ? "\u6CA1\u62D6\u8FC7\u5217\u5BBD\u7684\u8868\u683C\u94FA\u6EE1\u6B63\u6587\u5BBD\u5EA6\uFF0C\u5404\u5217\u6309\u5185\u5BB9\u591A\u5C11\u5206\uFF1B\u62D6\u8FC7\u5217\u5BBD\u7684\u8868\u683C\u8FD8\u6309\u8BBE\u7684\u5BBD\u5EA6\u3002\u53EA\u6539\u663E\u793A\uFF0C\u4E0D\u5F80\u7B14\u8BB0\u91CC\u5199\u4E1C\u897F\u3002\u5355\u5F20\u8868\u4E5F\u53EF\u4EE5\u7528\u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u91CC\u7684\u300C\u6491\u6EE1\u9875\u9762\u5BBD\u5EA6\u300D\u3002" : "Tables whose column widths you haven't set stretch to the page width, with columns sized by their content; tables with set widths keep them. Display only \u2014 nothing is written to your notes. For a single table you can also use Fit to page width in its table menu.",
+      desc: zh4 ? "\u6CA1\u62D6\u8FC7\u5217\u5BBD\u7684\u8868\u683C\u94FA\u6EE1\u6B63\u6587\u5BBD\u5EA6\uFF0C\u5404\u5217\u6309\u5185\u5BB9\u591A\u5C11\u5206\uFF1B\u62D6\u8FC7\u5217\u5BBD\u7684\u8868\u683C\u8FD8\u6309\u8BBE\u7684\u5BBD\u5EA6\u3002\u53EA\u6539\u663E\u793A\uFF0C\u4E0D\u5F80\u7B14\u8BB0\u91CC\u5199\u4E1C\u897F\u3002\u5728\u94FA\u6EE1\u7684\u8868\u683C\u4E0A\u62D6\u5217\u5BBD\uFF0C\u4F1A\u8BB0\u6210\u300C\u6491\u6EE1\u9875\u9762\u5BBD\u5EA6\u300D\u7684\u8868\uFF0C\u7EE7\u7EED\u94FA\u6EE1\u3002\u5355\u5F20\u8868\u4E5F\u53EF\u4EE5\u7528\u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u91CC\u7684\u300C\u6491\u6EE1\u9875\u9762\u5BBD\u5EA6\u300D\u3002" : "Tables whose column widths you haven't set stretch to the page width, with columns sized by their content; tables with set widths keep them. Display only \u2014 nothing is written to your notes. Dragging a column border on such a table makes it a Fit to page width table, so it keeps filling the page. For a single table you can also use Fit to page width in its table menu.",
       type: "toggle"
     },
     {
@@ -16337,7 +17182,7 @@ function settingSpecs(hasKeychain) {
     {
       key: "fitCols",
       name: zh4 ? "\u5217\u5BBD\u6309\u6BD4\u4F8B\u7F29\u653E" : "Scale column widths to fit",
-      desc: zh4 ? "\u62D6\u8FC7\u5217\u5BBD\u7684\u8868\u683C\u6BD4\u6B63\u6587\u5BBD\u65F6\uFF08\u6BD4\u5982\u6253\u5F00\u4E86\u4FA7\u680F\uFF09\uFF0C\u5404\u5217\u6309\u6BD4\u4F8B\u7F29\u5C0F\u5230\u6B63\u597D\u653E\u4E0B\uFF0C\u4E0D\u51FA\u6A2A\u5411\u6EDA\u52A8\u6761\uFF1B\u6B63\u6587\u53D8\u5BBD\u540E\u6062\u590D\u539F\u6765\u7684\u5BBD\u5EA6\u3002\u53EA\u6539\u663E\u793A\uFF0C\u7B14\u8BB0\u91CC\u8FD8\u662F\u539F\u6765\u7684\u5217\u5BBD\u3002\u5217\u592A\u591A\u3001\u7F29\u5230\u5F88\u7A84\u65F6\u7167\u6837\u6A2A\u5411\u6EDA\u52A8\u3002" : "When a table with set column widths is wider than the page (say, with a sidebar open), its columns shrink proportionally to fit instead of scrolling sideways, and grow back when there's room. Display only \u2014 your notes keep the original widths. Tables with too many columns still scroll.",
+      desc: zh4 ? "\u62D6\u8FC7\u5217\u5BBD\u7684\u8868\u683C\u6BD4\u6B63\u6587\u5BBD\u65F6\uFF08\u6BD4\u5982\u6253\u5F00\u4E86\u4FA7\u680F\uFF09\uFF0C\u5404\u5217\u6309\u6BD4\u4F8B\u7F29\u5C0F\u5230\u6B63\u597D\u653E\u4E0B\uFF0C\u4E0D\u51FA\u6A2A\u5411\u6EDA\u52A8\u6761\uFF1B\u6B63\u6587\u53D8\u5BBD\u540E\u6062\u590D\u539F\u6765\u7684\u5BBD\u5EA6\u3002\u53EA\u6539\u663E\u793A\uFF0C\u7B14\u8BB0\u91CC\u8FD8\u662F\u539F\u6765\u7684\u5217\u5BBD\u3002\u5217\u592A\u591A\u3001\u7F29\u5230\u5F88\u7A84\u65F6\u7167\u6837\u6A2A\u5411\u6EDA\u52A8\u3002\u70B9\u8FC7\u300C\u6491\u6EE1\u9875\u9762\u5BBD\u5EA6\u300D\u7684\u8868\u683C\u4E0D\u7BA1\u8FD9\u4E00\u9879\uFF0C\u4E00\u76F4\u6309\u6BD4\u4F8B\u653E\u5927\u7F29\u5C0F\u94FA\u6EE1\u3002" : "When a table with set column widths is wider than the page (say, with a sidebar open), its columns shrink proportionally to fit instead of scrolling sideways, and grow back when there's room. Display only \u2014 your notes keep the original widths. Tables with too many columns still scroll. Tables set to Fit to page width ignore this and always scale to fill the page.",
       type: "toggle"
     },
     {

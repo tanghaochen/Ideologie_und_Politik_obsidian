@@ -255,7 +255,7 @@ var require_trees = __commonJS({
       var bits;
       var xbits;
       var f;
-      var overflow = 0;
+      var overflow2 = 0;
       for (bits = 0; bits <= MAX_BITS; bits++) {
         s.bl_count[bits] = 0;
       }
@@ -265,7 +265,7 @@ var require_trees = __commonJS({
         bits = tree[tree[n * 2 + 1] * 2 + 1] + 1;
         if (bits > max_length) {
           bits = max_length;
-          overflow++;
+          overflow2++;
         }
         tree[n * 2 + 1] = bits;
         if (n > max_code) {
@@ -282,7 +282,7 @@ var require_trees = __commonJS({
           s.static_len += f * (stree[n * 2 + 1] + xbits);
         }
       }
-      if (overflow === 0) {
+      if (overflow2 === 0) {
         return;
       }
       do {
@@ -293,8 +293,8 @@ var require_trees = __commonJS({
         s.bl_count[bits]--;
         s.bl_count[bits + 1] += 2;
         s.bl_count[max_length]--;
-        overflow -= 2;
-      } while (overflow > 0);
+        overflow2 -= 2;
+      } while (overflow2 > 0);
       for (bits = max_length; bits !== 0; bits--) {
         n = s.bl_count[bits];
         while (n !== 0) {
@@ -6456,7 +6456,7 @@ __export(main_exports, {
   default: () => GogogaImage
 });
 module.exports = __toCommonJS(main_exports);
-var import_obsidian32 = require("obsidian");
+var import_obsidian33 = require("obsidian");
 
 // src/shared/whatsnew.ts
 var import_obsidian = require("obsidian");
@@ -6613,6 +6613,24 @@ function showUpdateNotice(plugin, opts, version, notes) {
 // src/whatsnew-data.ts
 var WHATS_NEW = [
   {
+    "version": "0.32.0",
+    "date": "2026-12-17",
+    "zh": "### \u65B0\u589E\n- \u770B\u5927\u56FE\u65F6\u80FD\u4E34\u65F6\u65CB\u8F6C\uFF08#16\uFF09\uFF1A\u53F3\u4E0A\u89D2\u5173\u95ED\u6309\u94AE\u5DE6\u8FB9\u591A\u4E86\u65CB\u8F6C\u6309\u94AE\uFF0C\u70B9\u4E00\u4E0B\u987A\u65F6\u9488\u8F6C 90\xB0\uFF0C\u8F6C\u8FC7\u4EE5\u540E\u7167\u6837\u80FD\u7F29\u653E\u3001\u62D6\u52A8\u3002\u53EA\u662F\u770B\u7684\u65F6\u5019\u8F6C\uFF0C\u4E0D\u6539\u56FE\u7247\u6587\u4EF6\uFF1B\u5207\u5230\u522B\u7684\u56FE\u6216\u5173\u6389\u5C31\u6062\u590D\u3002\n- \u5728 Excalidraw \u753B\u677F\u91CC\u6DFB\u52A0\u56FE\u7247\u65F6\uFF0C\u4E5F\u6309\u8FD9\u91CC\u7684\u8BBE\u7F6E\u81EA\u52A8\u6539\u540D\u3001\u8F6C\u683C\u5F0F\u3001\u7F29\u5C0F\u3001\u653E\u8FDB\u4FDD\u5B58\u6587\u4EF6\u5939\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u7C98\u8D34\u3001\u4ECE\u8BBF\u8FBE / \u8D44\u6E90\u7BA1\u7406\u5668\u62D6\u5165\u90FD\u884C\uFF0C\u4E00\u6B21\u51E0\u5F20\u4E5F\u884C\u3002`{\u7B14\u8BB0\u540D}` \u7528\u753B\u677F\u7684\u540D\u5B57\uFF0C\u4E0D\u5E26 `.excalidraw`\uFF1B\u753B\u677F\u6539\u540D\u65F6\uFF0C\u6309\u5B83\u8D77\u540D\u7684\u56FE\u7247\u4E5F\u8DDF\u7740\u6539\u3002\u6A21\u677F\u91CC\u7684 `{\u8F93\u5165}` \u5728\u753B\u677F\u91CC\u4E0D\u5F39\u6846\uFF0C\u5F53\u6CA1\u586B\u3002\u5173\u6389\u300C\u7C98\u8D34\u3001\u62D6\u5165\u56FE\u7247\u65F6\u6309\u6A21\u677F\u547D\u540D\u300D\uFF0C\u6216\u8005\u4F60\u5728 Excalidraw \u91CC\u81EA\u5DF1\u8BBE\u4E86\u56FE\u7247\u4FDD\u5B58\u811A\u672C\uFF08`onImageFilePathHook`\uFF09\uFF0C\u5C31\u7167 Excalidraw \u539F\u6765\u7684\u65B9\u5F0F\u5B58\u3002\n  - \u53EA\u62D6\u4E00\u5F20\u56FE\u8FDB\u753B\u677F\u3001\u5B58\u6210\u4E86 WebP \u65F6\uFF0CExcalidraw \u4F1A\u5F39\u51FA\u300C\u4ECE\u4ED3\u5E93\u4E2D\u5D4C\u5165\u6587\u4EF6\u300D\u6846\uFF08WebP\u3001GIF \u53EF\u80FD\u662F\u52A8\u56FE\uFF0C\u5B83\u8981\u95EE\u4E00\u4E0B\uFF09\uFF0C\u9009\u300C\u4EE5\u56FE\u50CF\u5F62\u5F0F\u300D\u5C31\u63D2\u8FDB\u753B\u677F\uFF1B\u6309 Esc \u7684\u8BDD\u56FE\u5DF2\u7ECF\u5B58\u8FDB\u5E93\u91CC\uFF0C\u4F46\u753B\u677F\u4E0A\u6CA1\u6709\u3002\u7C98\u8D34\u3001\u4E00\u6B21\u62D6\u5165\u51E0\u5F20\u4E0D\u5F39\u8FD9\u4E2A\u6846\u3002\n  - \u65E7\u683C\u5F0F\u7684\u753B\u677F\uFF08`.excalidraw` \u6587\u4EF6\uFF09\u91CC\u62D6\u5165\u7684\u56FE\u53EA\u6539\u540D\u3001\u7F29\u5C0F\uFF0C\u4E0D\u8F6C\u683C\u5F0F\u3002\n\n### \u6539\u8FDB\n- \u624B\u673A\u548C\u5E73\u677F\u4E0A\u770B\u5927\u56FE\uFF08#16\uFF09\uFF1A\u5DE6\u53F3\u5207\u6362\u7684\u7BAD\u5934\u79FB\u5230\u5E95\u90E8\u3001\u300C3 / 7\u300D\u7684\u4E24\u8FB9\uFF0C\u4E0D\u518D\u538B\u5728\u56FE\u7247\u4E0A\uFF1B\u56FE\u7247\u4F1A\u8BA9\u5F00\u5E95\u90E8\u8FD9\u4E00\u6761\u3002\u6B63\u5728\u6253\u5B57\u65F6\u6253\u5F00\u5927\u56FE\uFF0C\u4F1A\u5148\u6536\u8D77\u952E\u76D8\u548C\u7F16\u8F91\u5DE5\u5177\u6761\uFF0C\u514D\u5F97\u76D6\u4F4F\u7BAD\u5934\u3002\n- \u770B\u5927\u56FE\u65F6\uFF0C\u5728\u6309\u94AE\u4E0A\u6309\u4E0B\u3001\u632A\u5230\u6309\u94AE\u5916\u9762\u518D\u677E\u624B\uFF0C\u4E0D\u4F1A\u518D\u628A\u5927\u56FE\u5173\u6389\u3002\n- \u624B\u673A\u4E0A\u770B\u5927\u56FE\u7684\u5173\u95ED\u6309\u94AE\u5927\u4E86\u4E00\u5708\uFF0C\u66F4\u597D\u70B9\u3002",
+    "en": "### Added\n- Rotate an image while viewing it large (#16): a new button to the left of the close button turns it 90\xB0 clockwise per click, and you can still zoom and drag it afterwards. This only affects the current view: the image file isn't changed, and the rotation resets when you switch images or close the viewer.\n- Images added to an Excalidraw drawing now follow your settings here too (Bilibili feedback): they are renamed, converted, shrunk and put in the save location. This works for pasting and for dragging in from Finder / Explorer, one or several at a time. `{note}` is the drawing's name without `.excalidraw`, and renaming the drawing renames the images named after it. `{prompt}` doesn't ask inside a drawing and counts as left empty. With **Name pasted and dropped images with a template** off, or with your own image path script set in Excalidraw (`onImageFilePathHook`), Excalidraw saves images its own way as before.\n  - When you drag a single image into a drawing and it is saved as WebP, Excalidraw shows its \"Insert File From Vault\" dialog (WebP and GIF files may be animated, so it asks): choose **as Image** to place it. If you press Esc, the image is already saved in the vault but isn't on the drawing. Pasting, or dragging in several at once, doesn't show the dialog.\n  - In old-format drawings (`.excalidraw` files), dropped images are renamed and shrunk but not converted.\n\n### Improved\n- Viewing images large on phones and tablets (#16): the previous / next arrows are now at the bottom, on either side of \"3 / 7\", so they no longer sit on top of the image, and the image stays clear of that strip. If you were typing when you opened the image, the keyboard and editing toolbar are put away first so they don't cover the arrows.\n- Pressing a button in the image viewer and releasing outside it no longer closes the viewer.\n- The viewer's close button is larger on phones and tablets, so it's easier to tap."
+  },
+  {
+    "version": "0.31.0",
+    "date": "2026-12-16",
+    "zh": "### \u6539\u8FDB\n- \u9605\u8BFB\u89C6\u56FE\u91CC\u5355\u51FB\u56FE\u7247\u7528\u300C\u770B\u5927\u56FE\u300D\u6253\u5F00\uFF08#15\uFF09\uFF1A\u80FD\u7F29\u653E\u3001\u62D6\u52A8\uFF0C\u5DE6\u53F3\u5207\u5230\u8FD9\u7BC7\u7B14\u8BB0\u91CC\u7684\u5176\u5B83\u56FE\uFF0C\u66FF\u4EE3 Obsidian \u81EA\u5E26\u7684\u70B9\u56FE\u653E\u5927\u3002\u8DDF\u7740\u8BBE\u7F6E\u300C\u9605\u8BFB\u89C6\u56FE\u3001\u5BFC\u51FA PDF \u65F6\u663E\u793A\u6392\u7248\u300D\u8D70\uFF0C\u5173\u6389\u5C31\u6062\u590D Obsidian \u539F\u6837\u3002\u56FE\u7247\u5305\u5728\u94FE\u63A5\u91CC\u65F6\u7167\u65E7\u6253\u5F00\u94FE\u63A5\uFF1B\u6309\u7740 \u2318/Ctrl \u7B49\u4FEE\u9970\u952E\u70B9\u3001\u767D\u677F\u91CC\u7684\u5D4C\u5165\u3001\u8868\u683C\u548C\u8111\u56FE\u91CC\u7684\u56FE\u4E0D\u53D7\u5F71\u54CD\u3002",
+    "en": "### Improved\n- Clicking an image in Reading view now opens it in View image (#15): zoom, drag, and step through the note's other images with the arrows, instead of Obsidian's built-in zoom. It follows the **Show layout in Reading view and PDF export** setting; turn that off to get Obsidian's default back. Images inside links still follow the link, and clicks with \u2318/Ctrl or other modifier keys, embeds in canvases, and images in tables and mind maps are left alone."
+  },
+  {
+    "version": "0.30.0",
+    "date": "2026-12-15",
+    "zh": "### \u65B0\u589E\n- \u89C6\u9891\u4E5F\u80FD\u50CF\u56FE\u7247\u4E00\u6837\u6392\u7248\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\uFF1A`![[\u89C6\u9891.mp4]]` \u62D6\u56DB\u4E2A\u89D2\u8C03\u5927\u5C0F\uFF0C\u5BBD\u5EA6\u5199\u8FDB\u94FE\u63A5\uFF08`|300`\uFF09\uFF1B\u5BF9\u9F50\u3001\u6587\u5B57\u73AF\u7ED5\u3001\u9898\u6CE8\u3001\u5E76\u6392\u90FD\u548C\u56FE\u7247\u4E00\u6837\uFF0C\u89C6\u9891\u548C\u56FE\u7247\u4E5F\u80FD\u6392\u5728\u540C\u4E00\u884C\u3002\u652F\u6301 mp4\u3001webm\u3001mov\u3001mkv\u3001ogv\u3002\u70B9\u753B\u9762\u7167\u5E38\u64AD\u653E\u3001\u6682\u505C\u3001\u62D6\u8FDB\u5EA6\u6761\uFF1B\u8981\u9009\u4E2D\u6216\u632A\u4F4D\u7F6E\uFF0C\u6309\u4F4F\u53F3\u4E0A\u89D2\u7684\u5C0F\u628A\u624B\u3002\u624B\u673A\u4E0A\u8FD9\u4E2A\u628A\u624B\u5728\u89C6\u9891\u505C\u7740\u65F6\u6DE1\u6DE1\u5730\u663E\u793A\uFF0C\u64AD\u653E\u65F6\u6536\u8D77\u6765\uFF0C\u4E0D\u6321\u753B\u9762\u3002\u9605\u8BFB\u89C6\u56FE\u91CC\u4E5F\u6309\u8BBE\u597D\u7684\u5BBD\u5EA6\u663E\u793A\u3002\u88C1\u526A\u3001\u6807\u6CE8\u8FD9\u4E9B\u53EA\u5BF9\u56FE\u7247\u7684\u529F\u80FD\uFF0C\u89C6\u9891\u4E0A\u4E0D\u51FA\u73B0\u3002\u5F00\u7740 Media Extended \u65F6\uFF0C\u89C6\u9891\u7167\u65E7\u7531\u5B83\u7684\u64AD\u653E\u5668\u663E\u793A\uFF0C\u56FE\u7247\u7167\u5E38\u6392\u7248\u3002",
+    "en": "### Added\n- Videos can be laid out like images (user feedback). Drag the four corners of `![[video.mp4]]` to resize it; the width goes into the link (`|300`). Alignment, text wrap, captions and side by side work the same as for images, and a video can share a row with images. Supported formats: mp4, webm, mov, mkv and ogv. Clicking the picture still plays, pauses and seeks as usual; to select or move a video, use the small grip in its top-right corner. On phones the grip shows faintly while the video is stopped and hides while it plays, so it never covers the picture. Reading view uses the width you set, too. Image-only tools such as crop and annotate don't appear on videos. With Media Extended turned on, videos keep its player and only images are laid out here."
+  },
+  {
     "version": "0.29.2",
     "date": "2026-12-14",
     "zh": "### \u6539\u8FDB\n- \u51B2\u7A81\u63D0\u793A\u52A0\u4E86\u300C\u7EE7\u7EED\u7528\u5B83\uFF0C\u5173\u6389\u7C98\u8D34\u547D\u540D\u300D\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u60F3\u63A5\u7740\u7528 Custom Attachment Location \u8FD9\u7C7B\u9644\u4EF6\u63D2\u4EF6\u65F6\u70B9\u4E00\u4E0B\uFF0C\u7C98\u8D34\u3001\u547D\u540D\u4EA4\u7ED9\u5B83\uFF0C\u6392\u7248\u3001\u9898\u6CE8\u3001\u6807\u6CE8\u7167\u5E38\u7528\u3002\u8BBE\u7F6E\u9875\u91CC\u4E5F\u6709\u8FD9\u4E2A\u6309\u94AE\u3002\n\n### \u4FEE\u590D\n- \u5173\u6389\u300C\u7C98\u8D34\u3001\u62D6\u5165\u56FE\u7247\u65F6\u6309\u6A21\u677F\u547D\u540D\u300D\u540E\uFF0C\u6BCF\u6B21\u542F\u52A8\u8FD8\u662F\u63D0\u793A\u548C\u522B\u7684\u9644\u4EF6\u63D2\u4EF6\u51B2\u7A81\u3002\u73B0\u5728\u5173\u4E86\u5C31\u4E0D\u7B97\u51B2\u7A81\uFF1B\u53EA\u6709\u4E5F\u6539\u56FE\u7247\u663E\u793A\u7684\u63D2\u4EF6\u624D\u7EE7\u7EED\u63D0\u793A\u3002",
@@ -6655,32 +6673,6 @@ var WHATS_NEW = [
     "date": "2026-12-13",
     "zh": "### \u65B0\u589E\n- \u8BBE\u7F6E\u300C\u9898\u6CE8\u5B57\u53F7\u300D\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u56FE\u7247\u4E0B\u9762\u7684\u9898\u6CE8\u53EF\u4EE5\u6BD4\u6B63\u6587\u5C0F\u4E00\u53F7\uFF08\u9ED8\u8BA4\uFF09\u3001\u548C\u6B63\u6587\u4E00\u6837\uFF0C\u6216\u5927\u4E00\u53F7\u3001\u5927\u4E24\u53F7\uFF0C\u5B9E\u65F6\u9884\u89C8\u3001\u9605\u8BFB\u89C6\u56FE\u3001\u5BFC\u51FA PDF \u90FD\u8DDF\u7740\u53D8\u3002",
     "en": '### Added\n- A "Caption size" setting (Bilibili feedback): captions under images can be a size smaller than body text (the default), the same size, or one or two sizes larger, in Live Preview, Reading view and PDF export.'
-  },
-  {
-    "version": "0.25.0",
-    "date": "2026-12-13",
-    "zh": "### \u65B0\u589E\n- \u9898\u6CE8\u80FD\u6362\u884C\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u7F16\u8F91\u9898\u6CE8\u65F6\u6309 Shift+Enter \u6362\u884C\uFF0C\u56DE\u8F66\u4FDD\u5B58\uFF0C\u56FE\u7247\u4E0B\u9762\u6309\u884C\u663E\u793A\u3002\u5E76\u6392\u91CC\u6BCF\u5F20\u56FE\u81EA\u5DF1\u7684\u9898\u6CE8\u4E5F\u4E00\u6837\u3002\u5F00\u7740\u300C\u628A\u66FF\u4EE3\u6587\u5B57\u5F53\u9898\u6CE8\u300D\u65F6\uFF0C\u5E26\u6362\u884C\u7684\u9898\u6CE8\u5B58\u5728\u6392\u7248\u6CE8\u91CA\u91CC\uFF08\u94FE\u63A5\u91CC\u653E\u4E0D\u4E0B\u6362\u884C\uFF09\uFF0C\u4E0D\u5E26\u6362\u884C\u7684\u7167\u65E7\u5199\u8FDB\u94FE\u63A5\u3002",
-    "en": `### Added
-- Captions can have line breaks (Bilibili feedback): press Shift+Enter while editing a caption for a new line, Enter to save, and the caption shows line by line under the image. Each image's own caption in a row works the same. With "Use alt text as caption" on, a caption with line breaks is kept in the layout comment (a link can't hold a line break); one without stays in the link as before.`
-  },
-  {
-    "version": "0.24.0",
-    "date": "2026-12-12",
-    "zh": "### \u65B0\u589E\n- \u7B14\u8BB0\u6539\u540D\u6216\u632A\u5230\u522B\u7684\u6587\u4EF6\u5939\u65F6\uFF0C\u9644\u4EF6\u8DDF\u7740\u8D70\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF0C\u60F3\u7528\u5B83\u66FF\u4EE3 Attachment Management\uFF09\uFF1A\u6309\u547D\u540D\u6A21\u677F\u8D77\u7684\u56FE\u7247\u540D\u6362\u6210\u65B0\u7B14\u8BB0\u540D\uFF0C\u4FDD\u5B58\u4F4D\u7F6E\u8DDF\u7B14\u8BB0\u6709\u5173\u7684\uFF08`./assets/{\u7B14\u8BB0\u540D}` \u8FD9\u7C7B\uFF0C\u6216 Obsidian \u7684\u9644\u4EF6\u4F4D\u7F6E\u662F\u300C\u5F53\u524D\u6587\u4EF6\u6240\u5728\u6587\u4EF6\u5939\u300D\u4E0B\u7684\uFF09\u632A\u5230\u65B0\u4F4D\u7F6E\uFF0C\u7B14\u8BB0\u91CC\u7684\u94FE\u63A5\u8DDF\u7740\u6539\uFF0C\u632A\u7A7A\u7684\u65E7\u6587\u4EF6\u5939\u5220\u6389\uFF0C\u6539\u5B8C\u63D0\u793A\u4E00\u6B21\u3002\u53EA\u52A8\u53EA\u88AB\u8FD9\u7BC7\u7B14\u8BB0\u5F15\u7528\u7684\u9644\u4EF6\uFF1A\u624B\u52A8\u8D77\u7684\u540D\u5B57\u4E0D\u6539\u540D\uFF0C\u522B\u7684\u7B14\u8BB0\u3001\u767D\u677F\u4E5F\u5728\u7528\u7684\u4E0D\u52A8\u3002\u5173\u6389\u300C\u7C98\u8D34\u3001\u62D6\u5165\u56FE\u7247\u65F6\u6309\u6A21\u677F\u547D\u540D\u300D\u5C31\u4E0D\u7BA1\uFF0C\u4EA4\u7ED9\u522B\u7684\u9644\u4EF6\u63D2\u4EF6\u3002",
-    "en": "### Added\n- Attachments follow their note when it is renamed or moved to another folder (Bilibili feedback, to replace Attachment Management): images named from the naming template take the new note name, attachments whose save location depends on the note (such as `./assets/{note}`, or Obsidian's attachment location under the note's folder) move to the new place, links in the note follow, emptied old folders are removed, and a notice says how many changed. Only attachments used by that note alone are touched: names you chose yourself keep their name, and images also used by other notes or canvases stay put. With \"Name pasted and dropped images with a template\" off, nothing happens, so another attachment plugin can do it."
-  },
-  {
-    "version": "0.23.0",
-    "date": "2026-12-12",
-    "zh": "### \u65B0\u589E\n- \u56FE\u7247\u53F3\u952E\u83DC\u5355\u52A0\u300C\u8F6C\u7070\u5EA6\u300D\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u548C\u300C\u53CD\u8272\u300D\u4E00\u6837\u76F4\u63A5\u6539\u539F\u56FE\uFF0C\u6539\u524D\u7559\u5907\u4EFD\uFF0C\u53F3\u952E\u300C\u6062\u590D\u7F16\u8F91\u524D\u7684\u7248\u672C\u300D\u80FD\u627E\u56DE\uFF1B\u900F\u660E\u7684\u5730\u65B9\u4E0D\u52A8\u3002\u5B9E\u65F6\u9884\u89C8\u3001\u9605\u8BFB\u89C6\u56FE\u3001\u8111\u56FE\u7684\u300C\u7F16\u8F91\u56FE\u7247\u300D\u83DC\u5355\u91CC\u90FD\u6709\u3002\n- \u6279\u91CF\u5904\u7406\u52A0\u300C\u6539\u989C\u8272\u300D\uFF1A\u8F6C\u7070\u5EA6\u6216\u53CD\u8272\uFF0C\u5F53\u524D\u7B14\u8BB0\u3001\u6587\u4EF6\u5939\u3001\u5168\u5E93\u3001\u56FE\u7247\u5E93\u91CC\u9009\u4E2D\u7684\u56FE\u90FD\u80FD\u4E00\u8D77\u6539\u3002\u53EF\u4EE5\u53EA\u6539\u989C\u8272\uFF0C\u4E5F\u53EF\u4EE5\u540C\u65F6\u8F6C\u683C\u5F0F\u3001\u7F29\u5C0F\u3001\u6539\u540D\uFF1B\u4E0D\u6362\u683C\u5F0F\u65F6\u6309\u539F\u683C\u5F0F\u5B58\uFF0C\u539F\u56FE\u8FDB\u56DE\u6536\u7AD9\u3002GIF\u3001SVG\u3001\u6807\u6CE8\u56FE\u4E0D\u52A8\u3002\n\n### \u6539\u8FDB\n- \u7C98\u8D34\u3001\u62D6\u5165\u56FE\u7247\u8BBE\u4E86\u8F6C\u683C\u5F0F\u5374\u6CA1\u8F6C\u65F6\uFF0C\u63D0\u793A\u8BF4\u660E\u539F\u56E0\uFF08\u5FAE\u4FE1\u7FA4\u53CD\u9988\u300C\u62D6\u56FE\u8F6C\u683C\u5F0F\u6709\u65F6\u6210\u529F\u6709\u65F6\u5931\u8D25\u300D\uFF09\uFF1AJPG\u3001WebP \u9ED8\u8BA4\u4E0D\u91CD\u65B0\u538B\u7F29\uFF08\u7167\u7247\u518D\u538B\u4E00\u904D\u4F1A\u66F4\u7CCA\uFF0C\u8981\u8F6C\u5728\u8BBE\u7F6E\u91CC\u6253\u5F00\u300CJPG\u3001WebP \u4E5F\u91CD\u65B0\u538B\u7F29\u300D\uFF09\uFF0C\u8F6C\u5B8C\u53CD\u800C\u66F4\u5927\u7684\u7559\u539F\u56FE\u3002\u548C\u300C\u538B\u7F29\u540E\u63D0\u793A\u7701\u4E86\u591A\u5C11\u300D\u7528\u540C\u4E00\u4E2A\u5F00\u5173\uFF0C\u4E00\u6B21\u51E0\u5F20\u5408\u6210\u4E00\u6761\u3002\n- \u56FE\u7247\u5E93\u70B9\u9009\u56FE\u7247\u4E0D\u518D\u95EA\u4E00\u4E0B\uFF08#13\uFF09\uFF1A\u683C\u5B50\u539F\u5730\u6362\u9009\u4E2D\u72B6\u6001\uFF0C\u4E0D\u518D\u6574\u7247\u91CD\u753B\uFF1B\u53F3\u8FB9\u9884\u89C8\u5148\u663E\u793A\u7F29\u7565\u56FE\uFF0C\u5927\u56FE\u52A0\u8F7D\u597D\u518D\u6362\u4E0A\u3002\n- \u56FE\u7247\u5E93\u300C\u79FB\u5230\u6587\u4EF6\u5939\u300D\u7684\u6587\u4EF6\u5939\u5019\u9009\u6539\u7528 Obsidian \u81EA\u5DF1\u7684\u5EFA\u8BAE\u5217\u8868\uFF08#13\uFF09\uFF0C\u6837\u5F0F\u8DDF\u7740\u4E3B\u9898\uFF0C\u80FD\u7528\u65B9\u5411\u952E\u9009\uFF1B\u6253\u4E00\u4E2A\u65B0\u6587\u4EF6\u5939\u540D\u76F4\u63A5\u6309 Enter\uFF0C\u8FD8\u662F\u6309\u6253\u7684\u5B57\u632A\uFF0C\u4E0D\u4F1A\u88AB\u6362\u6210\u5DF2\u6709\u7684\u6587\u4EF6\u5939\u3002",
-    "en": `### Added
-- "Grayscale" in the image menu (Bilibili feedback): like "Invert colors", it edits the original and keeps a backup you can get back with "Restore version before editing"; transparent areas stay transparent. Available in Live Preview, Reading view and the mind map's Edit image menu.
-- "Colors" in Batch process: turn images to grayscale or invert them, for the current note, a folder, the whole vault or the images selected in the library. Use it on its own or together with converting, shrinking and renaming; without a format change the images keep their format, and the originals go to the trash. GIF, SVG and annotated images are left alone.
-
-### Improved
-- When a pasted or dropped image is not converted even though a format is set, a notice now says why (WeChat group feedback: "converting dropped images sometimes works and sometimes doesn't"). JPG and WebP are not recompressed by default (compressing photos again makes them blurrier; turn on "Recompress JPG and WebP too" to convert them), and a result that would be bigger keeps the original. It shares the "Show how much was saved" switch, and several images share one notice.
-- Selecting images in the image library no longer flickers (#13): tiles change their selected state in place instead of the whole grid redrawing, and the preview shows the thumbnail first, then the full image once it loads.
-- "Move to folder" in the image library now suggests folders with Obsidian's own suggestion list (#13), styled by your theme and navigable with the arrow keys. Typing a new folder name and pressing Enter still moves to what you typed instead of switching to an existing folder.`
   }
 ];
 
@@ -6701,6 +6693,8 @@ var zh2 = {
   more: "\u66F4\u591A",
   dragMove: "\u62D6\u52A8",
   dragMoveHint: "\u6309\u4F4F\u8FD9\u91CC\u62D6\uFF1A\u62D6\u5230\u53E6\u4E00\u5F20\u56FE\u5DE6\u8FB9\u6216\u53F3\u8FB9\u5C31\u5E76\u6392\uFF0C\u62D6\u5230\u4E24\u6BB5\u6587\u5B57\u4E4B\u95F4\u5C31\u632A\u8FC7\u53BB",
+  videoGrip: "\u70B9\u8FD9\u91CC\u9009\u4E2D\u89C6\u9891\uFF0C\u6309\u4F4F\u62D6\u52A8\u632A\u4F4D\u7F6E",
+  removeVideo: "\u79FB\u9664\u89C6\u9891",
   copyImage: "\u590D\u5236\u56FE\u7247",
   copyMarkdown: "\u590D\u5236 Markdown",
   copyGroupRef: "\u590D\u5236\u6574\u7EC4\u7684\u5F15\u7528",
@@ -6723,6 +6717,7 @@ var zh2 = {
   wrapToHeading: "\u7ED5\u5230\u4E0B\u4E00\u4E2A\u6807\u9898",
   wrapN: (n) => `\u53EA\u7ED5 ${n} \u6BB5`,
   closeImage: "\u5173\u95ED",
+  rotateView: "\u65CB\u8F6C 90\xB0\uFF08\u4E0D\u6539\u56FE\u7247\uFF09",
   listNoLayout: "\u5217\u8868\u91CC\u7684\u56FE\u7247\u4E0D\u80FD\u8BBE\u5BF9\u9F50\u3001\u73AF\u7ED5\u3001\u9898\u6CE8\uFF08\u8FD9\u4E9B\u8981\u5728\u56FE\u7247\u4E0B\u9762\u5199\u4E00\u884C\uFF0C\u4F1A\u628A\u5217\u8868\u65AD\u5F00\uFF09\u3002\u8981\u7528\u7684\u8BDD\u628A\u56FE\u7247\u79FB\u51FA\u5217\u8868",
   rowFull: "\u4E00\u884C\u6700\u591A 4 \u5F20",
   copied: "\u5DF2\u590D\u5236",
@@ -6730,7 +6725,7 @@ var zh2 = {
   settingsLive: "\u5B9E\u65F6\u9884\u89C8\u91CC\u63A5\u7BA1\u56FE\u7247",
   settingsLiveDesc: "\u5173\u6389\u540E\u5B9E\u65F6\u9884\u89C8\u91CC\u7684\u56FE\u7247\u6062\u590D Obsidian \u539F\u6837\uFF08\u9605\u8BFB\u89C6\u56FE\u91CC\u7684\u6392\u7248\u8FD8\u5728\uFF09\u3002",
   settingsReading: "\u9605\u8BFB\u89C6\u56FE\u3001\u5BFC\u51FA PDF \u65F6\u663E\u793A\u6392\u7248",
-  settingsReadingDesc: "\u5173\u6389\u540E\u9605\u8BFB\u89C6\u56FE\u91CC\u7684\u56FE\u7247\u6062\u590D Obsidian \u539F\u6837\u3002",
+  settingsReadingDesc: "\u5F00\u7740\u65F6\uFF0C\u9605\u8BFB\u89C6\u56FE\u91CC\u5355\u51FB\u56FE\u7247\u7528\u300C\u770B\u5927\u56FE\u300D\u6253\u5F00\uFF08\u80FD\u5DE6\u53F3\u5207\u5230\u8FD9\u7BC7\u7684\u5176\u5B83\u56FE\uFF09\uFF0C\u53F3\u952E\u51FA\u672C\u63D2\u4EF6\u7684\u83DC\u5355\u3002\u5173\u6389\u540E\u9605\u8BFB\u89C6\u56FE\u91CC\u7684\u56FE\u7247\u6062\u590D Obsidian \u539F\u6837\u3002",
   settingsCaptionAlt: "\u628A\u66FF\u4EE3\u6587\u5B57\u5F53\u9898\u6CE8",
   settingsCaptionAltDesc: "\u517C\u5BB9 Image Captions\uFF1A![[\u56FE.png|\u8FD9\u662F\u9898\u6CE8]] \u91CC\u7684\u6587\u5B57\u663E\u793A\u6210\u9898\u6CE8\uFF0C\u70B9\u5DE5\u5177\u6761\u4E0A\u7684\u300C\u9898\u6CE8\u300D\u6539\u7684\u4E5F\u662F\u8FD9\u6BB5\u6587\u5B57\u3002",
   settingsCenterDefault: "\u56FE\u7247\u9ED8\u8BA4\u5C45\u4E2D",
@@ -6806,6 +6801,7 @@ var zh2 = {
   conflictIgnore: "\u4E0D\u518D\u63D0\u793A",
   conflictNone: "\u6CA1\u53D1\u73B0\u4F1A\u51B2\u7A81\u7684\u63D2\u4EF6\u3002",
   pasteFailed: "\u56FE\u7247\u6CA1\u80FD\u5B58\u4E0B\u6765\uFF1A",
+  drawingFallback: "\u56FE\u7247\u5DF2\u6309 Excalidraw \u7684\u65B9\u5F0F\u5B58\u597D\uFF0C\u6CA1\u80FD\u6539\u540D\u3001\u8F6C\u683C\u5F0F\uFF1A",
   localizeNone: "\u8FD9\u7BC7\u7B14\u8BB0\u91CC\u6CA1\u6709\u7F51\u7EDC\u56FE\u7247",
   localizing: (n) => `\u6B63\u5728\u4E0B\u8F7D ${n} \u5F20\u7F51\u7EDC\u56FE\u7247\u2026`,
   localizeDone: (n) => `\u5DF2\u8F6C\u5B58 ${n} \u5F20\u7F51\u7EDC\u56FE\u7247`,
@@ -7042,6 +7038,8 @@ var en = {
   more: "More",
   dragMove: "Drag",
   dragMoveHint: "Press and drag from here: drop beside another image to put them side by side, or between paragraphs to move it",
+  videoGrip: "Click to select the video, press and drag to move it",
+  removeVideo: "Remove video",
   copyImage: "Copy image",
   copyMarkdown: "Copy Markdown",
   copyGroupRef: "Copy link to the whole group",
@@ -7064,6 +7062,7 @@ var en = {
   wrapToHeading: "Until next heading",
   wrapN: (n) => `Only ${n} paragraph${n > 1 ? "s" : ""}`,
   closeImage: "Close",
+  rotateView: "Rotate 90\xB0 (view only)",
   listNoLayout: "Images inside a list can't be aligned, wrapped or captioned (that needs a line under the image, which would break the list). Move the image out of the list to use them",
   rowFull: "Up to 4 images per row",
   copied: "Copied",
@@ -7071,7 +7070,7 @@ var en = {
   settingsLive: "Lay out images in Live Preview",
   settingsLiveDesc: "Turn off to show images the Obsidian way in Live Preview (layout still shows in Reading view).",
   settingsReading: "Show layout in Reading view and PDF export",
-  settingsReadingDesc: "Turn off to show images the Obsidian way in Reading view.",
+  settingsReadingDesc: "When on, clicking an image in Reading view opens it in View image (switch to the note's other images with the arrows), and right-click shows this plugin's menu. Turn off to get Obsidian's default images in Reading view.",
   settingsCaptionAlt: "Use alt text as caption",
   settingsCaptionAltDesc: "Image Captions compatible: the text in ![[img.png|a caption]] shows as a caption, and the Caption button on the toolbar edits that text.",
   settingsCenterDefault: "Center images by default",
@@ -7147,6 +7146,7 @@ var en = {
   conflictIgnore: "Don't show again",
   conflictNone: "No conflicting plugins found.",
   pasteFailed: "Couldn't save the image: ",
+  drawingFallback: "Image saved the Excalidraw way; couldn't rename or convert it: ",
   localizeNone: "No web images in this note",
   localizing: (n) => `Downloading ${n} web images\u2026`,
   localizeDone: (n) => `Saved ${n} web images locally`,
@@ -7386,8 +7386,8 @@ var import_obsidian5 = require("obsidian");
 var META_PREFIX = "<!-- gogoga-image:";
 var ROW_MAX = 4;
 var MAX_GRID = 40;
-function validRows(rows, n) {
-  return Array.isArray(rows) && rows.length >= 2 && rows.every((r) => Number.isInteger(r) && r >= 1 && r <= ROW_MAX) && rows.reduce((a, b) => a + b, 0) === n;
+function validRows(rows2, n) {
+  return Array.isArray(rows2) && rows2.length >= 2 && rows2.every((r) => Number.isInteger(r) && r >= 1 && r <= ROW_MAX) && rows2.reduce((a, b) => a + b, 0) === n;
 }
 function chunkRows(n, per) {
   if (per) {
@@ -7403,16 +7403,24 @@ function rowsOf(meta, n) {
   if (validRows(meta.rows, n)) return [...meta.rows];
   return n > ROW_MAX ? chunkRows(n) : [n];
 }
-function rowOfImg(rows, i) {
+function rowOfImg(rows2, i) {
   let first = 0;
-  for (let r = 0; r < rows.length; r++) {
-    if (i < first + rows[r]) return { r, first };
-    first += rows[r];
+  for (let r = 0; r < rows2.length; r++) {
+    if (i < first + rows2[r]) return { r, first };
+    first += rows2[r];
   }
-  return { r: rows.length - 1, first: first - rows[rows.length - 1] };
+  return { r: rows2.length - 1, first: first - rows2[rows2.length - 1] };
 }
 var META_RE = /^<!-- gogoga-image:\s*(\{.*\})\s*-->\s*$/;
 var IMG_EXT = /\.(png|jpe?g|gif|webp|svg|bmp|avif|tiff?)$/i;
+var VIDEO_EXT = /\.(mp4|webm|ogv|mov|mkv)$/i;
+var videos = true;
+function setVideos(on) {
+  videos = on;
+}
+function videosOn() {
+  return videos;
+}
 var SIZE_RE = /^\s*(\d{1,5})(?:\s*x\s*(\d{1,5}))?\s*$/;
 var ALIGNS = ["left", "center", "right"];
 function readParams(parts) {
@@ -7473,19 +7481,22 @@ function parseLink(t2, text, line) {
   if (w) {
     const target2 = w[1].trim();
     const path = target2.split("#")[0];
-    if (!IMG_EXT.test(path)) return null;
+    const video = VIDEO_EXT.test(path);
+    if (video ? !videos : !IMG_EXT.test(path)) return null;
     const parts = w[2] ? w[2].slice(1).split("|") : [];
-    return { line, raw: text, kind: "wiki", target: target2, ...readParams(parts) };
+    return { line, raw: text, kind: "wiki", target: target2, ...readParams(parts), ...video ? { video } : {} };
   }
   const m = MD_RE.exec(t2);
   if (m) {
     let url = m[2];
     if (url.startsWith("<")) url = url.slice(1, -1);
     const bare = url.split(/[?#]/)[0];
-    if (!/^https?:\/\//i.test(url) && !IMG_EXT.test(decodeSafe(bare))) return null;
+    const video = VIDEO_EXT.test(decodeSafe(bare));
+    if (video && !videos) return null;
+    if (!video && !/^https?:\/\//i.test(url) && !IMG_EXT.test(decodeSafe(bare))) return null;
     const [first, ...rest] = m[1].split("|");
     const p = readParams(rest);
-    return { line, raw: text, kind: "md", target: url, ...p, alt: [first, p.alt].filter((x) => x).join("|") };
+    return { line, raw: text, kind: "md", target: url, ...p, alt: [first, p.alt].filter((x) => x).join("|"), ...video ? { video } : {} };
   }
   return null;
 }
@@ -7902,25 +7913,25 @@ function removeImg(lines2, start, idx) {
   return replace(lines2, b, emit(imgLines, meta, blockId(b)));
 }
 function rowsLess(b, idx) {
-  const rows = rowsOf(b.meta, b.imgs.length);
-  rows[rowOfImg(rows, idx).r]--;
-  return rows.filter((r) => r > 0);
+  const rows2 = rowsOf(b.meta, b.imgs.length);
+  rows2[rowOfImg(rows2, idx).r]--;
+  return rows2.filter((r) => r > 0);
 }
 function joinRow(lines2, srcStart, srcIdx, dstStart, dstIdx, side) {
   const src = find(lines2, srcStart);
   const dst = find(lines2, dstStart);
   const moving = stripBid(src.imgs[srcIdx].raw);
   if (src === dst || src.start === dst.start) return moveInRow(lines2, srcStart, srcIdx, dstIdx, side);
-  const rows = rowsOf(dst.meta, dst.imgs.length);
-  const { r } = rowOfImg(rows, dstIdx);
-  if (rows[r] >= MAX_ROW || dst.imgs.length >= MAX_GRID) return null;
-  rows[r]++;
+  const rows2 = rowsOf(dst.meta, dst.imgs.length);
+  const { r } = rowOfImg(rows2, dstIdx);
+  if (rows2[r] >= MAX_ROW || dst.imgs.length >= MAX_GRID) return null;
+  rows2[r]++;
   const imgLines = dst.imgs.map((i) => i.raw);
   const at = side === "before" ? dstIdx : dstIdx + 1;
   imgLines.splice(at, 0, moving);
   const caps = capsOf(dst);
   caps.splice(at, 0, capsOf(src)[srcIdx] ?? "");
-  const meta = { ...dst.meta, caps, rows };
+  const meta = { ...dst.meta, caps, rows: rows2 };
   if (dst.imgs.length === 1) delete meta.cap;
   delete meta.cols;
   const dstNext = emit(imgLines, meta, blockId(dst));
@@ -7933,13 +7944,13 @@ function joinRow(lines2, srcStart, srcIdx, dstStart, dstIdx, side) {
 }
 function moveInRow(lines2, start, from, to, side) {
   const b = find(lines2, start);
-  const rows = rowsOf(b.meta, b.imgs.length);
-  const rf = rowOfImg(rows, from).r;
-  const rt = rowOfImg(rows, to).r;
+  const rows2 = rowsOf(b.meta, b.imgs.length);
+  const rf = rowOfImg(rows2, from).r;
+  const rt = rowOfImg(rows2, to).r;
   if (rf !== rt) {
-    if (rows[rt] >= MAX_ROW) return null;
-    rows[rf]--;
-    rows[rt]++;
+    if (rows2[rt] >= MAX_ROW) return null;
+    rows2[rf]--;
+    rows2[rt]++;
   }
   const order = b.imgs.map((_i, k) => k);
   const [moved] = order.splice(from, 1);
@@ -7947,7 +7958,7 @@ function moveInRow(lines2, start, from, to, side) {
   if (at < 0) at = order.length;
   order.splice(side === "before" ? at : at + 1, 0, moved);
   if (rf === rt && order.every((v, k) => v === k)) return null;
-  const meta = { ...b.meta, rows };
+  const meta = { ...b.meta, rows: rows2 };
   if (meta.cols) meta.cols = rf === rt ? order.map((k) => b.meta.cols[k]) : void 0;
   if (meta.caps) meta.caps = order.map((k) => b.meta.caps[k] ?? "");
   return replace(lines2, b, emit(order.map((k) => b.imgs[k].raw), meta));
@@ -7970,13 +7981,13 @@ function newRow(lines2, srcStart, srcIdx, dstStart, r, where) {
   const dst = find(lines2, dstStart);
   const caps = capsOf(dst);
   const items = dst.imgs.map((im, k) => ({ raw: im.raw, cap: caps[k] ?? "" }));
-  const rows = rowsOf(dst.meta, dst.imgs.length);
-  const groups = rows.map((n, k) => items.slice(rows.slice(0, k).reduce((a, x) => a + x, 0), rows.slice(0, k).reduce((a, x) => a + x, 0) + n));
+  const rows2 = rowsOf(dst.meta, dst.imgs.length);
+  const groups = rows2.map((n, k) => items.slice(rows2.slice(0, k).reduce((a, x) => a + x, 0), rows2.slice(0, k).reduce((a, x) => a + x, 0) + n));
   let at = where === "above" ? r : r + 1;
   const same = src.start === dst.start;
   let moving;
   if (same) {
-    const { r: rf, first } = rowOfImg(rows, srcIdx);
+    const { r: rf, first } = rowOfImg(rows2, srcIdx);
     if (groups[rf].length === 1 && (at === rf || at === rf + 1)) return null;
     [moving] = groups[rf].splice(srcIdx - first, 1);
     if (groups[rf].length === 0) {
@@ -8000,10 +8011,10 @@ function arrange(lines2, start, per) {
   const b = find(lines2, start);
   const n = b.imgs.length;
   if (n < 2) return null;
-  const rows = per >= n ? [n] : chunkRows(n, per);
+  const rows2 = per >= n ? [n] : chunkRows(n, per);
   const now = rowsOf(b.meta, n);
-  if (rows.length === now.length && rows.every((x, k) => x === now[k])) return null;
-  return replace(lines2, b, emit(b.imgs.map((i) => i.raw), { ...b.meta, rows, cols: void 0 }));
+  if (rows2.length === now.length && rows2.every((x, k) => x === now[k])) return null;
+  return replace(lines2, b, emit(b.imgs.map((i) => i.raw), { ...b.meta, rows: rows2, cols: void 0 }));
 }
 function nextMergeable(lines2, start) {
   const blocks = findBlocks(lines2);
@@ -8028,8 +8039,8 @@ function mergeNext(lines2, start) {
   if (!b) return null;
   const whole = (x) => x.imgs.length > 1 ? x.meta.cap?.trim() ?? "" : "";
   const cap = [whole(a), whole(b)].filter((c) => c).join(" \xB7 ");
-  const rows = mergeIsRow(a, b) ? void 0 : [...rowsOf(a.meta, a.imgs.length), ...rowsOf(b.meta, b.imgs.length)];
-  const meta = { ...a.meta, rows, caps: [...capsOf(a), ...capsOf(b)], cols: void 0, cap: cap || void 0 };
+  const rows2 = mergeIsRow(a, b) ? void 0 : [...rowsOf(a.meta, a.imgs.length), ...rowsOf(b.meta, b.imgs.length)];
+  const meta = { ...a.meta, rows: rows2, caps: [...capsOf(a), ...capsOf(b)], cols: void 0, cap: cap || void 0 };
   const next2 = emit([...a.imgs, ...b.imgs].map((i) => i.raw), meta);
   return [...lines2.slice(0, a.start), ...next2, ...lines2.slice(lastLine(b) + 1)];
 }
@@ -8105,10 +8116,10 @@ function joinPasted(real, line, ch, links, last2) {
   const n = n0 + links.length;
   if (n > MAX_GRID) return null;
   const meta = { ...b.meta };
-  const rows = meta.rows ? [...meta.rows] : [n0];
+  const rows2 = meta.rows ? [...meta.rows] : [n0];
   for (let i = 0; i < links.length; i++) {
-    if (rows[rows.length - 1] < ROW_MAX2) rows[rows.length - 1]++;
-    else rows.push(1);
+    if (rows2[rows2.length - 1] < ROW_MAX2) rows2[rows2.length - 1]++;
+    else rows2.push(1);
   }
   if (n0 === 1 && meta.cap) {
     meta.caps = [meta.cap];
@@ -8116,7 +8127,7 @@ function joinPasted(real, line, ch, links, last2) {
   }
   if (meta.caps) meta.caps = [...meta.caps, ...links.map(() => "")];
   meta.row = n;
-  if (rows.length > 1) meta.rows = rows;
+  if (rows2.length > 1) meta.rows = rows2;
   else delete meta.rows;
   delete meta.cols;
   const text = writeMeta(meta);
@@ -8164,6 +8175,9 @@ function clip(s, n) {
   const max = Math.max(1, Number(n));
   const chars = Array.from(s);
   return chars.length <= max ? s : chars.slice(0, max).join("").replace(/[\s\-_.]+$/u, "");
+}
+function noteTitle(basename) {
+  return basename.replace(/(.)\.excalidraw$/i, "$1");
 }
 function sanitize(name) {
   return name.replace(/[\\/:*?"<>|#^[\]\n\r\t]/g, "-").replace(/-{2,}/g, "-").replace(/^[\s.]+|[\s.]+$/g, "");
@@ -8880,6 +8894,24 @@ function applyRow(row, block) {
   if (maxes.every((m) => m > 0)) fig.style.setProperty("--ggi-row-max", `${Math.min(...maxes)}px`);
   else fig.style.removeProperty("--ggi-row-max");
 }
+function mediaOf(cell) {
+  return cell?.querySelector("img, video") ?? null;
+}
+function natural(m) {
+  return m.instanceOf(HTMLVideoElement) ? [m.videoWidth, m.videoHeight] : [m.naturalWidth, m.naturalHeight];
+}
+function setupVideo(cell, v) {
+  cell.addClass("is-video");
+  v.controls = true;
+  v.preload = "metadata";
+  v.playsInline = true;
+  if (!cell.querySelector(":scope > .ggi-grip")) cell.createDiv({ cls: "ggi-grip", attr: { "aria-label": t.videoGrip } });
+  const sync = () => {
+    cell.toggleClass("is-playing", !v.paused && !v.ended);
+  };
+  for (const ev of ["play", "playing", "pause", "ended", "emptied"]) v.addEventListener(ev, sync);
+  sync();
+}
 function renderBlock(root, block, opts) {
   root.empty();
   root.addClass("ggi-block");
@@ -8892,12 +8924,12 @@ function renderBlock(root, block, opts) {
   root.toggleClass("ggi-wrap-right", meta.wrap === "right");
   root.toggleClass("ggi-inv", !!meta.inv);
   const fig = root.createDiv({ cls: "ggi-figure" });
-  const rows = row ? rowsOf(meta, block.imgs.length) : [1];
-  root.toggleClass("ggi-grid", rows.length > 1);
+  const rows2 = row ? rowsOf(meta, block.imgs.length) : [1];
+  root.toggleClass("ggi-grid", rows2.length > 1);
   const hasCaps = row && !!meta.caps?.some((c) => c.trim());
   const rowEls = [];
   let k = 0;
-  rows.forEach((n, r) => {
+  rows2.forEach((n, r) => {
     const el = fig.createDiv({ cls: "ggi-imgs", attr: { "data-r": String(r) } });
     rowEls.push(el);
     if (hasCaps) {
@@ -8908,9 +8940,9 @@ function renderBlock(root, block, opts) {
   });
   const rowOf = (i) => {
     let first = 0;
-    for (let r = 0; r < rows.length; r++) {
-      if (i < first + rows[r]) return rowEls[r];
-      first += rows[r];
+    for (let r = 0; r < rows2.length; r++) {
+      if (i < first + rows2[r]) return rowEls[r];
+      first += rows2[r];
     }
     return rowEls[rowEls.length - 1];
   };
@@ -8931,7 +8963,15 @@ function renderBlock(root, block, opts) {
     let el = null;
     if (native) {
       cell.appendChild(native);
-      el = native.instanceOf(HTMLImageElement) ? native : native.querySelector("img");
+      el = native.instanceOf(HTMLImageElement) ? native : mediaOf(native);
+    } else if (img.video) {
+      const src = imgSrc(opts.app, img, opts.sourcePath);
+      if (!src) {
+        missing();
+        cell.dataset.ratio = "1.5";
+        return;
+      }
+      el = cell.createEl("video", { attr: { src, draggable: "false" } });
     } else {
       const src = imgSrc(opts.app, img, opts.sourcePath);
       if (!src) {
@@ -8944,6 +8984,8 @@ function renderBlock(root, block, opts) {
       if (file && opts.thumbs) attachThumb(el, file, src);
     }
     const watch = (im) => {
+      const video = im.instanceOf(HTMLVideoElement);
+      if (video) setupVideo(cell, im);
       if (native) {
         const f = imgFile(opts.app, img, opts.sourcePath);
         if (f) {
@@ -8951,29 +8993,30 @@ function renderBlock(root, block, opts) {
           if (want !== im.getAttribute("src") && /[?&]ggi=/.test(want)) im.setAttribute("src", want);
         }
       }
-      const key = ratioKey(im.src);
+      const key = ratioKey(im.currentSrc || im.src);
       const known2 = ratios.get(key);
       if (known2) cell.dataset.ratio = String(known2);
       const knownW = widths.get(key);
       if (knownW) cell.dataset.nw = String(knownW);
       const onLoad = () => {
-        if (!im.naturalWidth || !im.naturalHeight) return;
-        const ratio = im.naturalWidth / im.naturalHeight;
+        const [nw, nh] = natural(im);
+        if (!nw || !nh) return;
+        const ratio = nw / nh;
         ratios.set(key, ratio);
-        widths.set(key, im.naturalWidth);
+        widths.set(key, nw);
         cell.dataset.ratio = String(ratio);
-        cell.dataset.nw = String(im.naturalWidth);
+        cell.dataset.nw = String(nw);
         if (row) applyRow(imgs, block);
         root.dispatchEvent(new CustomEvent("ggi-loaded", { bubbles: true }));
       };
-      if (im.complete && im.naturalWidth) onLoad();
-      else im.addEventListener("load", onLoad, { once: true });
+      if (video ? im.readyState >= 1 : im.complete && im.naturalWidth) onLoad();
+      else im.addEventListener(video ? "loadedmetadata" : "load", onLoad, { once: true });
       if (!native) im.addEventListener("error", missing, { once: true });
     };
     if (el) watch(el);
     else if (native) {
       const mo = new MutationObserver(() => {
-        const im = native.querySelector("img");
+        const im = mediaOf(native);
         if (!im) return;
         mo.disconnect();
         watch(im);
@@ -9526,9 +9569,12 @@ function writeLines(view, before, after, selection, select) {
 
 // src/obsidian/reading.ts
 var import_obsidian6 = require("obsidian");
+function takesOver(b) {
+  return b.metaLine !== null || !b.list && b.imgs.some((i) => i.video && (i.width !== void 0 || i.height !== void 0));
+}
 function layoutSig(text) {
   const ex = expandInline(text.split("\n"));
-  return findBlocks(ex.lines).filter((b) => b.metaLine !== null).map((b) => b.imgs.map((i) => i.raw).join("") + "" + (b.metaLine !== null ? ex.lines[b.metaLine] : "")).join("");
+  return findBlocks(ex.lines).filter(takesOver).map((b) => b.imgs.map((i) => i.raw).join("") + "" + (b.metaLine !== null ? ex.lines[b.metaLine] : "")).join("");
 }
 function readingProcessor(host) {
   return (el, ctx) => {
@@ -9552,7 +9598,7 @@ function readingProcessor(host) {
     for (const b of blocks) {
       if (b.meta.wrap && wrapEnd(lines2, b) === ls) el.addClass("ggi-clear");
     }
-    const mine = blocks.filter((b) => b.metaLine !== null && b.start <= le && b.end - 1 >= ls);
+    const mine = blocks.filter((b) => takesOver(b) && b.start <= le && b.end - 1 >= ls);
     if (mine.length === 0) return blocks.some((b) => b.imgs.some((i) => i.bid)) ? embedBlocks(host, el, ctx) : void 0;
     const p = el.querySelector(":scope > p");
     if (!p) return listBlocks(host, el, mine.filter((b) => b.start >= ls), ctx.sourcePath);
@@ -9690,7 +9736,7 @@ async function embedBlocks(host, el, ctx) {
   if (!text) return;
   const ex = expandInline(text.split("\n"));
   const b = findBlocks(ex.lines).find(
-    (x) => x.metaLine !== null && !x.list && x.imgs.length === cands.length && x.imgs.every((im, k) => sameImage(host.app, cands[k], im, ctx.sourcePath))
+    (x) => takesOver(x) && !x.list && x.imgs.length === cands.length && x.imgs.every((im, k) => sameImage(host.app, cands[k], im, ctx.sourcePath))
   );
   if (!b) return;
   const p = cands[0].parentElement;
@@ -9702,7 +9748,7 @@ async function exportBlocks(host, el, ctx) {
   const text = await noteText(host.app, ctx.sourcePath);
   if (!text) return;
   const blocks = findBlocks(expandInline(text.split("\n")).lines);
-  if (!blocks.some((b) => b.metaLine !== null)) return;
+  if (!blocks.some(takesOver)) return;
   const cands = Array.from(el.querySelectorAll("p > .internal-embed, p > img")).filter(
     (n) => !n.parentElement.closest("blockquote, li, table, .callout") && aloneInLine(n)
   );
@@ -9717,7 +9763,7 @@ async function exportBlocks(host, el, ctx) {
       nodes.push(cands[k]);
       j = k + 1;
     }
-    if (b.metaLine !== null) found.push({ b, nodes });
+    if (takesOver(b)) found.push({ b, nodes });
   }
   const paras = /* @__PURE__ */ new Set();
   for (const { b, nodes } of found) {
@@ -9733,28 +9779,42 @@ async function exportBlocks(host, el, ctx) {
 var import_obsidian25 = require("obsidian");
 
 // src/shared/image-viewer.ts
+function turnedSize(w, h, turns) {
+  return turns % 2 ? { iw: h, ih: w } : { iw: w, ih: h };
+}
 var FILL = 0.92;
 var LONG_RATIO = 2.5;
 var READABLE = 480;
 var OPEN_GUARD = 400;
+var FOOT_GAP = 8;
+function rows(s) {
+  const edge = s.vh * (1 - FILL) / 2;
+  const bottom = s.vh - Math.max(edge, s.foot ?? 0);
+  return { top: edge, bottom, room: bottom - edge };
+}
 function fitScale(s) {
-  return Math.min(1, s.vw * FILL / s.iw, s.vh * FILL / s.ih);
+  return Math.min(1, s.vw * FILL / s.iw, rows(s).room / s.ih);
+}
+function fitView(s) {
+  return clampView({ x: 0, y: 0, k: fitScale(s) }, s);
+}
+function overflow(v, s) {
+  return { x: s.iw * v.k > s.vw * FILL + 1, y: s.ih * v.k > rows(s).room + 1 };
 }
 function clampView(v, s) {
-  const axis = (pos, size, win) => {
-    const edge = win * (1 - FILL) / 2;
-    return size <= win * FILL ? (win - size) / 2 : Math.min(edge, Math.max(win - edge - size, pos));
-  };
-  return { k: v.k, x: axis(v.x, s.iw * v.k, s.vw), y: axis(v.y, s.ih * v.k, s.vh) };
+  const axis = (pos, size, win, from, to) => size <= to - from ? Math.min((win - size) / 2, to - size) : Math.min(from, Math.max(to - size, pos));
+  const edge = s.vw * (1 - FILL) / 2;
+  const { top, bottom } = rows(s);
+  return { k: v.k, x: axis(v.x, s.iw * v.k, s.vw, edge, s.vw - edge), y: axis(v.y, s.ih * v.k, s.vh, top, bottom) };
 }
 function initialView(s) {
   const fit = fitScale(s);
   const tall = s.ih >= s.iw;
   const short = tall ? s.iw : s.ih;
   const long = tall ? s.ih : s.iw;
-  const room = (tall ? s.vw : s.vh) * FILL;
+  const room = tall ? s.vw * FILL : rows(s).room;
   const readable = Math.min(short, READABLE, room);
-  if (long / short < LONG_RATIO || short * fit >= readable * 0.6) return clampView({ x: 0, y: 0, k: fit }, s);
+  if (long / short < LONG_RATIO || short * fit >= readable * 0.6) return fitView(s);
   return clampView({ x: s.vw, y: s.vh, k: Math.min(1, room / short) }, s);
 }
 function zoomView(v, s, factor, px, py) {
@@ -9782,9 +9842,18 @@ function swipeDir(dx, dy) {
   if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return 0;
   return dx < 0 ? 1 : -1;
 }
-function openImageViewer(img, cls, closeLabel, onClose, gallery) {
+var SVG = "http://www.w3.org/2000/svg";
+function rotateIcon(doc) {
+  const svg = doc.createElementNS(SVG, "svg");
+  for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", width: "20", height: "20", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" })) svg.setAttribute(k, v);
+  for (const d of ["M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8", "M21 3v5h-5"]) svg.appendChild(doc.createElementNS(SVG, "path")).setAttribute("d", d);
+  return svg;
+}
+function openImageViewer(img, cls, labels, onClose, gallery) {
   const doc = img.ownerDocument;
   const win = doc.defaultView;
+  const focused = doc.activeElement;
+  if (doc.body.classList.contains("is-mobile") && focused?.matches("input, textarea, [contenteditable='true']")) focused.blur();
   const box = doc.body.appendChild(doc.createElement("div"));
   box.className = cls;
   box.dataset.ignoreSwipe = "true";
@@ -9795,7 +9864,12 @@ function openImageViewer(img, cls, closeLabel, onClose, gallery) {
   x.type = "button";
   x.className = `${cls}-close`;
   x.textContent = "\xD7";
-  x.setAttribute("aria-label", closeLabel);
+  x.setAttribute("aria-label", labels.close);
+  const turn = box.appendChild(doc.createElement("button"));
+  turn.type = "button";
+  turn.className = `${cls}-rotate`;
+  turn.appendChild(rotateIcon(doc));
+  turn.setAttribute("aria-label", labels.rotate);
   const items = gallery && gallery.items.length > 1 ? gallery.items : null;
   let index = items ? Math.min(items.length - 1, Math.max(0, gallery.index)) : 0;
   const navBtn = (dir) => {
@@ -9809,8 +9883,9 @@ function openImageViewer(img, cls, closeLabel, onClose, gallery) {
   const next2 = items ? navBtn(1) : null;
   const count = items ? box.appendChild(doc.createElement("div")) : null;
   if (count) count.className = `${cls}-count`;
-  const isButton = (t2) => [x, prev, next2].some((b) => b && b.contains(t2));
+  const isButton = (t2) => [x, turn, prev, next2].some((b) => b && b.contains(t2));
   let view = null;
+  let turns = 0;
   let closed = false;
   const opened = win.performance.now();
   const points = /* @__PURE__ */ new Map();
@@ -9818,17 +9893,35 @@ function openImageViewer(img, cls, closeLabel, onClose, gallery) {
   let start = { x: 0, y: 0 };
   let multi = false;
   let lastTap = { t: -Infinity, x: 0, y: 0 };
-  const size = () => ({ iw: big.naturalWidth, ih: big.naturalHeight, vw: box.clientWidth || win.innerWidth, vh: box.clientHeight || win.innerHeight });
+  const foot = (vh) => prev && prev.offsetTop >= vh / 2 ? vh - prev.offsetTop + FOOT_GAP : 0;
+  const size = () => {
+    const vh = box.clientHeight || win.innerHeight;
+    return { ...turnedSize(big.naturalWidth, big.naturalHeight, turns), vw: box.clientWidth || win.innerWidth, vh, foot: foot(vh) };
+  };
   const show = (v) => {
     view = v;
     const s = size();
-    for (const [name, n] of [["--iv-x", v.x], ["--iv-y", v.y], ["--iv-w", s.iw * v.k], ["--iv-h", s.ih * v.k]]) box.style.setProperty(name, `${n}px`);
-    box.classList.toggle("is-pannable", s.iw * v.k > s.vw * FILL + 1 || s.ih * v.k > s.vh * FILL + 1);
+    const w = big.naturalWidth * v.k;
+    const h = big.naturalHeight * v.k;
+    const x0 = v.x + (s.iw * v.k - w) / 2;
+    const y0 = v.y + (s.ih * v.k - h) / 2;
+    for (const [name, n] of [["--iv-x", x0], ["--iv-y", y0], ["--iv-w", w], ["--iv-h", h]]) box.style.setProperty(name, `${n}px`);
+    const over = overflow(v, s);
+    box.classList.toggle("is-pannable", over.x || over.y);
   };
   const ready = () => {
     if (closed || view || !big.naturalWidth || !big.naturalHeight) return;
     box.classList.add("is-ready");
-    show(initialView(size()));
+    show(turns ? fitView(size()) : initialView(size()));
+  };
+  const setTurns = (n) => {
+    turns = n % 4;
+    box.style.setProperty("--iv-r", `${turns * 90}deg`);
+    box.classList.toggle("is-turned", turns % 2 === 1);
+  };
+  const rotate = () => {
+    setTurns(turns + 1);
+    if (view) show(fitView(size()));
   };
   const close = () => {
     if (closed) return;
@@ -9844,6 +9937,7 @@ function openImageViewer(img, cls, closeLabel, onClose, gallery) {
     if (i === index) return;
     index = i;
     view = null;
+    setTurns(0);
     box.classList.remove("is-ready", "is-pannable", "is-dragging");
     big.alt = items[i].alt;
     big.src = items[i].src;
@@ -9886,7 +9980,10 @@ function openImageViewer(img, cls, closeLabel, onClose, gallery) {
   box.addEventListener("pointerdown", (ev) => {
     ev.stopPropagation();
     if (ev.button !== 0) return;
-    if (isButton(ev.target)) return;
+    if (isButton(ev.target)) {
+      moved = true;
+      return;
+    }
     if (ev.isPrimary) {
       points.clear();
       moved = false;
@@ -9940,8 +10037,7 @@ function openImageViewer(img, cls, closeLabel, onClose, gallery) {
     const had = points.has(ev.pointerId);
     up(ev);
     if (!items || !had || points.size || multi || !moved || !view) return;
-    const s = size();
-    if (s.iw * view.k > s.vw * FILL + 1) return;
+    if (overflow(view, size()).x) return;
     const dir = swipeDir(ev.clientX - start.x, ev.clientY - start.y);
     if (dir) go(dir);
   });
@@ -9955,6 +10051,10 @@ function openImageViewer(img, cls, closeLabel, onClose, gallery) {
     if (now - opened < OPEN_GUARD) return;
     if (x.contains(ev.target)) {
       close();
+      return;
+    }
+    if (turn.contains(ev.target)) {
+      rotate();
       return;
     }
     if (prev?.contains(ev.target) || next2?.contains(ev.target)) {
@@ -9990,7 +10090,7 @@ var import_obsidian9 = require("obsidian");
 
 // src/core/crop.ts
 var MIN_CROP = 8;
-function turnedSize(w, h, rot) {
+function turnedSize2(w, h, rot) {
   return rot % 2 ? { w: h, h: w } : { w, h };
 }
 function rotateRectCW(r, _W, H) {
@@ -10345,7 +10445,7 @@ function renameEdits(oldPath, newPath) {
 // src/obsidian/edit-modal.ts
 var HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
 function paintXform(ctx, img, W, H, xf) {
-  const T = turnedSize(W, H, xf.rot);
+  const T = turnedSize2(W, H, xf.rot);
   ctx.translate(T.w / 2, T.h / 2);
   ctx.scale(xf.flipH ? -1 : 1, xf.flipV ? -1 : 1);
   ctx.rotate(xf.rot * Math.PI / 2);
@@ -10530,7 +10630,7 @@ var EditModal = class extends import_obsidian9.Modal {
   dims() {
     const W = this.img?.naturalWidth ?? 1;
     const H = this.img?.naturalHeight ?? 1;
-    return { W, H, T: turnedSize(W, H, this.xf.rot) };
+    return { W, H, T: turnedSize2(W, H, this.xf.rot) };
   }
   reset() {
     if (!this.img) return;
@@ -10714,7 +10814,7 @@ async function quickRotate(app, f, dir) {
     const W = img.naturalWidth;
     const H = img.naturalHeight;
     const xf = { rot: dir > 0 ? 1 : 3, flipH: false, flipV: false };
-    const T = turnedSize(W, H, xf.rot);
+    const T = turnedSize2(W, H, xf.rot);
     const out = createEl("canvas");
     out.width = T.w;
     out.height = T.h;
@@ -11721,7 +11821,7 @@ async function renameOne(app, f, template, prefer, dups, inPrefer) {
   const tpl = template.trim() || DEFAULT_TEMPLATE;
   const note = ownerNote(app, f, prefer, inPrefer);
   if (!note && /\{(笔记名|note)\}/i.test(tpl)) return false;
-  const noteName = note?.basename ?? "";
+  const noteName = noteTitle(note?.basename ?? "");
   const folder = folderOf(f.path);
   const at = (b) => (0, import_obsidian13.normalizePath)(folder ? `${folder}/${b}.${f.extension}` : `${b}.${f.extension}`);
   const bytes = /\{md5/i.test(tpl) ? new Uint8Array(await app.vault.readBinary(f)) : void 0;
@@ -12195,19 +12295,19 @@ var ImageGrid = class {
     if (!force && cols === this.cols && size === this.size && this.rows.length) return this.schedule();
     this.cols = cols;
     this.size = size;
-    const rows = [];
+    const rows2 = [];
     let top = GAP;
     let cur = [];
     const flush = () => {
       if (!cur.length) return;
-      rows.push({ top, h: size + LABEL, files: cur });
+      rows2.push({ top, h: size + LABEL, files: cur });
       top += size + LABEL + GAP;
       cur = [];
     };
     for (const e of this.entries) {
       if (e.kind === "head") {
         flush();
-        rows.push({ top, h: HEAD, head: { text: e.text, count: e.count } });
+        rows2.push({ top, h: HEAD, head: { text: e.text, count: e.count } });
         top += HEAD;
       } else {
         cur.push(e.file);
@@ -12215,7 +12315,7 @@ var ImageGrid = class {
       }
     }
     flush();
-    this.rows = rows;
+    this.rows = rows2;
     this.inner.style.height = `${top}px`;
     this.refresh();
   }
@@ -12961,7 +13061,7 @@ var LibraryView = class extends import_obsidian17.ItemView {
     if (this.isOther(f)) return void this.openFile(f);
     const items = this.list.map((x) => ({ src: this.srcOf(x), alt: x.name }));
     const img = createEl("img", { attr: { src: this.srcOf(f), alt: f.name } });
-    openImageViewer(img, "ggi-lightbox", t.closeImage, void 0, { items, index: Math.max(0, this.list.indexOf(f)) });
+    openImageViewer(img, "ggi-lightbox", { close: t.closeImage, rotate: t.rotateView }, void 0, { items, index: Math.max(0, this.list.indexOf(f)) });
   }
   renderDetail() {
     const d = this.detail;
@@ -14549,7 +14649,7 @@ function defaultQuad(w, h) {
 }
 
 // src/obsidian/perspective-modal.ts
-var SVG = "http://www.w3.org/2000/svg";
+var SVG2 = "http://www.w3.org/2000/svg";
 var PerspectiveModal = class extends import_obsidian20.Modal {
   constructor(app, file, onDone) {
     super(app);
@@ -14580,9 +14680,9 @@ var PerspectiveModal = class extends import_obsidian20.Modal {
     this.stage = c.createDiv({ cls: "ggi-ed-stage" });
     this.wrap = this.stage.createDiv({ cls: "ggi-ed-wrap" });
     this.canvas = this.wrap.createEl("canvas", { cls: "ggi-ed-canvas" });
-    this.svg = activeDocument.createElementNS(SVG, "svg");
+    this.svg = activeDocument.createElementNS(SVG2, "svg");
     this.svg.addClass("ggi-persp-svg");
-    this.poly = activeDocument.createElementNS(SVG, "polygon");
+    this.poly = activeDocument.createElementNS(SVG2, "polygon");
     this.svg.appendChild(this.poly);
     this.wrap.appendChild(this.svg);
     for (let i = 0; i < 4; i++) {
@@ -14945,7 +15045,7 @@ var WidgetHost = class {
     let index = 0;
     for (const b of findBlocks(docLines2(view)))
       b.imgs.forEach((im, i) => {
-        const src = imgSrc(this.app, im, path);
+        const src = im.video ? null : imgSrc(this.app, im, path);
         if (!src) return;
         if (b.start === p.block.start && i === idx) index = items.length;
         items.push({ src, alt: im.alt });
@@ -15051,6 +15151,7 @@ var WidgetHost = class {
     root.addEventListener("pointerdown", (e) => this.onDown(view, root, e));
     root.addEventListener("mousedown", (e) => {
       if (e.target.closest(".ggi-toolbar, .ggi-cap-input, .ggi-src")) return;
+      if (onVideo(e.target)) return void e.stopPropagation();
       e.preventDefault();
       e.stopPropagation();
     });
@@ -15070,7 +15171,7 @@ var WidgetHost = class {
       if (!img || e.target.closest(".ggi-toolbar, .ggi-handle, .ggi-gap, .ggi-cap-input, .ggi-src")) return;
       e.preventDefault();
       const p = this.posOf(view, root);
-      openImageViewer(img, "ggi-lightbox", t.closeImage, void 0, p ? this.gallery(view, p, this.cellIndex(e.target)) : void 0);
+      openImageViewer(img, "ggi-lightbox", { close: t.closeImage, rotate: t.rotateView }, void 0, p ? this.gallery(view, p, this.cellIndex(e.target)) : void 0);
     });
     root.addEventListener("contextmenu", (e) => {
       const p = this.posOf(view, root);
@@ -15090,7 +15191,7 @@ var WidgetHost = class {
     const p = this.posOf(view, root);
     if (!p || p.block.imgs.length !== 1) return;
     const cell = root.querySelector(".ggi-cell");
-    const img = cell?.querySelector("img");
+    const img = mediaOf(cell);
     if (!cell || !img) return;
     e.preventDefault();
     e.stopPropagation();
@@ -15178,6 +15279,15 @@ var WidgetHost = class {
     if (target2.closest(".ggi-insert")) return this.insertAbove(view, root, p, e);
     if (isBlank(target2)) return this.blankDown(view, root, p, e);
     const idx = this.cellIndex(target2);
+    if (target2.closest(".ggi-grip")) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.pointerType !== "touch") view.focus();
+      this.b.select(view, p, idx);
+      if (!p.block.list) this.maybeDrag(view, root, p, idx, e);
+      return;
+    }
+    if (onVideo(target2)) return void e.stopPropagation();
     if (e.pointerType === "touch") {
       const x0 = e.clientX;
       const y0 = e.clientY;
@@ -15217,12 +15327,13 @@ var WidgetHost = class {
     let ghost = null;
     let mark = null;
     let drop = null;
-    const img = root.querySelectorAll(".ggi-cell")[idx]?.querySelector("img");
+    const img = mediaOf(root.querySelectorAll(".ggi-cell")[idx]);
     const move = (ev) => {
       if (!ghost) {
         if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < DRAG_START) return;
         ghost = doc.body.createDiv({ cls: "ggi-ghost" });
-        if (img) ghost.appendChild(img.cloneNode());
+        if (img?.instanceOf(HTMLImageElement)) ghost.appendChild(img.cloneNode());
+        else if (img) (0, import_obsidian24.setIcon)(ghost.createDiv({ cls: "ggi-ghost-video" }), "film");
         mark = doc.body.createDiv({ cls: "ggi-drop-mark" });
         root.addClass("is-dragging");
       }
@@ -15277,12 +15388,12 @@ var WidgetHost = class {
         const band = Math.min(28, rr.height / 4);
         const where = y < rr.top + band ? "above" : y > rr.bottom - band ? "below" : null;
         if (where) {
-          const rows = rowsOf(dst.block.meta, dst.block.imgs.length);
-          const row = rowOfImg(rows, i).r;
+          const rows2 = rowsOf(dst.block.meta, dst.block.imgs.length);
+          const row = rowOfImg(rows2, i).r;
           if (same) {
-            const rf = rowOfImg(rows, srcIdx).r;
+            const rf = rowOfImg(rows2, srcIdx).r;
             const at2 = where === "above" ? row : row + 1;
-            if (rows[rf] === 1 && (at2 === rf || at2 === rf + 1)) return null;
+            if (rows2[rf] === 1 && (at2 === rf || at2 === rf + 1)) return null;
           }
           const ok2 = same || dst.block.imgs.length < MAX_GRID;
           const fig = rowEl.parentElement.getBoundingClientRect();
@@ -15337,7 +15448,7 @@ var WidgetHost = class {
     e.stopPropagation();
     if (p.block.imgs.length > 1) return this.resizeRow(view, root, p, handle, e);
     const cell = root.querySelector(".ggi-cell");
-    const img = cell?.querySelector("img");
+    const img = mediaOf(cell);
     if (!cell || !img) return;
     const doc = root.ownerDocument;
     const left = handle.hasClass("is-left") || handle.hasClass("is-tl") || handle.hasClass("is-bl");
@@ -15396,8 +15507,8 @@ var WidgetHost = class {
     const vy = handle.hasClass("is-tl") || handle.hasClass("is-tr") ? -1 : 1;
     const center = root.hasClass("ggi-a-center") || root.hasClass("ggi-a-auto") && defaultAlign(root) === "center";
     const w0 = fig.getBoundingClientRect().width;
-    const rows = Array.from(fig.querySelectorAll(":scope > .ggi-imgs"));
-    const h0 = rows.reduce((a, r) => a + r.getBoundingClientRect().height, 0);
+    const rows2 = Array.from(fig.querySelectorAll(":scope > .ggi-imgs"));
+    const h0 = rows2.reduce((a, r) => a + r.getBoundingClientRect().height, 0);
     const ratio = h0 > 0 ? w0 / h0 : 1;
     const had = fig.style.getPropertyValue("--ggi-row-w");
     fig.style.removeProperty("--ggi-row-w");
@@ -15544,9 +15655,9 @@ var WidgetHost = class {
     const el = this.rootOf(view, p.from)?.querySelectorAll(".ggi-cell")[idx]?.querySelector("img");
     const lines2 = () => docLines2(view);
     if (el) m.addItem((i) => i.setSection("image").setTitle(obsidianText("interface.menu.copy-image", t.copyImage)).setIcon("lucide-copy").onClick(() => void copyImage(this.app, file, el)));
-    if (file) m.addItem((i) => i.setSection("image").setTitle(obsidianText("plugins.canvas.action-swap-file", t.swapImage)).setIcon("lucide-arrow-left-right").onClick(() => this.swap(view, img, sourcePath)));
+    if (file && !img.video) m.addItem((i) => i.setSection("image").setTitle(obsidianText("plugins.canvas.action-swap-file", t.swapImage)).setIcon("lucide-arrow-left-right").onClick(() => this.swap(view, img, sourcePath)));
     m.addItem(
-      (i) => i.setSection("image").setTitle(obsidianText("editor.menu.remove-image", t.remove)).setIcon("lucide-image-minus").onClick(() => this.removeAt(view, img))
+      (i) => i.setSection("image").setTitle(img.video ? t.removeVideo : obsidianText("editor.menu.remove-image", t.remove)).setIcon("lucide-image-minus").onClick(() => this.removeAt(view, img))
     );
     if (p.block.imgs.length > 1 && p.block.meta.w) {
       m.addItem(
@@ -15571,9 +15682,9 @@ var WidgetHost = class {
         })
       );
     }
-    if (el) m.addItem((i) => i.setSection("ggi-view").setTitle(t.view).setIcon("maximize-2").onClick(() => openImageViewer(el, "ggi-lightbox", t.closeImage, void 0, this.gallery(view, p, idx))));
+    if (el) m.addItem((i) => i.setSection("ggi-view").setTitle(t.view).setIcon("maximize-2").onClick(() => openImageViewer(el, "ggi-lightbox", { close: t.closeImage, rotate: t.rotateView }, void 0, this.gallery(view, p, idx))));
     m.addItem((i) => i.setSection("ggi-view").setTitle(t.showSource).setIcon("code").onClick(() => this.showSource(view, p)));
-    if (file)
+    if (file && !img.video)
       m.addItem(
         (i) => i.setSection("ggi-view").setTitle(t.copyBase64).setIcon("binary").onClick(() => void copyBase64(this.app, file).then((ok) => new import_obsidian24.Notice(ok ? t.copied : t.copyFailed)))
       );
@@ -15581,7 +15692,7 @@ var WidgetHost = class {
     if (web) {
       m.addItem((i) => i.setSection("ggi-view").setTitle(t.copyImageLink).setIcon("link").onClick(() => void navigator.clipboard.writeText(web).then(() => new import_obsidian24.Notice(t.copied))));
       const note = this.app.vault.getFileByPath(sourcePath);
-      if (note) m.addItem((i) => i.setSection("ggi-edit").setTitle(t.downloadImage).setIcon("download").onClick(() => void this.localizeOne(note, web)));
+      if (note && !img.video) m.addItem((i) => i.setSection("ggi-edit").setTitle(t.downloadImage).setIcon("download").onClick(() => void this.localizeOne(note, web)));
     }
     m.addItem(
       (i) => i.setSection("ggi-view").setTitle(t.copyMarkdown).setIcon("file-code").onClick(() => {
@@ -15618,7 +15729,7 @@ var WidgetHost = class {
           )
         );
     }
-    if (!p.block.list)
+    if (!p.block.list && !p.block.imgs.some((x) => x.video))
       m.addItem(
         (i) => i.setSection("ggi-layout").setTitle(t.invertDark).setIcon("contrast").setChecked(!!p.block.meta.inv).onClick(() => this.setMeta(view, p, { inv: p.block.meta.inv ? void 0 : true }))
       );
@@ -16089,6 +16200,9 @@ function linkPath(img) {
     }
   return p;
 }
+function onVideo(el) {
+  return el.instanceOf(HTMLVideoElement) && !!el.closest(".ggi-cell");
+}
 function isBlank(el) {
   return !!el.closest(".ggi-lp") && !el.closest(".ggi-figure, .ggi-insert, .ggi-toolbar, .ggi-handle, .ggi-gap, .ggi-src, .ggi-cap-input");
 }
@@ -16163,7 +16277,7 @@ function buildMenu(host, img, view) {
   const file = fileOfImg(app, img, sourcePath);
   const web = file ? null : webUrl(img);
   m.addItem((i) => i.setSection("image").setTitle(obsidianText("interface.menu.copy-image", t.copyImage)).setIcon("lucide-copy").onClick(() => void copyImage(app, file, img)));
-  m.addItem((i) => i.setSection("ggi-view").setTitle(t.view).setIcon("maximize-2").onClick(() => openImageViewer(img, "ggi-lightbox", t.closeImage, void 0, galleryOf(view, img))));
+  m.addItem((i) => i.setSection("ggi-view").setTitle(t.view).setIcon("maximize-2").onClick(() => openImageViewer(img, "ggi-lightbox", { close: t.closeImage, rotate: t.rotateView }, void 0, galleryOf(view, img))));
   if (file)
     m.addItem(
       (i) => i.setSection("ggi-view").setTitle(t.copyBase64).setIcon("binary").onClick(() => void copyBase64(app, file).then((ok) => new import_obsidian25.Notice(ok ? t.copied : t.copyFailed)))
@@ -16209,7 +16323,8 @@ function readingMenuHandler(host) {
 
 // src/obsidian/click-view.ts
 var IMAGE_TAB = '.workspace-leaf-content[data-type="image"]';
-function clickViewHandler() {
+var READING_SKIP = "a, .cm-editor, .canvas, .canvas-node, .canvas-embed, .ggt, .mm-viewport, .gg-mm-node, .callout-icon, .ggi-toolbar";
+function clickViewHandler(host) {
   return (e) => {
     if (e.button !== 0 || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const el = e.target;
@@ -16218,10 +16333,18 @@ function clickViewHandler() {
     if (!img.currentSrc && !img.src) return;
     const inPopover = !!img.closest(".hover-popover, .popover") && !img.closest(".cm-editor");
     const inTab = !!img.closest(IMAGE_TAB);
-    if (!inPopover && !inTab) return;
+    if (inPopover || inTab) {
+      e.preventDefault();
+      e.stopPropagation();
+      openImageViewer(img, "ggi-lightbox", { close: t.closeImage, rotate: t.rotateView });
+      return;
+    }
+    if (!host.reading() || img.closest(READING_SKIP)) return;
+    const h = hit(host.app, e);
+    if (!h) return;
     e.preventDefault();
     e.stopPropagation();
-    openImageViewer(img, "ggi-lightbox", t.closeImage);
+    openImageViewer(img, "ggi-lightbox", { close: t.closeImage, rotate: t.rotateView }, void 0, galleryOf(h.view, img));
   };
 }
 
@@ -16229,7 +16352,7 @@ function clickViewHandler() {
 var import_obsidian26 = require("obsidian");
 function noteOf(path) {
   const name = path.slice(path.lastIndexOf("/") + 1);
-  return { note: name.replace(/\.md$/i, ""), noteFolder: folderOf(path) };
+  return { note: noteTitle(name.replace(/\.md$/i, "")), noteFolder: folderOf(path) };
 }
 function folderTemplate(o) {
   const own = o.folder().trim();
@@ -16308,7 +16431,7 @@ function followRenames(o) {
 }
 
 // src/obsidian/paste.ts
-var import_obsidian28 = require("obsidian");
+var import_obsidian29 = require("obsidian");
 
 // src/obsidian/input-modal.ts
 var import_obsidian27 = require("obsidian");
@@ -16357,6 +16480,47 @@ function askInput(app, count, preview) {
   return new Promise((resolve) => new InputModal(app, count, preview, resolve).open());
 }
 
+// src/obsidian/drawing.ts
+var import_obsidian28 = require("obsidian");
+var VIEW_TYPE = "excalidraw";
+var PASTED_NAME = /^pasted image \d{14}(?:[_ ]\d+)?$/i;
+var NOTICE_WAIT = 600;
+function activeDrawing(app) {
+  const file = app.workspace.getActiveFile();
+  if (!file || app.workspace.getActiveViewOfType(import_obsidian28.MarkdownView)?.file === file) return null;
+  return app.workspace.getLeavesOfType(VIEW_TYPE).some((l) => l.view instanceof import_obsidian28.FileView && l.view.file === file) ? file : null;
+}
+function drawingSaver(o) {
+  let last2 = Promise.resolve();
+  let shrunk = newShrunk();
+  let timer = 0;
+  const notify = () => {
+    const s = shrunk;
+    shrunk = newShrunk();
+    shrunkNotice(o, s);
+  };
+  const save2 = async (drawing, data, ext, name, fallback) => {
+    window.clearTimeout(timer);
+    try {
+      const po = drawing.extension === "md" ? o : { ...o, convert: () => ({ ...o.convert(), target: "off" }) };
+      return await saveImage(po, new Uint8Array(data), ext, PASTED_NAME.test(name) ? "image" : name, drawing, /* @__PURE__ */ new Date(), shrunk);
+    } catch (err) {
+      console.error("[gogoga-image] save into drawing failed", err);
+      const saved = await fallback();
+      new import_obsidian28.Notice(t.drawingFallback + String(err?.message ?? err));
+      return saved;
+    } finally {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(notify, NOTICE_WAIT);
+    }
+  };
+  return (...args) => {
+    const job = last2.then(() => save2(...args));
+    last2 = job.catch(() => void 0);
+    return job;
+  };
+}
+
 // src/obsidian/paste.ts
 var IMG_NAME = /\.(png|jpe?g|gif|webp|svg|bmp|avif|heic|heif|tiff?)$/i;
 var MAX_BYTES = 50 * 1024 * 1024;
@@ -16369,7 +16533,7 @@ function shrunkNotice(o, s) {
   if (s.n > 0 && s.after < s.before) lines2.push(t.pasteShrunk(s.n, fmtSize(s.before), fmtSize(s.after), Math.round((1 - s.after / s.before) * 100)));
   if (s.lossy) lines2.push(t.pasteKeptLossy(s.lossy));
   if (s.bigger) lines2.push(t.pasteKeptBigger(s.bigger));
-  if (lines2.length) new import_obsidian28.Notice(lines2.join("\n"), lines2.length > 1 || s.lossy ? 7e3 : 4e3);
+  if (lines2.length) new import_obsidian29.Notice(lines2.join("\n"), lines2.length > 1 || s.lossy ? 7e3 : 4e3);
 }
 function extOf(f) {
   const byMime = extOfMime(f.type);
@@ -16379,14 +16543,14 @@ function extOf(f) {
 }
 async function saveFolder(o, note, date, ext) {
   const noteFolder = note.parent && note.parent.path !== "/" ? note.parent.path : "";
-  const custom = renderFolder(o.folder(), { note: note.basename, noteFolder, date });
+  const custom = renderFolder(o.folder(), { note: noteTitle(note.basename), noteFolder, date });
   if (custom !== null) return custom;
   return folderOf(await o.app.fileManager.getAvailablePathForAttachment(`image.${ext}`, note.path));
 }
 async function inputFor(o, note, date, orig, count) {
   const tpl = o.template();
   if (!hasInput(tpl)) return void 0;
-  return askInput(o.app, count, (input) => renderName(tpl, { note: note.basename, date, orig: orig || "image", input }, 1));
+  return askInput(o.app, count, (input) => renderName(tpl, { note: noteTitle(note.basename), date, orig: orig || "image", input }, 1));
 }
 async function saveImage(o, raw, rawExt, orig, note, date, shrunk, input) {
   const { app } = o;
@@ -16400,10 +16564,10 @@ async function saveImage(o, raw, rawExt, orig, note, date, shrunk, input) {
   const folder = await saveFolder(o, note, date, ext);
   await ensureFolder(app, folder);
   const at = (b) => folder ? `${folder}/${b}.${ext}` : `${b}.${ext}`;
-  const vars = { note: note.basename, date, orig: orig || "image", bytes, input };
+  const vars = { note: noteTitle(note.basename), date, orig: orig || "image", bytes, input };
   const fileAt = (b) => {
     const f = app.vault.getAbstractFileByPath(at(b));
-    return f instanceof import_obsidian28.TFile ? f : null;
+    return f instanceof import_obsidian29.TFile ? f : null;
   };
   const same = await findSame(o.template(), vars, fileAt, (f) => sameBytes(app, f, bytes));
   if (same) return same;
@@ -16418,7 +16582,7 @@ async function savePastedFile(o, file, sourcePath) {
   if (!o.enabled()) return null;
   const ext = extOf(file);
   const note = o.app.vault.getAbstractFileByPath(sourcePath);
-  if (!ext || !(note instanceof import_obsidian28.TFile)) return null;
+  if (!ext || !(note instanceof import_obsidian29.TFile)) return null;
   try {
     const shrunk = newShrunk();
     const date = /* @__PURE__ */ new Date();
@@ -16479,7 +16643,7 @@ async function saveAll(o, files, editor, note, paste = false) {
       widths2.push(await showWidth(app, file, o.width?.() ?? 0));
     } catch (err) {
       console.error("[gogoga-image] paste failed", err);
-      new import_obsidian28.Notice(t.pasteFailed + String(err?.message ?? err));
+      new import_obsidian29.Notice(t.pasteFailed + String(err?.message ?? err));
     }
   }
   if (links.length === 0) return;
@@ -16548,11 +16712,11 @@ function watchPastedText(o, dt, editor, note) {
 }
 async function localizeNote(o, note) {
   const text = await o.app.vault.cachedRead(note);
-  const view = o.app.workspace.getActiveViewOfType(import_obsidian28.MarkdownView);
+  const view = o.app.workspace.getActiveViewOfType(import_obsidian29.MarkdownView);
   const cur = view?.file === note ? view.editor.getValue() : text;
   const urls = [...new Set(findRemote(cur).map((r) => r.url))];
   if (urls.length === 0) {
-    new import_obsidian28.Notice(t.localizeNone);
+    new import_obsidian29.Notice(t.localizeNone);
     return;
   }
   await localize(o, note, urls);
@@ -16561,7 +16725,7 @@ async function download(url) {
   let bytes;
   if (/^data:/i.test(url)) bytes = decodeDataUrl(url);
   else {
-    const r = await (0, import_obsidian28.requestUrl)({ url, method: "GET", throw: false });
+    const r = await (0, import_obsidian29.requestUrl)({ url, method: "GET", throw: false });
     if (r.status < 200 || r.status >= 300) throw new Error(`HTTP ${r.status}`);
     bytes = new Uint8Array(r.arrayBuffer);
   }
@@ -16581,7 +16745,7 @@ async function localize(o, note, urls) {
   const date = /* @__PURE__ */ new Date();
   const done = /* @__PURE__ */ new Map();
   const failed = [];
-  const progress = urls.length > 2 ? new import_obsidian28.Notice(t.localizing(urls.length), 0) : null;
+  const progress = urls.length > 2 ? new import_obsidian29.Notice(t.localizing(urls.length), 0) : null;
   for (const url of urls) {
     try {
       const { bytes, ext } = await download(url);
@@ -16597,9 +16761,9 @@ async function localize(o, note, urls) {
   if (done.size) await replaceLinks(app, note, done);
   if (failed.length) {
     const short = failed.map((u) => u.startsWith("data:") ? "data:image\u2026" : u.length > 80 ? u.slice(0, 77) + "\u2026" : u);
-    new import_obsidian28.Notice(`${t.localizeFailed(failed.length)}
+    new import_obsidian29.Notice(`${t.localizeFailed(failed.length)}
 ${short.join("\n")}`, 12e3);
-  } else if (urls.length > 2) new import_obsidian28.Notice(t.localizeDone(done.size));
+  } else if (urls.length > 2) new import_obsidian29.Notice(t.localizeDone(done.size));
   return { ok: done.size, failed };
 }
 async function replaceLinks(app, note, done) {
@@ -16610,7 +16774,7 @@ async function replaceLinks(app, note, done) {
   };
   let editor = null;
   app.workspace.iterateAllLeaves((l) => {
-    if (!editor && l.view instanceof import_obsidian28.MarkdownView && l.view.file === note) editor = l.view.editor;
+    if (!editor && l.view instanceof import_obsidian29.MarkdownView && l.view.file === note) editor = l.view.editor;
   });
   if (editor) {
     const ed = editor;
@@ -16636,18 +16800,24 @@ function hookAttachCommand(o) {
   const cmd = app.commands?.commands?.["editor:attach-file"];
   const origCb = cmd?.editorCallback;
   const origSave = app.saveAttachment;
-  if (!cmd || !origCb || typeof origSave !== "function") return () => {
+  if (typeof origSave !== "function") return () => {
   };
+  const ownSave = Object.prototype.hasOwnProperty.call(app, "saveAttachment");
+  const toDrawing = drawingSaver(o);
   let until = 0;
+  let live = true;
   const cb = function(...args) {
     until = Date.now() + ATTACH_WINDOW;
-    return origCb.apply(this, args);
+    return origCb?.apply(this, args);
   };
   const save2 = async function(name, ext, data) {
+    const m = live && o.enabled() ? IMG_NAME.exec(`x.${ext}`) : null;
+    if (!m) return origSave.call(this, name, ext, data);
+    const raw = m[1].toLowerCase().replace("jpeg", "jpg").replace("tiff", "tif").replace("heif", "heic");
+    const drawing = activeDrawing(app);
+    if (drawing) return toDrawing(drawing, data, raw, name, () => origSave.call(this, name, ext, data));
     const note = app.workspace.getActiveFile();
-    const m = IMG_NAME.exec(`x.${ext}`);
-    if (Date.now() < until && o.enabled() && note && note.extension === "md" && m) {
-      const raw = m[1].toLowerCase().replace("jpeg", "jpg").replace("tiff", "tif").replace("heif", "heic");
+    if (Date.now() < until && note && note.extension === "md") {
       try {
         const shrunk = newShrunk();
         const date = /* @__PURE__ */ new Date();
@@ -16657,21 +16827,24 @@ function hookAttachCommand(o) {
         return saved;
       } catch (err) {
         console.error("[gogoga-image] attach failed", err);
-        new import_obsidian28.Notice(t.pasteFailed + String(err?.message ?? err));
+        new import_obsidian29.Notice(t.pasteFailed + String(err?.message ?? err));
       }
     }
     return origSave.call(this, name, ext, data);
   };
-  cmd.editorCallback = cb;
+  if (cmd && origCb) cmd.editorCallback = cb;
   app.saveAttachment = save2;
   return () => {
-    if (cmd.editorCallback === cb) cmd.editorCallback = origCb;
-    if (app.saveAttachment === save2) app.saveAttachment = origSave;
+    live = false;
+    if (cmd?.editorCallback === cb) cmd.editorCallback = origCb;
+    if (app.saveAttachment !== save2) return;
+    if (ownSave) app.saveAttachment = origSave;
+    else delete app.saveAttachment;
   };
 }
 
 // src/obsidian/excalidraw.ts
-var import_obsidian29 = require("obsidian");
+var import_obsidian30 = require("obsidian");
 var IDS = ["obsidian-excalidraw-plugin:annotate-image", "obsidian-excalidraw-plugin:crop-image"];
 var WAIT2 = 10 * 60 * 1e3;
 var WRAPPED = Symbol("ggi-excalidraw");
@@ -16746,7 +16919,7 @@ function hookExcalidraw(o) {
     const orig = cmd.checkCallback;
     cmd[WRAPPED] = orig;
     cmd.checkCallback = function(checking) {
-      const mv = o.enabled() ? o.app.workspace.getActiveViewOfType(import_obsidian29.MarkdownView) : null;
+      const mv = o.enabled() ? o.app.workspace.getActiveViewOfType(import_obsidian30.MarkdownView) : null;
       const t2 = mv && mv.getMode() === "source" ? target(o, mv.editor) : null;
       if (!mv || !t2) return orig.call(this, checking);
       const ed = mv.editor;
@@ -16790,7 +16963,7 @@ function hookExcalidraw(o) {
 }
 
 // src/obsidian/uniform-modal.ts
-var import_obsidian30 = require("obsidian");
+var import_obsidian31 = require("obsidian");
 
 // src/core/uniform.ts
 function clampWidth(w) {
@@ -16895,7 +17068,7 @@ function loadRatio(src) {
 function editorOf(app, file) {
   let ed = null;
   app.workspace.iterateAllLeaves((leaf) => {
-    if (!ed && leaf.view instanceof import_obsidian30.MarkdownView && leaf.view.file === file && leaf.view.getMode() === "source") ed = leaf.view.editor;
+    if (!ed && leaf.view instanceof import_obsidian31.MarkdownView && leaf.view.file === file && leaf.view.getMode() === "source") ed = leaf.view.editor;
   });
   return ed;
 }
@@ -16912,7 +17085,7 @@ function commonWidth(lines2, range) {
   for (const [w, n] of count) if (best === null || n > (count.get(best) ?? 0)) best = w;
   return best;
 }
-var UniformModal = class extends import_obsidian30.Modal {
+var UniformModal = class extends import_obsidian31.Modal {
   constructor(app, file, range) {
     super(app);
     this.file = file;
@@ -16938,7 +17111,7 @@ var UniformModal = class extends import_obsidian30.Modal {
     this.width = last.width ?? commonWidth(lines2, this.range) ?? 600;
     const c = this.contentEl;
     let valueSetting;
-    new import_obsidian30.Setting(c).setName(t.uniformSize).addDropdown(
+    new import_obsidian31.Setting(c).setName(t.uniformSize).addDropdown(
       (d) => d.addOptions({ none: t.uniformKeep, width: t.uniformWidth, height: t.uniformHeight }).setValue(this.size).onChange((v) => {
         this.size = v;
         refreshValue();
@@ -16946,7 +17119,7 @@ var UniformModal = class extends import_obsidian30.Modal {
       })
     );
     let input;
-    valueSetting = new import_obsidian30.Setting(c).addText((tx) => {
+    valueSetting = new import_obsidian31.Setting(c).addText((tx) => {
       input = tx.inputEl;
       tx.inputEl.type = "number";
       tx.inputEl.min = "16";
@@ -16965,14 +17138,14 @@ var UniformModal = class extends import_obsidian30.Modal {
       input.value = String(this.size === "height" ? this.height : this.width);
     };
     refreshValue();
-    new import_obsidian30.Setting(c).setName(t.uniformAlign).addDropdown(
+    new import_obsidian31.Setting(c).setName(t.uniformAlign).addDropdown(
       (d) => d.addOptions({ none: t.uniformKeep, left: t.alignLeft, center: t.alignCenter, right: t.alignRight }).setValue(this.align).onChange((v) => {
         this.align = v;
         void this.update();
       })
     );
     this.summary = c.createDiv({ cls: "ggi-prompt-desc ggi-uniform-summary" });
-    new import_obsidian30.Setting(c).addButton((b) => b.setButtonText(t.cancel).onClick(() => this.close())).addButton((b) => {
+    new import_obsidian31.Setting(c).addButton((b) => b.setButtonText(t.cancel).onClick(() => this.close())).addButton((b) => {
       this.okBtn = b.buttonEl;
       b.setButtonText(t.uniformApply).setCta().setClass("ggi-uniform-ok").onClick(() => void this.apply());
     });
@@ -17037,7 +17210,7 @@ var UniformModal = class extends import_obsidian30.Modal {
         return now.lines.join("\n");
       });
     }
-    new import_obsidian30.Notice(t.uniformDone(r.changed));
+    new import_obsidian31.Notice(t.uniformDone(r.changed));
     this.close();
   }
   onClose() {
@@ -17046,7 +17219,7 @@ var UniformModal = class extends import_obsidian30.Modal {
 };
 
 // src/obsidian/conflicts.ts
-var import_obsidian31 = require("obsidian");
+var import_obsidian32 = require("obsidian");
 var PASTE = [
   "obsidian-paste-image-rename",
   "paste-image-rename-convert",
@@ -17117,7 +17290,7 @@ function noticeConflicts(app, ours, ignored, onIgnore, useHost, keepPaste) {
     if (f.host.length) btn(t.conflictUseHost, !others, useHost);
     btn(t.conflictIgnore, false, () => onIgnore(Array.from(/* @__PURE__ */ new Set([...ignored, ...all]))));
   });
-  const notice = new import_obsidian31.Notice(frag, 0);
+  const notice = new import_obsidian32.Notice(frag, 0);
   return notice;
 }
 
@@ -17152,7 +17325,7 @@ var DEFAULTS = {
   lastSeenVersion: ""
 };
 var IMAGE_EXT3 = /* @__PURE__ */ new Set([...EDITABLE, "gif", "svg", "bmp", "avif"]);
-var GogogaImage = class extends import_obsidian32.Plugin {
+var GogogaImage = class extends import_obsidian33.Plugin {
   constructor() {
     super(...arguments);
     this.settings = { ...DEFAULTS };
@@ -17189,6 +17362,8 @@ var GogogaImage = class extends import_obsidian32.Plugin {
     this.settings.quality = legacyQuality(this.settings.quality);
     setCaptionAlt(this.settings.captionAlt);
     this.applyCaptionStyle();
+    this.syncVideos(false);
+    this.registerInterval(window.setInterval(() => this.syncVideos(true), 2e3));
     this.registerEvent(this.app.workspace.on("window-open", (w) => this.applyCaptionStyle(w.doc)));
     const blocksField = makeBlocksField(() => this.settings.live);
     const host = new WidgetHost(this.app, (view) => view.state.field(blocksField, false) ?? []);
@@ -17196,7 +17371,7 @@ var GogogaImage = class extends import_obsidian32.Plugin {
     this.registerEditorExtension(livePreviewImages(host, blocksField));
     this.registerEditorExtension(editHistory((p) => {
       const f = this.app.vault.getAbstractFileByPath(p);
-      return f instanceof import_obsidian32.TFile ? f : null;
+      return f instanceof import_obsidian33.TFile ? f : null;
     }));
     const readingDrawn = this.syncReading();
     this.registerMarkdownPostProcessor(readingProcessor({ app: this.app, enabled: () => this.settings.reading, drawn: readingDrawn }));
@@ -17222,13 +17397,13 @@ var GogogaImage = class extends import_obsidian32.Plugin {
     this.pasteOpts = po;
     host.localizeOne = async (note, url) => {
       const r = await localize(po, note, [url]);
-      if (r.ok) new import_obsidian32.Notice(t.downloaded);
+      if (r.ok) new import_obsidian33.Notice(t.downloaded);
       return r.ok > 0;
     };
     const readingMenu = readingMenuHandler({ app: this.app, enabled: () => this.settings.reading, widgets: host });
     this.registerDomEvent(activeDocument, "contextmenu", readingMenu, true);
     this.registerEvent(this.app.workspace.on("window-open", (w) => this.registerDomEvent(w.doc, "contextmenu", readingMenu, true)));
-    const clickView = clickViewHandler();
+    const clickView = clickViewHandler({ app: this.app, reading: () => this.settings.reading });
     this.registerDomEvent(activeDocument, "click", clickView, true);
     this.registerEvent(this.app.workspace.on("window-open", (w) => this.registerDomEvent(w.doc, "click", clickView, true)));
     this.api = {
@@ -17253,7 +17428,7 @@ var GogogaImage = class extends import_obsidian32.Plugin {
     });
     this.registerEvent(
       this.app.workspace.on("file-menu", (menu, file, source) => {
-        if (!(file instanceof import_obsidian32.TFile) || file.extension !== "md" || source === "link-context-menu") return;
+        if (!(file instanceof import_obsidian33.TFile) || file.extension !== "md" || source === "link-context-menu") return;
         menu.addItem((i) => i.setSection("action").setTitle(t.menuLocalize).setIcon("download").onClick(() => void localizeNote(po, file)));
         menu.addItem(
           (i) => i.setSection("action").setTitle(t.menuBatchNote).setIcon("images").onClick(() => new BatchModal(this.app, this.convertOpts(), { kind: "note", note: file }, file, this.settings.template).open())
@@ -17295,7 +17470,7 @@ var GogogaImage = class extends import_obsidian32.Plugin {
       id: "insert-from-library",
       name: t.cmdInsert,
       editorCheckCallback: (checking, _editor, ctx) => {
-        if (!(ctx instanceof import_obsidian32.MarkdownView) || !ctx.file) return false;
+        if (!(ctx instanceof import_obsidian33.MarkdownView) || !ctx.file) return false;
         if (!checking) new InsertModal(this.app, ctx).open();
         return true;
       }
@@ -17304,7 +17479,7 @@ var GogogaImage = class extends import_obsidian32.Plugin {
     this.addRibbonIcon("images", t.libraryTitle, () => void this.openLibrary());
     this.registerEvent(
       this.app.workspace.on("active-leaf-change", (leaf) => {
-        if (leaf?.view instanceof import_obsidian32.MarkdownView) this.lastMd = leaf.view;
+        if (leaf?.view instanceof import_obsidian33.MarkdownView) this.lastMd = leaf.view;
       })
     );
     const pluginDir = this.manifest.dir ?? `${this.app.vault.configDir}/plugins/${this.manifest.id}`;
@@ -17315,17 +17490,17 @@ var GogogaImage = class extends import_obsidian32.Plugin {
     const follow = followRenames({ app: this.app, enabled: () => this.settings.paste, template: () => this.settings.template, folder: () => this.settings.folder });
     this.registerEvent(this.app.vault.on("rename", (f, old) => {
       follow(f, old);
-      if (!(f instanceof import_obsidian32.TFile)) return;
+      if (!(f instanceof import_obsidian33.TFile)) return;
       void renameBackup(old, f);
       void renameOrigin(old, f);
       renameEdits(old, f.path);
     }));
-    const changed = (0, import_obsidian32.debounce)(() => {
+    const changed = (0, import_obsidian33.debounce)(() => {
       bumpImageEpoch();
       this.refreshAll();
     }, 150, true);
     this.registerEvent(this.app.vault.on("modify", (f) => {
-      if (!(f instanceof import_obsidian32.TFile) || !IMAGE_EXT3.has(f.extension.toLowerCase())) return;
+      if (!(f instanceof import_obsidian33.TFile) || !IMAGE_EXT3.has(f.extension.toLowerCase())) return;
       markImageChanged(f.path);
       changed();
     }));
@@ -17379,12 +17554,12 @@ var GogogaImage = class extends import_obsidian32.Plugin {
   }
   /** 图片库「本篇笔记」用哪篇：前台的笔记，否则最近用过的（没加载的标签页从视图状态里读） */
   noteForLibrary() {
-    const v = this.app.workspace.getActiveViewOfType(import_obsidian32.MarkdownView) ?? (this.lastMd?.leaf.view === this.lastMd ? this.lastMd : null);
+    const v = this.app.workspace.getActiveViewOfType(import_obsidian33.MarkdownView) ?? (this.lastMd?.leaf.view === this.lastMd ? this.lastMd : null);
     if (v?.file) return v.file;
     for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
       const p = leaf.getViewState().state?.file;
       const f = typeof p === "string" ? this.app.vault.getAbstractFileByPath(p) : null;
-      if (f instanceof import_obsidian32.TFile) return f;
+      if (f instanceof import_obsidian33.TFile) return f;
     }
     return null;
   }
@@ -17400,18 +17575,18 @@ var GogogaImage = class extends import_obsidian32.Plugin {
     if (v?.file && v.leaf.view === v && v.containerEl.isConnected) return v;
     for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
       if (leaf.isDeferred) await leaf.loadIfDeferred();
-      if (leaf.view instanceof import_obsidian32.MarkdownView && leaf.view.file) return leaf.view;
+      if (leaf.view instanceof import_obsidian33.MarkdownView && leaf.view.file) return leaf.view;
     }
     return null;
   }
   /** 批量处理默认的「当前笔记」：不用加载标签页，看它开着哪篇就行 */
   noteForBatch() {
-    const v = this.app.workspace.getActiveViewOfType(import_obsidian32.MarkdownView) ?? (this.lastMd?.leaf.view === this.lastMd ? this.lastMd : null);
+    const v = this.app.workspace.getActiveViewOfType(import_obsidian33.MarkdownView) ?? (this.lastMd?.leaf.view === this.lastMd ? this.lastMd : null);
     if (v?.file) return v.file;
     for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
       const p = leaf.getViewState().state?.file;
       const f = typeof p === "string" ? this.app.vault.getAbstractFileByPath(p) : null;
-      if (f instanceof import_obsidian32.TFile) return f;
+      if (f instanceof import_obsidian33.TFile) return f;
     }
     return null;
   }
@@ -17430,14 +17605,14 @@ var GogogaImage = class extends import_obsidian32.Plugin {
     const both = findConflicts(this.app, this.settings).paste.length > 0;
     if (both) this.settings.localize = false;
     await this.saveSettings();
-    new import_obsidian32.Notice(both ? t.conflictKeepDoneBoth : t.conflictKeepDone);
+    new import_obsidian33.Notice(both ? t.conflictKeepDoneBoth : t.conflictKeepDone);
   }
   /** 用图床：粘贴交给图床插件，排版照用 */
   async useImageHost() {
     this.settings.paste = false;
     this.settings.localize = false;
     await this.saveSettings();
-    new import_obsidian32.Notice(t.conflictHostDone);
+    new import_obsidian33.Notice(t.conflictHostDone);
   }
   async saveSettings() {
     await this.saveData(this.settings);
@@ -17472,7 +17647,7 @@ var GogogaImage = class extends import_obsidian32.Plugin {
       if (!this.settings.reading) return;
       this.app.workspace.iterateAllLeaves((leaf) => {
         const v = leaf.view;
-        if (!(v instanceof import_obsidian32.MarkdownView)) return;
+        if (!(v instanceof import_obsidian33.MarkdownView)) return;
         const box = v.previewMode?.containerEl;
         if (box && !seen.has(box)) {
           seen.add(box);
@@ -17485,7 +17660,7 @@ var GogogaImage = class extends import_obsidian32.Plugin {
         if (before !== void 0 && before !== sig && before.startsWith(v.file.path + "")) v.previewMode.rerender(true);
       });
     };
-    const later = (0, import_obsidian32.debounce)(check, 300, true);
+    const later = (0, import_obsidian33.debounce)(check, 300, true);
     const now = () => {
       check();
       later();
@@ -17494,21 +17669,29 @@ var GogogaImage = class extends import_obsidian32.Plugin {
     this.registerEvent(this.app.workspace.on("active-leaf-change", now));
     this.registerEvent(this.app.workspace.on("editor-change", later));
     this.registerEvent(this.app.vault.on("modify", later));
-    const soon = (0, import_obsidian32.debounce)(check, 50, true);
+    const soon = (0, import_obsidian33.debounce)(check, 50, true);
     return () => soon();
+  }
+  /** 开着专门的视频插件就不接管视频；变了就重画 */
+  syncVideos(refresh) {
+    const plugins = this.app.plugins;
+    const on = !plugins?.enabledPlugins?.has("media-extended") && !plugins?.plugins?.["media-extended"];
+    if (on === videosOn()) return;
+    setVideos(on);
+    if (refresh) this.refreshAll();
   }
   /** 设置改了：编辑器重算图片块，阅读视图重画 */
   refreshAll() {
     this.app.workspace.iterateAllLeaves((leaf) => {
       const v = leaf.view;
-      if (!(v instanceof import_obsidian32.MarkdownView)) return;
+      if (!(v instanceof import_obsidian33.MarkdownView)) return;
       const cm = v.editor.cm;
       cm?.dispatch({ effects: refreshEffect.of(null) });
       v.previewMode?.rerender(true);
     });
   }
 };
-var ImageSettingTab = class extends import_obsidian32.PluginSettingTab {
+var ImageSettingTab = class extends import_obsidian33.PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
     this.plugin = plugin;
@@ -17517,39 +17700,39 @@ var ImageSettingTab = class extends import_obsidian32.PluginSettingTab {
     const el = this.containerEl;
     el.empty();
     const s = this.plugin.settings;
-    const toggle = (name, desc, key) => new import_obsidian32.Setting(el).setName(name).setDesc(desc).addToggle(
+    const toggle = (name, desc, key) => new import_obsidian33.Setting(el).setName(name).setDesc(desc).addToggle(
       (tg) => tg.setValue(s[key]).onChange(async (v) => {
         s[key] = v;
         await this.plugin.saveSettings();
       })
     );
-    new import_obsidian32.Setting(el).setName(t.headLayout).setHeading();
+    new import_obsidian33.Setting(el).setName(t.headLayout).setHeading();
     toggle(t.settingsLive, t.settingsLiveDesc, "live");
     toggle(t.settingsReading, t.settingsReadingDesc, "reading");
     toggle(t.settingsCaptionAlt, t.settingsCaptionAltDesc, "captionAlt");
     toggle(t.settingsCenterDefault, t.settingsCenterDefaultDesc, "centerDefault");
     toggle(t.settingsCaptionItalic, t.settingsCaptionItalicDesc, "captionItalic");
-    new import_obsidian32.Setting(el).setName(t.settingsCaptionSize).setDesc(t.settingsCaptionSizeDesc).addDropdown(
+    new import_obsidian33.Setting(el).setName(t.settingsCaptionSize).setDesc(t.settingsCaptionSizeDesc).addDropdown(
       (d) => d.addOptions({ small: t.captionSizeSmall, normal: t.captionSizeNormal, large: t.captionSizeLarge, xlarge: t.captionSizeXlarge }).setValue(s.captionSize).onChange(async (v) => {
         s.captionSize = CAPTION_SIZES.includes(v) ? v : "small";
         await this.plugin.saveSettings();
       })
     );
-    new import_obsidian32.Setting(el).setName(t.headPaste).setHeading();
+    new import_obsidian33.Setting(el).setName(t.headPaste).setHeading();
     toggle(t.settingsPaste, t.settingsPasteDesc, "paste");
-    new import_obsidian32.Setting(el).setName(t.settingsFolder).setDesc(t.settingsFolderDesc).addText(
+    new import_obsidian33.Setting(el).setName(t.settingsFolder).setDesc(t.settingsFolderDesc).addText(
       (tx) => tx.setPlaceholder(t.settingsFolderPlaceholder).setValue(s.folder).onChange(async (v) => {
         s.folder = v.trim();
         await this.plugin.saveData(s);
       })
     );
-    new import_obsidian32.Setting(el).setName(t.settingsTemplate).setDesc(t.settingsTemplateDesc).addText(
+    new import_obsidian33.Setting(el).setName(t.settingsTemplate).setDesc(t.settingsTemplateDesc).addText(
       (tx) => tx.setPlaceholder(DEFAULT_TEMPLATE).setValue(s.template).onChange(async (v) => {
         s.template = v.trim() || DEFAULT_TEMPLATE;
         await this.plugin.saveData(s);
       })
     );
-    new import_obsidian32.Setting(el).setName(t.settingsPasteWidth).setDesc(t.settingsPasteWidthDesc).setClass("ggi-set-paste-width").addText((tx) => {
+    new import_obsidian33.Setting(el).setName(t.settingsPasteWidth).setDesc(t.settingsPasteWidthDesc).setClass("ggi-set-paste-width").addText((tx) => {
       tx.inputEl.type = "number";
       tx.inputEl.min = "0";
       tx.setPlaceholder(t.settingsPasteWidthPlaceholder).setValue(s.pasteWidth > 0 ? String(s.pasteWidth) : "").onChange(async (v) => {
@@ -17562,13 +17745,13 @@ var ImageSettingTab = class extends import_obsidian32.PluginSettingTab {
     toggle(t.settingsPasteRow, t.settingsPasteRowDesc, "pasteRow");
     toggle(t.settingsLocalize, t.settingsLocalizeDesc, "localize");
     const save2 = () => this.plugin.saveData(s);
-    const lossyRow = new import_obsidian32.Setting(el);
-    const qualityRow = new import_obsidian32.Setting(el);
+    const lossyRow = new import_obsidian33.Setting(el);
+    const qualityRow = new import_obsidian33.Setting(el);
     const syncRows = () => {
       lossyRow.settingEl.toggle(s.compress !== "off");
       qualityRow.settingEl.toggle(s.compress === "jpeg" || s.compress === "webp");
     };
-    const fmt = new import_obsidian32.Setting(el).setName(t.settingsCompress).setDesc(t.settingsCompressDesc).addDropdown(
+    const fmt = new import_obsidian33.Setting(el).setName(t.settingsCompress).setDesc(t.settingsCompressDesc).addDropdown(
       (d) => d.addOptions({ off: t.compressOff, jpeg: t.compressJpeg, webp: t.compressWebp, png: t.compressPng }).setValue(s.compress).onChange(async (v) => {
         s.compress = v;
         await save2();
@@ -17591,14 +17774,14 @@ var ImageSettingTab = class extends import_obsidian32.PluginSettingTab {
     );
     syncRows();
     let px = null;
-    new import_obsidian32.Setting(el).setName(t.settingsLimit).setDesc(t.settingsLimitDesc).setClass("ggi-set-limit").addDropdown(
+    new import_obsidian33.Setting(el).setName(t.settingsLimit).setDesc(t.settingsLimitDesc).setClass("ggi-set-limit").addDropdown(
       (d) => d.addOptions({ off: t.limitOff, long: t.limitLong, width: t.limitWidth, height: t.limitHeight }).setValue(s.limitMode).onChange(async (v) => {
         s.limitMode = v;
         await save2();
         px?.settingEl.toggle(s.limitMode !== "off");
       })
     );
-    px = new import_obsidian32.Setting(el).setName(t.settingsLimitPx).setClass("ggi-set-limit-px").addText((tx) => {
+    px = new import_obsidian33.Setting(el).setName(t.settingsLimitPx).setClass("ggi-set-limit-px").addText((tx) => {
       tx.inputEl.type = "number";
       tx.inputEl.min = "16";
       tx.setValue(String(s.limitPx)).onChange(async (v) => {
@@ -17610,27 +17793,27 @@ var ImageSettingTab = class extends import_obsidian32.PluginSettingTab {
     });
     px.settingEl.toggle(s.limitMode !== "off");
     toggle(t.settingsPasteNotice, t.settingsPasteNoticeDesc, "pasteNotice");
-    new import_obsidian32.Setting(el).addButton((b) => b.setButtonText(t.batchOpen).onClick(() => this.plugin.openBatch()));
-    new import_obsidian32.Setting(el).setName(t.headTidy).setHeading();
+    new import_obsidian33.Setting(el).addButton((b) => b.setButtonText(t.batchOpen).onClick(() => this.plugin.openBatch()));
+    new import_obsidian33.Setting(el).setName(t.headTidy).setHeading();
     toggle(t.settingsThumbs, t.settingsThumbsDesc, "thumbs").addButton(
       (b) => b.setButtonText(t.thumbsClear(thumbCount() + tileCount())).onClick(async () => {
         const n = await pruneThumbs(true) + await pruneTiles(true);
-        new import_obsidian32.Notice(t.thumbsCleared(n));
+        new import_obsidian33.Notice(t.thumbsCleared(n));
         b.setButtonText(t.thumbsClear(thumbCount() + tileCount()));
       })
     );
     const bu = backupUsage();
-    new import_obsidian32.Setting(el).setName(t.settingsBackups).setDesc(t.settingsBackupsDesc).addButton(
+    new import_obsidian33.Setting(el).setName(t.settingsBackups).setDesc(t.settingsBackupsDesc).addButton(
       (b) => b.setButtonText(t.backupsClear(bu.n, fmtSize(bu.bytes))).onClick(async () => {
         const n = await pruneBackups(true);
-        new import_obsidian32.Notice(t.backupsCleared(n));
+        new import_obsidian33.Notice(t.backupsCleared(n));
         const u = backupUsage();
         b.setButtonText(t.backupsClear(u.n, fmtSize(u.bytes)));
       })
     );
-    new import_obsidian32.Setting(el).setName(t.settingsCleanup).setDesc(t.settingsCleanupDesc).addButton((b) => b.setButtonText(t.cleanupOpen).onClick(() => this.plugin.openCleanup()));
-    new import_obsidian32.Setting(el).setName(t.libraryTitle).setDesc(t.settingsLibraryDesc).addButton((b) => b.setButtonText(t.libraryOpen).onClick(() => void this.plugin.openLibrary()));
-    new import_obsidian32.Setting(el).setName(t.headOther).setHeading();
+    new import_obsidian33.Setting(el).setName(t.settingsCleanup).setDesc(t.settingsCleanupDesc).addButton((b) => b.setButtonText(t.cleanupOpen).onClick(() => this.plugin.openCleanup()));
+    new import_obsidian33.Setting(el).setName(t.libraryTitle).setDesc(t.settingsLibraryDesc).addButton((b) => b.setButtonText(t.libraryOpen).onClick(() => void this.plugin.openLibrary()));
+    new import_obsidian33.Setting(el).setName(t.headOther).setHeading();
     toggle(t.settingsWhatsNew, t.settingsWhatsNewDesc, "whatsNew");
     toggle(t.settingsConflict, t.settingsConflictDesc, "conflictCheck");
     const f = findConflicts(this.app, this.plugin.settings);
@@ -17639,7 +17822,7 @@ var ImageSettingTab = class extends import_obsidian32.PluginSettingTab {
     else {
       describe(box, f);
       advise(box, f);
-      const s2 = new import_obsidian32.Setting(box);
+      const s2 = new import_obsidian33.Setting(box);
       if (f.paste.length + f.layout.length) s2.addButton((b) => b.setButtonText(t.conflictOpen).onClick(() => openCommunityPlugins(this.app)));
       if (f.paste.length) s2.addButton((b) => b.setButtonText(t.conflictKeepPaste).onClick(async () => {
         await this.plugin.keepPastePlugin();

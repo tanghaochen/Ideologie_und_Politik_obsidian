@@ -87,6 +87,7 @@
   "embedToolbar": "full",
   "embedBarAutoHide": false,
   "embedWheel": "click",
+  "embedView": "fit",
   "embedToolbarLayout": [],
   "fileNameAsRoot": false,
   "renameWithRoot": true,
@@ -145,5 +146,5 @@
   "customThemes": [],
   "listIcon": "lucide:mindmap-tree",
   "xmindTakenNoticed": true,
-  "lastSeenVersion": "1.39.0"
+  "lastSeenVersion": "1.48.0"
 }

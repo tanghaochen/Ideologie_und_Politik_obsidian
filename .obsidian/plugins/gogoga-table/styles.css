@@ -70,6 +70,8 @@ body { --ggt-styles-loaded: 1; }
 .ggt.is-full .ggt-table { width: 100% !important; min-width: 0 !important; max-width: none !important; }
 /* 设置「列宽按比例缩放」：设过列宽、比正文宽的表，各列按比例缩到正好放下（列宽由编辑器按比例算好写在 col 上） */
 .ggt.is-fit .ggt-table { table-layout: fixed; }
+/* 双击列边自适应时量一列按内容要多宽（量完马上去掉） */
+.ggt .ggt-table.ggt-measure:not(#ggt-no-such-id) { width: max-content !important; table-layout: auto !important; }
 /* 手机、平板：外框右边那 26px（放加号）不再伸出正文。手机上页面左右边距窄，伸出去会把整页撑出横向滚动，手指一划整页左右晃。
    宽表格的滚动区因此比正文窄 26px，加号收在正文里面；左边照旧往外挪 14px 放行手柄（左边溢出不会产生滚动） */
 .is-mobile .ggt { max-width: calc(100% + 14px); }
@@ -96,12 +98,14 @@ body { --ggt-styles-loaded: 1; }
   color: var(--text-normal);
 }
 /* 第一列才有左边框（按列号，不按 :first-child：第一列被合并盖住的行，第一个元素是第二列） */
-.ggt .ggt-table .ggt-cell[data-c="0"] { border-left: 1px solid var(--ggt-line); }
+.ggt .ggt-table .ggt-cell[data-c="0"], .ggt .ggt-table .ggt-cell.is-first-vis { border-left: 1px solid var(--ggt-line); }
 /* 同理：有的主题、片段给 td:first-child 加粗、换字体（第一列当标题列）。第一列被合并盖住的那几行，排第一的是第二列，
    不能跟着变（群友 gogoga花满楼：合并区最后一行第二列变粗）。表身按普通格子来，表头、合计行有自己的字重 */
 .ggt .ggt-table tbody .ggt-cell:first-child:not([data-c="0"]) { font-family: inherit !important; font-style: inherit !important; font-variant: inherit !important; }
 .ggt .ggt-table tbody .ggt-cell:first-child:not([data-c="0"]):not(.is-total-row) { font-weight: inherit !important; }
 .ggt .ggt-table thead .ggt-cell { border-top: 1px solid var(--ggt-line); background: var(--ggt-head-bg); font-weight: var(--font-semibold, 600); }
+/* 没有表头（head 0）：顶上的边框画在第一行上 */
+.ggt.is-no-head .ggt-table tbody tr:first-child .ggt-cell { border-top: 1px solid var(--ggt-line); }
 .ggt .ggt-cell[data-align="center"] { text-align: center; }
 .ggt .ggt-cell[data-valign="middle"] { vertical-align: middle; }
 .ggt .ggt-cell[data-valign="bottom"] { vertical-align: bottom; }
@@ -187,6 +191,7 @@ body { --ggt-styles-loaded: 1; }
 /* 预设：极简线（只有横线，表头下面一道深线） */
 .ggt[data-preset="minimal"] .ggt-cell { border-left: 0 !important; border-right: 0; }
 .ggt[data-preset="minimal"] thead .ggt-cell { background: transparent; border-top: 0; border-bottom: 1.5px solid var(--text-normal); }
+.ggt.is-no-head[data-preset="minimal"] .ggt-table tbody tr:first-child .ggt-cell { border-top: 0; }
 
 /* 列宽线：鼠标靠近任意两列之间的竖线时出现，贯穿整张表 */
 .ggt-resize {
@@ -356,6 +361,52 @@ body.ggt-cell-editing .mobile-toolbar { display: none !important; }
 }
 .ggt .ggt-table td.ggt-fold-bar button.ggt-fold-btn:hover { background: rgba(var(--mono-rgb-100), 0.04); color: var(--text-normal); }
 
+/*
+ * 隐藏的列（注释 hide）：<col> 留着按列号找，但不显示、不占一列；格子不画。
+ * 表头那一行藏着列的边线上一个小标记（两道竖线），点一下显示出来；只读时只显示、不能点
+ */
+.ggt .ggt-table col.ggt-hidden-col { display: none !important; }
+/* 标记只占边线中间一小段：上下两头还能拖列宽 */
+.ggt .ggt-cell > button.ggt-hidden-mark {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: -1px;
+  z-index: 2;
+  width: 9px;
+  height: 20px;
+  min-height: 0;
+  transform: translateY(-50%);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+.ggt .ggt-cell > button.ggt-hidden-mark.is-end { inset-inline-start: auto; inset-inline-end: -1px; }
+.ggt .ggt-cell > button.ggt-hidden-mark::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  border-left: 1.5px solid var(--text-faint);
+  border-right: 1.5px solid var(--text-faint);
+}
+.ggt .ggt-cell > button.ggt-hidden-mark:hover { background: color-mix(in srgb, var(--interactive-accent) 18%, transparent); }
+.ggt .ggt-cell > button.ggt-hidden-mark:hover::before { border-color: var(--interactive-accent); }
+.ggt.is-readonly .ggt-cell > button.ggt-hidden-mark { cursor: default; }
+.ggt.is-readonly .ggt-cell > button.ggt-hidden-mark:hover { background: transparent; }
+.ggt.is-readonly .ggt-cell > button.ggt-hidden-mark:hover::before { border-color: var(--text-faint); }
+/* 手指好点一些 */
+.is-mobile .ggt .ggt-cell > button.ggt-hidden-mark { width: 16px; height: 28px; inset-inline-start: -2px; }
+.is-mobile .ggt .ggt-cell > button.ggt-hidden-mark.is-end { inset-inline-start: auto; inset-inline-end: -2px; }
+@media print { .ggt-hidden-mark { display: none !important; } }
+.export-image-root .ggt-hidden-mark { display: none !important; }
+
 /* 表格里搜索（#24）：表格上面一条搜索栏；没对上的行藏起来。搜索着不能加行加列、拖填充（会改到藏起来的行） */
 .ggt .ggt-table tr.ggt-filtered-out { display: none; }
 .ggt.is-filtering button.ggt-add, .ggt.is-filtering .ggt-fill { display: none !important; }
@@ -425,6 +476,12 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt-menu button.ggt-menu-item.is-icon { width: 30px; height: 28px; padding: 0; justify-content: center; color: var(--text-muted); }
 .ggt-menu button.ggt-menu-item.is-icon svg { width: 16px; height: 16px; }
 .ggt-menu button.ggt-menu-item.is-icon.is-checked { background: var(--background-modifier-active-hover, var(--background-modifier-hover)); color: var(--interactive-accent); }
+/* 整表菜单里带名字的图标排（对齐）：画成和别的小按钮一样的方框，选中是蓝框（和样式、行距、表头行数一样） */
+.ggt-menu-icons.is-chips { gap: 4px; padding: 4px 8px 4px 4px; }
+.ggt-menu .ggt-menu-icons.is-chips button.ggt-menu-item.is-icon { width: 30px; height: 24px; border: 1px solid var(--background-modifier-border); border-radius: 5px; background: var(--background-primary); color: var(--text-normal); box-shadow: none; }
+.ggt-menu .ggt-menu-icons.is-chips button.ggt-menu-item.is-icon:hover { border-color: var(--text-muted); }
+.ggt-menu .ggt-menu-icons.is-chips button.ggt-menu-item.is-icon.is-checked { background: var(--background-primary); color: var(--text-normal); outline: 2px solid var(--interactive-accent); outline-offset: 1px; }
+.ggt-menu .ggt-menu-icons.is-chips button.ggt-menu-item.is-icon svg { width: 15px; height: 15px; }
 .ggt-menu-icons-sep { width: 1px; height: 16px; margin: 0 4px; background: var(--background-modifier-border); }
 .ggt-menu button.ggt-menu-item:disabled { opacity: 0.4; cursor: default; }
 /* 灰掉但写了原因的项：悬停看原因、点一下弹提示（见 explainDisabled） */
@@ -456,12 +513,19 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 /* 文字大小：一排大小不同的「A」，和色块一样的小方块 */
 .ggt-menu-sizes { display: flex; align-items: center; gap: 4px; padding: 4px 8px; }
 .ggt-menu-sizes-label { flex: 1 1 auto; margin-right: 4px; color: var(--text-faint); font-size: 0.92em; white-space: nowrap; }
+/* 整表菜单：好几排都带名字时，名字对成一列（宽度按最宽的那个量），按钮都从同一条竖线开始 */
+.ggt-menu.is-label-col .ggt-menu-sizes-label { flex: 0 0 var(--ggt-label-w, auto); margin-right: 10px; }
+.ggt-menu-icons > .ggt-menu-sizes-label { padding-left: 4px; }
+.ggt-menu.is-label-col .ggt-menu-icons > .ggt-menu-sizes-label { flex-basis: calc(var(--ggt-label-w, auto) + 4px); margin-right: 10px; }
 .ggt-menu button.ggt-size-chip { display: flex; align-items: center; justify-content: center; width: 26px; height: 24px; padding: 0; border: 1px solid var(--background-modifier-border); border-radius: 5px; background: var(--background-primary); box-shadow: none; color: var(--text-normal); font-size: calc(13px * var(--ggt-chip, 1)); font-weight: 500; line-height: 1; cursor: pointer; }
 .ggt-menu button.ggt-size-chip:hover { border-color: var(--text-muted); }
 /* 表头行数那一排后面接着「表标题」「表注」：隔开一点，按字宽排 */
 .ggt-menu button.ggt-size-chip.is-gap { margin-left: 10px; }
 .ggt-menu button.ggt-size-chip.is-wide { width: auto; padding: 0 7px; font-size: 12px; }
 .ggt-menu button.ggt-size-chip.is-checked { outline: 2px solid var(--interactive-accent); outline-offset: 1px; }
+/* 样式那排：设置里选的那个右上角一个小圆点（点它就回到跟着设置走） */
+.ggt-menu button.ggt-size-chip.has-dot { position: relative; }
+.ggt-menu button.ggt-size-chip.has-dot::after { content: ""; position: absolute; top: 2px; right: 2px; width: 5px; height: 5px; border-radius: 50%; background: var(--interactive-accent); }
 .ggt-menu button.ggt-size-chip:disabled { opacity: 0.4; cursor: default; }
 .ggt-menu button.ggt-swatch.is-checked { outline: 2px solid var(--interactive-accent); outline-offset: 1px; }
 .ggt-menu button.ggt-swatch[data-bg="none"] { background: linear-gradient(135deg, transparent 45%, var(--text-faint) 45%, var(--text-faint) 55%, transparent 55%), var(--background-primary); }
@@ -500,6 +564,8 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 /* 框里铺一层同色系的浅色（铺在框这一层，整片均匀；格子原来的底色透得出来） */
 .ggt-range-box { position: absolute; display: none; z-index: 2; border: 2px solid var(--ggt-sel); border-radius: 2px; background: color-mix(in srgb, var(--ggt-sel) 8%, transparent); pointer-events: none; box-sizing: border-box; }
 .ggt-range-box.is-shown { display: block; }
+/* 当成一块选中、再按 Backspace 就删：框标红 */
+.ggt.is-delete-armed .ggt-range-box { border-color: var(--text-error); background: color-mix(in srgb, var(--text-error) 8%, transparent); }
 /* 选区不含冻结列时，选框放到冻结列下面：滚到冻结列底下的那部分被挡住，不再半透明地盖在冻结列上 */
 .ggt-range-box.is-under-frozen { z-index: 1; }
 /* 选区含表头：提到表头格子（3）上面；吸顶时表头挪下来了，框还在原位，不提 */
@@ -627,6 +693,8 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt-suggest { position: fixed; z-index: var(--layer-menu, 65); min-width: 200px; max-width: 360px; max-height: 280px; overflow-y: auto; padding: 4px; border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m, 8px); background: linear-gradient(var(--menu-background, var(--background-primary, #fff)), var(--menu-background, var(--background-primary, #fff))), var(--background-primary, #fff); backdrop-filter: var(--menu-backdrop-filter, none); box-shadow: var(--shadow-l, 0 8px 24px rgba(0, 0, 0, 0.16)); font-size: var(--font-ui-small, 13px); }
 .ggt-suggest-item { padding: 5px 8px; border-radius: 5px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ggt-suggest-item.is-active { background: var(--background-modifier-hover); }
+/* 鼠标指着、但 Enter 不会选它的一项（多选列）：只描边，和选中项分得开 */
+.ggt-suggest-item.is-hover { box-shadow: inset 0 0 0 1px var(--background-modifier-border-hover, var(--background-modifier-border)); }
 .ggt-suggest-item[data-level]::after { content: attr(data-level); margin-inline-start: 8px; color: var(--text-faint); font-size: var(--font-ui-smaller, 12px); }
 
 /* 插入表格：悬停网格选行列数 */
@@ -661,6 +729,16 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt[data-preset="academic"] .ggt-cell { border-left: 0 !important; border-right: 0; border-bottom: 0; background: transparent; }
 .ggt[data-preset="academic"] thead .ggt-cell { border-top: 1.5px solid var(--text-normal); border-bottom: 1px solid var(--text-normal); background: transparent; }
 .ggt[data-preset="academic"] tbody tr:last-child .ggt-cell { border-bottom: 1.5px solid var(--text-normal); }
+/* 没有表头的三线表：只剩顶线和底线 */
+.ggt.is-no-head[data-preset="academic"] .ggt-table tbody tr:first-child .ggt-cell { border-top: 1.5px solid var(--text-normal); }
+
+/* 无边框：一条线都没有，用来多栏排版（B 站反馈）。线只是变透明、宽度不变，鼠标移上去显示虚线时表格不跳。
+   变量只设在 .ggt-table 上：--ggt-line 还用在筛选框、卡片这些表格外面的东西上，它们照旧有边框。
+   能编辑的表（不是 is-readonly）鼠标移上去、或正在编辑格子时，显示淡淡的虚线辅助线；阅读视图、导出 PDF 都没有线 */
+.ggt[data-preset="borderless"] .ggt-table { --ggt-line: transparent; --ggt-line-strong: transparent; }
+.ggt[data-preset="borderless"]:not(.is-readonly):is(:hover, :focus-within) .ggt-table { --ggt-line: var(--background-modifier-border); --ggt-line-strong: var(--background-modifier-border); }
+.ggt[data-preset="borderless"]:not(.is-readonly):is(:hover, :focus-within) .ggt-table .ggt-cell { border-style: dashed !important; }
+@media print { .ggt[data-preset="borderless"] .ggt-table { --ggt-line: transparent !important; --ggt-line-strong: transparent !important; } }
 
 /* 跟随主题（#37）：表头底色、表头文字颜色和字重、表头下面那条线、边框都用主题（或 CSS 片段、Style Settings）给 Obsidian 表格设的变量；
    主题没设的就和 Obsidian 默认表格一样（表头不铺底色） */
@@ -937,18 +1015,26 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
   max-width: none !important;
   max-height: none !important;
   margin: 0 !important;
-  transform: translate(var(--iv-x), var(--iv-y));
+  transform: translate(var(--iv-x), var(--iv-y)) rotate(var(--iv-r, 0deg));
   cursor: zoom-in;
 }
+/* 没读到尺寸时旋转：绕中心转，转了 90°、270° 的最大宽高对调 */
+.ggt-lightbox:not(.is-ready) img { flex: none; transform: rotate(var(--iv-r, 0deg)); }
+.ggt-lightbox.is-turned:not(.is-ready) img { max-width: 92vh !important; max-height: 92vw !important; }
 .ggt-lightbox.is-pannable img { cursor: grab; }
 .ggt-lightbox.is-dragging, .ggt-lightbox.is-dragging img { cursor: grabbing; }
-/* 一组图里切换：两边的箭头、右下角「3 / 7」（image-viewer.ts 的 gallery） */
+/* 一组图里切换：电脑上箭头在左右两边、右下角「3 / 7」（image-viewer.ts 的 gallery） */
 .ggt-lightbox > button.ggt-lightbox-nav.ggt-lightbox-nav { position: absolute; top: 50%; z-index: 1; width: 40px; height: 56px; margin-top: -28px; padding: 0; border: 0; border-radius: 8px; box-shadow: none; background: rgba(0, 0, 0, 0.45); color: #fff; font-size: 32px; line-height: 52px; text-align: center; cursor: pointer; }
 .ggt-lightbox > button.ggt-lightbox-prev { left: calc(12px + max(var(--safe-area-inset-left, 0px), env(safe-area-inset-left, 0px))); }
 .ggt-lightbox > button.ggt-lightbox-next { right: calc(12px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px))); }
 .ggt-lightbox > button.ggt-lightbox-nav.ggt-lightbox-nav:hover { background: rgba(0, 0, 0, 0.75); }
 .ggt-lightbox > button.ggt-lightbox-nav.ggt-lightbox-nav:disabled { opacity: 0.25; cursor: default; }
 .ggt-lightbox > .ggt-lightbox-count { position: absolute; right: 16px; bottom: calc(14px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px))); z-index: 1; padding: 2px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 13px; font-variant-numeric: tabular-nums; pointer-events: none; }
+/* 手机上屏幕窄，箭头放两边会压住图：移到底部「3 / 7」的两边，图片让开这一条（image-viewer.ts 的 foot）。平板、手机都算 */
+.is-mobile .ggt-lightbox > button.ggt-lightbox-nav.ggt-lightbox-nav { top: auto; bottom: calc(12px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px))); width: 44px; height: 44px; margin-top: 0; line-height: 40px; }
+.is-mobile .ggt-lightbox > button.ggt-lightbox-prev { left: auto; right: calc(50% + 60px); }
+.is-mobile .ggt-lightbox > button.ggt-lightbox-next { left: calc(50% + 60px); right: auto; }
+.is-mobile .ggt-lightbox > .ggt-lightbox-count { right: auto; left: 50%; bottom: calc(34px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px))); transform: translate(-50%, 50%); white-space: nowrap; }
 /* Obsidian（尤其手机上）、主题给所有按钮设了底色、字号，多写一遍类名压过去 */
 .ggt-lightbox > button.ggt-lightbox-close.ggt-lightbox-close {
   position: absolute;
@@ -970,6 +1056,10 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 }
 .ggt-lightbox > button.ggt-lightbox-close.ggt-lightbox-close:hover { background: rgba(0, 0, 0, 0.8); }
 .is-mobile .ggt-lightbox > button.ggt-lightbox-close.ggt-lightbox-close { width: 44px; height: 44px; line-height: 44px; }
+/* 旋转按钮：关闭按钮左边 */
+.ggt-lightbox > button.ggt-lightbox-rotate.ggt-lightbox-rotate { position: absolute; top: calc(12px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px))); right: calc(56px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px))); z-index: 1; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; box-shadow: none; background: rgba(0, 0, 0, 0.55); color: #fff; cursor: pointer; }
+.ggt-lightbox > button.ggt-lightbox-rotate.ggt-lightbox-rotate:hover { background: rgba(0, 0, 0, 0.8); }
+.is-mobile .ggt-lightbox > button.ggt-lightbox-rotate.ggt-lightbox-rotate { right: calc(64px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px))); width: 44px; height: 44px; }
 .ggt-content img { cursor: zoom-in; }
 /* 图片右下角改大小的手柄：鼠标移到图片上、手指点一下图片才出现 */
 .ggt-img-handle { position: absolute; z-index: 4; display: none; box-sizing: border-box; width: 12px; height: 12px; margin: -14px 0 0 -14px; border: 2px solid var(--ggt-sel); border-radius: 3px; background: var(--background-primary); cursor: nwse-resize; touch-action: none; }
@@ -1070,7 +1160,7 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt.is-strict .ggt-table thead, .ggt.is-strict .ggt-table tbody, .ggt.is-strict .ggt-table tr { border: 0 !important; background: transparent !important; box-shadow: none !important; }
 .ggt.is-strict .ggt-table, .ggt.is-strict .ggt-table thead, .ggt.is-strict .ggt-table tbody, .ggt.is-strict .ggt-table .ggt-cell { border-radius: 0 !important; }
 .ggt.is-strict .ggt-table .ggt-cell { padding: 0 !important; border-top: 0 !important; border-left: 0 !important; border-right: 1px solid var(--ggt-line) !important; border-bottom: 1px solid var(--ggt-line) !important; text-shadow: none !important; }
-.ggt.is-strict .ggt-table .ggt-cell[data-c="0"] { border-left: 1px solid var(--ggt-line) !important; }
+.ggt.is-strict .ggt-table .ggt-cell[data-c="0"], .ggt.is-strict .ggt-table .ggt-cell.is-first-vis { border-left: 1px solid var(--ggt-line) !important; }
 .ggt.is-strict .ggt-table thead .ggt-cell { border-top: 1px solid var(--ggt-line) !important; font-weight: var(--font-semibold, 600) !important; }
 /* 设置「表头文字加粗」关掉：表头行、表头列用常规字重（底色照旧；格子里自己写的 **粗体** 是 strong，不受影响） */
 .ggt.is-head-plain .ggt-table thead .ggt-cell, .ggt.is-head-plain .ggt-cell.is-head-col { font-weight: inherit; }
@@ -1084,6 +1174,10 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt.is-strict[data-preset="academic"] .ggt-table .ggt-cell { border-bottom: 0 !important; }
 .ggt.is-strict[data-preset="academic"] .ggt-table thead .ggt-cell { border-top: 1.5px solid var(--text-normal) !important; border-bottom: 1px solid var(--text-normal) !important; }
 .ggt.is-strict[data-preset="academic"] .ggt-table tbody tr:last-child .ggt-cell { border-bottom: 1.5px solid var(--text-normal) !important; }
+/* 没有表头：顶边框画在第一行上（极简线没有顶线） */
+.ggt.is-strict.is-no-head .ggt-table tbody tr:first-child .ggt-cell { border-top: 1px solid var(--ggt-line) !important; }
+.ggt.is-strict.is-no-head[data-preset="minimal"] .ggt-table tbody tr:first-child .ggt-cell { border-top: 0 !important; }
+.ggt.is-strict.is-no-head[data-preset="academic"] .ggt-table tbody tr:first-child .ggt-cell { border-top: 1.5px solid var(--text-normal) !important; }
 .ggt.ggt.is-strict[data-preset="theme"] .ggt-table thead .ggt-cell:not([data-fg]), .ggt.ggt.is-strict[data-preset="theme"] .ggt-table .ggt-cell.is-head-col:not([data-fg]) { color: var(--table-header-color, var(--text-normal)) !important; }
 .ggt.ggt.is-strict[data-preset="theme"]:not(.is-head-plain) .ggt-table thead .ggt-cell { font-weight: var(--table-header-weight, var(--font-semibold, 600)) !important; }
 .ggt.ggt.is-strict[data-preset="theme"] .ggt-table thead tr:last-child .ggt-cell { border-bottom: var(--table-header-border-width, 1px) solid var(--table-header-border-color, var(--ggt-line)) !important; }
@@ -1265,6 +1359,12 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .markdown-source-view.mod-cm6 .cm-line.ggt-cap-note[style*="--ggt-cap-l"],
 .markdown-rendered .ggt-cap-title[style*="--ggt-cap-l"],
 .markdown-rendered .ggt-cap-note[style*="--ggt-cap-l"] { padding-inline-start: var(--ggt-cap-l) !important; padding-inline-end: var(--ggt-cap-r) !important; }
+/* 多行表注第一行以「注:」开头：第二行起（连同第一行折下来的）从「注:」后面开始（宽度由 cap-align.ts 量好写进 --ggt-cap-hang）。
+   实时预览每行一个 .cm-line：每行左边多空出这么宽，第一行再用负的首行缩进把「注:」拉回来（和 Obsidian 列表行一个做法）；
+   阅读视图整段一个 <p>、行间是 <br>：首行缩进只管第一排 */
+.markdown-source-view.mod-cm6 .cm-line.ggt-cap-note[style*="--ggt-cap-hang"] { padding-inline-start: calc(var(--ggt-cap-l, var(--ggt-cap-base, 0px)) + var(--ggt-cap-hang)) !important; }
+.markdown-source-view.mod-cm6 .cm-line.ggt-cap-note.ggt-cap-hang-first[style*="--ggt-cap-hang"] { text-indent: calc(-1 * var(--ggt-cap-hang)); }
+.markdown-rendered .ggt-cap-note[style*="--ggt-cap-hang"] > p { padding-inline-start: var(--ggt-cap-hang); text-indent: calc(-1 * var(--ggt-cap-hang)); }
 
 /* ---------- 卡片视图（#33）：每行一张卡片，只读。表格那些手柄、加号、选区都藏起来；一行几张按宽度自动排，最小宽度是注释里的 cw ---------- */
 .ggt .ggt-cards { display: none; }
@@ -1304,6 +1404,8 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt .ggt-card-cover .ggt-card-val > img { display: block; width: 100%; max-width: none; }
 .ggt .ggt-card-val p { margin: 0; }
 .ggt .ggt-card-val img { max-width: 100%; }
+/* 卡片里单击图片看大图（#38） */
+.ggt .ggt-cards .ggt-card-val img { cursor: zoom-in; }
 .ggt .ggt-card-val .ggt-pills { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .ggt .ggt-card-none { grid-column: 1 / -1; padding: 16px; color: var(--text-faint); text-align: center; font-size: var(--font-ui-small, 13px); }
 .ggt .ggt-cards button.ggt-card-unfold { display: block; width: 100%; height: auto; padding: 6px 10px; border: 1px dashed var(--ggt-line); border-radius: 6px; background: transparent; box-shadow: none; color: var(--text-muted); font-size: var(--font-ui-small, 13px); text-align: left; cursor: pointer; }
