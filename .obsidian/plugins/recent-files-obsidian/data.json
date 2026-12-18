@@ -1,6 +1,10 @@
 {
   "recentFiles": [
     {
+      "basename": "被动态",
+      "path": "语言学习/德语/公共知识语法/10句型/被动态.md"
+    },
+    {
       "basename": "未命名",
       "path": "语言学习/德语/学习记录日记-技巧/Lerntagbuch/未命名.md"
     },
@@ -39,10 +43,6 @@
     {
       "basename": "网赚项目想法记录",
       "path": "电脑、软件、系统/创业项目/网赚项目想法记录.md"
-    },
-    {
-      "basename": "被动态",
-      "path": "语言学习/德语/公共知识语法/10句型/被动态.md"
     },
     {
       "basename": "时态",
@@ -195,10 +195,6 @@
     {
       "basename": "BAKERY_001_counter_raw",
       "path": "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/BAKERY_001_counter_raw.png"
-    },
-    {
-      "basename": "BANK_001_atm_dusk_raw",
-      "path": "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/BANK_001_atm_dusk_raw.png"
     }
   ],
   "omittedPaths": [],
