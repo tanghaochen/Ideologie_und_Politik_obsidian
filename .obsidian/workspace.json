@@ -38,7 +38,7 @@
             }
           },
           {
-            "id": "c73640f6c15f3e79",
+            "id": "021aa1e791913448",
             "type": "leaf",
             "state": {
               "type": "markdown",
@@ -51,9 +51,36 @@
               "icon": "lucide-file",
               "title": "未命名"
             }
+          },
+          {
+            "id": "6bac5d4f95e9a0bd",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "语言学习/德语/学习记录日记-技巧/写作知识/德语邮件 书信称谓全梳理.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "德语邮件 书信称谓全梳理"
+            }
+          },
+          {
+            "id": "d0864d2d7c88288d",
+            "type": "leaf",
+            "state": {
+              "type": "excalidraw",
+              "state": {
+                "file": "语言学习/德语/公共知识语法/格; 限定词.md"
+              },
+              "icon": "excalidraw-icon",
+              "title": "格; 限定词"
+            }
           }
         ],
-        "currentTab": 2
+        "currentTab": 3
       }
     ],
     "direction": "vertical"
@@ -329,18 +356,20 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "c73640f6c15f3e79",
+  "active": "6bac5d4f95e9a0bd",
   "lastOpenFiles": [
-    "assets/未命名-20261218-01.png",
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/未命名.md",
+    "语言学习/德语/学习记录日记-技巧/写作知识/德语邮件 书信称谓全梳理.md",
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/B1 t2 Onlinehandel und leere Innenstädte – mein Kommentar im Forum.md",
+    "语言学习/德语/公共知识语法/格; 限定词.md",
+    "电脑、软件、系统/创业项目/电商/Mac淘宝软件上架计划.md",
+    "assets/未命名-20261218-01.png",
     "assets/未命名-20261218-01.webp",
     "语言学习/德语/学习记录日记-技巧/leseaufgabe/Ein Unternehmen verändert seine Arbeitszeiten.md",
     "思想思维心理哲学/阅读/《认知天性》/DW_EB_认知天性.md",
     "电脑、软件、系统/创业项目/网赚项目想法记录.md",
     "assets/Gemini_Generated_Image_f296d2d24de0ea6d.jpeg",
     "assets/Designer (2).png",
-    "语言学习/德语/公共知识语法/格; 限定词.md",
     "语言学习/德语/公共知识语法/10句型/被动态.md",
     "语言学习/德语/公共知识语法/时态.md",
     "file:E:/AI workpace/Cubase正确发声四步_离线文章/文章.md",
@@ -364,7 +393,6 @@
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/BAKERY_001_counter.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/BAKERY_001_counter_annotated.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/BAKERY_001_annotated.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/_work/BAKERY_001.31932.rendering.png",
     "思想思维心理哲学/日常记录总结/个人架构.md",
     "思想思维心理哲学/学习本身/学习情绪问题.md",
     "电脑、软件、系统/ps-tang.md",
@@ -375,7 +403,6 @@
     "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/MP 关系从句.md",
     "file:E:/AI workpace/认知天性/认知天性.md",
     "语言学习/德语/公共知识语法/从句.md",
-    "电脑、软件、系统/创业项目/电商/未命名.md",
     "电脑、软件、系统/创业项目/电商/生图提示词.md"
   ]
 }
