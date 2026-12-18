@@ -16,6 +16,14 @@ Frau Berger
 
 100
 
+Liebe Maria,
+Das ist kein Problem und ich wünsche dir einer glücklichen Familienfeier.
+In dieser Kurs haben wir das Schreiben und das Lesen zu geübt, deshalb ist die Hauseaufgaben weiter wiederholen ein mal  und erledigt selbst den Rest.
+Wenn du andere Frage hast, freue ich mich über das Antworten.
+Mit freundlichen Grüßen,
+Frau Berger
+
+
 
 > **批改说明**：按你的要求，本次采用**歌德 B1 标准**（Schreiben Teil 3：书面回应一封邮件）评改，评分维度与尺度相应按 B1 要求设定。
 >
