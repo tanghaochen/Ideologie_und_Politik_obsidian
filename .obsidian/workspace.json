@@ -68,7 +68,7 @@
             }
           }
         ],
-        "currentTab": 2
+        "currentTab": 3
       }
     ],
     "direction": "vertical"
@@ -157,7 +157,7 @@
                   "openTabs": [
                     {
                       "tabId": "tab-1796562107618-ehixq8u",
-                      "conversationId": "conv-1797583766575-nyyhmz393"
+                      "conversationId": "conv-1797603152419-5zy2b0r8d"
                     }
                   ],
                   "activeTabId": "tab-1796562107618-ehixq8u",
@@ -259,8 +259,7 @@
               "title": "Quiet Outline"
             }
           }
-        ],
-        "currentTab": 8
+        ]
       },
       {
         "id": "28e75bfc7e894da7",
@@ -345,11 +344,12 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "2fbb59f7e5aaae2a",
+  "active": "bb4a5eca95208790",
   "lastOpenFiles": [
-    "语言学习/德语/学习记录日记-技巧/Lerntagbuch/未命名.md",
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/welche Hausaufgaben.md",
+    "语言学习/德语/学习记录日记-技巧/Lerntagbuch/未命名.md",
     "语言学习/德语/学习记录日记-技巧/写作知识/德语邮件 书信称谓全梳理.md",
+    "语言学习/德语/学习记录日记-技巧/Lerntagbuch/对话练习/对话练习.md",
     "语言学习/德语/公共知识语法/格; 限定词.md",
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/B1 t2 Onlinehandel und leere Innenstädte – mein Kommentar im Forum.md",
     "电脑、软件、系统/创业项目/电商/Mac淘宝软件上架计划.md",
@@ -391,7 +391,6 @@
     "语言学习/德语/单词/生词/26-8.md",
     "语言学习/德语/公共知识语法/介词.md",
     "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/MP 关系从句.md",
-    "file:E:/AI workpace/认知天性/认知天性.md",
-    "语言学习/德语/公共知识语法/从句.md"
+    "file:E:/AI workpace/认知天性/认知天性.md"
   ]
 }

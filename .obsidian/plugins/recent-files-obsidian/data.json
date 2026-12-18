@@ -1,16 +1,20 @@
 {
   "recentFiles": [
     {
-      "basename": "welche Hausaufgaben",
-      "path": "语言学习/德语/学习记录日记-技巧/Lerntagbuch/welche Hausaufgaben.md"
-    },
-    {
       "basename": "未命名",
       "path": "语言学习/德语/学习记录日记-技巧/Lerntagbuch/未命名.md"
     },
     {
+      "basename": "welche Hausaufgaben",
+      "path": "语言学习/德语/学习记录日记-技巧/Lerntagbuch/welche Hausaufgaben.md"
+    },
+    {
       "basename": "德语邮件 书信称谓全梳理",
       "path": "语言学习/德语/学习记录日记-技巧/写作知识/德语邮件 书信称谓全梳理.md"
+    },
+    {
+      "basename": "对话练习",
+      "path": "语言学习/德语/学习记录日记-技巧/Lerntagbuch/对话练习/对话练习.md"
     },
     {
       "basename": "格; 限定词",
@@ -195,10 +199,6 @@
     {
       "basename": "BANK_001_atm_dusk_raw",
       "path": "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/BANK_001_atm_dusk_raw.png"
-    },
-    {
-      "basename": "BAKERY_001_counter_annotated",
-      "path": "语言学习/德语/AI对话数据/场景数据库/场景图片/BAKERY_001_counter_annotated.png"
     }
   ],
   "omittedPaths": [],
