@@ -1,3 +1,6 @@
+### 目的与解决的问题
+
+
 ### 激活学者主动思考
 
 **第一阶段指令（限焦点、仅诊断、不剧透答案）：**
@@ -27,3 +30,7 @@
 |**可治型动词配价/格位卡**|有时她能帮到我。<br><br>  <br><br>Manchmal kann sie `{{c1::mir}}` helfen. `[提示: 动词支配格]`|**mir**（`helfen + Dativ`，警惕汉语“帮我”直接及物负迁移误用 `mich`）|
 |**可治型语序与动词框卡**|总之，小明是我最好的朋友。<br><br>  <br><br>Immerhin `{{c1::ist Xiao Ming}}` mein bester Freund.|**ist Xiao Ming**（`Immerhin` 占第一位，主句强制 V2 倒装，勿仿汉语加逗号）|
 |**非规则地道搭配卡**|莉莉给我们带来了很多快乐。<br><br>  <br><br>Lili `{{c1::bereitet}}` uns viel Freude.|**bereitet**（地道动宾搭配 `jdm. Freude bereiten`，勿按中文直译为 `bringen`）|
+
+### Anki层面
+
+已有agent方案，最后理清

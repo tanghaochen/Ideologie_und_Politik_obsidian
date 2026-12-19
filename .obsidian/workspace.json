@@ -6,6 +6,7 @@
       {
         "id": "727e7df02226a299",
         "type": "tabs",
+        "dimension": 25.26652452025586,
         "children": [
           {
             "id": "be37d95f772ce25f",
@@ -35,6 +36,16 @@
               },
               "icon": "lucide-file",
               "title": "Ai 提示词要点"
+            }
+          },
+          {
+            "id": "354f41d39fa213f7",
+            "type": "leaf",
+            "state": {
+              "type": "empty",
+              "state": {},
+              "icon": "lucide-file",
+              "title": "新标签页"
             }
           },
           {
@@ -68,7 +79,26 @@
             }
           }
         ],
-        "currentTab": 1
+        "currentTab": 2
+      },
+      {
+        "id": "7a8c7f1f488fb9f3",
+        "type": "tabs",
+        "dimension": 74.73347547974414,
+        "children": [
+          {
+            "id": "33a73e05b1cd7626",
+            "type": "leaf",
+            "state": {
+              "type": "excalidraw",
+              "state": {
+                "file": "语言学习/德语/学习记录日记-技巧/德语写作能力提升梳理.md"
+              },
+              "icon": "excalidraw-icon",
+              "title": "德语写作能力提升梳理"
+            }
+          }
+        ]
       }
     ],
     "direction": "vertical"
@@ -260,7 +290,7 @@
             }
           }
         ],
-        "currentTab": 7
+        "currentTab": 8
       },
       {
         "id": "28e75bfc7e894da7",
@@ -312,8 +342,6 @@
   },
   "left-ribbon": {
     "hiddenItems": {
-      "pdf-cards:Inkstone PDF：开启/关闭绘制": false,
-      "pdf-cards:MarginNote Studio：把勾选的卡片送进当前脑图": false,
       "pdf-rect-editor:调整 PDF 选区": false,
       "pdfplus-exporter:Export PDF++ annotations": false,
       "excalidraw-canvas-optimizer:切换 Excalidraw 小地图": false,
@@ -352,47 +380,11 @@
       "periodic-notes:Open today": false
     }
   },
-  "floating": {
-    "id": "c2aa8a1d30b90f91",
-    "type": "floating",
-    "children": [
-      {
-        "id": "8b3bd849efdd9481",
-        "type": "window",
-        "children": [
-          {
-            "id": "7a8c7f1f488fb9f3",
-            "type": "tabs",
-            "children": [
-              {
-                "id": "33a73e05b1cd7626",
-                "type": "leaf",
-                "state": {
-                  "type": "excalidraw",
-                  "state": {
-                    "file": "语言学习/德语/学习记录日记-技巧/德语写作能力提升梳理.md"
-                  },
-                  "icon": "excalidraw-icon",
-                  "title": "德语写作能力提升梳理"
-                }
-              }
-            ]
-          }
-        ],
-        "direction": "vertical",
-        "x": -1655,
-        "y": 373,
-        "width": 1367,
-        "height": 1393,
-        "maximize": true,
-        "zoom": -1
-      }
-    ]
-  },
   "active": "33a73e05b1cd7626",
   "lastOpenFiles": [
-    "语言学习/德语/学习记录日记-技巧/Ai 提示词要点.md",
+    "assets/德语写作能力提升梳理-20261220-01.png",
     "语言学习/德语/学习记录日记-技巧/德语写作能力提升梳理.md",
+    "语言学习/德语/学习记录日记-技巧/Ai 提示词要点.md",
     "语言学习/德语/学习记录日记-技巧/gemini 写作策略.md",
     "语言学习/德语/学习记录日记-技巧/chatgpt 写作批改策略.md",
     "assets/德语写作能力提升梳理-20261219-02.webp",
