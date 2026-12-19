@@ -671,7 +671,7 @@
   "loadPropertySuggestions": false,
   "longPressDesktop": 500,
   "longPressMobile": 500,
-  "markdownImageDeletionPreference": "ask",
+  "markdownImageDeletionPreference": "keep",
   "markdownImageSettings": {
     "defaults": {
       "border": {
