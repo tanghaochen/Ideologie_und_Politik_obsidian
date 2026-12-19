@@ -639,7 +639,7 @@
   "height": "",
   "hoverPreviewWithoutCTRL": false,
   "iframeMatchExcalidrawTheme": true,
-  "imageCacheRetentionDays": 30,
+  "imageCacheRetentionDays": 365,
   "imageElementNotice": true,
   "isLeftHanded": false,
   "keepInSync": false,
@@ -1053,7 +1053,7 @@
   "renderImageInHoverPreviewForMDNotes": false,
   "renderImageInMarkdownReadingMode": false,
   "renderImageInMarkdownToPDF": false,
-  "renderingConcurrency": 3,
+  "renderingConcurrency": 5,
   "scriptEngineSettings": {
     "Downloaded/ExcaliAI": {
       "config": {

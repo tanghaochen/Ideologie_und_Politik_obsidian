@@ -4,59 +4,38 @@
     "type": "split",
     "children": [
       {
-        "id": "4639ebd7d90f7dc3",
-        "type": "tabs",
-        "children": [
-          {
-            "id": "6086e43462b9cb5b",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "语言学习/德语/学习记录日记-技巧/Lerntagbuch/未命名.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "未命名"
-            }
-          },
-          {
-            "id": "437bcb656a6c308a",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "语言学习/德语/公共知识语法/1名词/名词：性的规律, 不背词性，一眼识别词性.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
-              },
-              "icon": "lucide-file",
-              "title": "名词：性的规律, 不背词性，一眼识别词性"
-            }
-          }
-        ],
-        "currentTab": 1
-      },
-      {
         "id": "727e7df02226a299",
         "type": "tabs",
         "children": [
           {
-            "id": "2a5f03c8b0d5635e",
+            "id": "036ffb8c2624ad34",
             "type": "leaf",
             "state": {
               "type": "excalidraw",
               "state": {
-                "file": "assets/pdf/Drawing 2026-12-19 13.27.22.excalidraw.md"
+                "file": "语言学习/德语/公共知识语法/从句.md"
               },
               "icon": "excalidraw-icon",
-              "title": "Drawing 2026-12-19 13.27.22.excalidraw"
+              "title": "从句"
+            }
+          },
+          {
+            "id": "2a355ee6899fdd2b",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "语言学习/德语/公共知识语法/1 德语语序.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "1 德语语序"
             }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -340,10 +319,18 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "2a5f03c8b0d5635e",
+  "active": "2a355ee6899fdd2b",
   "lastOpenFiles": [
-    "assets/pdf/漫步华尔街（原书第13版）.pdf",
+    "assets/1 德语语序-20261219-01.webp",
+    "语言学习/德语/公共知识语法/从句.md",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/_work/GEOGRAPHIE_001.300.rendering.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/_work/GEOGRAPHIE_001_blocks.json",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/_work",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/GEOGRAPHIE_001_annotated.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/_work/GEOGRAPHIE_001.40004.rendering.png",
+    "语言学习/德语/AI对话数据/场景数据库/场景图片/底图/GEOGRAPHIE_001.png",
     "assets/pdf/Drawing 2026-12-19 13.27.22.excalidraw.md",
+    "assets/pdf/漫步华尔街（原书第13版）.pdf",
     "语言学习/德语/公共知识语法/1名词/名词：性的规律, 不背词性，一眼识别词性.md",
     "附件/Ink 标注/assets/pdf/漫步华尔街（原书第13版）.pdf.json",
     "附件/Ink 标注/assets/pdf",
@@ -375,17 +362,10 @@
     "语言学习/德语/AI对话数据/对话概览/2026-12-13_SESSION_003_BAKERY_001.md",
     "语言学习/德语/AI对话数据/00_输出规范.md.bak-20261216-180948",
     "语言学习/德语/AI对话数据/对话概览/2026-12-13_SESSION_003_BAKERY_001.md.bak-20261216-180948",
-    "语言学习/德语/AI对话数据/对话概览/概览模板.md.bak-20261216-180948",
-    "语言学习/德语/AI对话数据/00_输出规范.md.bak-20261216-180455",
     "语言学习/德语/AI对话数据/对话概览/概览模板.md",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/MARKET_001_stall_night.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/MARKET_001_atm_night.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/HOTEL_001_reception.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/BAKERY_001_counter.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/BAKERY_001_counter_annotated.png",
-    "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/BAKERY_001_annotated.png",
     "思想思维心理哲学/日常记录总结/个人架构.md",
-    "思想思维心理哲学/学习本身/学习情绪问题.md",
-    "电脑、软件、系统/ps-tang.md"
+    "思想思维心理哲学/学习本身/学习情绪问题.md"
   ]
 }
