@@ -5738,6 +5738,26 @@ function popupParent(doc) {
   if (doc.body.classList.contains("is-mobile")) return doc.querySelector(".app-container") ?? doc.body;
   return doc.body;
 }
+var stickyTableHeadSupport = /* @__PURE__ */ new WeakMap();
+function supportsStickyTableHead(doc) {
+  const cached = stickyTableHeadSupport.get(doc);
+  if (cached !== void 0) return cached;
+  const win = doc.defaultView;
+  if (!win || !doc.body) return false;
+  const table = doc.createElement("table");
+  table.className = "ggt-sticky-probe";
+  const head = table.createTHead();
+  head.insertRow().insertCell();
+  doc.body.appendChild(table);
+  try {
+    if (win.getComputedStyle(table).position !== "fixed") return false;
+    const supported = win.getComputedStyle(head).position === "sticky";
+    stickyTableHeadSupport.set(doc, supported);
+    return supported;
+  } finally {
+    table.remove();
+  }
+}
 var TableEditor = class _TableEditor {
   constructor(parent, table, host) {
     this.host = host;
@@ -6508,13 +6528,14 @@ var TableEditor = class _TableEditor {
     const update = () => {
       if (this.destroyed) return;
       if (!this.outer) this.findOuter?.();
+      const nativeStickyHeader = supportsStickyTableHead(this.root.ownerDocument);
       const sc = this.scroller;
       this.syncDir();
       const offset = this.leftOffset(sc);
       const canLeft = offset > 1;
       const canRight = offset + sc.clientWidth < sc.scrollWidth - 1;
       const bar = Math.max(0, sc.offsetHeight - sc.clientHeight);
-      const stick = this.measureStick();
+      const stick = this.measureStick(nativeStickyHeader);
       this.placeHBar();
       const early = stick.kind === "js" && stick.shift !== this.headShift;
       if (early) this.applyStick(stick);
@@ -6661,13 +6682,14 @@ var TableEditor = class _TableEditor {
     return k > 0 && Number.isFinite(k) ? k : 1;
   }
   stickHeader() {
-    this.applyStick(this.measureStick());
+    const nativeStickyHeader = supportsStickyTableHead(this.root.ownerDocument);
+    this.applyStick(this.measureStick(nativeStickyHeader));
   }
   /**
    * 表头吸顶要的位置，只读不改（update 里先量完再统一改，免得大表格反复重排）。
    * 还没找到外面的滚动区（刚建好）时什么都不用量：表头不挪
    */
-  measureStick() {
+  measureStick(nativeStickyHeader) {
     const head = this.tableEl.tHead;
     if (!head) return { kind: "none" };
     const outer = this.outer;
@@ -6680,7 +6702,7 @@ var TableEditor = class _TableEditor {
     const stuck = offset > 0;
     const k = this.scale();
     const unscaled = Math.abs(k - 1) < 0.01;
-    if (unscaled && this.canStickNatively(outer)) {
+    if (unscaled && nativeStickyHeader && this.canStickNatively(outer)) {
       const pad2 = parseFloat((outer.ownerDocument.defaultView ?? window).getComputedStyle(outer).paddingTop) || 0;
       return { kind: "native", stuck, pad: pad2 };
     }
@@ -16683,6 +16705,12 @@ function showUpdateNotice(plugin, opts, version, notes) {
 // src/whatsnew-data.ts
 var WHATS_NEW = [
   {
+    "version": "0.61.1",
+    "date": "2026-12-19",
+    "zh": "### \u4FEE\u590D\n- \u4FEE\u590D Android \u65E7\u7248 WebView\uFF08\u5305\u62EC WebView 87\uFF09\u91CC\u8868\u683C\u53EA\u663E\u793A\u8868\u5934\u3001\u8868\u8EAB\u88AB\u906E\u4F4F\u7684\u95EE\u9898\uFF08#39\uFF09\u3002",
+    "en": "### Fixed\n- Table body rows stay visible on older Android WebViews, including WebView 87 (#39)."
+  },
+  {
     "version": "0.61.0",
     "date": "2026-12-17",
     "zh": "### \u65B0\u589E\n- \u770B\u5927\u56FE\u65F6\u80FD\u4E34\u65F6\u65CB\u8F6C\uFF08gogoga-image#16\uFF09\uFF1A\u53F3\u4E0A\u89D2\u5173\u95ED\u6309\u94AE\u5DE6\u8FB9\u591A\u4E86\u65CB\u8F6C\u6309\u94AE\uFF0C\u70B9\u4E00\u4E0B\u987A\u65F6\u9488\u8F6C 90\xB0\uFF0C\u8F6C\u8FC7\u4EE5\u540E\u7167\u6837\u80FD\u7F29\u653E\u3001\u62D6\u52A8\u3002\u53EA\u662F\u770B\u7684\u65F6\u5019\u8F6C\uFF0C\u4E0D\u6539\u56FE\u7247\u6587\u4EF6\uFF1B\u5207\u5230\u522B\u7684\u56FE\u6216\u5173\u6389\u5C31\u6062\u590D\u3002\n\n### \u6539\u8FDB\n- \u72B6\u6001\u5217\uFF1A\u7F16\u8F91\u65F6\u7528\u9F20\u6807\u70B9\u4E0B\u62C9\u91CC\u7684\u9009\u9879\uFF0C\u76F4\u63A5\u4FDD\u5B58\u5E76\u9000\u51FA\u7F16\u8F91\uFF0C\u8FD8\u9009\u7740\u8FD9\u4E00\u683C\uFF0C\u548C\u65E5\u671F\u5217\u70B9\u65E5\u5386\u4E00\u6837\u3002\u952E\u76D8\u9009\u7684\u6B65\u9AA4\u4E0D\u53D8\uFF08Enter \u9009\u4E2D\uFF0C\u518D\u6309 Enter \u5B8C\u6210\uFF09\uFF1B\u591A\u9009\u5217\u70B9\u5B8C\u8FD8\u80FD\u63A5\u7740\u6311\u3002\n- \u9F20\u6807\u79FB\u5230\u4E0B\u62C9\u9009\u9879\u4E0A\u6709\u9AD8\u4EAE\u3002\n- \u624B\u673A\u548C\u5E73\u677F\u4E0A\u770B\u5927\u56FE\uFF08gogoga-image#16\uFF09\uFF1A\u5DE6\u53F3\u5207\u6362\u7684\u7BAD\u5934\u79FB\u5230\u5E95\u90E8\u3001\u300C3 / 7\u300D\u7684\u4E24\u8FB9\uFF0C\u4E0D\u518D\u538B\u5728\u56FE\u7247\u4E0A\uFF1B\u56FE\u7247\u4F1A\u8BA9\u5F00\u5E95\u90E8\u8FD9\u4E00\u6761\u3002\u6B63\u5728\u6253\u5B57\u65F6\u6253\u5F00\u5927\u56FE\uFF0C\u4F1A\u5148\u6536\u8D77\u952E\u76D8\u548C\u7F16\u8F91\u5DE5\u5177\u6761\uFF0C\u514D\u5F97\u76D6\u4F4F\u7BAD\u5934\u3002\n- \u770B\u5927\u56FE\u65F6\uFF0C\u5728\u6309\u94AE\u4E0A\u6309\u4E0B\u3001\u632A\u5230\u6309\u94AE\u5916\u9762\u518D\u677E\u624B\uFF0C\u4E0D\u4F1A\u518D\u628A\u5927\u56FE\u5173\u6389\u3002\n\n### \u4FEE\u590D\n- \u5F00\u7740\u300C\u7F16\u8F91\u683C\u5B50\u65F6\u76F4\u63A5\u663E\u793A\u683C\u5F0F\u300D\u65F6\uFF0C\u72B6\u6001\u5217\u9009\u4E2D\u4E00\u9879\u540E\uFF08\u5FAE\u4FE1\u7FA4\u53CD\u9988\uFF09\u4E0B\u62C9\u5217\u8868\u9A6C\u4E0A\u53C8\u5F39\u51FA\u6765\u3001\u505C\u5728\u7B2C\u4E00\u9879\uFF0C\u518D\u6309 Enter \u5C31\u6362\u6210\u4E86\u7B2C\u4E00\u9879\u3002\u73B0\u5728\u9009\u5B8C\u5217\u8868\u5C31\u5173\u6389\uFF0C\u5B58\u7684\u662F\u9009\u4E2D\u7684\u90A3\u4E00\u9879\u3002\n- \u72B6\u6001\u5217\uFF1A\u683C\u5B50\u91CC\u5DF2\u7ECF\u6709\u503C\u65F6\uFF0C\u8FDB\u7F16\u8F91\u540E\u76F4\u63A5\u6309 Enter \u6216 Tab\uFF0C\u4F1A\u6362\u6210\u4E0B\u62C9\u91CC\u7684\u7B2C\u4E00\u9879\uFF1B\u628A\u4E00\u4E2A\u9009\u9879\u7684\u540D\u5B57\u6253\u5B8C\u6574\u518D\u6309 Enter \u4E5F\u4E00\u6837\u3002\u73B0\u5728\u4E0B\u62C9\u9ED8\u8BA4\u9AD8\u4EAE\u683C\u5B50\u91CC\u73B0\u5728\u7684\u503C\uFF0C\u4E0D\u6311\u522B\u7684\u5C31\u4FDD\u6301\u539F\u6837\u3002",
@@ -16751,12 +16779,6 @@ var WHATS_NEW = [
     "date": "2026-12-14",
     "zh": "### \u65B0\u589E\n- \u62D6\u52A8\u8C03\u6574\u683C\u5B50\u91CC\u56FE\u7247\u7684\u5927\u5C0F\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u9F20\u6807\u79FB\u5230\u56FE\u7247\u4E0A\uFF0C\u6309\u4F4F\u53F3\u4E0B\u89D2\u7684\u5C0F\u65B9\u5757\u5DE6\u53F3\u62D6\uFF1B\u624B\u673A\u3001\u5E73\u677F\u4E0A\u70B9\u4E00\u4E0B\u56FE\u7247\u5C31\u51FA\u73B0\uFF0C\u518D\u70B9\u4E00\u4E0B\u8FDB\u5165\u7F16\u8F91\u3002\u5BBD\u5EA6\u5199\u8FDB\u56FE\u7247\u94FE\u63A5\uFF08`![[\u56FE.png\\|200]]`\uFF09\uFF0C\u4E0D\u88C5\u63D2\u4EF6\u4E5F\u6709\u6548\uFF0C\u2318Z / Ctrl+Z \u4E00\u6B65\u64A4\u56DE\uFF0C\u53CC\u51FB\u5C0F\u65B9\u5757\u6062\u590D\u9ED8\u8BA4\u5927\u5C0F\u3002\u7F51\u7EDC\u56FE\u7247\u4E5F\u53EF\u4EE5\u3002\n\n### \u6539\u8FDB\n- \u56FE\u7247\u94FE\u63A5\u91CC\u5199\u4E86\u5BBD\u5EA6\u7684\uFF08\u6BD4\u5982 `![[\u56FE.png\\|500]]`\uFF09\uFF0C\u683C\u5B50\u91CC\u6309\u5199\u7684\u5BBD\u5EA6\u663E\u793A\uFF0C\u4E0D\u518D\u6700\u5BBD\u53EA\u5230 320 \u50CF\u7D20\uFF1B\u62D6\u8FC7\u5BBD\u5EA6\u7684\u5217\u91CC\uFF0C\u56FE\u7247\u6700\u5BBD\u5230\u683C\u5B50\u8FB9\u3002\n\n### \u4FEE\u590D\n- \u624B\u673A\u3001\u5E73\u677F\u4E0A\u70B9\u683C\u5B50\u91CC\u7684\u56FE\u7247\uFF0C\u521A\u8FDB\u7F16\u8F91\u5C31\u9000\u4E86\u51FA\u6765\u3002",
     "en": "### Added\n- Drag to resize images in cells (Bilibili feedback): hover an image and drag the small square at its bottom-right corner. On phones and tablets, tap the image to show the square, and tap again to edit the cell. The width is saved in the image link (`![[image.png\\|200]]`), so it works without the plugin too. Undo takes one step, and double-clicking the square resets the size. Web images work as well.\n\n### Changed\n- Images with a width in their link (such as `![[image.png\\|500]]`) now show at that width in cells instead of stopping at 320 px. In columns with a set width, images go up to the edge of the cell.\n\n### Fixed\n- On phones and tablets, tapping an image in a cell started editing and dropped out of it right away."
-  },
-  {
-    "version": "0.53.0",
-    "date": "2026-12-13",
-    "zh": "### \u65B0\u589E\n- \u63D2\u5165\u884C\u3001\u5217\u65F6\u53EF\u4EE5\u8F93\u5165\u6570\u5B57\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\uFF1A\u53F3\u952E\u83DC\u5355\u548C\u884C\u5217\u624B\u67C4\u7684\u83DC\u5355\u91CC\uFF0C\u300C\u5728\u4E0A\u65B9 / \u4E0B\u65B9\u63D2\u5165\u884C\u300D\u300C\u5728\u5DE6\u4FA7 / \u53F3\u4FA7\u63D2\u5165\u5217\u300D\u53F3\u8FB9\u591A\u4E86\u4E00\u4E2A\u6570\u5B57\u6846\uFF0C\u5199 10 \u5C31\u4E00\u6B21\u63D2 10 \u884C\u3002\u4E0D\u6539\u6570\u5B57\u76F4\u63A5\u70B9\uFF0C\u548C\u4EE5\u524D\u4E00\u6837\u3002",
-    "en": '### Added\n- Type how many rows or columns to insert (group chat feedback): in the right-click menu and the row and column handle menus, "Insert row above / below" and "Insert column left / right" now have a number box. Type 10 to insert 10 at once. Clicking without changing the number works as before.'
   }
 ];
 

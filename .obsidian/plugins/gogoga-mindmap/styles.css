@@ -66,6 +66,16 @@ body { --gg-mm-styles-loaded: 1; }
   --mm-c-pink: #f8b8da;
   --mm-c-gray: #dcdce2;
 
+  /* 框图的卡片：标题条是主色调淡，正文是白底 / 深底。比例和 src/panel-colors.ts 一致 */
+  --mm-card-base: #ffffff;
+  --mm-card-body: #ffffff;
+  --mm-card-mix: 30%;
+  --mm-card-accent: var(--mm-root-bg);
+  --mm-card-tint: color-mix(in srgb, var(--mm-card-accent) var(--mm-card-mix), var(--mm-card-base));
+  --mm-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+  --mm-card-text-l: 0.4;
+  --mm-card-text-c: 0.2;
+
   /* 彩虹分支 */
   --mm-branch-0: #f76c6c;
   --mm-branch-1: #ffa36b;
@@ -104,6 +114,12 @@ body { --gg-mm-styles-loaded: 1; }
   --mm-c-purple: #5a3e82;
   --mm-c-pink: #7a3860;
   --mm-c-gray: #45454e;
+  --mm-card-base: #1e1e22;
+  --mm-card-body: #26262b;
+  --mm-card-mix: 50%;
+  --mm-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --mm-card-text-l: 0.9;
+  --mm-card-text-c: 0.1;
   --mm-branch-0: #e26262;
   --mm-branch-1: #e8955f;
   --mm-branch-2: #6fb88c;
@@ -272,6 +288,9 @@ body { --gg-mm-styles-loaded: 1; }
 .mm-rel-hint-close .mm-icon { font-size: 13px; }
 .mm-rel-draft-mid { fill: var(--mm-selection); stroke: var(--mm-bg); stroke-width: 1.5; pointer-events: none; }
 .is-connecting .gg-mm-node { cursor: crosshair; }
+/* 连线时指着外框的边、标题（#93）：框亮起来，和节点的悬停一样 */
+.is-connecting .mm-box-title, .gg-mm-root.is-connecting.is-rel-over { cursor: crosshair; }
+.mm-box.is-rel-target { stroke: var(--mm-selection); stroke-opacity: 1; stroke-width: 2; }
 /* 工具栏在顶部时，提示让到它下面 */
 .gg-mm-root.is-connecting[data-toolbar="top"] .mm-rel-hint { top: 64px; }
 @media (pointer: coarse) {
@@ -635,7 +654,9 @@ body { --gg-mm-styles-loaded: 1; }
 /* 画布背景：只列适合当底色的颜色，其他颜色用「自定义…」 */
 .mm-bg-palette .mm-palette-grid { display: none; }
 .mm-bg-palette .mm-palette-swatch.is-current { outline: 2px solid var(--interactive-accent, #7b6cd9); outline-offset: 1px; }
-.mm-tool-settings > div + div:not(:empty) { margin-top: 10px; }
+/* 别写成「div + div」：最右一段是裸标签的相邻兄弟规则会配到画布里每个节点，之后每拆一个节点浏览器都把整张图的样式重算一遍
+   （5000 个节点的框图平移每帧 80 多毫秒都花在这上面）。画布里用到的规则，+、~ 右边都要带类名 */
+.mm-tool-settings-common { margin-top: 10px; }
 .mm-quick-select { flex: none; max-width: 180px; height: 26px; font-size: 12px; }
 .mm-quick-range { display: flex; align-items: center; gap: 6px; flex: none; }
 .mm-quick-range input[type="range"] { width: 96px; margin: 0; }
@@ -804,6 +825,9 @@ body { --gg-mm-styles-loaded: 1; }
 .mm-toggle.is-folded {
   opacity: 1;
 }
+/* 大图上框选时（节点很多才加这个类）：描边、折叠按钮直接出来，不淡入 */
+.gg-mm-node.is-batch-sel,
+.gg-mm-node.is-batch-sel .mm-toggle { transition: none; }
 .gg-mm-node[data-toggle="left"] .mm-toggle {
   left: auto;
   right: 100%;
@@ -862,9 +886,94 @@ body { --gg-mm-styles-loaded: 1; }
 .gg-mm-root .gg-mm-node.is-cell.is-selected,
 .gg-mm-root .gg-mm-node.is-cell.is-editing { z-index: 1; }
 /* 折叠按钮压在格子朝子节点那条边线的正中，没有短线 */
-.gg-mm-node.is-cell .mm-toggle { --mm-toggle-off: -8px; top: 50%; }
-.gg-mm-node.is-cell .mm-toggle::before { display: none; }
-/* 表格里不画概要，概要主题有节点框也藏起来 */
+.gg-mm-node.is-cell:where(:not(.is-note-card)) .mm-toggle { --mm-toggle-off: -8px; top: 50%; }
+.gg-mm-node.is-cell:where(:not(.is-note-card)) .mm-toggle::before { display: none; }
+/* ---------- 框图结构（layout-panels.ts） ----------
+   大框是连线下面的 rect，只有一条浅细线；标题还是节点框，没有自己的底色；
+   卡片借用 is-cell 撑到一列里最宽的那么宽，颜色是 canvas 写的 --mm-card-bg（cardColor）。
+   底色、文字带 !important：要盖过自定义主题和分支着色按层级写的规则，那些颜色是给实心底的节点配的 */
+.mm-panel {
+  fill: none;
+  stroke: var(--mm-panel-color, var(--mm-c-fg));
+  stroke-opacity: 0.18;
+  stroke-width: 1;
+}
+.mm-panel.has-tint { stroke-opacity: 0.6; }
+.mm-panel.is-dragging { opacity: 0.35; }
+.mm-panel.is-drop-target { fill: var(--mm-selection); fill-opacity: 0.06; stroke: var(--mm-selection); stroke-opacity: 1; stroke-width: 2.5; }
+/* 标题文字的左边和框里卡片的左边对齐 */
+.gg-mm-root .gg-mm-node[data-panel="head"] {
+  padding: 4px 8px 4px 2px;
+  border: none !important;
+  font-weight: 600;
+  border-radius: 6px;
+}
+.gg-mm-root .gg-mm-node[data-panel="head"].has-color:not([data-color="none"]) { padding-left: 8px; }
+.gg-mm-root .gg-mm-node[data-panel="head"]:not(.has-color) {
+  background: none !important;
+  color: var(--text-normal, #1f1f1f) !important;
+}
+.gg-mm-root .gg-mm-node[data-panel="head"].has-level-text:not(.has-color) { color: var(--mm-level) !important; }
+.gg-mm-root .gg-mm-node[data-panel="card"] {
+  padding: 6px 12px;
+  border-color: transparent !important;
+  border-radius: 6px;
+  background: var(--mm-card-bg) !important;
+  font-weight: 600;
+}
+.gg-mm-root .gg-mm-node[data-panel="card"]:not(.has-color) { color: var(--mm-c-fg) !important; }
+/* 层级色用在文字上：往主题的文字色靠，淡底上也看得清。能单独改亮度的浏览器保留原来的色相 */
+.gg-mm-root .gg-mm-node[data-panel="card"].has-level-text:not(.has-color) { color: color-mix(in srgb, var(--mm-level) 30%, var(--mm-c-fg)) !important; }
+@supports (color: oklch(from red l c h)) {
+  .gg-mm-root .gg-mm-node[data-panel="card"].has-level-text:not(.has-color) { color: oklch(from var(--mm-level) var(--mm-card-text-l) min(c, var(--mm-card-text-c)) h) !important; }
+}
+.gg-mm-root .gg-mm-node[data-panel].has-table { padding-left: 6px; padding-right: 6px; }
+.gg-mm-root .gg-mm-node.is-cell[data-panel]:not(.has-pdf-border):not(.is-hidden-node) {
+  outline: 1px solid var(--mm-card-bg);
+  outline-offset: -1px;
+}
+.gg-mm-root .gg-mm-node.is-cell[data-panel] { border-radius: 6px; }
+.gg-mm-root .gg-mm-node.is-cell[data-panel].has-panel-note { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+/* 阴影优先级压低：悬停、选中、搜索那一圈照旧盖过它。条件和 export.ts 的 CARD_SHADOW 一致 */
+.gg-mm-node:where([data-panel="card"]:not(.has-panel-note, .is-card-nofill)) { box-shadow: var(--mm-card-shadow); }
+.gg-mm-node[data-panel="head"] .mm-toggle::before { display: none; }
+.gg-mm-root .mm-note-card.is-panel-note {
+  width: var(--mm-cell-w) !important;
+  max-width: none !important;
+  min-height: var(--mm-cell-h);
+  border-color: var(--mm-card-bg);
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+  background: var(--mm-card-body);
+  box-shadow: var(--mm-card-shadow);
+}
+/* 大框自己的备注：和卡片正文一样的底，边线和大框一样淡 */
+.gg-mm-root .mm-note-card.is-frame-note {
+  border-color: color-mix(in srgb, var(--mm-note-color, color-mix(in srgb, var(--mm-c-fg) 45%, transparent)) 45%, transparent);
+  background: var(--mm-card-body);
+}
+.gg-mm-root .mm-note-card:is(.is-panel-note, .is-frame-note) .mm-note-card-fold { background: var(--mm-card-body); }
+/* 不填充的卡片：边线用中性的浅灰，和备注之间留一条线 */
+.gg-mm-root .gg-mm-node.is-cell[data-panel].is-card-nofill:not(.has-pdf-border):not(.is-hidden-node) { outline-color: color-mix(in srgb, var(--mm-line) 40%, transparent); }
+.gg-mm-root .mm-note-card.is-panel-note.is-card-nofill { border-color: color-mix(in srgb, var(--mm-line) 40%, transparent); }
+/* 别的结构里标题和展开的备注连成的卡片（设置「展开的备注」）：样式就是上面框图的卡片，这里只补不同的地方。
+   自定义主题按层级写的圆角、最大宽度优先级更高，会把标题条变窄、和备注之间露出缺口，所以带 !important；
+   只在撑开以后（is-cell）生效，量自然大小时长标题照样按最大宽度换行 */
+.gg-mm-root .gg-mm-node.is-cell.is-note-card {
+  max-width: none !important;
+  border-radius: 6px 6px 0 0 !important;
+}
+/* 中心主题：标题照旧是实心主色、主题自己的边框和圆角，只是下面两个角改直、接上备注 */
+.gg-mm-root .gg-mm-node.is-cell.is-note-card[data-depth="0"]:not([data-panel]) {
+  border: var(--mm-root-border);
+  outline: none;
+  border-radius: var(--mm-root-radius) var(--mm-root-radius) 0 0 !important;
+}
+/* 彩虹主题深色下主主题固定用浅色文字：自己设了颜色的标题条照底色选文字，不然浅底上看不清 */
+.gg-mm-root .gg-mm-node[data-depth][data-panel].is-note-card.has-color:not([data-color="none"]) { color: var(--mm-node-fg); }
+/* 折叠按钮朝下时挂在整张卡片的底边 */
+.gg-mm-root .gg-mm-node.is-note-card[data-toggle="down"] .mm-toggle { top: calc(100% + var(--mm-card-note-h, 0px)); }
+/* 表格、框图里不画概要，概要主题有节点框也藏起来 */
 .gg-mm-node.is-unplaced { display: none; }
 
 /* ---------- 工具栏 ---------- */
@@ -1923,7 +2032,7 @@ body.gg-mm-outline-branch .mm-outline-row .mm-outline-chevron:not(.is-leaf) { co
 .gg-mm-toolbar[data-pos="bottom"],
 .gg-mm-toolbar[data-pos="top"] { max-width: calc(100% - 24px); flex-wrap: wrap; justify-content: flex-end; row-gap: 2px; }
 .gg-mm-toolbar[data-pos="left"],
-.gg-mm-toolbar[data-pos="right"] { max-height: calc(100% - 24px); overflow-y: auto; scrollbar-width: none; }
+.gg-mm-toolbar[data-pos="right"] { max-height: calc(100% - 24px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .gg-mm-toolbar::-webkit-scrollbar { display: none; }
 /* 收起工具栏（#61）：整条藏起来，同一个角落只留一个小把手，点它展开 */
 .gg-mm-toolbar-handle { display: none; padding: 2px; }
@@ -1960,10 +2069,23 @@ body.gg-mm-bar-dragging > .tooltip { display: none; }
   flex-direction: column;
   padding: 5px 4px;
 }
+/* 矮窗口里居中会被状态栏压着（canvas 量出来才加这个类）：底边抬到状态栏上面，放不下的在里面滚动 */
+.gg-mm-toolbar.is-above-status[data-pos="left"],
+.gg-mm-toolbar.is-above-status[data-pos="right"] {
+  top: auto;
+  bottom: var(--mm-side-inset, 12px);
+  transform: none;
+  max-height: calc(100% - 12px - var(--mm-side-inset, 12px));
+}
 .gg-mm-toolbar[data-pos="left"] { left: 12px; right: auto; }
 .gg-mm-toolbar[data-pos="right"] { right: 12px; }
 .gg-mm-toolbar[data-pos="left"] .mm-tool-sep,
 .gg-mm-toolbar[data-pos="right"] .mm-tool-sep { width: 18px; height: 1px; margin: 4px 0; }
+/* 高度不足时先省下间距和留白，图标、按钮点击区保持原大小；仍放不下再滚动 */
+.gg-mm-toolbar[data-compact][data-pos="left"],
+.gg-mm-toolbar[data-compact][data-pos="right"] { gap: 1px; padding-block: 4px; }
+.gg-mm-toolbar[data-compact][data-pos="left"] .mm-tool-sep,
+.gg-mm-toolbar[data-compact][data-pos="right"] .mm-tool-sep { margin-block: 2px; }
 .gg-mm-toolbar[data-pos="left"] .mm-zoom-label,
 .gg-mm-toolbar[data-pos="right"] .mm-zoom-label { min-width: 0; width: 34px; padding: 0; font-size: 11px; }
 /* 工具栏在上方时，搜索栏让到下方 */
@@ -2047,18 +2169,26 @@ body.gg-mm-bar-dragging > .tooltip { display: none; }
   max-width: none !important;
   max-height: none !important;
   margin: 0 !important;
-  transform: translate(var(--iv-x), var(--iv-y));
+  transform: translate(var(--iv-x), var(--iv-y)) rotate(var(--iv-r, 0deg));
   cursor: zoom-in;
 }
+/* 没读到尺寸时旋转：绕中心转，转了 90°、270° 的最大宽高对调 */
+.mm-lightbox:not(.is-ready) img { flex: none; transform: rotate(var(--iv-r, 0deg)); }
+.mm-lightbox.is-turned:not(.is-ready) img { max-width: 92vh !important; max-height: 92vw !important; }
 .mm-lightbox.is-pannable img { cursor: grab; }
 .mm-lightbox.is-dragging, .mm-lightbox.is-dragging img { cursor: grabbing; }
-/* 一组图里切换：两边的箭头、右下角「3 / 7」（image-viewer.ts 的 gallery） */
+/* 一组图里切换：电脑上箭头在左右两边、右下角「3 / 7」（image-viewer.ts 的 gallery） */
 .mm-lightbox > button.mm-lightbox-nav.mm-lightbox-nav { position: absolute; top: 50%; z-index: 1; width: 40px; height: 56px; margin-top: -28px; padding: 0; border: 0; border-radius: 8px; box-shadow: none; background: rgba(0, 0, 0, 0.45); color: #fff; font-size: 32px; line-height: 52px; text-align: center; cursor: pointer; }
 .mm-lightbox > button.mm-lightbox-prev { left: calc(12px + max(var(--safe-area-inset-left, 0px), env(safe-area-inset-left, 0px))); }
 .mm-lightbox > button.mm-lightbox-next { right: calc(12px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px))); }
 .mm-lightbox > button.mm-lightbox-nav.mm-lightbox-nav:hover { background: rgba(0, 0, 0, 0.75); }
 .mm-lightbox > button.mm-lightbox-nav.mm-lightbox-nav:disabled { opacity: 0.25; cursor: default; }
 .mm-lightbox > .mm-lightbox-count { position: absolute; right: 16px; bottom: calc(14px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px))); z-index: 1; padding: 2px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 13px; font-variant-numeric: tabular-nums; pointer-events: none; }
+/* 手机上屏幕窄，箭头放两边会压住图：移到底部「3 / 7」的两边，图片让开这一条（image-viewer.ts 的 foot）。平板、手机都算 */
+.is-mobile .mm-lightbox > button.mm-lightbox-nav.mm-lightbox-nav { top: auto; bottom: calc(12px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px))); width: 44px; height: 44px; margin-top: 0; line-height: 40px; }
+.is-mobile .mm-lightbox > button.mm-lightbox-prev { left: auto; right: calc(50% + 60px); }
+.is-mobile .mm-lightbox > button.mm-lightbox-next { left: calc(50% + 60px); right: auto; }
+.is-mobile .mm-lightbox > .mm-lightbox-count { right: auto; left: 50%; bottom: calc(34px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px))); transform: translate(-50%, 50%); white-space: nowrap; }
 /* Obsidian（尤其手机上）、主题给所有按钮设了底色、字号，多写一遍类名压过去 */
 .mm-lightbox > button.mm-lightbox-close.mm-lightbox-close {
   position: absolute;
@@ -2080,6 +2210,10 @@ body.gg-mm-bar-dragging > .tooltip { display: none; }
 }
 .mm-lightbox > button.mm-lightbox-close.mm-lightbox-close:hover { background: rgba(0, 0, 0, 0.8); }
 .is-mobile .mm-lightbox > button.mm-lightbox-close.mm-lightbox-close { width: 44px; height: 44px; line-height: 44px; }
+/* 旋转按钮：关闭按钮左边 */
+.mm-lightbox > button.mm-lightbox-rotate.mm-lightbox-rotate { position: absolute; top: calc(12px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px))); right: calc(56px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px))); z-index: 1; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; box-shadow: none; background: rgba(0, 0, 0, 0.55); color: #fff; cursor: pointer; }
+.mm-lightbox > button.mm-lightbox-rotate.mm-lightbox-rotate:hover { background: rgba(0, 0, 0, 0.8); }
+.is-mobile .mm-lightbox > button.mm-lightbox-rotate.mm-lightbox-rotate { right: calc(64px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px))); width: 44px; height: 44px; }
 
 .mm-img-handle {
   position: absolute;
@@ -2205,6 +2339,7 @@ body.gg-mm-bar-dragging > .tooltip { display: none; }
 
 /* ---------- 彩虹：中心主题无底色，主主题用分支色 ---------- */
 .gg-mm-root[data-theme="rainbow"] {
+  --mm-card-accent: var(--mm-branch-4);
   --mm-root-bg: transparent;
   --mm-root-fg: var(--text-normal, #1f1f1f);
   --mm-root-size: 28px;
@@ -2218,6 +2353,7 @@ body.gg-mm-bar-dragging > .tooltip { display: none; }
 
 /* ---------- 商务：深蓝中心，实心蓝主主题，直角折线 ---------- */
 .gg-mm-root[data-theme="business"] {
+  --mm-card-accent: var(--mm-main-bg);
   --mm-line: #64748b;
   --mm-root-bg: #1e3a5f;
   --mm-root-fg: #ffffff;
@@ -2274,6 +2410,7 @@ body.gg-mm-bar-dragging > .tooltip { display: none; }
 
 /* ---------- 极简：黑白描边，发丝线 ---------- */
 .gg-mm-root[data-theme="mono"] {
+  --mm-card-accent: #71717a;
   --mm-line: #a1a1aa;
   --mm-root-bg: #18181b;
   --mm-root-fg: #fafafa;
@@ -2340,6 +2477,7 @@ body.gg-mm-bar-dragging > .tooltip { display: none; }
 
 /* ---------- 线条：除中心主题外都是纯文字，统一细度的圆角折线 ---------- */
 .gg-mm-root[data-theme="line"] {
+  --mm-card-accent: #52525b;
   --mm-line: #52525b;
   --mm-root-bg: #e4e4e7;
   --mm-root-fg: #18181b;
@@ -2366,6 +2504,7 @@ body.gg-mm-bar-dragging > .tooltip { display: none; }
   --mm-toggle-border: #a1a1aa;
 }
 .theme-dark .gg-mm-root[data-theme="line"] {
+  --mm-card-accent: #73737d;
   --mm-line: #d4d4d8;
   --mm-root-bg: #52525b;
   --mm-root-fg: #fafafa;
@@ -3497,6 +3636,8 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 /* 原生吸顶（不用横向滚动的表格）：表头 position: sticky，贴着外面滚动区的顶端；横向滚动的容器换成不滚动，免得表头贴到它上面 */
 .ggt.is-native-stick .ggt-scroll { overflow: visible; }
 .ggt.is-native-stick .ggt-table thead { position: sticky; top: var(--ggt-sticky-top, 0px); z-index: 3; }
+.ggt-sticky-probe { position: fixed; top: 0; left: 0; visibility: hidden; pointer-events: none; }
+.ggt-sticky-probe > thead { position: sticky; top: 0; }
 .ggt.is-stuck thead .ggt-cell { background-color: var(--background-primary); background-image: linear-gradient(var(--ggt-head-bg), var(--ggt-head-bg)); box-shadow: 0 1px 0 var(--ggt-line); }
 
 /* 横向能滚时，被截断的那一边淡出，提示还有内容（遮罩直接作用在滚动区的可见边缘上，不会和截断的位置错开） */
@@ -3602,6 +3743,8 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .ggt-suggest { position: fixed; z-index: var(--layer-menu, 65); min-width: 200px; max-width: 360px; max-height: 280px; overflow-y: auto; padding: 4px; border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m, 8px); background: linear-gradient(var(--menu-background, var(--background-primary, #fff)), var(--menu-background, var(--background-primary, #fff))), var(--background-primary, #fff); backdrop-filter: var(--menu-backdrop-filter, none); box-shadow: var(--shadow-l, 0 8px 24px rgba(0, 0, 0, 0.16)); font-size: var(--font-ui-small, 13px); }
 .ggt-suggest-item { padding: 5px 8px; border-radius: 5px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ggt-suggest-item.is-active { background: var(--background-modifier-hover); }
+/* 鼠标指着、但 Enter 不会选它的一项（多选列）：只描边，和选中项分得开 */
+.ggt-suggest-item.is-hover { box-shadow: inset 0 0 0 1px var(--background-modifier-border-hover, var(--background-modifier-border)); }
 .ggt-suggest-item[data-level]::after { content: attr(data-level); margin-inline-start: 8px; color: var(--text-faint); font-size: var(--font-ui-smaller, 12px); }
 
 /* 插入表格：悬停网格选行列数 */
@@ -3922,18 +4065,26 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
   max-width: none !important;
   max-height: none !important;
   margin: 0 !important;
-  transform: translate(var(--iv-x), var(--iv-y));
+  transform: translate(var(--iv-x), var(--iv-y)) rotate(var(--iv-r, 0deg));
   cursor: zoom-in;
 }
+/* 没读到尺寸时旋转：绕中心转，转了 90°、270° 的最大宽高对调 */
+.ggt-lightbox:not(.is-ready) img { flex: none; transform: rotate(var(--iv-r, 0deg)); }
+.ggt-lightbox.is-turned:not(.is-ready) img { max-width: 92vh !important; max-height: 92vw !important; }
 .ggt-lightbox.is-pannable img { cursor: grab; }
 .ggt-lightbox.is-dragging, .ggt-lightbox.is-dragging img { cursor: grabbing; }
-/* 一组图里切换：两边的箭头、右下角「3 / 7」（image-viewer.ts 的 gallery） */
+/* 一组图里切换：电脑上箭头在左右两边、右下角「3 / 7」（image-viewer.ts 的 gallery） */
 .ggt-lightbox > button.ggt-lightbox-nav.ggt-lightbox-nav { position: absolute; top: 50%; z-index: 1; width: 40px; height: 56px; margin-top: -28px; padding: 0; border: 0; border-radius: 8px; box-shadow: none; background: rgba(0, 0, 0, 0.45); color: #fff; font-size: 32px; line-height: 52px; text-align: center; cursor: pointer; }
 .ggt-lightbox > button.ggt-lightbox-prev { left: calc(12px + max(var(--safe-area-inset-left, 0px), env(safe-area-inset-left, 0px))); }
 .ggt-lightbox > button.ggt-lightbox-next { right: calc(12px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px))); }
 .ggt-lightbox > button.ggt-lightbox-nav.ggt-lightbox-nav:hover { background: rgba(0, 0, 0, 0.75); }
 .ggt-lightbox > button.ggt-lightbox-nav.ggt-lightbox-nav:disabled { opacity: 0.25; cursor: default; }
 .ggt-lightbox > .ggt-lightbox-count { position: absolute; right: 16px; bottom: calc(14px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px))); z-index: 1; padding: 2px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 13px; font-variant-numeric: tabular-nums; pointer-events: none; }
+/* 手机上屏幕窄，箭头放两边会压住图：移到底部「3 / 7」的两边，图片让开这一条（image-viewer.ts 的 foot）。平板、手机都算 */
+.is-mobile .ggt-lightbox > button.ggt-lightbox-nav.ggt-lightbox-nav { top: auto; bottom: calc(12px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px))); width: 44px; height: 44px; margin-top: 0; line-height: 40px; }
+.is-mobile .ggt-lightbox > button.ggt-lightbox-prev { left: auto; right: calc(50% + 60px); }
+.is-mobile .ggt-lightbox > button.ggt-lightbox-next { left: calc(50% + 60px); right: auto; }
+.is-mobile .ggt-lightbox > .ggt-lightbox-count { right: auto; left: 50%; bottom: calc(34px + max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px))); transform: translate(-50%, 50%); white-space: nowrap; }
 /* Obsidian（尤其手机上）、主题给所有按钮设了底色、字号，多写一遍类名压过去 */
 .ggt-lightbox > button.ggt-lightbox-close.ggt-lightbox-close {
   position: absolute;
@@ -3955,6 +4106,10 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 }
 .ggt-lightbox > button.ggt-lightbox-close.ggt-lightbox-close:hover { background: rgba(0, 0, 0, 0.8); }
 .is-mobile .ggt-lightbox > button.ggt-lightbox-close.ggt-lightbox-close { width: 44px; height: 44px; line-height: 44px; }
+/* 旋转按钮：关闭按钮左边 */
+.ggt-lightbox > button.ggt-lightbox-rotate.ggt-lightbox-rotate { position: absolute; top: calc(12px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px))); right: calc(56px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px))); z-index: 1; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; box-shadow: none; background: rgba(0, 0, 0, 0.55); color: #fff; cursor: pointer; }
+.ggt-lightbox > button.ggt-lightbox-rotate.ggt-lightbox-rotate:hover { background: rgba(0, 0, 0, 0.8); }
+.is-mobile .ggt-lightbox > button.ggt-lightbox-rotate.ggt-lightbox-rotate { right: calc(64px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px))); width: 44px; height: 44px; }
 .ggt-content img { cursor: zoom-in; }
 /* 图片右下角改大小的手柄：鼠标移到图片上、手指点一下图片才出现 */
 .ggt-img-handle { position: absolute; z-index: 4; display: none; box-sizing: border-box; width: 12px; height: 12px; margin: -14px 0 0 -14px; border: 2px solid var(--ggt-sel); border-radius: 3px; background: var(--background-primary); cursor: nwse-resize; touch-action: none; }
@@ -4254,6 +4409,12 @@ body.is-mobile .ggt-menu { z-index: 2147483000; backdrop-filter: none; -webkit-b
 .markdown-source-view.mod-cm6 .cm-line.ggt-cap-note[style*="--ggt-cap-l"],
 .markdown-rendered .ggt-cap-title[style*="--ggt-cap-l"],
 .markdown-rendered .ggt-cap-note[style*="--ggt-cap-l"] { padding-inline-start: var(--ggt-cap-l) !important; padding-inline-end: var(--ggt-cap-r) !important; }
+/* 多行表注第一行以「注:」开头：第二行起（连同第一行折下来的）从「注:」后面开始（宽度由 cap-align.ts 量好写进 --ggt-cap-hang）。
+   实时预览每行一个 .cm-line：每行左边多空出这么宽，第一行再用负的首行缩进把「注:」拉回来（和 Obsidian 列表行一个做法）；
+   阅读视图整段一个 <p>、行间是 <br>：首行缩进只管第一排 */
+.markdown-source-view.mod-cm6 .cm-line.ggt-cap-note[style*="--ggt-cap-hang"] { padding-inline-start: calc(var(--ggt-cap-l, var(--ggt-cap-base, 0px)) + var(--ggt-cap-hang)) !important; }
+.markdown-source-view.mod-cm6 .cm-line.ggt-cap-note.ggt-cap-hang-first[style*="--ggt-cap-hang"] { text-indent: calc(-1 * var(--ggt-cap-hang)); }
+.markdown-rendered .ggt-cap-note[style*="--ggt-cap-hang"] > p { padding-inline-start: var(--ggt-cap-hang); text-indent: calc(-1 * var(--ggt-cap-hang)); }
 
 /* ---------- 卡片视图（#33）：每行一张卡片，只读。表格那些手柄、加号、选区都藏起来；一行几张按宽度自动排，最小宽度是注释里的 cw ---------- */
 .ggt .ggt-cards { display: none; }
@@ -4567,9 +4728,11 @@ body.gg-mm-zen-app.is-hidden-frameless:not(.is-fullscreen) .workspace-tabs.mod-t
 /* 讲到的节点、上级、子节点正常显示，其余淡掉；全图时（is-present-all）全部正常 */
 .gg-mm-root.is-presenting .gg-mm-node,
 .gg-mm-root.is-presenting .mm-edge,
+.gg-mm-root.is-presenting .mm-panel,
 .gg-mm-root.is-presenting .mm-callout,
 .gg-mm-root.is-presenting .mm-note-card { transition: opacity 0.3s ease; }
 .gg-mm-root.is-presenting:not(.is-present-all) .gg-mm-node:not(.is-present-on),
+.gg-mm-root.is-presenting:not(.is-present-all) .mm-panel:not(.is-present-on),
 .gg-mm-root.is-presenting:not(.is-present-all) .mm-callout:not(.is-present-on),
 .gg-mm-root.is-presenting:not(.is-present-all) .mm-note-card:not(.is-present-on) { opacity: 0.14; }
 .gg-mm-root.is-presenting:not(.is-present-all) .mm-edge:not(.is-present-on) { opacity: 0.1; }

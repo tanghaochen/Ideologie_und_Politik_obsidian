@@ -483,7 +483,6 @@ var _CanvasHelper = class _CanvasHelper {
       const styleMenuDropdownGroupElement = styleMenuDropdownScrollElement.createDiv();
       styleMenuDropdownGroupElement.classList.add("menu-group");
       const popupMenuElementRect = popupMenuElement.getBoundingClientRect();
-      styleMenuDropdownElement.setCssStyles({ position: "absolute", maxHeight: "initial" });
       styleMenuDropdownElement.setCssStyles({ top: `${popupMenuElementRect.height}px` });
       const canvasWrapperCenterX = canvas.wrapperEl.getBoundingClientRect().left + canvas.wrapperEl.getBoundingClientRect().width / 2;
       const leftPosition = styleMenuButtonElement.getBoundingClientRect().left - popupMenuElementRect.left;
@@ -526,7 +525,6 @@ var _CanvasHelper = class _CanvasHelper {
           styleMenuDropdownSubmenuScrollElement.classList.add("menu-scroll");
           const styleMenuDropdownSubmenuGroupElement = styleMenuDropdownSubmenuScrollElement.createDiv();
           styleMenuDropdownSubmenuGroupElement.classList.add("menu-group");
-          styleMenuDropdownSubmenuElement.setCssStyles({ position: "absolute", maxHeight: "initial" });
           const topOffset = parseFloat(window.getComputedStyle(styleMenuDropdownElement).getPropertyValue("padding-top")) + (styleMenuDropdownElement.offsetHeight - styleMenuDropdownElement.clientHeight) / 2;
           styleMenuDropdownSubmenuElement.setCssStyles({ top: `${stylableAttributeElement.getBoundingClientRect().top - topOffset - popupMenuElement.getBoundingClientRect().top}px` });
           const leftPosition2 = styleMenuDropdownElement.getBoundingClientRect().right - popupMenuElement.getBoundingClientRect().left;
@@ -5740,6 +5738,7 @@ var CommandsCanvasExtension = class extends CanvasExtension {
 };
 
 // src/canvas-extensions/auto-resize-node-canvas-extension.ts
+var MEASURE_NATURAL_HEIGHT_CLASS = "advanced-canvas-measure-natural-height";
 var AutoResizeNodeCanvasExtension = class extends CanvasExtension {
   isEnabled() {
     return "autoResizeNodeFeatureEnabled";
@@ -5811,9 +5810,9 @@ var AutoResizeNodeCanvasExtension = class extends CanvasExtension {
     }
     const renderedMarkdownContainer = node.nodeEl.querySelector(".markdown-preview-view.markdown-rendered");
     if (!renderedMarkdownContainer) return;
-    renderedMarkdownContainer.setCssStyles({ height: "min-content" });
+    renderedMarkdownContainer.classList.add(MEASURE_NATURAL_HEIGHT_CLASS);
     const newHeight = renderedMarkdownContainer.clientHeight;
-    renderedMarkdownContainer.setCssStyles({ height: "" });
+    renderedMarkdownContainer.classList.remove(MEASURE_NATURAL_HEIGHT_CLASS);
     this.setNodeHeight(node, newHeight);
   }
   async onNodeTextContentChanged(_canvas, node, dom) {
@@ -5821,9 +5820,9 @@ var AutoResizeNodeCanvasExtension = class extends CanvasExtension {
     if (!this.canBeResized(node)) return;
     const cmScroller = dom.querySelector(".cm-scroller");
     if (!cmScroller) return;
-    cmScroller.setCssStyles({ height: "min-content" });
+    cmScroller.classList.add(MEASURE_NATURAL_HEIGHT_CLASS);
     const newHeight = cmScroller.scrollHeight;
-    cmScroller.setCssStyles({ height: "" });
+    cmScroller.classList.remove(MEASURE_NATURAL_HEIGHT_CLASS);
     this.setNodeHeight(node, newHeight);
   }
   setNodeHeight(node, height) {

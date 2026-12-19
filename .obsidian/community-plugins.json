@@ -76,5 +76,6 @@
   "verb-audio-timestamps",
   "pdf-plus",
   "pdfplus-exporter",
-  "pdf-rect-editor"
+  "pdf-rect-editor",
+  "table-exporter"
 ]

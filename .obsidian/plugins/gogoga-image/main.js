@@ -958,7 +958,7 @@ var require_deflate = __commonJS({
     }
     function longest_match(s, cur_match) {
       var chain_length = s.max_chain_length;
-      var scan = s.strstart;
+      var scan2 = s.strstart;
       var match;
       var len;
       var best_len = s.prev_length;
@@ -968,8 +968,8 @@ var require_deflate = __commonJS({
       var wmask = s.w_mask;
       var prev = s.prev;
       var strend = s.strstart + MAX_MATCH;
-      var scan_end1 = _win[scan + best_len - 1];
-      var scan_end = _win[scan + best_len];
+      var scan_end1 = _win[scan2 + best_len - 1];
+      var scan_end = _win[scan2 + best_len];
       if (s.prev_length >= s.good_match) {
         chain_length >>= 2;
       }
@@ -978,23 +978,23 @@ var require_deflate = __commonJS({
       }
       do {
         match = cur_match;
-        if (_win[match + best_len] !== scan_end || _win[match + best_len - 1] !== scan_end1 || _win[match] !== _win[scan] || _win[++match] !== _win[scan + 1]) {
+        if (_win[match + best_len] !== scan_end || _win[match + best_len - 1] !== scan_end1 || _win[match] !== _win[scan2] || _win[++match] !== _win[scan2 + 1]) {
           continue;
         }
-        scan += 2;
+        scan2 += 2;
         match++;
         do {
-        } while (_win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && _win[++scan] === _win[++match] && scan < strend);
-        len = MAX_MATCH - (strend - scan);
-        scan = strend - MAX_MATCH;
+        } while (_win[++scan2] === _win[++match] && _win[++scan2] === _win[++match] && _win[++scan2] === _win[++match] && _win[++scan2] === _win[++match] && _win[++scan2] === _win[++match] && _win[++scan2] === _win[++match] && _win[++scan2] === _win[++match] && _win[++scan2] === _win[++match] && scan2 < strend);
+        len = MAX_MATCH - (strend - scan2);
+        scan2 = strend - MAX_MATCH;
         if (len > best_len) {
           s.match_start = cur_match;
           best_len = len;
           if (len >= nice_match) {
             break;
           }
-          scan_end1 = _win[scan + best_len - 1];
-          scan_end = _win[scan + best_len];
+          scan_end1 = _win[scan2 + best_len - 1];
+          scan_end = _win[scan2 + best_len];
         }
       } while ((cur_match = prev[cur_match & wmask]) > limit && --chain_length !== 0);
       if (best_len <= s.lookahead) {
@@ -1254,7 +1254,7 @@ var require_deflate = __commonJS({
     function deflate_rle(s, flush) {
       var bflush;
       var prev;
-      var scan, strend;
+      var scan2, strend;
       var _win = s.window;
       for (; ; ) {
         if (s.lookahead <= MAX_MATCH) {
@@ -1268,13 +1268,13 @@ var require_deflate = __commonJS({
         }
         s.match_length = 0;
         if (s.lookahead >= MIN_MATCH && s.strstart > 0) {
-          scan = s.strstart - 1;
-          prev = _win[scan];
-          if (prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan]) {
+          scan2 = s.strstart - 1;
+          prev = _win[scan2];
+          if (prev === _win[++scan2] && prev === _win[++scan2] && prev === _win[++scan2]) {
             strend = s.strstart + MAX_MATCH;
             do {
-            } while (prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && prev === _win[++scan] && scan < strend);
-            s.match_length = MAX_MATCH - (strend - scan);
+            } while (prev === _win[++scan2] && prev === _win[++scan2] && prev === _win[++scan2] && prev === _win[++scan2] && prev === _win[++scan2] && prev === _win[++scan2] && prev === _win[++scan2] && prev === _win[++scan2] && scan2 < strend);
+            s.match_length = MAX_MATCH - (strend - scan2);
             if (s.match_length > s.lookahead) {
               s.match_length = s.lookahead;
             }
@@ -2604,7 +2604,7 @@ var require_inftrees = __commonJS({
       var used = 0;
       var huff = 0;
       var incr;
-      var fill;
+      var fill2;
       var low;
       var mask;
       var next2;
@@ -2704,12 +2704,12 @@ var require_inftrees = __commonJS({
           here_val = 0;
         }
         incr = 1 << len - drop;
-        fill = 1 << curr;
-        min = fill;
+        fill2 = 1 << curr;
+        min = fill2;
         do {
-          fill -= incr;
-          table2[next2 + (huff >> drop) + fill] = here_bits << 24 | here_op << 16 | here_val | 0;
-        } while (fill !== 0);
+          fill2 -= incr;
+          table2[next2 + (huff >> drop) + fill2] = here_bits << 24 | here_op << 16 | here_val | 0;
+        } while (fill2 !== 0);
         incr = 1 << len - 1;
         while (huff & incr) {
           incr >>= 1;
@@ -6613,6 +6613,18 @@ function showUpdateNotice(plugin, opts, version, notes) {
 // src/whatsnew-data.ts
 var WHATS_NEW = [
   {
+    "version": "0.33.1",
+    "date": "2026-12-19",
+    "zh": "### \u6539\u8FDB\n- \u8C03\u5927\u4E86\u56FE\u7247\u6807\u6CE8\u7684\u6587\u5B57\u5B57\u53F7\u4E0A\u9650\u3002\u4ECD\u6709\u4E09\u6863\u53EF\u9009\uFF0C\u5C0F\u56FE\u7684\u6700\u5927\u6863\u4ECE 28 \u50CF\u7D20\u589E\u5230 40 \u50CF\u7D20\uFF0C\u7EA6\u589E\u5927 43%\u3002",
+    "en": "### Improved\n- Text annotations now have a larger maximum font size. On small images, the largest of the three sizes is about 43% larger, going from 28 px to 40 px."
+  },
+  {
+    "version": "0.33.0",
+    "date": "2026-12-18",
+    "zh": "### \u65B0\u589E\n- \u9898\u6CE8\u6A21\u677F\uFF08#17\uFF09\uFF1A\u8BBE\u7F6E\u91CC\u586B\u4E0A\u300C\u9898\u6CE8\u6A21\u677F\u300D\uFF0C\u7C98\u8D34\u3001\u62D6\u5165\u56FE\u7247\u65F6\u81EA\u52A8\u5199\u4E0A\u9898\u6CE8\uFF0C\u6BD4\u5982 `{\u65E5\u671F:YYYY-MM-DD HH:mm} {\u8F93\u5165}`\u3002\u53D8\u91CF\u548C\u6587\u4EF6\u540D\u6A21\u677F\u4E00\u6837\uFF0C\u5192\u53F7\u3001\u659C\u6760\u539F\u6837\u4FDD\u7559\uFF1B`{\u5E8F\u53F7}` \u548C\u6587\u4EF6\u540D\u91CC\u7684\u4E00\u81F4\uFF0C\u6587\u4EF6\u540D\u6CA1\u6709 `{\u5E8F\u53F7}` \u65F6\u662F\u8FD9\u6B21\u7C98\u8D34\u7684\u7B2C\u51E0\u5F20\uFF1B\u4E24\u4E2A\u6A21\u677F\u90FD\u6709 `{\u8F93\u5165}` \u65F6\u53EA\u5F39\u4E00\u6B21\u6846\u3002\u51E0\u5F20\u5E76\u6392\u65F6\u6BCF\u5F20\u5404\u5199\u5404\u7684\uFF1B\u8DDF\u5728\u5217\u8868\u7B26\u53F7\u300C- \u300D\u540E\u9762\u7684\u56FE\u7247\u3001\u8868\u683C\u91CC\u7684\u56FE\u7247\u4E0D\u5199\u9898\u6CE8\uFF1B\u300C\u628A\u66FF\u4EE3\u6587\u5B57\u5F53\u9898\u6CE8\u300D\u5F00\u7740\u65F6\uFF0C\u5355\u5F20\u56FE\u7684\u9898\u6CE8\u5199\u8FDB\u66FF\u4EE3\u6587\u5B57\u3002\u9ED8\u8BA4\u7559\u7A7A\uFF0C\u4E0D\u5199\u9898\u6CE8\u3002\n\n### \u6539\u8FDB\n- \u56FE\u7247\u5E93\u8BB0\u4F4F\u4E0A\u6B21\u7684\u7B5B\u9009\u6761\u4EF6\uFF08#19\uFF09\uFF1A\u56FE\u7247 / \u5176\u4ED6\u9644\u4EF6\u3001\u6587\u4EF6\u5939\u3001\u6392\u5E8F\u3001\u5206\u7EC4\uFF0C\u5173\u6389\u518D\u5F00\u3001\u91CD\u542F Obsidian \u90FD\u7167\u65E7\u3002\u300C\u6E05\u7406\u672A\u5F15\u7528\u7684\u56FE\u7247\u300D\u7167\u6837\u7B5B\u672A\u5F15\u7528\uFF0C\u7C7B\u578B\u548C\u6587\u4EF6\u5939\u6CBF\u7528\u8BB0\u4F4F\u7684\u3002\u641C\u7D22\u6587\u5B57\u3001\u300C\u672C\u7BC7\u7B14\u8BB0\u300D\u8303\u56F4\u3001\u5168\u90E8 / \u672A\u5F15\u7528 / \u5DF2\u5F15\u7528\u4E0D\u8BB0\uFF1B\u8BB0\u4F4F\u7684\u6587\u4EF6\u5939\u6CA1\u4E86\u5C31\u56DE\u5230\u5168\u90E8\u6587\u4EF6\u5939\u3002\n- \u8C03\u6574\u539F\u56FE\u5C3A\u5BF8\u65F6\uFF0C\u5982\u679C\u7F29\u5230\u6BD4\u7B14\u8BB0\u91CC\u5199\u7684\u663E\u793A\u5BBD\u5EA6\u8FD8\u5C0F\uFF0C\u4F1A\u53BB\u6389\u94FE\u63A5\u91CC\u7684\u5BBD\u5EA6\uFF0C\u6309\u65B0\u5C3A\u5BF8\u663E\u793A\uFF0C\u4E0D\u518D\u88AB\u653E\u5927\u53D1\u7CCA\uFF08#18\uFF09\u3002\n\n### \u4FEE\u590D\n- \u8F6C\u683C\u5F0F\u65F6\u56FE\u7247\u5076\u5C14\u8BFB\u4E0D\u51FA\u6765\u3001\u6216\u8005\u8F6C\u6362\u51FA\u9519\uFF1A\u4EE5\u524D\u7C98\u8D34\u3001\u62D6\u5165\u7684\u56FE\u4F1A\u76F4\u63A5\u5B58\u4E0D\u4E0B\u6765\uFF0C\u300C\u63D2\u5165\u9644\u4EF6\u300D\u7684\u56FE\u4F1A\u6084\u6084\u7559\u6210\u539F\u6765\u7684\u683C\u5F0F\u3002\u73B0\u5728\u90FD\u4F1A\u5B58\u4E0B\u539F\u56FE\uFF0C\u5E76\u63D0\u793A\u300C\u6CA1\u8F6C\u6210\u683C\u5F0F\uFF08\u8BFB\u53D6\u6216\u8F6C\u6362\u65F6\u51FA\u9519\uFF09\uFF0C\u7559\u4E86\u539F\u56FE\u300D\uFF1B\u5173\u6389\u300C\u538B\u7F29\u540E\u63D0\u793A\u7701\u4E86\u591A\u5C11\u300D\u4E5F\u7167\u6837\u63D0\u793A\u3002\n- \u5728\u5F15\u7528\u3001callout \u91CC\u7C98\u8D34\u3001\u62D6\u5165\u56FE\u7247\uFF0C\u6216\u8005\u7528\u300C\u4ECE\u56FE\u7247\u5E93\u63D2\u5165\u56FE\u7247\u300D\u65F6\uFF0C\u56FE\u7247\u4E0D\u518D\u6389\u5230\u5F15\u7528\u5916\u9762\uFF1A\u65B0\u52A0\u7684\u6BCF\u4E00\u884C\u90FD\u5E26\u4E0A\u548C\u5F53\u524D\u884C\u4E00\u6837\u7684\u300C> \u300D\uFF0C\u4E24\u5C42\u5F15\u7528\u3001\u5F15\u7528\u91CC\u7684\u5217\u8868\u4E5F\u4E00\u6837\u3002\u5149\u6807\u5728\u53EA\u6709\u300C> \u300D\u7684\u7A7A\u884C\u4E0A\u65F6\uFF0C\u56FE\u7247\u76F4\u63A5\u653E\u5728\u8FD9\u4E00\u884C\uFF1B\u5728 callout \u6807\u9898\u4E0A\u65F6\uFF0C\u6807\u9898\u7559\u7740\u4E0D\u52A8\uFF0C\u56FE\u7247\u653E\u5230\u4E0B\u4E00\u884C\u3002\n- \u5F15\u7528\u91CC\u3001\u5217\u8868\u91CC\u7684\u4EE3\u7801\u5757\u4E2D\u7C98\u8D34\u56FE\u7247\uFF0C\u4EE3\u7801\u5757\u4E0D\u518D\u4ECE\u90A3\u91CC\u65AD\u5F00\u3002",
+    "en": '### Added\n- Caption template (#17): fill in **Caption template** in settings and pasted or dropped images get a caption automatically, e.g. `{date:YYYY-MM-DD HH:mm} {prompt}`. It takes the same variables as the file name template, and colons and slashes stay as they are. `{seq}` is the number in the file name, or the image\'s position in this paste if the file name has no `{seq}`. With `{prompt}` in both templates you\'re asked once. Images side by side each get their own caption; images right after a list marker (`- `) and images in tables get none. With **Use alt text as caption** on, a single image\'s caption goes into its alt text. Empty by default: no caption.\n\n### Improved\n- The image library remembers your last choices (#19): images / other attachments, folder, sort and grouping are restored when you open it again, also after restarting Obsidian. "Clean up unused images" still shows unused files, now within the remembered type and folder. The search text, the "This note" scope and All / Unused / Used aren\'t remembered; if the remembered folder no longer exists, it goes back to all folders.\n- Resizing an original below the width set in its link now removes that width, so the image shows at its new size instead of being blown up and blurry (#18).\n\n### Fixed\n- When an image occasionally can\'t be read or encoded during format conversion, pasted and dropped images were not saved at all, and images from "Insert attachment" silently stayed in their original format. Now the original is always saved, with a notice that it couldn\'t be converted and the original was kept. The notice shows even when "Show how much was saved" is turned off.\n- Images you paste, drop or insert from the image library inside a quote or callout no longer fall out of it: every new line gets the same `> ` prefix as the current line, including in nested quotes and in lists inside quotes. On an empty `> ` line the image goes on that line; on a callout\'s title line the title stays whole and the image goes on the next line.\n- Pasting an image into a code block inside a quote or a list no longer splits the code block.'
+  },
+  {
     "version": "0.32.0",
     "date": "2026-12-17",
     "zh": "### \u65B0\u589E\n- \u770B\u5927\u56FE\u65F6\u80FD\u4E34\u65F6\u65CB\u8F6C\uFF08#16\uFF09\uFF1A\u53F3\u4E0A\u89D2\u5173\u95ED\u6309\u94AE\u5DE6\u8FB9\u591A\u4E86\u65CB\u8F6C\u6309\u94AE\uFF0C\u70B9\u4E00\u4E0B\u987A\u65F6\u9488\u8F6C 90\xB0\uFF0C\u8F6C\u8FC7\u4EE5\u540E\u7167\u6837\u80FD\u7F29\u653E\u3001\u62D6\u52A8\u3002\u53EA\u662F\u770B\u7684\u65F6\u5019\u8F6C\uFF0C\u4E0D\u6539\u56FE\u7247\u6587\u4EF6\uFF1B\u5207\u5230\u522B\u7684\u56FE\u6216\u5173\u6389\u5C31\u6062\u590D\u3002\n- \u5728 Excalidraw \u753B\u677F\u91CC\u6DFB\u52A0\u56FE\u7247\u65F6\uFF0C\u4E5F\u6309\u8FD9\u91CC\u7684\u8BBE\u7F6E\u81EA\u52A8\u6539\u540D\u3001\u8F6C\u683C\u5F0F\u3001\u7F29\u5C0F\u3001\u653E\u8FDB\u4FDD\u5B58\u6587\u4EF6\u5939\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u7C98\u8D34\u3001\u4ECE\u8BBF\u8FBE / \u8D44\u6E90\u7BA1\u7406\u5668\u62D6\u5165\u90FD\u884C\uFF0C\u4E00\u6B21\u51E0\u5F20\u4E5F\u884C\u3002`{\u7B14\u8BB0\u540D}` \u7528\u753B\u677F\u7684\u540D\u5B57\uFF0C\u4E0D\u5E26 `.excalidraw`\uFF1B\u753B\u677F\u6539\u540D\u65F6\uFF0C\u6309\u5B83\u8D77\u540D\u7684\u56FE\u7247\u4E5F\u8DDF\u7740\u6539\u3002\u6A21\u677F\u91CC\u7684 `{\u8F93\u5165}` \u5728\u753B\u677F\u91CC\u4E0D\u5F39\u6846\uFF0C\u5F53\u6CA1\u586B\u3002\u5173\u6389\u300C\u7C98\u8D34\u3001\u62D6\u5165\u56FE\u7247\u65F6\u6309\u6A21\u677F\u547D\u540D\u300D\uFF0C\u6216\u8005\u4F60\u5728 Excalidraw \u91CC\u81EA\u5DF1\u8BBE\u4E86\u56FE\u7247\u4FDD\u5B58\u811A\u672C\uFF08`onImageFilePathHook`\uFF09\uFF0C\u5C31\u7167 Excalidraw \u539F\u6765\u7684\u65B9\u5F0F\u5B58\u3002\n  - \u53EA\u62D6\u4E00\u5F20\u56FE\u8FDB\u753B\u677F\u3001\u5B58\u6210\u4E86 WebP \u65F6\uFF0CExcalidraw \u4F1A\u5F39\u51FA\u300C\u4ECE\u4ED3\u5E93\u4E2D\u5D4C\u5165\u6587\u4EF6\u300D\u6846\uFF08WebP\u3001GIF \u53EF\u80FD\u662F\u52A8\u56FE\uFF0C\u5B83\u8981\u95EE\u4E00\u4E0B\uFF09\uFF0C\u9009\u300C\u4EE5\u56FE\u50CF\u5F62\u5F0F\u300D\u5C31\u63D2\u8FDB\u753B\u677F\uFF1B\u6309 Esc \u7684\u8BDD\u56FE\u5DF2\u7ECF\u5B58\u8FDB\u5E93\u91CC\uFF0C\u4F46\u753B\u677F\u4E0A\u6CA1\u6709\u3002\u7C98\u8D34\u3001\u4E00\u6B21\u62D6\u5165\u51E0\u5F20\u4E0D\u5F39\u8FD9\u4E2A\u6846\u3002\n  - \u65E7\u683C\u5F0F\u7684\u753B\u677F\uFF08`.excalidraw` \u6587\u4EF6\uFF09\u91CC\u62D6\u5165\u7684\u56FE\u53EA\u6539\u540D\u3001\u7F29\u5C0F\uFF0C\u4E0D\u8F6C\u683C\u5F0F\u3002\n\n### \u6539\u8FDB\n- \u624B\u673A\u548C\u5E73\u677F\u4E0A\u770B\u5927\u56FE\uFF08#16\uFF09\uFF1A\u5DE6\u53F3\u5207\u6362\u7684\u7BAD\u5934\u79FB\u5230\u5E95\u90E8\u3001\u300C3 / 7\u300D\u7684\u4E24\u8FB9\uFF0C\u4E0D\u518D\u538B\u5728\u56FE\u7247\u4E0A\uFF1B\u56FE\u7247\u4F1A\u8BA9\u5F00\u5E95\u90E8\u8FD9\u4E00\u6761\u3002\u6B63\u5728\u6253\u5B57\u65F6\u6253\u5F00\u5927\u56FE\uFF0C\u4F1A\u5148\u6536\u8D77\u952E\u76D8\u548C\u7F16\u8F91\u5DE5\u5177\u6761\uFF0C\u514D\u5F97\u76D6\u4F4F\u7BAD\u5934\u3002\n- \u770B\u5927\u56FE\u65F6\uFF0C\u5728\u6309\u94AE\u4E0A\u6309\u4E0B\u3001\u632A\u5230\u6309\u94AE\u5916\u9762\u518D\u677E\u624B\uFF0C\u4E0D\u4F1A\u518D\u628A\u5927\u56FE\u5173\u6389\u3002\n- \u624B\u673A\u4E0A\u770B\u5927\u56FE\u7684\u5173\u95ED\u6309\u94AE\u5927\u4E86\u4E00\u5708\uFF0C\u66F4\u597D\u70B9\u3002",
@@ -6661,18 +6673,6 @@ var WHATS_NEW = [
     "date": "2026-12-13",
     "zh": "### \u65B0\u589E\n- \u624B\u673A\u3001\u5E73\u677F\u4E0A\u9009\u4E2D\u56FE\u7247\u540E\uFF0C\u5DE5\u5177\u6761\u6700\u524D\u9762\u591A\u4E86\u4E00\u4E2A\u62D6\u52A8\u624B\u67C4\uFF0C\u624B\u6307\u6309\u4F4F\u5B83\u62D6\uFF0C\u548C\u7535\u8111\u4E0A\u62D6\u56FE\u7247\u4E00\u6837\uFF1A\u62D6\u5230\u53E6\u4E00\u5F20\u56FE\u5DE6\u8FB9\u6216\u53F3\u8FB9\u5C31\u5E76\u6392\uFF0C\u62D6\u5230\u4E24\u6BB5\u6587\u5B57\u4E4B\u95F4\u5C31\u632A\u8FC7\u53BB\uFF08\u7528\u6237\u53CD\u9988\uFF09\u3002\u539F\u6765\u624B\u673A\u4E0A\u5728\u56FE\u7247\u4E0A\u5212\u52A8\u53EA\u4F1A\u6EDA\u52A8\u9875\u9762\uFF0C\u6CA1\u6CD5\u62D6\u53BB\u5E76\u6392\u3002",
     "en": "### Added\n- On phones and tablets, a selected image's toolbar now starts with a drag grip. Press and drag it just like dragging an image on desktop: drop beside another image to put them side by side, or between paragraphs to move it (user feedback). Before, swiping over an image only scrolled the page, so images couldn't be arranged side by side."
-  },
-  {
-    "version": "0.26.1",
-    "date": "2026-12-13",
-    "zh": "### \u4FEE\u590D\n- \u56FE\u7247\u884C\u7D27\u8DDF\u5728\u5217\u8868\u9879\u4E0B\u9762\uFF08\u4E2D\u95F4\u6CA1\u7A7A\u4E00\u884C\uFF09\u65F6\uFF0C\u7F16\u8F91\u89C6\u56FE\u91CC\u5E76\u6392\u7684\u56FE\u7247\uFF0C\u5728\u9605\u8BFB\u89C6\u56FE\u91CC\u88AB\u62C6\u5F00\u3001\u4E0A\u4E0B\u9519\u4F4D\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\u3002Markdown \u4F1A\u628A\u8FD9\u6837\u7684\u56FE\u7247\u7B97\u8FDB\u4E0A\u9762\u90A3\u4E2A\u5217\u8868\u9879\uFF0C\u73B0\u5728\u9605\u8BFB\u89C6\u56FE\u4E5F\u7167\u6837\u5E76\u6392\uFF0C\u6392\u5728\u90A3\u4E2A\u5217\u8868\u9879\u91CC\u3002",
-    "en": "### Fixed\n- Images placed side by side on the line right below a list item (with no empty line in between) were split apart in reading view (Bilibili feedback). Markdown counts such a line as part of the list item; reading view now lays them out side by side inside that item, as in Live Preview."
-  },
-  {
-    "version": "0.26.0",
-    "date": "2026-12-13",
-    "zh": "### \u65B0\u589E\n- \u8BBE\u7F6E\u300C\u9898\u6CE8\u5B57\u53F7\u300D\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u56FE\u7247\u4E0B\u9762\u7684\u9898\u6CE8\u53EF\u4EE5\u6BD4\u6B63\u6587\u5C0F\u4E00\u53F7\uFF08\u9ED8\u8BA4\uFF09\u3001\u548C\u6B63\u6587\u4E00\u6837\uFF0C\u6216\u5927\u4E00\u53F7\u3001\u5927\u4E24\u53F7\uFF0C\u5B9E\u65F6\u9884\u89C8\u3001\u9605\u8BFB\u89C6\u56FE\u3001\u5BFC\u51FA PDF \u90FD\u8DDF\u7740\u53D8\u3002",
-    "en": '### Added\n- A "Caption size" setting (Bilibili feedback): captions under images can be a size smaller than body text (the default), the same size, or one or two sizes larger, in Live Preview, Reading view and PDF export.'
   }
 ];
 
@@ -6783,6 +6783,9 @@ var zh2 = {
   settingsPasteDesc: "\u56FE\u7247\u5355\u72EC\u5360\u4E00\u884C\u3002\u5B58\u5230\u54EA\u91CC\u770B\u4E0B\u9762\u7684\u300C\u4FDD\u5B58\u4F4D\u7F6E\u300D\u3002",
   settingsTemplate: "\u6587\u4EF6\u540D\u6A21\u677F",
   settingsTemplateDesc: "\u53EF\u7528 {\u7B14\u8BB0\u540D} {\u65E5\u671F} {\u65F6\u95F4} {\u539F\u540D} {\u5E8F\u53F7} {\u968F\u673A\u6570} {md5:8}\u3002\u6709 {\u5E8F\u53F7} \u65F6\u4ECE 01 \u5F80\u4E0A\u627E\u7A7A\u4F4D\uFF0C\u6CA1\u6709\u65F6\u91CD\u540D\u52A0 -2\uFF1B{\u968F\u673A\u6570} \u662F 6 \u4F4D\u5B57\u6BCD\u6570\u5B57\uFF0C{\u968F\u673A\u6570:8} \u6307\u5B9A\u4F4D\u6570\uFF1B{\u7B14\u8BB0\u540D:20}\u3001{\u539F\u540D:20} \u53EA\u53D6\u524D 20 \u4E2A\u5B57\uFF0C\u514D\u5F97\u6587\u4EF6\u540D\u592A\u957F\uFF1B{\u65E5\u671F:YYYYMMDDHHmmss} \u81EA\u5B9A\u4E49\u65E5\u671F\u65F6\u95F4\u683C\u5F0F\uFF08\u5199\u6CD5\u540C moment\uFF0C\u522B\u7684\u63D2\u4EF6\u7684 {YYYYMMDDHHmmssSS} \u4E5F\u8BA4\uFF09\u3002\u7528\u4E86 {md5} \u65F6\uFF0C\u5185\u5BB9\u5B8C\u5168\u76F8\u540C\u7684\u56FE\u7247\u53EA\u5B58\u4E00\u4EFD\uFF1A\u649E\u540D\u7684\u90A3\u5F20\u4E00\u6837\u5C31\u76F4\u63A5\u7528\u5B83\u3002\u6709 {\u8F93\u5165} \u65F6\uFF0C\u7C98\u8D34\u3001\u62D6\u5165\u540E\u5148\u5F39\u6846\u8BA9\u4F60\u586B\u4E00\u6BB5\u6587\u5B57\u653E\u8FDB\u6587\u4EF6\u540D\uFF08\u4E00\u6B21\u51E0\u5F20\u53EA\u95EE\u4E00\u6B21\uFF09\uFF0C\u4E0D\u586B\u5C31\u53BB\u6389\u8FD9\u4E00\u6BB5\u3002",
+  settingsCaptionTemplate: "\u9898\u6CE8\u6A21\u677F",
+  settingsCaptionTemplateDesc: "\u7C98\u8D34\u3001\u62D6\u5165\u56FE\u7247\u65F6\u81EA\u52A8\u5199\u4E0A\u9898\u6CE8\uFF0C\u53D8\u91CF\u548C\u6587\u4EF6\u540D\u6A21\u677F\u4E00\u6837\uFF0C\u5192\u53F7\u3001\u659C\u6760\u539F\u6837\u4FDD\u7559\uFF0C\u6BD4\u5982 {\u65E5\u671F:YYYY-MM-DD HH:mm} {\u8F93\u5165}\u3002{\u5E8F\u53F7} \u548C\u6587\u4EF6\u540D\u91CC\u7684\u4E00\u81F4\uFF0C\u6587\u4EF6\u540D\u6CA1\u6709 {\u5E8F\u53F7} \u65F6\u662F\u8FD9\u6B21\u7C98\u8D34\u7684\u7B2C\u51E0\u5F20\u3002\u4E24\u4E2A\u6A21\u677F\u90FD\u6709 {\u8F93\u5165} \u65F6\u53EA\u95EE\u4E00\u6B21\u3002\u8DDF\u5728\u5217\u8868\u7B26\u53F7\u300C- \u300D\u540E\u9762\u7684\u56FE\u7247\u3001\u8868\u683C\u91CC\u7684\u56FE\u7247\u4E0D\u5199\u9898\u6CE8\u3002",
+  settingsCaptionTemplatePlaceholder: "\u7559\u7A7A\uFF1A\u4E0D\u5199\u9898\u6CE8",
   settingsConflict: "\u68C0\u6D4B\u4F1A\u51B2\u7A81\u7684\u56FE\u7247\u63D2\u4EF6",
   settingsConflictDesc: "\u542F\u52A8\u65F6\u53D1\u73B0\u4E5F\u5728\u5904\u7406\u7C98\u8D34\u56FE\u7247\u3001\u56FE\u7247\u6392\u7248\u7684\u63D2\u4EF6\uFF0C\u63D0\u793A\u4F60\u505C\u7528\u5B83\u4EEC\uFF0C\u6216\u8005\u628A\u7C98\u8D34\u4EA4\u7ED9\u5B83\u4EEC\u3002",
   conflictTitle: "gogoga Image\uFF1A\u53D1\u73B0\u4F1A\u51B2\u7A81\u7684\u56FE\u7247\u63D2\u4EF6",
@@ -6886,7 +6889,7 @@ var zh2 = {
   resizeTitle: "\u8C03\u6574\u539F\u56FE\u5C3A\u5BF8",
   resizeSize: "\u65B0\u5C3A\u5BF8\uFF08\u50CF\u7D20\uFF09",
   resizePercent: "\u6309\u6BD4\u4F8B",
-  resizeOriginal: (w, h) => `\u539F\u56FE ${w} \xD7 ${h}\u3002\u53EA\u80FD\u7F29\u5C0F\uFF1B\u7B14\u8BB0\u91CC\u7684\u663E\u793A\u5BBD\u5EA6\u4E0D\u53D8\uFF0C\u6587\u4EF6\u53D8\u5C0F\u3002`,
+  resizeOriginal: (w, h) => `\u539F\u56FE ${w} \xD7 ${h}\u3002\u53EA\u80FD\u7F29\u5C0F\uFF0C\u6587\u4EF6\u53D8\u5C0F\u3002\u7B14\u8BB0\u91CC\u5199\u7684\u663E\u793A\u5BBD\u5EA6\u4E0D\u53D8\uFF1B\u5728\u7F16\u8F91\u89C6\u56FE\u91CC\u7F29\u5230\u6BD4\u5B83\u8FD8\u5C0F\u65F6\uFF0C\u4F1A\u53BB\u6389\u94FE\u63A5\u91CC\u7684\u5BBD\u5EA6\uFF0C\u6309\u65B0\u5C3A\u5BF8\u663E\u793A\uFF08\u4E0D\u4F1A\u88AB\u653E\u5927\u53D1\u7CCA\uFF09\u3002`,
   perspective: "\u900F\u89C6\u6821\u6B63",
   perspectiveHint: "\u62D6\u56DB\u4E2A\u89D2\u5BF9\u51C6\u8981\u62C9\u6B63\u7684\u90A3\u5757\uFF08\u5E7B\u706F\u7247\u3001\u767D\u677F\u3001\u7EB8\uFF09\uFF0C\u4FDD\u5B58\u540E\u62C9\u6210\u6B63\u7684\u77E9\u5F62\u3002",
   perspectiveInvalid: "\u56DB\u4E2A\u70B9\u8981\u56F4\u6210\u4E00\u4E2A\u51F8\u56DB\u8FB9\u5F62",
@@ -6922,14 +6925,22 @@ var zh2 = {
   settingsPasteNotice: "\u538B\u7F29\u540E\u63D0\u793A\u7701\u4E86\u591A\u5C11",
   pasteKeptLossy: (n) => `${n > 1 ? `${n} \u5F20 ` : ""}JPG\u3001WebP \u6CA1\u8F6C\u683C\u5F0F\uFF1A\u7167\u7247\u518D\u538B\u4E00\u904D\u4F1A\u66F4\u7CCA\uFF0C\u9ED8\u8BA4\u4E0D\u8F6C\u3002\u8981\u8F6C\u5728\u8BBE\u7F6E\u91CC\u6253\u5F00\u300CJPG\u3001WebP \u4E5F\u91CD\u65B0\u538B\u7F29\u300D`,
   pasteKeptBigger: (n) => `${n > 1 ? `${n} \u5F20\u56FE` : "\u8FD9\u5F20\u56FE"}\u8F6C\u5B8C\u683C\u5F0F\u53CD\u800C\u66F4\u5927\uFF0C\u7559\u4E86\u539F\u56FE`,
+  pasteKeptFailed: (n) => `${n > 1 ? `${n} \u5F20\u56FE` : "\u8FD9\u5F20\u56FE"}\u6CA1\u8F6C\u6210\u683C\u5F0F\uFF08\u8BFB\u53D6\u6216\u8F6C\u6362\u65F6\u51FA\u9519\uFF09\uFF0C\u7559\u4E86\u539F\u56FE`,
   followMoved: (n) => `\u7B14\u8BB0\u6539\u4E86\u540D\u5B57\u6216\u4F4D\u7F6E\uFF0C${n} \u4E2A\u9644\u4EF6\u8DDF\u7740\u6539\u4E86`,
   inputTitle: "\u7ED9\u56FE\u7247\u8D77\u4E2A\u540D\u5B57",
   inputTitleMany: (n) => `\u7ED9\u8FD9 ${n} \u5F20\u56FE\u7247\u8D77\u4E2A\u540D\u5B57`,
   inputPlaceholder: "\u6587\u4EF6\u540D\u91CC {\u8F93\u5165} \u7684\u90E8\u5206",
   inputPreview: (name) => `\u6587\u4EF6\u540D\uFF1A${name}`,
+  inputCapTitle: "\u7ED9\u56FE\u7247\u5199\u9898\u6CE8",
+  inputCapTitleMany: (n) => `\u7ED9\u8FD9 ${n} \u5F20\u56FE\u7247\u5199\u9898\u6CE8`,
+  inputCapPlaceholder: "\u9898\u6CE8\u91CC {\u8F93\u5165} \u7684\u90E8\u5206",
+  inputCapPreview: (cap) => `\u9898\u6CE8\uFF1A${cap || "\uFF08\u4E0D\u5199\uFF09"}`,
+  inputBothTitle: "\u7ED9\u56FE\u7247\u8D77\u540D\u5B57\u3001\u5199\u9898\u6CE8",
+  inputBothTitleMany: (n) => `\u7ED9\u8FD9 ${n} \u5F20\u56FE\u7247\u8D77\u540D\u5B57\u3001\u5199\u9898\u6CE8`,
+  inputBothPlaceholder: "\u6587\u4EF6\u540D\u548C\u9898\u6CE8\u91CC {\u8F93\u5165} \u7684\u90E8\u5206",
   inputSkip: "\u8DF3\u8FC7",
   inputOk: "\u786E\u5B9A",
-  settingsPasteNoticeDesc: "\u7C98\u8D34\u3001\u62D6\u5165\u7684\u56FE\u7247\u8F6C\u4E86\u683C\u5F0F\u6216\u7F29\u5C0F\u540E\uFF0C\u53F3\u4E0A\u89D2\u63D0\u793A\u524D\u540E\u5927\u5C0F\uFF0C\u6BD4\u5982\u300C1.2 MB \u2192 180 KB\uFF08\u7701 85%\uFF09\u300D\uFF1B\u8BBE\u4E86\u8F6C\u683C\u5F0F\u5374\u6CA1\u8F6C\u7684\uFF08JPG\u3001WebP \u9ED8\u8BA4\u4E0D\u8F6C\uFF0C\u8F6C\u5B8C\u66F4\u5927\u7559\u539F\u56FE\uFF09\u4E5F\u8BF4\u4E00\u58F0\u4E3A\u4EC0\u4E48\u3002\u4E00\u6B21\u51E0\u5F20\u5408\u6210\u4E00\u6761\u3002",
+  settingsPasteNoticeDesc: "\u7C98\u8D34\u3001\u62D6\u5165\u7684\u56FE\u7247\u8F6C\u4E86\u683C\u5F0F\u6216\u7F29\u5C0F\u540E\uFF0C\u53F3\u4E0A\u89D2\u63D0\u793A\u524D\u540E\u5927\u5C0F\uFF0C\u6BD4\u5982\u300C1.2 MB \u2192 180 KB\uFF08\u7701 85%\uFF09\u300D\uFF1B\u8BBE\u4E86\u8F6C\u683C\u5F0F\u5374\u6CA1\u8F6C\u7684\uFF08JPG\u3001WebP \u9ED8\u8BA4\u4E0D\u8F6C\uFF0C\u8F6C\u5B8C\u66F4\u5927\u7559\u539F\u56FE\uFF09\u4E5F\u8BF4\u4E00\u58F0\u4E3A\u4EC0\u4E48\u3002\u4E00\u6B21\u51E0\u5F20\u5408\u6210\u4E00\u6761\u3002\u8BFB\u53D6\u6216\u8F6C\u6362\u51FA\u9519\u3001\u7559\u4E86\u539F\u56FE\u65F6\uFF0C\u5173\u6389\u8FD9\u91CC\u4E5F\u4F1A\u63D0\u793A\u3002",
   batchSkipped: (n) => `${n} \u5F20\u4E0D\u7528\u5904\u7406\uFF08\u5DF2\u7ECF\u591F\u5C0F\uFF0C\u6216\u662F\u6807\u6CE8\u56FE\uFF09`,
   batchFailed: (n) => `${n} \u5F20\u5904\u7406\u5931\u8D25\uFF1A`,
   cmdLibrary: "\u6253\u5F00\u56FE\u7247\u5E93",
@@ -7128,6 +7139,9 @@ var en = {
   settingsPasteDesc: "Each image goes on its own line. Where it's saved is set under \u201CSave location\u201D below.",
   settingsTemplate: "File name template",
   settingsTemplateDesc: "Use {note} {date} {time} {name} {seq} {random} {md5:8} (or the Chinese names). With {seq} the first free number from 01 is used; without it, -2 is added to duplicates. {random} is 6 random letters and digits; {random:8} sets the length. {note:20} and {name:20} keep only the first 20 characters, so long note names don't make long file names. {date:YYYYMMDDHHmmss} sets your own date and time format (moment style; {YYYYMMDDHHmmssSS} from other plugins works too). With {md5}, identical images are stored once: if the image with that name has the same content, it's reused. With {prompt}, you're asked for some text when pasting or dropping (once per paste) and it goes into the file name; leave it empty to drop that part.",
+  settingsCaptionTemplate: "Caption template",
+  settingsCaptionTemplateDesc: "Adds a caption to pasted and dropped images. Takes the same variables as the file name template, and colons and slashes stay as they are, e.g. {date:YYYY-MM-DD HH:mm} {prompt}. {seq} is the number in the file name, or the image's position in this paste if the file name has no {seq}. With {prompt} in both templates you're asked once. Images right after a list marker (- ) and images in tables get no caption.",
+  settingsCaptionTemplatePlaceholder: "Empty: no caption",
   settingsConflict: "Detect conflicting image plugins",
   settingsConflictDesc: "At startup, list plugins that also handle pasted images or image layout, and suggest turning them off or leaving pasting to them.",
   conflictTitle: "gogoga Image: conflicting image plugins found",
@@ -7231,7 +7245,7 @@ var en = {
   resizeTitle: "Resize original",
   resizeSize: "New size (pixels)",
   resizePercent: "Scale",
-  resizeOriginal: (w, h) => `Original ${w} \xD7 ${h}. Shrink only; the display width in your note stays, the file gets smaller.`,
+  resizeOriginal: (w, h) => `Original ${w} \xD7 ${h}. Shrink only; the file gets smaller. The display width in your note stays; in the editor, shrinking below it removes the width from the link so the image shows at its new size instead of being blown up and blurry.`,
   perspective: "Straighten perspective",
   perspectiveHint: "Drag the four corners onto the area to straighten (a slide, whiteboard, sheet of paper); saving turns it into an upright rectangle.",
   perspectiveInvalid: "The four points must form a convex shape",
@@ -7267,14 +7281,22 @@ var en = {
   settingsPasteNotice: "Show how much was saved",
   pasteKeptLossy: (n) => `${n > 1 ? `${n} JPG/WebP images were` : "JPG/WebP image was"} not converted: recompressing photos makes them blurrier, so it's off by default. Turn on "Recompress JPG and WebP too" in settings to convert them`,
   pasteKeptBigger: (n) => `${n > 1 ? `${n} images` : "The image"} would be bigger after converting, so the original was kept`,
+  pasteKeptFailed: (n) => `${n > 1 ? `${n} images` : "The image"} couldn't be converted (reading or encoding failed), so the original was kept`,
   followMoved: (n) => `The note was renamed or moved; ${n} attachment${n > 1 ? "s" : ""} followed it`,
   inputTitle: "Name this image",
   inputTitleMany: (n) => `Name these ${n} images`,
   inputPlaceholder: "Text for {prompt} in the file name",
   inputPreview: (name) => `File name: ${name}`,
+  inputCapTitle: "Caption this image",
+  inputCapTitleMany: (n) => `Caption these ${n} images`,
+  inputCapPlaceholder: "Text for {prompt} in the caption",
+  inputCapPreview: (cap) => `Caption: ${cap || "(none)"}`,
+  inputBothTitle: "Name and caption this image",
+  inputBothTitleMany: (n) => `Name and caption these ${n} images`,
+  inputBothPlaceholder: "Text for {prompt} in the file name and caption",
   inputSkip: "Skip",
   inputOk: "OK",
-  settingsPasteNoticeDesc: "After a pasted or dropped image is converted or downsized, show its size before and after, e.g. \u201C1.2 MB \u2192 180 KB (85% smaller)\u201D. When a format is set but an image was not converted (JPG and WebP are skipped by default, a bigger result keeps the original), say why. Several images at once share one notice.",
+  settingsPasteNoticeDesc: "After a pasted or dropped image is converted or downsized, show its size before and after, e.g. \u201C1.2 MB \u2192 180 KB (85% smaller)\u201D. When a format is set but an image was not converted (JPG and WebP are skipped by default, a bigger result keeps the original), say why. Several images at once share one notice. If an image can't be read or encoded and the original is kept, you're told even when this is off.",
   batchSkipped: (n) => `${n} didn't need it (already small, or annotated)`,
   batchFailed: (n) => `${n} failed:`,
   cmdLibrary: "Open image library",
@@ -7447,6 +7469,9 @@ function altCaption(text) {
   const v = text.replace(/[[\]]/g, "").replace(/\|/g, "/").replace(/\s+/g, " ").trim();
   if (SIZE_RE.test(v) || ALIGNS.includes(v.toLowerCase())) return null;
   return v;
+}
+function captionText(s) {
+  return s.split(/\r?\n/).map((l) => l.trim()).join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 var WIKI_RE = /^!\[\[([^\]|]+)((?:\|[^\]]*)?)\]\]$/;
 var MD_RE = /^!\[([^\]]*)\]\((<[^>]+>|[^\s)]+)(\s+"[^"]*")?\)$/;
@@ -8084,10 +8109,21 @@ function buildInsert(links, o) {
     const meta = n >= 2 ? { row: n, a: o.a } : { a: o.a };
     if (n > ROW_MAX2) meta.rows = chunkRows(n);
     if (i + MAX_GRID >= links.length) meta.cap = cap;
+    const own = o.caps?.slice(i, i + MAX_GRID);
+    if (own && n >= 2) meta.caps = own;
+    else if (own) meta.cap = own[0] || meta.cap;
     const m = writeMeta(meta);
     if (m) out.push(m);
   }
   return out;
+}
+function captioned(link, cap, alt) {
+  const v = captionText(cap);
+  const img = v ? parseImgLine(link) : null;
+  if (!img) return [link];
+  const a = alt && !v.includes("\n") ? altCaption(v) : null;
+  if (a !== null) return [renderImg({ ...img, alt: a })];
+  return [link, writeMeta({ cap: v })];
 }
 function pastedLines(links, o) {
   const sized = links.map((l, i) => {
@@ -8096,9 +8132,11 @@ function pastedLines(links, o) {
     const img = parseImgLine(l);
     return img ? renderImg({ ...img, width, height: void 0 }) : l;
   });
-  return o.row && sized.length >= 2 ? buildInsert(sized, {}) : sized;
+  if (o.row && sized.length >= 2) return buildInsert(sized, { caps: o.caps?.caps });
+  const c = o.caps;
+  return c ? sized.flatMap((l, i) => captioned(l, c.caps[i] ?? "", c.alt)) : sized;
 }
-function joinPasted(real, line, ch, links, last2) {
+function joinPasted(real, line, ch, links, last2, caps) {
   if (links.length === 0 || line < 0 || line >= real.length) return null;
   const cur = real[line];
   let target2;
@@ -8124,8 +8162,11 @@ function joinPasted(real, line, ch, links, last2) {
   if (n0 === 1 && meta.cap) {
     meta.caps = [meta.cap];
     delete meta.cap;
+  } else if (n0 === 1 && caps?.alt && b.imgs[0].alt) {
+    meta.caps = [b.imgs[0].alt];
   }
-  if (meta.caps) meta.caps = [...meta.caps, ...links.map(() => "")];
+  const added = links.map((_l, i) => captionText(caps?.caps[i] ?? ""));
+  if (meta.caps || added.some((c) => c)) meta.caps = [...meta.caps ?? b.imgs.map(() => ""), ...added];
   meta.row = n;
   if (rows2.length > 1) meta.rows = rows2;
   else delete meta.rows;
@@ -8186,10 +8227,22 @@ function hasSeq(tpl) {
   return /\{(序号|seq)\}/i.test(tpl);
 }
 function renderName(tpl, v, seq) {
+  return sanitize(fill(tpl.trim() || DEFAULT_TEMPLATE, v, seq, dateFormatOf)) || "image";
+}
+function renderCaption(tpl, v, seq) {
+  return captionText(fill(tpl.trim(), v, seq, captionDateFormat));
+}
+function captionDateFormat(key, arg) {
+  const fmt = dateFormatOf(key, arg);
+  if (fmt !== null) return fmt;
+  const whole = arg === void 0 ? key : `${key}:${arg}`;
+  return dateFormatOf(whole.replace(/[:/]/g, "-")) === null ? null : whole;
+}
+function fill(tpl, v, seq, formatOf) {
   const d = v.date;
   let hash = null;
-  const out = dropEmptyInput(tpl.trim() || DEFAULT_TEMPLATE, v.input).replace(VAR, (all, key, arg) => {
-    const fmt = dateFormatOf(key, arg);
+  return dropEmptyInput(tpl, v.input).replace(VAR, (all, key, arg) => {
+    const fmt = formatOf(key, arg);
     if (fmt !== null) return formatDate(fmt, d);
     if (arg !== void 0 && !/^\d+$/.test(arg)) return all;
     switch (key.toLowerCase()) {
@@ -8225,9 +8278,8 @@ function renderName(tpl, v, seq) {
         return all;
     }
   });
-  return sanitize(out) || "image";
 }
-async function findSame(tpl, v, fileAt, same) {
+async function findSame(tpl, v, fileAt, same, got) {
   if (!/\{md5/i.test(tpl)) return null;
   const seq = hasSeq(tpl);
   const base = renderName(tpl, v, 1);
@@ -8238,15 +8290,20 @@ async function findSame(tpl, v, fileAt, same) {
       if (seq || i > 1) return null;
       continue;
     }
-    if (await same(f)) return f;
+    if (await same(f)) {
+      if (got && seq) got.seq = i;
+      return f;
+    }
   }
   return null;
 }
-function pickName(tpl, v, exists) {
+function pickName(tpl, v, exists, got) {
   if (hasSeq(tpl)) {
     for (let i = 1; i < 1e4; i++) {
       const n = renderName(tpl, v, i);
-      if (!exists(n)) return n;
+      if (exists(n)) continue;
+      if (got) got.seq = i;
+      return n;
     }
   }
   const base = renderName(tpl, v, 1);
@@ -9513,7 +9570,7 @@ function deleteBefore(view, field, select) {
   if (again) select(view, again, 0);
   return true;
 }
-function writeLines(view, before, after, selection, select) {
+function writeLines(view, before, after, selection, select, extra) {
   const real = realLines(view.state.doc);
   if (before.length !== real.length || before.some((l, i) => l !== real[i])) {
     const ex = expandInline(real);
@@ -9557,6 +9614,7 @@ function writeLines(view, before, after, selection, select) {
   }
   const effects = [];
   if (select !== void 0) effects.push(selectEffect.of(select), keepSelected.of(null));
+  if (extra) effects.push(...extra);
   const len = doc.length - (to - from) + insert.length;
   view.dispatch({
     changes: { from, to, insert },
@@ -9776,7 +9834,7 @@ async function exportBlocks(host, el, ctx) {
 }
 
 // src/obsidian/reading-menu.ts
-var import_obsidian25 = require("obsidian");
+var import_obsidian28 = require("obsidian");
 
 // src/shared/image-viewer.ts
 function turnedSize(w, h, turns) {
@@ -10403,12 +10461,16 @@ var import_view2 = require("@codemirror/view");
 var imageEdited = import_state2.StateEffect.define();
 var edits = /* @__PURE__ */ new Map();
 var next = 1;
-function recordEdit(view, path) {
+function editMark(path) {
   for (const e of edits.values()) if (e.path === path) e.dead = true;
   const token = next++;
   edits.set(token, { path, edited: true, dead: false });
+  return imageEdited.of({ path, token });
+}
+function recordEdit(view, path) {
+  const effect = editMark(path);
   if (!view.dom.isConnected) return;
-  view.dispatch({ effects: imageEdited.of({ path, token }), annotations: import_commands2.isolateHistory.of("full") });
+  view.dispatch({ effects: effect, annotations: import_commands2.isolateHistory.of("full") });
 }
 async function restoreByHand(f) {
   const ok = await restoreBackup(f);
@@ -10852,7 +10914,7 @@ async function quickRecolor(app, f, kind) {
 }
 var quickInvert = (app, f) => quickRecolor(app, f, "invert");
 var quickGray = (app, f) => quickRecolor(app, f, "gray");
-function savedNotice(f) {
+function savedNotice(f, restored) {
   const frag = createFragment();
   const box = frag.createDiv({ cls: "ggi-saved" });
   box.createSpan({ text: t.editSaved });
@@ -10861,13 +10923,16 @@ function savedNotice(f) {
   btn.addEventListener("click", (e) => {
     e.stopPropagation();
     n.hide();
-    void restoreByHand(f).then((ok) => new import_obsidian9.Notice(ok ? t.restored : t.restoreFailed));
+    void restoreByHand(f).then((ok) => {
+      if (ok) restored?.();
+      new import_obsidian9.Notice(ok ? t.restored : t.restoreFailed);
+    });
   });
   return n;
 }
 
 // src/obsidian/annot-origin.ts
-var import_obsidian18 = require("obsidian");
+var import_obsidian22 = require("obsidian");
 
 // src/core/png-meta.ts
 var SIG = [137, 80, 78, 71, 13, 10, 26, 10];
@@ -11358,7 +11423,7 @@ function fmtSize(n) {
 }
 
 // src/obsidian/library.ts
-var import_obsidian17 = require("obsidian");
+var import_obsidian21 = require("obsidian");
 
 // src/obsidian/batch.ts
 var import_obsidian13 = require("obsidian");
@@ -11596,25 +11661,29 @@ async function convert(bytes, ext, o) {
   } catch (err) {
     if (isUndisplayable(e)) throw err;
     console.warn("[gogoga-image] decode failed, kept original", err);
-    return same;
+    return kept("failed");
   }
   const p = plan(e, d.w, d.h, o);
   if (!p.to && !p.size && !recolor) return lossyKept ? kept("lossy") : same;
   const outExt = p.to ?? (e === "bmp" ? "png" : e);
   const target2 = outExt === "jpg" ? "jpeg" : outExt === "webp" ? "webp" : "png";
   const size = p.size ?? { w: d.w, h: d.h };
-  const c = draw(d, size.w, size.h, target2 === "jpeg");
-  if (recolor) {
-    const ctx = c.getContext("2d", { willReadFrequently: true });
-    if (!ctx) throw new Error("no canvas");
-    const data = ctx.getImageData(0, 0, c.width, c.height);
-    recolorPixels(data.data, recolor);
-    ctx.putImageData(data, 0, 0);
-  }
-  const out = await encode(c, mimeOfTarget(target2), o.quality);
-  if (!isFormat(out, outExt)) {
-    if (isUndisplayable(e)) throw new Error("encode failed");
-    return same;
+  let out;
+  try {
+    const c = draw(d, size.w, size.h, target2 === "jpeg");
+    if (recolor) {
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      if (!ctx) throw new Error("no canvas");
+      const data = ctx.getImageData(0, 0, c.width, c.height);
+      recolorPixels(data.data, recolor);
+      ctx.putImageData(data, 0, 0);
+    }
+    out = await encode(c, mimeOfTarget(target2), o.quality);
+    if (!isFormat(out, outExt)) throw new Error(`encoder gave no ${outExt}`);
+  } catch (err) {
+    if (isUndisplayable(e)) throw err;
+    console.warn("[gogoga-image] encode failed, kept original", err);
+    return kept("failed");
   }
   if (!p.size && !recolor && !isUndisplayable(e) && out.byteLength >= bytes.byteLength) return kept("bigger");
   return { bytes: out, ext: outExt, w: size.w, h: size.h, changed: true };
@@ -12438,8 +12507,760 @@ function fileIcon(parent, icon, ext) {
 }
 
 // src/obsidian/insert-modal.ts
+var import_obsidian20 = require("obsidian");
+
+// src/core/container.ts
+var MARKER = /^([-*+]|\d{1,9}[.)])(?=[ \t]|$)/;
+var RULE = /^(?:(?:\*[ \t]*){3,}|(?:-[ \t]*){3,}|(?:_[ \t]*){3,})$/;
+var OPEN = /^(`{3,}|~{3,})(.*)$/;
+function columns(ws, col) {
+  let c = col;
+  for (const x of ws) c = x === "	" ? c + 4 - c % 4 : c + 1;
+  return c - col;
+}
+function scan(lines2, upto) {
+  const out = [];
+  let stack = [];
+  let fence = null;
+  let para = false;
+  let start = 0;
+  if (lines2[0]?.trimEnd() === "---") {
+    const end = lines2.findIndex((l, i) => i > 0 && /^(?:---|\.\.\.)\s*$/.test(l));
+    if (end > 0) start = end + 1;
+  }
+  for (let i = 0; i <= upto && i < lines2.length; i++) {
+    const info = { quoteEnd: 0, depth: 0, opened: false, fence: null, edge: null, mark: 0 };
+    out.push(info);
+    if (i < start) continue;
+    const s = lines2[i];
+    let at = 0;
+    let col = 0;
+    let used = 0;
+    const blanks = () => {
+      const ws = /^[ \t]*/.exec(s.slice(at))[0];
+      return { n: columns(ws, col - used) - used, next: at + ws.length };
+    };
+    const eat = (n) => {
+      let left = n;
+      while (left > 0 && at < s.length) {
+        const w = (s[at] === "	" ? 4 - (col - used) % 4 : 1) - used;
+        if (w > left) {
+          used += left;
+          col += left;
+          return;
+        }
+        left -= w;
+        col += w;
+        used = 0;
+        at++;
+      }
+    };
+    const toText = () => eat(blanks().n);
+    const quote = () => {
+      toText();
+      at++;
+      col++;
+      used = 0;
+      if (s[at] === " " || s[at] === "	") eat(1);
+      info.quoteEnd = used ? at + 1 : at;
+      info.depth++;
+    };
+    let kept = 0;
+    for (const lv of stack) {
+      const b2 = blanks();
+      const blank = b2.next >= s.length;
+      if (lv.kind === "quote") {
+        if (blank || b2.n > 3 || s[b2.next] !== ">") break;
+        quote();
+      } else if (!blank) {
+        if (b2.n < lv.width) break;
+        eat(lv.width);
+      }
+      kept++;
+    }
+    const lost = kept < stack.length;
+    if (fence && !lost) {
+      info.fence = fence;
+      const b2 = blanks();
+      const t2 = s.slice(b2.next).trimEnd();
+      if (b2.n <= 3 && t2.length >= fence.size && t2 === fence.char.repeat(t2.length)) {
+        info.edge = "close";
+        info.mark = b2.next;
+        fence = null;
+      }
+      para = false;
+      continue;
+    }
+    if (fence) {
+      fence = null;
+      para = false;
+    }
+    const fresh = [];
+    let markerEnd = 0;
+    for (; ; ) {
+      const b2 = blanks();
+      const rest2 = s.slice(b2.next);
+      if (!rest2 || b2.n > 3) break;
+      if (rest2[0] === ">") {
+        quote();
+        info.opened = true;
+        markerEnd = 0;
+        fresh.push({ kind: "quote", width: 0 });
+        continue;
+      }
+      const m = RULE.test(rest2.trimEnd()) ? null : MARKER.exec(rest2);
+      if (!m) break;
+      toText();
+      at += m[1].length;
+      col += m[1].length;
+      const gap = blanks();
+      const empty = gap.next >= s.length;
+      const pad2 = empty || gap.n > 4 ? 1 : gap.n;
+      eat(pad2);
+      info.opened = false;
+      markerEnd = at;
+      fresh.push({ kind: "item", width: b2.n + m[1].length + pad2 });
+    }
+    const b = blanks();
+    const rest = s.slice(b.next);
+    const open = b.n <= 3 ? OPEN.exec(rest) : null;
+    const fenced = open && !(open[1][0] === "`" && open[2].includes("`")) ? open : null;
+    if (lost && para && rest && !fresh.length && !fenced && !/^#{1,6}(?:[ \t]|$)/.test(rest) && !RULE.test(rest.trimEnd())) continue;
+    stack = [...stack.slice(0, kept), ...fresh];
+    if (fenced) {
+      const inItem = stack.length > 0 && stack[stack.length - 1].kind === "item";
+      const lead = s.slice(info.quoteEnd, b.next);
+      fence = {
+        char: fenced[1][0],
+        size: fenced[1].length,
+        indent: inItem ? lead.replace(/[^\t]/g, " ") : "",
+        onMarker: markerEnd > 0
+      };
+      info.fence = fence;
+      info.edge = "open";
+      info.mark = b.next;
+      para = false;
+      continue;
+    }
+    para = !!rest && !/^#{1,6}(?:[ \t]|$)/.test(rest) && !RULE.test(rest.trimEnd());
+  }
+  return out;
+}
+function quotePrefix(line, info) {
+  return line.slice(0, info.quoteEnd).replace(/[^>\t]/g, " ");
+}
+function placeOf(lines2, infos, p) {
+  const s = lines2[p.line];
+  const info = infos[p.line];
+  const quote = quotePrefix(s, info);
+  const f = info.fence;
+  const inCode = f && f.indent && (info.edge === null || (info.edge === "open" ? p.ch >= (f.onMarker ? info.mark : 1) : p.ch <= info.mark));
+  if (!inCode) return { min: info.quoteEnd, quote, indent: "" };
+  let min = info.quoteEnd;
+  const want = columns(f.indent, 0);
+  while (min < s.length && /[ \t]/.test(s[min]) && columns(s.slice(info.quoteEnd, min), 0) < want) min++;
+  return { min: info.edge === "open" && f.onMarker ? info.mark : min, quote, indent: f.indent };
+}
+var joinPrefix = (quote, indent, text) => text ? quote + indent + text : (quote + indent).trimEnd();
+function insertionAt(lines2, from, to, body, listOf) {
+  const infos = scan(lines2, Math.max(from.line, to.line));
+  const a = placeOf(lines2, infos, from);
+  const whole = to.line > from.line && to.ch === 0;
+  const b = whole ? { min: 0, quote: "", indent: "" } : placeOf(lines2, infos, to);
+  const head = lines2[from.line];
+  const info = infos[from.line];
+  const start = { line: from.line, ch: Math.max(from.ch, a.min) };
+  let end = { line: to.line, ch: Math.max(to.ch, b.min) };
+  let before = head.slice(a.min, start.ch);
+  let after = lines2[end.line].slice(end.ch);
+  let keep = "";
+  const title = info.opened && from.line === to.line ? /^[ \t]*\[![^\]]+\][+-]?/.exec(head.slice(info.quoteEnd)) : null;
+  if (title && (start.ch === end.ch || start.ch >= info.quoteEnd + title[0].length)) {
+    keep = after;
+    before = head.slice(info.quoteEnd, start.ch) + after;
+    after = "";
+    end = { line: from.line, ch: head.length };
+  }
+  const list = listOf?.(before, after) ?? null;
+  const own = list !== null ? list.split("\n") : body;
+  const broke = list === null && before.trim() !== "";
+  let first = "";
+  if (!broke && list === null) {
+    if (before === "" && info.quoteEnd > 0 && start.ch === info.quoteEnd && head[info.quoteEnd - 1] === ">") first = " ";
+    if (a.indent) {
+      const have = head.slice(info.quoteEnd, start.ch);
+      if (!have.trim() && columns(have, 0) < columns(a.indent, 0)) first += a.indent.startsWith(have) ? a.indent.slice(have.length) : a.indent;
+    }
+  }
+  const rows2 = own.map((l, i) => i === 0 && !broke ? first + l : joinPrefix(a.quote, a.indent, l));
+  let text = keep + (broke ? "\n" : "") + rows2.join("\n");
+  if (after.trim()) text += "\n" + b.quote + (to.line === from.line ? a.indent : b.indent);
+  return { from: start, to: end, text, last: list !== null ? null : from.line + (broke ? 1 : 0) + own.length - 1 };
+}
+function pasteAt(lines2, from, to, body, links, width) {
+  return insertionAt(lines2, from, to, body, (before, after) => listPasted(before, after, links, width));
+}
+function innerOf(lines2, line) {
+  const info = line >= 0 && line < lines2.length ? scan(lines2, line)[line] : void 0;
+  if (!info) return null;
+  const strip = new RegExp(`^(?:[ \\t]*>[ \\t]?){${info.depth}}`);
+  if (!info.depth) return { inner: lines2, off: 0, info, strip };
+  const body = (i) => {
+    const m = strip.exec(lines2[i]);
+    return m ? lines2[i].slice(m[0].length) : null;
+  };
+  if (body(line) === null) return null;
+  let top = line;
+  while (top > 0 && body(top - 1) !== null) top--;
+  let end = line;
+  while (end + 1 < lines2.length && body(end + 1) !== null) end++;
+  const inner = [""];
+  for (let i = top; i <= end; i++) inner.push(body(i));
+  return { inner, off: top - 1, info, strip };
+}
+function joinPastedAt(lines2, line, ch, links, last2, caps) {
+  const q = innerOf(lines2, line);
+  if (!q) return null;
+  const { inner, off, info, strip } = q;
+  const j = joinPasted(inner, line - off, Math.max(0, ch - info.quoteEnd), links, last2 === void 0 ? void 0 : last2 - off, caps);
+  if (!j || !info.depth) return j;
+  const quote = quotePrefix(lines2[j.to + off], { ...info, quoteEnd: strip.exec(lines2[j.to + off])[0].length });
+  return { from: j.from + off, to: j.to + off, lines: j.lines.map((l) => joinPrefix(quote, "", l)) };
+}
+function pastBlock(lines2, p) {
+  const q = innerOf(lines2, p.line);
+  if (!q) return p;
+  const ex = expandInline(q.inner);
+  const line = p.line - q.off;
+  const b = findBlocks(ex.lines).find((x) => !x.list && ex.map[x.start] <= line && line <= ex.map[lastLine(x)]);
+  if (!b) return p;
+  const end = ex.map[lastLine(b)];
+  if (end === ex.map[b.start] || line === ex.map[b.start] && p.ch <= q.info.quoteEnd) return p;
+  return { line: end + q.off, ch: lines2[end + q.off].length };
+}
+function canCaption(lines2, ins, n) {
+  if (ins.last === null) return false;
+  const text = lines2[ins.from.line].slice(0, ins.from.ch) + ins.text + lines2[ins.to.line].slice(ins.to.ch);
+  const all = [...lines2.slice(0, ins.from.line), ...text.split("\n"), ...lines2.slice(ins.to.line + 1)];
+  const k = ins.last - n + 1;
+  const info = scan(all, k)[k];
+  if (info.fence || skipMask(all)[k]) return false;
+  const img = parseImgLine(all[k].slice(info.quoteEnd));
+  return !!img && !img.prefix;
+}
+function planPaste(lines2, from, to, links, o) {
+  let a = from;
+  let b = to;
+  if (o.caps && from.line === to.line && from.ch === to.ch) a = b = pastBlock(lines2, from);
+  const join = o.join ? joinPastedAt(lines2, a.line, a.ch, links, o.last, o.caps) : null;
+  if (join) return { join };
+  const body = pastedLines(links, { width: o.width, row: o.row });
+  const ins = pasteAt(lines2, a, b, body, links, o.width);
+  if (o.table || !o.caps?.caps.some((c) => c.trim()) || !canCaption(lines2, ins, body.length)) return { ins };
+  return { ins: pasteAt(lines2, a, b, pastedLines(links, { width: o.width, row: o.row, caps: o.caps }), links, o.width) };
+}
+function quoteText(lines2, line) {
+  if (line < 0 || line >= lines2.length) return "";
+  return lines2[line].slice(scan(lines2, line)[line].quoteEnd);
+}
+
+// src/obsidian/paste.ts
+var import_obsidian19 = require("obsidian");
+
+// src/obsidian/input-modal.ts
 var import_obsidian16 = require("obsidian");
-var InsertModal = class extends import_obsidian16.Modal {
+var InputModal = class extends import_obsidian16.Modal {
+  constructor(app, count, preview, resolve) {
+    super(app);
+    this.count = count;
+    this.preview = preview;
+    this.resolve = resolve;
+    this.value = "";
+    this.done = false;
+  }
+  onOpen() {
+    this.modalEl.addClass("ggi-input-modal");
+    const { name, caption } = this.preview("");
+    const use = caption === void 0 ? "name" : name === void 0 ? "caption" : "both";
+    const text = { name: [t.inputTitle, t.inputTitleMany, t.inputPlaceholder], caption: [t.inputCapTitle, t.inputCapTitleMany, t.inputCapPlaceholder], both: [t.inputBothTitle, t.inputBothTitleMany, t.inputBothPlaceholder] };
+    const [title, titleMany, placeholder] = text[use];
+    this.titleEl.setText(this.count > 1 ? titleMany(this.count) : title);
+    const c = this.contentEl;
+    const input = c.createEl("input", { type: "text", cls: "ggi-input-field", attr: { placeholder } });
+    const nameHint = use === "caption" ? null : c.createDiv({ cls: "ggi-input-preview" });
+    const capHint = use === "name" ? null : c.createDiv({ cls: "ggi-input-preview is-caption" });
+    const sync = () => {
+      this.value = input.value;
+      const p = this.preview(this.value);
+      nameHint?.setText(t.inputPreview(p.name ?? ""));
+      capHint?.setText(t.inputCapPreview(p.caption ?? ""));
+    };
+    input.addEventListener("input", sync);
+    input.addEventListener("keydown", (ev) => {
+      if (ev.isComposing || ev.key !== "Enter") return;
+      ev.preventDefault();
+      this.finish(this.value);
+    });
+    sync();
+    new import_obsidian16.Setting(c).addButton((b) => b.setButtonText(t.inputSkip).onClick(() => this.finish(""))).addButton(
+      (b) => b.setButtonText(t.inputOk).setCta().onClick(() => this.finish(this.value))
+    );
+    window.setTimeout(() => input.focus(), 0);
+  }
+  finish(v) {
+    this.done = true;
+    this.resolve(v.trim());
+    this.close();
+  }
+  onClose() {
+    this.contentEl.empty();
+    if (!this.done) this.resolve("");
+  }
+};
+function askInput(app, count, preview) {
+  return new Promise((resolve) => new InputModal(app, count, preview, resolve).open());
+}
+
+// src/obsidian/drawing.ts
+var import_obsidian17 = require("obsidian");
+var VIEW_TYPE = "excalidraw";
+var PASTED_NAME = /^pasted image \d{14}(?:[_ ]\d+)?$/i;
+var NOTICE_WAIT = 600;
+function activeDrawing(app) {
+  const file = app.workspace.getActiveFile();
+  if (!file || app.workspace.getActiveViewOfType(import_obsidian17.MarkdownView)?.file === file) return null;
+  return app.workspace.getLeavesOfType(VIEW_TYPE).some((l) => l.view instanceof import_obsidian17.FileView && l.view.file === file) ? file : null;
+}
+function drawingSaver(o) {
+  let last2 = Promise.resolve();
+  let shrunk = newShrunk();
+  let timer = 0;
+  const notify = () => {
+    const s = shrunk;
+    shrunk = newShrunk();
+    shrunkNotice(o, s);
+  };
+  const save2 = async (drawing, data, ext, name, fallback) => {
+    window.clearTimeout(timer);
+    try {
+      const po = drawing.extension === "md" ? o : { ...o, convert: () => ({ ...o.convert(), target: "off" }) };
+      return await saveImage(po, new Uint8Array(data), ext, PASTED_NAME.test(name) ? "image" : name, drawing, /* @__PURE__ */ new Date(), shrunk);
+    } catch (err) {
+      console.error("[gogoga-image] save into drawing failed", err);
+      const saved = await fallback();
+      new import_obsidian17.Notice(t.drawingFallback + String(err?.message ?? err));
+      return saved;
+    } finally {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(notify, NOTICE_WAIT);
+    }
+  };
+  return (...args) => {
+    const job = last2.then(() => save2(...args));
+    last2 = job.catch(() => void 0);
+    return job;
+  };
+}
+
+// src/obsidian/origins.ts
+var import_obsidian18 = require("obsidian");
+var S5 = null;
+async function initOrigins(app, pluginDir) {
+  const file = (0, import_obsidian18.normalizePath)(`${pluginDir}/origins.json`);
+  S5 = { app, file, map: {} };
+  try {
+    if (await app.vault.adapter.exists(file)) S5.map = JSON.parse(await app.vault.adapter.read(file));
+  } catch (err) {
+    console.warn("[gogoga-image] origins unavailable", err);
+  }
+}
+function stopOrigins() {
+  S5 = null;
+}
+async function save() {
+  if (S5) await S5.app.vault.adapter.write(S5.file, JSON.stringify(S5.map));
+}
+async function recordOrigin(path, url) {
+  if (!S5 || !/^https?:\/\//i.test(url)) return;
+  S5.map[path] = url;
+  await save();
+}
+function originOf(linkPath2, file) {
+  return S5 ? findOrigin(S5.map, linkPath2, file?.path ?? null) : void 0;
+}
+async function renameOrigin(old, f) {
+  if (!S5 || !(old in S5.map)) return;
+  S5.map[f.path] = S5.map[old];
+  delete S5.map[old];
+  await save();
+}
+async function pruneOrigins() {
+  if (!S5) return 0;
+  const { app, map } = S5;
+  const dangling = /* @__PURE__ */ new Set();
+  for (const links of Object.values(app.metadataCache.unresolvedLinks)) for (const l of Object.keys(links)) dangling.add(l);
+  let n = 0;
+  for (const path of Object.keys(map)) {
+    if (app.vault.getAbstractFileByPath(path) instanceof import_obsidian18.TFile) continue;
+    const name = path.slice(path.lastIndexOf("/") + 1);
+    const linked = [...dangling].some((l) => l === path || l === name || path.endsWith("/" + l));
+    if (linked) continue;
+    delete map[path];
+    n++;
+  }
+  if (n) await save();
+  return n;
+}
+
+// src/obsidian/paste.ts
+var IMG_NAME = /\.(png|jpe?g|gif|webp|svg|bmp|avif|heic|heif|tiff?)$/i;
+var MAX_BYTES = 50 * 1024 * 1024;
+function newShrunk() {
+  return { n: 0, before: 0, after: 0, lossy: 0, bigger: 0, failed: 0 };
+}
+function shrunkNotice(o, s) {
+  const lines2 = [];
+  if (o.notice?.() ?? true) {
+    if (s.n > 0 && s.after < s.before) lines2.push(t.pasteShrunk(s.n, fmtSize(s.before), fmtSize(s.after), Math.round((1 - s.after / s.before) * 100)));
+    if (s.lossy) lines2.push(t.pasteKeptLossy(s.lossy));
+    if (s.bigger) lines2.push(t.pasteKeptBigger(s.bigger));
+  }
+  if (s.failed) lines2.push(t.pasteKeptFailed(s.failed));
+  if (lines2.length) new import_obsidian19.Notice(lines2.join("\n"), lines2.length > 1 || s.lossy || s.failed ? 7e3 : 4e3);
+}
+function extOf(f) {
+  const byMime = extOfMime(f.type);
+  if (byMime) return byMime;
+  const m = IMG_NAME.exec(f.name);
+  return m ? m[1].toLowerCase().replace("jpeg", "jpg").replace("tiff", "tif").replace("heif", "heic") : null;
+}
+async function saveFolder(o, note, date, ext) {
+  const noteFolder = note.parent && note.parent.path !== "/" ? note.parent.path : "";
+  const custom = renderFolder(o.folder(), { note: noteTitle(note.basename), noteFolder, date });
+  if (custom !== null) return custom;
+  return folderOf(await o.app.fileManager.getAvailablePathForAttachment(`image.${ext}`, note.path));
+}
+async function inputFor(o, note, date, orig, count, caption = "") {
+  const tpl = o.template();
+  const name = hasInput(tpl);
+  const cap = hasInput(caption);
+  if (!name && !cap) return void 0;
+  return askInput(o.app, count, (input) => {
+    const v = { note: noteTitle(note.basename), date, orig: orig || "image", input };
+    return { name: name ? renderName(tpl, v, 1) : void 0, caption: cap ? renderCaption(caption, v, 1) : void 0 };
+  });
+}
+async function saveImage(o, raw, rawExt, orig, note, date, shrunk, input, named) {
+  const { app } = o;
+  const { bytes, ext, changed, kept } = await convert(raw, rawExt, o.convert());
+  if (shrunk && changed && bytes.byteLength < raw.byteLength) {
+    shrunk.n++;
+    shrunk.before += raw.byteLength;
+    shrunk.after += bytes.byteLength;
+  }
+  if (shrunk && kept) shrunk[kept]++;
+  const folder = await saveFolder(o, note, date, ext);
+  await ensureFolder(app, folder);
+  const at = (b) => folder ? `${folder}/${b}.${ext}` : `${b}.${ext}`;
+  const vars = { note: noteTitle(note.basename), date, orig: orig || "image", bytes, input };
+  if (named) named.vars = vars;
+  const fileAt = (b) => {
+    const f = app.vault.getAbstractFileByPath(at(b));
+    return f instanceof import_obsidian19.TFile ? f : null;
+  };
+  const same = await findSame(o.template(), vars, fileAt, (f) => sameBytes(app, f, bytes), named);
+  if (same) return same;
+  const base = pickName(o.template(), vars, (b) => !!app.vault.getAbstractFileByPath(at(b)), named);
+  return app.vault.createBinary(at(base), toBuffer(bytes));
+}
+async function savePastedFor(o, file, sourcePath) {
+  const saved = await savePastedFile(o, file, sourcePath);
+  return saved ? "!" + o.app.fileManager.generateMarkdownLink(saved, sourcePath) : null;
+}
+async function savePastedFile(o, file, sourcePath) {
+  if (!o.enabled()) return null;
+  const ext = extOf(file);
+  const note = o.app.vault.getAbstractFileByPath(sourcePath);
+  if (!ext || !(note instanceof import_obsidian19.TFile)) return null;
+  try {
+    const shrunk = newShrunk();
+    const date = /* @__PURE__ */ new Date();
+    const orig = file.name.replace(/\.[^.]+$/, "");
+    const input = await inputFor(o, note, date, orig, 1);
+    const saved = await saveImage(o, new Uint8Array(await file.arrayBuffer()), ext, orig, note, date, shrunk, input);
+    shrunkNotice(o, shrunk);
+    return saved;
+  } catch (err) {
+    console.error("[gogoga-image] paste failed", err);
+    return null;
+  }
+}
+function onPasteOrDrop(o, evt, dt, editor, info) {
+  if (handleFiles(o, evt, dt, editor, info)) return;
+  if (evt instanceof ClipboardEvent && !evt.defaultPrevented && dt && info.file && o.localize()) watchPastedText(o, dt, editor, info.file);
+}
+function handleFiles(o, evt, dt, editor, info) {
+  if (!o.enabled() || evt.defaultPrevented || !dt) return false;
+  const note = info.file;
+  if (!note) return false;
+  const files = Array.from(dt.files);
+  if (files.length === 0 || files.some((f) => !extOf(f))) return false;
+  evt.preventDefault();
+  if (evt instanceof DragEvent) {
+    const cm = editor.cm;
+    const pos = cm?.posAtCoords({ x: evt.clientX, y: evt.clientY });
+    if (cm && pos !== null && pos !== void 0) {
+      const line = cm.state.doc.lineAt(pos);
+      const box = cm.coordsAtPos(line.from);
+      const upper = box ? evt.clientY < (box.top + box.bottom) / 2 && line.text.trim() !== "" : false;
+      editor.setCursor(editor.offsetToPos(upper ? line.from : line.to));
+    }
+  }
+  void saveAll(o, files, editor, note, evt instanceof ClipboardEvent);
+  return true;
+}
+async function showWidth(app, file, width) {
+  if (width <= 0 || file.extension.toLowerCase() === "svg") return width;
+  try {
+    const w = (await loadImage(app, file)).naturalWidth;
+    return w > 0 && w < width ? 0 : width;
+  } catch {
+    return width;
+  }
+}
+async function saveAll(o, files, editor, note, paste = false) {
+  const { app } = o;
+  const links = [];
+  const widths2 = [];
+  const date = /* @__PURE__ */ new Date();
+  const shrunk = newShrunk();
+  const caps = [];
+  const tpl = o.caption?.() ?? "";
+  const fits = tpl && placePasted(o, editor, files.map((_f, i) => `![[${i}.png]]`), 0, paste, files.map(() => CAP_PROBE))?.text.includes(CAP_PROBE);
+  const input = await inputFor(o, note, date, files[0].name.replace(/\.[^.]+$/, ""), files.length, fits ? tpl : "");
+  for (const f of files) {
+    try {
+      const named = {};
+      const file = await saveImage(o, new Uint8Array(await f.arrayBuffer()), extOf(f), f.name.replace(/\.[^.]+$/, ""), note, date, shrunk, input, named);
+      if (tpl && named.vars) caps[links.length] = renderCaption(tpl, named.vars, named.seq ?? links.length + 1);
+      links.push("!" + app.fileManager.generateMarkdownLink(file, note.path));
+      widths2.push(await showWidth(app, file, o.width?.() ?? 0));
+    } catch (err) {
+      console.error("[gogoga-image] paste failed", err);
+      new import_obsidian19.Notice(t.pasteFailed + String(err?.message ?? err));
+    }
+  }
+  if (links.length === 0) return;
+  shrunkNotice(o, shrunk);
+  const at = placePasted(o, editor, links, widths2, paste, tpl ? caps : void 0);
+  if (!at) {
+    editor.replaceSelection(links.join(" "));
+    return;
+  }
+  at.apply();
+  if (at.last !== null) remember(editor, at.last);
+}
+var CAP_PROBE = "\uE000";
+function placePasted(o, editor, links, width, paste, caps) {
+  const tbl = inTable(editor);
+  if (tbl === "cell" || tbl === "row" && paste) return null;
+  const row = o.row?.() ?? false;
+  const text = editor.getValue();
+  const at = editor.getCursor();
+  const rec = lastPaste.get(editor);
+  const plan2 = planPaste(text.split("\n"), editor.getCursor("from"), editor.getCursor("to"), links, {
+    width,
+    row,
+    join: paste && row && !editor.somethingSelected(),
+    last: rec && rec.text === text && rec.line === at.line && rec.ch === at.ch ? rec.last : void 0,
+    caps: caps && { caps, alt: o.captionAlt?.() ?? false },
+    table: tbl === "row"
+  });
+  if ("ins" in plan2) return { text: plan2.ins.text, last: plan2.ins.last, apply: () => applyInsertion(editor, plan2.ins) };
+  const j = plan2.join;
+  const last2 = j.from + j.lines.length - 1;
+  return {
+    text: j.lines.join("\n"),
+    last: last2,
+    apply: () => editor.transaction({
+      changes: [{ from: { line: j.from, ch: 0 }, to: { line: j.to, ch: editor.getLine(j.to).length }, text: j.lines.join("\n") }],
+      selection: { from: { line: last2, ch: j.lines[j.lines.length - 1].length } }
+    })
+  };
+}
+function applyInsertion(editor, ins) {
+  const same = (a, b) => a.line === b.line && a.ch === b.ch;
+  if (same(ins.from, editor.getCursor("from")) && same(ins.to, editor.getCursor("to"))) {
+    editor.replaceSelection(ins.text);
+    return;
+  }
+  const rows2 = ins.text.split("\n");
+  const end = { line: ins.from.line + rows2.length - 1, ch: rows2[rows2.length - 1].length + (rows2.length === 1 ? ins.from.ch : 0) };
+  editor.transaction({ changes: [{ from: ins.from, to: ins.to, text: ins.text }], selection: { from: end } });
+}
+function inTable(editor) {
+  const cm = editor.cm;
+  if (cm?.dom.closest(".cm-table-widget, .table-cell-wrapper")) return "cell";
+  const at = editor.getCursor("from");
+  const all = editor.getValue().split("\n");
+  const isRow = (n) => /^\s*\|.*\|\s*$/.test(quoteText(all, n));
+  return isRow(at.line) && (isRow(at.line - 1) || isRow(at.line + 1)) ? "row" : null;
+}
+var lastPaste = /* @__PURE__ */ new WeakMap();
+function remember(editor, last2) {
+  const at = editor.getCursor();
+  lastPaste.set(editor, { text: editor.getValue(), line: at.line, ch: at.ch, last: last2 });
+}
+function watchPastedText(o, dt, editor, note) {
+  const html = dt.getData("text/html");
+  const plain = dt.getData("text/plain");
+  if (!/<img\b/i.test(html) && !/!\[[^\]\n]*\]\(\s*<?(https?:|data:image\/)/i.test(plain)) return;
+  const start = editor.posToOffset(editor.getCursor("from"));
+  const tail = editor.getValue().length - editor.posToOffset(editor.getCursor("to"));
+  let tries = 0;
+  const look = () => {
+    const end = editor.getValue().length - tail;
+    const found = end > start ? findRemote(editor.getValue(), start, end) : [];
+    if (found.length) void localize(o, note, found.map((r) => r.url));
+    else if (++tries < 10) window.setTimeout(look, 100);
+  };
+  window.setTimeout(look, 50);
+}
+async function localizeNote(o, note) {
+  const text = await o.app.vault.cachedRead(note);
+  const view = o.app.workspace.getActiveViewOfType(import_obsidian19.MarkdownView);
+  const cur = view?.file === note ? view.editor.getValue() : text;
+  const urls = [...new Set(findRemote(cur).map((r) => r.url))];
+  if (urls.length === 0) {
+    new import_obsidian19.Notice(t.localizeNone);
+    return;
+  }
+  await localize(o, note, urls);
+}
+async function download(url) {
+  let bytes;
+  if (/^data:/i.test(url)) bytes = decodeDataUrl(url);
+  else {
+    const r = await (0, import_obsidian19.requestUrl)({ url, method: "GET", throw: false });
+    if (r.status < 200 || r.status >= 300) throw new Error(`HTTP ${r.status}`);
+    bytes = new Uint8Array(r.arrayBuffer);
+  }
+  if (!bytes || bytes.byteLength === 0) throw new Error("empty");
+  if (bytes.byteLength > MAX_BYTES) throw new Error("too large");
+  const ext = sniffExt(bytes);
+  if (!ext) throw new Error("not an image");
+  if (ext === "svg" && !wellFormedSvg(bytes)) throw new Error("broken svg");
+  return { bytes, ext };
+}
+function wellFormedSvg(bytes) {
+  const doc = new DOMParser().parseFromString(new TextDecoder().decode(bytes), "image/svg+xml");
+  return !doc.querySelector("parsererror") && doc.documentElement.localName === "svg";
+}
+async function localize(o, note, urls) {
+  const { app } = o;
+  const date = /* @__PURE__ */ new Date();
+  const done = /* @__PURE__ */ new Map();
+  const failed = [];
+  const progress = urls.length > 2 ? new import_obsidian19.Notice(t.localizing(urls.length), 0) : null;
+  for (const url of urls) {
+    try {
+      const { bytes, ext } = await download(url);
+      const f = await saveImage(o, bytes, ext, nameFromUrl(url), note, date);
+      done.set(url, f);
+      await recordOrigin(f.path, url);
+    } catch (err) {
+      console.warn("[gogoga-image] localize failed", url, err);
+      failed.push(url);
+    }
+  }
+  progress?.hide();
+  if (done.size) await replaceLinks(app, note, done);
+  if (failed.length) {
+    const short = failed.map((u) => u.startsWith("data:") ? "data:image\u2026" : u.length > 80 ? u.slice(0, 77) + "\u2026" : u);
+    new import_obsidian19.Notice(`${t.localizeFailed(failed.length)}
+${short.join("\n")}`, 12e3);
+  } else if (urls.length > 2) new import_obsidian19.Notice(t.localizeDone(done.size));
+  return { ok: done.size, failed };
+}
+async function replaceLinks(app, note, done) {
+  const link = (r) => {
+    const f = done.get(r.url);
+    if (!f) return null;
+    return "!" + app.fileManager.generateMarkdownLink(f, note.path, void 0, localAlias(r.alt));
+  };
+  let editor = null;
+  app.workspace.iterateAllLeaves((l) => {
+    if (!editor && l.view instanceof import_obsidian19.MarkdownView && l.view.file === note) editor = l.view.editor;
+  });
+  if (editor) {
+    const ed = editor;
+    const changes = findRemote(ed.getValue()).map((r) => ({ r, text: link(r) })).filter((x) => x.text !== null).map(({ r, text }) => ({ from: ed.offsetToPos(r.from), to: ed.offsetToPos(r.to), text }));
+    if (changes.length) ed.transaction({ changes });
+    return;
+  }
+  await app.vault.process(note, (text) => {
+    let out = "";
+    let at = 0;
+    for (const r of findRemote(text)) {
+      const s = link(r);
+      if (s === null) continue;
+      out += text.slice(at, r.from) + s;
+      at = r.to;
+    }
+    return out + text.slice(at);
+  });
+}
+var ATTACH_WINDOW = 10 * 60 * 1e3;
+function hookAttachCommand(o) {
+  const app = o.app;
+  const cmd = app.commands?.commands?.["editor:attach-file"];
+  const origCb = cmd?.editorCallback;
+  const origSave = app.saveAttachment;
+  if (typeof origSave !== "function") return () => {
+  };
+  const ownSave = Object.prototype.hasOwnProperty.call(app, "saveAttachment");
+  const toDrawing = drawingSaver(o);
+  let until = 0;
+  let live = true;
+  const cb = function(...args) {
+    until = Date.now() + ATTACH_WINDOW;
+    return origCb?.apply(this, args);
+  };
+  const save2 = async function(name, ext, data) {
+    const m = live && o.enabled() ? IMG_NAME.exec(`x.${ext}`) : null;
+    if (!m) return origSave.call(this, name, ext, data);
+    const raw = m[1].toLowerCase().replace("jpeg", "jpg").replace("tiff", "tif").replace("heif", "heic");
+    const drawing = activeDrawing(app);
+    if (drawing) return toDrawing(drawing, data, raw, name, () => origSave.call(this, name, ext, data));
+    const note = app.workspace.getActiveFile();
+    if (Date.now() < until && note && note.extension === "md") {
+      try {
+        const shrunk = newShrunk();
+        const date = /* @__PURE__ */ new Date();
+        const input = await inputFor(o, note, date, name, 1);
+        const saved = await saveImage(o, new Uint8Array(data), raw, name, note, date, shrunk, input);
+        shrunkNotice(o, shrunk);
+        return saved;
+      } catch (err) {
+        console.error("[gogoga-image] attach failed", err);
+        new import_obsidian19.Notice(t.pasteFailed + String(err?.message ?? err));
+      }
+    }
+    return origSave.call(this, name, ext, data);
+  };
+  if (cmd && origCb) cmd.editorCallback = cb;
+  app.saveAttachment = save2;
+  return () => {
+    live = false;
+    if (cmd?.editorCallback === cb) cmd.editorCallback = origCb;
+    if (app.saveAttachment !== save2) return;
+    if (ownSave) app.saveAttachment = origSave;
+    else delete app.saveAttachment;
+  };
+}
+
+// src/obsidian/insert-modal.ts
+var InsertModal = class extends import_obsidian20.Modal {
   constructor(app, mv, preset = [], picked0 = false) {
     super(app);
     this.mv = mv;
@@ -12468,7 +13289,7 @@ var InsertModal = class extends import_obsidian16.Modal {
   onOpen() {
     this.modalEl.addClass("ggi-insert");
     if (this.picked0) this.modalEl.addClass("is-picked");
-    if (import_obsidian16.Platform.isPhone) this.modalEl.addClass("is-phone");
+    if (import_obsidian20.Platform.isPhone) this.modalEl.addClass("is-phone");
     this.titleEl.setText(t.insertTitle);
     const c = this.contentEl;
     if (!this.picked0) {
@@ -12478,7 +13299,7 @@ var InsertModal = class extends import_obsidian16.Modal {
         this.fill();
       });
       this.grid = new ImageGrid(c, {
-        tile: import_obsidian16.Platform.isPhone ? 96 : 120,
+        tile: import_obsidian20.Platform.isPhone ? 96 : 120,
         selected: (f) => this.picked.includes(f),
         order: (f) => {
           const i = this.picked.indexOf(f);
@@ -12500,7 +13321,7 @@ var InsertModal = class extends import_obsidian16.Modal {
         }
       });
       this.grid.el.addClass("ggi-insert-grid");
-      if (!import_obsidian16.Platform.isMobile) window.setTimeout(() => search.focus(), 0);
+      if (!import_obsidian20.Platform.isMobile) window.setTimeout(() => search.focus(), 0);
     }
     const opts = c.createDiv({ cls: "ggi-insert-opts" });
     const seg = (label, items, get, set) => {
@@ -12509,7 +13330,7 @@ var InsertModal = class extends import_obsidian16.Modal {
       const g = row.createDiv({ cls: "ggi-seg" });
       for (const [v, text, icon] of items) {
         const b = g.createEl("button", { cls: "ggi-seg-btn", attr: { type: "button", "data-v": v, "aria-label": text } });
-        if (icon) (0, import_obsidian16.setIcon)(b, icon);
+        if (icon) (0, import_obsidian20.setIcon)(b, icon);
         else b.setText(text);
         b.addEventListener("click", () => {
           set(v);
@@ -12565,7 +13386,7 @@ var InsertModal = class extends import_obsidian16.Modal {
         this.insert();
         return false;
       });
-      if (!import_obsidian16.Platform.isMobile) window.setTimeout(() => cap.focus(), 0);
+      if (!import_obsidian20.Platform.isMobile) window.setTimeout(() => cap.focus(), 0);
     }
     this.fill();
     this.sync();
@@ -12595,24 +13416,20 @@ var InsertModal = class extends import_obsidian16.Modal {
   insert() {
     if (!this.picked.length) return;
     const note = this.mv.file;
-    if (!note) return void new import_obsidian16.Notice(t.libraryNoNote);
+    if (!note) return void new import_obsidian20.Notice(t.libraryNoNote);
     const links = this.picked.map((f) => "!" + this.app.fileManager.generateMarkdownLink(f, note.path));
     const a = this.wrap || this.a === defaultAlign(activeDocument.body) ? void 0 : this.a;
     const lines2 = buildInsert(links, { a, wrap: this.wrap ?? void 0, cap: this.cap });
     insertLines(this.mv.editor, lines2);
     this.close();
     void this.app.workspace.revealLeaf(this.mv.leaf).then(() => {
-      this.app.workspace.setActiveLeaf(this.mv.leaf, { focus: !import_obsidian16.Platform.isMobile });
-      if (!import_obsidian16.Platform.isMobile) this.mv.editor.focus();
+      this.app.workspace.setActiveLeaf(this.mv.leaf, { focus: !import_obsidian20.Platform.isMobile });
+      if (!import_obsidian20.Platform.isMobile) this.mv.editor.focus();
     });
   }
 };
 function insertLines(editor, lines2) {
-  const from = editor.getCursor("from");
-  const to = editor.getCursor("to");
-  const before = editor.getLine(from.line).slice(0, from.ch);
-  const after = editor.getLine(to.line).slice(to.ch);
-  editor.replaceSelection((before.trim() ? "\n" : "") + lines2.join("\n") + (after.trim() ? "\n" : ""));
+  applyInsertion(editor, insertionAt(editor.getValue().split("\n"), editor.getCursor("from"), editor.getCursor("to"), lines2));
 }
 
 // src/obsidian/library.ts
@@ -12628,6 +13445,9 @@ function iconFor(ext) {
   if (/^(ppt|pptx|odp|key)$/.test(e)) return "presentation";
   return "file-text";
 }
+var KINDS = ["image", "other"];
+var SORTS = ["new", "old", "big", "small", "name", "refs"];
+var GROUPS = ["none", "folder", "month", "type"];
 var NOTE_OPT = "\0note";
 function noteImages(app, note, exts = IMAGE_EXT) {
   const cache = app.metadataCache.getFileCache(note);
@@ -12650,7 +13470,7 @@ function refsOf(app, f) {
   for (const [src, targets] of Object.entries(app.metadataCache.resolvedLinks)) {
     if (!targets[f.path]) continue;
     const note = app.vault.getAbstractFileByPath(src);
-    if (!(note instanceof import_obsidian17.TFile)) continue;
+    if (!(note instanceof import_obsidian21.TFile)) continue;
     const cache = app.metadataCache.getFileCache(note);
     const lines2 = /* @__PURE__ */ new Set();
     for (const r of [...cache?.embeds ?? [], ...cache?.links ?? []]) {
@@ -12662,7 +13482,7 @@ function refsOf(app, f) {
   }
   return out.sort((a, b) => a.note.path.localeCompare(b.note.path) || a.line - b.line);
 }
-var LibraryView = class extends import_obsidian17.ItemView {
+var LibraryView = class extends import_obsidian21.ItemView {
   constructor(leaf, host) {
     super(leaf);
     this.host = host;
@@ -12689,7 +13509,7 @@ var LibraryView = class extends import_obsidian17.ItemView {
     this.scanning = null;
     /** 排序、分组下拉：看本篇笔记时按笔记里的先后排，这两个用不上 */
     this.ordered = [];
-    this.reload = (0, import_obsidian17.debounce)(() => this.rebuild(), 250, true);
+    this.reload = (0, import_obsidian21.debounce)(() => this.rebuild(), 250, true);
   }
   getViewType() {
     return LIBRARY_VIEW;
@@ -12714,14 +13534,16 @@ var LibraryView = class extends import_obsidian17.ItemView {
     };
   }
   async onOpen() {
+    this.restorePrefs();
     const root = this.contentEl;
     root.empty();
     root.addClass("ggi-lib");
+    root.toggleClass("is-other", this.kind === "other");
     root.tabIndex = -1;
     root.addEventListener("pointerdown", (e) => {
       if (!e.target.closest("input, select, textarea, button, a")) root.focus({ preventScroll: true });
     });
-    if (import_obsidian17.Platform.isPhone) {
+    if (import_obsidian21.Platform.isPhone) {
       root.addClass("is-phone");
       const sync = () => {
         const cs = getComputedStyle(this.containerEl);
@@ -12750,19 +13572,21 @@ var LibraryView = class extends import_obsidian17.ItemView {
         this.folder = v;
       }
       this.rebuild();
+      if (v !== NOTE_OPT) this.savePrefs();
     });
-    const sel = (cls, opts, get, set) => {
+    const sel = (cls, opts, get, set, remember2 = true) => {
       const s = filters.createEl("select", { cls: `dropdown ${cls}` });
       for (const [v, label] of Object.entries(opts)) s.createEl("option", { value: v, text: label });
       s.value = get();
       s.addEventListener("change", () => {
         set(s.value);
         this.rebuild();
+        if (remember2) this.savePrefs();
       });
       return s;
     };
     sel("ggi-lib-kind", { image: t.kindImages, other: t.kindOther }, () => this.kind, (v) => this.setKind(v, false));
-    sel("ggi-lib-filter", { all: t.libraryAll, unused: t.libraryUnused, used: t.libraryUsed }, () => this.filter, (v) => this.setFilter(v, false));
+    sel("ggi-lib-filter", { all: t.libraryAll, unused: t.libraryUnused, used: t.libraryUsed }, () => this.filter, (v) => this.setFilter(v, false), false);
     sel(
       "ggi-lib-sort",
       { new: t.sortNew, old: t.sortOld, big: t.sortBig, small: t.sortSmall, name: t.sortName, refs: t.sortRefs },
@@ -12777,7 +13601,7 @@ var LibraryView = class extends import_obsidian17.ItemView {
     this.banner.hide();
     const body = root.createDiv({ cls: "ggi-lib-body" });
     this.grid = new ImageGrid(body, {
-      tile: import_obsidian17.Platform.isPhone ? 104 : 140,
+      tile: import_obsidian21.Platform.isPhone ? 104 : 140,
       selected: (f) => this.selected.has(f.path),
       icon: (f) => this.isOther(f) ? iconFor(f.extension) : null,
       sub: (f) => {
@@ -12796,7 +13620,7 @@ var LibraryView = class extends import_obsidian17.ItemView {
       }
     });
     this.detail = body.createDiv({ cls: "ggi-lib-detail" });
-    this.scope = new import_obsidian17.Scope(this.app.scope);
+    this.scope = new import_obsidian21.Scope(this.app.scope);
     const viewing = () => !!activeDocument.querySelector(".ggi-lightbox");
     this.scope.register(["Mod"], "a", (e) => {
       if (viewing() || e.target?.instanceOf?.(HTMLInputElement)) return true;
@@ -12815,7 +13639,7 @@ var LibraryView = class extends import_obsidian17.ItemView {
         return false;
       });
     const changed = (f) => {
-      if (f instanceof import_obsidian17.TFile && ALL_EXT.has(f.extension.toLowerCase())) this.reload();
+      if (f instanceof import_obsidian21.TFile && ALL_EXT.has(f.extension.toLowerCase())) this.reload();
     };
     this.registerEvent(this.app.vault.on("create", changed));
     this.registerEvent(this.app.vault.on("delete", changed));
@@ -12829,7 +13653,7 @@ var LibraryView = class extends import_obsidian17.ItemView {
     this.registerEvent(this.app.vault.on("modify", changed));
     this.registerEvent(
       this.app.workspace.on("active-leaf-change", (leaf) => {
-        const f = leaf?.view instanceof import_obsidian17.MarkdownView ? leaf.view.file : null;
+        const f = leaf?.view instanceof import_obsidian21.MarkdownView ? leaf.view.file : null;
         if (!f) return;
         if (this.note && f.path !== this.note) this.note = f.path;
         this.reload();
@@ -12845,6 +13669,19 @@ var LibraryView = class extends import_obsidian17.ItemView {
   }
   async onClose() {
     this.grid?.destroy();
+  }
+  /** 打开时恢复上次的类型、文件夹、排序、分组；记住的文件夹没了 rebuild 会回到全部 */
+  restorePrefs() {
+    const p = this.host.libraryPrefs();
+    if (!p) return;
+    if (p.kind && KINDS.includes(p.kind)) this.kind = p.kind;
+    if (typeof p.folder === "string") this.folder = p.folder;
+    if (p.sort && SORTS.includes(p.sort)) this.sort = p.sort;
+    if (p.group && GROUPS.includes(p.group)) this.group = p.group;
+  }
+  /** 用户在下拉里改了类型、文件夹、排序、分组：记下来（rebuild 之后，文件夹没了的话记成全部） */
+  savePrefs() {
+    this.host.saveLibraryPrefs({ kind: this.kind, folder: this.folder, sort: this.sort, group: this.group });
   }
   /** 只看这篇笔记里的图（命令「查看本篇笔记的图片」） */
   showNote(note) {
@@ -12907,8 +13744,8 @@ var LibraryView = class extends import_obsidian17.ItemView {
     for (const f of all) for (let p = folderOf(f.path); p; p = folderOf(p)) folders.add(p);
     const want = [...folders].sort((a, b) => a.localeCompare(b));
     const noteFile = this.note ? this.app.vault.getAbstractFileByPath(this.note) : null;
-    if (this.note && !(noteFile instanceof import_obsidian17.TFile)) this.note = "";
-    const cur = noteFile instanceof import_obsidian17.TFile ? noteFile : this.host.lastNote();
+    if (this.note && !(noteFile instanceof import_obsidian21.TFile)) this.note = "";
+    const cur = noteFile instanceof import_obsidian21.TFile ? noteFile : this.host.lastNote();
     const opts = [["", t.libraryAllFolders], ...cur ? [[NOTE_OPT, t.libraryThisNote(cur.basename)]] : [], ...want.map((p) => [p, p])];
     const have = Array.from(this.folderSel.options);
     if (have.length !== opts.length || opts.some(([v, l], i) => have[i].value !== v || have[i].text !== l)) {
@@ -12920,7 +13757,7 @@ var LibraryView = class extends import_obsidian17.ItemView {
     this.contentEl.toggleClass("is-note", !!this.note);
     for (const s of this.ordered) s.disabled = !!this.note;
     const words = this.q.toLowerCase().split(/\s+/).filter(Boolean);
-    const source = noteFile instanceof import_obsidian17.TFile ? noteImages(this.app, noteFile, this.exts()) : all;
+    const source = noteFile instanceof import_obsidian21.TFile ? noteImages(this.app, noteFile, this.exts()) : all;
     let list = source.filter((f) => {
       if (this.folder && !f.path.startsWith(this.folder + "/")) return false;
       if (words.length && !words.every((w) => f.path.toLowerCase().includes(w))) return false;
@@ -13070,7 +13907,7 @@ var LibraryView = class extends import_obsidian17.ItemView {
     if (picked.length === 0) {
       d.addClass("is-empty");
       const other = this.kind === "other";
-      d.createDiv({ cls: "ggi-lib-hint", text: import_obsidian17.Platform.isMobile ? other ? t.otherPickHintTouch : t.libraryPickHintTouch : other ? t.otherPickHint : t.libraryPickHint });
+      d.createDiv({ cls: "ggi-lib-hint", text: import_obsidian21.Platform.isMobile ? other ? t.otherPickHintTouch : t.libraryPickHintTouch : other ? t.otherPickHint : t.libraryPickHint });
       return;
     }
     d.removeClass("is-empty");
@@ -13168,7 +14005,7 @@ var LibraryView = class extends import_obsidian17.ItemView {
   contextMenu(e) {
     const files = this.picked();
     if (!files.length) return;
-    const m = new import_obsidian17.Menu();
+    const m = new import_obsidian21.Menu();
     const other = files.some((f) => this.isOther(f));
     if (!other) m.addItem((i) => i.setTitle(t.libraryInsert).setIcon("image-plus").onClick(() => void this.insert(files)));
     if (files.length === 1)
@@ -13190,7 +14027,7 @@ var LibraryView = class extends import_obsidian17.ItemView {
   /** 插入到最近用的笔记光标处 */
   async insert(files) {
     const mv = await this.host.lastMarkdown();
-    if (!mv?.file) return void new import_obsidian17.Notice(t.libraryNoNote);
+    if (!mv?.file) return void new import_obsidian21.Notice(t.libraryNoNote);
     const sorted = [...files].sort((a, b) => this.order.indexOf(a.path) - this.order.indexOf(b.path));
     new InsertModal(this.app, mv, sorted, true).open();
   }
@@ -13210,7 +14047,7 @@ var LibraryView = class extends import_obsidian17.ItemView {
         }
       }
       if (fromCleanup || this.unused) for (const f of files) this.unused?.delete(f.path);
-      new import_obsidian17.Notice(this.permanent() ? (o ? t.otherDeleted : t.cleanupDeleted)(n) : (o ? t.otherTrashed : t.cleanupTrashed)(n));
+      new import_obsidian21.Notice(this.permanent() ? (o ? t.otherDeleted : t.cleanupDeleted)(n) : (o ? t.otherTrashed : t.cleanupTrashed)(n));
     }).open();
   }
   rename(files) {
@@ -13220,7 +14057,7 @@ var LibraryView = class extends import_obsidian17.ItemView {
         const base = sanitize(v);
         if (!base || base === f.basename) return;
         const to = (folderOf(f.path) ? folderOf(f.path) + "/" : "") + `${base}.${f.extension}`;
-        if (this.app.vault.getAbstractFileByPath(to)) return void new import_obsidian17.Notice(t.libraryExists);
+        if (this.app.vault.getAbstractFileByPath(to)) return void new import_obsidian21.Notice(t.libraryExists);
         await moveImage(this.app, f, to);
       }).open();
       return;
@@ -13240,11 +14077,11 @@ var LibraryView = class extends import_obsidian17.ItemView {
         await moveImage(this.app, f, to);
         n++;
       }
-      new import_obsidian17.Notice((sorted.some((f) => this.isOther(f)) ? t.otherRenamed : t.libraryRenamed)(n));
+      new import_obsidian21.Notice((sorted.some((f) => this.isOther(f)) ? t.otherRenamed : t.libraryRenamed)(n));
     }).open();
   }
   move(files) {
-    const folders = this.app.vault.getAllLoadedFiles().filter((f) => f instanceof import_obsidian17.TFolder && !f.isRoot()).map((f) => f.path).sort();
+    const folders = this.app.vault.getAllLoadedFiles().filter((f) => f instanceof import_obsidian21.TFolder && !f.isRoot()).map((f) => f.path).sort();
     const start = files.length === 1 ? folderOf(files[0].path) : "";
     new PromptModal(this.app, t.libraryMove, start, t.libraryMoveDesc, async (v) => {
       const dir = v.trim().replace(/^\/+|\/+$/g, "").split("/").filter((s) => s && s !== "." && s !== "..").join("/");
@@ -13256,11 +14093,11 @@ var LibraryView = class extends import_obsidian17.ItemView {
         await moveImage(this.app, f, to);
         n++;
       }
-      new import_obsidian17.Notice((files.some((f) => this.isOther(f)) ? t.otherMoved : t.libraryMoved)(n, dir || "/"));
+      new import_obsidian21.Notice((files.some((f) => this.isOther(f)) ? t.otherMoved : t.libraryMoved)(n, dir || "/"));
     }, folders).open();
   }
 };
-var PromptModal = class extends import_obsidian17.Modal {
+var PromptModal = class extends import_obsidian21.Modal {
   constructor(app, title, value, desc, done, suggest = []) {
     super(app);
     this.title = title;
@@ -13286,11 +14123,11 @@ var PromptModal = class extends import_obsidian17.Modal {
         this.close();
       } catch (err) {
         console.error("[gogoga-image]", err);
-        new import_obsidian17.Notice(String(err));
+        new import_obsidian21.Notice(String(err));
         busy = false;
       }
     };
-    new import_obsidian17.Setting(c).addButton((b) => b.setButtonText(t.cancel).onClick(() => this.close())).addButton(
+    new import_obsidian21.Setting(c).addButton((b) => b.setButtonText(t.cancel).onClick(() => this.close())).addButton(
       (b) => b.setButtonText(t.ok).setCta().onClick(() => void ok())
     );
     input.addEventListener("keydown", (e) => {
@@ -13308,7 +14145,7 @@ var PromptModal = class extends import_obsidian17.Modal {
     this.contentEl.empty();
   }
 };
-var ListSuggest = class extends import_obsidian17.AbstractInputSuggest {
+var ListSuggest = class extends import_obsidian21.AbstractInputSuggest {
   constructor(app, input, items, submit) {
     super(app, input);
     this.input = input;
@@ -13345,7 +14182,7 @@ var ListSuggest = class extends import_obsidian17.AbstractInputSuggest {
     this.shown = false;
   }
 };
-var ConfirmModal = class extends import_obsidian17.Modal {
+var ConfirmModal = class extends import_obsidian21.Modal {
   constructor(app, title, desc, okText, run) {
     super(app);
     this.title = title;
@@ -13357,7 +14194,7 @@ var ConfirmModal = class extends import_obsidian17.Modal {
     this.modalEl.addClass("ggi-confirm");
     this.titleEl.setText(this.title);
     this.contentEl.createDiv({ cls: "ggi-prompt-desc", text: this.desc });
-    new import_obsidian17.Setting(this.contentEl).addButton((b) => b.setButtonText(t.cancel).onClick(() => this.close())).addButton(
+    new import_obsidian21.Setting(this.contentEl).addButton((b) => b.setButtonText(t.cancel).onClick(() => this.close())).addButton(
       (b) => b.setButtonText(this.okText).setWarning().setClass("ggi-confirm-ok").onClick(async () => {
         b.setDisabled(true);
         await this.run();
@@ -13386,22 +14223,22 @@ async function warmAnnot(app, f) {
 function guess(f) {
   const m = /^(.+)-(?:标注|annotated)(?:[- ]\d+)?$/.exec(f.basename);
   if (!m || !isPng2(f)) return null;
-  const o = f.parent?.children.find((x) => x instanceof import_obsidian18.TFile && x.basename === m[1] && IMAGE_EXT.has(x.extension.toLowerCase()));
-  return o instanceof import_obsidian18.TFile ? o : null;
+  const o = f.parent?.children.find((x) => x instanceof import_obsidian22.TFile && x.basename === m[1] && IMAGE_EXT.has(x.extension.toLowerCase()));
+  return o instanceof import_obsidian22.TFile ? o : null;
 }
 function annotOrigin(app, f) {
   const k = known.get(f);
   if (!k || k.mtime !== f.stat.mtime) return guess(f);
   if (!k.src) return null;
   const o = app.vault.getAbstractFileByPath(k.src);
-  return o instanceof import_obsidian18.TFile && o !== f ? o : null;
+  return o instanceof import_obsidian22.TFile && o !== f ? o : null;
 }
 async function confirmRestoreOrigin(app, f, done) {
   await warmAnnot(app, f);
   const read = known.get(f);
   const orig = read?.mtime === f.stat.mtime ? annotOrigin(app, f) : null;
   if (!orig) {
-    new import_obsidian18.Notice(t.toOriginMissing);
+    new import_obsidian22.Notice(t.toOriginMissing);
     return;
   }
   const permanent = app.vault.getConfig?.("trashOption") === "none";
@@ -13409,19 +14246,19 @@ async function confirmRestoreOrigin(app, f, done) {
     try {
       await mergeImage(app, f, orig);
       done();
-      new import_obsidian18.Notice(t.toOriginDone(orig.name));
+      new import_obsidian22.Notice(t.toOriginDone(orig.name));
     } catch (err) {
       console.error("[gogoga-image] restore original failed", err);
-      new import_obsidian18.Notice(t.saveFailed);
+      new import_obsidian22.Notice(t.saveFailed);
     }
   }).open();
 }
 
 // src/obsidian/edit-items.ts
-var import_obsidian22 = require("obsidian");
+var import_obsidian26 = require("obsidian");
 
 // src/obsidian/annotate-modal.ts
-var import_obsidian19 = require("obsidian");
+var import_obsidian23 = require("obsidian");
 
 // src/shared/format.ts
 var HIGHLIGHT_EMOJI = {
@@ -13562,16 +14399,16 @@ function createPalette(doc, o) {
     name.textContent = o.text.alpha;
     const track = doc.createElement("div");
     track.className = `${ns}-palette-track`;
-    const fill = doc.createElement("div");
-    fill.className = `${ns}-palette-fill`;
+    const fill2 = doc.createElement("div");
+    fill2.className = `${ns}-palette-fill`;
     const thumb = doc.createElement("div");
     thumb.className = `${ns}-palette-thumb`;
-    track.append(fill, thumb);
+    track.append(fill2, thumb);
     const val = doc.createElement("span");
     val.className = `${ns}-palette-alpha-val`;
     const set = (a) => {
       alpha = Math.max(0, Math.min(100, Math.round(a)));
-      fill.style.width = `${alpha}%`;
+      fill2.style.width = `${alpha}%`;
       thumb.style.left = `${alpha}%`;
       val.textContent = `${alpha}%`;
     };
@@ -13676,7 +14513,7 @@ var TOOLS = [
   ["text", "type", () => t.toolText, "t"],
   ["mosaic", "grid-3x3|grid|layout-grid", () => t.toolMosaic, "m"]
 ];
-var AnnotateModal = class extends import_obsidian19.Modal {
+var AnnotateModal = class extends import_obsidian23.Modal {
   constructor(app, file, prefs, onSaved, savePrefs) {
     super(app);
     this.file = file;
@@ -13739,7 +14576,7 @@ var AnnotateModal = class extends import_obsidian19.Modal {
   }
   onOpen() {
     this.modalEl.addClass("ggi-editor", "ggi-annot");
-    if (import_obsidian19.Platform.isMobile) this.modalEl.addClass("is-phone");
+    if (import_obsidian23.Platform.isMobile) this.modalEl.addClass("is-phone");
     this.titleEl.setText(t.annotate);
     const c = this.contentEl;
     c.empty();
@@ -13747,10 +14584,10 @@ var AnnotateModal = class extends import_obsidian19.Modal {
     const btn = (parent, icon, label, run, cls = "") => {
       const b = parent.createEl("button", { cls: `clickable-icon ggi-ed-btn ${cls}`, attr: { type: "button", "aria-label": label } });
       for (const name of icon.split("|")) {
-        (0, import_obsidian19.setIcon)(b, name);
+        (0, import_obsidian23.setIcon)(b, name);
         if (b.querySelector("svg")) break;
       }
-      (0, import_obsidian19.setTooltip)(b, label);
+      (0, import_obsidian23.setTooltip)(b, label);
       b.addEventListener("click", run);
       return b;
     };
@@ -13766,14 +14603,14 @@ var AnnotateModal = class extends import_obsidian19.Modal {
       this.colorBtns.set(col, b);
     }
     this.customBtn = colors.createEl("button", { cls: "ggi-an-custom", attr: { type: "button", "aria-label": t.customColor } });
-    (0, import_obsidian19.setTooltip)(this.customBtn, t.customColor);
+    (0, import_obsidian23.setTooltip)(this.customBtn, t.customColor);
     this.customBtn.addEventListener("pointerdown", (e) => e.preventDefault());
     this.customBtn.addEventListener("click", () => this.togglePalette());
     bar.createDiv({ cls: "ggi-tb-sep" });
     [t.sizeS, t.sizeM, t.sizeL].forEach((label, i) => {
       const b = bar.createEl("button", { cls: "ggi-an-size", attr: { type: "button", "aria-label": label, "data-size": String(i) } });
       b.createDiv({ cls: "ggi-an-dot" }).style.setProperty("--d", `${4 + i * 4}px`);
-      (0, import_obsidian19.setTooltip)(b, label);
+      (0, import_obsidian23.setTooltip)(b, label);
       b.addEventListener("click", () => this.setSize(i));
       this.sizeBtns.push(b);
     });
@@ -13782,11 +14619,11 @@ var AnnotateModal = class extends import_obsidian19.Modal {
     this.redoBtn = btn(bar, "redo-2", t.redo, () => this.redo());
     this.delBtn = btn(bar, "trash-2", t.remove, () => this.deleteSel());
     bar.createDiv({ cls: "ggi-tb-sep" });
-    btn(bar, "zoom-out", `${t.zoomOut} (${import_obsidian19.Platform.isMacOS ? "\u2318" : "Ctrl+"}-)`, () => this.zoomBy(1 / 1.5), "ggi-an-zoom-out");
+    btn(bar, "zoom-out", `${t.zoomOut} (${import_obsidian23.Platform.isMacOS ? "\u2318" : "Ctrl+"}-)`, () => this.zoomBy(1 / 1.5), "ggi-an-zoom-out");
     this.zoomLabel = bar.createEl("button", { cls: "ggi-an-zoom-pct", attr: { type: "button", "aria-label": t.zoomFit } });
-    (0, import_obsidian19.setTooltip)(this.zoomLabel, `${t.zoomFit} (${import_obsidian19.Platform.isMacOS ? "\u2318" : "Ctrl+"}0)`);
+    (0, import_obsidian23.setTooltip)(this.zoomLabel, `${t.zoomFit} (${import_obsidian23.Platform.isMacOS ? "\u2318" : "Ctrl+"}0)`);
     this.zoomLabel.addEventListener("click", () => this.zoomFit());
-    btn(bar, "zoom-in", `${t.zoomIn} (${import_obsidian19.Platform.isMacOS ? "\u2318" : "Ctrl+"}+)`, () => this.zoomBy(1.5), "ggi-an-zoom-in");
+    btn(bar, "zoom-in", `${t.zoomIn} (${import_obsidian23.Platform.isMacOS ? "\u2318" : "Ctrl+"}+)`, () => this.zoomBy(1.5), "ggi-an-zoom-in");
     const stage = c.createDiv({ cls: "ggi-ed-stage" });
     this.wrap = stage.createDiv({ cls: "ggi-ed-wrap" });
     this.canvas = this.wrap.createEl("canvas", { cls: "ggi-ed-canvas ggi-an-canvas" });
@@ -13850,10 +14687,10 @@ var AnnotateModal = class extends import_obsidian19.Modal {
       let src = this.file;
       if (meta) {
         const orig = this.app.vault.getAbstractFileByPath(meta.src);
-        if (orig instanceof import_obsidian19.TFile) {
+        if (orig instanceof import_obsidian23.TFile) {
           src = orig;
           this.shapes = meta.shapes;
-        } else new import_obsidian19.Notice(t.annotOrigMissing);
+        } else new import_obsidian23.Notice(t.annotOrigMissing);
         this.target = this.file;
       }
       this.srcFile = src;
@@ -13866,7 +14703,7 @@ var AnnotateModal = class extends import_obsidian19.Modal {
       this.refreshBar();
     } catch (err) {
       console.error("[gogoga-image] annotate load failed", err);
-      new import_obsidian19.Notice(t.loadFailed);
+      new import_obsidian23.Notice(t.loadFailed);
       this.close();
     }
   }
@@ -13942,7 +14779,7 @@ var AnnotateModal = class extends import_obsidian19.Modal {
     return lineWidths(this.W, this.H)[this.prefs.size] ?? 4;
   }
   fontSize() {
-    return lineWidths(this.W, this.H)[0] * [7, 10, 14][this.prefs.size];
+    return lineWidths(this.W, this.H)[0] * [7, 10, 20][this.prefs.size];
   }
   /* ---------- 历史 ---------- */
   push() {
@@ -14504,10 +15341,10 @@ var AnnotateModal = class extends import_obsidian19.Modal {
       try {
         await mergeImage(this.app, gone, this.srcFile);
         this.close();
-        new import_obsidian19.Notice(t.annotCleared(gone.name, this.srcFile.name));
+        new import_obsidian23.Notice(t.annotCleared(gone.name, this.srcFile.name));
       } catch (err) {
         console.error("[gogoga-image] annotate clear failed", err);
-        new import_obsidian19.Notice(t.saveFailed);
+        new import_obsidian23.Notice(t.saveFailed);
         this.saving = false;
       }
       return;
@@ -14535,14 +15372,14 @@ var AnnotateModal = class extends import_obsidian19.Modal {
       this.onSaved(f, created);
     } catch (err) {
       console.error("[gogoga-image] annotate save failed", err);
-      new import_obsidian19.Notice(t.saveFailed);
+      new import_obsidian23.Notice(t.saveFailed);
       this.saving = false;
     }
   }
 };
 
 // src/obsidian/perspective-modal.ts
-var import_obsidian20 = require("obsidian");
+var import_obsidian24 = require("obsidian");
 
 // src/core/perspective.ts
 var dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -14650,7 +15487,7 @@ function defaultQuad(w, h) {
 
 // src/obsidian/perspective-modal.ts
 var SVG2 = "http://www.w3.org/2000/svg";
-var PerspectiveModal = class extends import_obsidian20.Modal {
+var PerspectiveModal = class extends import_obsidian24.Modal {
   constructor(app, file, onDone) {
     super(app);
     this.file = file;
@@ -14673,7 +15510,7 @@ var PerspectiveModal = class extends import_obsidian20.Modal {
   }
   onOpen() {
     this.modalEl.addClass("ggi-editor", "ggi-persp");
-    if (import_obsidian20.Platform.isMobile) this.modalEl.addClass("is-phone");
+    if (import_obsidian24.Platform.isMobile) this.modalEl.addClass("is-phone");
     this.titleEl.setText(t.perspective);
     const c = this.contentEl;
     c.createDiv({ cls: "ggi-persp-hint", text: t.perspectiveHint });
@@ -14714,7 +15551,7 @@ var PerspectiveModal = class extends import_obsidian20.Modal {
         this.layout();
       },
       () => {
-        new import_obsidian20.Notice(t.loadFailed);
+        new import_obsidian24.Notice(t.loadFailed);
         this.close();
       }
     );
@@ -14823,7 +15660,7 @@ var PerspectiveModal = class extends import_obsidian20.Modal {
       savedNotice(this.file);
     } catch (err) {
       console.error("[gogoga-image] perspective failed", err);
-      new import_obsidian20.Notice(t.saveFailed);
+      new import_obsidian24.Notice(t.saveFailed);
       this.saving = false;
       this.saveBtn.setText(t.save);
     }
@@ -14831,8 +15668,8 @@ var PerspectiveModal = class extends import_obsidian20.Modal {
 };
 
 // src/obsidian/resize-modal.ts
-var import_obsidian21 = require("obsidian");
-var ResizeModal = class extends import_obsidian21.Modal {
+var import_obsidian25 = require("obsidian");
+var ResizeModal = class extends import_obsidian25.Modal {
   constructor(app, file, onDone) {
     super(app);
     this.file = file;
@@ -14853,7 +15690,7 @@ var ResizeModal = class extends import_obsidian21.Modal {
     this.titleEl.setText(t.resizeTitle);
     const c = this.contentEl;
     this.info = c.createDiv({ cls: "ggi-resize-info", text: t.loading });
-    const row = new import_obsidian21.Setting(c).setName(t.resizeSize).setClass("ggi-resize-row");
+    const row = new import_obsidian25.Setting(c).setName(t.resizeSize).setClass("ggi-resize-row");
     row.addText((tx) => {
       this.wIn = tx.inputEl;
       tx.inputEl.type = "number";
@@ -14867,7 +15704,7 @@ var ResizeModal = class extends import_obsidian21.Modal {
       tx.inputEl.addClass("ggi-resize-h");
       tx.onChange((v) => this.setH(Number(v)));
     });
-    const pct = new import_obsidian21.Setting(c).setName(t.resizePercent);
+    const pct = new import_obsidian25.Setting(c).setName(t.resizePercent);
     for (const p of [25, 50, 75]) pct.addButton((b) => b.setButtonText(`${p}%`).onClick(() => this.setW(Math.round(this.W * p / 100), true)));
     const foot = c.createDiv({ cls: "ggi-resize-foot" });
     foot.createEl("button", { text: t.cancel, attr: { type: "button" } }).addEventListener("click", () => this.close());
@@ -14886,7 +15723,7 @@ var ResizeModal = class extends import_obsidian21.Modal {
         this.sync(true);
       },
       () => {
-        new import_obsidian21.Notice(t.loadFailed);
+        new import_obsidian25.Notice(t.loadFailed);
         this.close();
       }
     );
@@ -14919,11 +15756,11 @@ var ResizeModal = class extends import_obsidian21.Modal {
       const bytes = await encode(c, mimeOf(this.file.extension), 92);
       await overwriteKeepingTrash(this.app, this.file, bytes, (old) => putBackup(this.file, old));
       this.close();
-      this.onDone?.();
-      savedNotice(this.file);
+      const restored = this.onDone?.(this.w, this.h);
+      savedNotice(this.file, restored || void 0);
     } catch (err) {
       console.error("[gogoga-image] resize failed", err);
-      new import_obsidian21.Notice(t.saveFailed);
+      new import_obsidian25.Notice(t.saveFailed);
       this.saving = false;
     }
   }
@@ -14956,66 +15793,14 @@ function editItems(app, file, prefs, cb) {
       icon: "history",
       run: () => void restoreBackup(file).then((ok) => {
         if (ok) cb.changed();
-        new import_obsidian22.Notice(ok ? t.restored : t.restoreFailed);
+        new import_obsidian26.Notice(ok ? t.restored : t.restoreFailed);
       })
     });
   return items;
 }
 
 // src/obsidian/widget.ts
-var import_obsidian24 = require("obsidian");
-
-// src/obsidian/origins.ts
-var import_obsidian23 = require("obsidian");
-var S5 = null;
-async function initOrigins(app, pluginDir) {
-  const file = (0, import_obsidian23.normalizePath)(`${pluginDir}/origins.json`);
-  S5 = { app, file, map: {} };
-  try {
-    if (await app.vault.adapter.exists(file)) S5.map = JSON.parse(await app.vault.adapter.read(file));
-  } catch (err) {
-    console.warn("[gogoga-image] origins unavailable", err);
-  }
-}
-function stopOrigins() {
-  S5 = null;
-}
-async function save() {
-  if (S5) await S5.app.vault.adapter.write(S5.file, JSON.stringify(S5.map));
-}
-async function recordOrigin(path, url) {
-  if (!S5 || !/^https?:\/\//i.test(url)) return;
-  S5.map[path] = url;
-  await save();
-}
-function originOf(linkPath2, file) {
-  return S5 ? findOrigin(S5.map, linkPath2, file?.path ?? null) : void 0;
-}
-async function renameOrigin(old, f) {
-  if (!S5 || !(old in S5.map)) return;
-  S5.map[f.path] = S5.map[old];
-  delete S5.map[old];
-  await save();
-}
-async function pruneOrigins() {
-  if (!S5) return 0;
-  const { app, map } = S5;
-  const dangling = /* @__PURE__ */ new Set();
-  for (const links of Object.values(app.metadataCache.unresolvedLinks)) for (const l of Object.keys(links)) dangling.add(l);
-  let n = 0;
-  for (const path of Object.keys(map)) {
-    if (app.vault.getAbstractFileByPath(path) instanceof import_obsidian23.TFile) continue;
-    const name = path.slice(path.lastIndexOf("/") + 1);
-    const linked = [...dangling].some((l) => l === path || l === name || path.endsWith("/" + l));
-    if (linked) continue;
-    delete map[path];
-    n++;
-  }
-  if (n) await save();
-  return n;
-}
-
-// src/obsidian/widget.ts
+var import_obsidian27 = require("obsidian");
 function roots(view) {
   return Array.from(view.contentDOM.querySelectorAll(":scope > .ggi-lp, :scope > .cm-line .ggi-lp-list"));
 }
@@ -15055,21 +15840,55 @@ var WidgetHost = class {
   /** 裁剪、旋转、翻转这张图 */
   edit(view, p, idx) {
     const f = imgFile(this.app, p.block.imgs[idx], this.path(view));
-    if (!canEdit(f)) return void new import_obsidian24.Notice(t.notEditable);
+    if (!canEdit(f)) return void new import_obsidian27.Notice(t.notEditable);
     this.lastModal = new EditModal(this.app, f, () => recordEdit(view, f.path));
     this.lastModal.open();
   }
-  /** 改原图尺寸（文件变小，笔记里显示宽度不动） */
+  /**
+   * 改原图尺寸（文件变小）。笔记里的显示宽度一般不动；单张图缩到比链接里写的宽度还小时去掉链接里的宽度，
+   * 否则会被放大到原来的宽度显示、发糊（#18）。换图和去宽度在同一个 transaction 里，⌘Z 一步撤回。
+   */
   resizeOriginal(view, p, idx) {
-    const f = imgFile(this.app, p.block.imgs[idx], this.path(view));
-    if (!canEdit(f)) return void new import_obsidian24.Notice(t.notEditable);
-    this.lastModal = new ResizeModal(this.app, f, () => recordEdit(view, f.path));
+    const img = p.block.imgs[idx];
+    const f = imgFile(this.app, img, this.path(view));
+    if (!canEdit(f)) return void new import_obsidian27.Notice(t.notEditable);
+    this.lastModal = new ResizeModal(this.app, f, (w) => {
+      const undo = this.dropWidth(view, img, w, f.path);
+      if (!undo) recordEdit(view, f.path);
+      return undo ?? void 0;
+    });
     this.lastModal.open();
+  }
+  /**
+   * 调整原图尺寸后：单张图、链接宽度比新宽度大时去掉宽度（连同高度），并记一步换图。
+   * 去掉了返回「写回宽度」：保存提示里点撤销（只换回图）时调用；没去返回 null
+   */
+  dropWidth(view, img, w, path) {
+    if (!view.dom.isConnected) return null;
+    const before = docLines2(view);
+    const i = findLine(before, img);
+    if (i < 0) return null;
+    const b = findBlocks(before).find((x) => i >= x.start && i < x.end);
+    const cur = b?.imgs.length === 1 ? b.imgs[0] : null;
+    if (!cur || cur.width === void 0 || w >= cur.width) return null;
+    const after = before.slice();
+    after[i] = setImgWidth(cur, null);
+    this.b.write(view, before, after, void 0, void 0, [editMark(path)]);
+    const dropped = { ...cur, line: i, raw: after[i] };
+    return () => {
+      if (!view.dom.isConnected) return;
+      const now = docLines2(view);
+      const j = findLine(now, dropped);
+      if (j < 0) return;
+      const back = now.slice();
+      back[j] = cur.raw;
+      this.b.write(view, now, back);
+    };
   }
   /** 透视校正（拍斜的幻灯片、白板拉正） */
   perspective(view, p, idx) {
     const f = imgFile(this.app, p.block.imgs[idx], this.path(view));
-    if (!canEdit(f)) return void new import_obsidian24.Notice(t.notEditable);
+    if (!canEdit(f)) return void new import_obsidian27.Notice(t.notEditable);
     this.lastModal = new PerspectiveModal(this.app, f, () => recordEdit(view, f.path));
     this.lastModal.open();
   }
@@ -15077,7 +15896,7 @@ var WidgetHost = class {
   annotate(view, p, idx) {
     const img = p.block.imgs[idx];
     const f = imgFile(this.app, img, this.path(view));
-    if (!canEdit(f)) return void new import_obsidian24.Notice(t.notEditable);
+    if (!canEdit(f)) return void new import_obsidian27.Notice(t.notEditable);
     this.lastModal = new AnnotateModal(this.app, f, this.annotPrefs(), (nf, created) => {
       if (created) this.relink(view, img.line, img.raw, nf);
       else {
@@ -15143,7 +15962,7 @@ var WidgetHost = class {
     return this.rootOf(view, from)?.querySelector(".ggi-figure") ?? null;
   }
   path(view) {
-    return view.state.field(import_obsidian24.editorInfoField, false)?.file?.path ?? "";
+    return view.state.field(import_obsidian27.editorInfoField, false)?.file?.path ?? "";
   }
   /** 给新画出来的部件挂事件 */
   attach(view, root, widget) {
@@ -15333,7 +16152,7 @@ var WidgetHost = class {
         if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < DRAG_START) return;
         ghost = doc.body.createDiv({ cls: "ggi-ghost" });
         if (img?.instanceOf(HTMLImageElement)) ghost.appendChild(img.cloneNode());
-        else if (img) (0, import_obsidian24.setIcon)(ghost.createDiv({ cls: "ggi-ghost-video" }), "film");
+        else if (img) (0, import_obsidian27.setIcon)(ghost.createDiv({ cls: "ggi-ghost-video" }), "film");
         mark = doc.body.createDiv({ cls: "ggi-drop-mark" });
         root.addClass("is-dragging");
       }
@@ -15628,7 +16447,7 @@ var WidgetHost = class {
       this.b.write(view, before, after, void 0, { from: p.from, idx });
     }
     const link = `![[${this.app.metadataCache.fileToLinktext(note, "", true)}#^${id}]]`;
-    void navigator.clipboard.writeText(link).then(() => new import_obsidian24.Notice(t.refCopied));
+    void navigator.clipboard.writeText(link).then(() => new import_obsidian27.Notice(t.refCopied));
     return link;
   }
   /**
@@ -15647,7 +16466,7 @@ var WidgetHost = class {
     });
   }
   menu(view, p, idx) {
-    const m = new import_obsidian24.Menu();
+    const m = new import_obsidian27.Menu();
     m.addSections?.(["title", "image", "ggi-view", "ggi-edit", "ggi-layout"]);
     const img = p.block.imgs[idx];
     const sourcePath = this.path(view);
@@ -15686,17 +16505,17 @@ var WidgetHost = class {
     m.addItem((i) => i.setSection("ggi-view").setTitle(t.showSource).setIcon("code").onClick(() => this.showSource(view, p)));
     if (file && !img.video)
       m.addItem(
-        (i) => i.setSection("ggi-view").setTitle(t.copyBase64).setIcon("binary").onClick(() => void copyBase64(this.app, file).then((ok) => new import_obsidian24.Notice(ok ? t.copied : t.copyFailed)))
+        (i) => i.setSection("ggi-view").setTitle(t.copyBase64).setIcon("binary").onClick(() => void copyBase64(this.app, file).then((ok) => new import_obsidian27.Notice(ok ? t.copied : t.copyFailed)))
       );
     const web = !file && img.kind === "md" && /^https?:\/\//i.test(img.target) ? img.target : null;
     if (web) {
-      m.addItem((i) => i.setSection("ggi-view").setTitle(t.copyImageLink).setIcon("link").onClick(() => void navigator.clipboard.writeText(web).then(() => new import_obsidian24.Notice(t.copied))));
+      m.addItem((i) => i.setSection("ggi-view").setTitle(t.copyImageLink).setIcon("link").onClick(() => void navigator.clipboard.writeText(web).then(() => new import_obsidian27.Notice(t.copied))));
       const note = this.app.vault.getFileByPath(sourcePath);
       if (note && !img.video) m.addItem((i) => i.setSection("ggi-edit").setTitle(t.downloadImage).setIcon("download").onClick(() => void this.localizeOne(note, web)));
     }
     m.addItem(
       (i) => i.setSection("ggi-view").setTitle(t.copyMarkdown).setIcon("file-code").onClick(() => {
-        void navigator.clipboard.writeText(p.block.imgs.length > 1 ? img.raw : view.state.sliceDoc(p.from, p.to)).then(() => new import_obsidian24.Notice(t.copied));
+        void navigator.clipboard.writeText(p.block.imgs.length > 1 ? img.raw : view.state.sliceDoc(p.from, p.to)).then(() => new import_obsidian27.Notice(t.copied));
       })
     );
     if (!p.block.list)
@@ -15724,7 +16543,7 @@ var WidgetHost = class {
           (i) => i.setSection("ggi-edit").setTitle(t.restoreBefore).setIcon("history").onClick(
             () => void restoreBackup(file).then((ok) => {
               if (ok) recordEdit(view, file.path);
-              new import_obsidian24.Notice(ok ? t.restored : t.restoreFailed);
+              new import_obsidian27.Notice(ok ? t.restored : t.restoreFailed);
             })
           )
         );
@@ -15867,7 +16686,7 @@ var WidgetHost = class {
     cells.forEach((c, i) => {
       if (c.nextElementSibling?.hasClass("ggi-cell") !== true) return;
       const g = c.createDiv({ cls: "ggi-gap", attr: { "data-i": String(i) } });
-      (0, import_obsidian24.setTooltip)(g, t.resetCols, { placement: "top" });
+      (0, import_obsidian27.setTooltip)(g, t.resetCols, { placement: "top" });
     });
   }
   toolbar(view, root, p) {
@@ -15880,7 +16699,7 @@ var WidgetHost = class {
     const row = p.block.imgs.length > 1;
     if (root.ownerDocument.body.hasClass("is-mobile") && !p.block.list) {
       const g = bar.createEl("button", { cls: "ggi-tb-btn clickable-icon ggi-tb-drag", attr: { "aria-label": t.dragMove, type: "button" } });
-      (0, import_obsidian24.setIcon)(g, "grip-vertical");
+      (0, import_obsidian27.setIcon)(g, "grip-vertical");
       let down = [0, 0];
       g.addEventListener("pointerdown", (e) => {
         if (e.button !== 0) return;
@@ -15894,14 +16713,14 @@ var WidgetHost = class {
       });
       g.addEventListener("click", (e) => {
         e.preventDefault();
-        if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) < DRAG_START) new import_obsidian24.Notice(t.dragMoveHint);
+        if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) < DRAG_START) new import_obsidian27.Notice(t.dragMoveHint);
       });
       bar.createDiv({ cls: "ggi-tb-sep" });
     }
     const btn = (icon, label, on, run) => {
       const b = bar.createEl("button", { cls: "ggi-tb-btn clickable-icon" + (on ? " is-active" : ""), attr: { "aria-label": label, type: "button" } });
-      (0, import_obsidian24.setIcon)(b, icon);
-      (0, import_obsidian24.setTooltip)(b, label, { placement: "top" });
+      (0, import_obsidian27.setIcon)(b, icon);
+      (0, import_obsidian27.setTooltip)(b, label, { placement: "top" });
       b.addEventListener("click", (ev) => {
         ev.preventDefault();
         run(ev);
@@ -15910,11 +16729,11 @@ var WidgetHost = class {
     };
     const off = (icon, label) => {
       const b = bar.createEl("button", { cls: "ggi-tb-btn clickable-icon is-disabled", attr: { "aria-label": label, "aria-disabled": "true", type: "button" } });
-      (0, import_obsidian24.setIcon)(b, icon);
-      (0, import_obsidian24.setTooltip)(b, `${label}\uFF1A${t.listNoLayout}`, { placement: "top" });
+      (0, import_obsidian27.setIcon)(b, icon);
+      (0, import_obsidian27.setTooltip)(b, `${label}\uFF1A${t.listNoLayout}`, { placement: "top" });
       b.addEventListener("click", (ev) => {
         ev.preventDefault();
-        new import_obsidian24.Notice(t.listNoLayout);
+        new import_obsidian27.Notice(t.listNoLayout);
       });
     };
     if (p.block.list) {
@@ -15942,7 +16761,7 @@ var WidgetHost = class {
       bar.createDiv({ cls: "ggi-tb-sep" });
       const wrap = (w) => (ev) => {
         if (meta.wrap === w) {
-          const m = new import_obsidian24.Menu();
+          const m = new import_obsidian27.Menu();
           m.addItem((i) => i.setTitle(t.unwrap).setIcon("pilcrow").onClick(() => this.setMeta(view, p, { wrap: void 0, n: void 0 })));
           m.addSeparator();
           m.addItem((i) => i.setTitle(t.wrapToHeading).setChecked(!meta.n).onClick(() => this.setMeta(view, p, { n: void 0 })));
@@ -16126,7 +16945,7 @@ function findLine(lines2, img) {
   return lines2[img.line] === img.raw ? img.line : lines2.indexOf(img.raw);
 }
 var PICK_EXT = /* @__PURE__ */ new Set(["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "avif"]);
-var ImagePicker = class extends import_obsidian24.FuzzySuggestModal {
+var ImagePicker = class extends import_obsidian27.FuzzySuggestModal {
   constructor(app, pick) {
     super(app);
     this.pick = pick;
@@ -16160,10 +16979,10 @@ async function copyImage(app, file, shown) {
     }
     if (!blob) throw new Error("no blob");
     await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-    new import_obsidian24.Notice(t.copied);
+    new import_obsidian27.Notice(t.copied);
   } catch (e) {
     console.error("gogoga-image: copy image failed", e);
-    new import_obsidian24.Notice(t.copyFailed);
+    new import_obsidian27.Notice(t.copyFailed);
   }
 }
 var MIME3 = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", bmp: "image/bmp", svg: "image/svg+xml", avif: "image/avif" };
@@ -16206,9 +17025,6 @@ function onVideo(el) {
 function isBlank(el) {
   return !!el.closest(".ggi-lp") && !el.closest(".ggi-figure, .ggi-insert, .ggi-toolbar, .ggi-handle, .ggi-gap, .ggi-src, .ggi-cap-input");
 }
-function captionText(s) {
-  return s.split(/\r?\n/).map((l) => l.trim()).join("\n").replace(/\n{3,}/g, "\n\n").trim();
-}
 
 // src/obsidian/reading-menu.ts
 var IMAGE_EXT2 = /* @__PURE__ */ new Set(["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "avif", "heic", "tif", "tiff"]);
@@ -16219,7 +17035,7 @@ function hit(app, e) {
   if (!preview) return null;
   let found = null;
   app.workspace.iterateAllLeaves((l) => {
-    if (!found && l.view instanceof import_obsidian25.MarkdownView && l.view.getMode() === "preview" && l.view.containerEl.contains(img)) found = l.view;
+    if (!found && l.view instanceof import_obsidian28.MarkdownView && l.view.getMode() === "preview" && l.view.containerEl.contains(img)) found = l.view;
   });
   return found ? { img, view: found } : null;
 }
@@ -16227,7 +17043,7 @@ function fileOfImg(app, img, sourcePath) {
   const embed = img.closest(".internal-embed")?.getAttribute("src");
   if (embed) {
     const f = app.metadataCache.getFirstLinkpathDest(embed.split("#")[0], sourcePath);
-    if (f instanceof import_obsidian25.TFile) return f;
+    if (f instanceof import_obsidian28.TFile) return f;
   }
   const src = (img.dataset.full || img.getAttribute("src") || "").split("?")[0];
   if (!/^app:\/\//i.test(src)) return null;
@@ -16270,7 +17086,7 @@ async function relinkAnnotated(app, note, old, nf, nth) {
 }
 function buildMenu(host, img, view) {
   const { app } = host;
-  const m = new import_obsidian25.Menu();
+  const m = new import_obsidian28.Menu();
   m.addSections?.(["title", "image", "ggi-view", "ggi-edit", "open", "action", "view", "info", "system", "", "danger"]);
   const note = view.file;
   const sourcePath = note?.path ?? "";
@@ -16280,10 +17096,10 @@ function buildMenu(host, img, view) {
   m.addItem((i) => i.setSection("ggi-view").setTitle(t.view).setIcon("maximize-2").onClick(() => openImageViewer(img, "ggi-lightbox", { close: t.closeImage, rotate: t.rotateView }, void 0, galleryOf(view, img))));
   if (file)
     m.addItem(
-      (i) => i.setSection("ggi-view").setTitle(t.copyBase64).setIcon("binary").onClick(() => void copyBase64(app, file).then((ok) => new import_obsidian25.Notice(ok ? t.copied : t.copyFailed)))
+      (i) => i.setSection("ggi-view").setTitle(t.copyBase64).setIcon("binary").onClick(() => void copyBase64(app, file).then((ok) => new import_obsidian28.Notice(ok ? t.copied : t.copyFailed)))
     );
   if (web) {
-    m.addItem((i) => i.setSection("ggi-view").setTitle(t.copyImageLink).setIcon("link").onClick(() => void navigator.clipboard.writeText(web).then(() => new import_obsidian25.Notice(t.copied))));
+    m.addItem((i) => i.setSection("ggi-view").setTitle(t.copyImageLink).setIcon("link").onClick(() => void navigator.clipboard.writeText(web).then(() => new import_obsidian28.Notice(t.copied))));
     if (note) m.addItem((i) => i.setSection("ggi-edit").setTitle(t.downloadImage).setIcon("download").onClick(() => void host.widgets.localizeOne(note, web)));
   }
   if (file) {
@@ -16349,7 +17165,7 @@ function clickViewHandler(host) {
 }
 
 // src/obsidian/follow.ts
-var import_obsidian26 = require("obsidian");
+var import_obsidian29 = require("obsidian");
 function noteOf(path) {
   const name = path.slice(path.lastIndexOf("/") + 1);
   return { note: noteTitle(name.replace(/\.md$/i, "")), noteFolder: folderOf(path) };
@@ -16385,7 +17201,7 @@ async function followNote(o, note, oldPath) {
   let n = 0;
   for (const p of targets) {
     const f = app.vault.getAbstractFileByPath(p);
-    if (!(f instanceof import_obsidian26.TFile) || !(IMAGE_EXT.has(f.extension.toLowerCase()) || ATTACH_EXT.has(f.extension.toLowerCase()))) continue;
+    if (!(f instanceof import_obsidian29.TFile) || !(IMAGE_EXT.has(f.extension.toLowerCase()) || ATTACH_EXT.has(f.extension.toLowerCase()))) continue;
     const base = renameForNote(tpl, f.basename, old.note, now.note);
     const cur = folderOf(f.path);
     const folder = folderForNote(ftpl, cur, old, now);
@@ -16405,7 +17221,7 @@ async function followNote(o, note, oldPath) {
     let d = dir;
     while (d && d !== old.noteFolder && d !== now.noteFolder) {
       const folder = app.vault.getAbstractFileByPath(d);
-      if (!(folder instanceof import_obsidian26.TFolder) || folder.children.length) break;
+      if (!(folder instanceof import_obsidian29.TFolder) || folder.children.length) break;
       await app.fileManager.trashFile(folder);
       d = folderOf(d);
     }
@@ -16420,426 +17236,13 @@ function followRenames(o) {
     queue.clear();
     let n = 0;
     for (const [f, old] of jobs) if (f.parent) n += await followNote(o, f, old);
-    if (n) new import_obsidian26.Notice(t.followMoved(n), 4e3);
+    if (n) new import_obsidian29.Notice(t.followMoved(n), 4e3);
   };
   return (file, oldPath) => {
-    if (!(file instanceof import_obsidian26.TFile) || file.extension !== "md" || !o.enabled()) return;
+    if (!(file instanceof import_obsidian29.TFile) || file.extension !== "md" || !o.enabled()) return;
     if (!queue.has(file)) queue.set(file, oldPath);
     window.clearTimeout(timer);
     timer = window.setTimeout(() => void flush(), 800);
-  };
-}
-
-// src/obsidian/paste.ts
-var import_obsidian29 = require("obsidian");
-
-// src/obsidian/input-modal.ts
-var import_obsidian27 = require("obsidian");
-var InputModal = class extends import_obsidian27.Modal {
-  constructor(app, count, preview, resolve) {
-    super(app);
-    this.count = count;
-    this.preview = preview;
-    this.resolve = resolve;
-    this.value = "";
-    this.done = false;
-  }
-  onOpen() {
-    this.modalEl.addClass("ggi-input-modal");
-    this.titleEl.setText(this.count > 1 ? t.inputTitleMany(this.count) : t.inputTitle);
-    const c = this.contentEl;
-    const input = c.createEl("input", { type: "text", cls: "ggi-input-field", attr: { placeholder: t.inputPlaceholder } });
-    const hint = c.createDiv({ cls: "ggi-input-preview" });
-    const sync = () => {
-      this.value = input.value;
-      hint.setText(t.inputPreview(this.preview(this.value)));
-    };
-    input.addEventListener("input", sync);
-    input.addEventListener("keydown", (ev) => {
-      if (ev.isComposing || ev.key !== "Enter") return;
-      ev.preventDefault();
-      this.finish(this.value);
-    });
-    sync();
-    new import_obsidian27.Setting(c).addButton((b) => b.setButtonText(t.inputSkip).onClick(() => this.finish(""))).addButton(
-      (b) => b.setButtonText(t.inputOk).setCta().onClick(() => this.finish(this.value))
-    );
-    window.setTimeout(() => input.focus(), 0);
-  }
-  finish(v) {
-    this.done = true;
-    this.resolve(v.trim());
-    this.close();
-  }
-  onClose() {
-    this.contentEl.empty();
-    if (!this.done) this.resolve("");
-  }
-};
-function askInput(app, count, preview) {
-  return new Promise((resolve) => new InputModal(app, count, preview, resolve).open());
-}
-
-// src/obsidian/drawing.ts
-var import_obsidian28 = require("obsidian");
-var VIEW_TYPE = "excalidraw";
-var PASTED_NAME = /^pasted image \d{14}(?:[_ ]\d+)?$/i;
-var NOTICE_WAIT = 600;
-function activeDrawing(app) {
-  const file = app.workspace.getActiveFile();
-  if (!file || app.workspace.getActiveViewOfType(import_obsidian28.MarkdownView)?.file === file) return null;
-  return app.workspace.getLeavesOfType(VIEW_TYPE).some((l) => l.view instanceof import_obsidian28.FileView && l.view.file === file) ? file : null;
-}
-function drawingSaver(o) {
-  let last2 = Promise.resolve();
-  let shrunk = newShrunk();
-  let timer = 0;
-  const notify = () => {
-    const s = shrunk;
-    shrunk = newShrunk();
-    shrunkNotice(o, s);
-  };
-  const save2 = async (drawing, data, ext, name, fallback) => {
-    window.clearTimeout(timer);
-    try {
-      const po = drawing.extension === "md" ? o : { ...o, convert: () => ({ ...o.convert(), target: "off" }) };
-      return await saveImage(po, new Uint8Array(data), ext, PASTED_NAME.test(name) ? "image" : name, drawing, /* @__PURE__ */ new Date(), shrunk);
-    } catch (err) {
-      console.error("[gogoga-image] save into drawing failed", err);
-      const saved = await fallback();
-      new import_obsidian28.Notice(t.drawingFallback + String(err?.message ?? err));
-      return saved;
-    } finally {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(notify, NOTICE_WAIT);
-    }
-  };
-  return (...args) => {
-    const job = last2.then(() => save2(...args));
-    last2 = job.catch(() => void 0);
-    return job;
-  };
-}
-
-// src/obsidian/paste.ts
-var IMG_NAME = /\.(png|jpe?g|gif|webp|svg|bmp|avif|heic|heif|tiff?)$/i;
-var MAX_BYTES = 50 * 1024 * 1024;
-function newShrunk() {
-  return { n: 0, before: 0, after: 0, lossy: 0, bigger: 0 };
-}
-function shrunkNotice(o, s) {
-  if (!(o.notice?.() ?? true)) return;
-  const lines2 = [];
-  if (s.n > 0 && s.after < s.before) lines2.push(t.pasteShrunk(s.n, fmtSize(s.before), fmtSize(s.after), Math.round((1 - s.after / s.before) * 100)));
-  if (s.lossy) lines2.push(t.pasteKeptLossy(s.lossy));
-  if (s.bigger) lines2.push(t.pasteKeptBigger(s.bigger));
-  if (lines2.length) new import_obsidian29.Notice(lines2.join("\n"), lines2.length > 1 || s.lossy ? 7e3 : 4e3);
-}
-function extOf(f) {
-  const byMime = extOfMime(f.type);
-  if (byMime) return byMime;
-  const m = IMG_NAME.exec(f.name);
-  return m ? m[1].toLowerCase().replace("jpeg", "jpg").replace("tiff", "tif").replace("heif", "heic") : null;
-}
-async function saveFolder(o, note, date, ext) {
-  const noteFolder = note.parent && note.parent.path !== "/" ? note.parent.path : "";
-  const custom = renderFolder(o.folder(), { note: noteTitle(note.basename), noteFolder, date });
-  if (custom !== null) return custom;
-  return folderOf(await o.app.fileManager.getAvailablePathForAttachment(`image.${ext}`, note.path));
-}
-async function inputFor(o, note, date, orig, count) {
-  const tpl = o.template();
-  if (!hasInput(tpl)) return void 0;
-  return askInput(o.app, count, (input) => renderName(tpl, { note: noteTitle(note.basename), date, orig: orig || "image", input }, 1));
-}
-async function saveImage(o, raw, rawExt, orig, note, date, shrunk, input) {
-  const { app } = o;
-  const { bytes, ext, changed, kept } = await convert(raw, rawExt, o.convert());
-  if (shrunk && changed && bytes.byteLength < raw.byteLength) {
-    shrunk.n++;
-    shrunk.before += raw.byteLength;
-    shrunk.after += bytes.byteLength;
-  }
-  if (shrunk && kept) shrunk[kept]++;
-  const folder = await saveFolder(o, note, date, ext);
-  await ensureFolder(app, folder);
-  const at = (b) => folder ? `${folder}/${b}.${ext}` : `${b}.${ext}`;
-  const vars = { note: noteTitle(note.basename), date, orig: orig || "image", bytes, input };
-  const fileAt = (b) => {
-    const f = app.vault.getAbstractFileByPath(at(b));
-    return f instanceof import_obsidian29.TFile ? f : null;
-  };
-  const same = await findSame(o.template(), vars, fileAt, (f) => sameBytes(app, f, bytes));
-  if (same) return same;
-  const base = pickName(o.template(), vars, (b) => !!app.vault.getAbstractFileByPath(at(b)));
-  return app.vault.createBinary(at(base), toBuffer(bytes));
-}
-async function savePastedFor(o, file, sourcePath) {
-  const saved = await savePastedFile(o, file, sourcePath);
-  return saved ? "!" + o.app.fileManager.generateMarkdownLink(saved, sourcePath) : null;
-}
-async function savePastedFile(o, file, sourcePath) {
-  if (!o.enabled()) return null;
-  const ext = extOf(file);
-  const note = o.app.vault.getAbstractFileByPath(sourcePath);
-  if (!ext || !(note instanceof import_obsidian29.TFile)) return null;
-  try {
-    const shrunk = newShrunk();
-    const date = /* @__PURE__ */ new Date();
-    const orig = file.name.replace(/\.[^.]+$/, "");
-    const input = await inputFor(o, note, date, orig, 1);
-    const saved = await saveImage(o, new Uint8Array(await file.arrayBuffer()), ext, orig, note, date, shrunk, input);
-    shrunkNotice(o, shrunk);
-    return saved;
-  } catch (err) {
-    console.error("[gogoga-image] paste failed", err);
-    return null;
-  }
-}
-function onPasteOrDrop(o, evt, dt, editor, info) {
-  if (handleFiles(o, evt, dt, editor, info)) return;
-  if (evt instanceof ClipboardEvent && !evt.defaultPrevented && dt && info.file && o.localize()) watchPastedText(o, dt, editor, info.file);
-}
-function handleFiles(o, evt, dt, editor, info) {
-  if (!o.enabled() || evt.defaultPrevented || !dt) return false;
-  const note = info.file;
-  if (!note) return false;
-  const files = Array.from(dt.files);
-  if (files.length === 0 || files.some((f) => !extOf(f))) return false;
-  evt.preventDefault();
-  if (evt instanceof DragEvent) {
-    const cm = editor.cm;
-    const pos = cm?.posAtCoords({ x: evt.clientX, y: evt.clientY });
-    if (cm && pos !== null && pos !== void 0) {
-      const line = cm.state.doc.lineAt(pos);
-      const box = cm.coordsAtPos(line.from);
-      const upper = box ? evt.clientY < (box.top + box.bottom) / 2 && line.text.trim() !== "" : false;
-      editor.setCursor(editor.offsetToPos(upper ? line.from : line.to));
-    }
-  }
-  void saveAll(o, files, editor, note, evt instanceof ClipboardEvent);
-  return true;
-}
-async function showWidth(app, file, width) {
-  if (width <= 0 || file.extension.toLowerCase() === "svg") return width;
-  try {
-    const w = (await loadImage(app, file)).naturalWidth;
-    return w > 0 && w < width ? 0 : width;
-  } catch {
-    return width;
-  }
-}
-async function saveAll(o, files, editor, note, paste = false) {
-  const { app } = o;
-  const links = [];
-  const widths2 = [];
-  const date = /* @__PURE__ */ new Date();
-  const shrunk = newShrunk();
-  const input = await inputFor(o, note, date, files[0].name.replace(/\.[^.]+$/, ""), files.length);
-  for (const f of files) {
-    try {
-      const file = await saveImage(o, new Uint8Array(await f.arrayBuffer()), extOf(f), f.name.replace(/\.[^.]+$/, ""), note, date, shrunk, input);
-      links.push("!" + app.fileManager.generateMarkdownLink(file, note.path));
-      widths2.push(await showWidth(app, file, o.width?.() ?? 0));
-    } catch (err) {
-      console.error("[gogoga-image] paste failed", err);
-      new import_obsidian29.Notice(t.pasteFailed + String(err?.message ?? err));
-    }
-  }
-  if (links.length === 0) return;
-  shrunkNotice(o, shrunk);
-  const tbl = inTable(editor);
-  if (tbl === "cell" || tbl === "row" && paste) {
-    editor.replaceSelection(links.join(" "));
-    return;
-  }
-  if (paste && (o.row?.() ?? false) && !editor.somethingSelected()) {
-    const at = editor.getCursor();
-    const text2 = editor.getValue();
-    const rec = lastPaste.get(editor);
-    const still = rec && rec.text === text2 && rec.line === at.line && rec.ch === at.ch ? rec.last : void 0;
-    const j = joinPasted(text2.split("\n"), at.line, at.ch, links, still);
-    if (j) {
-      const last2 = j.lines[j.lines.length - 1];
-      editor.transaction({
-        changes: [{ from: { line: j.from, ch: 0 }, to: { line: j.to, ch: editor.getLine(j.to).length }, text: j.lines.join("\n") }],
-        selection: { from: { line: j.from + j.lines.length - 1, ch: last2.length } }
-      });
-      remember(editor, j.from + j.lines.length - 1);
-      return;
-    }
-  }
-  const from = editor.getCursor("from");
-  const to = editor.getCursor("to");
-  const before = editor.getLine(from.line).slice(0, from.ch);
-  const after = editor.getLine(to.line).slice(to.ch);
-  const inList = listPasted(before, after, links, widths2);
-  if (inList !== null) {
-    editor.replaceSelection(inList);
-    return;
-  }
-  const lines2 = pastedLines(links, { width: widths2, row: o.row?.() ?? false });
-  const text = (before.trim() ? "\n" : "") + lines2.join("\n") + (after.trim() ? "\n" : "");
-  editor.replaceSelection(text);
-  remember(editor, from.line + (before.trim() ? 1 : 0) + lines2.length - 1);
-}
-function inTable(editor) {
-  const cm = editor.cm;
-  if (cm?.dom.closest(".cm-table-widget, .table-cell-wrapper")) return "cell";
-  const at = editor.getCursor("from");
-  const isRow = (n) => n >= 0 && n < editor.lineCount() && /^\s*\|.*\|\s*$/.test(editor.getLine(n));
-  return isRow(at.line) && (isRow(at.line - 1) || isRow(at.line + 1)) ? "row" : null;
-}
-var lastPaste = /* @__PURE__ */ new WeakMap();
-function remember(editor, last2) {
-  const at = editor.getCursor();
-  lastPaste.set(editor, { text: editor.getValue(), line: at.line, ch: at.ch, last: last2 });
-}
-function watchPastedText(o, dt, editor, note) {
-  const html = dt.getData("text/html");
-  const plain = dt.getData("text/plain");
-  if (!/<img\b/i.test(html) && !/!\[[^\]\n]*\]\(\s*<?(https?:|data:image\/)/i.test(plain)) return;
-  const start = editor.posToOffset(editor.getCursor("from"));
-  const tail = editor.getValue().length - editor.posToOffset(editor.getCursor("to"));
-  let tries = 0;
-  const look = () => {
-    const end = editor.getValue().length - tail;
-    const found = end > start ? findRemote(editor.getValue(), start, end) : [];
-    if (found.length) void localize(o, note, found.map((r) => r.url));
-    else if (++tries < 10) window.setTimeout(look, 100);
-  };
-  window.setTimeout(look, 50);
-}
-async function localizeNote(o, note) {
-  const text = await o.app.vault.cachedRead(note);
-  const view = o.app.workspace.getActiveViewOfType(import_obsidian29.MarkdownView);
-  const cur = view?.file === note ? view.editor.getValue() : text;
-  const urls = [...new Set(findRemote(cur).map((r) => r.url))];
-  if (urls.length === 0) {
-    new import_obsidian29.Notice(t.localizeNone);
-    return;
-  }
-  await localize(o, note, urls);
-}
-async function download(url) {
-  let bytes;
-  if (/^data:/i.test(url)) bytes = decodeDataUrl(url);
-  else {
-    const r = await (0, import_obsidian29.requestUrl)({ url, method: "GET", throw: false });
-    if (r.status < 200 || r.status >= 300) throw new Error(`HTTP ${r.status}`);
-    bytes = new Uint8Array(r.arrayBuffer);
-  }
-  if (!bytes || bytes.byteLength === 0) throw new Error("empty");
-  if (bytes.byteLength > MAX_BYTES) throw new Error("too large");
-  const ext = sniffExt(bytes);
-  if (!ext) throw new Error("not an image");
-  if (ext === "svg" && !wellFormedSvg(bytes)) throw new Error("broken svg");
-  return { bytes, ext };
-}
-function wellFormedSvg(bytes) {
-  const doc = new DOMParser().parseFromString(new TextDecoder().decode(bytes), "image/svg+xml");
-  return !doc.querySelector("parsererror") && doc.documentElement.localName === "svg";
-}
-async function localize(o, note, urls) {
-  const { app } = o;
-  const date = /* @__PURE__ */ new Date();
-  const done = /* @__PURE__ */ new Map();
-  const failed = [];
-  const progress = urls.length > 2 ? new import_obsidian29.Notice(t.localizing(urls.length), 0) : null;
-  for (const url of urls) {
-    try {
-      const { bytes, ext } = await download(url);
-      const f = await saveImage(o, bytes, ext, nameFromUrl(url), note, date);
-      done.set(url, f);
-      await recordOrigin(f.path, url);
-    } catch (err) {
-      console.warn("[gogoga-image] localize failed", url, err);
-      failed.push(url);
-    }
-  }
-  progress?.hide();
-  if (done.size) await replaceLinks(app, note, done);
-  if (failed.length) {
-    const short = failed.map((u) => u.startsWith("data:") ? "data:image\u2026" : u.length > 80 ? u.slice(0, 77) + "\u2026" : u);
-    new import_obsidian29.Notice(`${t.localizeFailed(failed.length)}
-${short.join("\n")}`, 12e3);
-  } else if (urls.length > 2) new import_obsidian29.Notice(t.localizeDone(done.size));
-  return { ok: done.size, failed };
-}
-async function replaceLinks(app, note, done) {
-  const link = (r) => {
-    const f = done.get(r.url);
-    if (!f) return null;
-    return "!" + app.fileManager.generateMarkdownLink(f, note.path, void 0, localAlias(r.alt));
-  };
-  let editor = null;
-  app.workspace.iterateAllLeaves((l) => {
-    if (!editor && l.view instanceof import_obsidian29.MarkdownView && l.view.file === note) editor = l.view.editor;
-  });
-  if (editor) {
-    const ed = editor;
-    const changes = findRemote(ed.getValue()).map((r) => ({ r, text: link(r) })).filter((x) => x.text !== null).map(({ r, text }) => ({ from: ed.offsetToPos(r.from), to: ed.offsetToPos(r.to), text }));
-    if (changes.length) ed.transaction({ changes });
-    return;
-  }
-  await app.vault.process(note, (text) => {
-    let out = "";
-    let at = 0;
-    for (const r of findRemote(text)) {
-      const s = link(r);
-      if (s === null) continue;
-      out += text.slice(at, r.from) + s;
-      at = r.to;
-    }
-    return out + text.slice(at);
-  });
-}
-var ATTACH_WINDOW = 10 * 60 * 1e3;
-function hookAttachCommand(o) {
-  const app = o.app;
-  const cmd = app.commands?.commands?.["editor:attach-file"];
-  const origCb = cmd?.editorCallback;
-  const origSave = app.saveAttachment;
-  if (typeof origSave !== "function") return () => {
-  };
-  const ownSave = Object.prototype.hasOwnProperty.call(app, "saveAttachment");
-  const toDrawing = drawingSaver(o);
-  let until = 0;
-  let live = true;
-  const cb = function(...args) {
-    until = Date.now() + ATTACH_WINDOW;
-    return origCb?.apply(this, args);
-  };
-  const save2 = async function(name, ext, data) {
-    const m = live && o.enabled() ? IMG_NAME.exec(`x.${ext}`) : null;
-    if (!m) return origSave.call(this, name, ext, data);
-    const raw = m[1].toLowerCase().replace("jpeg", "jpg").replace("tiff", "tif").replace("heif", "heic");
-    const drawing = activeDrawing(app);
-    if (drawing) return toDrawing(drawing, data, raw, name, () => origSave.call(this, name, ext, data));
-    const note = app.workspace.getActiveFile();
-    if (Date.now() < until && note && note.extension === "md") {
-      try {
-        const shrunk = newShrunk();
-        const date = /* @__PURE__ */ new Date();
-        const input = await inputFor(o, note, date, name, 1);
-        const saved = await saveImage(o, new Uint8Array(data), raw, name, note, date, shrunk, input);
-        shrunkNotice(o, shrunk);
-        return saved;
-      } catch (err) {
-        console.error("[gogoga-image] attach failed", err);
-        new import_obsidian29.Notice(t.pasteFailed + String(err?.message ?? err));
-      }
-    }
-    return origSave.call(this, name, ext, data);
-  };
-  if (cmd && origCb) cmd.editorCallback = cb;
-  app.saveAttachment = save2;
-  return () => {
-    live = false;
-    if (cmd?.editorCallback === cb) cmd.editorCallback = origCb;
-    if (app.saveAttachment !== save2) return;
-    if (ownSave) app.saveAttachment = origSave;
-    else delete app.saveAttachment;
   };
 }
 
@@ -17305,6 +17708,7 @@ var DEFAULTS = {
   centerDefault: false,
   paste: true,
   template: DEFAULT_TEMPLATE,
+  captionTemplate: "",
   conflictCheck: true,
   conflictIgnored: [],
   annotColor: "#e5373b",
@@ -17387,6 +17791,8 @@ var GogogaImage = class extends import_obsidian33.Plugin {
       app: this.app,
       enabled: () => this.settings.paste,
       template: () => this.settings.template,
+      caption: () => this.settings.captionTemplate,
+      captionAlt: () => this.settings.captionAlt,
       localize: () => this.settings.localize,
       convert: () => this.convertOpts(),
       folder: () => this.settings.folder,
@@ -17475,7 +17881,20 @@ var GogogaImage = class extends import_obsidian33.Plugin {
         return true;
       }
     });
-    this.registerView(LIBRARY_VIEW, (leaf) => new LibraryView(leaf, { convertOpts: () => this.convertOpts(), nameTemplate: () => this.settings.template, lastMarkdown: () => this.markdownForInsert(), lastNote: () => this.noteForLibrary() }));
+    this.registerView(
+      LIBRARY_VIEW,
+      (leaf) => new LibraryView(leaf, {
+        convertOpts: () => this.convertOpts(),
+        nameTemplate: () => this.settings.template,
+        lastMarkdown: () => this.markdownForInsert(),
+        lastNote: () => this.noteForLibrary(),
+        libraryPrefs: () => this.settings.library,
+        saveLibraryPrefs: (p) => {
+          this.settings.library = p;
+          void this.saveData(this.settings);
+        }
+      })
+    );
     this.addRibbonIcon("images", t.libraryTitle, () => void this.openLibrary());
     this.registerEvent(
       this.app.workspace.on("active-leaf-change", (leaf) => {
@@ -17729,6 +18148,12 @@ var ImageSettingTab = class extends import_obsidian33.PluginSettingTab {
     new import_obsidian33.Setting(el).setName(t.settingsTemplate).setDesc(t.settingsTemplateDesc).addText(
       (tx) => tx.setPlaceholder(DEFAULT_TEMPLATE).setValue(s.template).onChange(async (v) => {
         s.template = v.trim() || DEFAULT_TEMPLATE;
+        await this.plugin.saveData(s);
+      })
+    );
+    new import_obsidian33.Setting(el).setName(t.settingsCaptionTemplate).setDesc(t.settingsCaptionTemplateDesc).addText(
+      (tx) => tx.setPlaceholder(t.settingsCaptionTemplatePlaceholder).setValue(s.captionTemplate).onChange(async (v) => {
+        s.captionTemplate = v.trim();
         await this.plugin.saveData(s);
       })
     );

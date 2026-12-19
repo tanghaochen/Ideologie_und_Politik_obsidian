@@ -905,8 +905,8 @@ function scan(text, offset, out) {
 }
 function revealed(span, ranges) {
   if (span.html) return false;
-  const inside = (p) => p >= span.from && p <= span.to;
-  return ranges.some((r3) => r3.from === r3.to ? inside(r3.from) : !(r3.from <= span.from && r3.to >= span.to) && (inside(r3.from) || inside(r3.to)));
+  const inside2 = (p) => p >= span.from && p <= span.to;
+  return ranges.some((r3) => r3.from === r3.to ? inside2(r3.from) : !(r3.from <= span.from && r3.to >= span.to) && (inside2(r3.from) || inside2(r3.to)));
 }
 function guardHiddenMarks(text, hidden, edits, backward, prevBreak, nextBreak) {
   const marks = (s) => [
@@ -1027,11 +1027,11 @@ function mergePaste(text, pos, insert) {
   const split = /* @__PURE__ */ new Set();
   for (const s of spans) {
     const slot = slotOf(s);
-    const inside = spans.filter((x) => contains2(x, s) && slotOf(x) === slot && !drop.has(x)).pop();
-    const around = inside ?? outer.filter((x) => slotOf(x) === slot).pop();
+    const inside2 = spans.filter((x) => contains2(x, s) && slotOf(x) === slot && !drop.has(x)).pop();
+    const around = inside2 ?? outer.filter((x) => slotOf(x) === slot).pop();
     if (!around) continue;
     if (!s.html || sameLook(around, s)) drop.add(s);
-    else if (!inside && around === innermost && !spans.some((x) => contains2(x, s) && !drop.has(x))) split.add(s);
+    else if (!inside2 && around === innermost && !spans.some((x) => contains2(x, s) && !drop.has(x))) split.add(s);
   }
   if (!drop.size && !split.size) return null;
   const open = text.slice(innermost.from, innermost.innerFrom);
@@ -1916,8 +1916,8 @@ var SizeCacheDB = class {
         store.put(row);
         const all = store.getAll();
         all.onsuccess = () => {
-          const rows = all.result.sort((a, b) => b.t - a.t);
-          for (const old of rows.slice(MAX_MAPS)) store.delete(old.path);
+          const rows3 = all.result.sort((a, b) => b.t - a.t);
+          for (const old of rows3.slice(MAX_MAPS)) store.delete(old.path);
         };
       } catch {
       }
@@ -1965,6 +1965,11 @@ var REFRESH_MARGIN = 0.15;
 var MAX_DOM_NODES = 1500;
 var FLIGHT_MAX_NODES = 600;
 var TIGHT_MARGIN = 0.1;
+var TIGHT_REFRESH = 0.08;
+var DENSE_NODES = 800;
+var KEEP_EXTRA = 2500;
+var BUILD_BATCH = 120;
+var TRIM_BATCH = 120;
 function worldRect(v, margin) {
   const k = v.k || 1;
   return {
@@ -1985,13 +1990,26 @@ function selectWindow(placed, v, pinned, max = MAX_DOM_NODES) {
   let covered = worldRect(v, WINDOW_MARGIN);
   let ids = /* @__PURE__ */ new Set();
   for (const p of list) if (intersects(p, covered)) ids.add(p.id);
+  let refresh = REFRESH_MARGIN;
   if (ids.size > max) {
+    refresh = TIGHT_REFRESH;
     covered = worldRect(v, TIGHT_MARGIN);
     ids = /* @__PURE__ */ new Set();
     for (const p of list) if (intersects(p, covered)) ids.add(p.id);
   }
   for (const id of pinned) ids.add(id);
-  return { ids, covered };
+  return { ids, covered, refresh };
+}
+function buildOrder(ids, placed, v, limit) {
+  const s = worldRect(v, 0);
+  const far = (id) => {
+    const p = placed.get(id);
+    if (!p || intersects(p, s)) return -1;
+    return Math.max(s.x - p.x - p.w, p.x - s.x - s.w, s.y - p.y - p.h, p.y - s.y - s.h, 0);
+  };
+  const list = ids.map((id) => ({ id, d: far(id) })).sort((a, b) => a.d - b.d);
+  const seen = list.findIndex((it) => it.d >= 0);
+  return list.slice(0, Math.max(limit, seen < 0 ? list.length : seen)).map((it) => it.id);
 }
 function flightView(from, to) {
   const a = worldRect(from, 0);
@@ -2003,9 +2021,9 @@ function flightView(from, to) {
   const k = Math.min(from.w / w, from.h / h);
   return { k, tx: -x * k + (from.w - w * k) / 2, ty: -y * k + (from.h - h * k) / 2, w: from.w, h: from.h };
 }
-function needsRefresh(covered, v) {
+function needsRefresh(covered, v, margin = REFRESH_MARGIN) {
   if (!covered) return true;
-  return !contains(covered, worldRect(v, REFRESH_MARGIN));
+  return !contains(covered, worldRect(v, margin));
 }
 function pickAnchor(placed, candidates, preferred, v) {
   const screen = worldRect(v, 0);
@@ -2821,9 +2839,9 @@ function parseTable(lines, meta = null) {
   const header = splitRow(lines[0]);
   const delim = splitRow(lines[1]);
   if (header.length !== delim.length) return null;
-  const rows = [header, ...lines.slice(2).map(splitRow)];
-  const width2 = Math.max(...rows.map((r3) => r3.length));
-  const cells = rows.map((r3) => Array.from({ length: width2 }, (_, i) => cellFromSource(r3[i] ?? "")));
+  const rows3 = [header, ...lines.slice(2).map(splitRow)];
+  const width2 = Math.max(...rows3.map((r3) => r3.length));
+  const cells = rows3.map((r3) => Array.from({ length: width2 }, (_, i) => cellFromSource(r3[i] ?? "")));
   const align = Array.from({ length: width2 }, (_, i) => i < delim.length ? alignOf(delim[i]) : null);
   const all = [lines[0], lines[1], ...lines.slice(2)];
   return {
@@ -2913,9 +2931,9 @@ function serializeTable(t3) {
   if (meta) out.push(metaLine(meta));
   return out;
 }
-function emptyTable(rows, cols) {
+function emptyTable(rows3, cols) {
   return {
-    cells: Array.from({ length: Math.max(2, rows) }, () => Array.from({ length: Math.max(1, cols) }, () => "")),
+    cells: Array.from({ length: Math.max(2, rows3) }, () => Array.from({ length: Math.max(1, cols) }, () => "")),
     align: Array.from({ length: Math.max(1, cols) }, () => null),
     meta: {},
     style: { outerPipes: true, padded: false }
@@ -3131,7 +3149,7 @@ function blockTable(lines, b) {
 }
 
 // src/model.ts
-var BRANCH_LAYOUTS = ["logic-right", "logic-left", "mindmap", "org-down", "org-up", "tree-right", "timeline-h", "timeline-h-alt", "timeline-v-right", "timeline-v-left", "timeline-v-alt", "timeline-v-both", "fishbone", "table"];
+var BRANCH_LAYOUTS = ["logic-right", "logic-left", "mindmap", "org-down", "org-up", "tree-right", "timeline-h", "timeline-h-alt", "timeline-v-right", "timeline-v-left", "timeline-v-alt", "timeline-v-both", "fishbone", "table", "panels"];
 function isBranchLayout(s) {
   return BRANCH_LAYOUTS.includes(s);
 }
@@ -3154,6 +3172,8 @@ var NODE_MAX_WIDTH = 4e3;
 var REL_SHAPES = ["curve", "straight", "elbow"];
 var REL_ARROWS = ["end", "both", "none"];
 var REL_STROKES = ["dashed", "solid"];
+var BOX_ANCHOR_RE = /^_box\d+$/;
+var FRAME_ANCHOR_RE = /^_frame\d+$/;
 var counter = 0;
 function newId() {
   counter += 1;
@@ -3411,16 +3431,16 @@ function insertParents(nodes, style) {
     sibs.splice(sibs.indexOf(first), 0, wrap2);
     members.forEach((m, i) => moveNode(m, wrap2, i, style));
     for (const m of members) m.side = void 0;
-    const inside = new Set(members);
+    const inside2 = new Set(members);
     for (const g of saved) {
-      const idx = g.covered.map((n) => sibs.indexOf(inside.has(n) ? wrap2 : n)).filter((i) => i >= 0);
+      const idx = g.covered.map((n) => sibs.indexOf(inside2.has(n) ? wrap2 : n)).filter((i) => i >= 0);
       if (!idx.length) continue;
       const lo = Math.min(...idx);
       const hi = Math.max(...idx);
       const start = sibs[lo];
       const prev = start[g.kind];
       const span = Math.max(hi - lo + 1, prev?.span ?? 0);
-      if (g.kind === "box") start.box = { ...data.get(g), ...prev, span };
+      if (g.kind === "box") start.box = { ...data.get(g), ...prev, span, ...mergeLinks(parent, prev, data.get(g)) };
       else start.summary = { ...data.get(g), ...prev, span };
     }
     created.push(wrap2);
@@ -3642,6 +3662,11 @@ function removeNodeKeepChildren(node, style) {
     kids[0].summary = { ...own, span: own.span + extra, raw: void 0 };
     own.topic.topicOf = kids[0];
   }
+  const box = node.box;
+  if (box?.anchor && kids.length && !kids[0].box) {
+    node.box = void 0;
+    kids[0].box = { ...box, span: box.span + extra, raw: void 0 };
+  } else if (!kids.length) handBoxOver([node]);
   parent.children.forEach((s, i) => {
     if (i >= idx) return;
     if (s.box && i + s.box.span > idx) s.box.span = Math.max(1, s.box.span + extra);
@@ -3843,21 +3868,76 @@ function newFrameId(root) {
   while (used.has(`f${i}`)) i++;
   return `f${i}`;
 }
+function endHolder(e) {
+  return e.kind === "node" ? e.node : e.kind === "box" ? e.node.box : e.node.frame;
+}
+function eachRelEnd(root, fn, hidden = true) {
+  const frames = /* @__PURE__ */ new Set();
+  (hidden ? walkAll : walkMap)(root, (node) => {
+    fn(node, { kind: "node", node });
+    if (node.box) fn(node.box, { kind: "box", node });
+    if (node.frame && !frames.has(node.frame)) {
+      frames.add(node.frame);
+      fn(node.frame, { kind: "frame", node });
+    }
+  });
+}
+function mergeLinks(at, keep, gone) {
+  if (!keep || !keep.anchor && !gone.anchor) return {};
+  const anchor = keep.anchor ?? gone.anchor;
+  const rels = [...keep.rels ?? [], ...gone.rels ?? []];
+  let root = at;
+  while (root.parent) root = root.parent;
+  const redirect = (r3) => {
+    if (r3.to === gone.anchor) r3.to = anchor;
+  };
+  eachRelEnd(root, (h) => h.rels?.forEach(redirect));
+  rels.forEach(redirect);
+  const left = rels.filter((r3) => r3.to !== anchor);
+  return { anchor, rels: left.length ? left : void 0 };
+}
+function handBoxOver(leaving) {
+  for (const n of leaving) {
+    const g = n.box;
+    if (!g?.anchor || !n.parent || isSummaryTopic(n)) continue;
+    const [from, to] = groupRange(n, "box");
+    const stay = n.parent.children.slice(from, to + 1).filter((c) => !leaving.includes(c));
+    if (!stay.length || stay[0].box) continue;
+    stay[0].box = { ...g, span: stay.length, raw: void 0 };
+    n.box = void 0;
+  }
+}
 function addFrame(root, members, title = "") {
   const id = newFrameId(root);
-  for (const m of members) m.frame = { id, title };
+  const frame2 = { id, title };
+  for (const m of members) m.frame = frame2;
   return id;
 }
 function removeFrame(root, id) {
   for (const m of frameMembers(root, id)) m.frame = void 0;
 }
 function setFrameTitle(root, id, title) {
-  for (const m of frameMembers(root, id)) m.frame = { id, title };
+  const members = frameMembers(root, id);
+  if (!members.length) return;
+  const frame2 = { ...members[0].frame, title };
+  for (const m of members) m.frame = frame2;
 }
 function unifyFrames(root) {
-  const titles = /* @__PURE__ */ new Map();
-  for (const c of allChildren(root)) if (c.frame && c.frame.title && !titles.has(c.frame.id)) titles.set(c.frame.id, c.frame.title);
-  for (const c of allChildren(root)) if (c.frame) c.frame = { id: c.frame.id, title: titles.get(c.frame.id) ?? "" };
+  const frames = /* @__PURE__ */ new Map();
+  for (const c of allChildren(root)) {
+    if (!c.frame) continue;
+    const f = frames.get(c.frame.id);
+    if (!f) {
+      frames.set(c.frame.id, c.frame);
+      continue;
+    }
+    if (c.frame !== f) {
+      f.title || (f.title = c.frame.title);
+      if (!f.anchor && c.frame.anchor) f.anchor = c.frame.anchor;
+      if (c.frame.rels) f.rels = [...f.rels ?? [], ...c.frame.rels];
+    }
+    c.frame = f;
+  }
 }
 
 // src/markdown.ts
@@ -3937,11 +4017,14 @@ function splitMarker(text) {
   let isFloat = false;
   let fx;
   let fy;
+  const ids = [];
+  const under2 = [];
   for (const tok of tokens) {
     const t3 = tok[0];
     const lower = t3.toLowerCase();
     if (tok[4] !== void 0) {
       (marker.rels ?? (marker.rels = [])).push({ to: tok[4], label: tok[5]?.trim() ?? "" });
+      under2.push(ids[ids.length - 1] ?? "");
     } else if (tok[6] !== void 0) {
       if (marker.xsummary) return { text: text.trimEnd(), marker: { folded: false } };
       marker.xsummary = { to: tok[6], text: tok[7]?.trim() ?? "" };
@@ -3965,6 +4048,7 @@ function splitMarker(text) {
       marker.rels[marker.rels.length - 1].color = COLOR_NAMES.includes(c) || c.startsWith("#") ? c : `#${c}`;
     } else if (/^id=/.test(lower) && REL_ID_RE.test(t3.slice(3))) {
       marker.anchor = t3.slice(3);
+      ids.push(marker.anchor);
     } else if (tok[1] === "box") {
       marker.box = { span: Math.max(1, Number(tok[2] ?? 1)), title: tok[3]?.trim() ?? "" };
     } else if (tok[1] === "summary") {
@@ -4020,7 +4104,25 @@ function splitMarker(text) {
   if (!marker.callout) delete marker.calloutColor;
   if (!isFloat && (fx !== void 0 || fy !== void 0)) return { text: text.trimEnd(), marker: { folded: false } };
   if (isFloat) marker.float = { x: fx ?? 0, y: fy ?? 0 };
+  splitBoxLinks(marker, ids, under2);
   return { text: text.slice(0, m.index).trimEnd(), marker };
+}
+function splitBoxLinks(marker, ids, under2) {
+  const take = (holder, re) => {
+    const id = holder && ids.find((x) => re.test(x));
+    if (!id) return;
+    holder.anchor = id;
+    const mine = (marker.rels ?? []).filter((_, i) => re.test(under2[i]));
+    if (mine.length) holder.rels = mine;
+    marker.rels = marker.rels?.filter((r3) => !mine.includes(r3));
+    under2 = under2.filter((x) => !re.test(x));
+    ids = ids.filter((x) => !re.test(x));
+    marker.anchor = ids[ids.length - 1];
+  };
+  take(marker.box, BOX_ANCHOR_RE);
+  if (marker.float) take(marker.frame, FRAME_ANCHOR_RE);
+  if (!marker.rels?.length) delete marker.rels;
+  if (!marker.anchor) delete marker.anchor;
 }
 function mergeMarker(a, b) {
   const out = { ...a };
@@ -4073,8 +4175,14 @@ function formatMarker(node, noTopic = false, frameTitle = true) {
   const callout = node.callout ? calloutToMarker(node.callout) : "";
   if (callout) parts.push(`callout "${callout}"`);
   if (callout && node.calloutColor) parts.push(`cc=${node.calloutColor.startsWith("#") ? node.calloutColor.slice(1) : node.calloutColor}`);
-  if (node.anchor) parts.push(`id=${node.anchor}`);
-  for (const r3 of node.rels ?? []) {
+  pushLinks(parts, node);
+  if (node.box) pushLinks(parts, node.box);
+  if (node.frame && frameTitle) pushLinks(parts, node.frame);
+  return parts.length ? ` %%${parts.join(" ")}%%` : "";
+}
+function pushLinks(parts, holder) {
+  if (holder.anchor) parts.push(`id=${holder.anchor}`);
+  for (const r3 of holder.rels ?? []) {
     const label = markerText(r3.label);
     parts.push(`rel=${r3.to}${label ? ` "${label}"` : ""}`);
     if (r3.c1 && r3.c2) parts.push(`c1=${Math.round(r3.c1.x)},${Math.round(r3.c1.y)}`, `c2=${Math.round(r3.c2.x)},${Math.round(r3.c2.y)}`);
@@ -4084,7 +4192,6 @@ function formatMarker(node, noTopic = false, frameTitle = true) {
     if (r3.stroke) parts.push(`stroke=${r3.stroke}`);
     if (r3.color) parts.push(`rc=${r3.color.startsWith("#") ? r3.color.slice(1) : r3.color}`);
   }
-  return parts.length ? ` %%${parts.join(" ")}%%` : "";
 }
 function indentWidth2(ws) {
   let w = 0;
@@ -4933,8 +5040,8 @@ function noteRest(note) {
   return tidy([...nt.lines.slice(0, nt.start), ...nt.lines.slice(stop)]);
 }
 var BLOCK_ID_LINE = /^\^[A-Za-z0-9-]+[ \t]*$/;
-function addTable(note, inList, rows = 3, cols = 3) {
-  const table = emptyTable(rows, cols);
+function addTable(note, inList, rows3 = 3, cols = 3) {
+  const table = emptyTable(rows3, cols);
   const block = serializeBlock(table, []);
   const rest = unescapeNote(note);
   return normalizeNote(rest.trim() ? [...block, "", rest].join("\n") : block.join("\n"), inList);
@@ -6134,6 +6241,24 @@ function showUpdateNotice(plugin, opts, version2, notes) {
 // src/whatsnew-data.ts
 var WHATS_NEW = [
   {
+    "version": "1.50.1",
+    "date": "2026-12-19",
+    "zh": "### \u4FEE\u590D\n- \u4FEE\u590D Android \u65E7\u7248 WebView\uFF08\u5305\u62EC WebView 87\uFF09\u91CC\u8111\u56FE\u5185\u5D4C\u8868\u683C\u53EA\u663E\u793A\u8868\u5934\u3001\u8868\u8EAB\u88AB\u906E\u4F4F\u7684\u95EE\u9898\u3002",
+    "en": "### Fixed\n- Embedded tables keep their body rows visible on older Android WebViews, including WebView 87."
+  },
+  {
+    "version": "1.50.0",
+    "date": "2026-12-18",
+    "zh": "### \u65B0\u589E\n- \u5C55\u5F00\u7684\u5907\u6CE8\u53EF\u4EE5\u548C\u6807\u9898\u8FDE\u6210\u4E00\u5F20\u5361\u7247\uFF1A\u8BBE\u7F6E \u25B8 \u5907\u6CE8\u91CC\u65B0\u52A0\u300C\u5C55\u5F00\u7684\u5907\u6CE8\u300D\uFF0C\u300C\u5355\u72EC\u4E00\u4E2A\u6846\u300D\u662F\u9ED8\u8BA4\u3001\u548C\u4EE5\u524D\u4E00\u6837\uFF1B\u9009\u300C\u548C\u6807\u9898\u8FDE\u6210\u4E00\u5F20\u5361\u7247\u300D\u540E\uFF0C\u6807\u9898\u53D8\u6210\u548C\u5907\u6CE8\u4E00\u6837\u5BBD\u7684\u6D45\u8272\u6807\u9898\u6761\uFF0C\u5907\u6CE8\u7D27\u63A5\u5728\u4E0B\u9762\uFF0C\u548C\u6846\u56FE\u7ED3\u6784\u91CC\u7684\u5361\u7247\u4E00\u6837\u3002\u5404\u79CD\u7ED3\u6784\u3001\u5355\u72EC\u56FA\u5B9A\u663E\u793A\u7684\u5907\u6CE8\u90FD\u80FD\u7528\uFF0C\u6539\u4E86\u8BBE\u7F6E\uFF0C\u6253\u5F00\u7740\u7684\u8111\u56FE\u9A6C\u4E0A\u53D8\u3002\u6807\u9898\u6761\u7684\u989C\u8272\u662F\u4E3B\u9898\u7684\u4E3B\u8272\u6216\u5206\u652F\u7684\u989C\u8272\u8C03\u6DE1\uFF0C\u81EA\u5DF1\u8BBE\u4E86\u989C\u8272\u7684\u7528\u81EA\u5DF1\u7684\uFF0C\u4E2D\u5FC3\u4E3B\u9898\u4FDD\u6301\u539F\u6765\u7684\u5B9E\u5FC3\u6837\u5B50\uFF1B\u6CA1\u5C55\u5F00\u5907\u6CE8\u7684\u8282\u70B9\u4E0D\u53D8\u3002\u6709\u5B50\u4E3B\u9898\u7684\u8282\u70B9\uFF0C\u5907\u6CE8\u4E5F\u7D27\u8D34\u6807\u9898\u3001\u5B50\u4E3B\u9898\u5F80\u65C1\u8FB9\u8BA9\uFF0C\u4E0D\u518D\u653E\u5230\u6574\u4E2A\u5206\u652F\u4E0B\u9762\u3002\n\n### \u4FEE\u590D\n- \u7A97\u53E3\u8F83\u77EE\u65F6\uFF0C\u5DE6\u53F3\u4E24\u4FA7\u7684\u7AD6\u6392\u5DE5\u5177\u680F\u4F1A\u8BA9\u5F00\u538B\u4F4F\u5E95\u8FB9\u7684 Obsidian \u72B6\u6001\u680F\uFF0C\u5148\u9002\u5EA6\u6536\u7D27\u95F4\u8DDD\u548C\u7559\u767D\uFF0C\u5C3D\u91CF\u5B8C\u6574\u663E\u793A\u9ED8\u8BA4\u6309\u94AE\uFF0C\u56FE\u6807\u548C\u70B9\u51FB\u533A\u57DF\u4FDD\u6301\u539F\u5927\u5C0F\uFF1B\u4ECD\u653E\u4E0D\u4E0B\u65F6\u53EF\u5728\u5DE5\u5177\u680F\u5185\u6EDA\u52A8\uFF0C\u6EDA\u5230\u5934\u4E5F\u4E0D\u4F1A\u5E26\u52A8\u753B\u5E03\u3002\u9AD8\u5EA6\u591F\u7528\u65F6\u4ECD\u6309\u539F\u6837\u5C45\u4E2D\u663E\u793A\u3002",
+    "en": "### Added\n- New setting for expanded notes: show each one as a card together with its node. Under Settings \u25B8 Notes, **Expanded note style** has **Separate box** (the default, same as before) and **One card with the title**: the title becomes a light title bar as wide as the note, with the note attached right below it, like the cards in the Nested boxes structure. It works in every structure and for notes you keep shown, and open maps change right away. The bar is a light tint of the theme's main color or the branch color; a topic with its own color uses that one, and the central topic keeps its solid look. Topics without an expanded note look the same as before. With subtopics, the note stays attached to its title and the subtopics move out of the way, instead of the note going below the whole branch.\n\n### Fixed\n- In short windows, vertical toolbars now stay above Obsidian's status bar when it would cover their bottom edge, on either side of the map. Spacing and padding tighten only when needed to show the default buttons in full, keeping icons and click targets their original size. If they still don't fit, buttons scroll within the available height; scrolling over the toolbar keeps the map still. With enough room, the toolbar stays centered as before."
+  },
+  {
+    "version": "1.49.0",
+    "date": "2026-12-18",
+    "zh": "### \u65B0\u589E\n- \u65B0\u7ED3\u6784\u300C\u6846\u56FE\u300D\uFF0C\u9002\u5408\u9898\u5E93\u8FD9\u7C7B\u6761\u76EE\u5F88\u591A\u7684\u56FE\uFF1A\u6709\u5B50\u4E3B\u9898\u7684\u4E3B\u9898\u662F\u4E00\u4E2A\u5927\u6846\uFF0C\u6807\u9898\u5728\u6846\u5185\u5DE6\u4E0A\u89D2\uFF1B\u6CA1\u6709\u5B50\u4E3B\u9898\u7684\u3001\u6298\u53E0\u7684\u662F\u4E00\u5F20\u5361\u7247\uFF1B\u6846\u91CC\u5957\u6846\uFF0C\u6CA1\u6709\u8FDE\u7EBF\u3002\u6846\u91CC\u7684\u5185\u5BB9\u5148\u4ECE\u4E0A\u5230\u4E0B\u3001\u518D\u6362\u5230\u53F3\u8FB9\u4E00\u5217\uFF0C\u5217\u6570\u81EA\u52A8\u5B9A\uFF0C\u4E0D\u4F1A\u6392\u6210\u5F88\u957F\u4E00\u6761\u3002\u5C55\u5F00\u7684\u5907\u6CE8\u76F4\u63A5\u663E\u793A\u5728\u5361\u7247\u6807\u9898\u4E0B\u9762\u3002\u5927\u6846\u53EA\u6709\u4E00\u6761\u6D45\u7EC6\u7EBF\uFF0C\u5361\u7247\u7684\u6807\u9898\u6761\u7528\u4E3B\u9898\u7684\u4E3B\u8272\u8C03\u6DE1\uFF1B\u5F69\u8679\u3001\u68EE\u6797\u6309\u5206\u652F\u8272\uFF0C\u81EA\u5DF1\u8BBE\u4E86\u989C\u8272\u7684\u7528\u81EA\u5DF1\u7684\u989C\u8272\u3002\u5DE5\u5177\u680F\u7ED3\u6784\u83DC\u5355\u3001\u300C\u66F4\u591A \u25B8 \u5206\u652F\u7ED3\u6784\u300D\u3001\u9ED8\u8BA4\u7ED3\u6784\u8BBE\u7F6E\u91CC\u90FD\u80FD\u9009\uFF0C\u81EA\u7531\u4E3B\u9898\u4E5F\u80FD\u7528\u3002\u6846\u91CC\u7684\u4E3B\u9898\u6682\u65F6\u4E0D\u80FD\u5355\u72EC\u8BBE\u7ED3\u6784\uFF0C\u6807\u6CE8\u3001\u5916\u6846\u3001\u6982\u8981\u5728\u6846\u91CC\u4E0D\u663E\u793A\uFF0C\u5185\u5BB9\u90FD\u8FD8\u5728\u7B14\u8BB0\u91CC\uFF1B\u5BFC\u51FA `.xmind` \u65F6\u6309\u903B\u8F91\u56FE\u5BFC\u51FA\u3002\u8BB0\u5728\u7B14\u8BB0\u91CC\u662F `mindmap-structure: panels`\u3001`%%layout=panels%%`\uFF1B\u591A\u53F0\u8BBE\u5907\u540C\u6B65\u7684\u8BDD\u8BF7\u90FD\u66F4\u65B0\uFF0C\u65E7\u7248\u672C\u4E0D\u8BA4\u8BC6\u8FD9\u4E2A\u6807\u8BB0\uFF0C\u4F1A\u628A\u5B83\u5F53\u666E\u901A\u6587\u5B57\u3002\n- \u5173\u8054\u7EBF\u53EF\u4EE5\u8FDE\u5230\u5916\u6846\u4E86\uFF1A\u6846\u5230\u6846\u3001\u8282\u70B9\u5230\u6846\u3001\u6846\u5230\u8282\u70B9\u90FD\u884C\u3002\u53F3\u952E\u5916\u6846\u9009\u300C\u6DFB\u52A0\u5173\u8054\u7EBF\u300D\uFF0C\u6216\u8FDE\u7EBF\u65F6\u70B9\u5916\u6846\u7684\u8FB9\u6216\u6807\u9898\uFF1B\u5916\u6846\u53D8\u5927\u3001\u632A\u52A8\u65F6\u7EBF\u8DDF\u7740\u8D70\uFF0C\u53BB\u6389\u5916\u6846\u65F6\u7EBF\u4E00\u8D77\u53BB\u6389\u3002\u4ECE XMind \u5BFC\u5165\u65F6\uFF0C\u8FDE\u5728\u5916\u6846\u4E0A\u7684\u5173\u8054\u7EBF\u4E5F\u4E0D\u518D\u4E22\uFF08#93\uFF09\u3002\u591A\u53F0\u8BBE\u5907\u540C\u6B65\u7684\u8BDD\u8BF7\u90FD\u66F4\u65B0\uFF0C\u5728\u65E7\u7248\u672C\u91CC\u7F16\u8F91\u53EF\u80FD\u4F1A\u4E22\u6389\u8FDE\u5230\u5916\u6846\u7684\u7EBF\u3002\n- \u770B\u5927\u56FE\u65F6\u80FD\u4E34\u65F6\u65CB\u8F6C\uFF08gogoga-image#16\uFF09\uFF1A\u53F3\u4E0A\u89D2\u5173\u95ED\u6309\u94AE\u5DE6\u8FB9\u591A\u4E86\u65CB\u8F6C\u6309\u94AE\uFF0C\u70B9\u4E00\u4E0B\u987A\u65F6\u9488\u8F6C 90\xB0\uFF0C\u8F6C\u8FC7\u4EE5\u540E\u7167\u6837\u80FD\u7F29\u653E\u3001\u62D6\u52A8\u3002\u53EA\u662F\u770B\u7684\u65F6\u5019\u8F6C\uFF0C\u4E0D\u6539\u56FE\u7247\u6587\u4EF6\uFF1B\u5207\u5230\u522B\u7684\u56FE\u6216\u5173\u6389\u5C31\u6062\u590D\u3002\n\n### \u6539\u8FDB\n- \u624B\u673A\u548C\u5E73\u677F\u4E0A\u770B\u5927\u56FE\uFF08gogoga-image#16\uFF09\uFF1A\u5DE6\u53F3\u5207\u6362\u7684\u7BAD\u5934\u79FB\u5230\u5E95\u90E8\u3001\u300C3 / 7\u300D\u7684\u4E24\u8FB9\uFF0C\u4E0D\u518D\u538B\u5728\u56FE\u7247\u4E0A\uFF1B\u56FE\u7247\u4F1A\u8BA9\u5F00\u5E95\u90E8\u8FD9\u4E00\u6761\u3002\u6B63\u5728\u6253\u5B57\u65F6\u6253\u5F00\u5927\u56FE\uFF0C\u4F1A\u5148\u6536\u8D77\u952E\u76D8\u548C\u7F16\u8F91\u5DE5\u5177\u6761\uFF0C\u514D\u5F97\u76D6\u4F4F\u7BAD\u5934\u3002\n- \u770B\u5927\u56FE\u65F6\uFF0C\u5728\u6309\u94AE\u4E0A\u6309\u4E0B\u3001\u632A\u5230\u6309\u94AE\u5916\u9762\u518D\u677E\u624B\uFF0C\u4E0D\u4F1A\u518D\u628A\u5927\u56FE\u5173\u6389\u3002\n- \u8282\u70B9\u91CC\u7684\u8868\u683C\uFF0C\u72B6\u6001\u5217\uFF1A\u7F16\u8F91\u65F6\u7528\u9F20\u6807\u70B9\u4E0B\u62C9\u91CC\u7684\u9009\u9879\uFF0C\u76F4\u63A5\u4FDD\u5B58\u5E76\u9000\u51FA\u7F16\u8F91\uFF0C\u8FD8\u9009\u7740\u8FD9\u4E00\u683C\uFF0C\u548C\u65E5\u671F\u5217\u70B9\u65E5\u5386\u4E00\u6837\u3002\u952E\u76D8\u9009\u7684\u6B65\u9AA4\u4E0D\u53D8\uFF08Enter \u9009\u4E2D\uFF0C\u518D\u6309 Enter \u5B8C\u6210\uFF09\uFF1B\u591A\u9009\u5217\u70B9\u5B8C\u8FD8\u80FD\u63A5\u7740\u6311\u3002\u9F20\u6807\u79FB\u5230\u4E0B\u62C9\u9009\u9879\u4E0A\u6709\u9AD8\u4EAE\u3002\n\n### \u4FEE\u590D\n- \u8282\u70B9\u91CC\u7684\u8868\u683C\uFF0C\u72B6\u6001\u5217\u9009\u4E2D\u4E00\u9879\u540E\u4E0B\u62C9\u5217\u8868\u9A6C\u4E0A\u53C8\u5F39\u51FA\u6765\u3001\u505C\u5728\u7B2C\u4E00\u9879\uFF0C\u518D\u6309 Enter \u5C31\u6362\u6210\u4E86\u7B2C\u4E00\u9879\u3002\u73B0\u5728\u9009\u5B8C\u5217\u8868\u5C31\u5173\u6389\uFF0C\u5B58\u7684\u662F\u9009\u4E2D\u7684\u90A3\u4E00\u9879\u3002\n- \u8282\u70B9\u91CC\u7684\u8868\u683C\uFF0C\u72B6\u6001\u5217\uFF1A\u683C\u5B50\u91CC\u5DF2\u7ECF\u6709\u503C\u65F6\uFF0C\u8FDB\u7F16\u8F91\u540E\u76F4\u63A5\u6309 Enter \u6216 Tab\uFF0C\u4F1A\u6362\u6210\u4E0B\u62C9\u91CC\u7684\u7B2C\u4E00\u9879\uFF1B\u628A\u4E00\u4E2A\u9009\u9879\u7684\u540D\u5B57\u6253\u5B8C\u6574\u518D\u6309 Enter \u4E5F\u4E00\u6837\u3002\u73B0\u5728\u4E0B\u62C9\u9ED8\u8BA4\u9AD8\u4EAE\u683C\u5B50\u91CC\u73B0\u5728\u7684\u503C\uFF0C\u4E0D\u6311\u522B\u7684\u5C31\u4FDD\u6301\u539F\u6837\u3002\n- \u70B9\u6298\u53E0\u3001\u5C55\u5F00\u6309\u94AE\u4EE5\u540E\uFF0C\u64A4\u9500\u3001\u65B9\u5411\u952E\u7B49\u6309\u952E\u9A6C\u4E0A\u5C31\u80FD\u7528\uFF0C\u4E0D\u7528\u518D\u70B9\u4E00\u4E0B\u753B\u5E03\uFF1B\u5907\u6CE8\u5361\u7247\u53F3\u4E0A\u89D2\u7684\u6536\u8D77\u6309\u94AE\u3001\u6536\u8D77\u548C\u5C55\u5F00\u5DE5\u5177\u680F\u7684\u6309\u94AE\u4E5F\u4E00\u6837\u3002\u6B63\u5728\u7F16\u8F91\u6587\u5B57\u65F6\u70B9\u6298\u53E0\u6309\u94AE\uFF0C\u6587\u5B57\u5B58\u4E0B\u6765\uFF0C\u70B9\u4E00\u4E0B\u5C31\u6298\u53E0\uFF08\u4EE5\u524D\u8981\u70B9\u4E24\u4E0B\uFF09\u3002",
+    "en": "### Added\n- New structure: Nested boxes, for maps with many items such as a question bank. A topic with subtopics is a box with its title in the top-left corner; a topic without any, or a folded one, is a card; boxes sit inside boxes with no connecting lines. Items run down a column and then continue in the next one, and the number of columns is chosen for you, so the map no longer turns into one long strip. Expanded notes show right under the card's title. Boxes are just a thin light outline, and each card's title bar is a light tint of the theme's main color: Rainbow and Forest follow the branch colors, and a topic with its own color uses that one. Pick it from the structure menu in the toolbar, More \u25B8 Branch structure, or the default structure setting; floating topics can use it too. Topics inside a box can't have their own structure yet, and callouts, boundaries and summaries aren't drawn there (they stay in the note); `.xmind` export uses a logic chart instead. In the note it's `mindmap-structure: panels` or `%%layout=panels%%`; if you sync across devices, update them all, since older versions don't know this marker and show it as plain text.\n- Relationships can now connect to boundaries: boundary to boundary, or between a boundary and a node. Right-click a boundary and choose **Add relationship**, or click its edge or title while connecting. Lines follow the boundary as it grows or moves and are removed with it. XMind imports keep relationships attached to boundaries too (#93). If you sync across devices, update them all, since editing in an older version may drop lines connected to boundaries.\n- Rotate an image while viewing it large (gogoga-image#16): a new button to the left of the close button turns it 90\xB0 clockwise per click, and you can still zoom and drag it afterwards. This only affects the current view: the image file isn't changed, and the rotation resets when you switch images or close the viewer.\n\n### Improved\n- Viewing images large on phones and tablets (gogoga-image#16): the previous / next arrows are now at the bottom, on either side of \"3 / 7\", so they no longer sit on top of the image, and the image stays clear of that strip. If you were typing when you opened the image, the keyboard and editing toolbar are put away first so they don't cover the arrows.\n- Pressing a button in the image viewer and releasing outside it no longer closes the viewer.\n- Status columns in node tables: clicking an option in the dropdown now saves it and finishes editing right away, with the cell still selected, just like clicking a day in a date column. Choosing with the keyboard works as before (Enter picks, Enter again finishes), and multi-select columns still stay open so you can keep picking. Options are highlighted as you move the mouse over them.\n\n### Fixed\n- In node tables, choosing an option in a status column made the dropdown pop up again with the first option highlighted, so pressing Enter replaced your choice with the first option. The dropdown now stays closed and your choice is saved.\n- Status columns in node tables: pressing Enter or Tab right after starting to edit a cell that already had a value replaced it with the first option in the dropdown, and so did typing an option's full name and pressing Enter. The dropdown now starts on the cell's current value, so it stays as it is unless you pick another one.\n- After clicking a collapse or expand button, undo, arrow keys and other shortcuts work right away; you no longer have to click the canvas first. The same goes for the collapse button on an open note card and the buttons that hide and show the toolbar. Clicking a collapse button while you're typing in a node saves the text and collapses in one click (it used to take two)."
+  },
+  {
     "version": "1.48.0",
     "date": "2026-12-17",
     "zh": "### \u6539\u8FDB\n- \u624B\u673A\u4E0A\uFF08gogoga-mindmap#92\uFF09\uFF1A\u5F39\u51FA\u8F93\u5165\u6CD5\u7ED9\u8282\u70B9\u6253\u5B57\u65F6\uFF0C\u5E95\u90E8\u5DE5\u5177\u680F\u81EA\u52A8\u8BA9\u5F00\uFF0C\u4E0D\u518D\u6321\u4F4F\u6B63\u5728\u7F16\u8F91\u7684\u8282\u70B9\uFF0C\u8282\u70B9\u4E5F\u4F1A\u632A\u56DE\u8F93\u5165\u6CD5\u4E0A\u9762\u3002\u6536\u8D77\u8F93\u5165\u6CD5\u6216\u7F16\u8F91\u5B8C\uFF0C\u5DE5\u5177\u680F\u56DE\u6765\uFF1B\u4F60\u539F\u6765\u6709\u6CA1\u6709\u6536\u8D77\u5DE5\u5177\u680F\u4E0D\u53D7\u5F71\u54CD\u3002\n- iPad \u7B49\u89E6\u5C4F\uFF1A\u624B\u6307\u6216\u7B14\u5728\u8282\u70B9\u3001\u5C55\u5F00\u7684\u5907\u6CE8\u5361\u7247\u4E0A\u6ED1\u52A8\uFF0C\u73B0\u5728\u53EA\u662F\u62D6\u52A8\u753B\u5E03\uFF0C\u4E0D\u4F1A\u9009\u4E2D\u8282\u70B9\u3001\u4E5F\u4E0D\u5F39\u6D6E\u52A8\u5DE5\u5177\u680F\u3002\u70B9\u4E00\u4E0B\u8282\u70B9\u662F\u9009\u4E2D\uFF0C\u6309\u4F4F\u7167\u65E7\u62D6\u52A8\u8282\u70B9\uFF1B\u7B14\u548C\u624B\u6307\u4E00\u6837\u3002\u957F\u6309\u5907\u6CE8\u5361\u7247\u91CC\u7684\u6587\u5B57\u5C31\u662F\u9009\u6587\u5B57\uFF0C\u4E0D\u5F39\u83DC\u5355\u3002\u9F20\u6807\u64CD\u4F5C\u4E0D\u53D8\u3002\n- \u7B14\u8BB0\u91CC\u7684\u5927\u8868\u683C\u5207\u5230\u9605\u8BFB\u89C6\u56FE\u66F4\u5FEB\uFF08\u8DDF\u4E0A\u8868\u683C\u63D2\u4EF6\uFF09\uFF1A\u8868\u683C\u753B\u51FA\u6765\u4EE5\u540E\u4E0D\u518D\u8BA9\u9875\u9762\u591A\u6392\u597D\u51E0\u904D\u7248\u3002\n\n### \u4FEE\u590D\n- \u5B89\u5353\uFF1A\u53CC\u51FB\u5907\u6CE8\u5361\u7247\u7F16\u8F91\u65F6\uFF0C\u8F93\u5165\u6CD5\u4E00\u5F39\u51FA\u7F16\u8F91\u6846\u5C31\u5173\u6389\u7684\u95EE\u9898\u4FEE\u597D\u4E86\u3002\u8F93\u5165\u6CD5\u4F1A\u6321\u4F4F\u6B63\u5728\u6253\u7684\u90A3\u4E00\u884C\u65F6\uFF0C\u8111\u56FE\u548C\u7F16\u8F91\u6846\u4E00\u8D77\u5F80\u4E0A\u632A\u3002\n- \u7B14\u8BB0\u6539\u540D\u6216\u79FB\u5230\u522B\u7684\u6587\u4EF6\u5939\u4EE5\u540E\uFF0C\u91CC\u9762\u7684\u8111\u56FE\uFF08\u4EE3\u7801\u5757\u3001`![[\u8111\u56FE]]` \u5D4C\u5165\uFF09\u5728\u91CD\u5F00\u7B14\u8BB0\u524D\u4E00\u76F4\u7528\u65E7\u8DEF\u5F84\uFF1A\u4EE3\u7801\u5757\u8111\u56FE\u91CC\u6539\u8282\u70B9\u5199\u4E0D\u56DE\u53BB\uFF08\u63D0\u793A\u627E\u4E0D\u5230\u6587\u4EF6\uFF09\uFF0C\u91CD\u5F00\u540E\u6539\u52A8\u5C31\u6CA1\u4E86\uFF1B\u76F8\u5BF9\u8DEF\u5F84\u7684\u56FE\u7247\u3001\u94FE\u63A5\u548C\u94FE\u63A5\u8865\u5168\u4E5F\u6309\u65E7\u4F4D\u7F6E\u7B97\u3002\u73B0\u5728\u8DDF\u7740\u7B14\u8BB0\u73B0\u5728\u7684\u8DEF\u5F84\u8D70\u3002",
@@ -6182,34 +6307,6 @@ var WHATS_NEW = [
     "date": "2026-12-15",
     "zh": "### \u65B0\u589E\n- \u8111\u56FE\u91CC\u7684\u8868\u683C\u52A0\u4E86\u300C\u65E0\u8FB9\u6846\u300D\u6837\u5F0F\uFF08\u548C\u8868\u683C\u63D2\u4EF6 0.56.0 \u4E00\u6837\uFF09\uFF1A\u4E00\u6761\u7EBF\u90FD\u6CA1\u6709\uFF0C\u9002\u5408\u591A\u680F\u6392\u7248\uFF1B\u7F16\u8F91\u65F6\u9F20\u6807\u79FB\u4E0A\u53BB\u663E\u793A\u6DE1\u6DE1\u7684\u865A\u7EBF\uFF0C\u9605\u8BFB\u89C6\u56FE\u3001\u5BFC\u51FA PDF \u91CC\u6CA1\u6709\u7EBF\u3002\n\n### \u6539\u8FDB\n- \u8111\u56FE\u91CC\u8868\u683C\u5DE6\u4E0A\u89D2\u7684\u83DC\u5355\u6574\u7406\u4E86\u4E00\u904D\uFF08\u548C\u8868\u683C\u63D2\u4EF6 0.56.0 \u4E00\u6837\uFF09\uFF1A\u6837\u5F0F\u3001\u884C\u8DDD\u3001\u6587\u5B57\u5927\u5C0F\u3001\u5BF9\u9F50\u3001\u5217\u5BBD\u3001\u8868\u5934\u884C\u6570\u90FD\u6392\u6210\u4E00\u6392\u6309\u94AE\uFF0C\u540D\u5B57\u5728\u5DE6\u8FB9\u5BF9\u6210\u4E00\u5217\uFF1B\u5F00\u5173\u653E\u5728\u4E00\u8D77\u3002\u6837\u5F0F\u6539\u540D\u4E3A\u7F51\u683C\u3001\u6781\u7B80\u3001\u4E09\u7EBF\u8868\u3001\u65E0\u8FB9\u6846\u3001\u4E3B\u9898\uFF1B\u53BB\u6389\u300C\u8DDF\u968F\u8BBE\u7F6E\u300D\uFF0C\u8BBE\u7F6E\u91CC\u9009\u7684\u90A3\u4E2A\u5E26\u5C0F\u5706\u70B9\uFF1B\u5217\u5BBD\u53D8\u6210\u81EA\u52A8\u3001\u5E73\u5747\u3001\u6491\u6EE1\u4E09\u9009\u4E00\u3002\n\n### \u4FEE\u590D\n- \u8111\u56FE\u91CC\u8868\u683C\u83DC\u5355\u7684\u6309\u94AE\u9F20\u6807\u505C\u4E0A\u53BB\u5192\u51FA\u4E24\u4E2A\u4E00\u6837\u7684\u63D0\u793A\u3002",
     "en": '### Added\n- Tables in mind maps get the **None** style (same as gogoga Table 0.56.0): no lines at all, handy for side-by-side layouts; faint dashed lines show while you hover to edit, none in reading view or PDF export.\n\n### Changed\n- The table menu for tables in mind maps is tidier (same as gogoga Table 0.56.0): style, row spacing, text size, align, column widths and header rows are each one row of buttons with names lined up on the left, and the toggles sit together. Styles are renamed Grid, Minimal, 3-line, None and Theme; "Follow settings" is gone and the button chosen in settings has a small dot; column widths are a choice of Auto, Even and Fit.\n\n### Fixed\n- Buttons in the table menu for tables in mind maps showed the same tooltip twice.'
-  },
-  {
-    "version": "1.41.0",
-    "date": "2026-12-15",
-    "zh": "### \u65B0\u589E\n- \u591A\u4E86\u4E00\u79CD\u7ED3\u6784\u300C\u8868\u683C\u300D\uFF1A\u8111\u56FE\u6392\u6210\u4E00\u5F20\u6811\u72B6\u8868\u683C\uFF0C\u540C\u4E00\u5C42\u7684\u4E3B\u9898\u5728\u540C\u4E00\u5217\uFF0C\u4E0A\u7EA7\u683C\u5B50\u76D6\u4F4F\u5B83\u4E0B\u9762\u7684\u51E0\u884C\uFF0C\u6CA1\u6709\u4E0B\u7EA7\u7684\u683C\u5B50\u4E00\u76F4\u5EF6\u4F38\u5230\u6700\u540E\u4E00\u5217\u3002\u6574\u5F20\u56FE\u7528\uFF1A\u5DE5\u5177\u680F\u7684\u7ED3\u6784\u83DC\u5355\u91CC\u9009\u300C\u8868\u683C\u300D\uFF1B\u53EA\u8BA9\u67D0\u4E2A\u5206\u652F\u7528\uFF1A\u53F3\u952E\u5B83 \u2192\u300C\u66F4\u591A\u300D\u2192\u300C\u5206\u652F\u7ED3\u6784\u300D\u2192\u300C\u8868\u683C\u300D\u3002\u5206\u652F\u6302\u5728\u4E2D\u5FC3\u4E3B\u9898\u5DE6\u8FB9\u65F6\uFF0C\u8868\u683C\u5F80\u5DE6\u5C55\u5F00\u3002\n- \u8868\u683C\u91CC\u7528\u65B9\u5411\u952E\u5728\u683C\u5B50\u4E4B\u95F4\u8D70\uFF1A\u2192 \u8FDB\u4E0B\u4E00\u5217\uFF0C\u2190 \u56DE\u4E0A\u4E00\u7EA7\uFF0C\u2191\u2193 \u5230\u6B63\u4E0A\u65B9\u3001\u6B63\u4E0B\u65B9\u7684\u683C\u5B50\uFF1BTab\u3001Enter \u65B0\u5EFA\u7684\u4E3B\u9898\u76F4\u63A5\u662F\u683C\u5B50\uFF0C\u6298\u53E0\u3001\u64A4\u9500\u7167\u5E38\u7528\u3002\u8868\u683C\u91CC\u7684\u4E3B\u9898\u8DDF\u7740\u8868\u683C\u6392\uFF0C\u4E0D\u80FD\u518D\u5355\u72EC\u8BBE\u7ED3\u6784\uFF1B\u5907\u6CE8\u4E0D\u5C55\u5F00\u6210\u5361\u7247\uFF08\u70B9\u5907\u6CE8\u56FE\u6807\u770B\uFF09\uFF0C\u6807\u6CE8\u4E0D\u663E\u793A\uFF0C\u5916\u6846\u548C\u6982\u8981\u52A0\u5728\u6574\u5F20\u8868\u5916\u9762\u3002\u591A\u53F0\u8BBE\u5907\u540C\u6B65\u7684\u8BDD\u8BF7\u90FD\u66F4\u65B0\uFF0C\u65E7\u7248\u672C\u4E0D\u8BA4\u8BC6\u8FD9\u79CD\u7ED3\u6784\uFF0C\u4F1A\u6309\u9ED8\u8BA4\u7ED3\u6784\u663E\u793A\u3002",
-    "en": "### Added\n- New structure: Table. The map is laid out as a tree table: topics at the same level share a column, a parent cell spans the rows below it, and cells without subtopics stretch to the last column. For the whole map, pick Table in the structure menu on the toolbar; for one branch, right-click it \u2192 More \u2192 Branch structure \u2192 Table. A table branch on the left of the central topic grows to the left.\n- Move between cells with the arrow keys: \u2192 goes to the next column, \u2190 back to the parent, \u2191 and \u2193 to the cell right above or below. Topics added with Tab or Enter become cells, and folding and undo work as usual. Topics inside a table follow the table and can't have their own structure; notes stay collapsed (click the note icon), callouts aren't shown, and boundaries and summaries go around the whole table. If you sync across devices, update them all: older versions don't know this structure and show the default one instead."
-  },
-  {
-    "version": "1.40.0",
-    "date": "2026-12-15",
-    "zh": "### \u65B0\u589E\n- \u8111\u56FE\u91CC\u7684\u8868\u683C\u4E5F\u53EF\u4EE5\u4E0D\u8981\u8868\u5934\uFF08\u548C\u8868\u683C\u63D2\u4EF6 0.55.0 \u4E00\u6837\uFF0CB \u7AD9 ZhangLe_1949101 \u5EFA\u8BAE\uFF09\uFF1A\u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u300C\u8868\u5934\u884C\u6570\u300D\u9009 0\uFF0C\u7B2C\u4E00\u884C\u5C31\u753B\u6210\u666E\u901A\u7684\u884C\uFF0C\u4E0D\u52A0\u7C97\u3001\u6CA1\u6709\u5E95\u8272\uFF1B\u80FD\u5728\u5B83\u4E0A\u9762\u63D2\u884C\u3001\u5220\u6389\u3001\u62D6\u52A8\uFF0C\u6392\u5E8F\u3001\u5408\u8BA1\u4E5F\u7B97\u4E0A\u5B83\u3002",
-    "en": "### Added\n- Tables in mind maps can go without a header, same as gogoga Table 0.55.0 (suggested by ZhangLe_1949101 on Bilibili): pick 0 under **Header rows** in the table menu and the first row is drawn as an ordinary row, without bold text or tint. You can insert rows above it, delete it and drag it, and sorting and totals include it."
-  },
-  {
-    "version": "1.39.0",
-    "date": "2026-12-14",
-    "zh": "### \u65B0\u589E\n- \u8111\u56FE\u53EF\u4EE5\u6574\u7BC7\u7528\u5217\u8868\u6765\u5199\uFF0C\u6539\u8D77\u6765\u50CF\u5927\u7EB2\u7B14\u8BB0\uFF0C\u5B57\u53F7\u7EDF\u4E00\u3001\u5C42\u7EA7\u4E0D\u9650\uFF08B \u7AD9 U092A\u30013C\u7535\u5B50\u9ED1\u79D1\u6280\u5EFA\u8BAE\uFF09\u3002\u8BBE\u7F6E\u300C\u65B0\u5EFA\u8111\u56FE\u9ED8\u8BA4\u7528\u300D\u9009\u300C\u5217\u8868\u300D\uFF0C\u65B0\u5EFA\u7684\u548C\u7A7A\u767D\u7684\u8111\u56FE\u5C31\u4ECE\u5217\u8868\u5199\u8D77\uFF0C\u9ED8\u8BA4\u8FD8\u662F\u6807\u9898\uFF1B\u5DF2\u7ECF\u6709\u8282\u70B9\u7684\u8111\u56FE\u7167\u539F\u6765\u7684\u5199\u6CD5\uFF0C\u4E0D\u53D7\u5F71\u54CD\u3002\n- \u6574\u7BC7\u5728\u6807\u9898\u548C\u5217\u8868\u4E4B\u95F4\u8F6C\u6362\uFF1A\u53F3\u952E\u4E2D\u5FC3\u4E3B\u9898 \u2192\u300C\u66F4\u591A\u300D\u2192\u300C\u6574\u7BC7\u8F6C\u4E3A\u5217\u8868\u300D\u6216\u300C\u6574\u7BC7\u8F6C\u4E3A\u6807\u9898\u300D\uFF0C\u4E5F\u6709\u5BF9\u5E94\u7684\u547D\u4EE4\uFF0C\u53EF\u4EE5\u64A4\u9500\u3002\u989C\u8272\u3001\u5907\u6CE8\u3001\u6982\u8981\u3001\u5173\u8054\u7EBF\u90FD\u8DDF\u7740\u8D70\u3002\u8F6C\u6210\u6807\u9898\u65F6\u53EA\u8F6C\u5230\u300C\u6807\u9898\u7684\u6700\u6DF1\u7EA7\u522B\u300D\uFF0C\u66F4\u6DF1\u7684\u8FD8\u662F\u5217\u8868\u3002\u522B\u7684\u7B14\u8BB0\u91CC\u6709\u94FE\u63A5\u6307\u5411\u8FD9\u7BC7\u7684\u6807\u9898\u65F6\uFF0C\u8F6C\u6210\u5217\u8868\u524D\u4F1A\u5148\u95EE\u4E00\u4E0B\u3002\n\n### \u6539\u8FDB\n- \u5F00\u7740\u300C\u53EA\u628A\u6807\u9898\u5F53\u8282\u70B9\u300D\u65F6\uFF0C\u6574\u7BC7\u6CA1\u6709\u6807\u9898\u3001\u53EA\u6709\u5217\u8868\u7684\u7B14\u8BB0\u4EE5\u524D\u6253\u5F00\u662F\u7A7A\u7684\uFF0C\u73B0\u5728\u5217\u8868\u7167\u6837\u662F\u8282\u70B9\u3002\n\n### \u4FEE\u590D\n- \u5217\u8868\u9879\u7684\u5B50\u5217\u8868\u540E\u9762\u518D\u5199\u51E0\u884C\u6587\u5B57\u6216\u4E00\u4E2A\u4EE3\u7801\u5757\uFF0C\u8111\u56FE\u4F1A\u628A\u5B83\u62C6\u6210\u4E24\u622A\uFF1B\u8FD9\u65F6\u5220\u6389\u90A3\u4E2A\u5B50\u8282\u70B9\uFF0C\u6216\u8005\u6539\u8FD9\u4E2A\u8282\u70B9\u7684\u5907\u6CE8\uFF0C\u4EE3\u7801\u5757\u4F1A\u7F3A\u884C\u3002\u73B0\u5728\u662F\u5B8C\u6574\u7684\u4E00\u6BB5\u3002\n- \u6CA1\u5199\u5B57\u7684\u5217\u8868\u8282\u70B9\u5B58\u8FDB\u7B14\u8BB0\u540E\uFF0C\u91CD\u65B0\u6253\u5F00\u5C31\u4E0D\u89C1\u4E86\u3002\n- \u88C5\u4E86 Outliner \u65F6\uFF0C\u5728 Markdown \u91CC\u5BF9\u5E26\u989C\u8272\u3001\u6298\u53E0\u8FD9\u4E9B\u6807\u8BB0\u7684\u5217\u8868\u9879\u884C\u5C3E\u6309\u56DE\u8F66\uFF0C\u6807\u8BB0\u4F1A\u8FDE\u540C\u5B50\u8282\u70B9\u4E00\u8D77\u8DD1\u5230\u65B0\u7684\u4E00\u884C\uFF1B\u5728\u4E0B\u4E00\u9879\u5F00\u5934\u9000\u683C\u63A5\u4E0A\u6765\uFF0C\u6807\u8BB0\u4F1A\u5939\u5728\u6587\u5B57\u4E2D\u95F4\u5931\u6548\u3002\u6807\u8BB0\u85CF\u8D77\u6765\u7684\u4E24\u79CD\u663E\u793A\u65B9\u5F0F\u4E0B\u90FD\u4FEE\u597D\u4E86\u3002",
-    "en": `### Added
-- A whole map can now be written as a list, which edits like an outline: one text size and no depth limit (suggested by U092A and 3C\u7535\u5B50\u9ED1\u79D1\u6280 on Bilibili). Set "New maps are written as" to List and new or empty maps start as a list. The default is still headings, and maps that already have nodes keep the way they are written.
-- Convert a whole map between headings and a list: right-click the central topic \u2192 More \u2192 "Convert whole map to a list" or "Convert whole map to headings". Both are also commands and can be undone. Colors, notes, summaries and relationships come along. Converting to headings stops at the "Deepest heading level"; anything deeper stays a list. If other notes link to headings of this note, you are asked before converting to a list.
-
-### Changed
-- With "Only headings as nodes" on, a note with lists but no headings used to open as an empty map. Its list items are now nodes.
-
-### Fixed
-- Several lines of text or a code block after a list item's sub-list were split in two. Deleting that child node or editing the item's note then dropped lines from the code block. They now stay in one piece.
-- List nodes without text disappeared when the note was opened again.
-- With Outliner installed, pressing Enter at the end of a list item that has a color, fold or other marker moved the marker and all child items to the new line, and Backspace at the start of the next item left the marker stuck in the middle of the text. Both are fixed for the two settings that hide markers in notes.`
   }
 ];
 
@@ -6324,6 +6421,8 @@ var en = {
   "xmind.export.links": "{n} link(s) to notes or files kept as text only",
   "xmind.export.summaries": "{n} summary(ies) across branches left out",
   "xmind.export.frames": "{n} boundary(ies) around floating topics left out",
+  "xmind.export.frameRels": "{n} relationship(s) connected to those boundaries left out",
+  "xmind.export.panels": "{n} nested-boxes layout(s) became a logic chart",
   // export.ts
   "export.readFailed": "Read failed",
   "export.nothing": "Nothing to export",
@@ -6349,6 +6448,7 @@ var en = {
   "structure.fishboneRight": "Fishbone (head on the right)",
   "structure.fishboneLeft": "Fishbone (head on the left)",
   "structure.table": "Table",
+  "structure.panels": "Nested boxes",
   "theme.label": "{name} \xB7 {desc}",
   "theme.snow": "Snow",
   "theme.snow.desc": "Dark center, gray nodes",
@@ -6461,6 +6561,7 @@ var en = {
   "canvas.frameShield": "Double-click the player or click the activate button to play it and follow its links",
   "canvas.viewNote": "View note",
   "canvas.closeImage": "Close",
+  "canvas.rotateImage": "Rotate 90\xB0 (view only)",
   "canvas.toggleNotes": "Expand / collapse notes",
   "canvas.expandNotes": "Expand notes under their nodes",
   "canvas.collapseNotes": "Collapse notes",
@@ -6611,6 +6712,7 @@ var en = {
   "menu.branchLayoutRoot": "The central topic's structure is set from the toolbar",
   "menu.branchLayoutTopic": "Summary topics can't have their own structure",
   "menu.branchLayoutInTable": "Topics inside a table follow the table and can't have their own structure",
+  "menu.branchLayoutInPanels": "Topics inside nested boxes follow the boxes and can't have their own structure",
   "structure.fishbone": "Fishbone",
   "menu.attachFloat": "Attach to central topic",
   "menu.revealInMarkdown": "Show in Markdown",
@@ -6845,9 +6947,9 @@ var en = {
   "rel.stroke.dashed": "Dashed",
   "rel.stroke.solid": "Solid",
   "menu.deleteRel": "Delete relationship",
-  "canvas.relHint": "Click the topic to connect to, or click empty space to set the bend",
-  "canvas.relPickStart": "Click the topic to start from",
-  "canvas.relPickEnd": "Click the topic to connect to, or click empty space to move the bend",
+  "canvas.relHint": "Click the topic or boundary edge to connect to, or click empty space to set the bend",
+  "canvas.relPickStart": "Click the topic or boundary edge to start from",
+  "canvas.relPickEnd": "Click the topic or boundary edge to connect to, or click empty space to move the bend",
   "canvas.relCancel": "Cancel (Esc)",
   "menu.splitByPunctuation": "Split into subtopics at commas",
   "canvas.jumpToPdf": "Go to this spot in the PDF",
@@ -7173,7 +7275,8 @@ var en = {
   "menuLayout.nodeTable": "Table in node (to note, delete)",
   "why.fileRootSize": "The central topic is the note's file name, so there's no heading to save its text size with. To set it, add a single top-level heading to the note",
   "why.fileRoot": "The central topic is the note's file name, so there's no heading to save this with. To set it, add a single top-level heading to the note",
-  "why.relTargetGone": "The node this line points to can't be found (it may have been deleted)",
+  "why.relTargetGone": "The node or boundary this line points to can't be found (it may have been deleted)",
+  "why.relInside": "A boundary can't be connected to something inside it",
   "why.rangeAtEnd": "It already covers the last sibling",
   "why.rangeAtEndSummary": "It already covers the last sibling. To reach nodes in other branches, drag the range handle onto one of them: it becomes a cross-branch summary",
   "why.rangeOne": "It only covers one node, so it can't get smaller",
@@ -7390,6 +7493,10 @@ var en = {
   "settings.taskProgressPos.desc": "After the node text keeps the map compact; on its own line below the text is easier to spot but makes those nodes taller.",
   "settings.taskProgressPos.end": "After the text",
   "settings.taskProgressPos.below": "Below the text",
+  "settings.noteCardStyle.name": "Expanded note style",
+  "settings.noteCardStyle.desc": "How an expanded note sits under its node. One card: the title becomes a light title bar as wide as the note, and the note is attached right below it, like the cards in the Nested boxes structure. Applies to every structure and to notes you keep shown; nodes without an expanded note look the same as before. Nested boxes always use cards, and the table structure doesn't expand notes. Only changes how it looks; nothing is written to the note.",
+  "settings.noteCardStyle.box": "Separate box",
+  "settings.noteCardStyle.card": "One card with the title",
   "settings.noteCardShow.name": "Show in expanded notes",
   "settings.noteCardShow.desc": 'What the note box under a node shows. With only list items, the box shows list items (with their indented sub-items and continuation lines) and hides paragraphs \u2014 handy when "Only headings as nodes" puts long explanations in notes and you only want the conclusions in the map. Nodes with nothing to show keep just the note icon. Only the display changes: the note popover, editing and your file always have the full note.',
   "settings.noteCardShow.all": "Everything",
@@ -7570,6 +7677,8 @@ var zh3 = {
   "xmind.export.links": "{n} \u4E2A\u6307\u5411\u7B14\u8BB0\u6216\u6587\u4EF6\u7684\u94FE\u63A5\u53EA\u7559\u6587\u5B57",
   "xmind.export.summaries": "{n} \u4E2A\u8DE8\u5206\u652F\u6982\u8981\u6CA1\u5E26\u4E0A",
   "xmind.export.frames": "{n} \u4E2A\u81EA\u7531\u4E3B\u9898\u7684\u5916\u6846\u6CA1\u5E26\u4E0A",
+  "xmind.export.frameRels": "\u8FDE\u7740\u8FD9\u79CD\u5916\u6846\u7684 {n} \u6761\u5173\u8054\u7EBF\u6CA1\u5E26\u4E0A",
+  "xmind.export.panels": "{n} \u5904\u6846\u56FE\u6362\u6210\u4E86\u903B\u8F91\u56FE",
   "export.readFailed": "\u8BFB\u53D6\u5931\u8D25",
   "export.nothing": "\u6CA1\u6709\u53EF\u5BFC\u51FA\u7684\u5185\u5BB9",
   "export.pdfDesktopOnly": "\u5BFC\u51FA PDF \u53EA\u80FD\u5728\u7535\u8111\u4E0A\u7528",
@@ -7593,6 +7702,7 @@ var zh3 = {
   "structure.fishboneRight": "\u9C7C\u9AA8\u56FE\uFF08\u9C7C\u5934\u5411\u53F3\uFF09",
   "structure.fishboneLeft": "\u9C7C\u9AA8\u56FE\uFF08\u9C7C\u5934\u5411\u5DE6\uFF09",
   "structure.table": "\u8868\u683C",
+  "structure.panels": "\u6846\u56FE",
   "theme.label": "{name} \xB7 {desc}",
   "theme.snow": "\u96EA\u677E",
   "theme.snow.desc": "\u6DF1\u8272\u4E2D\u5FC3\uFF0C\u7070\u5E95\u8282\u70B9",
@@ -7702,6 +7812,7 @@ var zh3 = {
   "canvas.frameShield": "\u53CC\u51FB\u753B\u9762\u6216\u70B9\u300C\u6FC0\u6D3B\u300D\uFF0C\u4E4B\u540E\u624D\u80FD\u64AD\u653E\u548C\u8DF3\u8F6C",
   "canvas.viewNote": "\u67E5\u770B\u5907\u6CE8",
   "canvas.closeImage": "\u5173\u95ED",
+  "canvas.rotateImage": "\u65CB\u8F6C 90\xB0\uFF08\u4E0D\u6539\u56FE\u7247\uFF09",
   "canvas.toggleNotes": "\u5C55\u5F00 / \u6536\u8D77\u5907\u6CE8",
   "canvas.expandNotes": "\u5728\u8282\u70B9\u4E0B\u65B9\u5C55\u5F00\u5907\u6CE8",
   "canvas.collapseNotes": "\u6536\u8D77\u5907\u6CE8",
@@ -7850,6 +7961,7 @@ var zh3 = {
   "menu.branchLayoutRoot": "\u4E2D\u5FC3\u4E3B\u9898\u7684\u7ED3\u6784\u5728\u5DE5\u5177\u680F\u91CC\u6539",
   "menu.branchLayoutTopic": "\u6982\u8981\u4E3B\u9898\u4E0D\u80FD\u5355\u72EC\u8BBE\u7ED3\u6784",
   "menu.branchLayoutInTable": "\u8868\u683C\u91CC\u7684\u4E3B\u9898\u8DDF\u7740\u8868\u683C\u6392\uFF0C\u4E0D\u80FD\u5355\u72EC\u8BBE\u7ED3\u6784",
+  "menu.branchLayoutInPanels": "\u6846\u56FE\u91CC\u7684\u4E3B\u9898\u8DDF\u7740\u6846\u56FE\u6392\uFF0C\u4E0D\u80FD\u5355\u72EC\u8BBE\u7ED3\u6784",
   "structure.fishbone": "\u9C7C\u9AA8\u56FE",
   "menu.attachFloat": "\u6302\u56DE\u4E2D\u5FC3\u4E3B\u9898",
   "menu.revealInMarkdown": "\u5728 Markdown \u4E2D\u5B9A\u4F4D",
@@ -8084,9 +8196,9 @@ var zh3 = {
   "rel.stroke.dashed": "\u865A\u7EBF",
   "rel.stroke.solid": "\u5B9E\u7EBF",
   "menu.deleteRel": "\u5220\u9664\u5173\u8054\u7EBF",
-  "canvas.relHint": "\u70B9\u8981\u8FDE\u5230\u7684\u8282\u70B9\uFF1B\u70B9\u7A7A\u767D\u5904\u5B9A\u5F27\u5EA6",
-  "canvas.relPickStart": "\u70B9\u8D77\u70B9\u8282\u70B9",
-  "canvas.relPickEnd": "\u70B9\u8981\u8FDE\u5230\u7684\u8282\u70B9\uFF1B\u518D\u70B9\u7A7A\u767D\u5904\u53EF\u4EE5\u6362\u4F4D\u7F6E",
+  "canvas.relHint": "\u70B9\u8981\u8FDE\u5230\u7684\u8282\u70B9\u6216\u5916\u6846\u7684\u8FB9\uFF1B\u70B9\u7A7A\u767D\u5904\u5B9A\u5F27\u5EA6",
+  "canvas.relPickStart": "\u70B9\u8D77\u70B9\uFF1A\u8282\u70B9\u6216\u5916\u6846\u7684\u8FB9",
+  "canvas.relPickEnd": "\u70B9\u8981\u8FDE\u5230\u7684\u8282\u70B9\u6216\u5916\u6846\u7684\u8FB9\uFF1B\u518D\u70B9\u7A7A\u767D\u5904\u53EF\u4EE5\u6362\u4F4D\u7F6E",
   "canvas.relCancel": "\u53D6\u6D88\uFF08Esc\uFF09",
   "menu.splitByPunctuation": "\u6309\u6807\u70B9\u62C6\u6210\u5B50\u8282\u70B9",
   "canvas.jumpToPdf": "\u8DF3\u5230 PDF \u91CC\u8FD9\u4E2A\u4F4D\u7F6E",
@@ -8408,7 +8520,8 @@ var zh3 = {
   "menuLayout.nodeTable": "\u8282\u70B9\u91CC\u7684\u8868\u683C\uFF08\u8F6C\u6210\u5907\u6CE8\u3001\u5220\u9664\uFF09",
   "why.fileRootSize": "\u4E2D\u5FC3\u4E3B\u9898\u7528\u7684\u662F\u6587\u4EF6\u540D\uFF0C\u7B14\u8BB0\u91CC\u6CA1\u6709\u5BF9\u5E94\u7684\u6807\u9898\uFF0C\u6587\u5B57\u5927\u5C0F\u5B58\u4E0D\u4E0B\u3002\u5728\u7B14\u8BB0\u91CC\u52A0\u4E00\u4E2A\u4E00\u7EA7\u6807\u9898\uFF08\u53EA\u80FD\u6709\u4E00\u4E2A\uFF09\u5C31\u80FD\u8BBE\u7F6E",
   "why.fileRoot": "\u4E2D\u5FC3\u4E3B\u9898\u7528\u7684\u662F\u6587\u4EF6\u540D\uFF0C\u7B14\u8BB0\u91CC\u6CA1\u6709\u5BF9\u5E94\u7684\u6807\u9898\uFF0C\u8FD9\u9879\u8BBE\u7F6E\u5B58\u4E0D\u4E0B\u3002\u5728\u7B14\u8BB0\u91CC\u52A0\u4E00\u4E2A\u4E00\u7EA7\u6807\u9898\uFF08\u53EA\u80FD\u6709\u4E00\u4E2A\uFF09\u5C31\u80FD\u8BBE\u7F6E",
-  "why.relTargetGone": "\u8FD9\u6761\u5173\u8054\u7EBF\u6307\u5411\u7684\u8282\u70B9\u627E\u4E0D\u5230\u4E86\uFF08\u53EF\u80FD\u5DF2\u7ECF\u5220\u4E86\uFF09",
+  "why.relTargetGone": "\u8FD9\u6761\u5173\u8054\u7EBF\u6307\u5411\u7684\u8282\u70B9\u6216\u5916\u6846\u627E\u4E0D\u5230\u4E86\uFF08\u53EF\u80FD\u5DF2\u7ECF\u5220\u4E86\uFF09",
+  "why.relInside": "\u5916\u6846\u548C\u5B83\u6846\u4F4F\u7684\u5185\u5BB9\u4E4B\u95F4\u4E0D\u80FD\u8FDE\u7EBF",
   "why.rangeAtEnd": "\u5DF2\u7ECF\u62EC\u5230\u6700\u540E\u4E00\u4E2A\u540C\u7EA7\u8282\u70B9\u4E86",
   "why.rangeAtEndSummary": "\u5DF2\u7ECF\u62EC\u5230\u6700\u540E\u4E00\u4E2A\u540C\u7EA7\u8282\u70B9\u4E86\u3002\u60F3\u62EC\u5230\u522B\u7684\u5206\u652F\uFF0C\u628A\u8303\u56F4\u624B\u67C4\u62D6\u5230\u90A3\u4E2A\u5206\u652F\u7684\u8282\u70B9\u4E0A\uFF0C\u4F1A\u53D8\u6210\u8DE8\u5206\u652F\u6982\u8981",
   "why.rangeOne": "\u53EA\u62EC\u7740\u4E00\u4E2A\u8282\u70B9\uFF0C\u4E0D\u80FD\u518D\u7F29\u5C0F\u4E86",
@@ -8625,6 +8738,10 @@ var zh3 = {
   "settings.taskProgressPos.desc": "\u653E\u5728\u6587\u5B57\u540E\u9762\uFF0C\u8111\u56FE\u66F4\u7D27\u51D1\uFF1B\u653E\u5728\u6587\u5B57\u4E0B\u9762\u5355\u72EC\u4E00\u884C\u66F4\u9192\u76EE\uFF0C\u4F46\u8FD9\u4E9B\u8282\u70B9\u4F1A\u9AD8\u4E00\u4E9B\u3002",
   "settings.taskProgressPos.end": "\u6587\u5B57\u540E\u9762",
   "settings.taskProgressPos.below": "\u6587\u5B57\u4E0B\u9762",
+  "settings.noteCardStyle.name": "\u5C55\u5F00\u7684\u5907\u6CE8",
+  "settings.noteCardStyle.desc": "\u5907\u6CE8\u5C55\u5F00\u540E\u600E\u4E48\u653E\u5728\u8282\u70B9\u4E0B\u9762\u3002\u9009\u300C\u548C\u6807\u9898\u8FDE\u6210\u4E00\u5F20\u5361\u7247\u300D\u65F6\uFF0C\u6807\u9898\u53D8\u6210\u548C\u5907\u6CE8\u4E00\u6837\u5BBD\u7684\u6D45\u8272\u6807\u9898\u6761\uFF0C\u5907\u6CE8\u7D27\u63A5\u5728\u4E0B\u9762\uFF0C\u548C\u6846\u56FE\u7ED3\u6784\u91CC\u7684\u5361\u7247\u4E00\u6837\u3002\u5404\u79CD\u7ED3\u6784\u3001\u5355\u72EC\u56FA\u5B9A\u663E\u793A\u7684\u5907\u6CE8\u90FD\u6309\u5B83\u6765\uFF0C\u6CA1\u5C55\u5F00\u5907\u6CE8\u7684\u8282\u70B9\u4E0D\u53D8\u3002\u6846\u56FE\u4E00\u76F4\u662F\u5361\u7247\uFF0C\u8868\u683C\u7ED3\u6784\u4E0D\u5C55\u5F00\u5907\u6CE8\u3002\u53EA\u6539\u663E\u793A\uFF0C\u4E0D\u5F80\u7B14\u8BB0\u91CC\u5199\u4EFB\u4F55\u4E1C\u897F\u3002",
+  "settings.noteCardStyle.box": "\u5355\u72EC\u4E00\u4E2A\u6846",
+  "settings.noteCardStyle.card": "\u548C\u6807\u9898\u8FDE\u6210\u4E00\u5F20\u5361\u7247",
   "settings.noteCardShow.name": "\u5C55\u5F00\u7684\u5907\u6CE8\u91CC\u663E\u793A",
   "settings.noteCardShow.desc": "\u8282\u70B9\u4E0B\u9762\u7684\u5907\u6CE8\u6846\u91CC\u663E\u793A\u4EC0\u4E48\u3002\u9009\u53EA\u663E\u793A\u5217\u8868\u9879\u65F6\uFF0C\u6846\u91CC\u53EA\u7559\u5217\u8868\u9879\uFF08\u8FDE\u540C\u5B83\u4E0B\u9762\u7F29\u8FDB\u7684\u5B50\u9879\u3001\u7EED\u884C\uFF09\uFF0C\u6BB5\u843D\u6587\u5B57\u4E0D\u663E\u793A\uFF1A\u5F00\u7740\u300C\u53EA\u628A\u6807\u9898\u5F53\u8282\u70B9\u300D\u65F6\uFF0C\u6807\u9898\u4E0B\u7684\u5927\u6BB5\u89E3\u91CA\u90FD\u5728\u5907\u6CE8\u91CC\uFF0C\u7528\u5B83\u53EF\u4EE5\u5728\u8111\u56FE\u91CC\u53EA\u770B\u7ED3\u8BBA\u3002\u6311\u5B8C\u6CA1\u6709\u5185\u5BB9\u7684\u8282\u70B9\u53EA\u7559\u5907\u6CE8\u56FE\u6807\u3002\u53EA\u6539\u663E\u793A\uFF1A\u70B9\u5907\u6CE8\u56FE\u6807\u5F39\u51FA\u7684\u7A97\u53E3\u3001\u7F16\u8F91\u5907\u6CE8\u65F6\u548C\u6587\u4EF6\u91CC\u90FD\u662F\u5B8C\u6574\u5185\u5BB9\u3002",
   "settings.noteCardShow.all": "\u5168\u90E8",
@@ -8959,6 +9076,7 @@ var zh4 = {
   fxPlaces: "\u5C0F\u6570\u4F4D",
   fxAuto: "\u81EA\u52A8",
   closeImage: "\u5173\u95ED",
+  rotateImage: "\u65CB\u8F6C 90\xB0\uFF08\u4E0D\u6539\u56FE\u7247\uFF09",
   fxStart: "\u5199\u4E00\u4E2A\u516C\u5F0F\uFF0C\u6BD4\u5982 {\u5355\u4EF7} * {\u6570\u91CF}",
   fxPreview: "\u7B2C 1 \u884C\uFF1A{expr} = {v}",
   fxPreviewEmpty: "\u7B2C 1 \u884C\uFF1A\u7ED3\u679C\u4E3A\u7A7A\uFF08{why}\uFF09",
@@ -9342,6 +9460,7 @@ var en2 = {
   fxPlaces: "Decimals",
   fxAuto: "Auto",
   closeImage: "Close",
+  rotateImage: "Rotate 90\xB0 (view only)",
   fxStart: "Write a formula, e.g. {Price} * {Qty}",
   fxPreview: "Row 1: {expr} = {v}",
   fxPreviewEmpty: "Row 1: empty ({why})",
@@ -9700,8 +9819,8 @@ var PropertyIconDecorator = class {
   run() {
     try {
       for (const doc of this.docs()) {
-        const rows = doc.querySelectorAll(`.metadata-property[data-property-key="${KEY}"]`);
-        for (const row of Array.from(rows)) this.decorate(row);
+        const rows3 = doc.querySelectorAll(`.metadata-property[data-property-key="${KEY}"]`);
+        for (const row of Array.from(rows3)) this.decorate(row);
       }
     } catch {
     }
@@ -9902,6 +10021,198 @@ var BlockEditorModal = class extends import_obsidian11.Modal {
   }
 };
 
+// src/layout-panels.ts
+var PANEL_PAD = 12;
+var PANEL_HEAD_GAP = 8;
+var TOGGLE_ROOM = 32;
+var PANEL_ASPECT = 1.5;
+function panelFrame(p) {
+  const f = p.panel?.frame;
+  return f ? { x: p.x + f.x, y: p.y + f.y, w: f.w, h: f.h } : null;
+}
+function solidBox(p) {
+  return p.panel ? { ...p, ...outerBox(p), panel: void 0 } : p;
+}
+function outerBox(p) {
+  return panelFrame(p) ?? p;
+}
+function pickColumns(items, gapX, gapY, extra) {
+  if (items.length < 2) return items.length ? [0] : [];
+  let sum = -gapY;
+  let tallest = 0;
+  for (const it of items) {
+    sum += it.h + gapY;
+    tallest = Math.max(tallest, it.h);
+  }
+  const fill = (max, limit) => {
+    const starts = [0];
+    let h = -gapY;
+    for (let i = 0; i < items.length; i++) {
+      const next = h + gapY + items[i].h;
+      if (next > max + 0.01 && h >= 0) {
+        if (starts.length === limit) return null;
+        starts.push(i);
+        h = items[i].h;
+      } else h = next;
+    }
+    return starts;
+  };
+  const sizeOf = (starts) => {
+    let w = -gapX;
+    let h = 0;
+    starts.forEach((s, c) => {
+      const end = starts[c + 1] ?? items.length;
+      let cw = 0;
+      let ch = -gapY;
+      for (let i = s; i < end; i++) {
+        cw = Math.max(cw, items[i].w);
+        ch += items[i].h + gapY;
+      }
+      w += cw + gapX;
+      h = Math.max(h, ch);
+    });
+    return { w: Math.max(w, extra.minW) + extra.w, h: h + extra.h };
+  };
+  let best = [0];
+  let size = sizeOf(best);
+  let score = Math.max(size.w, size.h * PANEL_ASPECT);
+  let bestScore = score;
+  let hi = sum;
+  for (let k = 2; k <= items.length && size.w < size.h * PANEL_ASPECT; k++) {
+    let lo = Math.max(tallest, sum / k - gapY);
+    hi = Math.min(hi, Math.max(tallest, sum / k + tallest + gapY));
+    let cols = fill(hi, k);
+    while (cols && hi - lo > 0.5) {
+      const mid = (lo + hi) / 2;
+      const got = fill(mid, k);
+      if (got) {
+        cols = got;
+        hi = mid;
+      } else lo = mid;
+    }
+    if (!cols) break;
+    size = sizeOf(cols);
+    score = Math.max(size.w, size.h * PANEL_ASPECT);
+    if (score < bestScore * 0.98) {
+      best = cols;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+function layoutPanels(root, measure, opts, skip, measureNote) {
+  const gapY = opts.gapSibling;
+  const gapX = opts.gapSibling + 4;
+  const build5 = (node) => {
+    const s = measure(node);
+    const title = { w: s.w + 1, h: s.h };
+    const note = node.note && measureNote ? measureNote(node) : null;
+    const kids = visibleChildren(node).filter((c) => !(node === root && skip?.has(c)));
+    if (!kids.length) return { node, title, note, w: Math.max(title.w, note?.w ?? 0), h: title.h + (note?.h ?? 0) };
+    const blocks = kids.map(build5);
+    const headH = title.h + (note ? NOTE_GAP + note.h : 0) + PANEL_HEAD_GAP;
+    const minW = Math.max(title.w + TOGGLE_ROOM, note?.w ?? 0);
+    const starts = pickColumns(blocks, gapX, gapY, { w: 2 * PANEL_PAD, h: headH + 2 * PANEL_PAD, minW });
+    let w = -gapX;
+    let h = 0;
+    const cols = starts.map((from, c) => {
+      const list = blocks.slice(from, starts[c + 1]);
+      let cardW = 0;
+      let colW = 0;
+      let colH = -gapY;
+      for (const b of list) {
+        if (!b.cols) cardW = Math.max(cardW, b.w);
+        colW = Math.max(colW, b.w);
+        colH += b.h + gapY;
+      }
+      w += colW + gapX;
+      h = Math.max(h, colH);
+      return { kids: list, cardW, w: colW };
+    });
+    return { node, title, note, cols, w: Math.max(w, minW) + 2 * PANEL_PAD, h: headH + h + 2 * PANEL_PAD };
+  };
+  const placed = /* @__PURE__ */ new Map();
+  const notes = [];
+  const put = (b, x2, y2, cardW, col) => {
+    const base = { node: b.node, side: "right", toggle: "right" };
+    const info = { root: root.id, ...col === void 0 ? {} : { col } };
+    if (!b.cols) {
+      placed.set(b.node.id, { ...base, x: x2, y: y2, w: cardW, h: b.title.h, panel: info });
+      if (b.note) notes.push({ node: b.node, far: false, x: x2, y: y2 + b.title.h, w: cardW, h: b.note.h });
+      return;
+    }
+    const tx = x2 + PANEL_PAD;
+    const ty = y2 + PANEL_PAD;
+    placed.set(b.node.id, { ...base, x: tx, y: ty, w: b.title.w, h: b.title.h, panel: { ...info, frame: { x: -PANEL_PAD, y: -PANEL_PAD, w: b.w, h: b.h } } });
+    let top2 = ty + b.title.h;
+    if (b.note) {
+      notes.push({ node: b.node, far: false, x: tx, y: top2 + NOTE_GAP, w: b.note.w, h: b.note.h });
+      top2 += NOTE_GAP + b.note.h;
+    }
+    top2 += PANEL_HEAD_GAP;
+    let cx = tx;
+    for (const [i, col2] of b.cols.entries()) {
+      let cy = top2;
+      for (const k of col2.kids) {
+        put(k, cx, cy, col2.cardW, i);
+        cy += k.h + gapY;
+      }
+      cx += col2.w + gapX;
+    }
+  };
+  const top = build5(root);
+  const off = top.cols ? PANEL_PAD : 0;
+  const x = -off - (top.cols ? top.title.w : top.w) / 2;
+  const y = -off - top.title.h / 2;
+  put(top, x, y, top.w);
+  return { placed, boxes: [], summaries: [], callouts: [], notes, bounds: { x, y, w: top.w, h: top.h } };
+}
+function unmirrorPanels(r3) {
+  const blocks = /* @__PURE__ */ new Map();
+  for (const p of r3.placed.values()) if (p.panel?.root === p.node.id) blocks.set(p.node.id, outerBox(p));
+  if (!blocks.size) return r3;
+  const flip = (q, root) => {
+    const b = blocks.get(root);
+    return 2 * b.x + b.w - (q.x + q.w);
+  };
+  const placed = /* @__PURE__ */ new Map();
+  for (const [id, p] of r3.placed) placed.set(id, p.panel ? { ...p, x: flip(p, p.panel.root) } : p);
+  const notes = r3.notes.map((n) => {
+    const root = r3.placed.get(n.node.id)?.panel?.root;
+    return root === void 0 ? n : { ...n, x: flip(n, root) };
+  });
+  return { ...r3, placed, notes };
+}
+function panelRoles(base, map) {
+  const roles = /* @__PURE__ */ new Map();
+  const floats = new Set(base.parent ? [] : visibleChildren(base).filter((c) => c.float));
+  const kidsOf = (n) => n === base && floats.size ? visibleChildren(n).filter((c) => !floats.has(c)) : visibleChildren(n);
+  const mark = (n) => {
+    const kids = kidsOf(n);
+    roles.set(n, kids.length ? "head" : "card");
+    kids.forEach(mark);
+  };
+  const visit = (n, s, up) => {
+    if (s === "panels") return mark(n);
+    if (s === "table") return;
+    if (s === "org-up") return visit(n, "org-down", true);
+    const axis2 = isTimeline(s) || isFishbone(s);
+    const inner2 = isTimelineH(s) || isFishbone(s) ? "tree-right" : axis2 ? "logic-right" : s;
+    for (const c of kidsOf(n)) {
+      const own = ownLayout(c);
+      if (own && !axis2 && !growsAgainst(own, s, false, up)) visit(c, branchStructure(own, false).structure, false);
+      else visit(c, inner2, up);
+    }
+    for (const t3 of visibleTopics(n)) visit(t3, s === "org-down" ? "org-down" : "logic-right", false);
+  };
+  visit(base, map, false);
+  for (const f of floats) {
+    const own = ownLayout(f);
+    visit(f, own ? branchStructure(own, false).structure : floatDefault(map), false);
+  }
+  return roles;
+}
+
 // src/cross-summary.ts
 var XSUM_GAP = 10;
 var XSUM_BRACE_W = 12;
@@ -9936,9 +10247,18 @@ function ownerStructure(n, mapStructure) {
     const own = ownLayout(c);
     if (own) return { owner: c, structure: own };
     if (!c.parent) return { owner: c, structure: mapStructure };
-    if (c.float && !c.parent.parent) return { owner: c, structure: mapStructure === "org-down" || mapStructure === "tree-right" || mapStructure === "logic-left" ? mapStructure : "logic-right" };
+    if (c.float && !c.parent.parent) return { owner: c, structure: mapStructure === "org-down" || mapStructure === "tree-right" || mapStructure === "logic-left" || mapStructure === "panels" ? mapStructure : "logic-right" };
   }
   return { owner: n, structure: mapStructure };
+}
+function insidePanels(n, mapStructure) {
+  for (let c = n.parent; c; c = c.parent) {
+    const own = ownLayout(c);
+    if (own === "panels") return true;
+    if (!own && (!c.parent || c.float && !c.parent.parent)) return mapStructure === "panels";
+    if (c.float && !c.parent?.parent) return false;
+  }
+  return false;
 }
 var STACKED = /* @__PURE__ */ new Set(["logic-right", "logic-left", "mindmap", "org-down", "tree-right"]);
 function crossProblem(a, b, mapStructure) {
@@ -9952,6 +10272,7 @@ function crossProblem(a, b, mapStructure) {
     const sb = stepUnder(lca, b);
     if (sa?.float || sb?.float) return "float";
   }
+  if (insidePanels(a, mapStructure) || insidePanels(b, mapStructure)) return "structure";
   const { owner, structure } = ownerStructure(lca, mapStructure);
   if (owner === lca) return STACKED.has(structure) ? null : "structure";
   if (structure === "fishbone" || structure.startsWith("fishbone")) return lca.parent === owner ? "structure" : null;
@@ -9974,7 +10295,7 @@ function placeCrosses(r3, root, measure, mapStructure) {
     if (arr) arr.push(b);
     else own.set(id, [b]);
   };
-  for (const p of r3.placed.values()) put(p.node.id, p);
+  for (const p of r3.placed.values()) put(p.node.id, outerBox(p));
   for (const c of r3.callouts) put(c.node.id, c);
   for (const c of r3.notes) put(c.node.id, c);
   for (const b of r3.boxes) if (!b.frame) put(b.start.id, b);
@@ -10076,14 +10397,14 @@ function crossCovered(a, b) {
   let done = false;
   const visit = (n, inFirst) => {
     if (done) return;
-    let inside = inFirst;
+    let inside2 = inFirst;
     if (!first && (n === a || n === b)) {
       first = n;
-      inside = true;
+      inside2 = true;
     }
     const other = first === a ? b : a;
-    if (first && (inside || !isAncestor2(n, other))) out.push(n);
-    if (!n.folded) for (const c of n.children) visit(c, inside);
+    if (first && (inside2 || !isAncestor2(n, other))) out.push(n);
+    if (!n.folded) for (const c of n.children) visit(c, inside2);
     if (first && n === (isAncestor2(first, other) ? first : other)) done = true;
   };
   for (const c of lca.children) visit(c, false);
@@ -10224,6 +10545,9 @@ var STRUCTURES = [
   } },
   { id: "table", get label() {
     return t("structure.table");
+  } },
+  { id: "panels", get label() {
+    return t("structure.panels");
   } }
 ];
 function isFishbone(s) {
@@ -10263,6 +10587,7 @@ function branchStructure(layout, leftward) {
   if (layout === "org-up") return { structure: layout, leftward: false, toggle: "up" };
   if (layout === "mindmap") return { structure: layout, leftward: false, toggle: "right" };
   if (layout === "table") return { structure: layout, leftward, toggle: leftward ? "left" : "right" };
+  if (layout === "panels") return { structure: layout, leftward: false, toggle: "right" };
   return { structure: layout, leftward: false, toggle: layout === "org-down" || layout.startsWith("timeline-v") ? "down" : "right" };
 }
 function branchOptions(opts, b) {
@@ -10332,6 +10657,7 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
   if (opts.structure === "logic-left") return layoutTree(root, measure, { ...opts, structure: "logic-right", leftward: true }, measureSummary, skip, measureCallout, measureNote);
   if (opts.structure === "org-up") return mirrorUp(layoutTree(root, measure, { ...opts, structure: "org-down", upward: true }, measureSummary, skip, measureCallout, measureNote), root);
   if (opts.structure === "table") return layoutTable(root, measure, !!opts.leftward, skip);
+  if (opts.structure === "panels") return layoutPanels(root, measure, opts, skip, measureNote);
   const childrenOf = (p) => skip?.size && p === root ? p.children.filter((c) => !skip.has(c)) : p.children;
   const sizes = /* @__PURE__ */ new Map();
   const extents = /* @__PURE__ */ new Map();
@@ -10357,6 +10683,10 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
   };
   const noteSizes = /* @__PURE__ */ new Map();
   const noteOf = (n) => {
+    const no = rawNote(n);
+    return no && isCard(n) ? { w: sizeOf(n).w, h: no.h } : no;
+  };
+  const rawNote = (n) => {
     if (!n.note || !measureNote) return null;
     let c = noteSizes.get(n.id);
     if (c === void 0) {
@@ -10365,6 +10695,9 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
     }
     return c;
   };
+  const isCard = (n) => !!opts.noteCard?.(n) && !!rawNote(n);
+  const noteGap = (n) => isCard(n) ? 0 : NOTE_GAP;
+  const cardOf = (n) => isCard(n) ? { card: rawNote(n).h } : {};
   const notes = [];
   const noteRects = /* @__PURE__ */ new Map();
   const addNote = (n, b, far = false) => {
@@ -10380,12 +10713,13 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
   };
   const stemOf = (n) => {
     const no = noteOf(n);
-    return no ? noteLift(n) + NOTE_GAP + no.h : void 0;
+    return no ? noteLift(n) + noteGap(n) + no.h : void 0;
   };
   const sizeOf = (n) => {
     let s = sizes.get(n.id);
     if (!s) {
       s = measure(n);
+      if (isCard(n)) s = { w: Math.max(s.w + 1, rawNote(n).w), h: s.h };
       sizes.set(n.id, s);
     }
     return s;
@@ -10530,7 +10864,7 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
         moved.toggle = o.toggle;
         const edge = side === "right" ? o.rb.x + cx : side === "left" ? o.rb.x + o.rb.w + cx : side === "down" ? o.rb.y + cy : void 0;
         const at0 = side === "right" ? moved.x : side === "left" ? moved.x + moved.w : moved.y;
-        if (edge !== void 0 && Math.abs(edge - at0) > 1) moved.entry = edge;
+        if (edge !== void 0 && Math.abs(edge - at0) > 1 && !moved.panel) moved.entry = edge;
       }
       placed.set(q.node.id, moved);
     }
@@ -10543,7 +10877,7 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
   }
   const rs = sizeOf(root);
   const vertical = opts.structure === "org-down" || opts.structure === "tree-right" || isTimeline(opts.structure) && !isTimelineH(opts.structure);
-  placed.set(root.id, { node: root, x: -rs.w / 2, y: -rs.h / 2, w: rs.w, h: rs.h, side: "right", stem: vertical ? stemOf(root) : void 0 });
+  placed.set(root.id, { node: root, x: -rs.w / 2, y: -rs.h / 2, w: rs.w, h: rs.h, side: "right", stem: vertical ? stemOf(root) : void 0, ...cardOf(root) });
   const kids = root.folded ? [] : childrenOf(root);
   const branchBoxes = [];
   const branchSummaries = [];
@@ -10577,7 +10911,7 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
     const rootStem = rp.stem ?? 0;
     const olds = [{ x: rp.x, y: rp.y, w: rp.w, h: rp.h + rootStem }];
     const rootNote = !horiz ? noteOf(parent) : null;
-    if (rootNote) olds.push({ x: -rootNote.w / 2, y: rp.y + rp.h + NOTE_GAP, w: rootNote.w, h: rootNote.h });
+    if (rootNote) olds.push({ x: -rootNote.w / 2, y: rp.y + rp.h + noteGap(parent), w: rootNote.w, h: rootNote.h });
     recordRuns(parent, list, horiz ? "down" : "right");
     let prevEnd = horiz ? rp.x + rp.w : rp.y + rp.h;
     let curBox = null;
@@ -10605,7 +10939,8 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
       const other = alt && i % 2 === 1;
       const up = horiz && other;
       const mirror = !horiz && (s === "timeline-v-left" || other);
-      const sub = layoutTree(c, measure, { ...opts, structure: horiz ? "tree-right" : both ? "mindmap" : "logic-right", bothSides: both, gapRoot: opts.gapLevel, gapMain: opts.gapSibling }, measureSummary, void 0, measureCallout, measureNote);
+      const laid = layoutTree(c, measure, { ...opts, structure: horiz ? "tree-right" : both ? "mindmap" : "logic-right", bothSides: both, gapRoot: opts.gapLevel, gapMain: opts.gapSibling }, measureSummary, void 0, measureCallout, measureNote);
+      const sub = mirror ? unmirrorPanels(laid) : laid;
       const own = (n) => n === c;
       const mx = (x, w) => mirror ? -(x + w) : x;
       const m = sub.placed.get(c.id);
@@ -10615,12 +10950,12 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
       for (const x of subNotes) if (own(x.node)) mainPart = union2(mainPart, { x: mx(x.x, x.w), y: x.y, w: x.w, h: x.h });
       let rest = null;
       let restLeft = null;
-      const addRest = (b) => {
-        const q = { x: mx(b.x, b.w), y: b.y, w: b.w, h: b.h };
+      const addRest = (b) => addMirrored({ x: mx(b.x, b.w), y: b.y, w: b.w, h: b.h });
+      const addMirrored = (q) => {
         if (both && q.x + q.w / 2 < 0) restLeft = union2(restLeft, q);
         else rest = union2(rest, q);
       };
-      for (const p of sub.placed.values()) if (!own(p.node)) addRest(p);
+      for (const p of sub.placed.values()) if (!own(p.node)) addMirrored(outerBox({ ...p, x: mx(p.x, p.w) }));
       for (const x of [...sub.callouts, ...subNotes]) if (!own(x.node)) addRest(x);
       for (const x of sub.boxes) addRest(x);
       for (const x of sub.summaries) {
@@ -10702,7 +11037,7 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
     const rp = placed.get(parent.id);
     const olds = [{ x: rp.x, y: rp.y, w: rp.w, h: rp.h }];
     const rootNote = noteOf(parent);
-    if (rootNote) olds.push({ x: rp.x, y: rp.y + rp.h + NOTE_GAP, w: rootNote.w, h: rootNote.h });
+    if (rootNote) olds.push({ x: rp.x, y: rp.y + rp.h + noteGap(parent), w: rootNote.w, h: rootNote.h });
     const headX = d < 0 ? rp.x : rp.x + rp.w;
     let prevS = null;
     let tailX = headX;
@@ -10737,7 +11072,7 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
       let mainPart = { x: m.x, y: m.y, w: m.w, h: m.h };
       for (const x of [...sub.callouts, ...sub.notes]) if (own(x.node)) mainPart = union2(mainPart, x);
       let rest = null;
-      for (const p of sub.placed.values()) if (!own(p.node)) rest = union2(rest, p);
+      for (const p of sub.placed.values()) if (!own(p.node)) rest = union2(rest, outerBox(p));
       for (const x of [...sub.callouts, ...sub.notes]) if (!own(x.node)) rest = union2(rest, x);
       for (const x of sub.boxes) rest = union2(rest, x);
       for (const x of sub.summaries) rest = union2(union2(rest, x.brace), x.label);
@@ -10772,7 +11107,7 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
       for (const p of sub.placed.values()) {
         const side = own(p.node) ? up ? "up" : "down" : p.node.parent === c ? "rib" : p.side;
         const inner2 = !own(p.node) && p.bone ? moveSeg(p.bone, (x) => x + restDx + sx, restDy) : void 0;
-        const toggle = side === "rib" && d < 0 ? { toggle: "left" } : {};
+        const toggle = side === "rib" && d < 0 && !p.panel ? { toggle: "left" } : {};
         const ent = own(p.node) ? moveEntry(p, (x) => x + mainDx + sx, mainDy) : moveEntry(p, (x) => x + restDx + sx, restDy);
         placed.set(p.node.id, { ...p, ...at(p, p.node), ...ent, side, ...toggle, ...own(p.node) ? { bone } : inner2 ? { bone: inner2 } : {} });
       }
@@ -10830,7 +11165,7 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
     const no = noteOf(n);
     if (no) {
       noteFar = no.w > s.w && kids2 > s.h / 2 + NOTE_GAP;
-      down = noteFar ? half + NOTE_GAP + no.h : Math.max(half, s.h / 2 + NOTE_GAP + no.h);
+      down = noteFar ? half + NOTE_GAP + no.h : Math.max(half, s.h / 2 + noteGap(n) + no.h);
     }
     const v = { up, down, kids: kids2, wide, noteFar };
     halfCache.set(n.id, v);
@@ -10859,7 +11194,7 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
       if (ob) {
         placeOwn(c, ob, side === "left" ? p.x - gapH - (ob.rb.x + ob.rb.w) : p.x + p.w + gapH - ob.rb.x, ccy, side);
       } else {
-        placed.set(c.id, { node: c, x, y: ccy - s.h / 2, w: s.w, h: s.h, side });
+        placed.set(c.id, { node: c, x, y: ccy - s.h / 2, w: s.w, h: s.h, side, ...cardOf(c) });
         const co = calloutOf(c);
         if (co) {
           const cx = side === "left" ? x + s.w - co.w : x;
@@ -10870,7 +11205,7 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
         if (no) {
           const nx = side === "left" ? x + s.w - no.w : x;
           const bottom = v.noteFar ? ccy + Math.max(s.h / 2, v.kids) : ccy + s.h / 2;
-          addNote(c, { x: nx, y: bottom + NOTE_GAP, w: no.w, h: no.h }, v.noteFar);
+          addNote(c, { x: nx, y: bottom + noteGap(c), w: no.w, h: no.h }, v.noteFar);
         }
         placeColumn(c, visibleChildren(c), side, ccy);
       }
@@ -10939,11 +11274,11 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
       const ob = ownOf(c, false);
       if (ob) placeOwn(c, ob, ccx, y - ob.rb.y, "down");
       else {
-        placed.set(c.id, { node: c, x: ccx - s.w / 2, y, w: s.w, h: s.h, side: "down", stem: stemOf(c) });
+        placed.set(c.id, { node: c, x: ccx - s.w / 2, y, w: s.w, h: s.h, side: "down", stem: stemOf(c), ...cardOf(c) });
         const co = calloutOf(c);
         if (co) addCallout(c, { x: ccx + s.w / 2 + CALLOUT_GAP, y, w: co.w, h: co.h }, "right");
         const no = noteOf(c);
-        if (no) addNote(c, { x: ccx - no.w / 2, y: y + s.h + noteLift(c) + NOTE_GAP, w: no.w, h: no.h });
+        if (no) addNote(c, { x: ccx - no.w / 2, y: y + s.h + noteLift(c) + noteGap(c), w: no.w, h: no.h });
         layoutDown(c, visibleChildren(c));
       }
       x += e + xp + (gs[i] && gs[i] !== gs[i + 1] ? BOX_PAD : 0);
@@ -10988,9 +11323,9 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
         const co = calloutOf(c);
         const top = co ? y + co.h + CALLOUT_GAP : y;
         if (co) addCallout(c, { x, y, w: co.w, h: co.h }, "up");
-        placed.set(c.id, { node: c, x, y: top, w: s.w, h: s.h, side: "tree", stem: stemOf(c) });
+        placed.set(c.id, { node: c, x, y: top, w: s.w, h: s.h, side: "tree", stem: stemOf(c), ...cardOf(c) });
         const no = noteOf(c);
-        if (no) addNote(c, { x, y: top + s.h + NOTE_GAP, w: no.w, h: no.h });
+        if (no) addNote(c, { x, y: top + s.h + noteGap(c), w: no.w, h: no.h });
         layoutTreeRight(c, visibleChildren(c));
       }
       y += treeExtent(c) + after[i];
@@ -11011,7 +11346,8 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
   function boundsOf(n) {
     const p = placed.get(n.id);
     if (!p) return null;
-    let b = union2(union2(union2({ x: p.x, y: p.y, w: p.w, h: p.h }, calloutRects.get(n.id) ?? null), noteRects.get(n.id) ?? null), branchExtra.get(n.id) ?? null);
+    const o = outerBox(p);
+    let b = union2(union2(union2({ x: o.x, y: o.y, w: o.w, h: o.h }, calloutRects.get(n.id) ?? null), noteRects.get(n.id) ?? null), branchExtra.get(n.id) ?? null);
     for (const c of visibleChildren(n)) {
       const cb = boundsOf(c);
       subtree.set(c.id, cb);
@@ -11059,10 +11395,11 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
   const boxBounds = /* @__PURE__ */ new Map();
   const summaries = [];
   const labelled = /* @__PURE__ */ new Set();
-  function placeTopic(run, brace, inner2, sub) {
-    const sb = sub.bounds;
+  function placeTopic(run, brace, inner2, laid) {
     const side = run.side;
     const mirror = side === "left";
+    const sub = mirror ? unmirrorPanels(laid) : laid;
+    const sb = sub.bounds;
     let dx;
     let dy;
     if (side === "down") {
@@ -11120,7 +11457,7 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
   const rootNo = noteOf(root);
   if (rootNo && vertical) {
     const nx = opts.structure === "org-down" || isTimeline(opts.structure) ? -rootNo.w / 2 : -rs.w / 2;
-    addNote(root, { x: nx, y: rs.h / 2 + noteLift(root) + NOTE_GAP, w: rootNo.w, h: rootNo.h });
+    addNote(root, { x: nx, y: rs.h / 2 + noteLift(root) + noteGap(root), w: rootNo.w, h: rootNo.h });
   }
   let all = boundsOf(root) ?? { x: 0, y: 0, w: 0, h: 0 };
   if (branchBoxes.length) boxes.unshift(...branchBoxes);
@@ -11138,7 +11475,7 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
   if (rootNo && !vertical) {
     const nx = opts.structure === "mindmap" ? -rootNo.w / 2 : -rs.w / 2;
     const far = rootNo.w > rs.w && all.y + all.h > rs.h / 2 + NOTE_GAP;
-    const top = (far ? all.y + all.h : rs.h / 2) + NOTE_GAP;
+    const top = (far ? all.y + all.h : rs.h / 2) + noteGap(root);
     const rect = { x: nx, y: top, w: rootNo.w, h: rootNo.h };
     addNote(root, rect, far);
     all = union2(all, rect);
@@ -11193,7 +11530,7 @@ function relayoutFloats(prev, floats, ...args) {
   return root ? withCrosses(r3, root, args[1], args[2]).result : r3;
 }
 function floatDefault(map) {
-  return map === "org-down" || map === "org-up" || map === "tree-right" || map === "logic-left" || map === "table" ? map : "logic-right";
+  return map === "org-down" || map === "org-up" || map === "tree-right" || map === "logic-left" || map === "table" || map === "panels" ? map : "logic-right";
 }
 function addFloats(main, floats, ...[measure, opts, measureSummary, measureCallout, measureNote]) {
   const structure = floatDefault(opts.structure);
@@ -11204,8 +11541,9 @@ function addFloats(main, floats, ...[measure, opts, measureSummary, measureCallo
     const left = opts.structure === "mindmap" && at.x < 0;
     const fl = ownLayout(f);
     const own = fl ? branchStructure(fl, left) : null;
-    const sub = layoutTree(f, measure, own ? branchOptions(opts, own) : { ...opts, structure, gapRoot: opts.gapLevel, gapMain: opts.gapSibling }, measureSummary, void 0, measureCallout, measureNote);
+    const laid = layoutTree(f, measure, own ? branchOptions(opts, own) : { ...opts, structure, gapRoot: opts.gapLevel, gapMain: opts.gapSibling }, measureSummary, void 0, measureCallout, measureNote);
     const mirror = !own && left;
+    const sub = mirror ? unmirrorPanels(laid) : laid;
     const dx = at.x;
     const dy = at.y;
     const mx = (x2, w) => (mirror ? -(x2 + w) : x2) + dx;
@@ -11297,7 +11635,7 @@ function mirrorUp(r3, root) {
     }
     return void 0;
   };
-  for (const p of r3.placed.values()) grow(inBlock(p.node), p);
+  for (const p of r3.placed.values()) grow(inBlock(p.node), outerBox(p));
   for (const x of r3.callouts) grow(inBlock(x.node), x);
   for (const x of r3.notes) grow(inBlock(x.node), x);
   for (const x of r3.boxes) grow(inBlock(x.start), x);
@@ -11322,7 +11660,7 @@ function mirrorUp(r3, root) {
         const bb = blockBounds.get(b);
         const edge = flipY(bb) + bb.h;
         delete q.entry;
-        if (q.side === "up" && Math.abs(edge - (q.y + q.h + (q.stem ?? 0))) > 1) q.entry = edge;
+        if (q.side === "up" && !q.panel && Math.abs(edge - (q.y + q.h + (q.stem ?? 0))) > 1) q.entry = edge;
       }
       placed.set(p.node.id, q);
       continue;
@@ -11383,6 +11721,7 @@ function fishGaps(o) {
   return { spine: o.gapSibling + 8, rib: Math.round(o.gapLevel / 2) };
 }
 function edgeGeometry(parent, child) {
+  if (child.panel?.frame) return frameEdge(parent, child);
   switch (child.side) {
     case "right":
       return { parent, child, x1: parent.x + parent.w, y1: parent.y + parent.h / 2, x2: child.x, y2: child.y + child.h / 2 };
@@ -11406,6 +11745,14 @@ function edgeGeometry(parent, child) {
     case "rib":
       return ribGeometry(parent, child, child.y + child.h / 2);
   }
+}
+function frameEdge(parent, child) {
+  const f = outerBox(child);
+  const at = { ...child, x: f.x, y: f.y, w: f.w, h: f.h, panel: void 0 };
+  const ty = child.y + child.h / 2;
+  if (child.side === "rib") return ribGeometry(parent, at, ty);
+  const g = edgeGeometry(parent, at);
+  return child.side === "tree" || child.side === "tree-up" ? { ...g, y2: ty } : g;
 }
 function ribGeometry(parent, child, y) {
   const b = parent.bone;
@@ -11490,9 +11837,17 @@ function defaultRelOffset(a, b) {
   const amount = Math.min(80, len * 0.25);
   return { x: nx * amount, y: ny * amount };
 }
-function rectExit(r3, toward) {
+function rectExit(r3, toward, from) {
   const cx = r3.x + r3.w / 2;
   const cy = r3.y + r3.h / 2;
+  if (from && (from.x !== cx || from.y !== cy)) {
+    const ux = toward.x - from.x;
+    const uy = toward.y - from.y;
+    const kx = Math.abs(ux) < 1e-6 ? Infinity : ((ux > 0 ? r3.x + r3.w + REL_GAP : r3.x - REL_GAP) - from.x) / ux;
+    const ky = Math.abs(uy) < 1e-6 ? Infinity : ((uy > 0 ? r3.y + r3.h + REL_GAP : r3.y - REL_GAP) - from.y) / uy;
+    const k = Math.min(kx, ky);
+    return Number.isFinite(k) ? { x: from.x + ux * k, y: from.y + uy * k } : { x: from.x, y: r3.y - REL_GAP };
+  }
   const dx = toward.x - cx;
   const dy = toward.y - cy;
   if (Math.abs(dx) < 1e-6 && Math.abs(dy) < 1e-6) return { x: cx, y: cy - r3.h / 2 - REL_GAP };
@@ -11502,16 +11857,43 @@ function rectExit(r3, toward) {
   return { x: cx + dx * s, y: cy + dy * s };
 }
 var r2 = (n) => Math.round(n * 100) / 100;
-function relGeometry(a, b, c, cubic, shape = "curve", arrows = "end") {
-  const ca = { x: a.x + a.w / 2, y: a.y + a.h / 2 };
-  const cb = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+var BOX_INSET = 24;
+var REL_TIGHT = 40;
+function facing(a, b) {
+  const gx = Math.max(b.x - (a.x + a.w), a.x - (b.x + b.w));
+  const gy = Math.max(b.y - (a.y + a.h), a.y - (b.y + b.h));
+  if (gx <= 0 && gy <= 0) return null;
+  return gx >= gy ? { axis: "x", sign: b.x > a.x ? 1 : -1, gap: gx } : { axis: "y", sign: b.y > a.y ? 1 : -1, gap: gy };
+}
+var centerOf = (r3) => ({ x: r3.x + r3.w / 2, y: r3.y + r3.h / 2 });
+function relOrigins(a, b, ends) {
+  const of = (r3, o, box) => {
+    const c = centerOf(r3);
+    const f = box ? facing(r3, o) : null;
+    if (!f) return c;
+    if (f.axis === "x") return { x: c.x + f.sign * (r3.w / 2 - Math.min(BOX_INSET, r3.w / 2)), y: c.y };
+    return { x: c.x, y: c.y + f.sign * (r3.h / 2 - Math.min(BOX_INSET, r3.h / 2)) };
+  };
+  return [of(a, b, ends?.a), of(b, a, ends?.b)];
+}
+function boxRelOffset(a, b, ca, cb) {
+  const f = facing(a, b);
+  if (!f) return null;
+  const bow = f.gap < REL_TIGHT ? null : Math.min(80, Math.hypot(cb.x - ca.x, cb.y - ca.y) * 0.25);
+  const mx = (ca.x + cb.x) / 2;
+  const my = (ca.y + cb.y) / 2;
+  if (f.axis === "y") return { x: bow !== null ? -bow : Math.max(a.x + a.w, b.x + b.w) + REL_TIGHT - mx, y: (f.sign > 0 ? a.y + a.h + b.y : b.y + b.h + a.y) / 2 - my };
+  return { x: (f.sign > 0 ? a.x + a.w + b.x : b.x + b.w + a.x) / 2 - mx, y: bow !== null ? -bow : Math.max(a.y + a.h, b.y + b.h) + REL_TIGHT - my };
+}
+function relGeometry(a, b, c, cubic, shape = "curve", arrows = "end", ends) {
+  const [ca, cb] = relOrigins(a, b, ends);
   if (shape === "straight") return straightRel(a, b, ca, cb, arrows);
   if (shape === "elbow") return elbowRel(a, b, ca, cb, arrows);
   if (cubic) return cubicRel(a, b, ca, cb, cubic.c1, cubic.c2, arrows);
-  const off = c ?? defaultRelOffset(ca, cb);
+  const off = c ?? (ends?.a || ends?.b ? boxRelOffset(a, b, ca, cb) : null) ?? defaultRelOffset(ca, cb);
   const top = { x: (ca.x + cb.x) / 2 + off.x, y: (ca.y + cb.y) / 2 + off.y };
-  const s = rectExit(a, top);
-  const e = rectExit(b, top);
+  const s = rectExit(a, top, ca);
+  const e = rectExit(b, top, cb);
   const q = { x: 2 * top.x - (s.x + e.x) / 2, y: 2 * top.y - (s.y + e.y) / 2 };
   let ux = e.x - q.x;
   let uy = e.y - q.y;
@@ -11529,12 +11911,13 @@ function relGeometry(a, b, c, cubic, shape = "curve", arrows = "end") {
   const h2 = { x: e.x + (q.x - e.x) * 2 / 3, y: e.y + (q.y - e.y) * 2 / 3 };
   return { d, arrow, top, c: off, s, e, h1, h2 };
 }
-function relOffset(a, b, p) {
-  return { x: p.x - (a.x + a.w / 2 + b.x + b.w / 2) / 2, y: p.y - (a.y + a.h / 2 + b.y + b.h / 2) / 2 };
+function relOffset(a, b, p, ends) {
+  const [ca, cb] = relOrigins(a, b, ends);
+  return { x: p.x - (ca.x + cb.x) / 2, y: p.y - (ca.y + cb.y) / 2 };
 }
 function straightRel(a, b, ca, cb, arrows) {
-  const s = rectExit(a, cb);
-  const e = rectExit(b, ca);
+  const s = rectExit(a, cb, ca);
+  const e = rectExit(b, ca, cb);
   const l = Math.hypot(e.x - s.x, e.y - s.y) || 1;
   const ux = (e.x - s.x) / l;
   const uy = (e.y - s.y) / l;
@@ -11558,16 +11941,16 @@ function elbowRel(a, b, ca, cb, arrows) {
   let ux = 0;
   let uy = 0;
   if (horiz) {
-    s = { x: sx > 0 ? a.x + a.w + REL_GAP : a.x - REL_GAP, y: ca.y };
-    e = { x: sx > 0 ? b.x - REL_GAP : b.x + b.w + REL_GAP, y: cb.y };
+    s = { x: sx > 0 ? a.x + a.w + REL_GAP : a.x - REL_GAP, y: a.y + a.h / 2 };
+    e = { x: sx > 0 ? b.x - REL_GAP : b.x + b.w + REL_GAP, y: b.y + b.h / 2 };
     ux = sx;
     const mx = (s.x + e.x) / 2;
     const { from, to } = tips(s, { x: -sx, y: 0 }, e, { x: ux, y: 0 }, arrows);
     d = `M${r2(from.x)},${r2(from.y)} H${r2(mx)} V${r2(e.y)} H${r2(to.x)}`;
     top = { x: mx, y: (s.y + e.y) / 2 };
   } else {
-    s = { x: ca.x, y: sy > 0 ? a.y + a.h + REL_GAP : a.y - REL_GAP };
-    e = { x: cb.x, y: sy > 0 ? b.y - REL_GAP : b.y + b.h + REL_GAP };
+    s = { x: a.x + a.w / 2, y: sy > 0 ? a.y + a.h + REL_GAP : a.y - REL_GAP };
+    e = { x: b.x + b.w / 2, y: sy > 0 ? b.y - REL_GAP : b.y + b.h + REL_GAP };
     uy = sy;
     const my = (s.y + e.y) / 2;
     const { from, to } = tips(s, { x: 0, y: -sy }, e, { x: 0, y: uy }, arrows);
@@ -11612,8 +11995,8 @@ function arrowAt(e, ux, uy) {
 function cubicRel(a, b, ca, cb, c1, c2, arrows) {
   const h1 = { x: ca.x + c1.x, y: ca.y + c1.y };
   const h2 = { x: cb.x + c2.x, y: cb.y + c2.y };
-  const s = rectExit(a, h1);
-  const e = rectExit(b, h2);
+  const s = rectExit(a, h1, ca);
+  const e = rectExit(b, h2, cb);
   let ux = e.x - h2.x;
   let uy = e.y - h2.y;
   if (Math.hypot(ux, uy) < 1e-6) {
@@ -11753,7 +12136,7 @@ function dropLink(a, b) {
 function dragEdgePath(parent, held, style, radius) {
   let side = held.side;
   if (side === "right" || side === "left") side = held.x + held.w / 2 >= parent.x + parent.w / 2 ? "right" : "left";
-  const child = { ...held, side };
+  const child = { ...held, side, panel: void 0 };
   return edgePath(edgeGeometry(parent, child), style, radius);
 }
 
@@ -11793,6 +12176,7 @@ function childSide(s) {
   switch (s) {
     case "logic-right":
     case "table":
+    case "panels":
       return "right";
     case "logic-left":
       return "left";
@@ -11907,12 +12291,12 @@ function validFraction(p) {
   return v && ok(v.x) && ok(v.y) ? { x: v.x, y: v.y } : null;
 }
 function inBarZone(p, bar, handle, w, h, pos, shown) {
-  const inside = (b, pad2) => p.x >= b.x - pad2 && p.x <= b.x + b.w + pad2 && p.y >= b.y - pad2 && p.y <= b.y + b.h + pad2;
+  const inside2 = (b, pad2) => p.x >= b.x - pad2 && p.x <= b.x + b.w + pad2 && p.y >= b.y - pad2 && p.y <= b.y + b.h + pad2;
   if (p.x < 0 || p.y < 0 || p.x > w || p.y > h) return false;
   const into = shown ? (pos === "top" || pos === "bottom" ? bar.h : bar.w) + 12 : 4;
   const along = pos === "top" || pos === "bottom" ? p.x >= bar.x - 12 && p.x <= bar.x + bar.w + 12 : p.y >= bar.y - 12 && p.y <= bar.y + bar.h + 12;
   const near = pos === "bottom" ? p.y >= bar.y + bar.h - into : pos === "top" ? p.y <= bar.y + into : pos === "left" ? p.x <= bar.x + into : p.x >= bar.x + bar.w - into;
-  return along && near || !!handle && handle.w > 0 && inside(handle, 8);
+  return along && near || !!handle && handle.w > 0 && inside2(handle, 8);
 }
 function dragBar(bar, hooks) {
   let stop = null;
@@ -12754,28 +13138,42 @@ function progressLabel(p, mode) {
 }
 
 // src/image-viewer.ts
+function turnedSize(w, h, turns) {
+  return turns % 2 ? { iw: h, ih: w } : { iw: w, ih: h };
+}
 var FILL = 0.92;
 var LONG_RATIO = 2.5;
 var READABLE = 480;
 var OPEN_GUARD = 400;
+var FOOT_GAP = 8;
+function rows(s) {
+  const edge = s.vh * (1 - FILL) / 2;
+  const bottom = s.vh - Math.max(edge, s.foot ?? 0);
+  return { top: edge, bottom, room: bottom - edge };
+}
 function fitScale(s) {
-  return Math.min(1, s.vw * FILL / s.iw, s.vh * FILL / s.ih);
+  return Math.min(1, s.vw * FILL / s.iw, rows(s).room / s.ih);
+}
+function fitView(s) {
+  return clampView({ x: 0, y: 0, k: fitScale(s) }, s);
+}
+function overflow(v, s) {
+  return { x: s.iw * v.k > s.vw * FILL + 1, y: s.ih * v.k > rows(s).room + 1 };
 }
 function clampView(v, s) {
-  const axis2 = (pos, size, win) => {
-    const edge = win * (1 - FILL) / 2;
-    return size <= win * FILL ? (win - size) / 2 : Math.min(edge, Math.max(win - edge - size, pos));
-  };
-  return { k: v.k, x: axis2(v.x, s.iw * v.k, s.vw), y: axis2(v.y, s.ih * v.k, s.vh) };
+  const axis2 = (pos, size, win, from, to) => size <= to - from ? Math.min((win - size) / 2, to - size) : Math.min(from, Math.max(to - size, pos));
+  const edge = s.vw * (1 - FILL) / 2;
+  const { top, bottom } = rows(s);
+  return { k: v.k, x: axis2(v.x, s.iw * v.k, s.vw, edge, s.vw - edge), y: axis2(v.y, s.ih * v.k, s.vh, top, bottom) };
 }
 function initialView(s) {
   const fit = fitScale(s);
   const tall = s.ih >= s.iw;
   const short = tall ? s.iw : s.ih;
   const long = tall ? s.ih : s.iw;
-  const room = (tall ? s.vw : s.vh) * FILL;
+  const room = tall ? s.vw * FILL : rows(s).room;
   const readable = Math.min(short, READABLE, room);
-  if (long / short < LONG_RATIO || short * fit >= readable * 0.6) return clampView({ x: 0, y: 0, k: fit }, s);
+  if (long / short < LONG_RATIO || short * fit >= readable * 0.6) return fitView(s);
   return clampView({ x: s.vw, y: s.vh, k: Math.min(1, room / short) }, s);
 }
 function zoomView(v, s, factor, px, py) {
@@ -12803,9 +13201,18 @@ function swipeDir(dx, dy) {
   if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return 0;
   return dx < 0 ? 1 : -1;
 }
-function openImageViewer(img, cls, closeLabel, onClose, gallery) {
+var SVG = "http://www.w3.org/2000/svg";
+function rotateIcon(doc) {
+  const svg = doc.createElementNS(SVG, "svg");
+  for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", width: "20", height: "20", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" })) svg.setAttribute(k, v);
+  for (const d of ["M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8", "M21 3v5h-5"]) svg.appendChild(doc.createElementNS(SVG, "path")).setAttribute("d", d);
+  return svg;
+}
+function openImageViewer(img, cls, labels, onClose, gallery) {
   const doc = img.ownerDocument;
   const win = doc.defaultView;
+  const focused = doc.activeElement;
+  if (doc.body.classList.contains("is-mobile") && focused?.matches("input, textarea, [contenteditable='true']")) focused.blur();
   const box = doc.body.appendChild(doc.createElement("div"));
   box.className = cls;
   box.dataset.ignoreSwipe = "true";
@@ -12816,7 +13223,12 @@ function openImageViewer(img, cls, closeLabel, onClose, gallery) {
   x.type = "button";
   x.className = `${cls}-close`;
   x.textContent = "\xD7";
-  x.setAttribute("aria-label", closeLabel);
+  x.setAttribute("aria-label", labels.close);
+  const turn = box.appendChild(doc.createElement("button"));
+  turn.type = "button";
+  turn.className = `${cls}-rotate`;
+  turn.appendChild(rotateIcon(doc));
+  turn.setAttribute("aria-label", labels.rotate);
   const items = gallery && gallery.items.length > 1 ? gallery.items : null;
   let index = items ? Math.min(items.length - 1, Math.max(0, gallery.index)) : 0;
   const navBtn = (dir) => {
@@ -12830,8 +13242,9 @@ function openImageViewer(img, cls, closeLabel, onClose, gallery) {
   const next = items ? navBtn(1) : null;
   const count = items ? box.appendChild(doc.createElement("div")) : null;
   if (count) count.className = `${cls}-count`;
-  const isButton = (t3) => [x, prev, next].some((b) => b && b.contains(t3));
+  const isButton = (t3) => [x, turn, prev, next].some((b) => b && b.contains(t3));
   let view = null;
+  let turns = 0;
   let closed = false;
   const opened = win.performance.now();
   const points = /* @__PURE__ */ new Map();
@@ -12839,17 +13252,35 @@ function openImageViewer(img, cls, closeLabel, onClose, gallery) {
   let start = { x: 0, y: 0 };
   let multi = false;
   let lastTap = { t: -Infinity, x: 0, y: 0 };
-  const size = () => ({ iw: big.naturalWidth, ih: big.naturalHeight, vw: box.clientWidth || win.innerWidth, vh: box.clientHeight || win.innerHeight });
+  const foot = (vh) => prev && prev.offsetTop >= vh / 2 ? vh - prev.offsetTop + FOOT_GAP : 0;
+  const size = () => {
+    const vh = box.clientHeight || win.innerHeight;
+    return { ...turnedSize(big.naturalWidth, big.naturalHeight, turns), vw: box.clientWidth || win.innerWidth, vh, foot: foot(vh) };
+  };
   const show = (v) => {
     view = v;
     const s = size();
-    for (const [name, n] of [["--iv-x", v.x], ["--iv-y", v.y], ["--iv-w", s.iw * v.k], ["--iv-h", s.ih * v.k]]) box.style.setProperty(name, `${n}px`);
-    box.classList.toggle("is-pannable", s.iw * v.k > s.vw * FILL + 1 || s.ih * v.k > s.vh * FILL + 1);
+    const w = big.naturalWidth * v.k;
+    const h = big.naturalHeight * v.k;
+    const x0 = v.x + (s.iw * v.k - w) / 2;
+    const y0 = v.y + (s.ih * v.k - h) / 2;
+    for (const [name, n] of [["--iv-x", x0], ["--iv-y", y0], ["--iv-w", w], ["--iv-h", h]]) box.style.setProperty(name, `${n}px`);
+    const over = overflow(v, s);
+    box.classList.toggle("is-pannable", over.x || over.y);
   };
   const ready = () => {
     if (closed || view || !big.naturalWidth || !big.naturalHeight) return;
     box.classList.add("is-ready");
-    show(initialView(size()));
+    show(turns ? fitView(size()) : initialView(size()));
+  };
+  const setTurns = (n) => {
+    turns = n % 4;
+    box.style.setProperty("--iv-r", `${turns * 90}deg`);
+    box.classList.toggle("is-turned", turns % 2 === 1);
+  };
+  const rotate = () => {
+    setTurns(turns + 1);
+    if (view) show(fitView(size()));
   };
   const close = () => {
     if (closed) return;
@@ -12865,6 +13296,7 @@ function openImageViewer(img, cls, closeLabel, onClose, gallery) {
     if (i === index) return;
     index = i;
     view = null;
+    setTurns(0);
     box.classList.remove("is-ready", "is-pannable", "is-dragging");
     big.alt = items[i].alt;
     big.src = items[i].src;
@@ -12907,7 +13339,10 @@ function openImageViewer(img, cls, closeLabel, onClose, gallery) {
   box.addEventListener("pointerdown", (ev) => {
     ev.stopPropagation();
     if (ev.button !== 0) return;
-    if (isButton(ev.target)) return;
+    if (isButton(ev.target)) {
+      moved = true;
+      return;
+    }
     if (ev.isPrimary) {
       points.clear();
       moved = false;
@@ -12961,8 +13396,7 @@ function openImageViewer(img, cls, closeLabel, onClose, gallery) {
     const had = points.has(ev.pointerId);
     up(ev);
     if (!items || !had || points.size || multi || !moved || !view) return;
-    const s = size();
-    if (s.iw * view.k > s.vw * FILL + 1) return;
+    if (overflow(view, size()).x) return;
     const dir = swipeDir(ev.clientX - start.x, ev.clientY - start.y);
     if (dir) go(dir);
   });
@@ -12976,6 +13410,10 @@ function openImageViewer(img, cls, closeLabel, onClose, gallery) {
     if (now - opened < OPEN_GUARD) return;
     if (x.contains(ev.target)) {
       close();
+      return;
+    }
+    if (turn.contains(ev.target)) {
+      rotate();
       return;
     }
     if (prev?.contains(ev.target) || next?.contains(ev.target)) {
@@ -13090,10 +13528,10 @@ function splitLayout(layout, nodes) {
   const put = (n, r3) => (mine(n) ? moving : obstacles).push({ x: r3.x, y: r3.y, w: r3.w, h: r3.h });
   const spines = [layout.spine, ...layout.spines ?? []].filter((s) => !!s);
   for (const p of layout.placed.values()) {
-    put(p.node, p);
+    put(p.node, outerBox(p));
     const parent = p.node.parent && layout.placed.get(p.node.parent.id);
-    if (!parent || layout.floating?.has(p.node) || spines.some((s) => s.segs.has(p.node.id))) continue;
-    const e = edgeRect(parent, p);
+    if (!parent || p.panel && p.panel.root === parent.panel?.root || layout.floating?.has(p.node) || spines.some((s) => s.segs.has(p.node.id))) continue;
+    const e = edgeRect(parent, outerBox(p));
     if (e && e.w > 0 && e.h > 0) put(p.node, e);
   }
   for (const list of [layout.notes, layout.callouts]) for (const c of list) put(c.node, c);
@@ -13354,6 +13792,157 @@ function noteCardParts(note, mode) {
   return parts;
 }
 
+// src/panel-colors.ts
+var LIGHT = { base: [255, 255, 255], mix: 0.3 };
+var DARK = { base: [30, 30, 34], mix: 0.5, text: [242, 242, 242] };
+var MIN_CONTRAST = 4.5;
+function hexRgb(c) {
+  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c.trim());
+  if (!m) return null;
+  const h = m[1].length === 3 ? m[1].replace(/./g, "$&$&") : m[1];
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+}
+function luminance(c) {
+  const [r3, g, b] = c.map((v) => v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * r3 + 0.7152 * g + 0.0722 * b;
+}
+function contrast(a, b) {
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+}
+var mixed = (c, base, k) => c.map((v, i) => v * k + base[i] * (1 - k));
+var toHex = (c) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
+function readableOn(color) {
+  const bg = hexRgb(color);
+  if (!bg) return "#1f1f1f";
+  const dark = contrast(bg, [31, 31, 31]);
+  const light = contrast(bg, [255, 255, 255]);
+  if (Math.max(dark, light) < MIN_CONTRAST) return "#000000";
+  return dark >= light ? "#1f1f1f" : "#ffffff";
+}
+function cardAccent(candidates) {
+  const colors = candidates.map((c) => c ? hexRgb(c) : null).filter((c) => !!c);
+  if (!colors.length) return null;
+  const light = colors.find((c) => luminance(mixed(c, LIGHT.base, LIGHT.mix)) < 0.85) ?? colors[colors.length - 1];
+  let dark = light;
+  while (contrast(mixed(dark, DARK.base, DARK.mix), DARK.text) < MIN_CONTRAST + 0.5) dark = dark.map((v) => v * 0.95);
+  return { light: toHex(light), dark: toHex(dark) };
+}
+
+// src/panel-geometry.ts
+function itemsOf(placed, p) {
+  if (!p.panel?.frame) return [];
+  return visibleChildren(p.node).map((c) => placed.get(c.id)).filter((q) => !!q && q.panel?.root === p.panel.root && q.panel.col !== void 0);
+}
+function panelStep(placed, node, key) {
+  const from = placed.get(node.id);
+  if (!from?.panel) return null;
+  const parentOf = (p) => p.panel.col === void 0 || !p.node.parent ? void 0 : placed.get(p.node.parent.id);
+  const items = itemsOf(placed, from);
+  const cx = from.x + from.w / 2;
+  const cy = from.y + from.h / 2;
+  const inCol = (p, col) => itemsOf(placed, p).filter((q) => q.panel.col === col);
+  const colCount2 = (p) => itemsOf(placed, p).reduce((n, q) => Math.max(n, q.panel.col + 1), 0);
+  const off = (at, lo, len) => Math.max(lo - at, at - lo - len, 0);
+  const closest = (list, d) => list.reduce((a, b) => d(b) < d(a) ? b : a);
+  if (key === "ArrowDown") {
+    if (items.length) return items[0].node;
+    for (let cur = from, up2 = parentOf(cur); up2; cur = up2, up2 = parentOf(cur)) {
+      const col = inCol(up2, cur.panel.col);
+      const next = col[col.indexOf(cur) + 1];
+      if (next) return next.node;
+    }
+    return null;
+  }
+  const up = parentOf(from);
+  if (key === "ArrowUp") {
+    if (!up) return null;
+    const col = inCol(up, from.panel.col);
+    let q = col[col.indexOf(from) - 1];
+    if (!q) return up.node;
+    for (let list = itemsOf(placed, q); list.length; list = itemsOf(placed, q)) {
+      const lasts = Array.from({ length: colCount2(q) }, (_, i) => inCol(q, i).pop());
+      q = closest(lasts, (r3) => off(cx, outerBox(r3).x, outerBox(r3).w));
+    }
+    return q.node;
+  }
+  const dir = key === "ArrowRight" ? 1 : -1;
+  for (let cur = from, p = up; p; cur = p, p = parentOf(cur)) {
+    const col = inCol(p, cur.panel.col + dir);
+    if (!col.length) continue;
+    let q = closest(col, (r3) => off(cy, outerBox(r3).y, outerBox(r3).h));
+    while (itemsOf(placed, q).length && cy > q.y + q.h + PANEL_HEAD_GAP / 2) {
+      const side = inCol(q, dir > 0 ? 0 : colCount2(q) - 1);
+      q = closest(side, (r3) => off(cy, outerBox(r3).y, outerBox(r3).h));
+    }
+    return q.node;
+  }
+  if (!up) return null;
+  if (dir < 0) return up.node;
+  return items[0]?.node ?? null;
+}
+var CARD_BAND = 12;
+var FRAME_BAND = 7;
+var TAIL = 24;
+var inside = (b, x, y) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
+function panelDrop(placed, notes, wx, wy, exclude) {
+  let top = null;
+  let size = Infinity;
+  for (const p of placed.values()) {
+    if (p.panel?.root !== p.node.id || exclude.has(p.node)) continue;
+    const f = panelFrame(p);
+    if (f && inside(f, wx, wy) && f.w * f.h < size) {
+      top = p;
+      size = f.w * f.h;
+    }
+  }
+  if (!top) return null;
+  let frame2 = top;
+  let note = null;
+  const boxOf = (p) => {
+    if (p.panel?.frame) return outerBox(p);
+    note ?? (note = new Map(notes.map((n2) => [n2.node, n2])));
+    const n = note.get(p.node);
+    return n ? { x: p.x, y: p.y, w: p.w, h: Math.max(p.h, n.y + n.h - p.y) } : p;
+  };
+  for (; ; ) {
+    const parent = frame2.node;
+    const all = itemsOf(placed, frame2).map((p) => ({ p, b: boxOf(p), gone: exclude.has(p.node) }));
+    const at = (n) => parent.children.indexOf(n);
+    const insert = (col, i) => {
+      const prev = col.slice(0, i).filter((k) => !k.gone).pop();
+      const next = col.slice(i).find((k) => !k.gone);
+      const x = Math.min(...col.map((k) => k.b.x));
+      const w = Math.max(...col.map((k) => k.b.x + k.b.w)) - x;
+      const y = prev && next ? (prev.b.y + prev.b.h + next.b.y) / 2 : next ? next.b.y - PANEL_HEAD_GAP / 2 : prev ? prev.b.y + prev.b.h + PANEL_HEAD_GAP / 2 : col[0].b.y + col[0].b.h / 2;
+      return { parent, index: next ? at(next.p.node) : prev ? at(prev.p.node) + 1 : at(col[0].p.node), kind: "gap", bar: { x, y, w } };
+    };
+    const colOf = (c) => all.filter((k) => k.p.panel.col === c);
+    const hit = all.find((k) => !k.gone && inside(k.b, wx, wy));
+    if (hit) {
+      const framed = !!hit.p.panel.frame;
+      const band = framed ? FRAME_BAND : Math.min(hit.b.h / 4, CARD_BAND);
+      const col = colOf(hit.p.panel.col);
+      const i = col.indexOf(hit);
+      if (wy < hit.b.y + band) return insert(col, i);
+      if (wy > hit.b.y + hit.b.h - band) return insert(col, i + 1);
+      if (!framed) return { parent: hit.p.node, index: hit.p.node.children.length, kind: "node" };
+      frame2 = hit.p;
+      continue;
+    }
+    const cols = all.reduce((n, k) => Math.max(n, k.p.panel.col + 1), 0);
+    for (let c = 0; c < cols; c++) {
+      const col = colOf(c);
+      const x1 = Math.min(...col.map((k) => k.b.x)) - PANEL_PAD / 2;
+      const x2 = Math.max(...col.map((k) => k.b.x + k.b.w)) + PANEL_PAD / 2;
+      const last = col[col.length - 1].b;
+      if (wx < x1 || wx > x2 || wy < col[0].b.y - PANEL_HEAD_GAP || wy > last.y + last.h + TAIL) continue;
+      return insert(col, col.filter((k) => k.b.y + k.b.h / 2 < wy).length);
+    }
+    return { parent, index: parent.children.length, kind: "node" };
+  }
+}
+
 // src/format-apply.ts
 function applyFormat(text, start, end, fmt2) {
   if (start !== end && fmt2.kind !== "clear") {
@@ -13451,9 +14040,9 @@ function alignToSpans(text, s, e) {
     changed = false;
     for (const p of spans) {
       const whole = s <= p.from && e >= p.to;
-      const inside = s >= p.innerFrom && e <= p.innerTo;
+      const inside2 = s >= p.innerFrom && e <= p.innerTo;
       const apart = e <= p.from || s >= p.to;
-      if (!whole && !inside && !apart) {
+      if (!whole && !inside2 && !apart) {
         s = Math.min(s, p.from);
         e = Math.max(e, p.to);
         changed = true;
@@ -13851,7 +14440,7 @@ function parseColor(c) {
   const rgb = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i.exec(c.trim());
   return rgb ? [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])] : null;
 }
-function toHex(c) {
+function toHex2(c) {
   const v = parseColor(c);
   return v ? "#" + v.map((x) => x.toString(16).padStart(2, "0")).join("") : c;
 }
@@ -13882,7 +14471,7 @@ function darkVariant(c, role) {
 var CANVAS_COLORS = ["#ffffff", "#f7f5ef", "#fdf6e3", "#fff4e0", "#fdeeee", "#fbeef6", "#f3effc", "#edf3fd", "#e8f6f8", "#eaf7ee", "#f1f5e6", "#f2f3f5"];
 function canvasColor(v) {
   const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec((v ?? "").trim());
-  return m ? toHex(`#${m[1]}`).toLowerCase() : null;
+  return m ? toHex2(`#${m[1]}`).toLowerCase() : null;
 }
 function tierRules(sel, t3, depth, theme, dark) {
   const col = (c, role) => dark ? darkVariant(c, role) : c;
@@ -13913,6 +14502,11 @@ function customThemeCss(themes) {
     if (th.canvasBg) {
       parts.push(`${sel} { --mm-bg: ${th.canvasBg}; }`);
       parts.push(`.theme-dark ${sel} { --mm-bg: ${darkVariant(th.canvasBg, "fill")}; }`);
+    }
+    const accent = cardAccent([th.tiers[0]?.fill ?? null, th.tiers[1]?.fill ?? null, th.tiers[1]?.lineColor ?? null]);
+    if (accent) {
+      parts.push(`${sel} { --mm-card-accent: ${accent.light}; }`);
+      parts.push(`.theme-dark ${sel} { --mm-card-accent: ${accent.dark}; }`);
     }
     th.tiers.forEach((t3, depth) => {
       parts.push(tierRules(sel, t3, depth, th, false));
@@ -15566,10 +16160,10 @@ function remapMerges(meta, fr, fc, grow) {
   for (const m of meta.merge) {
     const r3 = parseRange(m);
     if (!r3) continue;
-    const rows = span(r3.r1, r3.r2, fr);
+    const rows3 = span(r3.r1, r3.r2, fr);
     const cols = span(r3.c1, r3.c2, fc);
-    if (!rows || !cols || rows[0] === rows[1] && cols[0] === cols[1]) continue;
-    out.push(rangeRef({ r1: rows[0], r2: rows[1], c1: cols[0], c2: cols[1] }));
+    if (!rows3 || !cols || rows3[0] === rows3[1] && cols[0] === cols[1]) continue;
+    out.push(rangeRef({ r1: rows3[0], r2: rows3[1], c1: cols[0], c2: cols[1] }));
   }
   meta.merge = out;
 }
@@ -15829,13 +16423,13 @@ var mergeCache = /* @__PURE__ */ new WeakMap();
 function merges(t3) {
   const list = t3.meta.merge;
   if (!list || list.length === 0) return [];
-  const rows = rowCount(t3);
+  const rows3 = rowCount(t3);
   const cols = colCount(t3);
   const sig = list.join(",");
   const hit = mergeCache.get(list);
-  if (hit && hit.sig === sig && hit.rows === rows && hit.cols === cols) return hit.rects.slice();
-  const rects = list.map(parseRange).filter((r3) => r3 !== null && r3.r2 < rows && r3.c2 < cols);
-  mergeCache.set(list, { sig, rows, cols, rects });
+  if (hit && hit.sig === sig && hit.rows === rows3 && hit.cols === cols) return hit.rects.slice();
+  const rects = list.map(parseRange).filter((r3) => r3 !== null && r3.r2 < rows3 && r3.c2 < cols);
+  mergeCache.set(list, { sig, rows: rows3, cols, rects });
   return rects.slice();
 }
 function mergeAt(t3, r3, c) {
@@ -15983,9 +16577,9 @@ function setFreeze(t3, n) {
 function rowHeightOf(t3, r3) {
   return t3.meta.rh?.[String(r3 + 1)] ?? null;
 }
-function setRowHeight(t3, rows, h) {
+function setRowHeight(t3, rows3, h) {
   const v = h === null ? null : Math.round(Math.max(ROW_MIN_H, Math.min(ROW_MAX_H, h)));
-  const ok = rows.filter((r3) => r3 >= 0 && r3 < rowCount(t3));
+  const ok = rows3.filter((r3) => r3 >= 0 && r3 < rowCount(t3));
   if (ok.every((r3) => rowHeightOf(t3, r3) === v)) return t3;
   const n = cloneTable(t3);
   const rh = { ...n.meta.rh ?? {} };
@@ -16701,17 +17295,17 @@ function searchText(md) {
 function filterRows(t3, query) {
   const q = query.trim().toLocaleLowerCase();
   if (!q) return null;
-  const rows = rowCount(t3);
+  const rows3 = rowCount(t3);
   const cols = colCount(t3);
   const head = headRows(t3);
-  const total = hasTotal(t3) && rows - 1 >= head ? rows - 1 : -1;
-  const parent = Array.from({ length: rows }, (_, i) => i);
+  const total = hasTotal(t3) && rows3 - 1 >= head ? rows3 - 1 : -1;
+  const parent = Array.from({ length: rows3 }, (_, i) => i);
   const root = (i) => parent[i] === i ? i : parent[i] = root(parent[i]);
   const ms = merges(t3);
   for (const m of ms) for (let r3 = m.r1 + 1; r3 <= m.r2; r3++) parent[root(r3)] = root(m.r1);
   const hit = /* @__PURE__ */ new Set();
   const hidden = new Set(hiddenCols(t3));
-  for (let r3 = head; r3 < rows; r3++) {
+  for (let r3 = head; r3 < rows3; r3++) {
     if (r3 === total) continue;
     for (let c = 0; c < cols; c++) {
       const m = ms.find((x) => r3 >= x.r1 && r3 <= x.r2 && c >= x.c1 && c <= x.c2);
@@ -16724,7 +17318,7 @@ function filterRows(t3, query) {
     }
   }
   const shown = /* @__PURE__ */ new Set();
-  for (let r3 = 0; r3 < rows; r3++) if (r3 < head || r3 === total || hit.has(root(r3))) shown.add(r3);
+  for (let r3 = 0; r3 < rows3; r3++) if (r3 < head || r3 === total || hit.has(root(r3))) shown.add(r3);
   return shown;
 }
 function safeWhileFiltered(prev, next, shown) {
@@ -16783,10 +17377,10 @@ function cardLabels(t3) {
   }
   return out;
 }
-function looksLikeCover(t3, c, rows) {
+function looksLikeCover(t3, c, rows3) {
   let filled = 0;
   let imgs = 0;
-  for (const r3 of rows) {
+  for (const r3 of rows3) {
     const v = t3.cells[r3][c];
     if (!v.trim()) continue;
     filled++;
@@ -16796,14 +17390,14 @@ function looksLikeCover(t3, c, rows) {
 }
 function autoCover(t3) {
   const merged = vMergedCols(t3);
-  const rows = cardRows(t3);
-  for (let c = 0; c < colCount(t3); c++) if (!merged.has(c) && cardColOf(t3, c) === null && looksLikeCover(t3, c, rows)) return c;
+  const rows3 = cardRows(t3);
+  for (let c = 0; c < colCount(t3); c++) if (!merged.has(c) && cardColOf(t3, c) === null && looksLikeCover(t3, c, rows3)) return c;
   return -1;
 }
 function cardLayout(t3) {
   const cols = colCount(t3);
   const merged = vMergedCols(t3);
-  const rows = cardRows(t3);
+  const rows3 = cardRows(t3);
   const ok = (c) => !merged.has(c) && cardColOf(t3, c) !== 0;
   let cover = -1;
   for (let c = 0; c < cols && cover < 0; c++) if (ok(c) && cardColOf(t3, c) === 2) cover = c;
@@ -16821,7 +17415,7 @@ function cardLayout(t3) {
       auto++;
     }
   }
-  return { title, cover, fields, labels: cardLabels(t3), merged, rows };
+  return { title, cover, fields, labels: cardLabels(t3), merged, rows: rows3 };
 }
 function withCv(t3, edit) {
   const n = cloneTable(t3);
@@ -16855,11 +17449,11 @@ function setCardField(t3, c, show) {
 }
 function setCardCover(t3, c) {
   if (typeof c === "number" && (c < 0 || c >= colCount(t3))) return t3;
-  const rows = cardRows(t3);
+  const rows3 = cardRows(t3);
   const n = withCv(t3, (cv) => {
     for (let i = 0; i < cv.length; i++) {
       if (cv[i] === 2) cv[i] = null;
-      else if (c === "auto" && cv[i] === 1 && looksLikeCover(t3, i, rows)) cv[i] = null;
+      else if (c === "auto" && cv[i] === 1 && looksLikeCover(t3, i, rows3)) cv[i] = null;
     }
     if (typeof c === "number") cv[c] = 2;
   });
@@ -16984,28 +17578,42 @@ function presetFromColumn(t3, c) {
 }
 
 // src/table/core/image-viewer.ts
+function turnedSize2(w, h, turns) {
+  return turns % 2 ? { iw: h, ih: w } : { iw: w, ih: h };
+}
 var FILL2 = 0.92;
 var LONG_RATIO2 = 2.5;
 var READABLE2 = 480;
 var OPEN_GUARD2 = 400;
+var FOOT_GAP2 = 8;
+function rows2(s) {
+  const edge = s.vh * (1 - FILL2) / 2;
+  const bottom = s.vh - Math.max(edge, s.foot ?? 0);
+  return { top: edge, bottom, room: bottom - edge };
+}
 function fitScale2(s) {
-  return Math.min(1, s.vw * FILL2 / s.iw, s.vh * FILL2 / s.ih);
+  return Math.min(1, s.vw * FILL2 / s.iw, rows2(s).room / s.ih);
+}
+function fitView2(s) {
+  return clampView2({ x: 0, y: 0, k: fitScale2(s) }, s);
+}
+function overflow2(v, s) {
+  return { x: s.iw * v.k > s.vw * FILL2 + 1, y: s.ih * v.k > rows2(s).room + 1 };
 }
 function clampView2(v, s) {
-  const axis2 = (pos, size, win) => {
-    const edge = win * (1 - FILL2) / 2;
-    return size <= win * FILL2 ? (win - size) / 2 : Math.min(edge, Math.max(win - edge - size, pos));
-  };
-  return { k: v.k, x: axis2(v.x, s.iw * v.k, s.vw), y: axis2(v.y, s.ih * v.k, s.vh) };
+  const axis2 = (pos, size, win, from, to) => size <= to - from ? Math.min((win - size) / 2, to - size) : Math.min(from, Math.max(to - size, pos));
+  const edge = s.vw * (1 - FILL2) / 2;
+  const { top, bottom } = rows2(s);
+  return { k: v.k, x: axis2(v.x, s.iw * v.k, s.vw, edge, s.vw - edge), y: axis2(v.y, s.ih * v.k, s.vh, top, bottom) };
 }
 function initialView2(s) {
   const fit = fitScale2(s);
   const tall = s.ih >= s.iw;
   const short = tall ? s.iw : s.ih;
   const long = tall ? s.ih : s.iw;
-  const room = (tall ? s.vw : s.vh) * FILL2;
+  const room = tall ? s.vw * FILL2 : rows2(s).room;
   const readable = Math.min(short, READABLE2, room);
-  if (long / short < LONG_RATIO2 || short * fit >= readable * 0.6) return clampView2({ x: 0, y: 0, k: fit }, s);
+  if (long / short < LONG_RATIO2 || short * fit >= readable * 0.6) return fitView2(s);
   return clampView2({ x: s.vw, y: s.vh, k: Math.min(1, room / short) }, s);
 }
 function zoomView2(v, s, factor, px, py) {
@@ -17033,9 +17641,18 @@ function swipeDir2(dx, dy) {
   if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return 0;
   return dx < 0 ? 1 : -1;
 }
-function openImageViewer2(img, cls, closeLabel, onClose, gallery) {
+var SVG2 = "http://www.w3.org/2000/svg";
+function rotateIcon2(doc) {
+  const svg = doc.createElementNS(SVG2, "svg");
+  for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", width: "20", height: "20", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" })) svg.setAttribute(k, v);
+  for (const d of ["M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8", "M21 3v5h-5"]) svg.appendChild(doc.createElementNS(SVG2, "path")).setAttribute("d", d);
+  return svg;
+}
+function openImageViewer2(img, cls, labels, onClose, gallery) {
   const doc = img.ownerDocument;
   const win = doc.defaultView;
+  const focused = doc.activeElement;
+  if (doc.body.classList.contains("is-mobile") && focused?.matches("input, textarea, [contenteditable='true']")) focused.blur();
   const box = doc.body.appendChild(doc.createElement("div"));
   box.className = cls;
   box.dataset.ignoreSwipe = "true";
@@ -17046,7 +17663,12 @@ function openImageViewer2(img, cls, closeLabel, onClose, gallery) {
   x.type = "button";
   x.className = `${cls}-close`;
   x.textContent = "\xD7";
-  x.setAttribute("aria-label", closeLabel);
+  x.setAttribute("aria-label", labels.close);
+  const turn = box.appendChild(doc.createElement("button"));
+  turn.type = "button";
+  turn.className = `${cls}-rotate`;
+  turn.appendChild(rotateIcon2(doc));
+  turn.setAttribute("aria-label", labels.rotate);
   const items = gallery && gallery.items.length > 1 ? gallery.items : null;
   let index = items ? Math.min(items.length - 1, Math.max(0, gallery.index)) : 0;
   const navBtn = (dir) => {
@@ -17060,8 +17682,9 @@ function openImageViewer2(img, cls, closeLabel, onClose, gallery) {
   const next = items ? navBtn(1) : null;
   const count = items ? box.appendChild(doc.createElement("div")) : null;
   if (count) count.className = `${cls}-count`;
-  const isButton = (t3) => [x, prev, next].some((b) => b && b.contains(t3));
+  const isButton = (t3) => [x, turn, prev, next].some((b) => b && b.contains(t3));
   let view = null;
+  let turns = 0;
   let closed = false;
   const opened = win.performance.now();
   const points = /* @__PURE__ */ new Map();
@@ -17069,17 +17692,35 @@ function openImageViewer2(img, cls, closeLabel, onClose, gallery) {
   let start = { x: 0, y: 0 };
   let multi = false;
   let lastTap = { t: -Infinity, x: 0, y: 0 };
-  const size = () => ({ iw: big.naturalWidth, ih: big.naturalHeight, vw: box.clientWidth || win.innerWidth, vh: box.clientHeight || win.innerHeight });
+  const foot = (vh) => prev && prev.offsetTop >= vh / 2 ? vh - prev.offsetTop + FOOT_GAP2 : 0;
+  const size = () => {
+    const vh = box.clientHeight || win.innerHeight;
+    return { ...turnedSize2(big.naturalWidth, big.naturalHeight, turns), vw: box.clientWidth || win.innerWidth, vh, foot: foot(vh) };
+  };
   const show = (v) => {
     view = v;
     const s = size();
-    for (const [name, n] of [["--iv-x", v.x], ["--iv-y", v.y], ["--iv-w", s.iw * v.k], ["--iv-h", s.ih * v.k]]) box.style.setProperty(name, `${n}px`);
-    box.classList.toggle("is-pannable", s.iw * v.k > s.vw * FILL2 + 1 || s.ih * v.k > s.vh * FILL2 + 1);
+    const w = big.naturalWidth * v.k;
+    const h = big.naturalHeight * v.k;
+    const x0 = v.x + (s.iw * v.k - w) / 2;
+    const y0 = v.y + (s.ih * v.k - h) / 2;
+    for (const [name, n] of [["--iv-x", x0], ["--iv-y", y0], ["--iv-w", w], ["--iv-h", h]]) box.style.setProperty(name, `${n}px`);
+    const over = overflow2(v, s);
+    box.classList.toggle("is-pannable", over.x || over.y);
   };
   const ready = () => {
     if (closed || view || !big.naturalWidth || !big.naturalHeight) return;
     box.classList.add("is-ready");
-    show(initialView2(size()));
+    show(turns ? fitView2(size()) : initialView2(size()));
+  };
+  const setTurns = (n) => {
+    turns = n % 4;
+    box.style.setProperty("--iv-r", `${turns * 90}deg`);
+    box.classList.toggle("is-turned", turns % 2 === 1);
+  };
+  const rotate = () => {
+    setTurns(turns + 1);
+    if (view) show(fitView2(size()));
   };
   const close = () => {
     if (closed) return;
@@ -17095,6 +17736,7 @@ function openImageViewer2(img, cls, closeLabel, onClose, gallery) {
     if (i === index) return;
     index = i;
     view = null;
+    setTurns(0);
     box.classList.remove("is-ready", "is-pannable", "is-dragging");
     big.alt = items[i].alt;
     big.src = items[i].src;
@@ -17137,7 +17779,10 @@ function openImageViewer2(img, cls, closeLabel, onClose, gallery) {
   box.addEventListener("pointerdown", (ev) => {
     ev.stopPropagation();
     if (ev.button !== 0) return;
-    if (isButton(ev.target)) return;
+    if (isButton(ev.target)) {
+      moved = true;
+      return;
+    }
     if (ev.isPrimary) {
       points.clear();
       moved = false;
@@ -17191,8 +17836,7 @@ function openImageViewer2(img, cls, closeLabel, onClose, gallery) {
     const had = points.has(ev.pointerId);
     up(ev);
     if (!items || !had || points.size || multi || !moved || !view) return;
-    const s = size();
-    if (s.iw * view.k > s.vw * FILL2 + 1) return;
+    if (overflow2(view, size()).x) return;
     const dir = swipeDir2(ev.clientX - start.x, ev.clientY - start.y);
     if (dir) go(dir);
   });
@@ -17206,6 +17850,10 @@ function openImageViewer2(img, cls, closeLabel, onClose, gallery) {
     if (now - opened < OPEN_GUARD2) return;
     if (x.contains(ev.target)) {
       close();
+      return;
+    }
+    if (turn.contains(ev.target)) {
+      rotate();
       return;
     }
     if (prev?.contains(ev.target) || next?.contains(ev.target)) {
@@ -17329,7 +17977,7 @@ function toTSV(grid) {
 }
 function fromTSV(text) {
   const s = text.replace(/\r\n?/g, "\n");
-  const rows = [];
+  const rows3 = [];
   let row = [];
   let cell = "";
   let i = 0;
@@ -17367,7 +18015,7 @@ function fromTSV(text) {
     }
     if (ch === "\n") {
       row.push(cell);
-      rows.push(row);
+      rows3.push(row);
       row = [];
       cell = "";
       atStart = true;
@@ -17379,17 +18027,17 @@ function fromTSV(text) {
     i++;
   }
   row.push(cell);
-  rows.push(row);
-  while (rows.length > 1 && rows[rows.length - 1].every((c) => c === "")) rows.pop();
-  return rows;
+  rows3.push(row);
+  while (rows3.length > 1 && rows3[rows3.length - 1].every((c) => c === "")) rows3.pop();
+  return rows3;
 }
 var esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 function toHTML(grid, headerRow) {
-  const rows = grid.map((row, i) => {
+  const rows3 = grid.map((row, i) => {
     const tag2 = headerRow && i === 0 ? "th" : "td";
     return `<tr>${row.map((c) => `<${tag2}>${esc(c).replace(/\n/g, "<br>")}</${tag2}>`).join("")}</tr>`;
   });
-  return `<table>${rows.join("")}</table>`;
+  return `<table>${rows3.join("")}</table>`;
 }
 var SOURCE_ATTR = "data-ggt-src";
 function sourceAttr(lines) {
@@ -17487,8 +18135,8 @@ function scan2(text, offset, out) {
 }
 function revealed2(span, ranges) {
   if (span.html) return false;
-  const inside = (p) => p >= span.from && p <= span.to;
-  return ranges.some((r3) => r3.from === r3.to ? inside(r3.from) : !(r3.from <= span.from && r3.to >= span.to) && (inside(r3.from) || inside(r3.to)));
+  const inside2 = (p) => p >= span.from && p <= span.to;
+  return ranges.some((r3) => r3.from === r3.to ? inside2(r3.from) : !(r3.from <= span.from && r3.to >= span.to) && (inside2(r3.from) || inside2(r3.to)));
 }
 function guardHiddenMarks2(text, hidden, edits, backward, prevBreak, nextBreak) {
   const marks = (s) => [
@@ -17609,11 +18257,11 @@ function mergePaste2(text, pos, insert) {
   const split = /* @__PURE__ */ new Set();
   for (const s of spans) {
     const slot = slotOf2(s);
-    const inside = spans.filter((x) => contains2(x, s) && slotOf2(x) === slot && !drop.has(x)).pop();
-    const around = inside ?? outer.filter((x) => slotOf2(x) === slot).pop();
+    const inside2 = spans.filter((x) => contains2(x, s) && slotOf2(x) === slot && !drop.has(x)).pop();
+    const around = inside2 ?? outer.filter((x) => slotOf2(x) === slot).pop();
     if (!around) continue;
     if (!s.html || sameLook2(around, s)) drop.add(s);
-    else if (!inside && around === innermost && !spans.some((x) => contains2(x, s) && !drop.has(x))) split.add(s);
+    else if (!inside2 && around === innermost && !spans.some((x) => contains2(x, s) && !drop.has(x))) split.add(s);
   }
   if (!drop.size && !split.size) return null;
   const open = text.slice(innermost.from, innermost.innerFrom);
@@ -17765,9 +18413,9 @@ function alignToSpans2(text, s, e) {
     changed = false;
     for (const p of spans) {
       const whole = s <= p.from && e >= p.to;
-      const inside = s >= p.innerFrom && e <= p.innerTo;
+      const inside2 = s >= p.innerFrom && e <= p.innerTo;
       const apart = e <= p.from || s >= p.to;
-      if (!whole && !inside && !apart) {
+      if (!whole && !inside2 && !apart) {
         s = Math.min(s, p.from);
         e = Math.max(e, p.to);
         changed = true;
@@ -18676,6 +19324,26 @@ function popupParent(doc) {
   if (doc.body.classList.contains("is-mobile")) return doc.querySelector(".app-container") ?? doc.body;
   return doc.body;
 }
+var stickyTableHeadSupport = /* @__PURE__ */ new WeakMap();
+function supportsStickyTableHead(doc) {
+  const cached = stickyTableHeadSupport.get(doc);
+  if (cached !== void 0) return cached;
+  const win = doc.defaultView;
+  if (!win || !doc.body) return false;
+  const table = doc.createElement("table");
+  table.className = "ggt-sticky-probe";
+  const head = table.createTHead();
+  head.insertRow().insertCell();
+  doc.body.appendChild(table);
+  try {
+    if (win.getComputedStyle(table).position !== "fixed") return false;
+    const supported = win.getComputedStyle(head).position === "sticky";
+    stickyTableHeadSupport.set(doc, supported);
+    return supported;
+  } finally {
+    table.remove();
+  }
+}
 var TableEditor = class _TableEditor {
   constructor(parent, table, host) {
     this.host = host;
@@ -18722,6 +19390,10 @@ var TableEditor = class _TableEditor {
     this.fxNoticeAt = 0;
     /** 编辑时的补全列表（[[ 链接、# 标签） */
     this.suggest = null;
+    /** 刚从补全列表里选中、填进编辑框的整段文字：文字没再变之前不重新弹列表（见 updateSuggest） */
+    this.suggestDone = null;
+    /** 鼠标、手指正按在状态选项上（松开才选中）：这期间不重画列表，不然按着的那一项没了，这次点击就丢了 */
+    this.suggestPress = false;
     /** 日期列编辑时的日历：view 是正在看的月份，picked 是格子里现在的日期 */
     this.cal = null;
     /** 这次编辑里打过字（日期列「自动识别日期写法」只换打过字的格子） */
@@ -18992,14 +19664,14 @@ var TableEditor = class _TableEditor {
   selectWhole(armed) {
     if (this.host.readonly || this.cardMode() || this.shown) return false;
     const tb = this.table;
-    const rows = this.shownRows();
+    const rows3 = this.shownRows();
     const cols = colCount(tb);
-    if (!rows || !cols) return false;
+    if (!rows3 || !cols) return false;
     const vis = visibleCols(tb);
     const c0 = vis[0] ?? 0;
     this.setSel({ r: 0, c: c0 }, true);
     this.anchor = { r: 0, c: c0 };
-    this.sel = { r: rows - 1, c: vis[vis.length - 1] ?? cols - 1 };
+    this.sel = { r: rows3 - 1, c: vis[vis.length - 1] ?? cols - 1 };
     this.lineSel = true;
     this.deleteArmed = armed && !!this.host.onDeleteTable;
     this.root.classList.toggle("is-delete-armed", this.deleteArmed);
@@ -19296,7 +19968,7 @@ var TableEditor = class _TableEditor {
     if (this.editing) this.commit();
     const tb = this.table;
     const r3 = this.rangeRect() ?? { r1: p.r, c1: p.c, r2: p.r, c2: p.c };
-    const rows = r3.r2 - r3.r1 + 1;
+    const rows3 = r3.r2 - r3.r1 + 1;
     const vcols = this.rangeVisCols(r3);
     const cols = Math.max(1, vcols.length);
     switch (id) {
@@ -19305,10 +19977,10 @@ var TableEditor = class _TableEditor {
         return true;
       case "insert-row-above":
         if (r3.r1 < firstMovable(tb)) return false;
-        this.apply(insertRows(tb, r3.r1, rows), { r: r3.r1, c: p.c });
+        this.apply(insertRows(tb, r3.r1, rows3), { r: r3.r1, c: p.c });
         return true;
       case "insert-row-below":
-        this.apply(insertRows(tb, r3.r2 + 1, rows), { r: r3.r2 + 1, c: p.c });
+        this.apply(insertRows(tb, r3.r2 + 1, rows3), { r: r3.r2 + 1, c: p.c });
         return true;
       // 命令名里的左右是屏幕上的方向：从右到左的表格里左边是后面（#23）
       case "insert-col-left":
@@ -19324,13 +19996,13 @@ var TableEditor = class _TableEditor {
         this.apply(duplicateCol(tb, p.c), { r: p.r, c: p.c + 1 });
         return true;
       case "delete-row": {
-        if (rows === 1 && r3.r1 === 0) {
+        if (rows3 === 1 && r3.r1 === 0) {
           const n2 = deleteRow(tb, 0);
           if (n2 === tb) return false;
           this.apply(n2, { r: 0, c: p.c });
           return true;
         }
-        if (r3.r1 < firstMovable(tb) || rowCount(tb) - rows < 2) return false;
+        if (r3.r1 < firstMovable(tb) || rowCount(tb) - rows3 < 2) return false;
         if (deleteRow(tb, r3.r2) === tb) return false;
         let n = tb;
         for (let i = r3.r2; i >= r3.r1; i--) n = deleteRow(n, i);
@@ -19442,13 +20114,14 @@ var TableEditor = class _TableEditor {
     const update = () => {
       if (this.destroyed) return;
       if (!this.outer) this.findOuter?.();
+      const nativeStickyHeader = supportsStickyTableHead(this.root.ownerDocument);
       const sc2 = this.scroller;
       this.syncDir();
       const offset = this.leftOffset(sc2);
       const canLeft = offset > 1;
       const canRight = offset + sc2.clientWidth < sc2.scrollWidth - 1;
       const bar = Math.max(0, sc2.offsetHeight - sc2.clientHeight);
-      const stick = this.measureStick();
+      const stick = this.measureStick(nativeStickyHeader);
       this.placeHBar();
       const early = stick.kind === "js" && stick.shift !== this.headShift;
       if (early) this.applyStick(stick);
@@ -19595,13 +20268,14 @@ var TableEditor = class _TableEditor {
     return k > 0 && Number.isFinite(k) ? k : 1;
   }
   stickHeader() {
-    this.applyStick(this.measureStick());
+    const nativeStickyHeader = supportsStickyTableHead(this.root.ownerDocument);
+    this.applyStick(this.measureStick(nativeStickyHeader));
   }
   /**
    * 表头吸顶要的位置，只读不改（update 里先量完再统一改，免得大表格反复重排）。
    * 还没找到外面的滚动区（刚建好）时什么都不用量：表头不挪
    */
-  measureStick() {
+  measureStick(nativeStickyHeader) {
     const head = this.tableEl.tHead;
     if (!head) return { kind: "none" };
     const outer = this.outer;
@@ -19614,7 +20288,7 @@ var TableEditor = class _TableEditor {
     const stuck = offset > 0;
     const k = this.scale();
     const unscaled = Math.abs(k - 1) < 0.01;
-    if (unscaled && this.canStickNatively(outer)) {
+    if (unscaled && nativeStickyHeader && this.canStickNatively(outer)) {
       const pad2 = parseFloat((outer.ownerDocument.defaultView ?? window).getComputedStyle(outer).paddingTop) || 0;
       return { kind: "native", stuck, pad: pad2 };
     }
@@ -19745,12 +20419,12 @@ var TableEditor = class _TableEditor {
     const tb = this.table;
     const all = rowCount(tb);
     const folded = this.folded();
-    const rows = this.shownRows();
+    const rows3 = this.shownRows();
     const cols = colCount(tb);
-    if (this.sel) this.sel = this.canon({ r: Math.min(this.sel.r, rows - 1), c: Math.min(this.sel.c, cols - 1) });
+    if (this.sel) this.sel = this.canon({ r: Math.min(this.sel.r, rows3 - 1), c: Math.min(this.sel.c, cols - 1) });
     if (this.sel && !this.shownAt(this.sel.r, this.sel.c)) this.sel = this.canon({ r: this.sel.r, c: this.landCol(this.sel.r, this.sel.c) });
     if (this.anchor && !this.shownAt(this.anchor.r, this.anchor.c)) this.anchor = null;
-    if (this.anchor) this.anchor = { r: Math.min(this.anchor.r, rows - 1), c: Math.min(this.anchor.c, cols - 1) };
+    if (this.anchor) this.anchor = { r: Math.min(this.anchor.r, rows3 - 1), c: Math.min(this.anchor.c, cols - 1) };
     this.root.classList.toggle("is-folded", folded);
     this.root.classList.toggle("is-filtering", !!this.shown);
     const cards = this.cardMode();
@@ -19795,7 +20469,7 @@ var TableEditor = class _TableEditor {
     const frz = frozenCols(tb);
     const freeze = frz > 0;
     this.root.classList.toggle("is-freeze", freeze);
-    for (let r3 = 0; r3 < rows; r3++) {
+    for (let r3 = 0; r3 < rows3; r3++) {
       const tr = (r3 < head && thead ? thead : tbody).appendChild(doc.createElement("tr"));
       if (this.shown && !this.shown.has(r3)) tr.className = "ggt-filtered-out";
       const rh = rowHeightOf(tb, r3);
@@ -19816,7 +20490,7 @@ var TableEditor = class _TableEditor {
         cell.className = "ggt-cell";
         if (m) {
           cell.colSpan = span;
-          cell.rowSpan = Math.min(m.r2, rows - 1) - m.r1 + 1;
+          cell.rowSpan = Math.min(m.r2, rows3 - 1) - m.r1 + 1;
           cell.classList.add("is-merged");
           for (let i = m.r1; i <= m.r2; i++) for (let j = m.c1; j <= m.c2; j++) this.grid[i][j] = cell;
         } else this.grid[r3][c] = cell;
@@ -20629,6 +21303,7 @@ var TableEditor = class _TableEditor {
     }
     this.editing = true;
     this.typed = false;
+    this.suggestDone = null;
     cell.classList.add("is-editing");
     this.fillHandle.classList.remove("is-shown");
     this.showMobileBar();
@@ -20774,7 +21449,7 @@ var TableEditor = class _TableEditor {
   /** 方向键、Tab、Enter 走格；extend 是 Shift+方向键扩大选区。从合并的格子出发时从它的边上走出去 */
   move(dr, dc, wrap2 = false, extend = false) {
     if (!this.sel) return;
-    const rows = this.shownRows();
+    const rows3 = this.shownRows();
     const cols = colCount(this.table);
     const hid = this.hiddenSet();
     const vis = visibleCols(this.table);
@@ -20790,7 +21465,7 @@ var TableEditor = class _TableEditor {
       return x;
     };
     if (extend && !this.shown) {
-      const nr = Math.max(0, Math.min(rows - 1, r3 + dr));
+      const nr = Math.max(0, Math.min(rows3 - 1, r3 + dr));
       let nc = step2(c);
       if (nc < 0 || nc >= cols) nc = c;
       this.setSel({ r: nr, c: nc }, true, true);
@@ -20808,16 +21483,16 @@ var TableEditor = class _TableEditor {
     r3 += dr;
     if (this.shown) {
       const step3 = dr < 0 ? -1 : 1;
-      while (r3 >= 0 && r3 < rows && !this.shown.has(r3)) r3 += step3;
+      while (r3 >= 0 && r3 < rows3 && !this.shown.has(r3)) r3 += step3;
     }
     if (r3 < 0) {
       this.setSel(null, false);
       this.host.onLeave?.("above");
       return;
     }
-    if (r3 >= rows) {
+    if (r3 >= rows3) {
       if (wrap2 && !this.folded() && !this.shown) {
-        this.apply(insertRow(this.table, rows), { r: rows, c: vis[0] ?? 0 });
+        this.apply(insertRow(this.table, rows3), { r: rows3, c: vis[0] ?? 0 });
         return;
       }
       this.setSel(null, false);
@@ -21141,8 +21816,8 @@ var TableEditor = class _TableEditor {
       ev.preventDefault();
       const r3 = Number(this.rowResizeBar.dataset.r);
       if (Number.isNaN(r3)) return;
-      const rows = this.rowsWith(r3);
-      this.applyKeepRange(setRowHeight(this.table, rows, null));
+      const rows3 = this.rowsWith(r3);
+      this.applyKeepRange(setRowHeight(this.table, rows3, null));
     });
     this.on(this.imgHandle, "pointerdown", (ev) => this.startImgResize(ev));
     for (const type of ["mousedown", "click", "contextmenu"]) this.on(this.imgHandle, type, (ev) => ev.stopPropagation());
@@ -21898,7 +22573,11 @@ var TableEditor = class _TableEditor {
   updateSuggest() {
     if (!this.editing) return this.closeSuggest();
     const el = this.input;
-    if (el.composing) return;
+    if (el.composing || this.suggestPress) return;
+    if (this.suggestDone !== null) {
+      if (el.value === this.suggestDone) return this.closeSuggest();
+      this.suggestDone = null;
+    }
     {
       const v = el.value;
       const caret = el.selectionStart;
@@ -21975,15 +22654,36 @@ var TableEditor = class _TableEditor {
    */
   openSuggestList(kind, start, items, multi, heads) {
     const doc = this.root.ownerDocument;
-    const box = this.suggest?.el ?? doc.body.appendChild(doc.createElement("div"));
+    let box = this.suggest?.el;
+    if (!box) {
+      box = doc.body.appendChild(doc.createElement("div"));
+      box.addEventListener("mousedown", (e) => e.preventDefault());
+      box.addEventListener("pointerleave", () => this.markSuggest());
+    }
     box.className = "ggt-suggest";
     box.replaceChildren();
-    const first = multi ? -1 : 0;
+    const first = multi ? -1 : kind === "option" ? Math.max(0, items.indexOf(this.input.value.trim())) : 0;
     items.forEach((it, i) => {
       const row = box.appendChild(doc.createElement("div"));
       row.className = "ggt-suggest-item" + (i === first ? " is-active" : "");
       row.textContent = heads ? heads[i].name : kind === "tag" ? `#${it}` : it;
       if (heads) row.dataset.level = `H${heads[i].level}`;
+      row.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "touch" || !e.movementX && !e.movementY) return;
+        this.hoverSuggest(i);
+      });
+      if (kind === "option" && !multi) {
+        row.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          this.pressSuggest();
+        });
+        row.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          this.pickOption(it);
+        });
+        return;
+      }
       row.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         if (this.suggest) this.suggest.index = i;
@@ -21994,6 +22694,57 @@ var TableEditor = class _TableEditor {
     const r3 = (cell ?? this.input.el).getBoundingClientRect();
     box.setAttribute("style", `left:${Math.round(r3.left)}px;top:${Math.round(r3.bottom + 4)}px`);
     this.suggest = { kind, start, items, index: first, el: box, multi };
+    this.scrollSuggest();
+  }
+  /** 列表长了能滚动：选到哪儿滚到哪儿。只滚列表自己，scrollIntoView 会连页面一起滚 */
+  scrollSuggest() {
+    const sg = this.suggest;
+    const active = sg?.el.children[sg.index];
+    if (!sg || !active) return;
+    if (active.offsetTop < sg.el.scrollTop) sg.el.scrollTop = active.offsetTop;
+    else if (active.offsetTop + active.offsetHeight > sg.el.scrollTop + sg.el.clientHeight) sg.el.scrollTop = active.offsetTop + active.offsetHeight - sg.el.clientHeight;
+  }
+  /** 高亮选中的那一项；hover 是鼠标指着、但 Enter 不会选它的那一项（多选列还没用方向键挑时），样式不一样 */
+  markSuggest(hover = -1) {
+    const sg = this.suggest;
+    if (!sg) return;
+    Array.from(sg.el.children).forEach((c, i) => {
+      c.classList.toggle("is-active", i === sg.index);
+      c.classList.toggle("is-hover", i === hover && i !== sg.index);
+    });
+  }
+  /**
+   * 鼠标挪到一项上：和方向键共用一个高亮，Enter 选的总是高亮的那一项。
+   * 多选列还没用方向键挑时只标出来，不算选中：Enter 照常完成编辑
+   */
+  hoverSuggest(i) {
+    const sg = this.suggest;
+    if (!sg) return;
+    if (sg.index >= 0) sg.index = i;
+    this.markSuggest(i);
+  }
+  /** 按在状态选项上，到松开（click 之后）或手指滚动列表为止 */
+  pressSuggest() {
+    const win = this.root.ownerDocument.defaultView ?? window;
+    this.suggestPress = true;
+    const end = () => {
+      win.removeEventListener("pointerup", end, true);
+      win.removeEventListener("pointercancel", end, true);
+      win.setTimeout(() => this.suggestPress = false, 0);
+    };
+    win.addEventListener("pointerup", end, true);
+    win.addEventListener("pointercancel", end, true);
+    if (this.input.composing) {
+      this.root.ownerDocument.activeElement?.blur();
+      this.input.focus();
+    }
+  }
+  /** 状态列用鼠标、手指点了一个选项：填进去、保存并退出编辑，还选着这一格（和日期列点日历一样） */
+  pickOption(value) {
+    if (!this.editing || !this.sel) return;
+    this.input.reset(value);
+    this.commit();
+    this.input.focus();
   }
   /** 补全列表开着时的按键：上下选、Enter / Tab 确认、Esc 关掉。处理了返回 true */
   onSuggestKey(ev) {
@@ -22001,12 +22752,8 @@ var TableEditor = class _TableEditor {
     if (!sg) return false;
     if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
       sg.index = sg.index < 0 && ev.key === "ArrowUp" ? sg.items.length - 1 : (sg.index + (ev.key === "ArrowDown" ? 1 : -1) + sg.items.length) % sg.items.length;
-      Array.from(sg.el.children).forEach((c, i) => c.classList.toggle("is-active", i === sg.index));
-      const active = sg.el.children[sg.index];
-      if (active) {
-        if (active.offsetTop < sg.el.scrollTop) sg.el.scrollTop = active.offsetTop;
-        else if (active.offsetTop + active.offsetHeight > sg.el.scrollTop + sg.el.clientHeight) sg.el.scrollTop = active.offsetTop + active.offsetHeight - sg.el.clientHeight;
-      }
+      this.markSuggest();
+      this.scrollSuggest();
       return true;
     }
     if (ev.key === "Enter" || ev.key === "Tab") {
@@ -22044,6 +22791,7 @@ var TableEditor = class _TableEditor {
     if (sg.kind === "option") {
       el.value = pick;
       el.setSelectionRange(pick.length, pick.length);
+      this.suggestDone = el.value;
       this.closeSuggest();
       this.autosize();
       return;
@@ -22055,6 +22803,7 @@ var TableEditor = class _TableEditor {
     el.value = v.slice(0, sg.start) + insert + rest;
     const pos = sg.start + insert.length;
     el.setSelectionRange(pos, pos);
+    this.suggestDone = el.value;
     this.closeSuggest();
     this.autosize();
   }
@@ -22188,13 +22937,13 @@ var TableEditor = class _TableEditor {
     }
     this.root.classList.add("is-filling");
     const state = { plan: null, copy: ev.altKey };
-    const rows = Array.from({ length: rowCount(this.table) }, (_, r3) => this.lineBox(r3, true));
+    const rows3 = Array.from({ length: rowCount(this.table) }, (_, r3) => this.lineBox(r3, true));
     const cols = this.colLines();
     const indexAt = (v, lines) => lineIndexAt(v, lines, lines === cols && this.rtl, true);
     const move = (e) => {
       state.copy = e.altKey;
       this.root.classList.toggle("is-fill-copy", e.altKey);
-      const r3 = indexAt(e.clientY, rows);
+      const r3 = indexAt(e.clientY, rows3);
       const c = indexAt(e.clientX, cols);
       const down = r3 - src.r2;
       const up2 = src.r1 - r3;
@@ -22202,7 +22951,7 @@ var TableEditor = class _TableEditor {
       const left = src.c1 - c;
       const best = Math.max(down, up2, right, left);
       state.plan = best <= 0 ? null : best === down ? { dir: "down", count: down } : best === right ? { dir: "right", count: right } : best === up2 ? { dir: "up", count: up2 } : { dir: "left", count: left };
-      this.showFillPreview(src, state.plan, rows, cols);
+      this.showFillPreview(src, state.plan, rows3, cols);
     };
     const up = (e) => {
       if (e && e.type === "pointerup") state.copy = e.altKey;
@@ -22260,12 +23009,12 @@ var TableEditor = class _TableEditor {
     }
     this.touched = true;
     const start = { r: src.r1, c: src.c1 };
-    const rows = Array.from({ length: rowCount(this.table) }, (_, r3) => this.lineBox(r3, true));
+    const rows3 = Array.from({ length: rowCount(this.table) }, (_, r3) => this.lineBox(r3, true));
     const cols = this.colLines();
     const indexAt = (v, lines) => lineIndexAt(v, lines, lines === cols && this.rtl);
     let last = "";
     const move = (e) => {
-      const to = { r: Math.max(start.r, indexAt(e.clientY, rows)), c: Math.max(start.c, this.visColAt(indexAt(e.clientX, cols))) };
+      const to = { r: Math.max(start.r, indexAt(e.clientY, rows3)), c: Math.max(start.c, this.visColAt(indexAt(e.clientX, cols))) };
       const key = `${to.r},${to.c}`;
       if (key === last) return;
       last = key;
@@ -22328,7 +23077,7 @@ var TableEditor = class _TableEditor {
     const b = this.colBox(i);
     return { a: b.left, b: b.right };
   }
-  showFillPreview(src, plan2, rows, cols) {
+  showFillPreview(src, plan2, rows3, cols) {
     const pv = this.fillPreview;
     if (!plan2) {
       pv.classList.remove("is-shown");
@@ -22346,8 +23095,8 @@ var TableEditor = class _TableEditor {
     const r22 = plan2.dir === "down" ? src.r2 + plan2.count : plan2.dir === "up" ? src.r1 - 1 : src.r2;
     const c1 = plan2.dir === "left" ? src.c1 - plan2.count : plan2.dir === "right" ? src.c2 + 1 : src.c1;
     const c2 = plan2.dir === "right" ? src.c2 + plan2.count : plan2.dir === "left" ? src.c1 - 1 : src.c2;
-    const top = ext(rows, Math.max(0, r1)).a;
-    const bottom = ext(rows, r22).b;
+    const top = ext(rows3, Math.max(0, r1)).a;
+    const bottom = ext(rows3, r22).b;
     const ca = ext(cols, Math.max(0, c1));
     const cb = ext(cols, c2);
     const left = Math.min(ca.a, cb.a);
@@ -22730,12 +23479,12 @@ var TableEditor = class _TableEditor {
   /**
    * 看大图：能缩放、拖动，点空白处或按 Esc 关掉（见 core/image-viewer.ts）。
    * all 是同一组的图（默认这张表看得见的格子里的图，按格子顺序；隐藏的列不画格子，搜索筛掉、折叠起来的行
-   * 格子还在但 display:none，不算进去）：←/→、两边的箭头、左右滑切换
+   * 格子还在但 display:none，不算进去）：←/→、箭头按钮、左右滑切换
    */
   openLightbox(img, all = [...this.root.querySelectorAll(".ggt-cell img")].filter((x) => x === img || x.getClientRects().length > 0)) {
     if (this.root.ownerDocument.querySelector(".ggt-lightbox")) return;
     const gallery = { items: all.map((x) => ({ src: x.dataset.full || x.currentSrc || x.src, alt: x.alt })), index: Math.max(0, all.indexOf(img)) };
-    openImageViewer2(img, "ggt-lightbox", t2("closeImage"), void 0, gallery);
+    openImageViewer2(img, "ggt-lightbox", { close: t2("closeImage"), rotate: t2("rotateImage") }, void 0, gallery);
   }
   /** 图片存好以后插进格子：编辑中插在光标处；只是选中就接在格子原有内容后面（不覆盖） */
   async pasteImage(file) {
@@ -22771,7 +23520,7 @@ var TableEditor = class _TableEditor {
     let dragged = false;
     let lastX = x0;
     let lastY = y0;
-    let rows = [];
+    let rows3 = [];
     let cols = [];
     let last = "";
     const indexAt = (v, lines) => lineIndexAt(v, lines, lines === cols && this.rtl);
@@ -22792,11 +23541,11 @@ var TableEditor = class _TableEditor {
       }
     }, 500);
     const measure = () => {
-      rows = Array.from({ length: rowCount(this.table) }, (_, r3) => this.lineBox(r3, true));
+      rows3 = Array.from({ length: rowCount(this.table) }, (_, r3) => this.lineBox(r3, true));
       cols = this.colLines();
     };
     const selectAt = (x, y) => {
-      const to = { r: indexAt(y, rows), c: this.visColAt(indexAt(x, cols)) };
+      const to = { r: indexAt(y, rows3), c: this.visColAt(indexAt(x, cols)) };
       const key = `${to.r},${to.c}`;
       if (key === last) return;
       last = key;
@@ -23169,8 +23918,8 @@ var TableEditor = class _TableEditor {
     const tr = this.tableEl.rows[r3];
     if (!tr || Number.isNaN(r3)) return;
     const k = this.scale();
-    const rows = this.rowsWith(r3);
-    const st = { r: r3, rows, startY: ev.clientY, startH: tr.getBoundingClientRect().height / k, k };
+    const rows3 = this.rowsWith(r3);
+    const st = { r: r3, rows: rows3, startY: ev.clientY, startH: tr.getBoundingClientRect().height / k, k };
     this.rowResize = st;
     const startTop = parseFloat(bar.style.top) || 0;
     let h = Math.round(st.startH);
@@ -23185,7 +23934,7 @@ var TableEditor = class _TableEditor {
       if (!moved && Math.abs(e.clientY - st.startY) < 1) return;
       moved = true;
       h = Math.max(ROW_MIN_H, Math.round(st.startH + (e.clientY - st.startY) / k));
-      for (const i of rows) this.liveRowHeight(i, h);
+      for (const i of rows3) this.liveRowHeight(i, h);
       const b = tr.getBoundingClientRect();
       const base = this.root.getBoundingClientRect();
       bar.style.top = `${(b.bottom - base.top) / k - 4}px`;
@@ -23204,7 +23953,7 @@ var TableEditor = class _TableEditor {
           const now = Date.now();
           if (now - this.rowGripTap < 400) {
             this.rowGripTap = 0;
-            this.applyKeepRange(setRowHeight(this.table, rows, null));
+            this.applyKeepRange(setRowHeight(this.table, rows3, null));
           } else this.rowGripTap = now;
         }
         return;
@@ -23215,7 +23964,7 @@ var TableEditor = class _TableEditor {
         this.render();
         return;
       }
-      this.applyKeepRange(setRowHeight(this.table, rows, h));
+      this.applyKeepRange(setRowHeight(this.table, rows3, h));
     };
     bar.addEventListener("pointermove", move);
     bar.addEventListener("pointerup", up);
@@ -23587,10 +24336,10 @@ var TableEditor = class _TableEditor {
   refilter() {
     if (!this.filterBar || !this.shown) return;
     const tb = this.table;
-    const rows = rowCount(tb);
-    if ([...this.shown].some((r3) => r3 >= rows) || this.shownRowsAt !== rows) {
+    const rows3 = rowCount(tb);
+    if ([...this.shown].some((r3) => r3 >= rows3) || this.shownRowsAt !== rows3) {
       this.shown = filterRows(tb, this.filterBar.input.value);
-      this.shownRowsAt = rows;
+      this.shownRowsAt = rows3;
     }
     this.updateFilterCount();
   }
@@ -24029,8 +24778,8 @@ var TableEditor = class _TableEditor {
       ...this.colorItems(Array.from({ length: colCount(tb) }, (_, c) => ({ r: p.r, c }))),
       // 拖过行高的行（选着整几行时其中有一行拖过）：恢复自动
       ...(() => {
-        const rows = this.rowsWith(p.r);
-        return rows.some((r3) => rowHeightOf(tb, r3) !== null) ? [{ title: t2("autoRowHeight"), icon: "move-vertical", run: () => this.applyKeepRange(setRowHeight(this.table, rows, null)) }] : [];
+        const rows3 = this.rowsWith(p.r);
+        return rows3.some((r3) => rowHeightOf(tb, r3) !== null) ? [{ title: t2("autoRowHeight"), icon: "move-vertical", run: () => this.applyKeepRange(setRowHeight(this.table, rows3, null)) }] : [];
       })(),
       { separator: true },
       // 选中了好几行时和插入一样按选区来
@@ -24223,14 +24972,14 @@ var TableEditor = class _TableEditor {
   deleteItems(p) {
     const tb = this.table;
     const r3 = this.isMulti() && this.rangeRect() || { r1: p.r, c1: p.c, r2: p.r, c2: p.c };
-    const rows = r3.r2 - r3.r1 + 1;
+    const rows3 = r3.r2 - r3.r1 + 1;
     const cols = this.rangeVisCols(r3).length;
     return [
       {
-        title: rows > 1 ? t2("deleteRows").replace("{n}", String(rows)) : r3.r1 < firstMovable(tb) ? t2("deleteHeadRow") : t2("deleteRow"),
+        title: rows3 > 1 ? t2("deleteRows").replace("{n}", String(rows3)) : r3.r1 < firstMovable(tb) ? t2("deleteHeadRow") : t2("deleteRow"),
         icon: "trash-2",
         danger: true,
-        disabled: rows === 1 ? deleteRow(tb, r3.r1) === tb : r3.r1 < firstMovable(tb) || rowCount(tb) - rows < 2 || deleteRow(tb, r3.r2) === tb,
+        disabled: rows3 === 1 ? deleteRow(tb, r3.r1) === tb : r3.r1 < firstMovable(tb) || rowCount(tb) - rows3 < 2 || deleteRow(tb, r3.r2) === tb,
         run: () => this.runCommand("delete-row")
       },
       {
@@ -24544,8 +25293,8 @@ var TableEditor = class _TableEditor {
         grip.setPointerCapture(ev.pointerId);
       } catch {
       }
-      const rows = Array.from(list.querySelectorAll(".ggt-opt-row"));
-      const mids = rows.map((r3) => {
+      const rows3 = Array.from(list.querySelectorAll(".ggt-opt-row"));
+      const mids = rows3.map((r3) => {
         const b = r3.getBoundingClientRect();
         return b.top + b.height / 2;
       });
@@ -24558,8 +25307,8 @@ var TableEditor = class _TableEditor {
         const y = mids[from] + dy;
         to = from;
         while (to > 0 && y < mids[to - 1]) to--;
-        while (to < rows.length - 1 && y > mids[to + 1]) to++;
-        rows.forEach((r3, k) => {
+        while (to < rows3.length - 1 && y > mids[to + 1]) to++;
+        rows3.forEach((r3, k) => {
           const off = k === from ? dy : k >= to && k < from ? h : k <= to && k > from ? -h : 0;
           if (off) r3.style.setProperty("transform", `translateY(${off}px)`);
           else r3.style.removeProperty("transform");
@@ -24569,7 +25318,7 @@ var TableEditor = class _TableEditor {
         grip.removeEventListener("pointermove", move);
         grip.removeEventListener("pointerup", up);
         grip.removeEventListener("pointercancel", up);
-        for (const r3 of rows) r3.style.removeProperty("transform");
+        for (const r3 of rows3) r3.style.removeProperty("transform");
         row.classList.remove("is-dragging");
         if (to !== from) change(moveOption(this.table, c, from, to));
       };
@@ -25375,10 +26124,10 @@ function tableFromClipboard(data, doc, keepImages = false) {
   return plain2(fromTSV(text));
 }
 function htmlTableGrid(table, images) {
-  const rows = Array.from(table.querySelectorAll("tr")).filter((tr) => tr.closest("table") === table);
+  const rows3 = Array.from(table.querySelectorAll("tr")).filter((tr) => tr.closest("table") === table);
   const grid = [];
   const merges2 = [];
-  rows.forEach((tr, r3) => {
+  rows3.forEach((tr, r3) => {
     var _a;
     const line = grid[r3] ?? (grid[r3] = []);
     let c = 0;
@@ -25387,7 +26136,7 @@ function htmlTableGrid(table, images) {
       const num2 = (name) => Math.floor(Number(cell.getAttribute(name) ?? 1));
       const cs = Math.min(Math.max(1, num2("colspan") || 1), 100);
       const rsRaw = num2("rowspan");
-      const rs = Math.min(rsRaw === 0 ? rows.length - r3 : Math.max(1, rsRaw || 1), rows.length - r3);
+      const rs = Math.min(rsRaw === 0 ? rows3.length - r3 : Math.max(1, rsRaw || 1), rows3.length - r3);
       const text = htmlCellText(cell, images);
       for (let dr = 0; dr < rs; dr++) for (let dc = 0; dc < cs; dc++) (grid[_a = r3 + dr] ?? (grid[_a] = []))[c + dc] = dr || dc ? "" : text;
       if (cs > 1 || rs > 1) merges2.push({ r1: r3, c1: c, r2: r3 + rs - 1, c2: c + cs - 1 });
@@ -25463,16 +26212,16 @@ function extractCards(doc) {
     if (id) seen.add(id);
     out.push({ kind, node, id, order: order++ });
   };
-  const walk2 = (n, inScope, inside) => {
+  const walk2 = (n, inScope, inside2) => {
     const scope = inScope || !!n.review;
     const answer2 = isAnswer(n.text);
     const option = !!n.parent && !!taskState(n.text);
-    if (scope && !inside) {
+    if (scope && !inside2) {
       if (isQuestion(n)) add("choice", n);
       if (answer2 && n.parent) add("answer", n);
       if (!answer2 && !option && hasCloze(n.text)) add("cloze", n);
     }
-    const deeper = inside || answer2 || option;
+    const deeper = inside2 || answer2 || option;
     for (const c of n.children) walk2(c, scope, deeper);
     if (n.summary?.topic) walk2(n.summary.topic, scope, deeper);
   };
@@ -25916,7 +26665,19 @@ var MindMapCanvas = class _MindMapCanvas {
     this.alignedEls = /* @__PURE__ */ new Set();
     /** 表格结构里撑满格子的节点（is-cell）：量自然尺寸前要先撤掉 */
     this.cellEls = /* @__PURE__ */ new Set();
-    /** 有节点框、但这次没排进去的节点（表格里的概要主题），藏着 */
+    /** 框图里的节点是大框的标题还是卡片（重建时算好：两种样式不同，量出来的大小也不同） */
+    this.panelRole = /* @__PURE__ */ new Map();
+    /** 展开的备注和标题连成一张卡片的节点（重建时算好，标题的样式和框图的卡片一样；见 joinedNotes） */
+    this.noteCards = /* @__PURE__ */ new Set();
+    /** 框图的大框，按节点记 */
+    this.panelRects = /* @__PURE__ */ new Map();
+    this.panelSigs = /* @__PURE__ */ new WeakMap();
+    /** 上次画大框时的排版结果 */
+    this.panelsDrawn = null;
+    this.panelFrames = null;
+    /** 框图卡片的备注撑到和卡片一样宽（is-panel-note）；量大小要用撑开之前的，记在这里 */
+    this.noteNatural = /* @__PURE__ */ new Map();
+    /** 有节点框、但这次没排进去的节点（表格、框图里的概要主题），藏着 */
     this.unplacedEls = /* @__PURE__ */ new Set();
     /** 节点内容的签名，用来判断能否原样复用元素 */
     this.elSigs = /* @__PURE__ */ new WeakMap();
@@ -26163,6 +26924,9 @@ var MindMapCanvas = class _MindMapCanvas {
     this.buildOne = null;
     /** 现在建了 DOM 的世界矩形 */
     this.covered = null;
+    this.windowCount = 0;
+    /** 范围里还有屏幕外的节点没建完，下一帧接着建 */
+    this.windowPartial = false;
     this.sizeStore = new SizeStore();
     /** 排版用的尺寸里对齐之前的那份（判断新量到的尺寸有没有变） */
     this.baseSizes = /* @__PURE__ */ new Map();
@@ -26176,6 +26940,9 @@ var MindMapCanvas = class _MindMapCanvas {
     this.presentRings = [];
     /** 浮窗、编辑框之类开着时要留住的节点（关掉时删掉） */
     this.keepDom = /* @__PURE__ */ new Set();
+    /** 先照用以前量的大小、还没在页面上核对过的节点 */
+    this.unchecked = /* @__PURE__ */ new Set();
+    this.trimTimer = null;
     this.flightTrim = false;
     // ---- 空闲时补量、存到本机 ----
     this.idleHandle = null;
@@ -26195,9 +26962,13 @@ var MindMapCanvas = class _MindMapCanvas {
     /** 单击选中的那条线：高亮、出现拖弯曲的手柄，Delete 删掉 */
     this.activeRel = null;
     this.editingRel = null;
-    /** 正在连线：从这个节点出发；空的是还没选起点 */
+    /** 正在连线：从这个节点或外框出发；空的是还没选起点 */
     this.relFrom = null;
     this.relDraft = null;
+    /** 上次存的时候连着关联线的外框（它们的标识） */
+    this.boxAnchors = /* @__PURE__ */ new Set();
+    /** 连线时点中外框标题的时刻 */
+    this.relPicked = 0;
     // ---------- 多个自由主题的外框（frame） ----------
     /** 外框的 rect（frame id →），拖着成员时就地改它 */
     this.frameRects = /* @__PURE__ */ new Map();
@@ -26290,6 +27061,9 @@ var MindMapCanvas = class _MindMapCanvas {
     this.boxLayer = createSvg("g");
     this.boxLayer.setAttribute("class", "mm-boxes");
     this.svg.append(this.boxLayer);
+    this.panelLayer = createSvg("g");
+    this.panelLayer.setAttribute("class", "mm-panels");
+    this.svg.append(this.panelLayer);
     this.summaryLayer = createSvg("g");
     this.summaryLayer.setAttribute("class", "mm-summaries");
     this.svg.append(this.summaryLayer);
@@ -26376,7 +27150,9 @@ var MindMapCanvas = class _MindMapCanvas {
         this.updateKeyboardEditing();
       });
       this.ro.observe(this.el);
-      this.noteRo = new ResizeObserver(() => this.scheduleReflow());
+      this.noteRo = new ResizeObserver((list) => {
+        if (list.some((e) => !this.noteFits(e))) this.scheduleReflow();
+      });
     }
     const fonts = this.el.ownerDocument.fonts;
     if (fonts) {
@@ -26406,11 +27182,14 @@ var MindMapCanvas = class _MindMapCanvas {
     const paths = [...this.selected].map(pathOf);
     const primaryPath = this.primary ? pathOf(this.primary) : null;
     const focusPath = this.focusRoot ? pathOf(this.focusRoot) : null;
-    const relPath = this.relFrom ? pathOf(this.relFrom) : null;
+    const relFrom = this.relFrom;
+    const relPath = relFrom ? pathOf(relFrom.node) : null;
     this.doc = doc;
+    this.boxAnchors = this.boxAnchorIds();
     if (relPath !== null) {
-      const from = findByPath(doc.root, relPath);
-      if (from) this.relFrom = from;
+      const node = findByPath(doc.root, relPath);
+      const from = node && { kind: relFrom.kind, node };
+      if (from && endHolder(from)) this.relFrom = from;
       else this.cancelRel();
     }
     this.resolveNoteCards();
@@ -26701,14 +27480,16 @@ var MindMapCanvas = class _MindMapCanvas {
     const placed = this.layout?.placed;
     const p0 = placed?.get(node.id);
     if (!placed || !p0) return null;
-    let x1 = p0.x;
-    let y1 = p0.y;
-    let x2 = p0.x + p0.w;
-    let y2 = p0.y + p0.h;
+    const b0 = outerBox(p0);
+    let x1 = b0.x;
+    let y1 = b0.y;
+    let x2 = b0.x + b0.w;
+    let y2 = b0.y + b0.h;
     const visit = (n) => {
       for (const c of [...visibleChildren(n), ...visibleTopics(n)]) {
-        const p = placed.get(c.id);
-        if (p) {
+        const q = placed.get(c.id);
+        if (q) {
+          const p = outerBox(q);
           x1 = Math.min(x1, p.x);
           y1 = Math.min(y1, p.y);
           x2 = Math.max(x2, p.x + p.w);
@@ -26910,6 +27691,7 @@ var MindMapCanvas = class _MindMapCanvas {
     this.toolbarPos = pos;
     this.el.dataset.toolbar = pos;
     if (this.toolbar) this.toolbar.dataset.pos = pos;
+    this.updateSideInset();
     this.scheduleMinimap();
     this.updateToolbarHideIcons();
     for (const el of this.toolbarTips) this.applyTip(el);
@@ -27045,6 +27827,20 @@ var MindMapCanvas = class _MindMapCanvas {
     const doc = this.el.ownerDocument;
     if (!doc.activeElement || doc.activeElement === doc.body) this.focus();
   }
+  /**
+   * 点了以后自己会被换掉、藏起来的按钮（折叠按钮、备注卡片的收起按钮、收起 / 展开工具栏）。浏览器在按下时把焦点给按钮，它从页面上消失后，
+   * 焦点就掉到 body 上：撤销、方向键都没反应，要再点一下画布。
+   * 所以按下时不给按钮焦点，点下去先把焦点给画布（正在编辑的文字随失焦提交），再做事。
+   * 编辑中点一下也就能折叠：以前按下时就失焦提交、重画，松手时按钮已经换了一个，click 落空
+   */
+  onVanishingButton(b, run) {
+    b.addEventListener("mousedown", (ev) => ev.preventDefault());
+    b.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      this.focus();
+      run();
+    });
+  }
   /** 编辑完把焦点收回画布；用户已经去了外面就不收，不然会抢走别处的输入 */
   refocus() {
     if (!this.leaving && !this.away) this.focus();
@@ -27081,6 +27877,7 @@ var MindMapCanvas = class _MindMapCanvas {
     if (this.present) this.endPresent();
     if (this.minimapFrame) this.el.win.cancelAnimationFrame(this.minimapFrame);
     if (this.windowFrame !== null) this.el.win.cancelAnimationFrame(this.windowFrame);
+    if (this.trimTimer !== null) window.clearTimeout(this.trimTimer);
     this.cancelIdleMeasure();
     if (this.mapReview) this.endMapReview();
     if (this.zen) this.setZen(false);
@@ -27290,6 +28087,8 @@ var MindMapCanvas = class _MindMapCanvas {
       if (b !== void 0) walkMap(t3, (n) => branchOf.set(n.id, b));
     }
     const base = this.focusRoot ?? doc.root;
+    this.panelRole = panelRoles(base, this.baseStructure());
+    this.noteCards = this.joinedNotes(base);
     const prev = this.els;
     const next = /* @__PURE__ */ new Map();
     let reuseFrom = prev;
@@ -27305,6 +28104,8 @@ var MindMapCanvas = class _MindMapCanvas {
     const describe = (node) => {
       const rel = node.depth - base.depth;
       const branch = theme.branchColors ? branchOf.get(node.id) : void 0;
+      const role = this.roleOf(node);
+      const underline = !role && isUnderlineAt(theme, rel);
       const nt = node.table ? noteTable(node.note) : null;
       const tableSig = nt ? `T${this.opts.editable && !this.recite ? "e" : ""}` : "";
       const num2 = numberLabel(node);
@@ -27318,17 +28119,18 @@ var MindMapCanvas = class _MindMapCanvas {
         node.color ?? "",
         node.width ?? "",
         node.textScale ?? "",
-        isUnderlineAt(theme, rel) ? "u" : "",
+        underline ? "u" : "",
+        role ?? "",
         rel,
         branch ?? "",
         this.selected.has(node) ? "s" : "",
         this.search?.matches.has(node) ? this.search.list[this.search.index] === node ? "M" : "m" : ""
       ].join("");
-      const sizeKey = [contentSig, node.color ?? "", node.width ?? "", node.textScale ?? "", isUnderlineAt(theme, rel) ? "u" : "", Math.min(rel, 3), this.recite ? "r" : ""].join("");
-      return { rel, branch, nt, num: num2, prog, progText, progBelow, contentSig, sig, sizeKey };
+      const sizeKey = [contentSig, node.color ?? "", node.width ?? "", node.textScale ?? "", underline ? "u" : role ?? "", Math.min(rel, 3), this.recite ? "r" : ""].join("");
+      return { rel, branch, role, underline, nt, num: num2, prog, progText, progBelow, contentSig, sig, sizeKey };
     };
     const build5 = (node, d) => {
-      const { branch, nt, num: num2, prog, progText, progBelow, contentSig, sig } = d;
+      const { branch, role, underline, nt, num: num2, prog, progText, progBelow, contentSig, sig } = d;
       const rel = d.rel;
       const live = () => this.nodeById.get(node.id) ?? node;
       const reused = reuseFrom.get(node.id);
@@ -27347,6 +28149,7 @@ var MindMapCanvas = class _MindMapCanvas {
         el.removeAttribute("style");
         el.removeAttribute("data-color");
         el.removeAttribute("data-branch");
+        el.removeAttribute("data-panel");
         this.lastPos.delete(el);
       }
       this.elSigs.set(el, sig);
@@ -27355,17 +28158,19 @@ var MindMapCanvas = class _MindMapCanvas {
       el.dataset.id = node.id;
       el.dataset.depth = String(Math.min(rel, 3));
       if (branch !== void 0) el.dataset.branch = String(branch);
-      const color = node.color === NO_FILL && isUnderlineAt(theme, rel) ? void 0 : node.color;
+      if (role) el.dataset.panel = role;
+      const color = node.color === NO_FILL && underline ? void 0 : node.color;
       if (color) {
         if (COLOR_NAMES.includes(color) || color === NO_FILL) {
           el.dataset.color = color;
         } else {
           el.style.setProperty("--mm-node-bg", color);
-          el.style.setProperty("--mm-node-fg", contrastText(color));
+          el.style.setProperty("--mm-node-fg", role === "card" ? readableOn(color) : contrastText(color));
           el.classList.add("has-custom-color");
         }
         el.classList.add("has-color");
       }
+      if (role === "card") this.setCardColor(el, node);
       const level = color ? null : nodeDecor.levelColor?.(node.depth) ?? null;
       if (level) {
         const target = nodeDecor.levelTarget?.() ?? "bg";
@@ -27384,7 +28189,7 @@ var MindMapCanvas = class _MindMapCanvas {
       }
       if (node.textScale) el.style.setProperty("--mm-text-scale", String(node.textScale));
       if (node.hidden) el.classList.add("is-hidden-node");
-      if (isUnderlineAt(theme, rel) && !color) {
+      if (underline && !color) {
         el.classList.add("is-underline");
       }
       if (this.selected.has(node)) el.classList.add("is-selected");
@@ -27512,10 +28317,7 @@ var MindMapCanvas = class _MindMapCanvas {
         else toggle.append(icon("minus"));
         this.tip(toggle, node.folded ? t("canvas.expandChildren", { count: node.children.length }) : t("canvas.collapseBranch"));
         toggle.addEventListener("pointerdown", (ev) => ev.stopPropagation());
-        toggle.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          this.toggleFold(live());
-        });
+        this.onVanishingButton(toggle, () => this.toggleFold(live()));
         el.append(toggle);
       }
       if (!reused) this.nodesEl.append(el);
@@ -27748,6 +28550,7 @@ var MindMapCanvas = class _MindMapCanvas {
     if (!tiers) return;
     const byDepth = /* @__PURE__ */ new Map();
     walkMap(base, (n) => {
+      if (this.panelRole.has(n)) return;
       const el = this.els.get(n.id);
       if (el ? el.classList.contains("has-width") || el.classList.contains("has-image") : !this.virtual || !this.nodeById.has(n.id) || !!n.width || /!\[/.test(n.text)) return;
       const rel = n.depth - base.depth;
@@ -27794,7 +28597,10 @@ var MindMapCanvas = class _MindMapCanvas {
       this.alignedEls.clear();
       for (const el of this.cellEls) el.classList.remove("is-cell");
       this.cellEls.clear();
+      for (const el of this.noteNatural.keys()) el.classList.remove("is-panel-note");
+      this.noteNatural.clear();
       this.naturalSizes.clear();
+      this.unchecked.clear();
       for (const [id, el] of this.els) this.naturalSizes.set(id, { w: el.offsetWidth, h: el.offsetHeight });
     }
     if (this.virtual) {
@@ -27808,7 +28614,7 @@ var MindMapCanvas = class _MindMapCanvas {
     this.applySizes(base);
     const raw = { ...DEFAULT_LAYOUT, ...theme.layout, structure: this.baseStructure() };
     const sp = (v) => Math.round(v * spacingScale);
-    const layoutOpts = { ...raw, gapRoot: sp(raw.gapRoot), gapLevel: sp(raw.gapLevel), gapSibling: sp(raw.gapSibling), gapMain: sp(raw.gapMain), floatAt: (n) => this.liveFloatAt(n) };
+    const layoutOpts = { ...raw, gapRoot: sp(raw.gapRoot), gapLevel: sp(raw.gapLevel), gapSibling: sp(raw.gapSibling), gapMain: sp(raw.gapMain), floatAt: (n) => this.liveFloatAt(n), ...this.noteCards.size ? { noteCard: (n) => this.noteCards.has(n) } : {} };
     this.layoutGaps = layoutOpts;
     this.syncSummaryLabels(base);
     this.syncCrossLabels(base);
@@ -27828,7 +28634,9 @@ var MindMapCanvas = class _MindMapCanvas {
       },
       (n) => {
         const el = this.noteEls.get(n.id);
-        return el ? { w: el.offsetWidth, h: el.offsetHeight } : null;
+        if (!el) return null;
+        const size = this.noteNatural.get(el) ?? { w: el.offsetWidth, h: el.offsetHeight };
+        return this.roleOf(n) || this.noteCards.has(n) ? { w: size.w + 1, h: size.h } : size;
       }
     ];
     this.layout = layoutMap(base, ...this.layoutArgs);
@@ -27843,38 +28651,46 @@ var MindMapCanvas = class _MindMapCanvas {
     const theme = resolveTheme(this.opts.theme);
     const base = this.focusRoot ?? this.doc.root;
     this.resetLive();
+    const noted = this.panelRole.size ? new Set(this.layout.notes.map((c) => c.node.id)) : null;
     for (const p of this.layout.placed.values()) {
       const el = this.els.get(p.node.id);
       if (!el) continue;
       const last = this.lastPos.get(el);
+      if (last?.placed === p) continue;
       if (!last || last.x !== p.x || last.y !== p.y) {
         el.style.left = `${p.x}px`;
         el.style.top = `${p.y}px`;
-        this.lastPos.set(el, { x: p.x, y: p.y });
       }
+      this.lastPos.set(el, { x: p.x, y: p.y, placed: p });
       if (el.dataset.side !== p.side) el.dataset.side = p.side;
       const toggle = p.toggle ?? (p.side === "left" || p.side === "down" || p.side === "up" ? p.side : "right");
       if (el.dataset.toggle !== toggle) el.dataset.toggle = toggle;
-      if (p.cell) {
+      if (p.cell || p.card !== void 0 || p.panel && !p.panel.frame) {
         const cw = `${round2(p.w)}px`;
         const ch = `${round2(p.h)}px`;
         if (el.style.getPropertyValue("--mm-cell-w") !== cw) el.style.setProperty("--mm-cell-w", cw);
         if (el.style.getPropertyValue("--mm-cell-h") !== ch) el.style.setProperty("--mm-cell-h", ch);
+        if (!p.cell) el.classList.toggle("has-panel-note", p.card !== void 0 || !!noted?.has(p.node.id));
+        el.classList.toggle("is-note-card", p.card !== void 0);
         if (!this.cellEls.has(el)) {
           el.classList.add("is-cell");
           this.cellEls.add(el);
         }
-        continue;
+        if (p.card === void 0) continue;
+        const nh = `${round2(p.card)}px`;
+        if (el.style.getPropertyValue("--mm-card-note-h") !== nh) el.style.setProperty("--mm-card-note-h", nh);
+      } else {
+        if (this.cellEls.delete(el)) el.classList.remove("is-cell");
+        el.classList.remove("is-note-card");
       }
-      if (this.cellEls.delete(el)) el.classList.remove("is-cell");
-      const space = toggleSpace(p, toggle, this.layout, foldedGap(p.node, p.node === base, toggle, this.layoutGaps));
+      const space = p.panel ? null : toggleSpace(p, toggle, this.layout, foldedGap(p.node, p.node === base, toggle, this.layoutGaps));
       const spaceCss = space === null ? "" : `${space}px`;
       if (el.style.getPropertyValue("--mm-toggle-space") !== spaceCss) {
         if (spaceCss) el.style.setProperty("--mm-toggle-space", spaceCss);
         else el.style.removeProperty("--mm-toggle-space");
       }
     }
-    const anyCell = this.cellEls.size > 0;
+    const anyCell = this.cellEls.size > 0 || this.panelRole.size > 0;
     for (const [id, el] of this.els) {
       const off = anyCell && !this.layout.placed.has(id);
       if (off !== this.unplacedEls.has(el)) {
@@ -27886,14 +28702,15 @@ var MindMapCanvas = class _MindMapCanvas {
     const spines = allSpines(this.layout);
     let edgeIndex = 0;
     const cover = this.virtual ? this.covered : null;
-    const anchorBottom = (p) => !p.cell && isUnderlineAt(theme, p.node.depth - base.depth) && (!p.node.color || p.node.color === NO_FILL);
+    const anchorBottom = (p) => !p.cell && !p.panel && p.card === void 0 && isUnderlineAt(theme, p.node.depth - base.depth) && (!p.node.color || p.node.color === NO_FILL);
     for (const child of this.layout.placed.values()) {
       const parentNode = child.node.parent;
       if (!parentNode) continue;
       if (this.layout.floating?.has(child.node) || isSummaryTopic(child.node)) continue;
       const parent = this.layout.placed.get(parentNode.id);
       if (!parent) continue;
-      if (cover && !edgeInRect(parent, child, cover)) continue;
+      if (child.panel && child.panel.root === parent.panel?.root) continue;
+      if (cover && !edgeInRect(parent, outerBox(child), cover)) continue;
       if (child.cell && child.cell === parent.cell) continue;
       let seg;
       for (const sp of spines) if (seg = sp.segs.get(child.node.id)) break;
@@ -27968,6 +28785,7 @@ var MindMapCanvas = class _MindMapCanvas {
     for (let i = edgeIndex; i < this.edgePaths.length; i++) {
       if (!this.edgePaths[i].style.display) this.edgePaths[i].setCssStyles({ display: "none" });
     }
+    this.drawPanels();
     this.drawBoxes();
     this.drawSummaries();
     this.drawCrosses();
@@ -28052,6 +28870,7 @@ var MindMapCanvas = class _MindMapCanvas {
     this.cellEls.delete(el);
     this.unplacedEls.delete(el);
     this.naturalSizes.delete(id);
+    this.unchecked.delete(id);
     this.els.delete(id);
     el.remove();
   }
@@ -28104,6 +28923,10 @@ var MindMapCanvas = class _MindMapCanvas {
     this.sizes = new Map(m);
     this.alignWidths(base);
   }
+  /** tierMetrics 里，和备注连成卡片的节点另记一份（内边距、字重和同一层的普通节点不同）：键加 4 */
+  tierKind(node) {
+    return this.noteCards.has(node) ? 4 : 0;
+  }
   /** 从页面上每一层找一个普通的节点，读出字体、行高、内边距、最大宽度（估尺寸用） */
   calibrateTiers(base) {
     const sig = `${this.opts.theme}|${document.body.className}|${spacingScale}`;
@@ -28111,11 +28934,11 @@ var MindMapCanvas = class _MindMapCanvas {
       this.tierMetrics.clear();
       this.tierSig = sig;
     }
-    if (this.tierMetrics.size >= 4) return;
+    if (this.tierMetrics.size >= (this.noteCards.size ? 8 : 4)) return;
     for (const [id, el] of this.els) {
       const node = this.nodeById.get(id);
       if (!node) continue;
-      const tier = Math.min(node.depth - base.depth, 3);
+      const tier = Math.min(node.depth - base.depth, 3) + this.tierKind(node);
       if (this.tierMetrics.has(tier)) continue;
       if (node.textScale || el.matches(".has-width, .has-image, .has-table, .has-num, .has-frame, .has-progress-below") || el.querySelector(".mm-progress, .mm-math, .mm-toggle.is-folded")) continue;
       const label = el.querySelector(".mm-label");
@@ -28140,7 +28963,7 @@ var MindMapCanvas = class _MindMapCanvas {
   /** 估一个没建 DOM、也没量过的节点的尺寸（建出来以后会量真实的） */
   estimateNode(node, base) {
     const tier = Math.min(node.depth - base.depth, 3);
-    const m = this.tierMetrics.get(tier) ?? this.tierMetrics.get(Math.min(tier + 1, 3)) ?? this.tierMetrics.get(Math.max(tier - 1, 0)) ?? [...this.tierMetrics.values()][0];
+    const m = this.tierMetrics.get(tier + this.tierKind(node)) ?? this.tierMetrics.get(tier) ?? this.tierMetrics.get(Math.min(tier + 1, 3)) ?? this.tierMetrics.get(Math.max(tier - 1, 0)) ?? [...this.tierMetrics.values()][0];
     if (!m) return { w: 160, h: 36 };
     const scale = node.textScale ?? 1;
     const metrics = { ...m, lineH: m.lineH * scale, px: m.px * scale, maxW: node.width ?? m.maxW };
@@ -28166,20 +28989,28 @@ var MindMapCanvas = class _MindMapCanvas {
   /**
    * 按现在的视口补建 / 拆掉节点 DOM。新建的量出真实尺寸，和排版用的不一样就以屏幕上一个节点为锚重新排。
    * 返回布局有没有变（调用方据此重画连线）。view：按这个视口建（镜头飞之前按整段路程建），默认现在的；
-   * keep：范围外已经建了的先不拆（镜头飞之前，起点的还要看到）
+   * keep：范围外已经建了的先不拆（镜头飞之前，起点的还要看到）；
+   * trust：以前量过大小的先照用、记进 unchecked，停下来再核对（平移中每补一批就强制布局一次，帧就掉了）；
+   * 这时屏幕上的当场全建，屏幕外提前备着的一次只建一批，剩下的下一帧接着建（windowPartial）
    */
-  syncWindow(view, keep = false) {
+  syncWindow(view, keep = false, trust = false) {
     if (!this.virtual || !this.layout || !this.doc) return false;
     let relaid = false;
     for (let pass = 0; pass < 3; pass++) {
-      const { ids, covered } = selectWindow(this.placedRects(), view ?? this.viewNow(), this.pinnedIds());
+      const { ids, covered, refresh } = selectWindow(this.placedRects(), view ?? this.viewNow(), this.pinnedIds());
       this.covered = covered;
+      this.coverRefresh = refresh;
+      this.windowCount = ids.size;
       if (!keep) {
         for (const [id, el] of [...this.els]) if (!ids.has(id)) this.dropNodeEl(id, el);
       }
       const made = [];
-      for (const id of ids) {
-        if (this.els.has(id)) continue;
+      let missing = [...ids].filter((id) => !this.els.has(id));
+      this.windowPartial = trust && missing.length > BUILD_BATCH;
+      if (this.windowPartial) {
+        missing = buildOrder(missing, this.layout.placed, view ?? this.viewNow(), BUILD_BATCH);
+      }
+      for (const id of missing) {
         const node = this.nodeById.get(id);
         const el = node ? this.buildOne?.(node) : null;
         if (el) made.push([id, el]);
@@ -28189,9 +29020,11 @@ var MindMapCanvas = class _MindMapCanvas {
       this.decorateNew(made.map(([id]) => id));
       let changed = false;
       for (const [id, el] of made) {
-        const s = { w: el.offsetWidth, h: el.offsetHeight };
+        const known = trust ? this.knownSize(id, el) : null;
+        const s = known ?? { w: el.offsetWidth, h: el.offsetHeight };
         this.naturalSizes.set(id, s);
-        this.recordSize(id, el, s);
+        if (known) this.unchecked.add(id);
+        else this.recordSize(id, el, s);
         const used = this.baseSizes.get(id);
         if (!used || Math.abs(used.w - s.w) > 0.5 || Math.abs(used.h - s.h) > 0.5) changed = true;
       }
@@ -28215,6 +29048,44 @@ var MindMapCanvas = class _MindMapCanvas {
       relaid = true;
     }
     return relaid;
+  }
+  /** 以前量过的大小；没量过，或者里面有图片、视频、表格（大小会自己变）就返回 null */
+  knownSize(id, el) {
+    const key = this.sizeKeys.get(id);
+    const got = key ? this.sizeStore.get(key) : void 0;
+    if (!got?.real || el.querySelector("img, video, iframe, table, .mm-node-table")) return null;
+    return { w: got.w, h: got.h };
+  }
+  /** 核对一批先照用了大小的节点；有对不上的就整个重新量、重新排 */
+  checkTrusted() {
+    const ids = [...this.unchecked].slice(0, TRIM_BATCH);
+    const list = [];
+    for (const id of ids) {
+      this.unchecked.delete(id);
+      const el = this.els.get(id);
+      if (el) list.push([id, el, this.alignedEls.has(el) ? el.style.width : null]);
+    }
+    for (const [, el, width2] of list) {
+      if (width2 !== null) el.setCssStyles({ width: "" });
+      if (this.cellEls.has(el)) el.classList.remove("is-cell");
+    }
+    let wrong = false;
+    for (const [id, el] of list) {
+      const used = this.naturalSizes.get(id);
+      if (used && el.offsetWidth && (Math.abs(used.w - el.offsetWidth) > 1 || Math.abs(used.h - el.offsetHeight) > 1)) wrong = true;
+    }
+    for (const [, el, width2] of list) {
+      if (width2 !== null) el.setCssStyles({ width: width2 });
+      if (this.cellEls.has(el)) el.classList.add("is-cell");
+    }
+    if (!wrong) return;
+    this.unchecked.clear();
+    this.sizeStore.dropStored();
+    const anchor = pickAnchor(this.layout.placed, this.els.keys(), this.primary?.id ?? null, this.viewNow());
+    const a0 = anchor ? this.layout.placed.get(anchor) : void 0;
+    this.reflow();
+    const a1 = anchor ? this.layout.placed.get(anchor) : void 0;
+    if (a0 && a1 && (a0.x !== a1.x || a0.y !== a1.y)) this.shiftView((a0.x - a1.x) * this.k, (a0.y - a1.y) * this.k);
   }
   /** 尺寸变了重新排版：屏幕上的一个节点（选中的，或者离中心最近的）位置不动 */
   relayoutAnchored() {
@@ -28248,11 +29119,44 @@ var MindMapCanvas = class _MindMapCanvas {
   }
   refreshWindow(force) {
     if (!this.virtual || !this.layout || !this.doc) return;
-    if (!force && !needsRefresh(this.covered, this.viewNow())) return;
+    if (!force && !this.windowPartial && !needsRefresh(this.covered, this.viewNow(), this.coverRefresh)) return;
     if (this.drag?.live) return;
     if (!force && (this.present?.anim || this.panAnim !== null)) return;
-    this.syncWindow();
+    const keep = !force && (this.windowCount >= DENSE_NODES || this.els.size - this.windowCount >= DENSE_NODES);
+    const had = this.els.size;
+    this.syncWindow(void 0, keep, keep);
+    if (keep && this.els.size > Math.max(this.windowCount, MAX_DOM_NODES) + KEEP_EXTRA) this.dropExtra(Math.max(TRIM_BATCH, this.els.size - had));
     this.drawLayout();
+    if (this.els.size === had) this.windowPartial = false;
+    if (this.windowPartial) this.scheduleWindowCheck();
+    if (keep) this.scheduleTrim();
+  }
+  /** 拆掉最多 max 个范围外的节点，返回还剩多少 */
+  dropExtra(max) {
+    const want = this.wantedIds();
+    const extra = [...this.els].filter(([id]) => !want.has(id));
+    for (const [id, el] of extra.slice(0, max)) this.dropNodeEl(id, el);
+    return Math.max(0, extra.length - max);
+  }
+  /** 平移停下来以后，把先留着没拆的节点一小批一小批拆掉（一次拆上千个会顿一下） */
+  scheduleTrim(delay = 300) {
+    if (this.trimTimer !== null) window.clearTimeout(this.trimTimer);
+    this.trimTimer = window.setTimeout(() => {
+      this.trimTimer = null;
+      if (!this.virtual || !this.layout || !this.doc) return;
+      if (this.pan || this.drag || this.marquee || this.present?.anim || this.panAnim !== null) {
+        this.scheduleTrim();
+        return;
+      }
+      const had = this.els.size;
+      if (this.syncWindow(void 0, true) || this.els.size !== had) this.drawLayout();
+      const left = this.dropExtra(TRIM_BATCH);
+      if (!left) this.drawLayout();
+      else return this.scheduleTrim(30);
+      if (!this.unchecked.size) return;
+      if (!this.editing) this.checkTrusted();
+      if (this.unchecked.size) this.scheduleTrim(this.editing ? 400 : 30);
+    }, delay);
   }
   /** 镜头要从现在飞到 to：先按能框住起点和终点的视口把节点一次建好。返回布局有没有变（变了终点要重算） */
   prepareFlight(to) {
@@ -28363,17 +29267,18 @@ var MindMapCanvas = class _MindMapCanvas {
   drawRels() {
     const layout = this.layout;
     const anchors = /* @__PURE__ */ new Map();
-    walkMap(this.doc.root, (n) => {
-      if (n.anchor && !anchors.has(n.anchor)) anchors.set(n.anchor, n);
-    });
+    const sources = [];
+    eachRelEnd(this.doc.root, (h, end) => {
+      if (h.anchor && !anchors.has(h.anchor)) anchors.set(h.anchor, end);
+      if (h.rels) sources.push([h, end]);
+    }, false);
     const seen = /* @__PURE__ */ new Set();
-    walkMap(this.doc.root, (src) => {
-      src.rels?.forEach((rel, i) => {
+    for (const [src, from] of sources) {
+      src.rels.forEach((rel, i) => {
         const dst = anchors.get(rel.to);
-        const a = this.livePlaced(layout, src);
-        const b = dst && this.livePlaced(layout, dst);
-        if (!a || !b || dst === src) return;
-        const key = `${src.id}:${i}`;
+        const geo = dst && endHolder(dst) !== src ? this.relGeo(layout, from, dst, rel) : null;
+        if (!geo) return;
+        const key = `${from.kind === "node" ? "" : `${from.kind}:`}${from.kind === "frame" ? from.node.frame.id : from.node.id}:${i}`;
         seen.add(key);
         let r3 = this.relEls.get(key);
         if (!r3) {
@@ -28383,7 +29288,6 @@ var MindMapCanvas = class _MindMapCanvas {
         this.relOf.set(r3.hit, { src, rel });
         this.relOf.set(r3.label, { src, rel });
         const shape = this.relShapeOf(rel);
-        const geo = relGeometry(a, b, rel.c, relCubic(rel), shape, this.relArrowOf(rel));
         if (r3.line.getAttribute("d") !== geo.d) {
           r3.line.setAttribute("d", geo.d);
           r3.hit.setAttribute("d", geo.d);
@@ -28416,7 +29320,7 @@ var MindMapCanvas = class _MindMapCanvas {
           el.style.top = `${round2(h.y)}px`;
         });
       });
-    });
+    }
     for (const [key, r3] of this.relEls) {
       if (seen.has(key)) continue;
       r3.g.remove();
@@ -28578,10 +29482,54 @@ var MindMapCanvas = class _MindMapCanvas {
     label.addEventListener("pointercancel", up);
   }
   relGeoOf(src, rel) {
+    const a = this.relEndOf(src);
     const dst = this.relTarget(rel);
-    const a = this.layout?.placed.get(src.id);
-    const b = dst && this.layout?.placed.get(dst.id);
-    return a && b ? relGeometry(a, b, rel.c, relCubic(rel), this.relShapeOf(rel), this.relArrowOf(rel)) : null;
+    const b = dst && this.relEndOf(dst);
+    return a && b && this.layout ? this.relGeo(this.layout, a, b, rel) : null;
+  }
+  relGeo(layout, a, b, rel) {
+    const r3 = this.relRects(layout, a, b);
+    return r3 && relGeometry(r3.a, r3.b, rel.c, relCubic(rel), this.relShapeOf(rel), this.relArrowOf(rel), r3.ends);
+  }
+  /** 挂线的对象（节点、外框、自由主题外框）在图里是哪一个；已经不在图里返回 null */
+  relEndOf(h) {
+    if ("children" in h) return { kind: "node", node: h };
+    let found2 = null;
+    if (this.doc) eachRelEnd(this.doc.root, (x, end) => {
+      if (!found2 && x === h) found2 = end;
+    });
+    return found2;
+  }
+  /** 外框菜单、标题这些地方拿到的是起始节点：对应的是哪种外框 */
+  boxEnd(start) {
+    return { kind: this.frameIdOf(start) ? "frame" : "box", node: start };
+  }
+  /**
+   * 关联线一头现在画在哪（拖着的要加上平移）。思维导图里一个外框可能被左右拆成两块；
+   * 外框没画出来、起始节点看得见时（中心主题自己的外框、自由主题身上的 box、表格和框图里），线落在起始节点上
+   */
+  relEndRects(layout, e) {
+    if (e.kind !== "node") {
+      const id = e.node.frame?.id;
+      const list = layout.boxes.filter((b) => e.kind === "frame" ? b.frame === id : !b.frame && b.start === e.node);
+      if (list.length) return list.map((b) => ({ r: this.liveBox(layout, b), box: true }));
+    }
+    const p = this.livePlaced(layout, e.node);
+    return p ? [{ r: p.card === void 0 ? p : { x: p.x, y: p.y, w: p.w, h: p.h + p.card }, box: false }] : [];
+  }
+  /** 关联线两头的矩形；外框拆成两块时取离得最近的一对。有一头看不见返回 null */
+  relRects(layout, a, b) {
+    const as = this.relEndRects(layout, a);
+    const bs = this.relEndRects(layout, b);
+    let best = null;
+    let bestD = Infinity;
+    for (const x of as) for (const y of bs) {
+      const d = Math.hypot(Math.max(0, x.r.x - (y.r.x + y.r.w), y.r.x - (x.r.x + x.r.w)), Math.max(0, x.r.y - (y.r.y + y.r.h), y.r.y - (x.r.y + x.r.h)));
+      if (d >= bestD) continue;
+      bestD = d;
+      best = { a: x.r, b: y.r, ends: { a: x.box, b: y.box } };
+    }
+    return best;
   }
   /** 这条关联线画成什么形状：单独设过的用它，否则按设置里的默认线形 */
   relShapeOf(rel) {
@@ -28616,17 +29564,16 @@ var MindMapCanvas = class _MindMapCanvas {
   }
   /**
    * 拖控制点手柄（#28）：手柄跟着鼠标走。还是一个控制点（或默认弯法）的线，先换成画出同一条线的两个控制点再拖；
-   * 控制点记成相对各自节点中心的偏移。没怎么动就当单击
+   * 控制点记成相对各自节点中心（外框是朝着对方那条边，见 relOrigins）的偏移。没怎么动就当单击
    */
   dragRelHandle(src, rel, which, el, down) {
     const dst = this.relTarget(rel);
-    const a = this.layout?.placed.get(src.id);
-    const b = dst && this.layout?.placed.get(dst.id);
+    const a = this.relEndOf(src);
+    const b = dst && this.relEndOf(dst);
+    const rects = a && b && this.layout ? this.relRects(this.layout, a, b) : null;
     const geo = this.relGeoOf(src, rel);
-    if (!a || !b || !geo || !this.opts.editable) return;
-    const center = (n) => ({ x: n.x + n.w / 2, y: n.y + n.h / 2 });
-    const ca = center(a);
-    const cb = center(b);
+    if (!rects || !geo || !this.opts.editable) return;
+    const [ca, cb] = relOrigins(rects.a, rects.b, rects.ends);
     const start = { x: down.clientX, y: down.clientY };
     const h = which === 0 ? geo.h1 : geo.h2;
     const before = JSON.stringify([rel.c, rel.c1, rel.c2]);
@@ -28661,16 +29608,16 @@ var MindMapCanvas = class _MindMapCanvas {
   }
   relSource(rel) {
     let found2 = null;
-    if (this.doc) walkMap(this.doc.root, (n) => {
-      if (!found2 && n.rels?.includes(rel)) found2 = n;
-    });
+    if (this.doc) eachRelEnd(this.doc.root, (h) => {
+      if (!found2 && h.rels?.includes(rel)) found2 = h;
+    }, false);
     return found2;
   }
   relTarget(rel) {
     let found2 = null;
-    if (this.doc) walkMap(this.doc.root, (n) => {
-      if (!found2 && n.anchor === rel.to) found2 = n;
-    });
+    if (this.doc) eachRelEnd(this.doc.root, (h) => {
+      if (!found2 && h.anchor === rel.to) found2 = h;
+    }, false);
     return found2;
   }
   cancelRelPress() {
@@ -28733,8 +29680,8 @@ var MindMapCanvas = class _MindMapCanvas {
   relMenuEntries(src, rel) {
     const dst = this.relTarget(rel);
     return [
-      { title: t("menu.relGoSource"), icon: "locate", run: () => this.jumpToNode(src) },
-      { title: t("menu.relGoTarget"), icon: "locate-fixed", disabled: !dst, why: t("why.relTargetGone"), run: () => dst && this.jumpToNode(dst) },
+      { title: t("menu.relGoSource"), icon: "locate", run: () => this.jumpToEnd(src) },
+      { title: t("menu.relGoTarget"), icon: "locate-fixed", disabled: !dst, why: t("why.relTargetGone"), run: () => dst && this.jumpToEnd(dst) },
       { separator: true },
       { title: t("menu.editRelLabel"), icon: "pencil", run: () => this.editRelLabel(rel) },
       { title: t("menu.reverseRel"), icon: "arrow-left-right", run: () => this.reverseRel(src, rel) },
@@ -28776,6 +29723,15 @@ var MindMapCanvas = class _MindMapCanvas {
     this.activateRel(null);
     this.select(node);
     this.centerOn(node, true);
+  }
+  /** 跳到关联线的一头：节点是选中它；外框是选中外框、把框移到画布中间 */
+  jumpToEnd(h) {
+    const e = this.relEndOf(h);
+    if (!e) return;
+    const b = e.kind === "node" ? void 0 : this.layout?.boxes.find((x) => e.kind === "frame" ? x.frame === e.node.frame?.id : !x.frame && x.start === e.node);
+    if (!b) return this.jumpToNode(e.node);
+    this.activateGroup(b.start, "box");
+    this.centerOn(b.start, true, false, h);
   }
   /** 原地改线上的文字；Enter、Esc 完成，清空就是没有文字（线还在） */
   editRelLabel(rel) {
@@ -28821,7 +29777,7 @@ var MindMapCanvas = class _MindMapCanvas {
   reverseRel(src, rel) {
     const dst = this.relTarget(rel);
     if (!this.opts.editable || !dst || !src.rels) return;
-    src.anchor ?? (src.anchor = this.newRelId());
+    this.relAnchor(src);
     src.rels = src.rels.filter((r3) => r3 !== rel);
     if (!src.rels.length) src.rels = void 0;
     const back = { to: src.anchor, label: rel.label, c: rel.c, c1: rel.c2, c2: rel.c1, shape: rel.shape, arrow: rel.arrow, stroke: rel.stroke, color: rel.color };
@@ -28854,81 +29810,117 @@ var MindMapCanvas = class _MindMapCanvas {
     this.render();
     this.notify();
   }
-  /** 一个还没用过的标识（r1、r2……），id= 和 rel= 里出现过的都避开，包括隐藏的节点 */
-  newRelId() {
+  /** 图里用过的标识：id= 和 rel=、summary-to= 里出现过的，包括隐藏的节点和外框上的 */
+  usedRelIds() {
     const used = /* @__PURE__ */ new Set();
-    if (this.doc) walkAll(this.doc.root, (n) => {
-      if (n.anchor) used.add(n.anchor);
-      for (const r3 of n.rels ?? []) used.add(r3.to);
-      if (n.xsummary) used.add(n.xsummary.to);
+    if (this.doc) eachRelEnd(this.doc.root, (h, end) => {
+      if (h.anchor) used.add(h.anchor);
+      for (const r3 of h.rels ?? []) used.add(r3.to);
+      if (end.kind === "node" && end.node.xsummary) used.add(end.node.xsummary.to);
     });
+    return used;
+  }
+  /** 一个还没用过的标识（r1、r2……；外框是 _box1，自由主题外框是 _frame1） */
+  newRelId(prefix = "r", used = this.usedRelIds()) {
     let i = 1;
-    while (used.has(`r${i}`)) i++;
-    return `r${i}`;
+    while (used.has(`${prefix}${i}`)) i++;
+    return `${prefix}${i}`;
+  }
+  /** 关联线这一头的标识，没有就起一个 */
+  relAnchor(h) {
+    if (h.anchor) return h.anchor;
+    const kind = this.relEndOf(h)?.kind;
+    return h.anchor = this.newRelId(kind === "box" ? "_box" : kind === "frame" ? "_frame" : "r");
   }
   /**
-   * 删掉节点或线以后收拾：指向已经不存在的节点的线去掉，没有线指过来的 id= 也去掉。
-   * 隐藏的节点也算（它们的 id 和线还在笔记里）
+   * 删掉节点或线以后收拾：指向已经不存在的节点、外框的线去掉，没有线指过来的 id= 也去掉。
+   * 隐藏的节点也算（它们的 id 和线还在笔记里）。有线出发的外框标识留着，写回时靠它分清线是谁的
    */
   pruneRels() {
     if (!this.doc) return;
     const anchors = /* @__PURE__ */ new Set();
+    const nodes = /* @__PURE__ */ new Set();
     const targets = /* @__PURE__ */ new Set();
-    walkAll(this.doc.root, (n) => {
-      if (n.anchor) anchors.add(n.anchor);
+    eachRelEnd(this.doc.root, (h, end) => {
+      if (!h.anchor) return;
+      anchors.add(h.anchor);
+      if (end.kind === "node") nodes.add(h.anchor);
     });
-    walkAll(this.doc.root, (n) => {
-      if (n.xsummary && !anchors.has(n.xsummary.to)) n.xsummary = void 0;
-      if (n.xsummary) targets.add(n.xsummary.to);
-      if (!n.rels) return;
-      n.rels = n.rels.filter((r3) => anchors.has(r3.to));
-      if (!n.rels.length) n.rels = void 0;
-      for (const r3 of n.rels ?? []) targets.add(r3.to);
+    eachRelEnd(this.doc.root, (h, end) => {
+      if (end.kind === "node") {
+        const n = end.node;
+        if (n.xsummary && !nodes.has(n.xsummary.to)) n.xsummary = void 0;
+        if (n.xsummary) targets.add(n.xsummary.to);
+      }
+      if (!h.rels) return;
+      h.rels = h.rels.filter((r3) => anchors.has(r3.to));
+      if (!h.rels.length) h.rels = void 0;
+      for (const r3 of h.rels ?? []) targets.add(r3.to);
     });
-    walkAll(this.doc.root, (n) => {
-      if (n.anchor && !targets.has(n.anchor)) n.anchor = void 0;
+    eachRelEnd(this.doc.root, (h, end) => {
+      if (h.anchor && !targets.has(h.anchor) && (end.kind === "node" || !h.rels)) h.anchor = void 0;
     });
+  }
+  boxAnchorIds() {
+    const out = /* @__PURE__ */ new Set();
+    if (this.doc) eachRelEnd(this.doc.root, (h, end) => {
+      if (end.kind !== "node" && h.anchor) out.add(h.anchor);
+    });
+    return out;
+  }
+  /** 连着线的外框没了（去掉外框、成员都删了、自由主题都挂回树里……）：线和另一头没用的标识一起收拾掉 */
+  pruneLostBoxes() {
+    const now = this.boxAnchorIds();
+    const lost = [...this.boxAnchors].some((id) => !now.has(id));
+    if (lost) this.pruneRels();
+    this.boxAnchors = lost ? this.boxAnchorIds() : now;
   }
   /** 粘贴进来的节点：id= 和图里已有的撞了就换一个，粘贴的这批内部的线跟着换 */
   remapPastedAnchors(nodes) {
     if (!this.doc) return;
-    const used = /* @__PURE__ */ new Set();
-    walkAll(this.doc.root, (n) => {
-      if (n.anchor) used.add(n.anchor);
-      for (const r3 of n.rels ?? []) used.add(r3.to);
-      if (n.xsummary) used.add(n.xsummary.to);
-    });
+    for (const n of nodes) n.frame = void 0;
+    const used = this.usedRelIds();
+    const each = (fn) => {
+      for (const root of nodes) eachRelEnd(root, fn);
+    };
     const map = /* @__PURE__ */ new Map();
     const inBatch = /* @__PURE__ */ new Set();
-    for (const root of nodes) walkAll(root, (n) => {
-      if (n.anchor) inBatch.add(n.anchor);
+    const targets = /* @__PURE__ */ new Set();
+    each((h) => {
+      if (h.anchor) inBatch.add(h.anchor);
+      for (const r3 of h.rels ?? []) targets.add(r3.to);
     });
-    for (const root of nodes) walkAll(root, (n) => {
-      if (n.xsummary && !inBatch.has(n.xsummary.to)) n.xsummary = void 0;
+    each((h, end) => {
+      if (end.kind === "node" && end.node.xsummary && !inBatch.has(end.node.xsummary.to)) end.node.xsummary = void 0;
+      if (end.kind !== "node" && h.anchor && !h.rels && !targets.has(h.anchor)) h.anchor = void 0;
     });
-    for (const root of nodes) walkAll(root, (n) => {
-      if (!n.anchor || !used.has(n.anchor)) return;
-      let i = 1;
-      while (used.has(`r${i}`)) i++;
-      const id = `r${i}`;
+    each((h, end) => {
+      if (!h.anchor || !used.has(h.anchor)) return;
+      const id = this.newRelId(end.kind === "box" ? "_box" : end.kind === "frame" ? "_frame" : "r", used);
       used.add(id);
-      map.set(n.anchor, id);
-      n.anchor = id;
+      map.set(h.anchor, id);
+      h.anchor = id;
     });
-    for (const root of nodes) walkAll(root, (n) => {
-      for (const r3 of n.rels ?? []) r3.to = map.get(r3.to) ?? r3.to;
-      if (n.xsummary) n.xsummary.to = map.get(n.xsummary.to) ?? n.xsummary.to;
+    each((h, end) => {
+      if (h.rels) {
+        for (const r3 of h.rels) r3.to = map.get(r3.to) ?? r3.to;
+        h.rels = h.rels.filter((r3) => !(BOX_ANCHOR_RE.test(r3.to) || FRAME_ANCHOR_RE.test(r3.to)) || inBatch.has(r3.to) || used.has(r3.to));
+        if (!h.rels.length) h.rels = void 0;
+      }
+      const x = end.kind === "node" ? end.node.xsummary : void 0;
+      if (x) x.to = map.get(x.to) ?? x.to;
     });
   }
   /**
-   * 开始连线：先点起点（给了 node 就直接从它开始），再点终点；中间点一下空白处，线就从那儿弯过去（爱发电反馈），
+   * 开始连线：先点起点（给了就直接从它开始），再点终点；两头可以是节点，也可以是外框（点它的边或标题）；中间点一下空白处，线就从那儿弯过去（爱发电反馈），
    * 再点一次空白处换个地方弯。按 Esc、点提示条上的 ×、按右键取消
    */
-  startRel(node = null) {
-    if (!this.opts.editable || !this.layout || node && !this.layout.placed.get(node.id)) return;
-    if (this.isFileRoot(node)) return this.fileRootNotice();
+  startRel(start = null) {
+    const first = start && ("kind" in start && "node" in start ? start : { kind: "node", node: start });
+    if (!this.opts.editable || !this.layout || first && !this.relEndRects(this.layout, first).length) return;
+    if (first?.kind === "node" && this.isFileRoot(first.node)) return this.fileRootNotice();
     this.cancelRel();
-    this.relFrom = node;
+    this.relFrom = first;
     let mid = null;
     const path = createSvg("path");
     path.setAttribute("class", "mm-rel-draft");
@@ -28953,18 +29945,36 @@ var MindMapCanvas = class _MindMapCanvas {
       const r3 = this.el.getBoundingClientRect();
       return { x: (ev.clientX - r3.left - this.tx) / this.k, y: (ev.clientY - r3.top - this.ty) / this.k };
     };
-    const nodeAt = (ev) => {
-      const nodeEl = ev.target.closest?.(".gg-mm-node");
-      return nodeEl && this.el.contains(nodeEl) ? this.nodeFromEl(nodeEl) : null;
+    const endAt = (ev) => {
+      const target = ev.target;
+      const nodeEl = target.closest?.(".gg-mm-node");
+      if (nodeEl && this.el.contains(nodeEl)) {
+        const node = this.nodeFromEl(nodeEl);
+        return node && { kind: "node", node };
+      }
+      const titleEl = target.closest?.(".mm-box-title");
+      const titled = titleEl && this.boxTitleStart.get(titleEl);
+      return titled ? this.boxEnd(titled) : this.boxEdgeAt(toCanvas(ev), (ev.pointerType === "touch" ? 18 : 8) / this.k);
     };
+    const same = (a, b) => !!a && !!b && endHolder(a) === endHolder(b);
     const draw = (p, over) => {
-      const a = this.relFrom && this.layout?.placed.get(this.relFrom.id);
-      if (!a) return;
-      const b = over && over !== this.relFrom && this.layout?.placed.get(over.id) || { x: p.x, y: p.y, w: 0, h: 0 };
-      const geo = relGeometry(a, b, mid ? relOffset(a, b, mid) : void 0, void 0, mid ? "curve" : this.opts.relShape?.() ?? "curve");
+      const layout = this.layout;
+      const from = this.relFrom;
+      if (!layout || !from) return;
+      const at = { x: p.x, y: p.y, w: 0, h: 0 };
+      const snap = over && !same(over, from) && !this.relInside(from, over) ? this.relRects(layout, from, over) : null;
+      const near = (q) => Math.hypot(Math.max(0, q.x - p.x, p.x - q.x - q.w), Math.max(0, q.y - p.y, p.y - q.y - q.h));
+      const own = this.relEndRects(layout, from).sort((m, n) => near(m.r) - near(n.r))[0];
+      const r3 = snap ?? (own && { a: own.r, b: at, ends: { a: own.box, b: false } });
+      if (!r3) return;
+      const geo = relGeometry(r3.a, r3.b, mid ? relOffset(r3.a, r3.b, mid, r3.ends) : void 0, void 0, mid ? "curve" : this.opts.relShape?.() ?? "curve", "end", r3.ends);
       path.setAttribute("d", geo.d);
     };
-    const onMove = (ev) => draw(toCanvas(ev), nodeAt(ev));
+    const onMove = (ev) => {
+      const over = endAt(ev);
+      this.markRelTarget(over && !same(over, this.relFrom) && !(this.relFrom && this.relInside(this.relFrom, over)) ? over : null);
+      draw(toCanvas(ev), over);
+    };
     const onDown = (ev) => {
       const target = ev.target;
       if (ev.button === 1 || target.closest?.(".gg-mm-toolbar, .mm-minimap, .mm-rel-hint")) return;
@@ -28976,18 +29986,21 @@ var MindMapCanvas = class _MindMapCanvas {
         this.cancelRel();
         return;
       }
-      const hit = nodeAt(ev);
+      const hit = endAt(ev);
       const from = this.relFrom;
-      if (this.isFileRoot(hit)) return this.fileRootNotice();
+      if (hit?.kind === "node" && this.isFileRoot(hit.node)) return this.fileRootNotice();
+      if (hit && hit.kind !== "node") this.relPicked = performance.now();
       if (!from) {
-        if (!hit || !this.layout?.placed.get(hit.id)) return;
+        if (!hit || !this.layout || !this.relEndRects(this.layout, hit).length) return;
         this.relFrom = hit;
+        this.markRelTarget(null);
         sync();
       } else if (hit) {
-        if (hit === from) return;
+        if (same(hit, from)) return;
+        if (this.relInside(from, hit)) return this.opts.host?.notice?.(t("why.relInside"));
         const at = mid;
         this.cancelRel();
-        this.addRel(from, hit, at ?? void 0);
+        this.addRel(endHolder(from), endHolder(hit), at ?? void 0);
       } else {
         mid = toCanvas(ev);
         dot.setAttribute("cx", String(round2(mid.x)));
@@ -29018,8 +30031,42 @@ var MindMapCanvas = class _MindMapCanvas {
     };
     this.el.focus({ preventScroll: true });
   }
+  /** 离 p（画布坐标）不超过 tol 的外框边，几个都够得着取最近的 */
+  boxEdgeAt(p, tol) {
+    let best = null;
+    let bestD = tol;
+    for (const b of this.layout?.boxes ?? []) {
+      const dx = Math.max(b.x - p.x, p.x - b.x - b.w);
+      const dy = Math.max(b.y - p.y, p.y - b.y - b.h);
+      const d = dx > 0 || dy > 0 ? Math.hypot(Math.max(0, dx), Math.max(0, dy)) : -Math.max(dx, dy);
+      if (d > bestD || best && d === bestD) continue;
+      bestD = d;
+      best = { kind: b.frame ? "frame" : "box", node: b.start };
+    }
+    return best;
+  }
+  /** 一头是外框、另一头在这个外框里面：不给连（线只能画在框里，没有意义） */
+  relInside(a, b) {
+    const holds = (box, e) => {
+      if (box.kind === "node") return false;
+      const sibs = box.node.parent?.children ?? [box.node];
+      const i = sibs.indexOf(box.node);
+      const members = box.kind === "frame" ? this.frameShown(box.node.frame?.id ?? "") : sibs.slice(i, i + Math.max(1, box.node.box?.span ?? 1));
+      return members.some((m) => m === e.node && endHolder(box) !== endHolder(e) || isAncestor(m, e.node));
+    };
+    return holds(a, b) || holds(b, a);
+  }
+  /** 连线时鼠标指着的外框：边亮起来，和节点的悬停一样 */
+  markRelTarget(e) {
+    const box = e && e.kind !== "node" ? e : null;
+    const start = box && this.layout?.boxes.find((b) => box.kind === "frame" ? b.frame === box.node.frame?.id : !b.frame && b.start === box.node)?.start.id;
+    for (const rect of this.boxRects)
+      rect.classList.toggle("is-rel-target", !!start && rect.style.display !== "none" && rect.dataset.start === start && rect.classList.contains("is-frame") === (box.kind === "frame"));
+    this.el.classList.toggle("is-rel-over", !!start);
+  }
   cancelRel() {
     this.relFrom = null;
+    this.markRelTarget(null);
     if (!this.relDraft) return;
     this.relDraft.off();
     this.relDraft.path.remove();
@@ -29031,13 +30078,15 @@ var MindMapCanvas = class _MindMapCanvas {
   /** mid：连线时点过的位置（画布坐标），线的弧顶正好经过它；默认画直线、折线时，点过位置的这条画成曲线 */
   addRel(from, to, mid) {
     if (!this.opts.editable || from === to) return;
-    if (this.isFileRoot(from) || this.isFileRoot(to)) return this.fileRootNotice();
-    to.anchor ?? (to.anchor = this.newRelId());
-    const rel = { to: to.anchor, label: "" };
-    const a = this.layout?.placed.get(from.id);
-    const b = this.layout?.placed.get(to.id);
-    if (mid && a && b) {
-      const c = relOffset(a, b, mid);
+    const a = this.relEndOf(from);
+    const b = this.relEndOf(to);
+    if (!a || !b) return;
+    if (a.kind === "node" && this.isFileRoot(a.node) || b.kind === "node" && this.isFileRoot(b.node)) return this.fileRootNotice();
+    const rel = { to: this.relAnchor(to), label: "" };
+    if (a.kind !== "node") this.relAnchor(from);
+    const r3 = this.layout && this.relRects(this.layout, a, b);
+    if (mid && r3) {
+      const c = relOffset(r3.a, r3.b, mid, r3.ends);
       rel.c = { x: Math.round(c.x), y: Math.round(c.y) };
       if (this.relShapeOf(rel) !== "curve") rel.shape = "curve";
     }
@@ -29046,6 +30095,80 @@ var MindMapCanvas = class _MindMapCanvas {
     this.activeRel = rel;
     this.render();
     this.notify();
+  }
+  /** 框图的大框。排版结果里父节点在前，照着画就是外层在下。大图只画碰到已建范围的：标题不在屏幕里、框还看得见时也有 */
+  drawPanels() {
+    const cover = this.virtual ? this.covered : null;
+    const show = [];
+    if (this.panelFrames?.layout !== this.layout) {
+      const list = [];
+      for (const p of this.layout.placed.values()) {
+        const f = panelFrame(p);
+        if (f) list.push([p, f]);
+      }
+      this.panelFrames = { layout: this.layout, list };
+    }
+    for (const it of this.panelFrames.list) if (!cover || edgeInRect(it[1], it[1], cover)) show.push(it);
+    const ids = new Set(show.map(([p]) => p.node.id));
+    for (const [id, rect] of this.panelRects) {
+      if (ids.has(id)) continue;
+      rect.remove();
+      this.panelRects.delete(id);
+    }
+    const reorder = this.panelsDrawn !== this.layout;
+    this.panelsDrawn = this.layout;
+    const plain2 = !this.presentOn && !this.drag?.ghost;
+    let after = null;
+    for (let i = show.length - 1; i >= 0; i--) {
+      const [p, f] = show[i];
+      let rect = this.panelRects.get(p.node.id);
+      const fresh = !rect;
+      if (!rect) {
+        rect = createSvg("rect");
+        rect.setAttribute("class", "mm-panel");
+        rect.setAttribute("rx", "10");
+        rect.dataset.node = p.node.id;
+        this.partOwner.set(rect, p.node.id);
+        this.panelRects.set(p.node.id, rect);
+      }
+      if (fresh || reorder && rect.nextElementSibling !== after) this.panelLayer.insertBefore(rect, after);
+      after = rect;
+      const color = this.panelColor(p.node);
+      const was = this.panelSigs.get(rect);
+      const same = was?.f === f && was.color === color;
+      if (same && plain2 && was.plain) continue;
+      this.panelSigs.set(rect, { f, color, plain: plain2 });
+      if (!same) {
+        const attrs2 = { x: String(round2(f.x)), y: String(round2(f.y)), width: String(round2(f.w)), height: String(round2(f.h)) };
+        for (const [k, v] of Object.entries(attrs2)) if (rect.getAttribute(k) !== v) rect.setAttribute(k, v);
+        if (rect.style.getPropertyValue("--mm-panel-color") !== color) rect.style.setProperty("--mm-panel-color", color);
+        rect.classList.toggle("has-tint", !!color);
+      }
+      rect.classList.toggle("is-present-on", !this.presentOn || this.presentOn(p.node.id));
+      rect.classList.toggle("is-dragging", !!this.drag?.ghost && this.drag.subtree.has(p.node));
+    }
+  }
+  /** 大框边线的颜色：自己设的 → 层级着色 → 分支色；都没有就是中性的浅灰（空串） */
+  panelColor(node) {
+    if (node.color && node.color !== NO_FILL) return COLOR_NAMES.includes(node.color) ? `var(--mm-c-${node.color})` : node.color;
+    const level = nodeDecor.levelTarget?.() === "text" ? null : nodeDecor.levelColor?.(node.depth) ?? null;
+    if (level) return level;
+    const branch = this.branchById.get(node.id);
+    return branch === void 0 ? "" : `var(--mm-branch-${branch})`;
+  }
+  /** 框图卡片标题条的颜色：自己设的原样用，层级色、分支色调淡；都没有就是主题的主色调淡。own 传 false 时不看自己设的 */
+  cardColor(node, own = true) {
+    if (own && node.color) return node.color === NO_FILL ? "transparent" : this.panelColor(node);
+    const level = nodeDecor.levelTarget?.() === "text" ? null : nodeDecor.levelColor?.(node.depth) ?? null;
+    if (level) return `color-mix(in srgb, ${level} 30%, var(--mm-card-base))`;
+    const branch = this.branchById.get(node.id);
+    return branch === void 0 ? "var(--mm-card-tint)" : `color-mix(in srgb, var(--mm-branch-${branch}) 45%, var(--mm-card-base))`;
+  }
+  /** 卡片和它下面的备注用同一个颜色（备注只用来画边线） */
+  setCardColor(el, node) {
+    const color = this.cardColor(node);
+    if (el.style.getPropertyValue("--mm-card-bg") !== color) el.style.setProperty("--mm-card-bg", color);
+    el.classList.toggle("is-card-nofill", node.color === NO_FILL);
   }
   /** 外框的 rect 和标题；layout.boxes 是由内向外，倒过来画让里层压在外层上面 */
   drawBoxes() {
@@ -29102,6 +30225,7 @@ var MindMapCanvas = class _MindMapCanvas {
     el.addEventListener("pointerdown", (ev) => ev.stopPropagation());
     el.addEventListener("click", (ev) => {
       ev.stopPropagation();
+      if (performance.now() - this.relPicked < 500) return;
       const start = this.boxTitleStart.get(el);
       if (start && this.editingBox !== start) this.selectBoxMembers(start);
     });
@@ -29168,22 +30292,29 @@ var MindMapCanvas = class _MindMapCanvas {
     if (f && this.doc) removeFrame(this.doc.root, f);
     else start.box = void 0;
   }
+  /** 外框现在画在哪：拖着的分支里的跟着平移，自由主题外框按成员的新位置伸缩 */
+  liveBox(layout, b) {
+    const live = this.drag?.live;
+    if (!live) return b;
+    const dx = live.d.x - live.drawn.x;
+    const dy = live.d.y - live.drawn.y;
+    if (!b.frame) return this.drag.subtree.has(b.start) ? { ...b, x: b.x + dx, y: b.y + dy } : b;
+    const list = b.members.map((m) => {
+      const r3 = layout.floatBounds.get(m.id);
+      return live.start.has(m) ? { ...r3, x: r3.x + dx, y: r3.y + dy } : r3;
+    });
+    return frameBounds(list, !!b.start.frame?.title);
+  }
   /** 拖着自由主题时：外框按成员现在的位置重画（成员的平移 = 拖动的位移减去已经画进排版的那部分） */
   moveFrames() {
     const layout = this.layout;
     const live = this.drag?.live;
     if (!layout?.floatBounds || !live) return;
-    const dx = live.d.x - live.drawn.x;
-    const dy = live.d.y - live.drawn.y;
     for (const b of layout.boxes) {
       if (!b.frame) continue;
       const rect = this.frameRects.get(b.frame);
       if (!rect) continue;
-      const list = b.members.map((m) => {
-        const r3 = layout.floatBounds.get(m.id);
-        return live.start.has(m) ? { ...r3, x: r3.x + dx, y: r3.y + dy } : r3;
-      });
-      const f = frameBounds(list, !!b.start.frame?.title);
+      const f = this.liveBox(layout, b);
       rect.setAttribute("x", String(round2(f.x)));
       rect.setAttribute("y", String(round2(f.y)));
       rect.setAttribute("width", String(round2(f.w)));
@@ -29225,6 +30356,7 @@ var MindMapCanvas = class _MindMapCanvas {
     return [
       { title: this.boxTitleOf(start) ? t("menu.editBoxTitle") : t("menu.addBoxTitle"), icon: "type", run: () => this.editBoxTitle(start) },
       ...frameEntries,
+      { title: t("menu.addRel"), icon: "spline", run: () => this.startRel(this.boxEnd(start)) },
       { title: t("menu.removeBox"), icon: "square-dashed", run: () => this.removeBox(start) }
     ];
   }
@@ -29236,7 +30368,7 @@ var MindMapCanvas = class _MindMapCanvas {
   /** 这几个自由主题加进 start 所在的外框（原来在别的外框里的挪过来） */
   joinFrame(floats, start) {
     if (!this.opts.editable || !start.frame) return;
-    for (const f of floats) f.frame = { ...start.frame };
+    for (const f of floats) f.frame = start.frame;
     this.render();
     this.notify();
   }
@@ -29408,8 +30540,9 @@ var MindMapCanvas = class _MindMapCanvas {
     const branchBounds = (node) => {
       let b = null;
       walkMap(node, (m) => {
-        const p = this.layout?.placed.get(m.id);
-        if (!p) return;
+        const q = this.layout?.placed.get(m.id);
+        if (!q) return;
+        const p = outerBox(q);
         if (!b) b = { x: p.x, y: p.y, w: p.w, h: p.h };
         else {
           const x = Math.min(b.x, p.x);
@@ -29546,7 +30679,7 @@ var MindMapCanvas = class _MindMapCanvas {
     if (framing && this.doc) {
       const root = this.doc.root;
       const existing = floats.find((c) => c.frame)?.frame;
-      if (existing) for (const f of floats) f.frame = { ...existing };
+      if (existing) for (const f of floats) f.frame = existing;
       else addFrame(root, floats);
     }
     for (const n of this.selected) {
@@ -30209,7 +31342,7 @@ var MindMapCanvas = class _MindMapCanvas {
   /** 布局前把要显示的标注气泡建好（布局要量它的尺寸）；隐藏时只建临时浮出的那一条 */
   syncCallouts(base) {
     const need = /* @__PURE__ */ new Set();
-    const show = (n) => n.callout !== void 0 && (!this.calloutsHidden || this.peekCallout === n || this.editingCallout === n) && !this.inTable(n);
+    const show = (n) => n.callout !== void 0 && (!this.calloutsHidden || this.peekCallout === n || this.editingCallout === n) && !this.inTable(n) && !this.panelRole.has(n);
     const visit = (n) => {
       if (show(n)) {
         need.add(n.id);
@@ -30630,6 +31763,11 @@ var MindMapCanvas = class _MindMapCanvas {
   }
   drawSummaries() {
     const list = this.layout.summaries;
+    const shown = new Set(list.map((s) => s.start.id));
+    for (const [id, el] of this.summaryLabels) {
+      const display = shown.has(id) ? "" : "none";
+      if (el.style.display !== display) el.setCssStyles({ display });
+    }
     list.forEach((s, i) => {
       let path = this.summaryPaths[i];
       if (!path) {
@@ -31404,11 +32542,13 @@ var MindMapCanvas = class _MindMapCanvas {
       sep.className = "mm-tool-sep";
       bar.append(sep);
       const hide = btn("down", t("canvas.hideToolbar"), () => {
+        this.focus();
         if (!this.isToolbarAuto()) return this.setToolbarHidden(true, true);
         this.opts.onToolbarAutoHideChange?.(false);
         this.setToolbarHidden(false, true);
       });
       hide.dataset.tool = "hideToolbar";
+      hide.addEventListener("mousedown", (ev) => ev.preventDefault());
       bar.append(hide);
       const handle = createDiv();
       handle.className = "gg-mm-toolbar gg-mm-toolbar-handle";
@@ -31419,10 +32559,7 @@ var MindMapCanvas = class _MindMapCanvas {
       show.dataset.tool = "showToolbar";
       this.tip(show, t("canvas.showToolbar"), "toolbar");
       show.addEventListener("pointerdown", (ev) => ev.stopPropagation());
-      show.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        this.setToolbarHidden(false, true);
-      });
+      this.onVanishingButton(show, () => this.setToolbarHidden(false, true));
       handle.append(show);
       this.toolbarHandle = handle;
     }
@@ -31434,6 +32571,7 @@ var MindMapCanvas = class _MindMapCanvas {
       });
       const empty2 = !kids.some((k) => !k.classList.contains("mm-tool-sep") && !k.classList.contains("is-hidden"));
       if (bar.classList.contains("is-empty") !== empty2) bar.classList.toggle("is-empty", empty2);
+      this.updateSideInset();
     };
     tidy2();
     new MutationObserver(tidy2).observe(bar, { subtree: true, attributes: true, attributeFilter: ["class"] });
@@ -31442,6 +32580,7 @@ var MindMapCanvas = class _MindMapCanvas {
     this.updateToolbarHideIcons();
     this.updateZoomLabel();
     this.syncToolbarAuto();
+    this.updateSideInset();
   }
   /** 收起 / 展开按钮的箭头朝工具栏贴着的那条边：在底部时收起朝下、把手朝上 */
   updateToolbarHideIcons() {
@@ -31474,6 +32613,7 @@ var MindMapCanvas = class _MindMapCanvas {
     if (hidden === this.toolbarHidden) return;
     this.toolbarHidden = hidden;
     this.el.classList.toggle("is-toolbar-hidden", hidden && !this.isToolbarAuto());
+    if (!hidden) this.updateSideInset();
     this.closePopover();
     if (fromUser) this.opts.onToolbarHiddenChange?.(hidden);
   }
@@ -31534,8 +32674,8 @@ var MindMapCanvas = class _MindMapCanvas {
       return { x: r3.left - host.left, y: r3.top - host.top, w: r3.width, h: r3.height };
     };
     const p = { x: ev.clientX - host.left, y: ev.clientY - host.top };
-    const inside = inBarZone(p, box(this.toolbar), this.toolbarHandle && box(this.toolbarHandle), host.width, host.height, this.toolbarPos, this.barPeek);
-    if (inside) {
+    const inside2 = inBarZone(p, box(this.toolbar), this.toolbarHandle && box(this.toolbarHandle), host.width, host.height, this.toolbarPos, this.barPeek);
+    if (inside2) {
       if (this.barPeek) {
         this.clearBarTimer();
         this.barKept = false;
@@ -31594,7 +32734,7 @@ var MindMapCanvas = class _MindMapCanvas {
       ev.stopPropagation();
     });
     const own = panel.createDiv();
-    const common = panel.createDiv();
+    const common = panel.createDiv({ cls: "mm-tool-settings-common" });
     const place = () => this.placeAtAnchor(panel, anchor.isConnected ? anchor : this.toolbar);
     const fill = () => {
       own.replaceChildren();
@@ -31965,7 +33105,9 @@ var MindMapCanvas = class _MindMapCanvas {
     const pl = ownLayout(p);
     const ps = p === base ? this.baseStructure() : pl && !this.branchLayoutBlocked(p) ? branchStructure(pl, false).structure : void 0;
     if (ps && (isTimeline(ps) || isFishbone(ps))) return t("menu.branchLayoutMainTopic");
-    if (this.kidsStructure(p) === "table") return t("menu.branchLayoutInTable");
+    const inside2 = this.kidsStructure(p);
+    if (inside2 === "table") return t("menu.branchLayoutInTable");
+    if (inside2 === "panels") return t("menu.branchLayoutInPanels");
     return null;
   }
   branchLayoutMenu(node) {
@@ -32232,6 +33374,41 @@ var MindMapCanvas = class _MindMapCanvas {
       else this.el.style.removeProperty("--mm-bottom-inset");
       this.scheduleMinimap();
     }
+    this.updateSideInset();
+  }
+  /**
+   * 左右两侧的竖排工具栏：居中摆着会被右下角的状态栏（手机上是底部导航栏）压到时，底边抬到它上面，
+   * 高度不足先收紧间距和留白，不缩小按钮；仍放不下时在剩下的高度里滚动。空间够用就照旧居中。
+   * 变量写在工具栏自己身上，别挂画布上（改一次所有节点都要重算样式）
+   */
+  updateSideInset() {
+    const bar = this.toolbar;
+    if (!bar) return;
+    const wasCompact = bar.hasAttribute("data-compact");
+    const scrollTop = bar.scrollTop;
+    bar.removeAttribute("data-compact");
+    let v = "";
+    if (!this.opts.embedded && (this.toolbarPos === "left" || this.toolbarPos === "right")) {
+      const b = bar.getBoundingClientRect();
+      const cover = b.width > 0 ? this.bottomCover(b.left, b.right) : 0;
+      if (b.width > 0) {
+        const h = this.el.clientHeight;
+        const gap = cover > 0 ? Math.round(cover + 8) : 12;
+        const normal = bar.scrollHeight + bar.offsetHeight - bar.clientHeight;
+        if (normal > h - 12 - gap) bar.dataset.compact = "";
+        const natural = bar.scrollHeight + bar.offsetHeight - bar.clientHeight;
+        if (cover > 0 && h / 2 + natural / 2 > h - gap) v = `${gap}px`;
+      }
+    }
+    bar.scrollTop = scrollTop;
+    if (bar.style.getPropertyValue("--mm-side-inset") === v) {
+      if (wasCompact !== bar.hasAttribute("data-compact")) this.scheduleMinimap();
+      return;
+    }
+    bar.classList.toggle("is-above-status", !!v);
+    if (v) bar.style.setProperty("--mm-side-inset", v);
+    else bar.style.removeProperty("--mm-side-inset");
+    this.scheduleMinimap();
   }
   /**
    * 手机上软键盘弹着时，屏幕上看得见的最下沿（client 坐标）；没弹出（或不是手机）返回 null。
@@ -32581,6 +33758,8 @@ var MindMapCanvas = class _MindMapCanvas {
       el.classList.toggle("is-present-ring", look.rings.includes(id));
     }
     for (const path of this.edgePaths) path.classList.toggle("is-present-on", on(path.dataset.child));
+    for (const rect of this.panelRects.values()) rect.classList.toggle("is-present-on", on(rect.dataset.node));
+    this.panelSigs = /* @__PURE__ */ new WeakMap();
     for (const [id, el] of this.calloutEls) el.classList.toggle("is-present-on", on(id));
     for (const [id, el] of this.noteEls) el.classList.toggle("is-present-on", on(id));
     this.paintPresentBar(cur ?? null);
@@ -32632,8 +33811,9 @@ var MindMapCanvas = class _MindMapCanvas {
       if (frame2) {
         let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
         for (const id of frame2) {
-          const q = layout.placed.get(id);
-          if (!q) continue;
+          const at = layout.placed.get(id);
+          if (!at) continue;
+          const q = id === frame2[0] ? outerBox(at) : at;
           x1 = Math.min(x1, q.x);
           y1 = Math.min(y1, q.y);
           x2 = Math.max(x2, q.x + q.w);
@@ -32801,11 +33981,43 @@ var MindMapCanvas = class _MindMapCanvas {
         }
         return c;
       };
+      const cssColor = (value) => {
+        let c = colors.get(value);
+        if (c === void 0) {
+          const probe = this.el.createDiv();
+          probe.setCssStyles({ display: "none", color: value });
+          c = getComputedStyle(probe).color || muted;
+          probe.remove();
+          colors.set(value, c);
+        }
+        return c;
+      };
       for (const p of layout.placed.values()) {
         const a = toMini(b, s, p.x, p.y, mm.o);
         const root = !p.node.parent;
         ctx.globalAlpha = root ? 1 : 0.8;
         ctx.fillStyle = root ? muted : colorOf(this.branchById.get(p.node.id));
+        const f = panelFrame(p);
+        if (f) {
+          const c = toMini(b, s, f.x, f.y, mm.o);
+          const line = this.panelColor(p.node);
+          ctx.globalAlpha = line ? 0.7 : 0.35;
+          ctx.strokeStyle = line ? cssColor(line) : muted;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(c.x, c.y, f.w * s, f.h * s);
+          ctx.globalAlpha = 0.5;
+          ctx.fillStyle = muted;
+        } else if (p.panel || p.card !== void 0 && !this.isCenter(p.node)) {
+          if (p.node.color === NO_FILL) {
+            ctx.globalAlpha = 0.5;
+            ctx.strokeStyle = muted;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(a.x, a.y, Math.max(1.5, p.w * s), Math.max(1.5, p.h * s));
+            continue;
+          }
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = cssColor(this.cardColor(p.node));
+        }
         ctx.fillRect(a.x, a.y, Math.max(1.5, p.w * s), Math.max(1.5, p.h * s));
       }
       ctx.globalAlpha = 1;
@@ -33146,8 +34358,9 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     if (!el) return "";
     const probe = this.nodesEl.createDiv({ cls: "gg-mm-node" });
     probe.setCssStyles({ visibility: "hidden" });
-    for (const k of ["depth", "branch"]) if (el.dataset[k] !== void 0) probe.dataset[k] = el.dataset[k];
-    if (this.primary && isUnderlineAt(resolveTheme(this.opts.theme), Number(el.dataset.depth))) probe.classList.add("is-underline");
+    for (const k of ["depth", "branch", "panel"]) if (el.dataset[k] !== void 0) probe.dataset[k] = el.dataset[k];
+    if (this.primary && !this.roleOf(this.primary) && isUnderlineAt(resolveTheme(this.opts.theme), Number(el.dataset.depth))) probe.classList.add("is-underline");
+    if (this.primary && this.roleOf(this.primary) === "card") probe.style.setProperty("--mm-card-bg", this.cardColor(this.primary, false));
     const c = getComputedStyle(probe).backgroundColor;
     probe.remove();
     return c;
@@ -33157,7 +34370,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     const b = this.nodebar?.querySelector(".mm-swatch.is-theme");
     const el = this.primary && this.els.get(this.primary.id);
     if (!b || !el) return;
-    const key = [el.dataset.depth, el.dataset.branch, this.el.dataset.theme, this.el.dataset.custom, this.el.dataset.branchColors, this.el.doc.body.hasClass("theme-dark")].join("|");
+    const key = [el.dataset.depth, el.dataset.branch, el.dataset.panel, this.el.dataset.theme, this.el.dataset.custom, this.el.dataset.branchColors, this.el.doc.body.hasClass("theme-dark"), el.dataset.panel === "card" && this.primary ? this.cardColor(this.primary, false) : ""].join("|");
     if (key === this.themeSwatchKey && b.style.getPropertyValue("--swatch")) return;
     this.themeSwatchKey = key;
     b.style.setProperty("--swatch", this.themeFill());
@@ -33458,7 +34671,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       el,
       "wheel",
       (ev) => {
-        if (ev.target.closest(".mm-popover, .mm-menu, .mm-minimap")) {
+        if (ev.target.closest(".gg-mm-toolbar, .mm-popover, .mm-menu, .mm-minimap")) {
           if (this.opts.embedded) ev.stopPropagation();
           return;
         }
@@ -33795,7 +35008,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     this.lightbox = openImageViewer(
       img,
       "mm-lightbox",
-      t("canvas.closeImage"),
+      { close: t("canvas.closeImage"), rotate: t("canvas.rotateImage") },
       () => {
         this.lightbox = null;
         if (this.el.classList.contains("gg-mm-root")) this.el.focus({ preventScroll: true });
@@ -34256,11 +35469,8 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     this.syncSelectionClasses();
   }
   syncSelectionClasses() {
-    for (const [id, el] of this.els) {
-      let node = null;
-      for (const s of this.selected) if (s.id === id) node = s;
-      el.classList.toggle("is-selected", node !== null);
-    }
+    const on = new Set([...this.selected].map((n) => n.id));
+    for (const [id, el] of this.els) el.classList.toggle("is-selected", on.has(id));
     if (this.selected.size) {
       this.activeGroup = null;
       this.activeX = null;
@@ -34275,8 +35485,23 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
   }
   navigate(node, key) {
     if (!this.layout) return;
-    const p = this.layout.placed.get(node.id);
+    let p = this.layout.placed.get(node.id);
     if (!p) return;
+    let leaving = false;
+    if (p.panel) {
+      const root2 = this.nodeById.get(p.panel.root);
+      const atRoot = root2 === node;
+      const whole = root2 === (this.focusRoot ?? this.doc?.root);
+      const into = atRoot && visibleChildren(node).length > 0 && (key === "ArrowDown" || (key === "ArrowRight" ? whole || p.side !== "left" && p.side !== "down" && p.side !== "up" : key === "ArrowLeft" && p.side === "left"));
+      const next = into ? panelStep(this.layout.placed, node, "ArrowDown") : atRoot ? null : panelStep(this.layout.placed, node, key);
+      if (next) return this.select(next);
+      const rp = root2 && this.layout.placed.get(root2.id);
+      if (!root2 || !rp || whole) return;
+      node = root2;
+      p = rp;
+      leaving = true;
+    }
+    const kidsOf = (n) => leaving && n === node ? [] : visibleChildren(n);
     const own = this.kidsStructure(node);
     const structure = node.parent && node !== (this.focusRoot ?? this.doc?.root) ? this.kidsStructure(node.parent) : own;
     const back = (n) => {
@@ -34298,10 +35523,10 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       if (isTimeline(structure) && this.navigateTimeline(node, p, key, forward, parent, structure)) return;
       if (isFishbone(structure) && this.navigateFishbone(node, p, key, forward, parent, structure)) return;
     }
-    if (root && own !== structure && own !== "mindmap" && !isTimeline(own) && !isFishbone(own)) {
-      const into = own === "org-down" ? "ArrowDown" : own === "org-up" ? "ArrowUp" : (own === "logic-right" || own === "table") && this.layout.placed.get(visibleChildren(node)[0]?.id ?? "")?.side === "left" ? "ArrowLeft" : "ArrowRight";
+    if (root && own !== structure && own !== "mindmap" && own !== "panels" && !isTimeline(own) && !isFishbone(own)) {
+      const into = own === "org-down" ? "ArrowDown" : own === "org-up" ? "ArrowUp" : (own === "logic-right" || own === "table") && this.layout.placed.get(kidsOf(node)[0]?.id ?? "")?.side === "left" ? "ArrowLeft" : "ArrowRight";
       if (key === into) {
-        const kids = visibleChildren(node);
+        const kids = kidsOf(node);
         if (kids.length && (own === "tree-right" || own === "table")) this.select(kids[0]);
         else forward(kids);
         return;
@@ -34310,7 +35535,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     if (p.cell && (p.cell !== node.id || own === structure)) {
       const toward = p.side === "left" ? "ArrowLeft" : "ArrowRight";
       if (key === toward) {
-        const kids = visibleChildren(node);
+        const kids = kidsOf(node);
         if (kids.length) this.select(kids[0]);
         else forward(kids);
       } else if (key === "ArrowLeft" || key === "ArrowRight") back(node);
@@ -34328,19 +35553,19 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     if (structure === "org-down" || structure === "org-up") {
       const down = structure === "org-down";
       if (key === (down ? "ArrowDown" : "ArrowUp")) {
-        forward(visibleChildren(node));
+        forward(kidsOf(node));
         return;
       }
       if (key === (down ? "ArrowUp" : "ArrowDown")) {
         back(node);
         return;
       }
-      this.selectNearest(p, key === "ArrowLeft" ? "left" : "right");
+      this.selectNearest(p, key === "ArrowLeft" ? "left" : "right", leaving);
       return;
     }
     if (structure === "tree-right" || isTimelineH(structure) || isFishbone(structure)) {
       if (key === "ArrowRight") {
-        const kids = visibleChildren(node);
+        const kids = kidsOf(node);
         if (kids.length) this.select(kids[0]);
         else forward(kids);
         return;
@@ -34349,21 +35574,21 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
         back(node);
         return;
       }
-      this.selectNearest(p, key === "ArrowUp" ? "up" : "down");
+      this.selectNearest(p, key === "ArrowUp" ? "up" : "down", leaving);
       return;
     }
     const towardChildren = key === "ArrowRight" && p.side === "right" || key === "ArrowLeft" && p.side === "left";
     if (key === "ArrowLeft" || key === "ArrowRight") {
       if (node.depth === 0 || this.isMapRoot(node)) {
-        const kids = visibleChildren(node).filter((c) => !this.isFloating(c) && this.layout.placed.get(c.id)?.side === (key === "ArrowRight" ? "right" : "left"));
+        const kids = kidsOf(node).filter((c) => !this.isFloating(c) && this.layout.placed.get(c.id)?.side === (key === "ArrowRight" ? "right" : "left"));
         if (kids.length) this.select(kids[Math.floor((kids.length - 1) / 2)]);
         return;
       }
-      if (towardChildren) forward(visibleChildren(node));
+      if (towardChildren) forward(kidsOf(node));
       else back(node);
       return;
     }
-    this.selectVertical(node, p, key === "ArrowUp" ? -1 : 1);
+    this.selectVertical(node, p, key === "ArrowUp" ? -1 : 1, leaving);
   }
   /**
    * 时间轴：中心主题和主主题沿主轴走（横向 ←→、纵向 ↑↓），朝分支长的方向进到分支里；
@@ -34441,7 +35666,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
   isFloating(node) {
     return !!this.layout?.floating?.has(node);
   }
-  selectVertical(node, p, dir) {
+  selectVertical(node, p, dir, leaving = false) {
     if (!this.layout || !node.parent) return;
     const placed = this.layout.placed;
     const sibs = (isSummaryTopic(node) ? [] : visibleChildren(node.parent)).map((c) => placed.get(c.id)).filter((q) => !!q && q.side === p.side && this.isFloating(q.node) === this.isFloating(node)).sort((a, b) => a.y - b.y);
@@ -34455,7 +35680,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     let best = null;
     let bestScore = Infinity;
     for (const q of placed.values()) {
-      if (q === p || q.side !== p.side) continue;
+      if (q === p || q.side !== p.side || leaving && q.panel?.root === node.id) continue;
       const qy = q.y + q.h / 2;
       if (dir < 0 ? qy >= cy - 1 : qy <= cy + 1) continue;
       const score = Math.abs(q.node.depth - node.depth) * 1e4 + Math.abs(qy - cy) + Math.abs(edge(q) - edge(p)) * 0.5;
@@ -34466,15 +35691,15 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     }
     if (best) this.select(best.node);
   }
-  /** 朝某个方向找最近的节点（主轴距离为主，侧向偏移加权） */
-  selectNearest(p, dir) {
+  /** 朝某个方向找最近的节点（主轴距离为主，侧向偏移加权）。leaving：p 是框图的根，正往外走，不算框里的 */
+  selectNearest(p, dir, leaving = false) {
     if (!this.layout) return;
     const cx = p.x + p.w / 2;
     const cy = p.y + p.h / 2;
     let best = null;
     let bestScore = Infinity;
     for (const q of this.layout.placed.values()) {
-      if (q === p) continue;
+      if (q === p || leaving && q.panel?.root === p.node.id) continue;
       const qx = q.x + q.w / 2;
       const qy = q.y + q.h / 2;
       const ahead = dir === "up" ? qy < cy - 1 : dir === "down" ? qy > cy + 1 : dir === "left" ? qx < cx - 1 : qx > cx + 1;
@@ -34522,10 +35747,13 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
         if (node && node.depth > 0) this.selected.add(node);
       }
     }
+    const hit = new Set([...this.selected].map((n) => n.id));
+    const dense = this.els.size >= DENSE_NODES;
     for (const [id, el] of this.els) {
-      let hit = false;
-      for (const s of this.selected) if (s.id === id) hit = true;
-      el.classList.toggle("is-selected", hit);
+      const on = hit.has(id);
+      if (el.classList.contains("is-selected") === on) continue;
+      if (dense) el.classList.add("is-batch-sel");
+      el.classList.toggle("is-selected", on);
     }
   }
   endMarquee() {
@@ -34534,6 +35762,8 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     this.marquee = null;
     this.primary = [...this.selected].pop() ?? null;
     this.syncSelectionClasses();
+    const still = [...this.els.values()].filter((el) => el.classList.contains("is-batch-sel"));
+    if (still.length) window.setTimeout(() => still.forEach((el) => el.classList.remove("is-batch-sel")), 200);
   }
   // ---------- 拖拽 ----------
   startDrag(node, ev, press = this.toWorld(ev.clientX, ev.clientY)) {
@@ -34578,6 +35808,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     const grab = c0 ? { x: press.x - c0.x, y: press.y - c0.y } : { x: 0, y: 0 };
     this.drag = { node, movers, ghost, live, subtree, target: null, indicator, link: link2, edge, slot, grab, last: null, at: { clientX: ev.clientX, clientY: ev.clientY } };
     this.fadeDragOrigEdge();
+    this.drawPanels();
     this.collectLive();
     this.el.classList.add("is-dragging-node");
     this.positionNodebar();
@@ -34599,8 +35830,9 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     this.el.classList.toggle("is-over-target", !!target);
     for (const el of this.els.values()) el.classList.remove("is-drop-target");
     for (const el of this.summaryLabels.values()) el.classList.remove("is-drop-target");
+    for (const el of this.panelRects.values()) el.classList.remove("is-drop-target");
     const ind = this.drag.indicator;
-    ind.setCssStyles({ display: "none" });
+    ind.setCssStyles({ display: "none", width: "" });
     this.drag.slot?.setCssStyles({ display: "none" });
     this.drag.edge?.setAttribute("d", "");
     if (!target || !this.layout) return;
@@ -34609,6 +35841,14 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       return;
     }
     if (target.kind === "node" || live) this.els.get(target.parent.id)?.classList.add("is-drop-target");
+    const panel = this.layout.placed.get(target.parent.id)?.panel;
+    if (panel) {
+      if (target.bar) {
+        ind.classList.remove("is-vertical");
+        ind.setCssStyles({ display: "block", left: `${target.bar.x}px`, top: `${target.bar.y - 2}px`, width: `${target.bar.w}px` });
+      } else if (panel.frame) this.panelRects.get(target.parent.id)?.classList.add("is-drop-target");
+      if (target.bar || panel.frame) return;
+    }
     if (target.at) {
       ind.classList.add("is-vertical");
       ind.setCssStyles({ display: "block", left: `${target.at.x - 2}px`, top: `${target.at.y - 20}px` });
@@ -34618,7 +35858,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
   }
   /** 候选父节点在排版里的那一列兄弟（去掉被拖的和自由主题），沿堆叠方向排好 */
   slotKids(target) {
-    return visibleChildren(target.parent).filter((c) => !this.drag.subtree.has(c) && !this.isFloating(c)).map((c) => this.layout.placed.get(c.id)).filter((k) => k && (!target.side || k.side === target.side)).sort((a, b) => target.side ? a.y - b.y : 0);
+    return visibleChildren(target.parent).filter((c) => !this.drag.subtree.has(c) && !this.isFloating(c)).map((c) => this.layout.placed.get(c.id)).filter((k) => !!k).map(solidBox).filter((k) => !target.side || k.side === target.side).sort((a, b) => target.side ? a.y - b.y : 0);
   }
   /** 画插入线（自由主题拖拽时）或占位块 + 候选父节点到它的预览线（普通拖拽） */
   showSlot(target) {
@@ -34631,7 +35871,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     const pos = target.kind === "node" ? -1 : target.slot !== void 0 ? target.slot >= kids.length ? -1 : target.slot : kids.findIndex((k) => target.parent.children.indexOf(k.node) >= target.index);
     const base = this.focusRoot ?? this.doc.root;
     const rootStructure = this.isStructureRoot(target.parent) ? this.kidsStructure(target.parent) : null;
-    const axis2 = !!rootStructure && (isTimeline(rootStructure) || isFishbone(rootStructure)) || this.inTable(target.parent);
+    const axis2 = !!rootStructure && (isTimeline(rootStructure) || isFishbone(rootStructure)) || this.inTable(target.parent) || !!parent.panel;
     const grand = target.parent.parent;
     const hang = grand && this.isStructureRoot(grand) ? this.kidsStructure(grand) : null;
     const leaf = hang && isFishbone(hang) ? "rib" : hang && isTimelineH(hang) ? parent.side === "up" ? "tree-up" : parent.side === "down" ? "tree" : parent.side : parent.side === "rib" ? "tree" : parent.side;
@@ -34671,7 +35911,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     const link2 = this.drag?.link;
     if (!link2) return;
     const p = target && target.kind !== "summary" ? this.layout?.placed.get(target.parent.id) : void 0;
-    const l = p && held ? dropLink(p, held) : null;
+    const l = p && held ? dropLink(outerBox(p), held) : null;
     link2.setAttribute("d", l ? `M ${round2(l.x1)} ${round2(l.y1)} L ${round2(l.x2)} ${round2(l.y2)}` : "");
   }
   /** 拖普通节点：原来那条连线跟着节点一起变淡（重画连线后也要变淡） */
@@ -34741,7 +35981,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
         if (el) live.parts.push(el);
       }
     }
-    for (const list of [this.edgePaths, this.boxRects, this.summaryPaths, this.calloutTails, this.noteLinks]) {
+    for (const list of [this.edgePaths, [...this.panelRects.values()], this.boxRects, this.summaryPaths, this.calloutTails, this.noteLinks]) {
       for (const el of list) if (ids.has(this.partOwner.get(el) ?? "")) live.parts.push(el);
     }
     for (const el of this.rangeHandles) if (ids.has(this.rangeHandleInfo.get(el)?.start.id ?? "")) live.parts.push(el);
@@ -34786,6 +36026,10 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     for (const p of placed) {
       if (wx >= p.x && wx <= p.x + p.w && wy >= p.y && wy <= p.y + p.h && (!hit || p.w * p.h < hit.w * hit.h)) hit = p;
     }
+    if (!hit || hit.panel && (hit.panel.frame || hit.panel.col !== void 0)) {
+      const inner2 = panelDrop(this.layout.placed, this.layout.notes, wx, wy, exclude);
+      if (inner2) return inner2;
+    }
     if (hit) {
       const mainBone = !!hit.node.parent && this.isStructureRoot(hit.node.parent) && isFishbone(this.kidsStructure(hit.node.parent));
       const root = hit.node === (this.focusRoot ?? this.doc?.root) || isSummaryTopic(hit.node) || this.isFloating(hit.node) || this.isStructureRoot(hit.node) || mainBone;
@@ -34802,7 +36046,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     const behind = this.behindTarget(placed, wx, wy, near);
     if (behind) return behind;
     const base = this.focusRoot ?? this.doc?.root;
-    const kidsOf = (p) => visibleChildren(p.node).filter((c) => !exclude.has(c) && !this.isFloating(c)).map((c) => this.layout.placed.get(c.id)).filter((k) => !!k);
+    const kidsOf = (p) => visibleChildren(p.node).filter((c) => !exclude.has(c) && !this.isFloating(c)).map((c) => this.layout.placed.get(c.id)).filter((k) => !!k).map(solidBox);
     const mapRoots = placed.filter((p) => this.isMapRoot(p.node));
     for (const rp of mapRoots) {
       const kids = kidsOf(rp);
@@ -34822,7 +36066,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     }
     let best = null;
     for (const p of placed) {
-      if (mapRoots.includes(p) || fishRoots.includes(p)) continue;
+      if (mapRoots.includes(p) || fishRoots.includes(p) || p.panel) continue;
       const kids = kidsOf(p);
       if (!kids.length) continue;
       const across = kids[0].side === "down" || kids[0].side === "up";
@@ -34866,8 +36110,8 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     const base = this.focusRoot ?? this.doc?.root;
     let best = null;
     for (const p of placed) {
-      if (p.node === base || !near(p)) continue;
-      let kids = visibleChildren(p.node).map((c) => this.layout.placed.get(c.id)).filter((k) => !!k);
+      if (p.node === base || !near(p) || p.panel && (p.panel.frame || p.panel.col !== void 0)) continue;
+      let kids = visibleChildren(p.node).map((c) => this.layout.placed.get(c.id)).filter((k) => !!k).map(solidBox);
       let d = -1;
       if (this.isBothMain(p.node)) {
         if (wy < p.y || wy > p.y + p.h) continue;
@@ -34938,7 +36182,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     const rp = parent && this.layout?.placed.get(parent.id);
     if (!parent || !rp) return null;
     if (this.isMapRoot(parent)) {
-      const kids = visibleChildren(parent).filter((c) => !exclude.has(c) && !this.isFloating(c)).map((c) => this.layout.placed.get(c.id)).filter((k) => !!k);
+      const kids = visibleChildren(parent).filter((c) => !exclude.has(c) && !this.isFloating(c)).map((c) => this.layout.placed.get(c.id)).filter((k) => !!k).map(solidBox);
       return this.sideDropTarget(rp, kids, hit.side === "left" ? rp.x - 1 : rp.x + rp.w + 1, zone === "before" ? hit.y - 1 : hit.y + hit.h + 1);
     }
     const at = parent.children.indexOf(hit.node);
@@ -34969,6 +36213,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     ghost?.remove();
     indicator.remove();
     for (const p of this.edgePaths) p.classList.remove("is-drag-faded");
+    for (const el of this.panelRects.values()) el.classList.remove("is-dragging", "is-drop-target");
     for (const el of this.els.values()) el.classList.remove("is-dragging", "is-drop-target");
     for (const el of this.summaryLabels.values()) el.classList.remove("is-drop-target");
     if (target?.kind === "summary") {
@@ -35033,6 +36278,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
           return;
         }
         if (parent.folded) parent.folded = false;
+        if (node.parent !== parent) handBoxOver([node]);
         if (moveNode(node, parent, target.index, this.doc.style, this.promoted)) {
           this.select(node);
           this.render();
@@ -35062,6 +36308,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       }
     }
     if (parent.folded) parent.folded = false;
+    handBoxOver(movers.filter((m) => m.parent !== parent));
     for (const m of movers) {
       const at = anchor ? parent.children.indexOf(anchor) : parent.children.length;
       if (m.float) clearFloat(m);
@@ -35110,8 +36357,9 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     let top = pf.y;
     let bottom = pf.y + pf.h;
     walkMap(f, (n) => {
-      const p = this.layout.placed.get(n.id);
-      if (!p) return;
+      const q = this.layout.placed.get(n.id);
+      if (!q) return;
+      const p = outerBox(q);
       top = Math.min(top, p.y);
       bottom = Math.max(bottom, p.y + p.h);
     });
@@ -35132,6 +36380,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       const c = this.centerOf(n) ?? c0;
       return [n, { x: c.x - c0.x, y: c.y - c0.y }];
     }));
+    handBoxOver(nodes);
     for (const n of nodes) {
       if (!n.parent || n === root) continue;
       shrinkGroupsAround(n);
@@ -35228,12 +36477,14 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
         const prev = kids.slice(0, first).reverse().find((c) => !group2.includes(c));
         if (!prev) continue;
         if (prev.folded) prev.folded = false;
+        handBoxOver(group2);
         for (const m of group2) moveNode(m, prev, prev.children.length, style, this.promoted);
         changed = true;
       } else {
         const grand = parent.parent;
         if (!grand) continue;
         let at = grand.children.indexOf(parent) + 1;
+        handBoxOver(group2);
         for (const m of group2) {
           moveNode(m, grand, at, style, this.promoted);
           at = grand.children.indexOf(m) + 1;
@@ -35270,6 +36521,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
         this.opts.host?.notice?.(t("notice.tooDeepForHeadings"));
       }
     }
+    this.pruneLostBoxes();
     if (this.doc) this.opts.onChange?.(this.doc);
   }
   /** 输入过程中的延迟通知：让自动保存跟上，但不至于每个键都序列化一次 */
@@ -35310,6 +36562,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     if (!this.opts.editable || !node.parent) return;
     const parent = node.parent;
     const idx = parent.children.indexOf(node);
+    handBoxOver([node]);
     removeNode(node);
     this.select(parent.children[Math.min(idx, parent.children.length - 1)] ?? parent);
     this.render();
@@ -35318,6 +36571,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
   moveNodeTo(node, parent, index) {
     if (!this.opts.editable || !this.doc) return false;
     if (parent.folded) parent.folded = false;
+    if (node.parent !== parent && !isAncestor(node, parent) && node !== parent) handBoxOver([node]);
     if (!moveNode(node, parent, index, this.doc.style, this.promoted)) return false;
     this.select(node);
     this.render();
@@ -35399,6 +36653,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     const fallback = isSummaryTopic(primary) ? primary.topicOf : null;
     const idx = parent.children.indexOf(primary);
     this.retargetCrosses(victims, false);
+    handBoxOver(victims);
     for (const v of victims) removeNode(v);
     this.pruneRels();
     const next = (fallback?.parent ? fallback : null) ?? parent.children[Math.min(Math.max(0, idx), parent.children.length - 1)] ?? parent;
@@ -35896,7 +37151,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     };
     walkMap(node, (n) => {
       const p = this.layout.placed.get(n.id);
-      if (p) add(p);
+      if (p) add(outerBox(p));
     });
     for (const box of this.layout.boxes) if ((!box.frame || !node.parent) && box.members.some((m) => m === node || isAncestor(node, m))) add(box);
     if (b) this.fitBounds(b, 1.5);
@@ -36374,6 +37629,8 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     for (let c = node; c?.parent; c = c.parent) if (c.float && !c.parent.parent) return null;
     const { structure } = ownerStructure(node, this.baseStructure());
     if (structure.startsWith("fishbone")) return null;
+    const panel = this.layout?.placed.get(node.id)?.panel;
+    if (panel && panel.root !== node.id) return null;
     if (structure === "timeline-h" || structure === "timeline-h-alt") return "left";
     const side = this.layout?.placed.get(node.id)?.side;
     if (side === "right" || side === "tree") return "left";
@@ -36386,12 +37643,14 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
   revealFromOutline(node, edge) {
     this.centerOn(node, false, edge);
   }
-  centerOn(node, smooth = false, toEdge = false) {
+  /** box：居中的是这个外框，不是节点（node 是它的起始节点） */
+  centerOn(node, smooth = false, toEdge = false, box) {
     if (!this.layout?.placed.get(node.id)) return;
     const edge = toEdge ? this.edgeFor(node) : null;
     const MARGIN = 40;
     const aim = () => {
-      const p = this.layout.placed.get(node.id);
+      const framed = box && this.layout.boxes.find((b) => b.start === node && (b.frame ? node.frame : node.box) === box);
+      const p = framed || this.layout.placed.get(node.id);
       const W = this.el.clientWidth;
       const H = this.el.clientHeight;
       const k2 = this.k;
@@ -38577,6 +39836,43 @@ ${rest}` : source2, node.kind === "list");
     this.notify();
   }
   // ---------- 展开的备注 ----------
+  /** 节点按框图的大框标题还是卡片画；都不是（普通节点）返回 undefined。标题和备注连成一张卡片的节点和框图的卡片同一套样式 */
+  roleOf(node) {
+    return this.panelRole.get(node) ?? (this.noteCards.has(node) && !this.isCenter(node) ? "card" : void 0);
+  }
+  /** 图上的中心主题（聚焦时是聚焦的那个）：和备注连成卡片时标题照旧是实心主色，不换成浅色标题条 */
+  isCenter(node) {
+    return node === (this.focusRoot ?? this.doc?.root);
+  }
+  /** 这个节点的备注现在要展开在图上的内容；收着的、没有可显示的返回空串。表格的格子挨在一起，备注不展开，点图标弹窗看 */
+  shownCardText(n) {
+    const card = this.cardState.get(n.id);
+    return (this.notesExpanded || card?.pinned) && this.cardOpen(card) && !this.inTable(n) ? this.cardText(n) : "";
+  }
+  /** 设置成「和标题连成一张卡片」时，哪些节点是卡片：备注展开着的都是；框图里的本来就按框图画 */
+  joinedNotes(base) {
+    const out = /* @__PURE__ */ new Set();
+    if (!this.opts.noteCardJoined?.()) return out;
+    const visit = (n) => {
+      if (n.note && !this.panelRole.has(n) && this.noteShown(n) && this.shownCardText(n)) out.add(n);
+      for (const c of visibleChildren(n)) visit(c);
+      for (const t3 of visibleTopics(n)) visit(t3);
+    };
+    visit(base);
+    return out;
+  }
+  /**
+   * 和标题连成一张卡片的备注，现在的大小正好是排版给它的：是排版把它撑开的，不是内容变了，不用再排一次
+   * （大图平移时新建的节点量出真实宽度，卡片跟着改宽，每次都整张重排就卡了）
+   */
+  noteFits(e) {
+    const el = e.target;
+    const node = this.noteNode.get(el);
+    const box = e.borderBoxSize?.[0];
+    if (!node || !box || !this.noteCards.has(node) || !el.classList.contains("is-panel-note")) return false;
+    const near = (v, name) => Math.abs(v - parseFloat(el.style.getPropertyValue(name))) < 1;
+    return near(box.inlineSize, "--mm-cell-w") && near(box.blockSize, "--mm-cell-h");
+  }
   /** 布局前把要展开的备注卡片建好（布局要量它的尺寸）；顺手更新节点上备注图标的状态 */
   syncNotes(base) {
     const need = /* @__PURE__ */ new Set();
@@ -38603,6 +39899,7 @@ ${rest}` : source2, node.kind === "list");
           this.noteNode.set(el, n);
           if (el.dataset.raw !== text) {
             el.dataset.raw = text;
+            if (this.noteNatural.delete(el)) el.classList.remove("is-panel-note");
             const body = el.querySelector(".mm-note-card-body");
             body.empty();
             body.scrollTop = 0;
@@ -38619,6 +39916,7 @@ ${rest}` : source2, node.kind === "list");
       if (need.has(id)) continue;
       this.noteRo?.unobserve(el);
       el.remove();
+      this.noteNatural.delete(el);
       this.noteEls.delete(id);
     }
   }
@@ -38633,8 +39931,7 @@ ${rest}` : source2, node.kind === "list");
     fold.append(icon("up"));
     this.tip(fold, t("canvas.collapseNote"));
     this.wireCardResize(el);
-    fold.addEventListener("click", (ev) => {
-      ev.stopPropagation();
+    this.onVanishingButton(fold, () => {
       const n = this.noteNode.get(el);
       if (n) this.toggleNoteCard(n);
     });
@@ -38702,6 +39999,7 @@ ${rest}` : source2, node.kind === "list");
         this.cardDrag = { id: node.id, size };
         this.applyCardSize(el, size);
         this.updateNoteFade(el);
+        if (el.classList.contains("is-panel-note")) this.scheduleReflow();
       };
       const up = () => {
         grip.removeEventListener("pointermove", move);
@@ -38849,6 +40147,12 @@ ${rest}` : source2, node.kind === "list");
   }
   drawNotes() {
     const layout = this.layout;
+    const joined = (p) => p.card !== void 0 || !!p.panel && !p.panel.frame;
+    for (const c of layout.notes) {
+      const el = this.noteEls.get(c.node.id);
+      const p = layout.placed.get(c.node.id);
+      if (el && p && joined(p) && !this.noteNatural.has(el)) this.noteNatural.set(el, { w: el.offsetWidth, h: el.offsetHeight });
+    }
     let i = 0;
     for (const c of layout.notes) {
       const el = this.noteEls.get(c.node.id);
@@ -38861,6 +40165,14 @@ ${rest}` : source2, node.kind === "list");
         else el.style.removeProperty("--mm-note-color");
       }
       el.setCssStyles({ left: `${round2(c.x)}px`, top: `${round2(c.y)}px` });
+      if (joined(p)) {
+        const [cw, ch] = [`${round2(c.w)}px`, `${round2(c.h)}px`];
+        if (el.style.getPropertyValue("--mm-cell-w") !== cw) el.style.setProperty("--mm-cell-w", cw);
+        if (el.style.getPropertyValue("--mm-cell-h") !== ch) el.style.setProperty("--mm-cell-h", ch);
+        this.setCardColor(el, c.node);
+        if (!el.classList.contains("is-panel-note")) el.classList.add("is-panel-note");
+      } else if (this.noteNatural.delete(el)) el.classList.remove("is-panel-note");
+      el.classList.toggle("is-frame-note", !!p.panel?.frame);
       this.updateNoteFade(el);
       if (!c.far) continue;
       let link2 = this.noteLinks[i];
@@ -38911,7 +40223,9 @@ ${rest}` : source2, node.kind === "list");
       if (open && this.popover?.dataset.id === n.id && !this.popover.querySelector("textarea")) this.closePopover();
       changed = true;
     }
-    if (changed) this.reflow();
+    if (!changed) return;
+    if (this.opts.noteCardJoined?.()) this.render();
+    else this.reflow();
   }
   /** 改一条备注的单独状态；全部回到默认就删掉，然后交出去存 */
   updateCard(node, patch) {
@@ -39835,7 +41149,7 @@ function toggleSpace(p, toggle, layout, folded = null) {
   for (const c of p.node.children) {
     const q = layout.placed.get(c.id);
     if (!q || layout.floating?.has(c)) continue;
-    const d = toggle === "left" ? p.x - (q.x + q.w) : toggle === "down" ? q.y - (p.y + p.h) : toggle === "up" ? p.y - (q.y + q.h) : q.x - (p.x + p.w);
+    const d = toggle === "left" ? p.x - (q.x + q.w) : toggle === "down" ? q.y - (p.y + p.h + (p.card ?? 0)) : toggle === "up" ? p.y - (q.y + q.h) : q.x - (p.x + p.w);
     if (d >= 0) gap = Math.min(gap, d);
   }
   return Number.isFinite(gap) && gap < 48 ? Math.round(gap) : null;
@@ -41813,16 +43127,16 @@ function themeFromBase(base, name, id) {
         fontSize: Math.round(parseFloat(cs.fontSize)) || 14,
         bold: Number(cs.fontWeight) >= 600,
         italic: cs.fontStyle === "italic",
-        color: toHex(cs.color),
-        fill: transparent ? null : toHex(bg),
+        color: toHex2(cs.color),
+        fill: transparent ? null : toHex2(bg),
         underline,
         radius: Math.round(parseFloat(cs.borderTopLeftRadius)) || 0,
         borderStyle,
         borderWidth: borderStyle === "none" ? 1 : parseFloat(cs.borderTopWidth) || 1,
-        borderColor: borderStyle === "none" ? "#8a8a8a" : toHex(cs.borderTopColor),
+        borderColor: borderStyle === "none" ? "#8a8a8a" : toHex2(cs.borderTopColor),
         maxWidth: null,
         align: false,
-        lineColor: ps.stroke && ps.stroke !== "none" ? toHex(ps.stroke) : "#2b2b2b",
+        lineColor: ps.stroke && ps.stroke !== "none" ? toHex2(ps.stroke) : "#2b2b2b",
         lineWidth: parseFloat(ps.strokeWidth) || 1.5
       });
     }
@@ -42202,6 +43516,7 @@ var DEFAULT_SETTINGS = {
   spacingScale: 100,
   fontScale: 100,
   notesExpanded: false,
+  noteCardStyle: "box",
   noteCardShow: "all",
   noteEditSize: "readable",
   taskProgress: "off",
@@ -42310,6 +43625,7 @@ var MindMapSettingTab = class extends import_obsidian13.PluginSettingTab {
       case "embedAs":
         return p.refreshEmbeds();
       case "noteCardShow":
+      case "noteCardStyle":
       case "taskProgress":
       case "taskProgressPos":
       case "relShape":
@@ -42538,6 +43854,13 @@ var MindMapSettingTab = class extends import_obsidian13.PluginSettingTab {
       ),
       page(t("settings.group.notes"), t("settings.page.notes"), [
         toggle("notesExpanded", t("settings.notesExpanded.name"), t("settings.notesExpanded.desc")),
+        dropdown(
+          "noteCardStyle",
+          t("settings.noteCardStyle.name"),
+          t("settings.noteCardStyle.desc"),
+          { box: t("settings.noteCardStyle.box"), card: t("settings.noteCardStyle.card") },
+          ["card", "\u5361\u7247", "\u5907\u6CE8\u5361\u7247", "\u6846\u56FE", "\u6807\u9898\u6761", "\u8FDE\u5728\u4E00\u8D77"]
+        ),
         dropdown(
           "noteCardShow",
           t("settings.noteCardShow.name"),
@@ -42936,7 +44259,7 @@ var MindMapSettingTab = class extends import_obsidian13.PluginSettingTab {
     const ICON = { embed: "open", colors: "palette", highlight: "highlighter", moveUp: "up", moveDown: "down", zoomOut: "minus", zoomIn: "plus", notes: "note", hidden: "hiddenNodes" };
     const list = items();
     const at = (id) => items().findIndex((x) => x.id === id);
-    const rows = list.map((item, i) => ({
+    const rows3 = list.map((item, i) => ({
       name: isSep(item.id) ? t("bar.sep") : t(`bar.${item.id}`),
       desc: isSep(item.id) ? t("bar.sepDesc") : item.id === "embed" ? t("bar.embedDesc") : item.id === "expand" ? t("bar.expandDesc") : key === "nodebarLayout" ? "" : whenDesc(item.id),
       aliases: ["toolbar", "button", "\u5DE5\u5177\u680F", "\u6309\u94AE"],
@@ -42993,7 +44316,7 @@ var MindMapSettingTab = class extends import_obsidian13.PluginSettingTab {
         name: t(key === "nodebarLayout" ? "bar.nodebarPage" : "bar.toolbarPage"),
         desc: t(key === "nodebarLayout" ? "bar.nodebarPageDesc" : "bar.toolbarPageDesc"),
         displayValue: count,
-        items: [reset, ...rows]
+        items: [reset, ...rows3]
       };
     }
     const modes = { full: t("settings.embedToolbar.full"), custom: t("settings.embedToolbar.custom") };
@@ -43014,7 +44337,7 @@ var MindMapSettingTab = class extends import_obsidian13.PluginSettingTab {
       name: t("bar.embedPage"),
       desc: t("bar.embedPageDesc"),
       displayValue: () => [plugin.settings.embedToolbar === "custom" ? `${modes.custom} \xB7 ${count()}` : modes.full, plugin.settings.embedBarAutoHide ? t("settings.embedToolbar.autohide") : ""].filter(Boolean).join(" \xB7 "),
-      items: plugin.settings.embedToolbar === "custom" ? [mode, autoHide, reset, ...rows] : [mode, autoHide]
+      items: plugin.settings.embedToolbar === "custom" ? [mode, autoHide, reset, ...rows3] : [mode, autoHide]
     };
   }
   /**
@@ -43041,7 +44364,7 @@ var MindMapSettingTab = class extends import_obsidian13.PluginSettingTab {
         );
       }
     };
-    const rows = MENU_ITEMS.map((def) => ({
+    const rows3 = MENU_ITEMS.map((def) => ({
       name: label(def.label),
       desc: [t(def.place === "top" ? "menuLayout.defaultTop" : "menuLayout.defaultMore"), def.locked ? t("menuLayout.locked") : ""].filter(Boolean).join(" \xB7 "),
       aliases: ["menu", "context menu", "\u53F3\u952E", "\u83DC\u5355", "\u66F4\u591A"],
@@ -43061,7 +44384,7 @@ var MindMapSettingTab = class extends import_obsidian13.PluginSettingTab {
         const n = Object.keys(plugin.settings.menuLayout ?? {}).length;
         return n ? t("menuLayout.count", { changed: n }) : "";
       },
-      items: [reset, ...rows]
+      items: [reset, ...rows3]
     };
   }
   /** 查看备注窗口的默认大小：宽、高两个数字框，都留空 = 按内容自动。各条备注拖过的尺寸记在文件状态里，不受这里影响 */
@@ -43207,7 +44530,7 @@ var MindMapSettingTab = class extends import_obsidian13.PluginSettingTab {
       plugin.applyCustomThemes();
       this.refresh();
     };
-    const rows = plugin.settings.customThemes.map((theme) => ({
+    const rows3 = plugin.settings.customThemes.map((theme) => ({
       name: theme.name,
       desc: t("customTheme.basedOn", { base: themeShortLabel(theme.base) }),
       render: (setting) => {
@@ -43231,7 +44554,7 @@ var MindMapSettingTab = class extends import_obsidian13.PluginSettingTab {
       }
     }));
     let base = "snow";
-    rows.push({
+    rows3.push({
       name: t("customTheme.new"),
       desc: t("customTheme.newDesc"),
       render: (setting) => {
@@ -43250,7 +44573,7 @@ var MindMapSettingTab = class extends import_obsidian13.PluginSettingTab {
       name: t("customTheme.heading"),
       desc: t("settings.customThemes.desc"),
       displayValue: () => t("settings.page.themeCount", { n: plugin.settings.customThemes.length }),
-      items: rows
+      items: rows3
     };
   }
 };
@@ -43319,17 +44642,17 @@ var NoteSuggest = class extends import_obsidian13.AbstractInputSuggest {
 function dragRow(ev, row, key, total, done) {
   const parent = row.parentElement;
   if (!parent || ev.button !== 0) return;
-  const rows = [...parent.querySelectorAll(`:scope > .mm-setting-bar-row[data-mm-bar="${key}"]`)];
-  if (rows.length !== total) return;
+  const rows3 = [...parent.querySelectorAll(`:scope > .mm-setting-bar-row[data-mm-bar="${key}"]`)];
+  if (rows3.length !== total) return;
   ev.preventDefault();
-  const from = rows.indexOf(row);
+  const from = rows3.indexOf(row);
   if (from < 0) return;
   const grip = ev.currentTarget;
   grip.setPointerCapture(ev.pointerId);
   const win = row.win;
   let scroller = parent;
   while (scroller && !(scroller.scrollHeight > scroller.clientHeight + 1 && /(auto|scroll)/.test(win.getComputedStyle(scroller).overflowY))) scroller = scroller.parentElement;
-  const mids = rows.map((r3) => {
+  const mids = rows3.map((r3) => {
     const b = r3.getBoundingClientRect();
     return b.top + b.height / 2;
   });
@@ -43340,13 +44663,13 @@ function dragRow(ev, row, key, total, done) {
   let lastY = ev.clientY;
   let raf = 0;
   row.addClass("is-dragging");
-  for (const r3 of rows) if (r3 !== row) r3.addClass("is-drag-sibling");
+  for (const r3 of rows3) if (r3 !== row) r3.addClass("is-drag-sibling");
   const place = () => {
     const ds = (scroller?.scrollTop ?? 0) - startScroll;
     row.setCssStyles({ transform: `translateY(${lastY - startY + ds}px)` });
     const mid = mids[from] + lastY - startY;
     to = mids.filter((m, j) => j !== from && m - ds < mid).length;
-    rows.forEach((r3, j) => {
+    rows3.forEach((r3, j) => {
       if (j === from) return;
       const shift = from < to && j > from && j <= to ? -h : to < from && j >= to && j < from ? h : 0;
       r3.setCssStyles({ transform: shift ? `translateY(${shift}px)` : "" });
@@ -43373,11 +44696,11 @@ function dragRow(ev, row, key, total, done) {
     grip.removeEventListener("pointerup", end);
     grip.removeEventListener("pointercancel", end);
     if (raf) win.cancelAnimationFrame(raf);
-    for (const r3 of rows) {
+    for (const r3 of rows3) {
       r3.setCssStyles({ transform: "" });
       r3.removeClass("is-dragging", "is-drag-sibling");
     }
-    if (to !== from) done(rows[from].dataset.mmId ?? "", rows[to].dataset.mmId ?? "");
+    if (to !== from) done(rows3[from].dataset.mmId ?? "", rows3[to].dataset.mmId ?? "");
   };
   grip.addEventListener("pointermove", move);
   grip.addEventListener("pointerup", end);
@@ -43465,6 +44788,7 @@ var INLINE_PROPS = [
   "outline",
   "outline-offset"
 ];
+var CARD_SHADOW = '[data-panel="card"]:not(.has-panel-note, .is-card-nofill)';
 var fontCssCache = /* @__PURE__ */ new Map();
 function blobToDataUrl(blob) {
   return new Promise((resolve2, reject) => {
@@ -43555,7 +44879,7 @@ async function buildSvg(canvas, opts = {}) {
   const ox = -bounds.x + pad2;
   const oy = -bounds.y + pad2;
   const { nodes, edges } = canvas.layers;
-  const boxes = [...edges.querySelectorAll("rect.mm-box")].filter((r3) => r3.style.display !== "none").map((r3) => {
+  const boxes = [...edges.querySelectorAll("rect.mm-box, rect.mm-panel")].filter((r3) => r3.style.display !== "none").map((r3) => {
     const cs = getComputedStyle(r3);
     const a = (k) => r3.getAttribute(k) ?? "0";
     return `<rect x="${a("x")}" y="${a("y")}" width="${a("width")}" height="${a("height")}" rx="${a("rx")}" fill="${cs.fill}" fill-opacity="${cs.fillOpacity}" stroke="${cs.stroke}" stroke-opacity="${cs.strokeOpacity}" stroke-width="${cs.strokeWidth}" stroke-dasharray="${cs.strokeDasharray}"/>`;
@@ -43636,6 +44960,8 @@ async function buildSvg(canvas, opts = {}) {
   clone.querySelectorAll(".is-selected, .is-drop-target, .mm-rel-label.is-active").forEach((n) => {
     n.setCssStyles({ boxShadow: "none" });
   });
+  const shadow = getComputedStyle(canvas.el).getPropertyValue("--mm-card-shadow").trim();
+  if (shadow) clone.querySelectorAll(`.gg-mm-node${CARD_SHADOW}, .mm-note-card.is-panel-note`).forEach((n) => n.setCssStyles({ boxShadow: shadow }));
   clone.querySelectorAll("[class]").forEach((n) => {
     if (!n.closest("mjx-container")) n.removeAttribute("class");
   });
@@ -43763,7 +45089,7 @@ async function svgToPdf(exp) {
 }
 
 // src/xmind-export.ts
-var LOST_KEYS = ["moreImages", "images", "noteImages", "tables", "math", "media", "links", "summaries", "frames"];
+var LOST_KEYS = ["moreImages", "images", "noteImages", "tables", "math", "media", "links", "summaries", "frames", "frameRels", "panels"];
 function describeExportLost(lost) {
   const items = LOST_KEYS.filter((k) => lost[k] > 0).map((k) => t(`xmind.export.${k}`, { n: lost[k] }));
   return items.length ? t("xmind.export.lost", { items: items.join(t("xmind.lost.sep")) }) : "";
@@ -43785,7 +45111,9 @@ var STRUCTURE_CLASS = {
   "fishbone-left": "org.xmind.ui.fishbone.leftHeaded",
   "fishbone-right": "org.xmind.ui.fishbone.rightHeaded",
   // 官方 xmind-model 的结构表里没有树状表格，这个标识没在 XMind 里核对过
-  table: "org.xmind.ui.treetable"
+  table: "org.xmind.ui.treetable",
+  // 没有核对过的对应结构，按逻辑图导出，导出后提示（XmindExportLost.panels）
+  panels: "org.xmind.ui.logic.right"
 };
 var classOf = (s) => STRUCTURE_CLASS[s === "fishbone" ? "fishbone-left" : s];
 var NAMED = {
@@ -43923,11 +45251,12 @@ function noteToPlain(note, out = newFlat()) {
   return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 async function docToXmind(doc, opts) {
-  const lost = { moreImages: 0, images: 0, noteImages: 0, tables: 0, math: 0, media: 0, links: 0, summaries: 0, frames: 0 };
+  const lost = { moreImages: 0, images: 0, noteImages: 0, tables: 0, math: 0, media: 0, links: 0, summaries: 0, frames: 0, frameRels: 0, panels: 0 };
   const resources = /* @__PURE__ */ new Map();
   const thumb = opts.thumbWidth ?? 240;
   const maxWidth = opts.maxWidth ?? 800;
   const ids = /* @__PURE__ */ new Map();
+  const boxIds = /* @__PURE__ */ new Map();
   const jumps = [];
   const frames = /* @__PURE__ */ new Map();
   const loaded = /* @__PURE__ */ new Map();
@@ -43970,6 +45299,7 @@ async function docToXmind(doc, opts) {
     const style = fillStyle(color);
     return { id: newXmindId(), class: "topic", title, ...f.href ? { href: f.href } : {}, ...style ? { style } : {} };
   };
+  const roles = panelRoles(doc.root, opts.structure);
   const build5 = async (node) => {
     const id = newXmindId();
     ids.set(node, id);
@@ -44014,6 +45344,7 @@ async function docToXmind(doc, opts) {
     if (isRoot) topic.structureClass = classOf(opts.structure);
     else if (own) topic.structureClass = classOf(own);
     else if (float) topic.structureClass = classOf(floatDefault(opts.structure));
+    if (roles.has(node) && (float || !node.parent || !roles.has(node.parent))) lost.panels++;
     if (float) topic.position = { x: Math.round(node.float.x), y: Math.round(node.float.y) };
     const shown = node.children.filter((c) => !c.hidden);
     const attached = shown.filter((c) => !isFloatTopic(c));
@@ -44038,10 +45369,15 @@ async function docToXmind(doc, opts) {
       return [...r3].map(([start, [a, b]]) => [start, `(${a},${b})`]);
     };
     const boundaries = [];
+    const addBoundary = (box, range) => {
+      const boxId = newXmindId();
+      boxIds.set(box, boxId);
+      boundaries.push({ id: boxId, class: "boundary", range, title: plainText(box.title) });
+    };
     const self = isRoot || float ? node.box : void 0;
-    if (self) boundaries.push({ id: newXmindId(), class: "boundary", range: "master", title: plainText(self.title) });
+    if (self) addBoundary(self, "master");
     for (const [start, range] of ranges(boxGroups(attached))) {
-      boundaries.push({ id: newXmindId(), class: "boundary", range, title: plainText(start.box.title) });
+      addBoundary(start.box, range);
     }
     const summaries = [];
     const summaryTopics = [];
@@ -44081,11 +45417,16 @@ async function docToXmind(doc, opts) {
     }
   }
   const byAnchor = /* @__PURE__ */ new Map();
-  for (const [n, id] of ids) if (n.anchor && !byAnchor.has(n.anchor)) byAnchor.set(n.anchor, id);
+  const holders = [...ids, ...boxIds];
+  for (const [n, id] of holders) if (n.anchor && !byAnchor.has(n.anchor)) byAnchor.set(n.anchor, id);
+  const frameLinks = [...frames.values()].map(([m]) => m.frame);
+  const frameAnchors = new Set(frameLinks.map((f) => f.anchor).filter(Boolean));
+  for (const f of frameLinks) lost.frameRels += f.rels?.length ?? 0;
   const relationships = [];
-  for (const [n, id] of ids) {
+  for (const [n, id] of holders) {
     for (const r3 of n.rels ?? []) {
       const to = byAnchor.get(r3.to);
+      if (!to && frameAnchors.has(r3.to)) lost.frameRels++;
       if (!to || to === id) continue;
       const line = hexOf(r3.color);
       relationships.push({
@@ -44242,9 +45583,9 @@ function imageOf(src, width2, align) {
   const w = Number.isFinite(width2) && width2 > 0 ? Math.round(width2) : void 0;
   return { src: path, width: w, after: align === "bottom" || align === "right" || void 0, side: align === "left" || align === "right" || void 0 };
 }
-function applyBoundary(topic, range, title) {
+function applyBoundary(topic, range, title, id) {
   const m = /^\(\s*(\d+)\s*,\s*(\d+)\s*\)$/.exec(range ?? "");
-  const box = (span) => ({ span: Math.max(1, span), title: cleanTitle(title).replace(/["%]/g, "") });
+  const box = (span) => ({ span: Math.max(1, span), title: cleanTitle(title).replace(/["%]/g, ""), ...id ? { id } : {} });
   if (!m) {
     if (range === "master" && !topic.box) topic.box = box(1);
     return;
@@ -44266,6 +45607,7 @@ function applySummary(topic, range, text, sub) {
 }
 function collectIds(t3, out) {
   if (t3.id) out.add(t3.id);
+  if (t3.box?.id) out.add(t3.box.id);
   for (const c of t3.children) {
     collectIds(c, out);
     if (c.summary?.topic) collectIds(c.summary.topic, out);
@@ -44343,7 +45685,7 @@ function fromJsonTopic(t3, lost = noLoss(), isRoot = false) {
       ...isRoot ? detached.map((d, i) => ({ ...fromJsonTopic(d, lost), float: floatPos(d.position?.x, d.position?.y, i) })) : []
     ]
   };
-  for (const b of t3.boundaries ?? []) applyBoundary(topic, b.range, b.title ?? "");
+  for (const b of t3.boundaries ?? []) applyBoundary(topic, b.range, b.title ?? "", b.id);
   for (const s of t3.summaries ?? []) {
     const st = t3.children?.summary?.find((x) => x.id === s.topicId);
     applySummary(topic, s.range, st?.title ?? "", st?.children?.attached?.length ? fromJsonTopic(st, lost) : void 0);
@@ -44481,7 +45823,7 @@ function fromXmlTopic(el, lost = noLoss(), isRoot = false) {
     children
   };
   for (const bs of childrenByName(el, "boundaries")) {
-    for (const b of childrenByName(bs, "boundary")) applyBoundary(topic, b.attrs["range"], childrenByName(b, "title")[0]?.text ?? "");
+    for (const b of childrenByName(bs, "boundary")) applyBoundary(topic, b.attrs["range"], childrenByName(b, "title")[0]?.text ?? "", b.attrs["id"]);
   }
   const summaryTopics = childrenByName(el, "children").flatMap((ch) => childrenByName(ch, "topics")).filter((ts) => ts.attrs["type"] === "summary").flatMap((ts) => childrenByName(ts, "topic"));
   for (const s of childrenByName(el, "summaries")) {
@@ -44648,6 +45990,7 @@ function xmindSheetToDoc(sheet, style = {}, imageLink, fileLink) {
   const st = { ...DEFAULT_STYLE, ...style };
   const maxHeading2 = Math.min(maxHeading(), Math.max(1, st.maxHeadingLevel));
   const byId = /* @__PURE__ */ new Map();
+  const boxById = /* @__PURE__ */ new Map();
   const topicLinks = [];
   const rootStructure = xmindRootStructure(sheet.root.structure);
   const layoutOf = (t3, inner2, axis2, float) => {
@@ -44674,7 +46017,7 @@ function xmindSheetToDoc(sheet, style = {}, imageLink, fileLink) {
       imgSide: t3.image?.side && t3.title && imageLink ? true : void 0,
       color: t3.color,
       folded: !!t3.folded,
-      box: t3.box && { ...t3.box },
+      box: t3.box && { span: t3.box.span, title: t3.box.title },
       // 概要主题和括住的兄弟同一层：父节点、层级都跟起始节点一样
       summary: t3.summary && (t3.summary.topic ? { span: t3.summary.span, text: "", topic: build5(t3.summary.topic, parent, depth) } : { span: t3.summary.span, text: t3.summary.text }),
       float: parent && !parent.parent && t3.float ? { ...t3.float } : void 0,
@@ -44684,6 +46027,7 @@ function xmindSheetToDoc(sheet, style = {}, imageLink, fileLink) {
       level: asHeading ? depth + 1 : 0
     });
     if (t3.id) byId.set(t3.id, node);
+    if (t3.box?.id && node.box) boxById.set(t3.box.id, node.box);
     const target = t3.href ? topicLinkId(t3.href) : void 0;
     if (target) topicLinks.push({ node, id: target, title: t3.title });
     const mine = !parent ? rootStructure ?? "logic-right" : layout ? layout === "fishbone" ? "fishbone-left" : layout : void 0;
@@ -44707,11 +46051,13 @@ function xmindSheetToDoc(sheet, style = {}, imageLink, fileLink) {
     else l.node.text = l.node.text ? `${l.node.text} ${link2}` : link2;
   }
   let n = 0;
+  let nb = 0;
   for (const r3 of sheet.relationships ?? []) {
-    const from = byId.get(r3.from);
-    const to = byId.get(r3.to);
+    const from = byId.get(r3.from) ?? boxById.get(r3.from);
+    const to = byId.get(r3.to) ?? boxById.get(r3.to);
     if (!from || !to) continue;
-    to.anchor ?? (to.anchor = `r${++n}`);
+    if (!byId.has(r3.from)) from.anchor ?? (from.anchor = `_box${++nb}`);
+    to.anchor ?? (to.anchor = byId.has(r3.to) ? `r${++n}` : `_box${++nb}`);
     (from.rels ?? (from.rels = [])).push({ to: to.anchor, label: r3.title.replace(/["%]/g, "").trim() });
   }
   const fm = rootStructure ? `---
@@ -46558,6 +47904,7 @@ var MindMapView = class extends import_obsidian18.TextFileView {
       },
       notesExpanded: () => this.plugin.isNotesExpanded(this.file?.path ?? ""),
       noteCardFilter: () => this.plugin.settings.noteCardShow,
+      noteCardJoined: () => this.plugin.settings.noteCardStyle === "card",
       taskProgress: () => this.plugin.settings.taskProgress,
       taskProgressPos: () => this.plugin.settings.taskProgressPos,
       relShape: () => this.plugin.settings.relShape,
@@ -48120,12 +49467,12 @@ var splitTagsOnNewline = import_state8.EditorState.transactionFilter.of((tr) => 
       }
     }
   }
-  const inside = spans.filter((s) => s.innerFrom < pos && pos < s.innerTo).sort((a, b) => a.from - b.from);
+  const inside2 = spans.filter((s) => s.innerFrom < pos && pos < s.innerTo).sort((a, b) => a.from - b.from);
   const text = (a, b) => st.doc.sliceString(a, b);
-  const close = [...inside].reverse().map((s) => text(s.innerTo, s.to)).join("");
-  const open = inside.map((s) => text(s.from, s.innerFrom)).join("");
+  const close = [...inside2].reverse().map((s) => text(s.innerTo, s.to)).join("");
+  const open = inside2.map((s) => text(s.from, s.innerFrom)).join("");
   const out = close + insert + open;
-  if (pos === at && !inside.length) return tr;
+  if (pos === at && !inside2.length) return tr;
   return {
     changes: { from: pos, insert: out },
     selection: import_state8.EditorSelection.cursor(pos + out.length),
@@ -49148,6 +50495,7 @@ var MindMapEmbed = class extends import_obsidian23.Component {
         onNotesExpandedChange: (e) => this.plugin.setNotesExpanded(this.file.path, e),
         onNoteCardsChange: (cards2) => this.plugin.setNoteCards(this.file.path, cards2),
         noteCardFilter: () => settings.noteCardShow,
+        noteCardJoined: () => settings.noteCardStyle === "card",
         taskProgress: () => settings.taskProgress,
         taskProgressPos: () => settings.taskProgressPos,
         relShape: () => settings.relShape,
@@ -50377,6 +51725,10 @@ var MindMapPlugin = class extends import_obsidian24.Plugin {
             ["list", t("settings.noteCardShow.list")],
             ["ordered", t("settings.noteCardShow.ordered")],
             ["unordered", t("settings.noteCardShow.unordered")]
+          ]),
+          pick("noteCardStyle", "settings.noteCardStyle.name", [
+            ["box", t("settings.noteCardStyle.box")],
+            ["card", t("settings.noteCardStyle.card")]
           ]),
           pick("noteEditSize", "settings.noteEditSize.name", [
             ["readable", t("settings.noteEditSize.readable")],
@@ -52150,6 +53502,7 @@ ${topics}`;
       dragToFloat: () => this.settings.dragToFloat,
       notesExpanded: () => this.settings.notesExpanded,
       noteCardFilter: () => this.settings.noteCardShow,
+      noteCardJoined: () => this.settings.noteCardStyle === "card",
       taskProgress: () => this.settings.taskProgress,
       taskProgressPos: () => this.settings.taskProgressPos,
       relShape: () => this.settings.relShape,

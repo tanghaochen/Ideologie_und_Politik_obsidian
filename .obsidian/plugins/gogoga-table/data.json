@@ -9,7 +9,7 @@
   "smartDate": true,
   "clickEdit": false,
   "readingReadonly": true,
-  "fullWidth": false,
+  "fullWidth": true,
   "fitCols": true,
   "center": false,
   "capAlign": "left",
@@ -42,5 +42,5 @@
   ],
   "secretLock": 15,
   "secretKeychain": "",
-  "lastSeenVersion": "0.61.0"
+  "lastSeenVersion": "0.61.1"
 }

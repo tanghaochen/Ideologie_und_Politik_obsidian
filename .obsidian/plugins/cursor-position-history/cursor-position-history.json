@@ -6721,21 +6721,21 @@
   },
   "语言学习/德语/学习记录日记-技巧/gemini 写作策略.md": {
     "scrollState": {
-      "top": 3960,
+      "top": 8263.2001953125,
       "left": 0,
       "clientHeight": 1474,
-      "clientWidth": 2413,
+      "clientWidth": 1864,
       "height": 1474,
-      "width": 2425
+      "width": 1876
     },
     "cursor": {
       "from": {
-        "ch": 489,
-        "line": 45
+        "ch": 230,
+        "line": 113
       },
       "to": {
-        "ch": 532,
-        "line": 45
+        "ch": 0,
+        "line": 120
       }
     }
   },
@@ -6756,6 +6756,26 @@
       "to": {
         "ch": 0,
         "line": 80
+      }
+    }
+  },
+  "语言学习/德语/学习记录日记-技巧/Ai 提示词要点.md": {
+    "scrollState": {
+      "top": 0,
+      "left": 0,
+      "clientHeight": 1522,
+      "clientWidth": 1864,
+      "height": 1522,
+      "width": 1876
+    },
+    "cursor": {
+      "from": {
+        "ch": 9,
+        "line": 20
+      },
+      "to": {
+        "ch": 9,
+        "line": 20
       }
     }
   }
