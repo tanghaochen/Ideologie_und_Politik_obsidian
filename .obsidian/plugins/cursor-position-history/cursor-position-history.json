@@ -6658,5 +6658,25 @@
         "line": 95
       }
     }
+  },
+  "file:E:/AI workpace/德语写作错误档案/01_第一档_常见且最容易犯.md": {
+    "scrollState": {
+      "top": 4314,
+      "left": 0,
+      "clientHeight": 1522,
+      "clientWidth": 2105,
+      "height": 1522,
+      "width": 2117
+    },
+    "cursor": {
+      "from": {
+        "ch": 15,
+        "line": 136
+      },
+      "to": {
+        "ch": 15,
+        "line": 136
+      }
+    }
   }
 }
