@@ -1,6 +1,18 @@
 {
   "recentFiles": [
     {
+      "basename": "漫步华尔街（原书第13版）",
+      "path": "assets/pdf/漫步华尔街（原书第13版）.pdf"
+    },
+    {
+      "basename": "Drawing 2026-12-19 13.27.22.excalidraw",
+      "path": "assets/pdf/Drawing 2026-12-19 13.27.22.excalidraw.md"
+    },
+    {
+      "basename": "未命名",
+      "path": "assets/pdf/未命名.md"
+    },
+    {
       "basename": "未命名",
       "path": "语言学习/德语/学习记录日记-技巧/Lerntagbuch/未命名.md"
     },
@@ -187,18 +199,6 @@
     {
       "basename": "BANK_clean",
       "path": "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/BANK_clean.png"
-    },
-    {
-      "basename": "BAKERY_001_counter",
-      "path": "语言学习/德语/AI对话数据/场景数据库/场景图片/BAKERY_001_counter.png"
-    },
-    {
-      "basename": "base_clean",
-      "path": "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/base_clean.png"
-    },
-    {
-      "basename": "BAKERY_001_counter_raw",
-      "path": "语言学习/德语/AI对话数据/场景数据库/场景图片/_raw/BAKERY_001_counter_raw.png"
     }
   ],
   "omittedPaths": [],
