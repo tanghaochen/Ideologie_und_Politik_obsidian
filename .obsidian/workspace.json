@@ -54,24 +54,6 @@
           }
         ],
         "currentTab": 2
-      },
-      {
-        "id": "f1303ebd85f2b85e",
-        "type": "tabs",
-        "children": [
-          {
-            "id": "33a73e05b1cd7626",
-            "type": "leaf",
-            "state": {
-              "type": "excalidraw",
-              "state": {
-                "file": "语言学习/德语/学习记录日记-技巧/德语写作能力提升梳理.md"
-              },
-              "icon": "excalidraw-icon",
-              "title": "德语写作能力提升梳理"
-            }
-          }
-        ]
       }
     ],
     "direction": "vertical"
@@ -312,7 +294,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 507.5
+    "width": 602.699951171875
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -356,12 +338,50 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "33a73e05b1cd7626",
+  "floating": {
+    "id": "c2aa8a1d30b90f91",
+    "type": "floating",
+    "children": [
+      {
+        "id": "8b3bd849efdd9481",
+        "type": "window",
+        "children": [
+          {
+            "id": "7a8c7f1f488fb9f3",
+            "type": "tabs",
+            "children": [
+              {
+                "id": "33a73e05b1cd7626",
+                "type": "leaf",
+                "state": {
+                  "type": "excalidraw",
+                  "state": {
+                    "file": "语言学习/德语/学习记录日记-技巧/德语写作能力提升梳理.md"
+                  },
+                  "icon": "excalidraw-icon",
+                  "title": "德语写作能力提升梳理"
+                }
+              }
+            ]
+          }
+        ],
+        "direction": "vertical",
+        "x": -1655,
+        "y": 373,
+        "width": 1367,
+        "height": 1393,
+        "maximize": true,
+        "zoom": -1
+      }
+    ]
+  },
+  "active": "3744c9cf15bd76f2",
   "lastOpenFiles": [
-    "语言学习/德语/学习记录日记-技巧/chatgpt 写作批改策略.md",
     "语言学习/德语/学习记录日记-技巧/德语写作能力提升梳理.md",
-    "语言学习/德语/学习记录日记-技巧/未命名.md",
     "语言学习/德语/学习记录日记-技巧/德语 B 2 科学出题法 · 知识地图.md",
+    "电脑、软件、系统/ps-tang.md",
+    "语言学习/德语/学习记录日记-技巧/chatgpt 写作批改策略.md",
+    "语言学习/德语/学习记录日记-技巧/未命名.md",
     "file:C:/Users/17741/Downloads/deep-research-report.md",
     "语言学习/德语/学习记录日记-技巧/gemini 写作策略.md",
     "assets/gemini 写作策略-20261219-03.png",
@@ -400,7 +420,6 @@
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/ECOMMERCE_001_annotated.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/GERICHT_001_annotated.png",
     "assets/1 德语语序-20261219-01.webp",
-    "语言学习/德语/公共知识语法/从句.md",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/_work/GEOGRAPHIE_001.300.rendering.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/GEOGRAPHIE_001_annotated.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/_work/GEOGRAPHIE_001.40004.rendering.png"

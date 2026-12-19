@@ -185,7 +185,7 @@ sk-FP 5 vu 37 dU 8 ElgdFWGIJ 6 T 3 BlbkFJUKTBprC 94 zcYWf 5 r 2 AKL
 tor 浏览器, 网桥正宗教程
 [如何优雅地用Tor_下篇 | 主机会话 (hostalk.net)](https://hostalk.net/posts/tor_bridges_proxy.html)
 
-# Apple 
+# Apple MAC
 1774189597@qq.com
 177418 tangAsd!@#
 
