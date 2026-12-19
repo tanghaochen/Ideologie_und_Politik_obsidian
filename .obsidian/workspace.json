@@ -39,6 +39,24 @@
           }
         ],
         "currentTab": 1
+      },
+      {
+        "id": "727e7df02226a299",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "2a5f03c8b0d5635e",
+            "type": "leaf",
+            "state": {
+              "type": "excalidraw",
+              "state": {
+                "file": "assets/pdf/Drawing 2026-12-19 13.27.22.excalidraw.md"
+              },
+              "icon": "excalidraw-icon",
+              "title": "Drawing 2026-12-19 13.27.22.excalidraw"
+            }
+          }
+        ]
       }
     ],
     "direction": "vertical"
@@ -282,6 +300,10 @@
   },
   "left-ribbon": {
     "hiddenItems": {
+      "pdf-cards:Inkstone PDF：开启/关闭绘制": false,
+      "pdf-cards:MarginNote Studio：把勾选的卡片送进当前脑图": false,
+      "pdf-rect-editor:调整 PDF 选区": false,
+      "pdfplus-exporter:Export PDF++ annotations": false,
       "excalidraw-canvas-optimizer:切换 Excalidraw 小地图": false,
       "gogoga-image:图片库": false,
       "notebook-navigator:Notebook Navigator": false,
@@ -312,20 +334,25 @@
       "obsidian-excalidraw-plugin:新建绘图文件": false,
       "realclaudian:Open Claudian": false,
       "tech-tree-companion:科技树模板中心": false,
-      "periodic-notes:Open today": false,
       "pdf-plus:PDF++: Toggle auto-copy": false,
       "pdf-plus:PDF++: Toggle auto-focus": false,
-      "pdf-plus:PDF++: Toggle auto-paste": false
+      "pdf-plus:PDF++: Toggle auto-paste": false,
+      "periodic-notes:Open today": false
     }
   },
-  "active": "437bcb656a6c308a",
+  "active": "2a5f03c8b0d5635e",
   "lastOpenFiles": [
-    "assets/pdf/未命名.md",
     "assets/pdf/漫步华尔街（原书第13版）.pdf",
     "assets/pdf/Drawing 2026-12-19 13.27.22.excalidraw.md",
+    "语言学习/德语/公共知识语法/1名词/名词：性的规律, 不背词性，一眼识别词性.md",
+    "附件/Ink 标注/assets/pdf/漫步华尔街（原书第13版）.pdf.json",
+    "附件/Ink 标注/assets/pdf",
+    "附件/Ink 标注/assets",
+    "附件/Ink 标注",
+    "附件",
+    "assets/pdf/未命名.md",
     "assets/pdf/未命名 1.md",
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/未命名.md",
-    "语言学习/德语/公共知识语法/1名词/名词：性的规律, 不背词性，一眼识别词性.md",
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/welche Hausaufgaben.md",
     "语言学习/德语/公共知识语法/10句型/被动态.md",
     "语言学习/德语/柏林广场视频笔记/A2/k18 58 被动态：分状态被动和过程被动.md",
@@ -350,12 +377,7 @@
     "语言学习/德语/AI对话数据/对话概览/2026-12-13_SESSION_003_BAKERY_001.md.bak-20261216-180948",
     "语言学习/德语/AI对话数据/对话概览/概览模板.md.bak-20261216-180948",
     "语言学习/德语/AI对话数据/00_输出规范.md.bak-20261216-180455",
-    "语言学习/德语/AI对话数据/对话概览/2026-12-13_SESSION_003_BAKERY_001.md.bak-20261216-180455",
-    "语言学习/德语/AI对话数据/对话概览/概览模板.md.bak-20261216-180455",
-    "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m25.mp3",
     "语言学习/德语/AI对话数据/对话概览/概览模板.md",
-    "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m24.mp3",
-    "语言学习/德语/AI对话数据/训练记录/语音/audio/s01-m23.mp3",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/MARKET_001_stall_night.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/MARKET_001_atm_night.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/HOTEL_001_reception.png",

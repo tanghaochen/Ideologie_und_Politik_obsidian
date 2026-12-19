@@ -74,5 +74,7 @@
   "excalidraw-extras",
   "excalidraw-canvas-optimizer",
   "verb-audio-timestamps",
-  "pdf-plus"
+  "pdf-plus",
+  "pdfplus-exporter",
+  "pdf-rect-editor"
 ]
