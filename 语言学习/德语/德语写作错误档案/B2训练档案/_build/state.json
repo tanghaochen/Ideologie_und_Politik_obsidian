@@ -1,0 +1,510 @@
+{
+ "last_updated": "2026-12-19",
+ "rounds": [
+  {
+   "round": 1,
+   "date": "2026-12-19",
+   "codes": [
+    "E002",
+    "E011",
+    "E020"
+   ],
+   "status": "已批改：3 题均未通过 → D1 复测 2026-12-20",
+   "closed": "2026-12-19"
+  }
+ ],
+ "items": {
+  "E001": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E002": {
+   "stage": "D1",
+   "streak": 0,
+   "next_review": "2026-12-20",
+   "status": "待复测",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": [
+    1
+   ]
+  },
+  "E003": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E004": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E005": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E006": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E007": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E008": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E009": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E010": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E011": {
+   "stage": "D1",
+   "streak": 0,
+   "next_review": "2026-12-20",
+   "status": "待复测",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": [
+    1
+   ]
+  },
+  "E012": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E013": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E014": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E015": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E016": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E017": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E018": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E019": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E020": {
+   "stage": "D1",
+   "streak": 0,
+   "next_review": "2026-12-20",
+   "status": "待复测",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": [
+    1
+   ]
+  },
+  "E021": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E022": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E023": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E024": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E025": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E026": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E027": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E028": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E029": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E030": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E031": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E032": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E033": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E034": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E035": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E036": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E037": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E038": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E039": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E040": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E041": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E042": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E043": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E044": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E045": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E046": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E047": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E048": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E049": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E050": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E051": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E052": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E053": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  },
+  "E054": {
+   "stage": "初学",
+   "streak": 0,
+   "next_review": null,
+   "status": "待训练",
+   "first_record": "2026-12-19",
+   "last_seen": "2026-12-19",
+   "rounds": []
+  }
+ }
+}
