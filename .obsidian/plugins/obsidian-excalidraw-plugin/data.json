@@ -1476,7 +1476,7 @@
             "modifiers": [
               "Alt"
             ],
-            "scope": 2
+            "scope": 1
           },
           {
             "action": "Import Outline from Linked File",
