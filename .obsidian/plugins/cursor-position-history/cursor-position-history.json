@@ -341,21 +341,21 @@
   },
   "语言学习/德语/学习记录日记-技巧/德语学习规划.md": {
     "scrollState": {
-      "top": 2949.60009765625,
+      "top": 3366,
       "left": 0,
       "clientHeight": 1522,
-      "clientWidth": 2105,
+      "clientWidth": 1959,
       "height": 1522,
-      "width": 2117
+      "width": 1971
     },
     "cursor": {
       "from": {
-        "ch": 43,
-        "line": 118
+        "ch": 0,
+        "line": 107
       },
       "to": {
-        "ch": 43,
-        "line": 118
+        "ch": 0,
+        "line": 108
       }
     }
   },
@@ -1221,21 +1221,21 @@
   },
   "语言学习/德语/学习记录日记-技巧/德语 B 2 科学出题法 · 知识地图.md": {
     "scrollState": {
-      "top": 1584,
+      "top": 2877.60009765625,
       "left": 0,
-      "clientHeight": 1516,
-      "clientWidth": 1818,
-      "height": 1516,
-      "width": 1830
+      "clientHeight": 1522,
+      "clientWidth": 1959,
+      "height": 1522,
+      "width": 1971
     },
     "cursor": {
       "from": {
-        "ch": 0,
-        "line": 16
+        "ch": 6,
+        "line": 153
       },
       "to": {
-        "ch": 0,
-        "line": 16
+        "ch": 14,
+        "line": 153
       }
     }
   },
@@ -1841,12 +1841,12 @@
   },
   "语言学习/德语/学习记录日记-技巧/写作知识/写作逻辑框架.md": {
     "scrollState": {
-      "top": 2978.400146484375,
+      "top": 2454,
       "left": 0,
-      "clientHeight": 1474,
-      "clientWidth": 1527,
-      "height": 1474,
-      "width": 1539
+      "clientHeight": 1522,
+      "clientWidth": 1959,
+      "height": 1522,
+      "width": 1971
     },
     "cursor": {
       "from": {
@@ -6601,12 +6601,12 @@
   },
   "语言学习/德语/学习记录日记-技巧/Lerntagbuch/welche Hausaufgaben.md": {
     "scrollState": {
-      "top": 4902,
+      "top": 4737.60009765625,
       "left": 0,
       "clientHeight": 1522,
-      "clientWidth": 2105,
+      "clientWidth": 1959,
       "height": 1522,
-      "width": 2117
+      "width": 1971
     },
     "cursor": {
       "from": {
@@ -6621,21 +6621,21 @@
   },
   "语言学习/德语/学习记录日记-技巧/Lerntagbuch/未命名.md": {
     "scrollState": {
-      "top": 846,
+      "top": 0,
       "left": 0,
-      "clientHeight": 1520,
-      "clientWidth": 2105,
-      "height": 1520,
-      "width": 2117
+      "clientHeight": 1522,
+      "clientWidth": 1959,
+      "height": 1522,
+      "width": 1971
     },
     "cursor": {
       "from": {
-        "ch": 9,
-        "line": 56
+        "ch": 0,
+        "line": 0
       },
       "to": {
-        "ch": 9,
-        "line": 56
+        "ch": 0,
+        "line": 0
       }
     }
   },
@@ -6650,12 +6650,12 @@
     },
     "cursor": {
       "from": {
-        "ch": 0,
-        "line": 95
+        "ch": 14,
+        "line": 104
       },
       "to": {
-        "ch": 0,
-        "line": 95
+        "ch": 14,
+        "line": 104
       }
     }
   },
@@ -6676,6 +6676,86 @@
       "to": {
         "ch": 23,
         "line": 128
+      }
+    }
+  },
+  "语言学习/德语/学习记录日记-技巧/写作知识/写作纠错批改流程规范.md": {
+    "scrollState": {
+      "top": 1.2000000476837158,
+      "left": 0,
+      "clientHeight": 1522,
+      "clientWidth": 1959,
+      "height": 1522,
+      "width": 1971
+    },
+    "cursor": {
+      "from": {
+        "ch": 44,
+        "line": 6
+      },
+      "to": {
+        "ch": 44,
+        "line": 6
+      }
+    }
+  },
+  "file:C:/Users/17741/Downloads/deep-research-report.md": {
+    "scrollState": {
+      "top": 4272,
+      "left": 0,
+      "clientHeight": 1522,
+      "clientWidth": 1959,
+      "height": 1522,
+      "width": 1971
+    },
+    "cursor": {
+      "from": {
+        "ch": 0,
+        "line": 0
+      },
+      "to": {
+        "ch": 0,
+        "line": 136
+      }
+    }
+  },
+  "语言学习/德语/学习记录日记-技巧/gemini 写作策略.md": {
+    "scrollState": {
+      "top": 0,
+      "left": 0,
+      "clientHeight": 1474,
+      "clientWidth": 1959,
+      "height": 1474,
+      "width": 1971
+    },
+    "cursor": {
+      "from": {
+        "ch": 43,
+        "line": 4
+      },
+      "to": {
+        "ch": 43,
+        "line": 4
+      }
+    }
+  },
+  "语言学习/德语/学习记录日记-技巧/chatgpt 写作批改策略.md": {
+    "scrollState": {
+      "top": 0,
+      "left": 0,
+      "clientHeight": 1522,
+      "clientWidth": 1959,
+      "height": 1522,
+      "width": 1971
+    },
+    "cursor": {
+      "from": {
+        "ch": 68,
+        "line": 6
+      },
+      "to": {
+        "ch": 68,
+        "line": 6
       }
     }
   }
