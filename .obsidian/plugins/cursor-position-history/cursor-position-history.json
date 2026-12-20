@@ -6641,21 +6641,21 @@
   },
   "file:E:/AI workpace/德语写作错误档案/01_第一档_常见且最容易犯.md": {
     "scrollState": {
-      "top": 4314,
+      "top": 3408,
       "left": 0,
       "clientHeight": 1522,
-      "clientWidth": 2105,
+      "clientWidth": 1935,
       "height": 1522,
-      "width": 2117
+      "width": 1947
     },
     "cursor": {
       "from": {
-        "ch": 23,
-        "line": 128
+        "ch": 8,
+        "line": 106
       },
       "to": {
-        "ch": 23,
-        "line": 128
+        "ch": 8,
+        "line": 106
       }
     }
   },
@@ -6801,7 +6801,47 @@
   },
   "语言学习/德语/学习记录日记-技巧/提示词 德语写作错题 教练.md": {
     "scrollState": {
-      "top": 101067.6015625,
+      "top": 107774.40625,
+      "left": 0,
+      "clientHeight": 1474,
+      "clientWidth": 1935,
+      "height": 1474,
+      "width": 1947
+    },
+    "cursor": {
+      "from": {
+        "ch": 45,
+        "line": 3585
+      },
+      "to": {
+        "ch": 45,
+        "line": 3585
+      }
+    }
+  },
+  "语言学习/德语/AI学习记录/2026-12-14 训练摘要.md": {
+    "scrollState": {
+      "top": 0,
+      "left": 0,
+      "clientHeight": 1522,
+      "clientWidth": 1935,
+      "height": 1522,
+      "width": 1947
+    },
+    "cursor": {
+      "from": {
+        "ch": 55,
+        "line": 11
+      },
+      "to": {
+        "ch": 55,
+        "line": 11
+      }
+    }
+  },
+  "语言学习/德语/学习记录日记-技巧/Anki记忆管理.md": {
+    "scrollState": {
+      "top": 0,
       "left": 0,
       "clientHeight": 1522,
       "clientWidth": 1935,
@@ -6815,7 +6855,7 @@
       },
       "to": {
         "ch": 0,
-        "line": 3393
+        "line": 3852
       }
     }
   }

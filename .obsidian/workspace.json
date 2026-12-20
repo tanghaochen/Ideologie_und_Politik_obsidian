@@ -23,6 +23,48 @@
             }
           },
           {
+            "id": "4eaf48878d57dee1",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "语言学习/德语/学习记录日记-技巧/Anki记忆管理.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "Anki记忆管理"
+            }
+          },
+          {
+            "id": "a876537f5bd12cfe",
+            "type": "leaf",
+            "state": {
+              "type": "excalidraw",
+              "state": {
+                "file": "语言学习/德语目录导航.md"
+              },
+              "icon": "excalidraw-icon",
+              "title": "德语目录导航"
+            }
+          },
+          {
+            "id": "6a6dc71375808654",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "语言学习/德语/AI学习记录/2026-12-14 训练摘要.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "2026-12-14 训练摘要"
+            }
+          },
+          {
             "id": "10bd821002a5a6d8",
             "type": "leaf",
             "state": {
@@ -141,7 +183,7 @@
                   "openTabs": [
                     {
                       "tabId": "tab-1796562107618-ehixq8u",
-                      "conversationId": "conv-1797785247849-srktp9qhp"
+                      "conversationId": "conv-1797789717857-oegge2dws"
                     }
                   ],
                   "activeTabId": "tab-1796562107618-ehixq8u",
@@ -243,7 +285,8 @@
               "title": "Excalidraw 侧边面板"
             }
           }
-        ]
+        ],
+        "currentTab": 7
       },
       {
         "id": "28e75bfc7e894da7",
@@ -335,50 +378,50 @@
   },
   "active": "ec7a87d1dad64bc0",
   "lastOpenFiles": [
-    "语言学习/德语/学习记录日记-技巧/Ai 提示词要点.md",
+    "语言学习/德语/学习记录日记-技巧/Anki记忆管理.md",
     "语言学习/德语/学习记录日记-技巧/提示词 德语写作错题 教练.md",
+    "语言学习/德语/AI学习记录/专项训练档案/_migration/迁移校验记录_2026-12-21.md",
+    "语言学习/德语/AI学习记录/专项训练档案/_migration",
+    "语言学习/德语/AI学习记录/专项训练档案/_data/extract/group_G.json",
+    "语言学习/德语/AI学习记录/专项训练档案/_data/extract/group_F.json",
+    "语言学习/德语/AI学习记录/专项训练档案/_data/extract/group_C.json",
+    "语言学习/德语/AI学习记录/专项训练档案/_data/extract/group_D.json",
+    "语言学习/德语/AI学习记录/专项训练档案/_data/extract/group_E.json",
+    "语言学习/德语/AI学习记录/专项训练档案/_data/extract/group_B.json",
+    "语言学习/德语/AI学习记录/专项训练档案/_data/extract/group_A.json",
+    "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/05_专项训练记录/2026-12-20_存在句es-gibt.md",
+    "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/_build/assign.json",
+    "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/_build/classify.py",
+    "语言学习/德语/AI学习记录/专项训练档案/_data/README.md",
+    "语言学习/德语/AI学习记录/专项训练档案/_data/extraction_brief.md",
+    "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/02_错误机制索引.md",
+    "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/知识掌握总表.md",
+    "语言学习/德语/AI学习记录/专项训练档案/README.md",
+    "语言学习/德语/AI学习记录/专项训练档案/07_文章清单与材料边界.md",
+    "语言学习/德语/AI学习记录/专项训练档案/06_全部错误明细.md",
+    "语言学习/德语/AI学习记录/专项训练档案/05_错误类型总表与分档说明.md",
+    "语言学习/德语/AI学习记录/专项训练档案/04_附录_任务完成与风格润色.md",
+    "语言学习/德语/AI学习记录/专项训练档案/03_第三档_低频与情境专项.md",
+    "语言学习/德语/AI学习记录/专项训练档案/02_第二档_中等频率与规则专项.md",
+    "语言学习/德语/AI学习记录/专项训练档案/01_第一档_常见且最容易犯.md",
+    "语言学习/德语目录导航.md",
+    "file:E:/AI workpace/德语写作错误档案/01_第一档_常见且最容易犯.md",
+    "语言学习/德语/AI学习记录/2026-12-14 训练摘要.md",
+    "语言学习/德语/学习记录日记-技巧/Ai 提示词要点.md",
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/b1 E-Mai Freundin Sabine fährt im Sommer für zwei Wochen nach Italien.md",
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/提示吃 Goethe B2 德语作文批改与写作能力提升系统.md",
     "语言学习/德语/公共知识语法/形容词.md",
     "语言学习/德语/公共知识语法/时态/动词现在时.md",
     "语言学习/德语/学习记录日记-技巧/Lerntagbuch/welche Hausaufgaben.md",
     "语言学习/德语/学习记录日记-技巧/德语 B 2 科学出题法 · 知识地图.md",
-    "语言学习/德语/学习记录日记-技巧/chatgpt 写作批改策略.md",
-    "语言学习/德语/学习记录日记-技巧/gemini 写作策略.md",
-    "语言学习/德语/学习记录日记-技巧/德语写作能力提升梳理.md",
-    "语言学习/德语/公共知识语法/1名词/名词：性的规律, 不背词性，一眼识别词性.md",
-    "语言学习/德语/单词/生词/26-8.md",
     "assets/德语写作能力提升梳理-20261220-01.png",
     "assets/德语写作能力提升梳理-20261219-02.webp",
     "Table Exports/gemini 写作策略-table-1.png",
-    "Table Exports",
     "assets/德语写作能力提升梳理-20261219-01.webp",
-    "语言学习/德语/学习记录日记-技巧/21.md",
-    "电脑、软件、系统/ps-tang.md",
-    "file:C:/Users/17741/Downloads/deep-research-report.md",
     "assets/gemini 写作策略-20261219-03.png",
     "assets/gemini 写作策略-20261219-02.png",
     "assets/gemini 写作策略-20261219-01.webp",
     "assets/gemini 写作策略-20261219-01.png",
-    "语言学习/德语/学习记录日记-技巧/德语学习规划.md",
-    "语言学习/德语/学习记录日记-技巧/写作知识/写作逻辑框架.md",
-    "语言学习/德语/学习记录日记-技巧/写作知识/写作纠错批改流程规范.md",
-    "语言学习/德语/公共知识语法/1 德语语序.md",
-    "file:E:/AI workpace/德语写作错误档案/01_第一档_常见且最容易犯.md",
-    "语言学习/德语/德语写作错误档案/B2训练档案/_build/__pycache__/classify.cpython-314.pyc",
-    "语言学习/德语/德语写作错误档案/B2训练档案/_build/__pycache__",
-    "语言学习/德语/德语写作错误档案/B2训练档案/B2训练日志.md",
-    "语言学习/德语/德语写作错误档案/B2训练档案/B2错题掌握档案.md",
-    "语言学习/德语/德语写作错误档案/B2训练档案/_build/state.json",
-    "语言学习/德语/德语写作错误档案/B2训练档案/_build/build_archive.py",
-    "语言学习/德语/德语写作错误档案/_data/extract/group_G.json",
-    "语言学习/德语/德语写作错误档案/_data/extract/group_F.json",
-    "语言学习/德语/德语写作错误档案/_data/extract/group_E.json",
-    "语言学习/德语/德语写作错误档案/_data/extract/group_D.json",
-    "语言学习/德语/德语写作错误档案/_data/extract/group_C.json",
-    "语言学习/德语/德语写作错误档案/_data/README.md",
-    "语言学习/德语/德语写作错误档案/_data/extraction_brief.md",
-    "语言学习/德语/德语写作错误档案/README.md",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/ECOMMERCE_001_annotated.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/GERICHT_001_annotated.png"
   ]
