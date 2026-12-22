@@ -33,9 +33,39 @@
               "icon": "excalidraw-icon",
               "title": "形容词"
             }
+          },
+          {
+            "id": "cb4e1e9c9fc9566e",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "电脑、软件、系统/ps-tang.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "ps-tang"
+            }
+          },
+          {
+            "id": "262ce967edfadb7e",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "未命名 3.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "未命名 3"
+            }
           }
         ],
-        "currentTab": 1
+        "currentTab": 3
       }
     ],
     "direction": "vertical"
@@ -124,7 +154,7 @@
                   "openTabs": [
                     {
                       "tabId": "tab-1796562107618-ehixq8u",
-                      "conversationId": "conv-1797790475592-zvxzrswuu"
+                      "conversationId": "conv-1797942875166-zp9s2ckfg"
                     }
                   ],
                   "activeTabId": "tab-1796562107618-ehixq8u",
@@ -226,8 +256,7 @@
               "title": "Excalidraw 侧边面板"
             }
           }
-        ],
-        "currentTab": 7
+        ]
       },
       {
         "id": "28e75bfc7e894da7",
@@ -275,7 +304,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 531.89990234375
+    "width": 566.699951171875
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -318,8 +347,11 @@
       "k-plex:Open K-Plex canvas": false
     }
   },
-  "active": "0963b5b5e0f85593",
+  "active": "262ce967edfadb7e",
   "lastOpenFiles": [
+    "未命名 3.md",
+    "电脑、软件、系统/ps-tang.md",
+    "语言学习/德语/公共知识语法/形容词.md",
     "语言学习/德语/公共知识语法/格; 限定词.md",
     "语言学习/德语/公共知识语法/4副词/❌/❌1.md",
     "语言学习/德语/单词/生词/26-9.md",
@@ -346,7 +378,6 @@
     "media-lib/Recording 20260221142357.md",
     "思想思维心理哲学/爱情/摄影/学习图景评价：国家地和摄影图片评赏博主.md",
     "语言学习/德语/公共知识语法/0格/所有词性三四格变位总结.md",
-    "语言学习/德语/公共知识语法/形容词.md",
     "语言学习/德语/学习记录日记-技巧/提示词 德语写作错题 教练.md",
     "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/05_专项训练记录/2026-12-21_存在句es-gibt_D+1复测.md",
     "语言学习/德语/AI学习记录/2026-12-21 训练摘要.md",
@@ -363,8 +394,6 @@
     "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/05_专项训练记录/2026-12-20_存在句es-gibt.md",
     "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/_build/assign.json",
     "语言学习/德语/AI学习记录/专项训练档案/_data/README.md",
-    "语言学习/德语/AI学习记录/专项训练档案/_data/extraction_brief.md",
-    "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/02_错误机制索引.md",
-    "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/知识掌握总表.md"
+    "语言学习/德语/AI学习记录/专项训练档案/_data/extraction_brief.md"
   ]
 }
