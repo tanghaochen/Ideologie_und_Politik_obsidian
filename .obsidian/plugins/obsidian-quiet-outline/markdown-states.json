@@ -21558,5 +21558,17 @@
         "ch": 0
       }
     }
+  },
+  "file:E:/AI workpace/voice-relay/README.md": {
+    "cursor": {
+      "from": {
+        "line": 7,
+        "ch": 45
+      },
+      "to": {
+        "line": 7,
+        "ch": 45
+      }
+    }
   }
 }
