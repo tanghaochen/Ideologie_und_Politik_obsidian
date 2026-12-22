@@ -343,11 +343,10 @@
       "pdf-plus:PDF++: Toggle auto-copy": false,
       "pdf-plus:PDF++: Toggle auto-focus": false,
       "pdf-plus:PDF++: Toggle auto-paste": false,
-      "periodic-notes:Open today": false,
-      "k-plex:Open K-Plex canvas": false
+      "periodic-notes:Open today": false
     }
   },
-  "active": "bb4a5eca95208790",
+  "active": "262ce967edfadb7e",
   "lastOpenFiles": [
     "未命名 3.md",
     "电脑、软件、系统/ps-tang.md",
