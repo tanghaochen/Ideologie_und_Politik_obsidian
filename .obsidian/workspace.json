@@ -23,18 +23,15 @@
             }
           },
           {
-            "id": "68c7c47fab1befbe",
+            "id": "0963b5b5e0f85593",
             "type": "leaf",
             "state": {
-              "type": "markdown",
+              "type": "excalidraw",
               "state": {
-                "file": "语言学习/德语/单词/生词/26-9.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": false
+                "file": "语言学习/德语/公共知识语法/形容词.md"
               },
-              "icon": "lucide-file",
-              "title": "26-9"
+              "icon": "excalidraw-icon",
+              "title": "形容词"
             }
           }
         ],
@@ -321,11 +318,12 @@
       "k-plex:Open K-Plex canvas": false
     }
   },
-  "active": "68c7c47fab1befbe",
+  "active": "0963b5b5e0f85593",
   "lastOpenFiles": [
-    "file:E:/AI workpace/voice-relay/README.md",
-    "语言学习/德语/单词/生词/26-9.md",
+    "语言学习/德语/公共知识语法/格; 限定词.md",
     "语言学习/德语/公共知识语法/4副词/❌/❌1.md",
+    "语言学习/德语/单词/生词/26-9.md",
+    "file:E:/AI workpace/voice-relay/README.md",
     "语言学习/德语/AI学习记录/2026-12-22 训练摘要.md",
     "语言学习/德语/柏林广场视频笔记/A1/58 名词做第四格宾语补足语时.md",
     "语言学习/德语/柏林广场视频笔记/新求精分等级笔记/A1掌握发音规则（见字能读），简单的自我介绍，购物问路。/1 字母表 发音.md",
@@ -347,7 +345,6 @@
     "Adjustable Media 指南/assets/window.webm",
     "media-lib/Recording 20260221142357.md",
     "思想思维心理哲学/爱情/摄影/学习图景评价：国家地和摄影图片评赏博主.md",
-    "语言学习/德语/公共知识语法/格; 限定词.md",
     "语言学习/德语/公共知识语法/0格/所有词性三四格变位总结.md",
     "语言学习/德语/公共知识语法/形容词.md",
     "语言学习/德语/学习记录日记-技巧/提示词 德语写作错题 教练.md",
