@@ -18,8 +18,24 @@
               "icon": "excalidraw-icon",
               "title": "形容词"
             }
+          },
+          {
+            "id": "327d170643b140ab",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "语言学习/德语/公共知识语法/0格/第二格.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": false
+              },
+              "icon": "lucide-file",
+              "title": "第二格"
+            }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -210,7 +226,8 @@
               "title": "Excalidraw 侧边面板"
             }
           }
-        ]
+        ],
+        "currentTab": 7
       },
       {
         "id": "28e75bfc7e894da7",
@@ -300,12 +317,15 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "0963b5b5e0f85593",
+  "active": "327d170643b140ab",
   "lastOpenFiles": [
+    "语言学习/德语/公共知识语法/形容词.md",
+    "assets/形容词-20261224-02.png",
+    "语言学习/德语/公共知识语法/格; 限定词.md",
+    "语言学习/德语/公共知识语法/0格/第二格.md",
+    "assets/形容词-20261224-01.png",
     "未命名 3.md",
     "电脑、软件、系统/ps-tang.md",
-    "语言学习/德语/公共知识语法/形容词.md",
-    "语言学习/德语/公共知识语法/格; 限定词.md",
     "语言学习/德语/公共知识语法/4副词/❌/❌1.md",
     "语言学习/德语/单词/生词/26-9.md",
     "file:E:/AI workpace/voice-relay/README.md",
@@ -315,7 +335,6 @@
     "语言学习/德语/公共知识语法/10句型/从句合集/比较从句.md",
     "语言学习/德语/公共知识语法/4副词/代副词.md",
     "Excalidraw/ExcaliBrain Snapshot - 13 判断疑问句与动词核心框架.excalidraw.md",
-    "语言学习/德语/公共知识语法/0格/第二格.md",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/MARKET_001_atm_night.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/MARKET_001_stall_night.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/BAKERY_001_annotated.png",
@@ -325,8 +344,6 @@
     "语言学习/德语/AI对话数据/场景数据库/场景图片/底图/GEOGRAPHIE_001.png",
     "语言学习/德语/AI对话数据/00_输出规范.md",
     "Adjustable Media 指南/assets/lora-arch-标注.png",
-    "Adjustable Media 指南/assets/lora-arch.png",
-    "Adjustable Media 指南/assets/lora-eval.png",
     "Adjustable Media 指南/assets/window.webm",
     "media-lib/Recording 20260221142357.md",
     "思想思维心理哲学/爱情/摄影/学习图景评价：国家地和摄影图片评赏博主.md",
@@ -346,7 +363,6 @@
     "语言学习/德语/AI学习记录/专项训练档案/_data/extract/group_A.json",
     "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/05_专项训练记录/2026-12-20_存在句es-gibt.md",
     "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/_build/assign.json",
-    "语言学习/德语/AI学习记录/专项训练档案/_data/README.md",
-    "语言学习/德语/AI学习记录/专项训练档案/_data/extraction_brief.md"
+    "语言学习/德语/AI学习记录/专项训练档案/_data/README.md"
   ]
 }
