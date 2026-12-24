@@ -35,9 +35,26 @@
               "icon": "lucide-file",
               "title": "第二格"
             }
+          },
+          {
+            "id": "8e4a9fc87f231bd2",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "电脑、软件、系统/创业项目/网赚项目想法记录.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
+              },
+              "icon": "lucide-file",
+              "title": "网赚项目想法记录"
+            }
           }
         ],
-        "currentTab": 1
+        "currentTab": 2
       }
     ],
     "direction": "vertical"
@@ -319,10 +336,12 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "327d170643b140ab",
+  "active": "8e4a9fc87f231bd2",
   "lastOpenFiles": [
-    "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/05_专项训练记录/2026-12-21_冠词词尾三档混练.md",
+    "思想思维心理哲学/个人问题处理/泡学/知识.md",
+    "电脑、软件、系统/创业项目/网赚项目想法记录.md",
     "语言学习/德语/公共知识语法/0格/第二格.md",
+    "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/05_专项训练记录/2026-12-21_冠词词尾三档混练.md",
     "语言学习/德语/公共知识语法/形容词.md",
     "assets/形容词-20261224-02.png",
     "语言学习/德语/公共知识语法/格; 限定词.md",
@@ -364,8 +383,6 @@
     "语言学习/德语/AI学习记录/专项训练档案/_data/extract/group_E.json",
     "语言学习/德语/AI学习记录/专项训练档案/_data/extract/group_B.json",
     "语言学习/德语/AI学习记录/专项训练档案/_data/extract/group_A.json",
-    "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/05_专项训练记录/2026-12-20_存在句es-gibt.md",
-    "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/_build/assign.json",
-    "语言学习/德语/AI学习记录/专项训练档案/_data/README.md"
+    "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/_build/assign.json"
   ]
 }
