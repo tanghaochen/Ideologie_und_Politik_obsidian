@@ -28,7 +28,9 @@
                 "file": "语言学习/德语/公共知识语法/0格/第二格.md",
                 "mode": "source",
                 "source": false,
-                "backlinks": false
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
               },
               "icon": "lucide-file",
               "title": "第二格"

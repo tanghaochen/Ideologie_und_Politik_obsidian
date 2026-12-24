@@ -9734,6 +9734,12 @@
   ],
   "logs": [
     {
+      "id": "log-my1ruey2-d0b37ae00891",
+      "level": "error",
+      "message": "listen EADDRINUSE: address already in use :::27123",
+      "at": "2026-12-24T16:24:04.394Z"
+    },
+    {
       "id": "log-mxzceiqa-543d2811c456",
       "level": "info",
       "message": "plugin loaded",
@@ -10326,12 +10332,6 @@
       "level": "info",
       "message": "ws listening on ws://[::1]:27123",
       "at": "2026-11-18T11:09:15.267Z"
-    },
-    {
-      "id": "log-mwet92ej-518c55484514",
-      "level": "info",
-      "message": "plugin loaded",
-      "at": "2026-11-13T10:05:03.211Z"
     }
   ]
 }

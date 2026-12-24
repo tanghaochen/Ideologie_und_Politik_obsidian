@@ -2,7 +2,6 @@
   "omnisearch",
   "advanced-canvas",
   "simple-canvasearch",
-  "virtual-linker",
   "statusbar-organizer",
   "obsidian-quiet-outline",
   "multi-column-markdown",
@@ -78,5 +77,6 @@
   "pdfplus-exporter",
   "pdf-rect-editor",
   "table-exporter",
-  "obsidian-local-rest-api"
+  "obsidian-local-rest-api",
+  "fakelink"
 ]
