@@ -1,4 +1,6 @@
 {
+  "attachmentDeletionConfirmationMode": "never",
+  "attachmentDeletionConfirmationThreshold": 10,
   "emptyFolderBehavior": "Keep",
   "excludePaths": [
     "/consistency-report\\.md$/"
@@ -8,6 +10,7 @@
   "rescueAttachmentUsedByMultipleNotesMode": "prompt",
   "shouldDeleteConflictingAttachments": false,
   "shouldDeleteEmptyNoteFolders": false,
+  "shouldDeleteOnlyAttachmentsInAttachmentFolder": false,
   "shouldHandleDeletions": false,
   "shouldHandleRenames": true,
   "shouldRenameAttachmentFiles": false,
@@ -24,7 +27,7 @@
   ],
   "__obsidianLib": {
     "changelogNotice": {
-      "lastSeenVersion": "3.7.3"
+      "lastSeenVersion": "3.9.0"
     }
   }
 }

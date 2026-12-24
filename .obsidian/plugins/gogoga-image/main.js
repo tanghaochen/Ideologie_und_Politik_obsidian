@@ -6613,6 +6613,24 @@ function showUpdateNotice(plugin, opts, version, notes) {
 // src/whatsnew-data.ts
 var WHATS_NEW = [
   {
+    "version": "0.34.1",
+    "date": "2026-12-24",
+    "zh": "### \u4FEE\u590D\n- \u4FEE\u590D\u5728 Obsidian 1.16 \u53CA\u4EE5\u4E0A\u7248\u672C\u4E2D\u770B\u5927\u56FE\u65F6\uFF0C\u6309\u94AE\u53EF\u80FD\u88AB\u5B98\u65B9\u754C\u9762\u906E\u6321\u7684\u95EE\u9898\uFF08#22\uFF09\uFF1A\u624B\u673A\u7AEF\u5F00\u542F\u539F\u751F\u754C\u9762\u65F6\u81EA\u52A8\u9690\u85CF\u9876\u90E8\u548C\u5E95\u90E8\u539F\u751F\u680F\uFF0CWindows/Linux \u4E0B\u5173\u95ED\u548C\u65CB\u8F6C\u6309\u94AE\u4F1A\u81EA\u52A8\u907F\u5F00\u6807\u9898\u680F\u4E0E\u7A97\u53E3\u63A7\u5236\u6309\u94AE\uFF0C\u5E76\u4FEE\u6B63\u6807\u9898\u680F\u504F\u79FB\u4E0B\u7684\u7F29\u653E\u5B9A\u4F4D\u3002",
+    "en": "### Fixed\n- Fixed an issue where image viewer buttons could be covered by Obsidian 1.16+ UI (#22): native top and bottom bars now hide automatically on mobile when native interface is enabled, close and rotate buttons clear the titlebar and window controls on Windows and Linux, and zoom/double-click positioning stays aligned when offset below the titlebar."
+  },
+  {
+    "version": "0.34.0",
+    "date": "2026-12-22",
+    "zh": "### \u65B0\u589E\n- \u56FE\u7247\u5E93\u652F\u6301\u300C\u6E05\u7406\u65F6\u5FFD\u7565\u300D\uFF1A\u5728\u8BE6\u60C5\u533A\u6216\u53F3\u952E\u83DC\u5355\u53EF\u4EE5\u628A\u672A\u5F15\u7528\u7684\u56FE\u7247\u6216\u5176\u4ED6\u9644\u4EF6\u8BBE\u4E3A\u5FFD\u7565\uFF08\u652F\u6301\u5355\u9009\u548C\u591A\u9009\uFF09\u3002\u7B5B\u300C\u672A\u5F15\u7528\u300D\u65F6\u4F1A\u81EA\u52A8\u8DF3\u8FC7\u5DF2\u5FFD\u7565\u7684\u6587\u4EF6\uFF0C\u9876\u90E8\u4E00\u952E\u6E05\u7406\u548C\u5168\u9009\u4E5F\u4E0D\u4F1A\u5220\u5230\u5B83\u4EEC\uFF1B\u6A2A\u5E45\u91CC\u4F1A\u663E\u793A\u5DF2\u5FFD\u7565\u7684\u6570\u91CF\uFF0C\u7B5B\u9009\u4E0B\u62C9\u91CC\u4E5F\u4F1A\u51FA\u73B0\u300C\u5DF2\u5FFD\u7565\u300D\uFF0C\u968F\u65F6\u53EF\u4EE5\u67E5\u770B\u5E76\u53D6\u6D88\u5FFD\u7565\u3002\u6587\u4EF6\u6539\u540D\u3001\u79FB\u6587\u4EF6\u5939\u6216\u5220\u9664\u65F6\u5FFD\u7565\u8BB0\u5F55\u4F1A\u81EA\u52A8\u8DDF\u7740\u66F4\u65B0\u3002",
+    "en": "### Added\n- In the image library, select one or more unused images or other attachments and choose \u201CIgnore during cleanup\u201D in the details pane or right-click menu. The \u201CUnused\u201D filter skips these files, so neither Select All nor the cleanup button at the top will include them. The banner shows how many files were skipped. Choose \u201CIgnored\u201D in the filter menu to review them and use \u201CStop ignoring\u201D to include them in cleanup again. The ignore list updates automatically when you rename, move, or delete files."
+  },
+  {
+    "version": "0.33.2",
+    "date": "2026-12-21",
+    "zh": "### \u4FEE\u590D\n- \u5B9E\u65F6\u9884\u89C8\u91CC\u5F00\u542F\u56FE\u7247\u6587\u5B57\u73AF\u7ED5\u540E\uFF0C\u53EF\u4EE5\u6B63\u5E38\u70B9\u51FB\u56FE\u4E0B\u6B63\u6587\u653E\u7F6E\u5149\u6807\uFF0C\u4E5F\u53EF\u4EE5\u62D6\u52A8\u9F20\u6807\u8DE8\u884C\u9009\u62E9\u6587\u5B57\u3002",
+    "en": "### Fixed\n- In Live Preview, you can now click to place the cursor in text below a wrapped image and drag to select it across lines."
+  },
+  {
     "version": "0.33.1",
     "date": "2026-12-19",
     "zh": "### \u6539\u8FDB\n- \u8C03\u5927\u4E86\u56FE\u7247\u6807\u6CE8\u7684\u6587\u5B57\u5B57\u53F7\u4E0A\u9650\u3002\u4ECD\u6709\u4E09\u6863\u53EF\u9009\uFF0C\u5C0F\u56FE\u7684\u6700\u5927\u6863\u4ECE 28 \u50CF\u7D20\u589E\u5230 40 \u50CF\u7D20\uFF0C\u7EA6\u589E\u5927 43%\u3002",
@@ -6653,26 +6671,6 @@ var WHATS_NEW = [
     "date": "2026-12-13",
     "zh": "### \u4FEE\u590D\n- \u548C Outliner \u63D2\u4EF6\u4E00\u8D77\u7528\u65F6\uFF0C\u5217\u8868\u91CC\u7684\u56FE\u7247\u3001\u5217\u8868\u4E0A\u9762\u7684\u56FE\u7247\u70B9\u4E86\u9009\u4E0D\u4E2D\uFF08[#14](https://github.com/JackWeiGogoga/gogoga-image/issues/14)\uFF09\u3002\n- \u6807\u6CE8\u7A97\u53E3\u91CC\u5199\u5B8C\u6587\u5B57\u3001\u518D\u6309 Esc \u53D6\u6D88\u9009\u4E2D\u65F6\uFF0C\u300C\u9009\u62E9\u300D\u6309\u94AE\u4E0A\u53C8\u591A\u4E00\u4E2A\u5708\uFF08[#14](https://github.com/JackWeiGogoga/gogoga-image/issues/14)\uFF09\u3002",
     "en": '### Fixed\n- With the Outliner plugin on, images inside a list or right above one could not be selected ([#14](https://github.com/JackWeiGogoga/gogoga-image/issues/14)).\n- In the annotation window, the "Select" button got an extra ring again when pressing Esc after writing a text ([#14](https://github.com/JackWeiGogoga/gogoga-image/issues/14)).'
-  },
-  {
-    "version": "0.29.0",
-    "date": "2026-12-13",
-    "zh": "### \u65B0\u589E\n- \u6807\u6CE8\u8FC7\u7684\u56FE\u53F3\u952E\u591A\u4E86\u300C\u6062\u590D\u6210\u539F\u56FE\u300D\uFF08[#14](https://github.com/JackWeiGogoga/gogoga-image/issues/14)\uFF09\uFF1A\u786E\u8BA4\u540E\uFF0C\u7528\u5230\u5B83\u7684\u94FE\u63A5\u90FD\u6539\u56DE\u6807\u6CE8\u524D\u7684\u539F\u56FE\uFF0C\u5E26\u6807\u6CE8\u7684\u90A3\u5F20\u79FB\u8FDB\u56DE\u6536\u7AD9\u3002\u5DE5\u5177\u6761\u300C\u66F4\u591A\u300D\u548C\u9605\u8BFB\u89C6\u56FE\u7684\u53F3\u952E\u83DC\u5355\u91CC\u4E5F\u6709\u3002\u539F\u6765\u8981\u6253\u5F00\u6807\u6CE8\u7A97\u53E3\u628A\u6807\u6CE8\u5168\u5220\u6389\u518D\u4FDD\u5B58\u3002\n- \u6807\u6CE8\u80FD\u591A\u9009\u4E86\uFF08[#14](https://github.com/JackWeiGogoga/gogoga-image/issues/14)\uFF09\uFF1A\u7528\u300C\u9009\u62E9\u300D\u5DE5\u5177\u6309\u4F4F Shift \u70B9\u9009\u51E0\u4E2A\uFF0C\u6216\u6309 \u2318A / Ctrl+A \u5168\u9009\uFF0C\u4E00\u8D77\u632A\u52A8\u3001\u6539\u989C\u8272\u3001\u6539\u7C97\u7EC6\u3001\u5220\u9664\uFF0C\u64A4\u9500\u7B97\u4E00\u6B65\u3002",
-    "en": `### Added
-- Right-click an annotated image and choose "Revert to original" ([#14](https://github.com/JackWeiGogoga/gogoga-image/issues/14)): after you confirm, every link to it goes back to the image before annotation, and the annotated copy moves to the trash. It is also in the toolbar's More menu and in reading view. Before, you had to delete every annotation and save.
-- Select several annotations ([#14](https://github.com/JackWeiGogoga/gogoga-image/issues/14)): hold Shift and click with the Select tool, or press \u2318A / Ctrl+A for all, then move, recolor, resize or delete them together as one undo step.`
-  },
-  {
-    "version": "0.28.0",
-    "date": "2026-12-13",
-    "zh": "### \u6539\u8FDB\n- \u6807\u6CE8\u91CC\u7684\u6587\u5B57\u66F4\u597D\u632A\u4E86\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u7528\u300C\u6587\u5B57\u300D\u5DE5\u5177\u6309\u4F4F\u5199\u597D\u7684\u6587\u5B57\u5C31\u80FD\u76F4\u63A5\u62D6\uFF0C\u70B9\u4E00\u4E0B\u624D\u662F\u6539\u5B57\uFF1B\u6B63\u5728\u5199\u7684\u6587\u5B57\u6846\uFF0C\u6309\u4F4F\u865A\u7EBF\u6846\u5916\u9762\u4E00\u5708\u4E5F\u80FD\u62D6\u3002\u539F\u6765\u53EA\u6709\u300C\u9009\u62E9\u300D\u5DE5\u5177\u80FD\u632A\u3002\n- \u6807\u6CE8\u65F6\u653E\u5927\u540E\uFF0C\u7528\u300C\u9009\u62E9\u300D\u5DE5\u5177\u62D6\u7A7A\u767D\u5904\u5C31\u80FD\u632A\u753B\u9762\uFF0C\u4E0D\u7528\u518D\u6309\u4F4F\u7A7A\u683C\u3002\n- \u8BBE\u4E86\u300C\u7C98\u8D34\u540E\u7684\u663E\u793A\u5BBD\u5EA6\u300D\u65F6\uFF0C\u6BD4\u5B83\u7A84\u7684\u56FE\u6309\u539F\u5C3A\u5BF8\u663E\u793A\uFF0C\u4E0D\u518D\u653E\u5927\u53D8\u7CCA\uFF08[#14](https://github.com/JackWeiGogoga/gogoga-image/issues/14)\uFF09\u3002\n\n### \u4FEE\u590D\n- \u6807\u6CE8\u65F6\u9F20\u6807\u79FB\u5230\u6B63\u5728\u5199\u7684\u6587\u5B57\u6846\u4E0A\u4F1A\u53D8\u6210\u4E00\u5757\u767D\u8272\uFF0C\u6321\u4F4F\u4E0B\u9762\u7684\u56FE\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\u3002\u73B0\u5728\u5E95\u8272\u4E00\u76F4\u900F\u660E\uFF0C\u865A\u7EBF\u6846\u4E5F\u8D34\u7740\u6587\u5B57\uFF0C\u4E0D\u518D\u5BBD\u51FA\u4E00\u622A\u3002\n- \u6253\u5F00\u6807\u6CE8\u7A97\u53E3\u65F6\u300C\u9009\u62E9\u300D\u6309\u94AE\u4E0A\u591A\u4E00\u4E2A\u5708\uFF0C\u770B\u7740\u50CF\u9009\u4E2D\u4E86\u5B83\uFF0C\u5176\u5B9E\u7528\u7684\u662F\u77E9\u5F62\uFF08[#14](https://github.com/JackWeiGogoga/gogoga-image/issues/14)\uFF09\u3002",
-    "en": "### Improved\n- Text annotations are easier to move (user feedback): with the Text tool, press and drag finished text to move it, or click it to edit. While typing, drag the area just outside the dashed box. Before, only the Select tool could move text.\n- When zoomed in while annotating, drag an empty area with the Select tool to move around, without holding Space.\n- With a display width set for pasted images, narrower images now keep their own size instead of being enlarged ([#14](https://github.com/JackWeiGogoga/gogoga-image/issues/14)).\n\n### Fixed\n- The text box turned solid white when the mouse was over it while annotating, hiding the image underneath (user feedback). It now stays transparent, and the dashed box fits the text.\n- Opening the annotation window drew a ring around the Select button, as if it were active, while the Rectangle tool was in use ([#14](https://github.com/JackWeiGogoga/gogoga-image/issues/14))."
-  },
-  {
-    "version": "0.27.0",
-    "date": "2026-12-13",
-    "zh": "### \u65B0\u589E\n- \u624B\u673A\u3001\u5E73\u677F\u4E0A\u9009\u4E2D\u56FE\u7247\u540E\uFF0C\u5DE5\u5177\u6761\u6700\u524D\u9762\u591A\u4E86\u4E00\u4E2A\u62D6\u52A8\u624B\u67C4\uFF0C\u624B\u6307\u6309\u4F4F\u5B83\u62D6\uFF0C\u548C\u7535\u8111\u4E0A\u62D6\u56FE\u7247\u4E00\u6837\uFF1A\u62D6\u5230\u53E6\u4E00\u5F20\u56FE\u5DE6\u8FB9\u6216\u53F3\u8FB9\u5C31\u5E76\u6392\uFF0C\u62D6\u5230\u4E24\u6BB5\u6587\u5B57\u4E4B\u95F4\u5C31\u632A\u8FC7\u53BB\uFF08\u7528\u6237\u53CD\u9988\uFF09\u3002\u539F\u6765\u624B\u673A\u4E0A\u5728\u56FE\u7247\u4E0A\u5212\u52A8\u53EA\u4F1A\u6EDA\u52A8\u9875\u9762\uFF0C\u6CA1\u6CD5\u62D6\u53BB\u5E76\u6392\u3002",
-    "en": "### Added\n- On phones and tablets, a selected image's toolbar now starts with a drag grip. Press and drag it just like dragging an image on desktop: drop beside another image to put them side by side, or between paragraphs to move it (user feedback). Before, swiping over an image only scrolled the page, so images couldn't be arranged side by side."
   }
 ];
 
@@ -6975,6 +6973,13 @@ var zh2 = {
   libraryAll: "\u5168\u90E8",
   libraryUnused: "\u672A\u5F15\u7528",
   libraryUsed: "\u6709\u5F15\u7528",
+  libraryIgnored: "\u5DF2\u5FFD\u7565",
+  libraryIgnore: "\u6E05\u7406\u65F6\u5FFD\u7565",
+  libraryUnignore: "\u53D6\u6D88\u5FFD\u7565",
+  libraryIgnoredNoRefs: "\u6CA1\u6709\u88AB\u5F15\u7528\uFF08\u6E05\u7406\u65F6\u5DF2\u5FFD\u7565\uFF09",
+  libraryIgnoredCount: (n, other) => `\u5DF2\u5FFD\u7565 ${n} ${other ? "\u4E2A" : "\u5F20"}`,
+  libraryIgnoreDone: "\u6E05\u7406\u65F6\u5C06\u8DF3\u8FC7\u6240\u9009\u6587\u4EF6",
+  libraryUnignoreDone: "\u5DF2\u53D6\u6D88\u5FFD\u7565",
   libraryUnusedMark: "\u672A\u5F15\u7528",
   sortNew: "\u6700\u8FD1\u4FEE\u6539",
   sortOld: "\u6700\u65E9\u4FEE\u6539",
@@ -7331,6 +7336,13 @@ var en = {
   libraryAll: "All",
   libraryUnused: "Unused",
   libraryUsed: "Used",
+  libraryIgnored: "Ignored",
+  libraryIgnore: "Ignore during cleanup",
+  libraryUnignore: "Stop ignoring",
+  libraryIgnoredNoRefs: "Not used (ignored during cleanup)",
+  libraryIgnoredCount: (n) => `${n} ignored during cleanup`,
+  libraryIgnoreDone: "Cleanup will skip the selected files",
+  libraryUnignoreDone: "Removed from the ignore list",
   libraryUnusedMark: "Unused",
   sortNew: "Recently modified",
   sortOld: "Oldest modified",
@@ -9164,12 +9176,32 @@ var BlockWidget = class extends import_view.WidgetType {
     return this.lastHeight > 0 ? this.lastHeight : this.block.meta.wrap ? 0 : 200;
   }
 };
+var WrapSpacer = class extends import_view.WidgetType {
+  constructor(height) {
+    super();
+    this.height = height;
+  }
+  eq(other) {
+    return this.height === other.height;
+  }
+  toDOM(view) {
+    const el = view.dom.ownerDocument.createElement("div");
+    el.className = "ggi-wrap-spacer";
+    el.style.height = `${this.height}px`;
+    el.setAttribute("aria-hidden", "true");
+    return el;
+  }
+  get estimatedHeight() {
+    return this.height;
+  }
+};
 function buildDeco(state, blocks, host, pads, prev, lis) {
   if (blocks.length === 0) return import_view.Decoration.none;
   const path = state.field(import_obsidian5.editorInfoField, false)?.file?.path ?? "";
   const doc = state.doc;
   const lines2 = docLines(doc);
   const items = [];
+  const wrapEnds = /* @__PURE__ */ new Set();
   for (const b of blocks) {
     let lastHeight = -1;
     prev?.between(b.from, b.to, (_f, _t, d) => {
@@ -9187,11 +9219,7 @@ function buildDeco(state, blocks, host, pads, prev, lis) {
     items.push({ from: b.from, to: b.to, deco: import_view.Decoration.replace({ block: true, widget: new BlockWidget(b.block, state.sliceDoc(b.from, b.to), path, host, lastHeight) }) });
     if (b.block.meta.wrap) {
       const end = wrapEnd(lines2, b.block, true);
-      if (end >= 0) {
-        const line = docLine(doc, end);
-        const pad2 = pads.get(line.from) ?? 0;
-        items.push({ from: line.from, to: line.from, deco: import_view.Decoration.line({ class: "ggi-wrap-end", attributes: pad2 > 0 ? { style: `padding-top:${pad2}px` } : {} }) });
-      }
+      if (end >= 0) wrapEnds.add(docLine(doc, end).from);
       const stop = end >= 0 ? docLine(doc, end).number - 1 : doc.lines;
       for (let n = doc.lineAt(b.to).number + 1, k = 0; n <= stop && k < 300; n++, k++) {
         const l = doc.line(n);
@@ -9207,6 +9235,9 @@ function buildDeco(state, blocks, host, pads, prev, lis) {
         next2.push(l.from);
       }
     }
+  }
+  for (const from of wrapEnds) {
+    items.push({ from, to: from, deco: import_view.Decoration.widget({ block: true, side: -1, widget: new WrapSpacer(pads.get(from) ?? 0) }) });
   }
   for (const [from, px] of lis ?? []) {
     if (from > state.doc.length) continue;
@@ -9473,30 +9504,27 @@ function livePreviewImages(host, blocksField) {
   );
   const measurePads = (view) => {
     const pads = /* @__PURE__ */ new Map();
+    const wraps = view.state.field(blocksField).filter((b) => b.block.meta.wrap && !b.block.list);
+    if (wraps.length === 0) return pads;
     const old = view.state.field(padsField);
-    for (const b of view.state.field(blocksField)) {
-      if (!b.block.meta.wrap) continue;
-      const end = wrapEnd(docLines(view.state.doc), b.block, true);
+    const spacers = /* @__PURE__ */ new Map();
+    for (const el of view.contentDOM.querySelectorAll(".ggi-wrap-spacer")) {
+      if (el.closest(".cm-content") === view.contentDOM) spacers.set(view.posAtDOM(el), el);
+    }
+    const doc = view.state.doc;
+    const ex = expanded(doc);
+    for (const b of wraps) {
+      const end = wrapEnd(ex.lines, b.block, true);
       if (end < 0) continue;
-      const line = docLine(view.state.doc, end);
+      const { from } = doc.line(toReal(ex, end) + 1);
+      const spacer = spacers.get(from);
       const fig = host.figureOf(view, b.from);
-      if (!fig) {
-        const keep = old.get(line.from);
-        if (keep) pads.set(line.from, keep);
-        continue;
+      let need = old.get(from) ?? 0;
+      if (spacer && fig) {
+        const mb = parseFloat(getComputedStyle(fig).marginBottom) || 0;
+        need = Math.ceil(fig.getBoundingClientRect().bottom + mb + 4 - spacer.getBoundingClientRect().top);
       }
-      let lineTop = null;
-      try {
-        const node = view.domAtPos(line.from).node;
-        const el = (node.instanceOf(HTMLElement) ? node : node.parentElement)?.closest(".cm-line");
-        if (el) lineTop = el.getBoundingClientRect().top;
-      } catch {
-        lineTop = null;
-      }
-      if (lineTop === null) continue;
-      const mb = parseFloat(getComputedStyle(fig).marginBottom) || 0;
-      const need = Math.ceil(fig.getBoundingClientRect().bottom + mb + 4 - lineTop);
-      if (need > 0) pads.set(line.from, need);
+      if (need > (pads.get(from) ?? 0)) pads.set(from, need);
     }
     return pads;
   };
@@ -9875,6 +9903,9 @@ function initialView(s) {
   if (long / short < LONG_RATIO || short * fit >= readable * 0.6) return fitView(s);
   return clampView({ x: s.vw, y: s.vh, k: Math.min(1, room / short) }, s);
 }
+function toBoxPoint(x, y, rect) {
+  return { x: x - rect.left, y: y - rect.top };
+}
 function zoomView(v, s, factor, px, py) {
   const fit = fitScale(s);
   const k = Math.min(Math.max(4, fit * 8), Math.max(fit, v.k * factor));
@@ -9912,9 +9943,11 @@ function openImageViewer(img, cls, labels, onClose, gallery) {
   const win = doc.defaultView;
   const focused = doc.activeElement;
   if (doc.body.classList.contains("is-mobile") && focused?.matches("input, textarea, [contenteditable='true']")) focused.blur();
-  const box = doc.body.appendChild(doc.createElement("div"));
+  const box = doc.createElement("div");
   box.className = cls;
   box.dataset.ignoreSwipe = "true";
+  box.dataset.coversNativeChrome = "true";
+  doc.body.appendChild(box);
   const big = box.appendChild(doc.createElement("img"));
   big.alt = img.alt;
   big.draggable = false;
@@ -9951,6 +9984,7 @@ function openImageViewer(img, cls, labels, onClose, gallery) {
   let start = { x: 0, y: 0 };
   let multi = false;
   let lastTap = { t: -Infinity, x: 0, y: 0 };
+  const localPoint = (x2, y) => toBoxPoint(x2, y, box.getBoundingClientRect());
   const foot = (vh) => prev && prev.offsetTop >= vh / 2 ? vh - prev.offsetTop + FOOT_GAP : 0;
   const size = () => {
     const vh = box.clientHeight || win.innerHeight;
@@ -10031,7 +10065,10 @@ function openImageViewer(img, cls, labels, onClose, gallery) {
     (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
-      if (view) show(zoomView(view, size(), wheelFactor(ev.deltaY, ev.deltaMode, ev.ctrlKey), ev.clientX, ev.clientY));
+      if (view) {
+        const p = localPoint(ev.clientX, ev.clientY);
+        show(zoomView(view, size(), wheelFactor(ev.deltaY, ev.deltaMode, ev.ctrlKey), p.x, p.y));
+      }
     },
     { passive: false }
   );
@@ -10070,8 +10107,9 @@ function openImageViewer(img, cls, labels, onClose, gallery) {
       if (!view || !from || !to) return;
       const mx = (c.x + d.x) / 2;
       const my = (c.y + d.y) / 2;
+      const mid = localPoint(mx, my);
       const s = size();
-      const z = zoomView(view, s, to / from, mx, my);
+      const z = zoomView(view, s, to / from, mid.x, mid.y);
       show(clampView({ ...z, x: z.x + mx - (a.x + b.x) / 2, y: z.y + my - (a.y + b.y) / 2 }, s));
       return;
     }
@@ -10127,7 +10165,10 @@ function openImageViewer(img, cls, labels, onClose, gallery) {
     }
     if (now - lastTap.t < 350 && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < 30) {
       lastTap.t = -Infinity;
-      if (view) show(toggleView(view, size(), ev.clientX, ev.clientY));
+      if (view) {
+        const p = localPoint(ev.clientX, ev.clientY);
+        show(toggleView(view, size(), p.x, p.y));
+      }
     } else lastTap = { t: now, x: ev.clientX, y: ev.clientY };
   });
   box.addEventListener("dblclick", (ev) => {
@@ -11424,6 +11465,45 @@ function fmtSize(n) {
 
 // src/obsidian/library.ts
 var import_obsidian21 = require("obsidian");
+
+// src/core/cleanup-ignore.ts
+function pathOf(path) {
+  return path.split(/[\\/]+/).filter((part) => part && part !== ".").join("/");
+}
+function normalizeIgnored(list) {
+  if (!Array.isArray(list)) return [];
+  const paths = /* @__PURE__ */ new Set();
+  for (const entry of list) {
+    if (typeof entry !== "string") continue;
+    const path = pathOf(entry);
+    if (path.trim() && !path.split("/").includes("..")) paths.add(path);
+  }
+  return [...paths];
+}
+function addIgnored(list, paths) {
+  return normalizeIgnored([...list, ...paths]);
+}
+function removeIgnored(list, paths) {
+  const removed = new Set(normalizeIgnored(paths));
+  return normalizeIgnored(list).filter((p) => !removed.has(p));
+}
+function matches(path, root) {
+  return path === root || path.startsWith(root + "/");
+}
+function renameIgnored(list, from, to) {
+  const old = pathOf(from);
+  const next2 = pathOf(to);
+  const paths = normalizeIgnored(list);
+  if (!old || !next2) return paths;
+  return normalizeIgnored(paths.map((p) => matches(p, old) ? next2 + p.slice(old.length) : p));
+}
+function deleteIgnored(list, path) {
+  const root = pathOf(path);
+  return normalizeIgnored(list).filter((p) => !matches(p, root));
+}
+function pruneIgnored(list, existingPaths) {
+  return normalizeIgnored(list).filter((p) => existingPaths.has(p));
+}
 
 // src/obsidian/batch.ts
 var import_obsidian13 = require("obsidian");
@@ -13527,6 +13607,7 @@ var LibraryView = class extends import_obsidian21.ItemView {
       note: this.note,
       picking: this.picking,
       shown: this.list.map((f) => f.path),
+      ignored: [...this.host.cleanupIgnored()].sort(),
       selected: [...this.selected],
       unused: this.unused ? [...this.unused].sort() : null,
       focus: this.focus,
@@ -13586,7 +13667,7 @@ var LibraryView = class extends import_obsidian21.ItemView {
       return s;
     };
     sel("ggi-lib-kind", { image: t.kindImages, other: t.kindOther }, () => this.kind, (v) => this.setKind(v, false));
-    sel("ggi-lib-filter", { all: t.libraryAll, unused: t.libraryUnused, used: t.libraryUsed }, () => this.filter, (v) => this.setFilter(v, false), false);
+    this.filterSel = sel("ggi-lib-filter", { all: t.libraryAll, unused: t.libraryUnused, used: t.libraryUsed, ignored: t.libraryIgnored }, () => this.filter, (v) => this.setFilter(v, false), false);
     sel(
       "ggi-lib-sort",
       { new: t.sortNew, old: t.sortOld, big: t.sortBig, small: t.sortSmall, name: t.sortName, refs: t.sortRefs },
@@ -13608,7 +13689,7 @@ var LibraryView = class extends import_obsidian21.ItemView {
         const d = knownSize(f);
         return (d ? `${d[0]}\xD7${d[1]} \xB7 ` : "") + fmtSize(f.stat.size);
       },
-      mark: (f) => this.unused?.has(f.path) ? t.libraryUnusedMark : null,
+      mark: (f) => this.isIgnored(f) ? t.libraryIgnored : this.unused?.has(f.path) ? t.libraryUnusedMark : null,
       onClick: (f, e) => this.click(f, e),
       onDblClick: (f) => {
         if (!this.picking) this.view(f);
@@ -13712,8 +13793,6 @@ var LibraryView = class extends import_obsidian21.ItemView {
   /** 切到「未引用」：要先扫一遍全库（读笔记、白板原文） */
   setFilter(f, rebuild = true) {
     this.filter = f;
-    const s = this.contentEl.querySelector(".ggi-lib-filter");
-    if (s) s.value = f;
     if (f === "unused" && !this.unused) void this.scan();
     if (rebuild) this.rebuild();
   }
@@ -13734,9 +13813,20 @@ var LibraryView = class extends import_obsidian21.ItemView {
     });
     return this.scanning;
   }
+  isIgnored(f) {
+    return this.host.cleanupIgnored().has(f.path);
+  }
+  refreshIgnored() {
+    queueMicrotask(() => this.rebuild());
+  }
   rebuild() {
     if (!this.grid) return;
     const all = allImages(this.app, this.exts());
+    const showIgnored = this.filter === "ignored" || all.some((f) => this.isIgnored(f));
+    const option = this.filterSel.querySelector('option[value="ignored"]');
+    if (showIgnored && !option) this.filterSel.createEl("option", { value: "ignored", text: t.libraryIgnored });
+    if (!showIgnored) option?.remove();
+    this.filterSel.value = this.filter;
     this.refs = /* @__PURE__ */ new Map();
     for (const targets of Object.values(this.app.metadataCache.resolvedLinks))
       for (const p of Object.keys(targets)) this.refs.set(p, (this.refs.get(p) ?? 0) + 1);
@@ -13758,10 +13848,18 @@ var LibraryView = class extends import_obsidian21.ItemView {
     for (const s of this.ordered) s.disabled = !!this.note;
     const words = this.q.toLowerCase().split(/\s+/).filter(Boolean);
     const source = noteFile instanceof import_obsidian21.TFile ? noteImages(this.app, noteFile, this.exts()) : all;
+    let skipped = 0;
     let list = source.filter((f) => {
       if (this.folder && !f.path.startsWith(this.folder + "/")) return false;
       if (words.length && !words.every((w) => f.path.toLowerCase().includes(w))) return false;
-      if (this.filter === "unused") return !!this.unused?.has(f.path);
+      if (this.filter === "ignored") return this.isIgnored(f);
+      if (this.filter === "unused") {
+        if (!this.unused?.has(f.path)) return false;
+        if (this.isIgnored(f)) {
+          skipped++;
+          return false;
+        }
+      }
       if (this.filter === "used") return (this.refs.get(f.path) ?? 0) > 0;
       return true;
     });
@@ -13803,25 +13901,30 @@ var LibraryView = class extends import_obsidian21.ItemView {
       }
     }
     this.list = list;
-    const live = new Set(all.map((f) => f.path));
+    const live = new Set((this.filter === "ignored" || this.filter === "unused" ? list : all).map((f) => f.path));
     for (const p of [...this.selected]) if (!live.has(p)) this.selected.delete(p);
     this.order = this.order.filter((p) => this.selected.has(p));
     if (this.focus && !live.has(this.focus)) this.focus = null;
+    if (this.anchor && !live.has(this.anchor)) this.anchor = null;
+    if (this.picking && !this.selected.size) this.setPicking(false);
     this.grid.setEntries(entries);
     const total = list.reduce((s, f) => s + f.stat.size, 0);
     this.countEl.setText((this.kind === "other" ? t.otherCount : t.libraryCount)(list.length, fmtSize(total)));
-    this.renderBanner(list, total);
+    this.renderBanner(list, total, skipped);
     this.renderDetail();
   }
-  renderBanner(list, total) {
+  renderBanner(list, total, skipped) {
     const b = this.banner;
     if (this.scanning) return;
     b.empty();
-    if (this.filter !== "unused") return void b.hide();
+    if (this.filter !== "unused" && this.filter !== "ignored") return void b.hide();
     b.show();
     const other = this.kind === "other";
-    if (!list.length) return void b.createSpan({ text: other ? t.otherNone : t.cleanupNone });
-    b.createSpan({ text: (other ? t.otherFound : t.cleanupFound)(list.length, fmtSize(total)) });
+    if (this.filter === "ignored") return void b.createSpan({ text: t.libraryIgnoredCount(list.length, other) });
+    if (list.length) b.createSpan({ text: (other ? t.otherFound : t.cleanupFound)(list.length, fmtSize(total)) });
+    else if (!skipped) b.createSpan({ text: other ? t.otherNone : t.cleanupNone });
+    if (skipped) b.createEl("button", { cls: "ggi-lib-show-ignored", text: t.libraryIgnoredCount(skipped, other) }).addEventListener("click", () => this.setFilter("ignored"));
+    if (!list.length) return;
     b.createSpan({ cls: "ggi-lib-banner-hint", text: this.permanent() ? t.cleanupPermanentHint : t.cleanupTrashHint });
     b.createEl("button", { cls: "mod-warning ggi-lib-trash-all", text: this.permanent() ? t.cleanupDelete(list.length) : t.cleanupTrash(list.length) }).addEventListener(
       "click",
@@ -13923,6 +14026,7 @@ var LibraryView = class extends import_obsidian21.ItemView {
       btn(files.length > 1 ? t.libraryRenameMany : t.libraryRename, "ggi-lib-rename", () => this.rename(files));
       btn(t.libraryMove, "ggi-lib-move", () => this.move(files));
       if (!other) btn(t.batchOpen, "ggi-lib-batch", () => new BatchModal(this.app, this.host.convertOpts(), { kind: "files", files }, null, this.host.nameTemplate()).open());
+      this.ignoreActions(files, btn);
       btn(this.permanent() ? t.libraryDelete : t.libraryTrash, "mod-warning ggi-lib-trash", () => this.trash(files));
     };
     if (picked.length > 1) {
@@ -13970,7 +14074,7 @@ var LibraryView = class extends import_obsidian21.ItemView {
     actions([f]);
     const refs = refsOf(this.app, f).sort((a, b) => Number(b.note.path === this.note) - Number(a.note.path === this.note));
     const head = d.createDiv({ cls: "ggi-lib-refs-head", text: t.libraryRefs(new Set(refs.map((r) => r.note.path)).size) });
-    if (!refs.length) head.setText(this.unused?.has(f.path) || this.unused === null ? t.libraryNoRefs : t.libraryMentioned);
+    if (!refs.length) head.setText(this.isIgnored(f) ? t.libraryIgnoredNoRefs : this.unused?.has(f.path) || this.unused === null ? t.libraryNoRefs : t.libraryMentioned);
     const ul = d.createDiv({ cls: "ggi-lib-refs" });
     for (const r of refs) {
       const a = ul.createEl("a", { cls: "ggi-lib-ref", attr: { href: "#", "data-path": r.note.path, "data-line": String(r.line) } });
@@ -14002,6 +14106,17 @@ var LibraryView = class extends import_obsidian21.ItemView {
       v.editor.scrollIntoView({ from: { line: r.line, ch: 0 }, to: { line: r.line, ch: 0 } }, true);
     }
   }
+  ignoreActions(files, add) {
+    const eligible = files.filter((f) => !this.isIgnored(f) && (this.refs.get(f.path) ?? 0) === 0);
+    const ignored = files.filter((f) => this.isIgnored(f));
+    const update = (items, ignore) => {
+      const change = ignore ? addIgnored : removeIgnored;
+      this.host.setCleanupIgnored(change([...this.host.cleanupIgnored()], items.map((f) => f.path)));
+      new import_obsidian21.Notice(ignore ? t.libraryIgnoreDone : t.libraryUnignoreDone);
+    };
+    if (eligible.length) add(t.libraryIgnore, "ggi-lib-ignore", () => update(eligible, true));
+    if (ignored.length) add(t.libraryUnignore, "ggi-lib-unignore", () => update(ignored, false));
+  }
   contextMenu(e) {
     const files = this.picked();
     if (!files.length) return;
@@ -14015,6 +14130,7 @@ var LibraryView = class extends import_obsidian21.ItemView {
     m.addItem((i) => i.setTitle(files.length > 1 ? t.libraryRenameMany : t.libraryRename).setIcon("pencil").onClick(() => this.rename(files)));
     m.addItem((i) => i.setTitle(t.libraryMove).setIcon("folder-input").onClick(() => this.move(files)));
     if (!other) m.addItem((i) => i.setTitle(t.batchOpen).setIcon("layers").onClick(() => new BatchModal(this.app, this.host.convertOpts(), { kind: "files", files }, null, this.host.nameTemplate()).open()));
+    this.ignoreActions(files, (text, _cls, run) => m.addItem((i) => i.setTitle(text).setIcon("eye-off").onClick(run)));
     if (files.length === 1) this.app.workspace.trigger("file-menu", m, files[0], "gogoga-image-library", this.leaf);
     m.addItem(
       (i) => i.setTitle(this.permanent() ? t.libraryDelete : t.libraryTrash).setIcon("trash-2").setWarning(true).onClick(() => this.trash(files))
@@ -14283,9 +14399,13 @@ var COLOR = String.raw`#[0-9a-fA-F]{3,8}|[a-zA-Z]+|rgba?\([\d\s.,%]+\)`;
 var COLOR_OPEN_SRC = String.raw`<span style="color:\s*(${COLOR})\s*;?\s*">`;
 var BG_OPEN_SRC = String.raw`<mark style="background(?:-color)?:\s*(${COLOR})\s*;?\s*">`;
 var STYLE_DECL = String.raw`\s*[a-zA-Z-]+\s*:\s*[\w#%(),.!/ -]+?\s*`;
-var STYLE_LIST = String.raw`((?:${STYLE_DECL};)*${STYLE_DECL};?\s*)`;
+var STYLE_LIST_BODY = String.raw`(?:${STYLE_DECL};)*${STYLE_DECL};?\s*`;
+var STYLE_LIST = `(${STYLE_LIST_BODY})`;
 var STYLED_SPAN_OPEN_SRC = String.raw`<span style="${STYLE_LIST}">`;
 var STYLED_MARK_OPEN_SRC = String.raw`<mark style="${STYLE_LIST}">`;
+var UNQUOTED_COLOR = String.raw`#[0-9a-fA-F]{3,8}|[a-zA-Z]+`;
+var FONT_COLOR_OPEN_SRC = String.raw`<font\s+color\s*=\s*("\s*(?:${COLOR})\s*"|'\s*(?:${COLOR})\s*'|${UNQUOTED_COLOR})\s*>`;
+var STYLED_FONT_OPEN_SRC = String.raw`<font\s+style\s*=\s*("${STYLE_LIST_BODY}"|'${STYLE_LIST_BODY}')\s*>`;
 var SAFE_COLOR = new RegExp(String.raw`^(?:${COLOR})$`);
 var TAG_RE = {
   color: new RegExp(`${COLOR_OPEN_SRC}|</span>`, "g"),
@@ -14294,7 +14414,7 @@ var TAG_RE = {
 var ANY_TAG = `${COLOR_OPEN_SRC}|${BG_OPEN_SRC}|</span>|</mark>`;
 var LEADING_TAG = new RegExp(`^(?:${ANY_TAG})`);
 var TRAILING_TAG = new RegExp(`(?:${ANY_TAG})$`);
-var WHOLE_TAG = new RegExp(`${ANY_TAG}|${STYLED_SPAN_OPEN_SRC}|${STYLED_MARK_OPEN_SRC}|</?u>|<mark>|<br\\s*/?>`, "g");
+var WHOLE_TAG = new RegExp(`${ANY_TAG}|${STYLED_SPAN_OPEN_SRC}|${STYLED_MARK_OPEN_SRC}|${FONT_COLOR_OPEN_SRC}|${STYLED_FONT_OPEN_SRC}|</font>|</?u>|<mark>|<br\\s*/?>`, "g");
 
 // src/shared/color-palette.ts
 var GRID = [
@@ -17700,6 +17820,7 @@ function noticeConflicts(app, ours, ignored, onIgnore, useHost, keepPaste) {
 // src/main.ts
 var CAPTION_SIZES = ["small", "normal", "large", "xlarge"];
 var DEFAULTS = {
+  cleanupIgnored: [],
   live: true,
   reading: true,
   captionAlt: false,
@@ -17745,6 +17866,18 @@ var GogogaImage = class extends import_obsidian33.Plugin {
   async onload() {
     const saved = await this.loadData();
     this.settings = { ...DEFAULTS, ...saved };
+    this.settings.cleanupIgnored = normalizeIgnored(this.settings.cleanupIgnored);
+    let ignored = new Set(this.settings.cleanupIgnored);
+    const setCleanupIgnored = (paths) => {
+      const next2 = normalizeIgnored(paths);
+      if (next2.length === ignored.size && next2.every((p) => ignored.has(p))) return;
+      ignored = new Set(next2);
+      this.settings.cleanupIgnored = next2;
+      void this.saveData(this.settings);
+      for (const leaf of this.app.workspace.getLeavesOfType(LIBRARY_VIEW)) {
+        if (leaf.view instanceof LibraryView) leaf.view.refreshIgnored();
+      }
+    };
     initWhatsNew(this, {
       name: "gogoga Image",
       icon: "image",
@@ -17888,6 +18021,8 @@ var GogogaImage = class extends import_obsidian33.Plugin {
         nameTemplate: () => this.settings.template,
         lastMarkdown: () => this.markdownForInsert(),
         lastNote: () => this.noteForLibrary(),
+        cleanupIgnored: () => ignored,
+        setCleanupIgnored,
         libraryPrefs: () => this.settings.library,
         saveLibraryPrefs: (p) => {
           this.settings.library = p;
@@ -17908,11 +18043,15 @@ var GogogaImage = class extends import_obsidian33.Plugin {
     await initTiles(this.app, pluginDir);
     const follow = followRenames({ app: this.app, enabled: () => this.settings.paste, template: () => this.settings.template, folder: () => this.settings.folder });
     this.registerEvent(this.app.vault.on("rename", (f, old) => {
+      if (ignored.size) setCleanupIgnored(renameIgnored(this.settings.cleanupIgnored, old, f.path));
       follow(f, old);
       if (!(f instanceof import_obsidian33.TFile)) return;
       void renameBackup(old, f);
       void renameOrigin(old, f);
       renameEdits(old, f.path);
+    }));
+    this.registerEvent(this.app.vault.on("delete", (f) => {
+      if (ignored.size) setCleanupIgnored(deleteIgnored(this.settings.cleanupIgnored, f.path));
     }));
     const changed = (0, import_obsidian33.debounce)(() => {
       bumpImageEpoch();
@@ -17925,11 +18064,16 @@ var GogogaImage = class extends import_obsidian33.Plugin {
     }));
     this.app.workspace.onLayoutReady(() => {
       this.checkConflicts();
-      window.setTimeout(() => {
+      const cleanupTimer = window.setTimeout(() => {
+        if (ignored.size) {
+          const files = this.app.vault.getFiles();
+          if (files.length) setCleanupIgnored(pruneIgnored(this.settings.cleanupIgnored, new Set(files.map((f) => f.path))));
+        }
         void pruneThumbs();
         void pruneTiles();
         void pruneBackups();
       }, 5e3);
+      this.register(() => window.clearTimeout(cleanupTimer));
       let pruned = false;
       const prune = () => {
         if (pruned) return;

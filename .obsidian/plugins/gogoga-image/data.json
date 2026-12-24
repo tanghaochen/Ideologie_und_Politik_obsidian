@@ -1,4 +1,5 @@
 {
+  "cleanupIgnored": [],
   "live": true,
   "reading": true,
   "captionAlt": false,
@@ -30,5 +31,5 @@
   "pasteNotice": true,
   "thumbs": true,
   "whatsNew": true,
-  "lastSeenVersion": "0.33.1"
+  "lastSeenVersion": "0.34.1"
 }

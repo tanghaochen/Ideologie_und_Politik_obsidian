@@ -23,7 +23,7 @@ __export(main_exports, {
   default: () => TablePlugin
 });
 module.exports = __toCommonJS(main_exports);
-var import_obsidian12 = require("obsidian");
+var import_obsidian14 = require("obsidian");
 
 // src/editor/i18n.ts
 var zh = {
@@ -108,6 +108,11 @@ var zh = {
   captionNoteText: "\u8868\u6CE8",
   cutTableDone: "\u5DF2\u526A\u5207\u8868\u683C\uFF1A\u7C98\u5230\u522B\u5904\u4F1A\u4FDD\u7559\u989C\u8272\u3001\u5217\u5BBD\u3001\u5408\u5E76",
   copyMarkdown: "\u590D\u5236\u4E3A Markdown \u8868\u683C\uFF08\u4E0D\u5E26\u6837\u5F0F\uFF09",
+  exportCsv: "\u5BFC\u51FA\u4E3A CSV",
+  exportedCsv: "\u5DF2\u5BFC\u51FA CSV\uFF1A{path}",
+  exportCsvFailed: "\u5BFC\u51FA CSV \u5931\u8D25\uFF1A{msg}",
+  csvDefaultName: "\u8868\u683C",
+  cmd_export_csv: "\u5BFC\u51FA\u5F53\u524D\u8868\u683C\u4E3A CSV",
   copyImage: "\u590D\u5236\u56FE\u7247",
   copiedImage: "\u5DF2\u590D\u5236\u56FE\u7247",
   deleteImage: "\u5220\u9664\u56FE\u7247",
@@ -137,6 +142,7 @@ var zh = {
   truncText: "\u6587\u5B57\u8FC7\u957F\u65F6\u622A\u65AD\uFF08\u2026\uFF09",
   hideCol: "\u9690\u85CF\u8FD9\u4E00\u5217",
   hideCols: "\u9690\u85CF\u8FD9\u51E0\u5217",
+  showCols: "\u663E\u793A\u5217",
   showAllCols: "\u663E\u793A\u5168\u90E8\u5217\uFF08{n}\uFF09",
   showHiddenCols: "\u663E\u793A\u9690\u85CF\u7684 {n} \u5217",
   hiddenColsNote: "\u8FD9\u91CC\u9690\u85CF\u4E86 {n} \u5217",
@@ -149,6 +155,7 @@ var zh = {
   colWidthTitleN: "\u8FD9 {n} \u5217\u7684\u5BBD\u5EA6\uFF08\u50CF\u7D20\uFF09",
   colWidthHint: "\u586B 40\uFF5E2000 \u4E4B\u95F4\u7684\u6570\uFF0C\u9009\u4E2D\u7684\u5217\u90FD\u8BBE\u6210\u8FD9\u4E2A\u5BBD\u5EA6\u3002",
   clearCell: "\u6E05\u7A7A\u5185\u5BB9",
+  editCell: "\u7F16\u8F91\u5355\u5143\u683C",
   mergeCells: "\u5408\u5E76\u5355\u5143\u683C",
   dragToSelect: "\u957F\u6309\u683C\u5B50\u540E\u62D6\u52A8\u53EF\u591A\u9009",
   fill: "\u62D6\u52A8\u6309\u89C4\u5F8B\u586B\u5145\uFF0C\u6309\u4F4F \u2325 \u7167\u6284",
@@ -492,6 +499,11 @@ var en = {
   captionNoteText: "Table note",
   cutTableDone: "Table cut: pasting elsewhere keeps colors, widths and merges",
   copyMarkdown: "Copy as Markdown table (no styles)",
+  exportCsv: "Export as CSV",
+  exportedCsv: "Exported CSV: {path}",
+  exportCsvFailed: "Failed to export CSV: {msg}",
+  csvDefaultName: "table",
+  cmd_export_csv: "Export table as CSV",
   copyImage: "Copy image",
   copiedImage: "Image copied",
   deleteImage: "Delete image",
@@ -521,6 +533,7 @@ var en = {
   truncText: "Truncate long text (\u2026)",
   hideCol: "Hide this column",
   hideCols: "Hide these columns",
+  showCols: "Visible columns",
   showAllCols: "Show all columns ({n})",
   showHiddenCols: "Show {n} hidden column(s)",
   hiddenColsNote: "{n} column(s) hidden here",
@@ -533,6 +546,7 @@ var en = {
   colWidthTitleN: "Width of these {n} columns (px)",
   colWidthHint: "Enter a number from 40 to 2000; every selected column gets this width.",
   clearCell: "Clear contents",
+  editCell: "Edit cell",
   mergeCells: "Merge cells",
   dragToSelect: "Press and hold a cell, then drag to select more",
   fill: "Drag to fill a series, hold \u2325 to copy",
@@ -833,13 +847,24 @@ var COLOR = String.raw`#[0-9a-fA-F]{3,8}|[a-zA-Z]+|rgba?\([\d\s.,%]+\)`;
 var COLOR_OPEN_SRC = String.raw`<span style="color:\s*(${COLOR})\s*;?\s*">`;
 var BG_OPEN_SRC = String.raw`<mark style="background(?:-color)?:\s*(${COLOR})\s*;?\s*">`;
 var STYLE_DECL = String.raw`\s*[a-zA-Z-]+\s*:\s*[\w#%(),.!/ -]+?\s*`;
-var STYLE_LIST = String.raw`((?:${STYLE_DECL};)*${STYLE_DECL};?\s*)`;
+var STYLE_LIST_BODY = String.raw`(?:${STYLE_DECL};)*${STYLE_DECL};?\s*`;
+var STYLE_LIST = `(${STYLE_LIST_BODY})`;
 var STYLED_SPAN_OPEN_SRC = String.raw`<span style="${STYLE_LIST}">`;
 var STYLED_MARK_OPEN_SRC = String.raw`<mark style="${STYLE_LIST}">`;
+var UNQUOTED_COLOR = String.raw`#[0-9a-fA-F]{3,8}|[a-zA-Z]+`;
+var FONT_COLOR_OPEN_SRC = String.raw`<font\s+color\s*=\s*("\s*(?:${COLOR})\s*"|'\s*(?:${COLOR})\s*'|${UNQUOTED_COLOR})\s*>`;
+var STYLED_FONT_OPEN_SRC = String.raw`<font\s+style\s*=\s*("${STYLE_LIST_BODY}"|'${STYLE_LIST_BODY}')\s*>`;
 var SAFE_COLOR = new RegExp(String.raw`^(?:${COLOR})$`);
+function unquoteAttr(raw) {
+  return raw.startsWith('"') && raw.endsWith('"') || raw.startsWith("'") && raw.endsWith("'") ? raw.slice(1, -1) : raw;
+}
+function safeColor(raw) {
+  const v = unquoteAttr(raw.trim()).trim();
+  return SAFE_COLOR.test(v) ? v : "";
+}
 function safeStyle(css) {
   const out = [];
-  for (const decl of css.split(";")) {
+  for (const decl of unquoteAttr(css.trim()).split(";")) {
     const i = decl.indexOf(":");
     if (i < 0) continue;
     const prop = decl.slice(0, i).trim().toLowerCase();
@@ -998,9 +1023,9 @@ function dropEmpty(text, kind) {
 var ANY_TAG = `${COLOR_OPEN_SRC}|${BG_OPEN_SRC}|</span>|</mark>`;
 var LEADING_TAG = new RegExp(`^(?:${ANY_TAG})`);
 var TRAILING_TAG = new RegExp(`(?:${ANY_TAG})$`);
-var WHOLE_TAG = new RegExp(`${ANY_TAG}|${STYLED_SPAN_OPEN_SRC}|${STYLED_MARK_OPEN_SRC}|</?u>|<mark>|<br\\s*/?>`, "g");
+var WHOLE_TAG = new RegExp(`${ANY_TAG}|${STYLED_SPAN_OPEN_SRC}|${STYLED_MARK_OPEN_SRC}|${FONT_COLOR_OPEN_SRC}|${STYLED_FONT_OPEN_SRC}|</font>|</?u>|<mark>|<br\\s*/?>`, "g");
 function tagScraps(text) {
-  let n = text.replace(WHOLE_TAG, "").match(/<\/?(?:span|mark)\b|style="|#[0-9a-fA-F]{3,8}\s*;?\s*">/g)?.length ?? 0;
+  let n = text.replace(WHOLE_TAG, "").match(/<\/?(?:span|mark|font)\b|style="|#[0-9a-fA-F]{3,8}\s*;?\s*">/g)?.length ?? 0;
   const open = {};
   for (const [tag] of text.matchAll(WHOLE_TAG)) {
     const name = /[a-z]+/.exec(tag)[0];
@@ -2826,6 +2851,12 @@ function frozenCols(t2) {
   if (typeof f !== "number" || f < 1) return 0;
   return Math.max(0, Math.min(f, colCount(t2) - 1));
 }
+var PIN_DEFAULTS = { stickyHeader: true, freezeFirstCol: false };
+function effectiveFrozenCols(t2, freezeFirst = false, cards = false) {
+  const explicit = frozenCols(t2);
+  if (explicit || !freezeFirst || cards || colCount(t2) < 2 || isHiddenCol(t2, 0)) return explicit;
+  return merges(t2).some((m) => m.c1 === 0 && m.c2 > 0) ? 0 : 1;
+}
 function setFreeze(t2, n) {
   const v = n && n >= 1 ? Math.min(Math.floor(n), Math.max(1, colCount(t2) - 1)) : null;
   if ((t2.meta.freeze ?? null) === v) return t2;
@@ -2869,6 +2900,9 @@ function hiddenCols(t2) {
   const out = [];
   for (let c = 0; c < n; c++) if (t2.meta.hide?.[c] === 1) out.push(c);
   return out.length >= n ? [] : out;
+}
+function isHiddenCol(t2, c) {
+  return t2.meta.hide?.[c] === 1 && hiddenCols(t2).includes(c);
 }
 function visibleCols(t2) {
   const h = new Set(hiddenCols(t2));
@@ -3893,6 +3927,9 @@ function initialView(s) {
   if (long / short < LONG_RATIO || short * fit >= readable * 0.6) return fitView(s);
   return clampView({ x: s.vw, y: s.vh, k: Math.min(1, room / short) }, s);
 }
+function toBoxPoint(x, y, rect) {
+  return { x: x - rect.left, y: y - rect.top };
+}
 function zoomView(v, s, factor, px, py) {
   const fit = fitScale(s);
   const k = Math.min(Math.max(4, fit * 8), Math.max(fit, v.k * factor));
@@ -3930,9 +3967,11 @@ function openImageViewer(img, cls, labels, onClose, gallery) {
   const win = doc.defaultView;
   const focused = doc.activeElement;
   if (doc.body.classList.contains("is-mobile") && focused?.matches("input, textarea, [contenteditable='true']")) focused.blur();
-  const box = doc.body.appendChild(doc.createElement("div"));
+  const box = doc.createElement("div");
   box.className = cls;
   box.dataset.ignoreSwipe = "true";
+  box.dataset.coversNativeChrome = "true";
+  doc.body.appendChild(box);
   const big = box.appendChild(doc.createElement("img"));
   big.alt = img.alt;
   big.draggable = false;
@@ -3969,6 +4008,7 @@ function openImageViewer(img, cls, labels, onClose, gallery) {
   let start = { x: 0, y: 0 };
   let multi = false;
   let lastTap = { t: -Infinity, x: 0, y: 0 };
+  const localPoint = (x2, y) => toBoxPoint(x2, y, box.getBoundingClientRect());
   const foot = (vh) => prev && prev.offsetTop >= vh / 2 ? vh - prev.offsetTop + FOOT_GAP : 0;
   const size = () => {
     const vh = box.clientHeight || win.innerHeight;
@@ -4049,7 +4089,10 @@ function openImageViewer(img, cls, labels, onClose, gallery) {
     (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
-      if (view) show(zoomView(view, size(), wheelFactor(ev.deltaY, ev.deltaMode, ev.ctrlKey), ev.clientX, ev.clientY));
+      if (view) {
+        const p = localPoint(ev.clientX, ev.clientY);
+        show(zoomView(view, size(), wheelFactor(ev.deltaY, ev.deltaMode, ev.ctrlKey), p.x, p.y));
+      }
     },
     { passive: false }
   );
@@ -4088,8 +4131,9 @@ function openImageViewer(img, cls, labels, onClose, gallery) {
       if (!view || !from || !to) return;
       const mx = (c.x + d.x) / 2;
       const my = (c.y + d.y) / 2;
+      const mid = localPoint(mx, my);
       const s = size();
-      const z = zoomView(view, s, to / from, mx, my);
+      const z = zoomView(view, s, to / from, mid.x, mid.y);
       show(clampView({ ...z, x: z.x + mx - (a.x + b.x) / 2, y: z.y + my - (a.y + b.y) / 2 }, s));
       return;
     }
@@ -4145,7 +4189,10 @@ function openImageViewer(img, cls, labels, onClose, gallery) {
     }
     if (now - lastTap.t < 350 && Math.hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < 30) {
       lastTap.t = -Infinity;
-      if (view) show(toggleView(view, size(), ev.clientX, ev.clientY));
+      if (view) {
+        const p = localPoint(ev.clientX, ev.clientY);
+        show(toggleView(view, size(), p.x, p.y));
+      }
     } else lastTap = { t: now, x: ev.clientX, y: ev.clientY };
   });
   box.addEventListener("dblclick", (ev) => {
@@ -4240,11 +4287,21 @@ function linkInput(before) {
   if (!m) return null;
   const body = m[1];
   const start = before.length - body.length;
-  if (/[|^]/.test(body)) return { kind: "other" };
+  if (body.includes("|")) return { kind: "other" };
   const hash = body.indexOf("#");
-  if (hash < 0) return { kind: "file", start, query: body };
-  const query = body.slice(hash + 1);
-  return query.includes("#") ? { kind: "other" } : { kind: "heading", start, path: body.slice(0, hash).trim(), query };
+  const caret = body.indexOf("^");
+  if (caret >= 0 && (hash < 0 || caret < hash)) {
+    const path = body.slice(0, caret).trim();
+    const query = body.slice(caret + 1);
+    if (!path && query.startsWith("^")) return { kind: "other" };
+    return { kind: "block", start, path, query };
+  }
+  if (hash >= 0) {
+    const sub = body.slice(hash + 1);
+    if (sub.startsWith("^")) return { kind: "block", start, path: body.slice(0, hash).trim(), query: sub.slice(1) };
+    return sub.includes("#") || sub.includes("^") ? { kind: "other" } : { kind: "heading", start, path: body.slice(0, hash).trim(), query: sub };
+  }
+  return { kind: "file", start, query: body };
 }
 function headingCandidates(headings, toLink) {
   const out = [];
@@ -4254,25 +4311,191 @@ function headingCandidates(headings, toLink) {
   }
   return out;
 }
+var normQuery = (s) => s.replace(/\u200b|\u200c|\u200d|\u2060|\ufeff/g, "").replace(/\s+/g, " ").trim().toLowerCase();
 function rankHeadings(list, query, max) {
-  const norm = (s) => s.replace(/\u200b|\u200c|\u200d|\u2060|\ufeff/g, "").replace(/\s+/g, " ").trim().toLowerCase();
-  const q = norm(query);
+  const q = normQuery(query);
   const starts = [];
   const has = [];
   for (const h of list) {
-    const texts = [norm(h.name), norm(h.link)];
+    const texts = [normQuery(h.name), normQuery(h.link)];
     if (texts.some((x) => x.startsWith(q))) starts.push(h);
     else if (texts.some((x) => x.includes(q))) has.push(h);
   }
   return [...starts, ...has].slice(0, max);
 }
 
+// src/core/secret.ts
+var PREFIX_HIDDEN = "%%\u{1F510}\u03B3 ";
+var PREFIX_SHOWN = "\u{1F510}\u03B3 ";
+var PREFIX_HIDDEN_B = "%%\u{1F510}\u03B2 ";
+var PREFIX_SHOWN_B = "\u{1F510}\u03B2 ";
+var ITERATIONS_B = 21e4;
+var SUFFIX_HIDDEN = " \u{1F510}%%";
+var SUFFIX_SHOWN = " \u{1F510}";
+var HINT = "\u{1F4A1}";
+var ITERATIONS = 22e4;
+var MAX_ITERATIONS = 2e6;
+function parseSecret(text) {
+  const s = text.trim();
+  const prefix = [PREFIX_HIDDEN, PREFIX_SHOWN, PREFIX_HIDDEN_B, PREFIX_SHOWN_B].find((p) => s.startsWith(p));
+  if (!prefix) return null;
+  const shown2 = !prefix.startsWith("%%");
+  const v = prefix.includes("\u03B2") ? 2 : 3;
+  const suffix = shown2 ? SUFFIX_SHOWN : SUFFIX_HIDDEN;
+  if (!s.endsWith(suffix) || s.length < prefix.length + suffix.length) return null;
+  let body = s.slice(prefix.length, s.length - suffix.length);
+  let hint = "";
+  if (body.startsWith(HINT)) {
+    const end = body.indexOf(HINT, HINT.length);
+    if (end < 0) return null;
+    hint = body.slice(HINT.length, end);
+    body = body.slice(end + HINT.length);
+  }
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(body) || body.length % 4 !== 0) return null;
+  return { data: body, hint, shown: shown2, v };
+}
+function writeSecret(data, hint = "", shown2 = false) {
+  const h = hint ? HINT + hint + HINT : "";
+  return shown2 ? `${PREFIX_SHOWN}${h}${data}${SUFFIX_SHOWN}` : `${PREFIX_HIDDEN}${h}${data}${SUFFIX_HIDDEN}`;
+}
+var SECRET_RUN = /(?:%%)?🔐[γβ] [\s\S]*? 🔐(?:%%)?/g;
+function secretParts(text) {
+  const parts = [];
+  let rest = text;
+  for (const m of text.match(SECRET_RUN) ?? []) {
+    const p = parseSecret(m);
+    if (!p) return null;
+    parts.push(p);
+    rest = rest.replace(m, "");
+  }
+  return rest.trim() ? null : parts;
+}
+function findSecrets(text) {
+  return (text.match(SECRET_RUN) ?? []).filter((m) => parseSecret(m));
+}
+function isSealed(text) {
+  return secretParts(text) !== null;
+}
+function toBase64(bytes) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return btoa(s);
+}
+function fromBase64(s) {
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function openData(data, v = 3) {
+  let b;
+  try {
+    b = fromBase64(data);
+  } catch {
+    return null;
+  }
+  if (v === 2) return b.length < 48 ? null : { v, iterations: ITERATIONS_B, iv: b.slice(0, 16), salt: b.slice(16, 32), cipher: b.slice(32) };
+  if (b.length < 48 || b[0] !== 1) return null;
+  const iterations = b[1] * 65536 + b[2] * 256 + b[3];
+  if (iterations < ITERATIONS || iterations > MAX_ITERATIONS) return null;
+  return { v, iterations, salt: b.slice(4, 20), iv: b.slice(20, 32), cipher: b.slice(32) };
+}
+function envelopeOf(text) {
+  const p = parseSecret(text);
+  return p ? openData(p.data, p.v) : null;
+}
+function packData(e) {
+  const b = new Uint8Array(32 + e.cipher.length);
+  b[0] = 1;
+  b[1] = e.iterations >>> 16 & 255;
+  b[2] = e.iterations >>> 8 & 255;
+  b[3] = e.iterations & 255;
+  b.set(e.salt, 4);
+  b.set(e.iv, 20);
+  b.set(e.cipher, 32);
+  return toBase64(b);
+}
+function aad(iterations, salt, iv) {
+  return new TextEncoder().encode(
+    JSON.stringify({
+      version: "3.0",
+      kdf: { name: "PBKDF2", hash: "SHA-512", iterations, salt: toBase64(salt) },
+      cipher: { name: "AES-GCM", keyLength: 256, iv: toBase64(iv), tagLength: 128 }
+    })
+  );
+}
+var buf = (b) => b.slice().buffer;
+async function deriveKey(password, salt, iterations) {
+  const material = await crypto.subtle.importKey("raw", buf(new TextEncoder().encode(password)), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-512", salt: buf(salt), iterations }, material, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+function newSalt() {
+  return crypto.getRandomValues(new Uint8Array(16));
+}
+async function encryptData(key, salt, iterations, text) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv: buf(iv), tagLength: 128, additionalData: buf(aad(iterations, salt, iv)) }, key, buf(new TextEncoder().encode(text)));
+  return packData({ v: 3, iterations, salt, iv, cipher: new Uint8Array(cipher) });
+}
+async function decryptData(key, e) {
+  try {
+    const algo = e.v === 2 ? { name: "AES-GCM", iv: buf(e.iv) } : { name: "AES-GCM", iv: buf(e.iv), tagLength: 128, additionalData: buf(aad(e.iterations, e.salt, e.iv)) };
+    const plain = await crypto.subtle.decrypt(algo, key, buf(e.cipher));
+    return new TextDecoder().decode(plain);
+  } catch {
+    return null;
+  }
+}
+
 // src/core/clipboard.ts
+var CSV_BOM = "\uFEFF";
+var CSV_SECRET_MASK = "\u2022\u2022\u2022\u2022\u2022\u2022";
 function tsvCell(s) {
   return /[\t\n"]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 function toTSV(grid) {
   return grid.map((row) => row.map(tsvCell).join("	")).join("\n");
+}
+function csvCell(s) {
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+function toCSV(grid, bom = false) {
+  if (!grid.length) return "";
+  const body = grid.map((row) => row.map(csvCell).join(",")).join("\r\n");
+  return bom ? CSV_BOM + body : body;
+}
+function csvSafeCell(text) {
+  if (!text.includes("\u{1F510}") || !text.trim()) return text;
+  if (isSealed(text)) return CSV_SECRET_MASK;
+  let masked = text;
+  for (const seg of findSecrets(text)) masked = masked.replace(seg, () => CSV_SECRET_MASK);
+  return masked;
+}
+function tableToCSVGrid(table) {
+  const rows2 = rowCount(table);
+  const cols = colCount(table);
+  const grid = [];
+  for (let r = 0; r < rows2; r++) {
+    const row = [];
+    for (let c = 0; c < cols; c++) {
+      const m = mergeAt(table, r, c);
+      if (m && (m.r1 !== r || m.c1 !== c)) row.push("");
+      else row.push(csvSafeCell(shownText(table, r, c)));
+    }
+    grid.push(row);
+  }
+  return grid;
+}
+function tableToCSV(table, bom = true) {
+  return toCSV(tableToCSVGrid(table), bom);
+}
+function csvPathParts(sourcePath, fallback) {
+  const clean = sourcePath.replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
+  const slash = clean.lastIndexOf("/");
+  const dir = slash >= 0 ? clean.slice(0, slash) : "";
+  const file = slash >= 0 ? clean.slice(slash + 1) : clean;
+  const base = file.replace(/\.md$/i, "").trim() || fallback;
+  return { dir, base };
 }
 function fromTSV(text) {
   const s = text.replace(/\r\n?/g, "\n");
@@ -4368,7 +4591,7 @@ var TOKEN_RE = new RegExp(
   String.raw`|\$\$?(?!\s)([^$\n]+?)(?<!\s)\$\$?(?!\d)` + String.raw`|\[\[([^\]|]+)(?:\|([^\]]+))?\]\]` + String.raw`|\[([^\]]+)\]\(([^)\s]+)\)` + String.raw`|\*\*(.+?)\*\*|__(.+?)__` + String.raw`|\x60([^\x60]+)\x60` + String.raw`|~~(.+?)~~|==(.+?)==` + String.raw`|(?<![\w*])\*([^*\s][^*]*?)\*(?![\w*])` + String.raw`|(?<![\w_])_([^_\s][^_]*?)_(?![\w_])` + String.raw`|(?<![\w#&])#([\p{L}\p{N}_\/-]*[\p{L}_\/-][\p{L}\p{N}_\/-]*)` + `|${BARE_URL}|${IFRAME}` + // 反斜杠转义：\<td\>、\*、\[ 之类只显示后面那个标点。反斜杠在被转义的符号前面，
   // 最左优先保证它先于以那个符号开头的标记被匹配到
   String.raw`|\\([!-/:-@[-\x60{-~])` + // 局部颜色：<span style="color:…">文字</span>、<mark style="background:…">文字</mark>，里面还能有别的格式
-  `|${COLOR_OPEN_SRC}${tagBody("span")}|${BG_OPEN_SRC}${tagBody("mark")}|<mark>${tagBody("mark")}|<u>${tagBody("u")}|${STYLED_SPAN_OPEN_SRC}${tagBody("span")}|${STYLED_MARK_OPEN_SRC}${tagBody("mark")}|<sup>${tagBody("sup")}|<sub>${tagBody("sub")}`,
+  `|${COLOR_OPEN_SRC}${tagBody("span")}|${BG_OPEN_SRC}${tagBody("mark")}|<mark>${tagBody("mark")}|<u>${tagBody("u")}|${STYLED_SPAN_OPEN_SRC}${tagBody("span")}|${STYLED_MARK_OPEN_SRC}${tagBody("mark")}|<sup>${tagBody("sup")}|<sub>${tagBody("sub")}|${FONT_COLOR_OPEN_SRC}${tagBody("font")}|${STYLED_FONT_OPEN_SRC}${tagBody("font")}`,
   "gu"
 );
 
@@ -4386,7 +4609,9 @@ var GROUPS = [
   { group: 25, kind: "mark", close: "</mark>".length, nested: true, html: true },
   { group: 26, kind: "u", close: "</u>".length, nested: true, html: true },
   { group: 28, kind: "styled", close: "</span>".length, nested: true, styleGroup: 27, html: true },
-  { group: 30, kind: "styledMark", close: "</mark>".length, nested: true, styleGroup: 29, html: true }
+  { group: 30, kind: "styledMark", close: "</mark>".length, nested: true, styleGroup: 29, html: true },
+  { group: 34, kind: "color", close: "</font>".length, nested: true, colorGroup: 33, html: true },
+  { group: 36, kind: "styled", close: "</font>".length, nested: true, styleGroup: 35, html: true }
 ];
 function formatSpans(text) {
   const out = [];
@@ -4414,7 +4639,7 @@ function scanAcross(flat, offset, out) {
     const to = from + m[0].length;
     const innerTo = to - g.close;
     const innerFrom = innerTo - m[g.group].length;
-    out.push({ kind: g.kind, from, to, innerFrom, innerTo, ...g.colorGroup ? { color: m[g.colorGroup] } : {}, ...g.styleGroup ? { style: safeStyle(m[g.styleGroup]) } : {}, html: true });
+    out.push({ kind: g.kind, from, to, innerFrom, innerTo, ...g.colorGroup ? { color: safeColor(m[g.colorGroup]) } : {}, ...g.styleGroup ? { style: safeStyle(m[g.styleGroup]) } : {}, html: true });
     scanAcross(m[g.group], innerFrom, out);
   }
 }
@@ -4434,7 +4659,7 @@ function scan(text, offset, out) {
       to,
       innerFrom,
       innerTo,
-      ...g.colorGroup ? { color: m[g.colorGroup] } : {},
+      ...g.colorGroup ? { color: safeColor(m[g.colorGroup]) } : {},
       ...g.styleGroup ? { style: safeStyle(m[g.styleGroup]) } : {},
       ...hc ? { highlight: hc.color } : {},
       ...g.html ? { html: true } : {}
@@ -5396,127 +5621,97 @@ function hbarBottom(left, right, bottom, height, status) {
   return status && left < status.right && right > status.left && bottom > status.top && bottom - height < status.bottom ? status.top : bottom;
 }
 
-// src/core/secret.ts
-var PREFIX_HIDDEN = "%%\u{1F510}\u03B3 ";
-var PREFIX_SHOWN = "\u{1F510}\u03B3 ";
-var PREFIX_HIDDEN_B = "%%\u{1F510}\u03B2 ";
-var PREFIX_SHOWN_B = "\u{1F510}\u03B2 ";
-var ITERATIONS_B = 21e4;
-var SUFFIX_HIDDEN = " \u{1F510}%%";
-var SUFFIX_SHOWN = " \u{1F510}";
-var HINT = "\u{1F4A1}";
-var ITERATIONS = 22e4;
-var MAX_ITERATIONS = 2e6;
-function parseSecret(text) {
-  const s = text.trim();
-  const prefix = [PREFIX_HIDDEN, PREFIX_SHOWN, PREFIX_HIDDEN_B, PREFIX_SHOWN_B].find((p) => s.startsWith(p));
-  if (!prefix) return null;
-  const shown2 = !prefix.startsWith("%%");
-  const v = prefix.includes("\u03B2") ? 2 : 3;
-  const suffix = shown2 ? SUFFIX_SHOWN : SUFFIX_HIDDEN;
-  if (!s.endsWith(suffix) || s.length < prefix.length + suffix.length) return null;
-  let body = s.slice(prefix.length, s.length - suffix.length);
-  let hint = "";
-  if (body.startsWith(HINT)) {
-    const end = body.indexOf(HINT, HINT.length);
-    if (end < 0) return null;
-    hint = body.slice(HINT.length, end);
-    body = body.slice(end + HINT.length);
+// src/editor/sticky.ts
+var MINOR_VERTICAL_BLEED = 24;
+function pickOuterScroller(candidates) {
+  if (!candidates.length) return -1;
+  let firstPrimary = -1;
+  let fallback = -1;
+  for (let i = 0; i < candidates.length; i++) {
+    const c = candidates[i];
+    if (firstPrimary < 0 && c.primary) firstPrimary = i;
+    const vy = c.scrollHeight - c.clientHeight;
+    if (vy <= 1) continue;
+    if (!c.primary && vy <= MINOR_VERTICAL_BLEED && c.scrollWidth - c.clientWidth > 1) {
+      if (fallback < 0) fallback = i;
+      continue;
+    }
+    return i;
   }
-  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(body) || body.length % 4 !== 0) return null;
-  return { data: body, hint, shown: shown2, v };
+  return fallback >= 0 ? fallback : firstPrimary >= 0 ? firstPrimary : 0;
 }
-function writeSecret(data, hint = "", shown2 = false) {
-  const h = hint ? HINT + hint + HINT : "";
-  return shown2 ? `${PREFIX_SHOWN}${h}${data}${SUFFIX_SHOWN}` : `${PREFIX_HIDDEN}${h}${data}${SUFFIX_HIDDEN}`;
+function shouldRebindOuter(current) {
+  return !current || current.scrollHeight - current.clientHeight <= MINOR_VERTICAL_BLEED;
 }
-var SECRET_RUN = /(?:%%)?🔐[γβ] [\s\S]*? 🔐(?:%%)?/g;
-function secretParts(text) {
-  const parts = [];
-  let rest = text;
-  for (const m of text.match(SECRET_RUN) ?? []) {
-    const p = parseSecret(m);
-    if (!p) return null;
-    parts.push(p);
-    rest = rest.replace(m, "");
+function canUseScrollDriven(opts) {
+  return !opts.mobile && !opts.reducedMotion && opts.supportsAnimTimeline && opts.supportsScrollTimeline && opts.supportsAnimRangePx;
+}
+function isScrollDrivenBroken(offset, actualShift) {
+  return offset >= 24 && actualShift < Math.min(8, offset * 0.25);
+}
+var FLOATING_NAV_GAP = 4;
+function parseTranslateY(transform) {
+  const s = transform.trim();
+  if (!s || s === "none") return 0;
+  const m2 = s.match(/^matrix\(([^)]+)\)$/);
+  if (m2) {
+    const parts = m2[1].split(",").map((v) => parseFloat(v.trim()));
+    return parts.length === 6 && Number.isFinite(parts[5]) ? parts[5] : 0;
   }
-  return rest.trim() ? null : parts;
-}
-function findSecrets(text) {
-  return (text.match(SECRET_RUN) ?? []).filter((m) => parseSecret(m));
-}
-function isSealed(text) {
-  return secretParts(text) !== null;
-}
-function toBase64(bytes) {
-  let s = "";
-  for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768));
-  return btoa(s);
-}
-function fromBase64(s) {
-  const bin = atob(s);
-  const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
-}
-function openData(data, v = 3) {
-  let b;
-  try {
-    b = fromBase64(data);
-  } catch {
-    return null;
+  const m3 = s.match(/^matrix3d\(([^)]+)\)$/);
+  if (m3) {
+    const parts = m3[1].split(",").map((v) => parseFloat(v.trim()));
+    return parts.length === 16 && Number.isFinite(parts[13]) ? parts[13] : 0;
   }
-  if (v === 2) return b.length < 48 ? null : { v, iterations: ITERATIONS_B, iv: b.slice(0, 16), salt: b.slice(16, 32), cipher: b.slice(32) };
-  if (b.length < 48 || b[0] !== 1) return null;
-  const iterations = b[1] * 65536 + b[2] * 256 + b[3];
-  if (iterations < ITERATIONS || iterations > MAX_ITERATIONS) return null;
-  return { v, iterations, salt: b.slice(4, 20), iv: b.slice(20, 32), cipher: b.slice(32) };
+  return 0;
 }
-function envelopeOf(text) {
-  const p = parseSecret(text);
-  return p ? openData(p.data, p.v) : null;
-}
-function packData(e) {
-  const b = new Uint8Array(32 + e.cipher.length);
-  b[0] = 1;
-  b[1] = e.iterations >>> 16 & 255;
-  b[2] = e.iterations >>> 8 & 255;
-  b[3] = e.iterations & 255;
-  b.set(e.salt, 4);
-  b.set(e.iv, 20);
-  b.set(e.cipher, 32);
-  return toBase64(b);
-}
-function aad(iterations, salt, iv) {
-  return new TextEncoder().encode(
-    JSON.stringify({
-      version: "3.0",
-      kdf: { name: "PBKDF2", hash: "SHA-512", iterations, salt: toBase64(salt) },
-      cipher: { name: "AES-GCM", keyLength: 256, iv: toBase64(iv), tagLength: 128 }
-    })
-  );
-}
-var buf = (b) => b.slice().buffer;
-async function deriveKey(password, salt, iterations) {
-  const material = await crypto.subtle.importKey("raw", buf(new TextEncoder().encode(password)), "PBKDF2", false, ["deriveKey"]);
-  return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-512", salt: buf(salt), iterations }, material, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
-}
-function newSalt() {
-  return crypto.getRandomValues(new Uint8Array(16));
-}
-async function encryptData(key, salt, iterations, text) {
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv: buf(iv), tagLength: 128, additionalData: buf(aad(iterations, salt, iv)) }, key, buf(new TextEncoder().encode(text)));
-  return packData({ v: 3, iterations, salt, iv, cipher: new Uint8Array(cipher) });
-}
-async function decryptData(key, e) {
-  try {
-    const algo = e.v === 2 ? { name: "AES-GCM", iv: buf(e.iv) } : { name: "AES-GCM", iv: buf(e.iv), tagLength: 128, additionalData: buf(aad(e.iterations, e.salt, e.iv)) };
-    const plain = await crypto.subtle.decrypt(algo, key, buf(e.cipher));
-    return new TextDecoder().decode(plain);
-  } catch {
-    return null;
+function floatingHeaderBottom(input) {
+  const { mobile, hiddenNav, outer, header } = input;
+  if (!mobile || hiddenNav || !header || outer.height <= 0 || outer.width <= 0) return 0;
+  if (header.display === "none" || header.visibility === "hidden" || header.rect.height <= 0 || header.rect.width <= 0) return 0;
+  if (Number.isFinite(header.opacity) && header.opacity <= 0.01 && Math.abs(header.translateY) <= 0.5) return 0;
+  if (header.position !== "fixed" && header.position !== "absolute" && header.position !== "sticky") return 0;
+  if (header.rect.right <= outer.left + 1 || header.rect.left >= outer.right - 1) return 0;
+  const ty = Number.isFinite(header.translateY) && header.translateY < 0 ? header.translateY : 0;
+  const top = header.rect.top - ty;
+  let bottom = header.rect.bottom - ty;
+  if (header.controls) {
+    for (const c of header.controls) {
+      if (c.width > 0 && c.height > 0 && c.right > outer.left + 1 && c.left < outer.right - 1) {
+        const cb = c.bottom - ty;
+        if (cb > bottom) bottom = cb;
+      }
+    }
   }
+  if (bottom <= outer.top + 1 || top >= outer.top + outer.height * 0.5) return 0;
+  const gap = Number.isFinite(input.extraGap) ? Math.max(0, Math.min(24, input.extraGap ?? 0)) : 0;
+  return bottom + gap;
+}
+function stickyTopInset(mobile, outerTop, outerHeight, safeTop, overlayBottom = 0) {
+  if (!mobile || outerHeight <= 0 || outerTop < -1) return 0;
+  const safe = Number.isFinite(safeTop) ? Math.max(0, Math.min(120, safeTop)) : 0;
+  const overlay = Number.isFinite(overlayBottom) ? Math.max(0, Math.min(240, overlayBottom)) : 0;
+  const targetTop = Math.max(safe, overlay);
+  if (outerTop >= targetTop) return 0;
+  return Math.min(targetTop - outerTop, Math.max(0, outerHeight * 0.5));
+}
+
+// src/editor/touch-link.ts
+var TOUCH_LINK_SELECTOR = "a:not(.tag):not(.footnote-link)";
+function classifyCellPointerDown(hit) {
+  if (hit.inInteractive) return "ignore";
+  if (hit.inLink) return hit.pointerType === "touch" ? "touch-link" : "ignore";
+  return hit.pointerType === "touch" ? "touch-cell" : "pointer-cell";
+}
+function shouldSuppressTouchContextMenu(now, touchActive, longPressAt, pointerType, windowMs = 1e3) {
+  if (pointerType === "mouse") return false;
+  return touchActive || now - longPressAt < windowMs;
+}
+function shouldSuppressPostLongPress(now, active, until) {
+  return active || now < until;
+}
+function shouldShowTouchEditCell(opts) {
+  return opts.touched && !opts.multi && !opts.readonly && !opts.fx && (opts.onLink || opts.cellHasLink);
 }
 
 // src/editor/close-menus.ts
@@ -5524,6 +5719,25 @@ function closeMenus(e) {
   const doc = e.target?.ownerDocument;
   if (!doc?.body.querySelector(".menu")) return;
   doc.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, view: doc.defaultView, clientX: e.clientX, clientY: e.clientY, button: e.button }));
+}
+
+// src/editor/touch-menu-guard.ts
+var TOUCH_MENU_GUARD_MS = 500;
+function createTouchMenuGuard(openedAt, windowMs = TOUCH_MENU_GUARD_MS) {
+  let armed = false;
+  return {
+    arm() {
+      armed = true;
+    },
+    shouldBlock(now) {
+      return !armed && now - openedAt < windowMs;
+    }
+  };
+}
+function handleAvoidBox(rect, viewTop, viewBottom) {
+  if (rect.width <= 0 || rect.height <= 0) return void 0;
+  if (rect.bottom <= viewTop || rect.top >= viewBottom) return void 0;
+  return { top: rect.top, bottom: rect.bottom };
 }
 
 // src/editor/editor.ts
@@ -5590,6 +5804,13 @@ function sameTable(a, b) {
   return JSON.stringify([a.cells, a.align, a.meta]) === JSON.stringify([b.cells, b.align, b.meta]);
 }
 var V_ICONS = { top: "align-vertical-justify-start", middle: "align-vertical-justify-center", bottom: "align-vertical-justify-end" };
+var CALC_ICONS = {
+  sum: "sigma",
+  avg: "divide",
+  count: "hash",
+  max: "arrow-up-from-line",
+  min: "arrow-down-from-line"
+};
 function keepBlankLines(md) {
   if (!md.includes("\n")) return md;
   const lines = md.split("\n");
@@ -5711,6 +5932,11 @@ function markActive(e) {
 function activeTableEditor() {
   return lastActive && lastActive.hasSelection() ? lastActive : null;
 }
+function recentTableEditor(container) {
+  if (!lastActive || !lastActive.canExportCsv() || !lastActive.root.getClientRects().length) return null;
+  if (container && !container.contains(lastActive.root) && !lastActive.root.closest(".ggt-fs-layer")) return null;
+  return lastActive;
+}
 var TABLE_COMMANDS = [
   "insert-row-above",
   "insert-row-below",
@@ -5731,7 +5957,8 @@ var TABLE_COMMANDS = [
   "select-row",
   "select-col",
   "toggle-checkbox",
-  "search-rows"
+  "search-rows",
+  "export-csv"
 ];
 var FILTER_BLOCKED_ICONS = /* @__PURE__ */ new Set(["arrow-up-to-line", "arrow-down-to-line", "arrow-left-to-line", "arrow-right-to-line", "copy-plus", "arrow-up", "arrow-down", "arrow-left", "arrow-right", "trash-2", "arrow-down-a-z", "arrow-up-z-a", "combine", "split"]);
 function popupParent(doc) {
@@ -5830,6 +6057,12 @@ var TableEditor = class _TableEditor {
     this.fitScale = 1;
     /** 上一次长按开菜单的时间（安卓随后还会来一次右键事件，忽略掉） */
     this.longPressAt = -Infinity;
+    /** 触屏手势是否在进行中、长按是否已生效，以及清理回调与松手后拦下 touchend / click 的短窗口 */
+    this.touchActive = false;
+    this.touchPressed = false;
+    this.touchCancel = null;
+    this.suppressTouchEndUntil = -Infinity;
+    this.suppressClickUntil = -Infinity;
     /** 表格里搜索（#24）：表格上面的搜索栏；关着是 null */
     this.filterBar = null;
     /** 只读时在这一张编辑器里临时切换的视图（不改文件）；null 是跟着注释 */
@@ -5840,17 +6073,23 @@ var TableEditor = class _TableEditor {
     this.shownRowsAt = 0;
     this.cleanups = [];
     this.outer = null;
+    this.viewHeader = null;
+    this.outerCleanup = null;
     /** 找外面的滚动区（watchScroll 里定义；挂到页面上以前找不到，之后再试） */
     this.findOuter = null;
-    /** 表头吸顶用滚动驱动动画（否则每次滚动后用 JS 挪，旧环境、被缩放的脑图画布里走这条） */
+    /** 表头吸顶用滚动驱动动画（否则每次滚动后用 JS 挪，移动端、旧环境、被缩放的脑图画布里走这条） */
     this.scrollDriven = false;
+    this.sdSettled = false;
+    this.sdCheckRaf = 0;
     this.stickKey = "";
-    this.stickyPad = null;
+    this.stickyTopVal = null;
     /**
      * 表头往下挪 y 像素（0 是不挪）。挪每个格子，不挪整个 thead：iOS（WebKit）给 thead 加 transform 时
      * 文字跟着挪、格子底色留在原地，表头变透明压在正文上（#15）
      */
     this.headShift = 0;
+    // 布局和滚动用画出来的列数。菜单只读写单表的 frozenCols，取消后恢复全局默认。
+    this.displayedFrozen = 0;
     /** 显示过明文的格子（按密文记，锁上时清掉） */
     this.revealed = /* @__PURE__ */ new Set();
     this.decrypting = false;
@@ -5960,6 +6199,10 @@ var TableEditor = class _TableEditor {
     });
     this.cleanups.push(() => window.clearTimeout(leaveTimer));
     this.root.classList.toggle("is-readonly", !!host.readonly);
+    this.on(this.tableEl, "load", (ev) => {
+      const img = ev.target;
+      if (img.tagName === "IMG") this.syncImageSize(img);
+    }, { capture: true });
     parent.appendChild(this.root);
     const box = host.secrets?.();
     if (box?.subscribe) this.cleanups.push(box.subscribe(() => this.refreshSecrets()));
@@ -5980,8 +6223,9 @@ var TableEditor = class _TableEditor {
       this.pending = table;
       return;
     }
+    const prev = this.table;
     this.table = table;
-    this.refilter();
+    this.refilter(prev);
     this.render();
   }
   getTable() {
@@ -6375,8 +6619,20 @@ var TableEditor = class _TableEditor {
   hasSelection() {
     return !this.destroyed && !!this.sel && this.root.isConnected;
   }
+  /** 是否支持导出 CSV（未销毁、已挂载且宿主提供了 exportCsv） */
+  canExportCsv() {
+    return !this.destroyed && this.root.isConnected && !!this.host.exportCsv;
+  }
+  /** 导出整张表为 CSV：编辑中的格子先提交；宿主未提供钩子返回 false */
+  exportCsv() {
+    if (!this.canExportCsv()) return false;
+    if (this.editing) this.commit();
+    void this.host.exportCsv?.(tableToCSV(this.table, true));
+    return true;
+  }
   /** 命令：作用在选中的格子（或选区）上。做不了返回 false */
   runCommand(id) {
+    if (id === "export-csv") return this.exportCsv();
     const p = this.sel;
     if (!p || this.host.readonly) return false;
     if (this.editing) this.commit();
@@ -6509,6 +6765,7 @@ var TableEditor = class _TableEditor {
     searchMarkCell = el;
   }
   destroy() {
+    this.touchCancel?.();
     this.closeFullscreen();
     this.hideFormatBar();
     this.hideMobileBar();
@@ -6524,11 +6781,12 @@ var TableEditor = class _TableEditor {
   // ---------- 表头吸顶、横向滚动阴影 ----------
   /** 往上找会滚动的容器（编辑器、阅读视图），表头在表格滚出它顶端时贴着顶端 */
   watchScroll() {
-    const win = this.root.ownerDocument.defaultView ?? window;
+    const doc = this.root.ownerDocument;
+    const win = doc.defaultView ?? window;
     const update = () => {
       if (this.destroyed) return;
-      if (!this.outer) this.findOuter?.();
-      const nativeStickyHeader = supportsStickyTableHead(this.root.ownerDocument);
+      this.findOuter?.();
+      const nativeStickyHeader = supportsStickyTableHead(doc);
       const sc = this.scroller;
       this.syncDir();
       const offset = this.leftOffset(sc);
@@ -6557,38 +6815,109 @@ var TableEditor = class _TableEditor {
         this.root.style.setProperty("--ggt-sb", `${bar}px`);
       }
     };
-    const onScroll = () => win.requestAnimationFrame(update);
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = win.requestAnimationFrame(() => {
+        raf = 0;
+        update();
+      });
+    };
+    this.cleanups.push(() => {
+      if (raf) {
+        win.cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    });
     const onScrollEv = () => {
       this.hideHandlesForScroll();
       onScroll();
     };
     this.on(this.scroller, "scroll", onScrollEv, { passive: true });
+    const ro2 = new win.ResizeObserver(onScroll);
+    const metricsOf = (el) => ({
+      scrollHeight: el.scrollHeight,
+      clientHeight: el.clientHeight,
+      scrollWidth: el.scrollWidth,
+      clientWidth: el.clientWidth,
+      primary: el.classList.contains("cm-scroller") || el.classList.contains("markdown-preview-view") || el.classList.contains("ggt-fs-body")
+    });
     const findOuter = () => {
-      if (this.outer) return true;
+      if (this.outer && this.outer.isConnected && this.outer.contains(this.root) && !shouldRebindOuter(metricsOf(this.outer))) return true;
       if (!this.root.isConnected) return false;
-      let first = null;
-      let found = null;
+      const els = [];
+      const metrics = [];
       for (let el2 = this.root.parentElement; el2; el2 = el2.parentElement) {
         const oy = win.getComputedStyle(el2).overflowY;
         if (oy !== "auto" && oy !== "scroll" || el2.classList.contains("el-table")) continue;
-        first ?? (first = el2);
-        if (el2.scrollHeight > el2.clientHeight + 1) {
-          found = el2;
-          break;
-        }
+        els.push(el2);
+        metrics.push(metricsOf(el2));
       }
-      const el = found ?? first;
+      const idx = pickOuterScroller(metrics);
+      const el = idx >= 0 ? els[idx] : null;
       if (!el) return false;
+      if (el === this.outer) return true;
+      this.outerCleanup?.();
+      this.outerCleanup = null;
       this.outer = el;
-      if (win.CSS?.supports?.("animation-timeline: scroll()")) {
-        el.classList.add("ggt-y-host");
-        this.scrollDriven = true;
+      this.stickKey = "";
+      this.stickyTopVal = null;
+      this.sdSettled = false;
+      const vh = el.closest(".workspace-leaf-content")?.querySelector(":scope > .view-header") ?? null;
+      this.viewHeader = vh;
+      let vhMo = null;
+      const onVhTransition = () => onScroll();
+      const watchingVh = !!(vh && doc.body?.classList.contains("is-mobile"));
+      if (watchingVh && vh) {
+        vh.addEventListener("transitionend", onVhTransition);
+        vh.addEventListener("transitioncancel", onVhTransition);
+        ro2.observe(vh);
+        vhMo = new win.MutationObserver(onScroll);
+        vhMo.observe(vh, { attributes: true, attributeFilter: ["class", "style"] });
       }
+      this.scrollDriven = canUseScrollDriven({
+        mobile: !!doc.body?.classList.contains("is-mobile"),
+        reducedMotion: !!win.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
+        supportsAnimTimeline: !!win.CSS?.supports?.("animation-timeline: --ggt-y"),
+        supportsScrollTimeline: !!win.CSS?.supports?.("scroll-timeline: --ggt-y block"),
+        supportsAnimRangePx: !!win.CSS?.supports?.("animation-range: 10px 100px")
+      });
+      if (this.scrollDriven) el.classList.add("ggt-y-host");
       el.addEventListener("scroll", onScrollEv, { passive: true });
-      this.cleanups.push(() => el.removeEventListener("scroll", onScrollEv));
+      this.outerCleanup = () => {
+        el.removeEventListener("scroll", onScrollEv);
+        if (watchingVh && vh) {
+          vh.removeEventListener("transitionend", onVhTransition);
+          vh.removeEventListener("transitioncancel", onVhTransition);
+          ro2.unobserve(vh);
+          vhMo?.disconnect();
+        }
+        if (this.viewHeader === vh) this.viewHeader = null;
+      };
       return true;
     };
     this.findOuter = findOuter;
+    this.cleanups.push(() => {
+      this.outerCleanup?.();
+      this.outerCleanup = null;
+      if (this.sdCheckRaf) {
+        win.cancelAnimationFrame(this.sdCheckRaf);
+        this.sdCheckRaf = 0;
+      }
+    });
+    if (doc.body?.classList.contains("is-mobile")) {
+      const mo2 = new win.MutationObserver(onScroll);
+      mo2.observe(doc.body, { attributes: true, attributeFilter: ["class", "style"] });
+      mo2.observe(doc.documentElement, { attributes: true, attributeFilter: ["style"] });
+      this.cleanups.push(() => mo2.disconnect());
+      win.addEventListener("resize", onScroll);
+      this.cleanups.push(() => win.removeEventListener("resize", onScroll));
+      const vv = win.visualViewport;
+      if (vv) {
+        vv.addEventListener("resize", onScroll);
+        this.cleanups.push(() => vv.removeEventListener("resize", onScroll));
+      }
+    }
     win.requestAnimationFrame(() => {
       findOuter();
       update();
@@ -6600,7 +6929,6 @@ var TableEditor = class _TableEditor {
       if (!this.resize) this.fitCols();
       onScroll();
     };
-    const ro2 = new win.ResizeObserver(onScroll);
     ro2.observe(this.scroller);
     const tro = new win.ResizeObserver(() => this.placeFrozen());
     tro.observe(this.tableEl);
@@ -6671,6 +6999,47 @@ var TableEditor = class _TableEditor {
       bar.scrollLeft = target;
     }
   }
+  /** 移动端滚动容器顶边伸入状态栏安全区或悬浮导航区域时，计算表头需要往下让出的距离 */
+  stickyInset(outerRect) {
+    const doc = this.root.ownerDocument;
+    if (!doc.body?.classList.contains("is-mobile")) return 0;
+    const win = doc.defaultView ?? window;
+    const raw = win.getComputedStyle(doc.body).getPropertyValue("--safe-area-inset-top").trim() || win.getComputedStyle(doc.documentElement).getPropertyValue("--safe-area-inset-top").trim();
+    let overlayBottom = 0;
+    if (!this.viewHeader?.isConnected && this.outer) {
+      this.viewHeader = this.outer.closest(".workspace-leaf-content")?.querySelector(":scope > .view-header") ?? null;
+    }
+    const vh = this.viewHeader;
+    if (vh && !doc.body.classList.contains("is-hidden-nav")) {
+      const cs = win.getComputedStyle(vh);
+      if (cs.display !== "none" && cs.visibility !== "hidden" && (cs.position === "fixed" || cs.position === "absolute" || cs.position === "sticky")) {
+        const controls = [];
+        for (const child of Array.from(
+          vh.querySelectorAll(":scope > .view-header-left, :scope > .view-actions, :scope > .view-header-title-container")
+        )) {
+          const childCS = win.getComputedStyle(child);
+          if (childCS.display === "none" || childCS.visibility === "hidden") continue;
+          controls.push(child.getBoundingClientRect());
+        }
+        overlayBottom = floatingHeaderBottom({
+          mobile: true,
+          hiddenNav: false,
+          outer: outerRect,
+          header: {
+            rect: vh.getBoundingClientRect(),
+            position: cs.position,
+            display: cs.display,
+            visibility: cs.visibility,
+            opacity: parseFloat(cs.opacity),
+            translateY: parseTranslateY(cs.transform),
+            controls
+          },
+          extraGap: doc.body.classList.contains("is-floating-nav") ? FLOATING_NAV_GAP : 0
+        });
+      }
+    }
+    return stickyTopInset(true, outerRect.top, outerRect.height, parseFloat(raw), overlayBottom);
+  }
   /**
    * 编辑器被整体缩放了多少（脑图画布用 transform: scale 缩放，getBoundingClientRect 量到的是屏幕像素）。
    * 屏幕上量出来的距离要除以它，才是写进 style 的 CSS 像素
@@ -6691,10 +7060,12 @@ var TableEditor = class _TableEditor {
    */
   measureStick(nativeStickyHeader) {
     const head = this.tableEl.tHead;
-    if (!head) return { kind: "none" };
+    if (!head || !(this.host.stickyHeader?.() ?? PIN_DEFAULTS.stickyHeader)) return { kind: "none" };
     const outer = this.outer;
     if (!outer) return { kind: "js", shift: 0, stuck: false };
-    const top = outer.getBoundingClientRect().top;
+    const outerRect = outer.getBoundingClientRect();
+    const topInset = this.stickyInset(outerRect);
+    const top = outerRect.top + topInset;
     const t2 = this.tableEl.getBoundingClientRect();
     const h = head.getBoundingClientRect().height;
     let offset = 0;
@@ -6704,12 +7075,22 @@ var TableEditor = class _TableEditor {
     const unscaled = Math.abs(k - 1) < 0.01;
     if (unscaled && nativeStickyHeader && this.canStickNatively(outer)) {
       const pad2 = parseFloat((outer.ownerDocument.defaultView ?? window).getComputedStyle(outer).paddingTop) || 0;
-      return { kind: "native", stuck, pad: pad2 };
+      return { kind: "native", stuck, stickyTop: Math.round((topInset - pad2) * 100) / 100 };
     }
     if (this.scrollDriven && unscaled) {
       const len = Math.round(t2.height - head.offsetHeight * 2);
       const a = Math.round(outer.scrollTop + t2.top - top - outer.clientTop);
       const dpr = (this.root.ownerDocument.defaultView ?? window).devicePixelRatio || 1;
+      const key = `${a}|${len}|${dpr}`;
+      if (stuck && len > 0 && this.sdSettled && key === this.stickKey && this.root.classList.contains("is-sd")) {
+        const cell = head.querySelector(".ggt-cell");
+        const actualShift = cell ? cell.getBoundingClientRect().top - t2.top : offset;
+        if (isScrollDrivenBroken(offset, actualShift)) {
+          this.scrollDriven = false;
+          this.sdSettled = false;
+          return { kind: "js", stuck, shift: Math.round(offset / k) };
+        }
+      }
       return { kind: "sd", stuck, len, a, dpr };
     }
     return { kind: "js", stuck, shift: stuck ? Math.round(offset / k) : 0 };
@@ -6717,25 +7098,29 @@ var TableEditor = class _TableEditor {
   applyStick(s) {
     const head = this.tableEl.tHead;
     if (s.kind === "none" || !head) {
+      this.sdSettled = false;
       this.root.classList.remove("is-stuck", "is-native-stick", "is-sd");
+      if (head) this.moveHead(head, 0);
       return;
     }
     this.root.classList.toggle("is-stuck", s.stuck);
     this.root.classList.toggle("is-native-stick", s.kind === "native");
     if (s.kind === "native") {
+      this.sdSettled = false;
       this.root.classList.remove("is-sd");
-      if (s.pad !== this.stickyPad) {
-        this.stickyPad = s.pad;
-        this.root.style.setProperty("--ggt-sticky-top", `${-s.pad}px`);
+      if (s.stickyTop !== this.stickyTopVal) {
+        this.stickyTopVal = s.stickyTop;
+        this.root.style.setProperty("--ggt-sticky-top", `${s.stickyTop}px`);
       }
       this.moveHead(head, 0);
       return;
     }
     if (s.kind === "sd") {
-      this.stickRange(s.a, s.len, s.dpr);
+      this.stickRange(s.a, s.len, s.dpr, s.stuck);
       this.moveHead(head, 0);
       return;
     }
+    this.sdSettled = false;
     this.root.classList.remove("is-sd");
     this.moveHead(head, s.shift);
   }
@@ -6766,13 +7151,16 @@ var TableEditor = class _TableEditor {
    * 滚动驱动的吸顶：外面容器滚到「表格顶端碰到容器顶端」(a) 时表头开始跟着往下挪，挪到「表格只剩两行表头高」为止。
    * a 和长度不随滚动变，只在布局变了时更新；滚动过程中表头位置全由浏览器算
    */
-  stickRange(a, len, dpr) {
+  stickRange(a, len, dpr, stuck) {
     if (len <= 0) {
       this.root.classList.remove("is-sd");
+      this.sdSettled = false;
       return;
     }
+    const wasActive = this.root.classList.contains("is-sd");
     const key = `${a}|${len}|${dpr}`;
-    if (key !== this.stickKey) {
+    const changed = key !== this.stickKey;
+    if (changed) {
       this.stickKey = key;
       const half = 0.5 / dpr;
       this.root.style.setProperty("--ggt-stick-a", `${a - half}px`);
@@ -6781,6 +7169,17 @@ var TableEditor = class _TableEditor {
       this.root.style.setProperty("--ggt-stick-steps", String(Math.max(1, Math.round(len * dpr))));
     }
     this.root.classList.add("is-sd");
+    if (changed || !wasActive) {
+      this.sdSettled = false;
+      const win = this.root.ownerDocument.defaultView ?? window;
+      if (this.sdCheckRaf) win.cancelAnimationFrame(this.sdCheckRaf);
+      this.sdCheckRaf = win.requestAnimationFrame(() => {
+        this.sdCheckRaf = 0;
+        if (this.destroyed || !this.root.isConnected || !this.root.classList.contains("is-sd") || this.stickKey !== key) return;
+        this.sdSettled = true;
+        if (stuck) this.stickHeader();
+      });
+    }
   }
   /** 这张表现在有没有斑马纹：自己设了就用自己的，否则看设置（宿主给的 data-def-zebra） */
   zebraOn() {
@@ -6825,6 +7224,9 @@ var TableEditor = class _TableEditor {
   }
   setLeftOffset(sc, v) {
     sc.scrollLeft = this.rtl ? v - (sc.scrollWidth - sc.clientWidth) : v;
+  }
+  freezeCount() {
+    return effectiveFrozenCols(this.table, this.host.freezeFirstCol?.() ?? PIN_DEFAULTS.freezeFirstCol, this.cardMode());
   }
   render() {
     this.syncDir();
@@ -6880,7 +7282,8 @@ var TableEditor = class _TableEditor {
     const thead = head > 0 ? this.tableEl.appendChild(doc.createElement("thead")) : null;
     this.headShift = 0;
     const tbody = this.tableEl.appendChild(doc.createElement("tbody"));
-    const frz = frozenCols(tb);
+    const frz = this.freezeCount();
+    this.displayedFrozen = frz;
     const freeze = frz > 0;
     this.root.classList.toggle("is-freeze", freeze);
     for (let r = 0; r < rows2; r++) {
@@ -7039,7 +7442,7 @@ var TableEditor = class _TableEditor {
    * 列宽变了（拖列宽、编辑时自动列宽变宽、按比例缩放）都要重新量
    */
   placeFrozen() {
-    const fz = this.root.classList.contains("is-freeze") ? frozenCols(this.table) : 0;
+    const fz = this.displayedFrozen;
     if (fz <= 1) return;
     const boxes = this.colBoxes();
     const first = boxes.slice(0, fz).find((b) => b.width > 0);
@@ -7075,12 +7478,28 @@ var TableEditor = class _TableEditor {
   }
   /** 冻结的那几列一共多宽（屏幕像素）；没冻结是 0 */
   frozenWidth() {
-    const fz = this.root.classList.contains("is-freeze") ? frozenCols(this.table) : 0;
+    const fz = this.displayedFrozen;
     if (!fz) return 0;
     const vis = this.colBoxes().slice(0, fz).filter((x) => x.width > 0);
     const a = vis[0];
     const b = vis[vis.length - 1];
     return a && b ? Math.max(a.right, b.right) - Math.min(a.left, b.left) : 0;
+  }
+  /** 嵌入占宽和图片显示大小分开，旧版 WebKit 也能保留自动列宽。 */
+  syncImageSize(img) {
+    const embed = img.closest(".internal-embed.image-embed");
+    if (embed) {
+      const width2 = Number(embed.getAttribute("width"));
+      const w = width2 > 0 ? width2 : Math.min(320, img.naturalWidth);
+      if (w) embed.style.setProperty("--ggt-embed-w", `${w}px`);
+      else embed.style.removeProperty("--ggt-embed-w");
+    }
+    if (img.naturalWidth && img.naturalHeight) img.style.setProperty("--ggt-img-ratio", String(img.naturalWidth / img.naturalHeight));
+    else img.style.removeProperty("--ggt-img-ratio");
+  }
+  /** 缓存图可能在挂进表格前就加载好了，渲染完成后补一次。 */
+  syncRenderedImages(el) {
+    for (const img of el.querySelectorAll("img")) this.syncImageSize(img);
   }
   /** 状态列的数据格画成彩色标签，别的照常 */
   fillCell(el, r, c, md) {
@@ -7162,6 +7581,7 @@ var TableEditor = class _TableEditor {
       const below = /^[^\S\n]*\n/.test(md.slice(3));
       const done = () => {
         if (box.checked) wrapCheckedLine(span, below);
+        this.syncRenderedImages(span);
       };
       if (this.host.renderMarkdown) {
         const p = this.host.renderMarkdown(span, hardBreaks(keepBlankLines(keepLeadSpaces(literalMarkers(rest)))));
@@ -7175,8 +7595,11 @@ var TableEditor = class _TableEditor {
       }
       return;
     }
-    if (this.host.renderMarkdown && !isPlainText(md)) void this.host.renderMarkdown(el, hardBreaks(keepBlankLines(keepLeadSpaces(literalMarkers(md)))));
-    else {
+    if (this.host.renderMarkdown && !isPlainText(md)) {
+      const p = this.host.renderMarkdown(el, hardBreaks(keepBlankLines(keepLeadSpaces(literalMarkers(md)))));
+      if (p) void p.then(() => this.syncRenderedImages(el));
+      else this.syncRenderedImages(el);
+    } else {
       el.textContent = md;
       if (this.host.renderMarkdown) el.dir = "auto";
     }
@@ -7558,7 +7981,7 @@ var TableEditor = class _TableEditor {
     let colLeft = left;
     let colRight = right;
     if (frozen) {
-      const fz = frozenCols(this.table);
+      const fz = this.displayedFrozen;
       const fw = this.frozenWidth() / k;
       if (this.rtl) colRight = Math.min(right, x(base.right) - fw);
       else colLeft = Math.max(left, this.scroller.scrollLeft + fw);
@@ -7632,7 +8055,7 @@ var TableEditor = class _TableEditor {
     const sb = any ? this.selBox() : null;
     this.rangeBox.classList.toggle("is-shown", !!sb);
     if (sb) this.rangeBox.setAttribute("style", `left:${sb.x}px;top:${sb.y}px;width:${sb.w}px;height:${sb.h}px`);
-    this.rangeBox.classList.toggle("is-under-frozen", !!sb && this.root.classList.contains("is-freeze") && (this.rangeRect()?.c1 ?? 0) >= frozenCols(this.table));
+    this.rangeBox.classList.toggle("is-under-frozen", !!sb && this.root.classList.contains("is-freeze") && (this.rangeRect()?.c1 ?? 0) >= this.displayedFrozen);
     this.rangeBox.classList.toggle("is-over-head", !!sb && (this.rangeRect()?.r1 ?? (this.sel?.r ?? 1)) < headRows(this.table));
     this.markCross();
     this.placeStats();
@@ -7856,6 +8279,7 @@ var TableEditor = class _TableEditor {
     const prev = this.table;
     this.table = next;
     if (sel) this.sel = sel;
+    if (this.shown && prev.meta.hide?.join() !== next.meta.hide?.join()) this.refilter(prev);
     this.render();
     this.host.onChange(next, prev);
     if (sel) this.setSel(this.sel, true);
@@ -8054,6 +8478,8 @@ var TableEditor = class _TableEditor {
   bind() {
     const doc = this.root.ownerDocument;
     this.on(this.tableEl, "pointerdown", (ev) => {
+      this.suppressTouchEndUntil = -Infinity;
+      this.suppressClickUntil = -Infinity;
       const target = ev.target;
       if (this.input.contains(target)) {
         if (ev.pointerType === "touch" && this.editing && this.sel && !this.host.readonly && !this.input.value.trim()) {
@@ -8069,9 +8495,15 @@ var TableEditor = class _TableEditor {
       }
       const cell = target.closest(".ggt-cell");
       if (!cell || this.host.readonly) return;
-      if (target.closest("a, .tag, input[type=checkbox]")) return;
+      const action = classifyCellPointerDown({
+        pointerType: ev.pointerType,
+        inLink: !!target.closest(TOUCH_LINK_SELECTOR),
+        inInteractive: !!target.closest(".tag, input[type=checkbox], .footnote-link")
+      });
+      if (action === "ignore") return;
       const p = { r: Number(cell.dataset.r), c: Number(cell.dataset.c) };
-      if (ev.pointerType === "touch") {
+      if (action === "touch-link") return this.touchStart(ev, p, true);
+      if (action === "touch-cell") {
         this.touched = true;
         return this.touchStart(ev, p);
       }
@@ -8087,6 +8519,30 @@ var TableEditor = class _TableEditor {
       if (!same || !this.editing) this.setSel(p, true);
       this.dragSelect(ev);
     });
+    this.on(
+      this.tableEl,
+      "click",
+      (ev) => {
+        if (performance.now() < this.suppressClickUntil) {
+          this.suppressClickUntil = -Infinity;
+          ev.preventDefault();
+          ev.stopPropagation();
+          ev.stopImmediatePropagation();
+        }
+      },
+      { capture: true }
+    );
+    this.on(
+      this.tableEl,
+      "touchend",
+      (ev) => {
+        if (shouldSuppressPostLongPress(performance.now(), this.touchPressed, this.suppressTouchEndUntil) && ev.cancelable) {
+          this.suppressTouchEndUntil = -Infinity;
+          ev.preventDefault();
+        }
+      },
+      { passive: false }
+    );
     this.on(this.tableEl, "click", (ev) => {
       const link = ev.target.closest("a.internal-link");
       if (!link || !link.closest(".ggt-cell") || !this.host.openLink) return;
@@ -8180,6 +8636,12 @@ var TableEditor = class _TableEditor {
       const target = ev.target;
       const cellEl = target.closest(".ggt-cell");
       if (!cellEl || this.editing && this.input.contains(target)) return;
+      if (shouldSuppressTouchContextMenu(performance.now(), this.touchActive, this.longPressAt, ev.pointerType)) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        ev.stopImmediatePropagation();
+        return;
+      }
       const p = { r: Number(cellEl.dataset.r), c: Number(cellEl.dataset.c) };
       const img = target.closest(".ggt-content img");
       if (img && this.host.imageMenu) {
@@ -8210,7 +8672,7 @@ var TableEditor = class _TableEditor {
       if (!cell || this.host.readonly) return;
       ev.preventDefault();
       ev.stopPropagation();
-      if (performance.now() - this.longPressAt < 1e3) return;
+      if (shouldSuppressTouchContextMenu(performance.now(), this.touchActive, this.longPressAt, ev.pointerType)) return;
       const p = { r: Number(cell.dataset.r), c: Number(cell.dataset.c) };
       const r = this.rangeRect();
       const inRange = this.isMulti() && r && p.r >= r.r1 && p.r <= r.r2 && p.c >= r.c1 && p.c <= r.c2;
@@ -8269,7 +8731,17 @@ var TableEditor = class _TableEditor {
       this.refreshInput();
       this.applyLook();
       this.fitCols();
-      this.markCross();
+      this.stickHeader();
+      const count = this.freezeCount();
+      if (count !== this.displayedFrozen) {
+        this.displayedFrozen = count;
+        this.root.classList.toggle("is-freeze", count > 0);
+        for (const row of this.grid) {
+          row[0]?.classList.toggle("is-frozen", count > 0);
+          row[0]?.classList.toggle("is-frozen-edge", count > 0);
+        }
+        this.markSel();
+      } else this.markCross();
     });
     this.on(this.tableEl, "pointermove", (ev) => {
       if (this.root.dataset.cross !== "hover") return;
@@ -8488,9 +8960,15 @@ var TableEditor = class _TableEditor {
       case "ArrowRight":
         stop();
         return this.move(0, this.syncDir() ? -1 : 1, false, ev.shiftKey);
-      case "Tab":
+      case "Tab": {
         stop();
+        const choices = this.popover?.querySelectorAll('[role="menuitemradio"]:enabled');
+        if (choices?.length) {
+          choices[ev.shiftKey ? choices.length - 1 : 0].focus();
+          return;
+        }
         return this.move(0, ev.shiftKey ? -1 : 1, true);
+      }
       case " ":
         if (this.sel && CHECK_RE.test(this.table.cells[this.sel.r][this.sel.c])) {
           stop();
@@ -9843,6 +10321,7 @@ var TableEditor = class _TableEditor {
         el.setAttribute("width", String(w));
         el.removeAttribute("height");
       }
+      this.syncImageSize(img);
       content?.style.setProperty("--ggt-img-w", `${Math.max(w, others)}px`);
       this.placeImgHandle();
       this.placeHandles();
@@ -9865,6 +10344,7 @@ var TableEditor = class _TableEditor {
           else el.setAttribute(a, v);
         }
       });
+      this.syncImageSize(img);
       const old = widestEmbed(shownText(this.table, at.p.r, at.p.c));
       if (old) content?.style.setProperty("--ggt-img-w", `${old}px`);
       else content?.style.removeProperty("--ggt-img-w");
@@ -9926,7 +10406,9 @@ var TableEditor = class _TableEditor {
    * 松手出菜单（框选了就是选区的菜单，「合并单元格」在最上面）；按住后没拖就松手，是这一格的菜单。
    * 不在按下时 preventDefault，滚动照常；长按生效后才拦住这次触摸的滚动
    */
-  touchStart(ev, p) {
+  touchStart(ev, p, onLink = false) {
+    this.touchCancel?.();
+    const doc = this.root.ownerDocument;
     const x0 = ev.clientX;
     const y0 = ev.clientY;
     let moved = false;
@@ -9937,11 +10419,15 @@ var TableEditor = class _TableEditor {
     let rows2 = [];
     let cols = [];
     let last = "";
+    this.touchActive = true;
+    this.touchPressed = false;
     const indexAt = (v, lines) => lineIndexAt(v, lines, lines === cols && this.rtl);
     const timer = window.setTimeout(() => {
       if (moved) return;
       pressed = true;
+      this.touchPressed = true;
       this.longPressAt = performance.now();
+      this.suppressClickUntil = this.longPressAt + 1e3;
       if (this.editing) this.commit();
       this.touched = true;
       this.setSel(p, false);
@@ -10003,6 +10489,7 @@ var TableEditor = class _TableEditor {
       raf = win.requestAnimationFrame(tick);
     };
     const move = (e) => {
+      if (e.pointerId !== ev.pointerId) return;
       if (!pressed) {
         if (Math.hypot(e.clientX - x0, e.clientY - y0) > 8) {
           moved = true;
@@ -10027,24 +10514,42 @@ var TableEditor = class _TableEditor {
     const noSelect = (e) => {
       if (!this.input.contains(e.target)) e.preventDefault();
     };
-    const doc = this.root.ownerDocument;
-    const end = (e) => {
+    const noDrag = (e) => {
+      if (!this.input.contains(e.target)) e.preventDefault();
+    };
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
       window.clearTimeout(timer);
       if (raf) win.cancelAnimationFrame(raf);
       raf = 0;
-      this.tableEl.removeEventListener("pointermove", move);
-      this.tableEl.removeEventListener("pointerup", end);
-      this.tableEl.removeEventListener("pointercancel", end);
-      this.tableEl.removeEventListener("touchmove", block);
+      doc.removeEventListener("pointermove", move, true);
+      doc.removeEventListener("pointerup", end, true);
+      doc.removeEventListener("pointercancel", end, true);
+      doc.removeEventListener("touchmove", block, true);
       doc.removeEventListener("selectstart", noSelect, true);
+      doc.removeEventListener("dragstart", noDrag, true);
       this.root.classList.remove("is-pressing");
+      this.touchActive = false;
+      this.touchPressed = false;
+      if (this.touchCancel === cleanup) this.touchCancel = null;
+    };
+    this.touchCancel = cleanup;
+    const end = (e) => {
+      if (e.pointerId !== ev.pointerId) return;
+      cleanup();
       if (pressed) {
+        const now = performance.now();
+        this.longPressAt = now;
+        this.suppressClickUntil = now + 800;
+        if (e.type === "pointerup") this.suppressTouchEndUntil = now + 80;
         if (!this.sel) return;
         if (dragged) this.openMenu(this.cellMenu(this.sel), lastX, lastY + 10, () => this.touchAvoid());
-        else this.openMenu(this.cellMenu(p), x0, y0, () => this.touchAvoid());
+        else this.openMenu(this.cellMenu(p, onLink), x0, y0, () => this.touchAvoid());
         return;
       }
-      if (moved || e.type === "pointercancel") return;
+      if (moved || e.type === "pointercancel" || onLink) return;
       const same = this.sel && this.sel.r === p.r && this.sel.c === p.c;
       if (same && this.editing) return;
       const img = ev.target.closest(".ggt-content img");
@@ -10057,11 +10562,12 @@ var TableEditor = class _TableEditor {
       this.setSel(p, true);
       this.startEdit(true);
     };
-    this.tableEl.addEventListener("pointermove", move);
-    this.tableEl.addEventListener("pointerup", end);
-    this.tableEl.addEventListener("pointercancel", end);
-    this.tableEl.addEventListener("touchmove", block, { passive: false });
+    doc.addEventListener("pointermove", move, true);
+    doc.addEventListener("pointerup", end, true);
+    doc.addEventListener("pointercancel", end, true);
+    doc.addEventListener("touchmove", block, { capture: true, passive: false });
     doc.addEventListener("selectstart", noSelect, true);
+    doc.addEventListener("dragstart", noDrag, true);
   }
   // ---------- 列宽 ----------
   /** 指针离哪条列边线（每列的右边）不到 4 像素，就把调列宽的线放到那里；不在附近就藏起来 */
@@ -10167,6 +10673,15 @@ var TableEditor = class _TableEditor {
       this.root.classList.add("is-fit");
     }
     this.resize = { c, startX: ev.clientX, startW: this.colBox(c).width / k, col, fitW: pair < 0 && this.root.classList.contains("is-fit") ? parseFloat(this.tableEl.style.width) || 0 : 0, scale: this.fitScale, pair, frozen, fill };
+    const resizeCols = pair >= 0 ? [c, pair] : [c];
+    const resizingCells = [];
+    for (const row of this.grid) {
+      for (const colIdx of resizeCols) {
+        const el = row?.[colIdx];
+        if (el && el.classList.contains("is-auto-width") && el.classList.contains("is-rh")) resizingCells.push(el);
+      }
+    }
+    let releasedAuto = false;
     const startLeft = parseFloat(handle.style.left) || 0;
     const grip = handle.style.getPropertyValue("--ggt-grip-y");
     handle.classList.add("is-active");
@@ -10178,6 +10693,10 @@ var TableEditor = class _TableEditor {
     const move = (e) => {
       const r = this.resize;
       if (!r) return;
+      if (!releasedAuto && resizingCells.length) {
+        releasedAuto = true;
+        for (const el of resizingCells) el.classList.add("is-col-resizing");
+      }
       let w = Math.max(40, Math.round(r.startW + (e.clientX - r.startX) / k * (this.rtl ? -1 : 1)));
       if (r.pair >= 0) {
         const both = r.frozen[r.c] + r.frozen[r.pair];
@@ -10200,11 +10719,13 @@ var TableEditor = class _TableEditor {
       handle.removeEventListener("pointercancel", up);
       handle.classList.remove("is-active");
       this.root.classList.remove("is-resizing");
+      if (releasedAuto) for (const el of resizingCells) el.classList.remove("is-col-resizing");
       const r = this.resize;
       this.resize = null;
       if (!r) return;
       const w = parseFloat(r.col.style.width);
       if (!(Math.abs(w - r.startW) >= 1)) {
+        if (releasedAuto && r.pair < 0 && !widthOf(this.table, r.c)) r.col.style.removeProperty("width");
         this.fitCols();
         return;
       }
@@ -10467,7 +10988,19 @@ var TableEditor = class _TableEditor {
       const p = { r: Number(el.dataset.r), c: Number(el.dataset.c) };
       this.handleDrag(ev, el, row, p);
     });
-    el.addEventListener("click", (ev) => ev.preventDefault());
+    el.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+    });
+    el.addEventListener("touchstart", (ev) => ev.stopPropagation(), { passive: false });
+    el.addEventListener("touchmove", (ev) => {
+      ev.stopPropagation();
+      if (ev.cancelable) ev.preventDefault();
+    }, { passive: false });
+    el.addEventListener("touchend", (ev) => {
+      ev.stopPropagation();
+      if (ev.cancelable) ev.preventDefault();
+    }, { passive: false });
     return el;
   }
   /** 按住行 / 列手柄：拖出去超过几像素就是拖动换位置，否则松开时打开菜单 */
@@ -10509,7 +11042,7 @@ var TableEditor = class _TableEditor {
     const move = (e) => {
       if (fixed) return;
       if (!dragging) {
-        if (Math.hypot(e.clientX - x0, e.clientY - y0) < 5) return;
+        if (Math.hypot(e.clientX - x0, e.clientY - y0) < (ev.pointerType === "touch" ? 8 : 5)) return;
         dragging = true;
         this.root.classList.add("is-dragging");
         for (const c of marked()) c.classList.add("is-drag-source");
@@ -10536,10 +11069,20 @@ var TableEditor = class _TableEditor {
         this.sel = row ? { r: p.r, c: visibleCols(this.table).pop() ?? colCount(this.table) - 1 } : { r: this.shownRows() - 1, c: p.c };
         this.lineSel = true;
         this.markSel();
-        if (ev.pointerType === "touch") doc.activeElement?.blur?.();
-        else this.input.focus();
+        const touch = ev.pointerType === "touch";
+        if (touch) {
+          this.touched = true;
+          doc.activeElement?.blur?.();
+        } else this.input.focus();
         const rect = handle.getBoundingClientRect();
-        this.openMenu(row ? this.rowMenu(p) : this.colMenu(p), rect.left, rect.bottom + 4);
+        const avoidAt = touch ? () => {
+          const win = doc.defaultView ?? window;
+          const vv = win.visualViewport;
+          const vTop = vv ? vv.offsetTop : 0;
+          const vBottom = vv ? vv.offsetTop + vv.height : doc.documentElement.clientHeight;
+          return handleAvoidBox(handle.getBoundingClientRect(), vTop, vBottom);
+        } : void 0;
+        this.openMenu(row ? this.rowMenu(p) : this.colMenu(p), rect.left, rect.bottom + 4, avoidAt, void 0, touch);
         return;
       }
       if (target === null || target === from) return;
@@ -10658,7 +11201,8 @@ var TableEditor = class _TableEditor {
         if (r <= l) this.colHandle.classList.remove("is-shown");
         const colMid = Math.min(Math.max(r > l ? (l + r) / 2 : vis.left, vis.left + halfW), vis.right - halfW);
         this.colHandle.style.left = `${(colMid - base.left) / k}px`;
-        const outerTop = this.outer ? this.outer.getBoundingClientRect().top : -Infinity;
+        const outerRect = this.outer ? this.outer.getBoundingClientRect() : null;
+        const outerTop = outerRect ? outerRect.top + this.stickyInset(outerRect) : -Infinity;
         const half = this.colHandle.offsetHeight * k / 2 + 1;
         const top = Math.max(hr.top, vis.top, outerTop + half);
         this.colHandle.style.top = `${(top - base.top) / k}px`;
@@ -10747,12 +11291,13 @@ var TableEditor = class _TableEditor {
     this.placeHandles();
   }
   /** 表从外面变了：行列数变了就按现在的字重新筛（只改了格子的不重筛，改着的那一行不会一下子消失） */
-  refilter() {
+  refilter(prev) {
     if (!this.filterBar || !this.shown) return;
     const tb = this.table;
     const rows2 = rowCount(tb);
-    if ([...this.shown].some((r) => r >= rows2) || this.shownRowsAt !== rows2) {
+    if ([...this.shown].some((r) => r >= rows2) || this.shownRowsAt !== rows2 || prev.meta.hide?.join() !== tb.meta.hide?.join()) {
       this.shown = filterRows(tb, this.filterBar.input.value);
+      if (this.sel && this.shown && !this.shown.has(this.sel.r)) this.sel = null;
       this.shownRowsAt = rows2;
     }
     this.updateFilterCount();
@@ -10772,6 +11317,33 @@ var TableEditor = class _TableEditor {
     const n = [...this.shown].filter((r) => r >= head && !(total && r === rowCount(tb) - 1)).length;
     bar.count.textContent = t("filterCount").replace("{n}", String(n)).replace("{total}", String(all)) + (total ? t("filterTotalNote") : "");
     bar.el.classList.toggle("is-empty", n === 0);
+  }
+  columnVisibilityItems() {
+    const hidden = this.hiddenSet();
+    const labels = cardLabels(this.table);
+    const visible = labels.length - hidden.size;
+    return [
+      {
+        title: t("showAllCols").replace("{n}", String(hidden.size)),
+        icon: "eye",
+        disabled: !hidden.size,
+        run: () => this.applyKeepRange(setHidden(this.table, hiddenCols(this.table), false))
+      },
+      { separator: true },
+      ...labels.map((label, c) => {
+        const checked = !hidden.has(c);
+        return {
+          title: label || colName(c),
+          checked,
+          disabled: checked && visible === 1,
+          why: t("whyLastCol"),
+          run: () => {
+            if (checked) this.hideColumns([c]);
+            else this.applyKeepRange(setHidden(this.table, [c], false));
+          }
+        };
+      })
+    ];
   }
   tableMenu() {
     const tb = this.table;
@@ -10821,9 +11393,20 @@ var TableEditor = class _TableEditor {
       run: () => keep(alignAll(this.table, a))
     });
     return [
-      // 全屏、搜索、卡片视图排成一排图标（整表菜单在 800 高的窗口里不能滚，不能再加高）
+      // 全屏、搜索、显示列、卡片视图放一排（整表菜单在 800 高的窗口里不能滚，不能再加高）
       ...this.host.fullscreen && !this.inFullscreen ? [{ title: t("fullscreen"), icon: "maximize-2", inline: true, run: () => this.openFullscreen() }] : [],
       { title: t("searchRows"), icon: "search", inline: true, run: () => this.openFilter() },
+      {
+        title: t("showCols"),
+        icon: "columns-3",
+        inline: true,
+        inlineText: true,
+        run: () => {
+          if (this.host.readonly) return;
+          const { x, y } = this.menuAt;
+          this.openMenu(this.columnVisibilityItems(), x, y, void 0, () => this.columnVisibilityItems());
+        }
+      },
       ...this.host.cards ? [{ title: t("cardView"), icon: "layout-grid", inline: true, run: () => this.setView(true) }] : [],
       // 有隐藏的列时才出现（菜单平时不加高）
       ...hiddenCols(tb).length ? [{ title: t("showAllCols").replace("{n}", String(hiddenCols(tb).length)), icon: "eye", run: () => keep(setHidden(this.table, hiddenCols(this.table), false)) }] : [],
@@ -10894,6 +11477,7 @@ var TableEditor = class _TableEditor {
       // 移动表格用：复制整张表（带样式）再删掉。不能删表的地方（没有删除入口）不出现
       ...this.host.onDeleteTable ? [{ title: t("cutTable"), icon: "scissors", run: () => this.copyWhole(false, true) }] : [],
       { title: t("copyMarkdown"), icon: "file-code", run: () => this.copyWhole(true) },
+      ...this.host.exportCsv ? [{ title: t("exportCsv"), icon: "download", run: () => this.exportCsv() }] : [],
       ...Object.keys(tb.meta.bg ?? {}).length || Object.keys(tb.meta.fg ?? {}).length ? [{ title: t("clearAllBg"), icon: "paintbrush", run: () => keep(clearAllBg(this.table)) }] : [],
       ...this.host.indentTable ? [
         // 表格上方是列表项才能缩进、本来在列表里才能减少缩进：用不了的不出现
@@ -11255,13 +11839,14 @@ var TableEditor = class _TableEditor {
       icon: "eye-off",
       disabled: !left,
       why: t("whyLastCol"),
-      run: () => {
-        const next = setHidden(this.table, cols, true);
-        this.anchor = null;
-        this.lineSel = false;
-        this.apply(next);
-      }
+      run: () => this.hideColumns(cols)
     };
+  }
+  hideColumns(cols) {
+    const next = setHidden(this.table, cols, true);
+    this.anchor = null;
+    this.lineSel = false;
+    this.apply(next);
   }
   /**
    * 列菜单里的「冻结到这一列」「取消冻结列」（B 站反馈：要冻结好几列）和「文字过长时截断」。
@@ -11287,11 +11872,25 @@ var TableEditor = class _TableEditor {
       { title: t("truncText"), icon: "ellipsis", checked: trunc, run: () => this.applyKeepRange(setTrunc(this.table, cols, !trunc)) }
     ];
   }
-  cellMenu(p) {
+  editCellAt(p) {
+    this.setSel(p, true);
+    this.startEdit(true);
+  }
+  cellMenu(p, onLink = false) {
     const tb = this.table;
+    const c = this.canon(p);
     const multi = this.isMulti();
     const rect = this.rangeRect();
     const merged = mergeAt(tb, p.r, p.c);
+    const cellHasLink = !!this.cellEl(c)?.querySelector(`.ggt-content ${TOUCH_LINK_SELECTOR}`);
+    const editFirst = shouldShowTouchEditCell({
+      touched: this.touched,
+      multi,
+      readonly: !!this.host.readonly,
+      fx: isFxCell(tb, c.r, c.c),
+      onLink,
+      cellHasLink
+    });
     const mergeItems = [];
     if (multi && rect) mergeItems.push({ title: t("mergeCells"), icon: "combine", disabled: crossesHead(tb, rect), why: t("whyMergeHead"), run: () => this.apply(mergeCells(tb, rect), { r: rect.r1, c: rect.c1 }) });
     if (merged) mergeItems.push({ title: t("unmergeCells"), icon: "split", run: () => this.apply(unmergeAt(tb, p.r, p.c), { r: merged.r1, c: merged.c1 }) });
@@ -11300,6 +11899,7 @@ var TableEditor = class _TableEditor {
     const cols = multi && rect ? this.rangeVisCols(rect) : [p.c];
     const mergeFirst = this.touched && multi;
     return [
+      ...editFirst ? [{ title: t("editCell"), icon: "pencil", run: () => this.editCellAt(c) }, { separator: true }] : [],
       ...mergeFirst ? [...mergeItems, { separator: true }] : [],
       ...this.insertRowItems(p, merged?.r2),
       ...this.insertColItems(p, merged?.c2),
@@ -11320,7 +11920,7 @@ var TableEditor = class _TableEditor {
       { separator: true },
       ...this.linkItems(p, multi),
       { title: CHECK_RE.test(tb.cells[p.r][p.c]) ? t("removeCheckbox") : t("addCheckbox"), icon: "square-check", disabled: multi, why: t("whyCheckboxMulti"), run: () => this.apply(setCell(tb, p.r, p.c, CHECK_RE.test(tb.cells[p.r][p.c]) ? tb.cells[p.r][p.c].replace(CHECK_RE, "").trimStart() : `[ ] ${tb.cells[p.r][p.c]}`.trimEnd()), p) },
-      ...cells.some((c) => tb.cells[c.r][c.c]) ? [{ title: t("clearCell"), icon: "eraser", run: () => this.apply(clearCells(tb, cells), this.sel ?? p) }] : [],
+      ...cells.some((c2) => tb.cells[c2.r][c2.c]) ? [{ title: t("clearCell"), icon: "eraser", run: () => this.apply(clearCells(tb, cells), this.sel ?? p) }] : [],
       ...this.cellSecretItems(cells),
       ...this.deleteItems(p)
     ];
@@ -11799,12 +12399,16 @@ var TableEditor = class _TableEditor {
   /** 合计：这一列怎么算（求和、平均……），勾着的是现在的 */
   calcItems(c) {
     const cur = this.table.meta.calc?.[c] ?? null;
-    const item = (how) => ({
+    const item = (how, rowLabel) => ({
       title: how ? t(`calc_${how}`) : t("calc_none"),
+      icon: how ? CALC_ICONS[how] : "circle-off",
+      inline: true,
+      rowLabel,
+      radio: true,
       checked: cur === how,
       run: () => this.apply(setCalc(this.table, c, how, { sum: t("totalLabel"), mixed: t("totalLabelMixed") }), this.sel ?? void 0)
     });
-    return [{ title: t("calcTitle") }, ...CALCS.map((x) => item(x)), ...cur ? [item(null)] : [], { separator: true }];
+    return [...CALCS.map((how, i) => item(how, i === 0 ? t("calcTitle") : void 0)), ...cur ? [item(null)] : [], { separator: true }];
   }
   /** 有没有合计行 */
   hasTotalRow() {
@@ -11907,7 +12511,7 @@ var TableEditor = class _TableEditor {
   }
   /** 自己画的弹出菜单：样式统一，色块能排成一行，手机上也好点 */
   /** avoid：菜单别盖住的一块（屏幕坐标），放不下就贴着它的上边或下边、限高滚动 */
-  openMenu(items, x, y, avoidAt) {
+  openMenu(items, x, y, avoidAt, refreshItems, guardTouch = false) {
     this.closePopover();
     if (this.shown) items = items.map((it) => it.icon && FILTER_BLOCKED_ICONS.has(it.icon) && !it.disabled ? { ...it, disabled: true, why: t("whyFiltering") } : it);
     this.menuAt = { x, y };
@@ -11915,6 +12519,19 @@ var TableEditor = class _TableEditor {
     const pop = popupParent(doc).appendChild(doc.createElement("div"));
     pop.className = "ggt-menu";
     pop.setAttribute("role", "menu");
+    if (guardTouch) {
+      const guard = createTouchMenuGuard(performance.now());
+      const arm = () => guard.arm();
+      pop.addEventListener("pointerdown", arm, true);
+      pop.addEventListener("touchstart", arm, true);
+      pop.addEventListener("keydown", arm, true);
+      const blockGhost = (ev) => {
+        if (!guard.shouldBlock(performance.now())) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+      };
+      for (const type of ["mousedown", "mouseup", "click"]) pop.addEventListener(type, blockGhost, true);
+    }
     let swatches = null;
     for (const item of items) {
       if (item.separator) {
@@ -11976,18 +12593,27 @@ var TableEditor = class _TableEditor {
             const label = swatches.appendChild(doc.createElement("span"));
             label.className = "ggt-menu-sizes-label";
             label.textContent = item.rowLabel;
+            if (item.radio) {
+              swatches.setAttribute("role", "group");
+              swatches.setAttribute("aria-label", item.rowLabel);
+              label.setAttribute("aria-hidden", "true");
+            }
           }
         }
         if (item.inline && swatches.querySelector("button") && swatches.lastElementChild.dataset.group !== (item.icon?.startsWith("align-vertical") ? "v" : "h")) swatches.appendChild(doc.createElement("span")).className = "ggt-menu-icons-sep";
         const b2 = swatches.appendChild(doc.createElement("button"));
         b2.type = "button";
-        b2.className = "ggt-menu-item is-icon" + (item.checked ? " is-checked" : "");
+        b2.className = "ggt-menu-item is-icon" + (item.inlineText ? " has-text" : "") + (item.checked ? " is-checked" : "");
         b2.dataset.group = item.icon?.startsWith("align-vertical") ? "v" : "h";
         b2.disabled = !!item.disabled;
-        b2.setAttribute("role", "menuitem");
-        b2.setAttribute("aria-label", item.title ?? "");
+        b2.setAttribute("role", item.radio ? "menuitemradio" : "menuitem");
+        if (item.radio) b2.setAttribute("aria-checked", String(!!item.checked));
         if (item.icon && this.host.setIcon) this.host.setIcon(b2, item.icon);
-        else b2.textContent = (item.title ?? "").slice(0, 2);
+        if (item.inlineText) b2.appendChild(doc.createElement("span")).textContent = item.title ?? "";
+        else {
+          b2.setAttribute("aria-label", item.title ?? "");
+          if (!item.icon || !this.host.setIcon) b2.textContent = (item.title ?? "").slice(0, 2);
+        }
         b2.addEventListener("click", () => {
           this.closePopover();
           item.run?.();
@@ -12009,7 +12635,8 @@ var TableEditor = class _TableEditor {
       b.type = "button";
       b.className = "ggt-menu-item" + (item.danger ? " is-danger" : "") + (item.checked ? " is-checked" : "");
       b.disabled = !!item.disabled;
-      b.setAttribute("role", "menuitem");
+      b.setAttribute("role", item.checked === void 0 ? "menuitem" : "menuitemcheckbox");
+      if (item.checked !== void 0) b.setAttribute("aria-checked", String(item.checked));
       const ic = b.appendChild(doc.createElement("span"));
       ic.className = "ggt-menu-icon";
       if (item.icon && this.host.setIcon) this.host.setIcon(ic, item.icon);
@@ -12031,10 +12658,20 @@ var TableEditor = class _TableEditor {
         if (this.host.setIcon) this.host.setIcon(ck, "check");
         else ck.textContent = "\u2713";
       }
-      if (this.explainDisabled(b, item)) continue;
+      if (this.explainDisabled(b, item)) {
+        if (refreshItems) b.addEventListener("click", () => b.focus({ preventScroll: true }));
+        continue;
+      }
       b.addEventListener("click", () => {
+        const scrollTop = pop.scrollTop;
+        const index = refreshItems ? Array.from(pop.querySelectorAll("button")).indexOf(b) : -1;
         this.closePopover();
         item.run?.();
+        if (!refreshItems || this.destroyed) return;
+        const next = this.openMenu(refreshItems(), x, y, avoidAt, refreshItems);
+        const button = next.querySelectorAll("button")[index];
+        (button?.disabled ? next.querySelector("button:not(:disabled)") : button)?.focus({ preventScroll: true });
+        next.scrollTop = scrollTop;
       });
     }
     if (pop.lastElementChild?.classList.contains("ggt-menu-sep")) pop.lastElementChild.remove();
@@ -12084,6 +12721,8 @@ var TableEditor = class _TableEditor {
       }
     });
     this.popover = pop;
+    if (refreshItems) pop.querySelector("button:not(:disabled)")?.focus({ preventScroll: true });
+    return pop;
   }
   /** 菜单项右边的数字框：打字时左边的文字跟着变；空着、不是数字时按原来的数 */
   countBox(row, button, name, count) {
@@ -12589,150 +13228,6 @@ async function imageSrcToFile(src, localUrl2) {
   }
 }
 
-// src/obsidian/insert.ts
-var import_obsidian = require("obsidian");
-
-// src/core/text-table.ts
-function splitTextRows(text) {
-  const raw = text.replace(/\r\n?/g, "\n").trim();
-  if (!raw) return [];
-  if (raw.includes("	")) return fromTSV(raw);
-  const lines = raw.split("\n").filter((l) => l.trim());
-  if (lines.every((l) => l.includes("|"))) {
-    return lines.filter((l) => !/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l)).map((l) => splitPipes(l.trim()));
-  }
-  const even = (rows2) => rows2.every((r) => r.length >= 2) && new Set(rows2.map((r) => r.length)).size === 1;
-  const csv = lines.map(splitCSV);
-  if (even(csv)) return csv;
-  const wide = lines.map((l) => l.trim().split(/ {2,}|\u3000+/));
-  if (even(wide)) return wide;
-  const single = lines.map((l) => l.trim().split(/\s+/));
-  if (even(single)) return single;
-  return csv;
-}
-function splitPipes(line) {
-  const out = [];
-  let cur = "";
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (ch === "\\" && line[i + 1] === "|") {
-      cur += "|";
-      i++;
-    } else if (ch === "|") {
-      out.push(cur);
-      cur = "";
-    } else cur += ch;
-  }
-  out.push(cur);
-  if (line.startsWith("|")) out.shift();
-  if (line.endsWith("|") && !line.endsWith("\\|")) out.pop();
-  return out;
-}
-function splitCSV(line) {
-  const out = [];
-  let cur = "";
-  let q = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (q) {
-      if (ch === '"' && line[i + 1] === '"') {
-        cur += '"';
-        i++;
-      } else if (ch === '"') q = false;
-      else cur += ch;
-    } else if (ch === '"' && !cur.trim()) q = true;
-    else if (ch === "," || ch === "\uFF0C") {
-      out.push(cur);
-      cur = "";
-    } else cur += ch;
-  }
-  out.push(cur);
-  return out;
-}
-
-// src/obsidian/insert.ts
-var MAX_R = 10;
-var MAX_C = 8;
-function insertTableText(editor, lines) {
-  const cur = editor.getCursor();
-  const line = editor.getLine(cur.line);
-  const prevBlank = cur.line === 0 || editor.getLine(cur.line - 1).trim() === "";
-  if (line.trim() === "") {
-    const text = (prevBlank ? "" : "\n") + lines.join("\n") + "\n";
-    editor.replaceRange(text, { line: cur.line, ch: 0 }, { line: cur.line, ch: line.length });
-    editor.setCursor({ line: cur.line + (prevBlank ? 0 : 1) + lines.length, ch: 0 });
-  } else {
-    const text = "\n\n" + lines.join("\n") + "\n";
-    editor.replaceRange(text, { line: cur.line, ch: line.length });
-    editor.setCursor({ line: cur.line + 2 + lines.length, ch: 0 });
-  }
-}
-var GridModal = class extends import_obsidian.Modal {
-  constructor(app, pick) {
-    super(app);
-    this.pick = pick;
-  }
-  onOpen() {
-    this.titleEl.setText(t("gridTitle"));
-    this.modalEl.addClass("ggt-grid-modal");
-    const grid = this.contentEl.createDiv({ cls: "ggt-grid" });
-    const hint = this.contentEl.createDiv({ cls: "ggt-grid-hint" });
-    const cells = [];
-    let cur = { r: 2, c: 2 };
-    const mark = (r, c) => {
-      cur = { r, c };
-      cells.forEach((row, i) => row.forEach((el, j) => el.toggleClass("is-on", i <= r && j <= c)));
-      hint.setText(t("gridHint").replace("{r}", String(r + 1)).replace("{c}", String(c + 1)));
-    };
-    const insert = () => {
-      this.close();
-      this.pick(Math.max(2, cur.r + 1), cur.c + 1);
-    };
-    this.scope.register([], "Enter", (ev) => {
-      ev.preventDefault();
-      insert();
-      return false;
-    });
-    const step = (dr, dc) => (ev) => {
-      ev.preventDefault();
-      mark(Math.min(MAX_R - 1, Math.max(1, cur.r + dr)), Math.min(MAX_C - 1, Math.max(0, cur.c + dc)));
-      return false;
-    };
-    this.scope.register([], "ArrowUp", step(-1, 0));
-    this.scope.register([], "ArrowDown", step(1, 0));
-    this.scope.register([], "ArrowLeft", step(0, -1));
-    this.scope.register([], "ArrowRight", step(0, 1));
-    for (let r = 0; r < MAX_R; r++) {
-      const row = [];
-      for (let c = 0; c < MAX_C; c++) {
-        const el = grid.createDiv({ cls: "ggt-grid-cell" });
-        el.addEventListener("pointerenter", () => mark(r, c));
-        el.addEventListener("click", () => {
-          mark(r, c);
-          insert();
-        });
-        row.push(el);
-      }
-      cells.push(row);
-    }
-    mark(2, 2);
-  }
-  onClose() {
-    this.contentEl.empty();
-  }
-};
-function textToTable(text) {
-  const rows2 = splitTextRows(text);
-  if (!rows2.length) return null;
-  const width2 = Math.max(...rows2.map((r) => r.length));
-  const t2 = emptyTable(Math.max(2, rows2.length), width2);
-  rows2.forEach((row, i) => row.forEach((v, j) => t2.cells[i][j] = v.trim()));
-  return t2;
-}
-
-// src/obsidian/paste.ts
-var import_language = require("@codemirror/language");
-
 // src/core/find.ts
 var TBLFM_RE = /^<!--\s*TBLFM:.*-->\s*$/;
 var BLOCK_ID_RE = /^\^[A-Za-z0-9-]+\s*$/;
@@ -12932,7 +13427,185 @@ function blockTable(lines, b) {
   return parseTable(blockRows(lines, b), b.meta);
 }
 
+// src/obsidian/export-csv.ts
+var import_obsidian = require("obsidian");
+async function saveCsvFile(app, sourcePath, csv) {
+  try {
+    const { dir, base } = csvPathParts(sourcePath, t("csvDefaultName"));
+    const normDir = dir ? (0, import_obsidian.normalizePath)(dir) : "";
+    const safeDir = normDir && app.vault.getAbstractFileByPath(normDir) ? normDir : "";
+    const prefix = safeDir ? `${safeDir}/` : "";
+    let target = "";
+    for (let i = 1; i <= 9999; i++) {
+      const candidate = (0, import_obsidian.normalizePath)(`${prefix}${i === 1 ? base : `${base} ${i}`}.csv`);
+      if (!app.vault.getAbstractFileByPath(candidate) && !await app.vault.adapter.exists(candidate)) {
+        target = candidate;
+        break;
+      }
+    }
+    if (!target) {
+      new import_obsidian.Notice(t("exportCsvFailed").replace("{msg}", "too many files"));
+      return null;
+    }
+    const saved = await app.vault.create(target, csv);
+    new import_obsidian.Notice(t("exportedCsv").replace("{path}", saved.path));
+    return saved.path;
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    new import_obsidian.Notice(t("exportCsvFailed").replace("{msg}", msg));
+    return null;
+  }
+}
+
+// src/obsidian/insert.ts
+var import_obsidian2 = require("obsidian");
+
+// src/core/text-table.ts
+function splitTextRows(text) {
+  const raw = text.replace(/\r\n?/g, "\n").trim();
+  if (!raw) return [];
+  if (raw.includes("	")) return fromTSV(raw);
+  const lines = raw.split("\n").filter((l) => l.trim());
+  if (lines.every((l) => l.includes("|"))) {
+    return lines.filter((l) => !/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l)).map((l) => splitPipes(l.trim()));
+  }
+  const even = (rows2) => rows2.every((r) => r.length >= 2) && new Set(rows2.map((r) => r.length)).size === 1;
+  const csv = lines.map(splitCSV);
+  if (even(csv)) return csv;
+  const wide = lines.map((l) => l.trim().split(/ {2,}|\u3000+/));
+  if (even(wide)) return wide;
+  const single = lines.map((l) => l.trim().split(/\s+/));
+  if (even(single)) return single;
+  return csv;
+}
+function splitPipes(line) {
+  const out = [];
+  let cur = "";
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === "\\" && line[i + 1] === "|") {
+      cur += "|";
+      i++;
+    } else if (ch === "|") {
+      out.push(cur);
+      cur = "";
+    } else cur += ch;
+  }
+  out.push(cur);
+  if (line.startsWith("|")) out.shift();
+  if (line.endsWith("|") && !line.endsWith("\\|")) out.pop();
+  return out;
+}
+function splitCSV(line) {
+  const out = [];
+  let cur = "";
+  let q = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (q) {
+      if (ch === '"' && line[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else if (ch === '"') q = false;
+      else cur += ch;
+    } else if (ch === '"' && !cur.trim()) q = true;
+    else if (ch === "," || ch === "\uFF0C") {
+      out.push(cur);
+      cur = "";
+    } else cur += ch;
+  }
+  out.push(cur);
+  return out;
+}
+
+// src/obsidian/insert.ts
+var MAX_R = 10;
+var MAX_C = 8;
+function insertTableText(editor, lines, cur = editor.getCursor()) {
+  const line = editor.getLine(cur.line);
+  const prevBlank = cur.line === 0 || editor.getLine(cur.line - 1).trim() === "";
+  if (line.trim() === "") {
+    const text = (prevBlank ? "" : "\n") + lines.join("\n") + "\n";
+    editor.replaceRange(text, { line: cur.line, ch: 0 }, { line: cur.line, ch: line.length });
+    editor.setCursor({ line: cur.line + (prevBlank ? 0 : 1) + lines.length, ch: 0 });
+  } else {
+    const text = "\n\n" + lines.join("\n") + "\n";
+    editor.replaceRange(text, { line: cur.line, ch: line.length });
+    editor.setCursor({ line: cur.line + 2 + lines.length, ch: 0 });
+  }
+}
+function openTableGrid(app, insert) {
+  new GridModal(app, (r, c) => insert(serializeTable(emptyTable(r, c)))).open();
+}
+var GridModal = class extends import_obsidian2.Modal {
+  constructor(app, pick) {
+    super(app);
+    this.pick = pick;
+  }
+  onOpen() {
+    this.titleEl.setText(t("gridTitle"));
+    this.modalEl.addClass("ggt-grid-modal");
+    const grid = this.contentEl.createDiv({ cls: "ggt-grid" });
+    const hint = this.contentEl.createDiv({ cls: "ggt-grid-hint" });
+    const cells = [];
+    let cur = { r: 2, c: 2 };
+    const mark = (r, c) => {
+      cur = { r, c };
+      cells.forEach((row, i) => row.forEach((el, j) => el.toggleClass("is-on", i <= r && j <= c)));
+      hint.setText(t("gridHint").replace("{r}", String(r + 1)).replace("{c}", String(c + 1)));
+    };
+    const insert = () => {
+      this.close();
+      this.pick(Math.max(2, cur.r + 1), cur.c + 1);
+    };
+    this.scope.register([], "Enter", (ev) => {
+      ev.preventDefault();
+      insert();
+      return false;
+    });
+    const step = (dr, dc) => (ev) => {
+      ev.preventDefault();
+      mark(Math.min(MAX_R - 1, Math.max(1, cur.r + dr)), Math.min(MAX_C - 1, Math.max(0, cur.c + dc)));
+      return false;
+    };
+    this.scope.register([], "ArrowUp", step(-1, 0));
+    this.scope.register([], "ArrowDown", step(1, 0));
+    this.scope.register([], "ArrowLeft", step(0, -1));
+    this.scope.register([], "ArrowRight", step(0, 1));
+    for (let r = 0; r < MAX_R; r++) {
+      const row = [];
+      for (let c = 0; c < MAX_C; c++) {
+        const el = grid.createDiv({ cls: "ggt-grid-cell" });
+        el.addEventListener("pointerenter", () => mark(r, c));
+        el.addEventListener("click", () => {
+          mark(r, c);
+          insert();
+        });
+        row.push(el);
+      }
+      cells.push(row);
+    }
+    mark(2, 2);
+  }
+  onClose() {
+    this.contentEl.empty();
+  }
+};
+function textToTable(text) {
+  const rows2 = splitTextRows(text);
+  if (!rows2.length) return null;
+  const width2 = Math.max(...rows2.map((r) => r.length));
+  const t2 = emptyTable(Math.max(2, rows2.length), width2);
+  rows2.forEach((row, i) => row.forEach((v, j) => t2.cells[i][j] = v.trim()));
+  return t2;
+}
+
+// src/obsidian/insert-menu.ts
+var import_view3 = require("@codemirror/view");
+var import_obsidian3 = require("obsidian");
+
 // src/obsidian/paste.ts
+var import_language = require("@codemirror/language");
 var squash = (s) => s.replace(/\s+/g, "");
 function isTsvTable(text) {
   if (!text.includes("	")) return false;
@@ -12993,14 +13666,13 @@ function inFence(lines, line) {
   }
   return fence !== null;
 }
-function canPasteTableAt(editor) {
-  const from = editor.getCursor("from");
+function canPlaceTableAt(editor, from = editor.getCursor("from")) {
   const lines = Array.from({ length: editor.lineCount() }, (_, i) => editor.getLine(i));
   if (findTables(lines, { quotes: true }).some((b) => b.start <= from.line && from.line < b.stop)) return false;
   if (inFence(lines, from.line)) return false;
   const cm = editor.cm;
   if (!cm) return true;
-  const pos = cm.state.selection.main.from;
+  const pos = editor.posToOffset(from);
   for (let n = (0, import_language.syntaxTree)(cm.state).resolveInner(pos, -1); n; n = n.parent) {
     if (/code|math|frontmatter|table/i.test(n.name)) return false;
   }
@@ -13027,8 +13699,55 @@ ${after}` : nextBlank ? "" : "\n";
   editor.setCursor({ line: Math.min(editor.lineCount() - 1, end + (after ? 2 : 1)), ch: 0 });
 }
 
+// src/obsidian/insert-menu.ts
+function registerInsertTableMenu(plugin) {
+  const { app } = plugin;
+  let context;
+  const listen = (doc) => {
+    const win = doc.defaultView;
+    if (!win) return;
+    plugin.registerDomEvent(win, "contextmenu", (evt) => {
+      context = void 0;
+      const target = evt.target;
+      const editorEl = target?.closest?.(".cm-content");
+      const cm = editorEl && import_view3.EditorView.findFromDOM(editorEl);
+      if (!cm || cm.contentDOM !== editorEl || !evt.clientX && !evt.clientY) return;
+      const offset = target?.closest(".ggt, .cm-table-widget") ? null : cm.posAtCoords({ x: evt.clientX, y: evt.clientY }, false);
+      const current = { cm, doc: cm.state.doc, offset };
+      context = current;
+      win.setTimeout(() => {
+        if (context === current) context = void 0;
+      }, 1e3);
+    }, { capture: true });
+  };
+  const documents = /* @__PURE__ */ new Set([app.workspace.containerEl.ownerDocument]);
+  app.workspace.iterateAllLeaves((leaf) => documents.add(leaf.view.containerEl.ownerDocument));
+  documents.forEach(listen);
+  plugin.registerEvent(app.workspace.on("window-open", (_workspace, win) => listen(win.document)));
+  plugin.registerEvent(app.workspace.on("editor-menu", (menu, editor, info) => {
+    if (!(info instanceof import_obsidian3.MarkdownView)) return;
+    const file = info.file;
+    const cm = editor.cm;
+    if (!file || !cm) return;
+    const doc = cm.state.doc;
+    const hit = context?.cm === cm ? context : void 0;
+    if (hit) context = void 0;
+    if (hit && (hit.offset === null || hit.doc !== doc)) return;
+    const canWrite = () => info.file === file && info.editor === editor && info.getMode() === "source" && cm.contentDOM.isConnected && cm.contentDOM.isContentEditable && !cm.state.readOnly && cm.state.doc === doc;
+    if (!canWrite()) return;
+    const cursor = hit?.offset == null ? editor.getCursor() : editor.offsetToPos(hit.offset);
+    if (!canPlaceTableAt(editor, cursor)) return;
+    menu.addItem((item) => item.setTitle(t("cmd_insertTable")).setIcon("table").onClick(() => {
+      if (!canWrite()) return;
+      openTableGrid(app, (lines) => {
+        if (canWrite()) insertTableText(editor, lines, cursor);
+      });
+    }));
+  }));
+}
+
 // src/obsidian/host.ts
-var import_obsidian7 = require("obsidian");
+var import_obsidian9 = require("obsidian");
 
 // src/obsidian/footnote.ts
 var DEF_RE = /^ {0,3}\[\^([^\]\s]+)\]:[ \t]?(.*)$/;
@@ -13151,16 +13870,16 @@ function anchorFootnotes(el, idx, start, docId) {
 }
 
 // src/obsidian/keys.ts
-var import_obsidian4 = require("obsidian");
+var import_obsidian6 = require("obsidian");
 
 // src/obsidian/insert-footnote.ts
-var import_obsidian3 = require("obsidian");
+var import_obsidian5 = require("obsidian");
 
 // src/obsidian/live-preview.ts
 var import_state4 = require("@codemirror/state");
-var import_view4 = require("@codemirror/view");
+var import_view5 = require("@codemirror/view");
 var import_commands2 = require("@codemirror/commands");
-var import_obsidian2 = require("obsidian");
+var import_obsidian4 = require("obsidian");
 
 // src/core/diff.ts
 var isHigh = (s, i) => {
@@ -13275,7 +13994,7 @@ function indentTable(lines, block, dir) {
 
 // src/obsidian/cap-align.ts
 var import_state3 = require("@codemirror/state");
-var import_view3 = require("@codemirror/view");
+var import_view4 = require("@codemirror/view");
 
 // src/core/caption.ts
 function capHash(s) {
@@ -13417,10 +14136,10 @@ function insetDeco(it) {
   const style = [];
   if (it.l || it.r) style.push(`--ggt-cap-l: ${it.l}px; --ggt-cap-r: ${it.r}px`);
   if (it.h) style.push(`--ggt-cap-base: ${it.base}px; --ggt-cap-hang: ${it.h}px`);
-  return import_view3.Decoration.line({ attributes: { style: style.join("; "), ...it.h && it.first ? { class: "ggt-cap-hang-first" } : {} } });
+  return import_view4.Decoration.line({ attributes: { style: style.join("; "), ...it.h && it.first ? { class: "ggt-cap-hang-first" } : {} } });
 }
 var insetField = import_state3.StateField.define({
-  create: () => ({ list: [], deco: import_view3.Decoration.none }),
+  create: () => ({ list: [], deco: import_view4.Decoration.none }),
   update(v, tr) {
     for (const e of tr.effects) {
       if (!e.is(setInsets)) continue;
@@ -13433,13 +14152,13 @@ var insetField = import_state3.StateField.define({
     const list = v.list.map((it) => ({ ...it, pos: tr.changes.mapPos(it.pos) }));
     return { list, deco: v.deco.map(tr.changes) };
   },
-  provide: (f) => import_view3.EditorView.decorations.from(f, (v) => v.deco)
+  provide: (f) => import_view4.EditorView.decorations.from(f, (v) => v.deco)
 });
 var capInsetField = insetField;
 function alignCaptionsIn(scope) {
   if (!scope) return;
   const caps = Array.from(scope.querySelectorAll(CAP));
-  const view = scope.matches(".cm-content") ? import_view3.EditorView.findFromDOM(scope) : null;
+  const view = scope.matches(".cm-content") ? import_view4.EditorView.findFromDOM(scope) : null;
   if (view) {
     if (!view.state.field(insetField, false)) return;
     const list = [];
@@ -13525,11 +14244,41 @@ function watchTable(holder) {
 // src/obsidian/diag-ref.ts
 var diagRef = { diag: null };
 
+// src/obsidian/widget-coords.ts
+var DEFAULT_LINE_HEIGHT = 24;
+var MAX_LINE_HEIGHT = 48;
+function parseLineHeight(raw) {
+  const n = typeof raw === "number" ? raw : typeof raw === "string" ? parseFloat(raw) : NaN;
+  if (!Number.isFinite(n) || n <= 0) return DEFAULT_LINE_HEIGHT;
+  return Math.min(n, MAX_LINE_HEIGHT);
+}
+function tableWidgetCoords(rect, pos, lineHeight) {
+  if (!Number.isFinite(rect.left) || !Number.isFinite(rect.top) || !Number.isFinite(rect.bottom) || !Number.isFinite(rect.width) || !Number.isFinite(rect.height)) {
+    return null;
+  }
+  if (rect.width <= 0 || rect.height <= 0 || rect.bottom <= rect.top) return null;
+  const lineH = parseLineHeight(lineHeight);
+  if (pos <= 0) {
+    return {
+      left: rect.left,
+      right: rect.left,
+      top: rect.top,
+      bottom: Math.min(rect.bottom, rect.top + lineH)
+    };
+  }
+  return {
+    left: rect.left,
+    right: rect.left,
+    top: Math.max(rect.top, rect.bottom - lineH),
+    bottom: rect.bottom
+  };
+}
+
 // src/obsidian/live-preview.ts
 var HOLD = "obsidian-search-match-highlight";
 function holdCallout(view, wrap) {
   if (!wrap.ggtCallout) return;
-  const editor = view.state.field(import_obsidian2.editorInfoField, false)?.editor;
+  const editor = view.state.field(import_obsidian4.editorInfoField, false)?.editor;
   if (!editor?.addHighlights || !editor.removeHighlights) return;
   if (wrap.ggtRelease) {
     if (editor.hasHighlight?.(HOLD) ?? true) return;
@@ -13568,7 +14317,7 @@ function docLines(doc) {
   for (let i = 1; i <= doc.lines; i++) out.push(doc.line(i).text);
   return out;
 }
-var TableWidget = class extends import_view4.WidgetType {
+var TableWidget = class extends import_view5.WidgetType {
   constructor(table, source, factory, depth = 0, quote = 0, lastHeight = -1, callout = false, noted = false) {
     super();
     this.table = table;
@@ -13596,10 +14345,10 @@ var TableWidget = class extends import_view4.WidgetType {
       wrap.addEventListener(type, (ev) => ev.stopPropagation());
     }
     wrap.addEventListener("focusin", () => holdCallout(view, wrap));
-    const owner = new import_obsidian2.Component();
+    const owner = new import_obsidian4.Component();
     owner.load();
     wrap.ggtOwner = owner;
-    const editor = new TableEditor(wrap, this.table, this.factory.host(() => view.state.field(import_obsidian2.editorInfoField, false)?.file?.path ?? "", owner, {
+    const editor = new TableEditor(wrap, this.table, this.factory.host(() => view.state.field(import_obsidian4.editorInfoField, false)?.file?.path ?? "", owner, {
       onChange: (next) => writeBack(view, wrap, next),
       undo: () => historyKeepingPlace(view, wrap, import_commands2.undo),
       redo: () => historyKeepingPlace(view, wrap, import_commands2.redo),
@@ -13660,6 +14409,13 @@ var TableWidget = class extends import_view4.WidgetType {
   }
   ignoreEvent() {
     return true;
+  }
+  /**
+   * 块级表格未覆写 coordsAt 时，CM6 会回退到整张表的包围盒：文首超屏表格在打开笔记时收到 scrollIntoView(0)，
+   * 会因空选区 side=+1 把表底对齐视口底边，导致标题滚出屏幕。这里统一折到左边界的单行高度上
+   */
+  coordsAt(dom, pos) {
+    return tableWidgetCoords(dom.getBoundingClientRect(), pos, dom.win.getComputedStyle(dom).lineHeight);
   }
   /** 现在画出来多高；还没画、已经拿下来的话用改动前量到的 */
   measuredHeight() {
@@ -13733,7 +14489,7 @@ function findBarOpen(view) {
 function findBarMatch(view, tables) {
   if (!tables || tables.size === 0) return null;
   const want = findBarOpen(view) ? ["obsidian-search-match-highlight", "is-flashing"] : ["is-flashing"];
-  const sources = view.state.facet(import_view4.EditorView.decorations).map((d) => typeof d === "function" ? d(view) : d);
+  const sources = view.state.facet(import_view5.EditorView.decorations).map((d) => typeof d === "function" ? d(view) : d);
   let out = null;
   tables.between(0, view.state.doc.length, (tFrom, tTo, value) => {
     if (!value.spec.widget) return void 0;
@@ -13755,10 +14511,10 @@ function findBarMatch(view, tables) {
 function noteTableWrite(view, kind, changes) {
   const d = diagRef.diag;
   if (!d?.on) return;
-  d.log("table-write", { file: view.state.field(import_obsidian2.editorInfoField, false)?.file?.path, kind, changes, len: view.state.doc.length });
+  d.log("table-write", { file: view.state.field(import_obsidian4.editorInfoField, false)?.file?.path, kind, changes, len: view.state.doc.length });
 }
 function writeDoc(view, spec) {
-  const info = view.state.field(import_obsidian2.editorInfoField, false);
+  const info = view.state.field(import_obsidian4.editorInfoField, false);
   const native = info?.editor?.editorComponent;
   if (native?.tableCell) {
     try {
@@ -13948,7 +14704,7 @@ function depthOf(indent) {
   return Math.round(w / 4);
 }
 function build2(state, factory, prev) {
-  if (!factory.enabled() || !state.field(import_obsidian2.editorLivePreviewField, false)) return import_view4.Decoration.none;
+  if (!factory.enabled() || !state.field(import_obsidian4.editorLivePreviewField, false)) return import_view5.Decoration.none;
   const doc = state.doc;
   const lines = docLines(doc);
   const builder = new import_state4.RangeSetBuilder();
@@ -13968,13 +14724,13 @@ function build2(state, factory, prev) {
       return void 0;
     });
     const cap = canCaption(b) ? captionLines(lines, b) : { title: null, note: null, noteEnd: null };
-    if (cap.title !== null) builder.add(doc.line(cap.title + 1).from, doc.line(cap.title + 1).from, import_view4.Decoration.line({ class: "ggt-cap-title" }));
-    builder.add(from, to, import_view4.Decoration.replace({ block: true, widget: new TableWidget(table, source, factory, depthOf(/^[ \t]*/.exec(b.indent)[0]), b.quote, lastHeight, !!b.callout, cap.note !== null) }));
+    if (cap.title !== null) builder.add(doc.line(cap.title + 1).from, doc.line(cap.title + 1).from, import_view5.Decoration.line({ class: "ggt-cap-title" }));
+    builder.add(from, to, import_view5.Decoration.replace({ block: true, widget: new TableWidget(table, source, factory, depthOf(/^[ \t]*/.exec(b.indent)[0]), b.quote, lastHeight, !!b.callout, cap.note !== null) }));
     if (b.metaLine !== null) {
       const m = doc.line(b.metaLine + 1);
-      builder.add(m.from, m.to, import_view4.Decoration.replace({ block: true }));
+      builder.add(m.from, m.to, import_view5.Decoration.replace({ block: true }));
     }
-    if (cap.note !== null) for (let n = cap.note; n <= cap.noteEnd; n++) builder.add(doc.line(n + 1).from, doc.line(n + 1).from, import_view4.Decoration.line({ class: "ggt-cap-note" }));
+    if (cap.note !== null) for (let n = cap.note; n <= cap.noteEnd; n++) builder.add(doc.line(n + 1).from, doc.line(n + 1).from, import_view5.Decoration.line({ class: "ggt-cap-note" }));
   }
   return builder.finish();
 }
@@ -13982,11 +14738,11 @@ function livePreviewTables(factory) {
   const field = import_state4.StateField.define({
     create: (state) => build2(state, factory),
     update(deco, tr) {
-      const lpChanged = tr.startState.field(import_obsidian2.editorLivePreviewField, false) !== tr.state.field(import_obsidian2.editorLivePreviewField, false);
+      const lpChanged = tr.startState.field(import_obsidian4.editorLivePreviewField, false) !== tr.state.field(import_obsidian4.editorLivePreviewField, false);
       if (tr.docChanged || lpChanged) return build2(tr.state, factory, lpChanged ? void 0 : deco.map(tr.changes));
       return deco;
     },
-    provide: (f) => import_state4.Prec.highest(import_view4.EditorView.decorations.from(f))
+    provide: (f) => import_state4.Prec.highest(import_view5.EditorView.decorations.from(f))
   });
   const keepCursorOut = import_state4.Prec.highest(
     import_state4.EditorState.transactionFilter.of((tr) => {
@@ -14112,7 +14868,7 @@ function livePreviewTables(factory) {
   let shown2 = "";
   let fromBar = false;
   clearSearchMark();
-  const revealListener = import_view4.EditorView.updateListener.of((u) => {
+  const revealListener = import_view5.EditorView.updateListener.of((u) => {
     let hit = null;
     for (const tr of u.transactions) for (const e of tr.effects) if (e.is(revealEffect)) hit = e.value;
     const bar = findBarOpen(u.view);
@@ -14144,7 +14900,7 @@ function livePreviewTables(factory) {
       wrap?.ggtEditor?.showMatch(where.r, where.c, where.text, where.k);
     });
   });
-  const rowListener = import_view4.EditorView.updateListener.of((u) => {
+  const rowListener = import_view5.EditorView.updateListener.of((u) => {
     let hit = null;
     for (const tr of u.transactions) for (const e of tr.effects) if (e.is(rowEffect)) hit = e.value;
     if (!hit) return;
@@ -14155,14 +14911,14 @@ function livePreviewTables(factory) {
     const view = u.view;
     view.dom.win.requestAnimationFrame(() => {
       if (scrollRowIntoView(view, tableFrom, r)) return;
-      view.dispatch({ effects: import_view4.EditorView.scrollIntoView(tableFrom, { y: "start" }) });
+      view.dispatch({ effects: import_view5.EditorView.scrollIntoView(tableFrom, { y: "start" }) });
       view.dom.win.requestAnimationFrame(() => view.dom.win.requestAnimationFrame(() => scrollRowIntoView(view, tableFrom, r)));
     });
   });
-  const nativeCellListener = import_view4.EditorView.updateListener.of((u) => {
+  const nativeCellListener = import_view5.EditorView.updateListener.of((u) => {
     const deco = u.state.field(field, false);
     if (!deco || deco.size === 0) return;
-    const native = u.state.field(import_obsidian2.editorInfoField, false)?.editor?.editorComponent;
+    const native = u.state.field(import_obsidian4.editorInfoField, false)?.editor?.editorComponent;
     if (!native?.tableCell) return;
     const view = u.view;
     queueMicrotask(() => {
@@ -14175,11 +14931,11 @@ function livePreviewTables(factory) {
     });
   });
   const captionSync = import_state4.EditorState.transactionFilter.of((tr) => factory.enabled() ? syncCaptions(tr) : tr);
-  const capAlign = import_view4.EditorView.updateListener.of((u) => {
+  const capAlign = import_view5.EditorView.updateListener.of((u) => {
     if (factory.enabled() && (u.docChanged || u.geometryChanged || u.viewportChanged)) queueAlign(u.view.contentDOM);
   });
   const selectTableBeside = (view, back) => {
-    if (!factory.enabled() || !view.state.field(import_obsidian2.editorLivePreviewField, false)) return false;
+    if (!factory.enabled() || !view.state.field(import_obsidian4.editorLivePreviewField, false)) return false;
     const sel = view.state.selection;
     if (sel.ranges.length !== 1 || !sel.main.empty) return false;
     const doc = view.state.doc;
@@ -14198,7 +14954,7 @@ function livePreviewTables(factory) {
     return true;
   };
   const deleteBeside = import_state4.Prec.highest(
-    import_view4.keymap.of([
+    import_view5.keymap.of([
       { key: "Backspace", run: (view) => selectTableBeside(view, true) },
       { key: "Delete", run: (view) => selectTableBeside(view, false) }
     ])
@@ -14229,7 +14985,7 @@ function patchInsertFootnote(app) {
   };
   const wrapped = (editor, ctx) => {
     const ed = activeTableEditor();
-    if (ed && ctx instanceof import_obsidian3.MarkdownView && ctx.containerEl.contains(ed.root) && insertInTable(app, editor, ctx, ed)) return;
+    if (ed && ctx instanceof import_obsidian5.MarkdownView && ctx.containerEl.contains(ed.root) && insertInTable(app, editor, ctx, ed)) return;
     return orig.call(cmd, editor, ctx);
   };
   cmd.editorCallback = wrapped;
@@ -14318,7 +15074,7 @@ function guardEditorHotkeys(app, editor) {
   let scope = null;
   const onIn = () => {
     if (scope) return;
-    scope = new import_obsidian4.Scope(app.scope);
+    scope = new import_obsidian6.Scope(app.scope);
     const list = editorHotkeys(app);
     const keys = [...list.length ? list : FALLBACK, ...OWN];
     const seen = /* @__PURE__ */ new Set();
@@ -14363,8 +15119,8 @@ function guardEditorHotkeys(app, editor) {
 }
 
 // src/obsidian/daily.ts
-var import_obsidian5 = require("obsidian");
-var mo = import_obsidian5.moment;
+var import_obsidian7 = require("obsidian");
+var mo = import_obsidian7.moment;
 function noteFormat(app) {
   const internal = app.internalPlugins;
   const daily = internal?.getPluginById?.("daily-notes");
@@ -14382,7 +15138,7 @@ function dailyNote(app) {
 }
 
 // src/obsidian/secret.ts
-var import_obsidian6 = require("obsidian");
+var import_obsidian8 = require("obsidian");
 
 // src/core/secret-box.ts
 var CHECK_TEXT = "gogoga-table";
@@ -14621,7 +15377,7 @@ var SecretBox = class {
 };
 
 // src/obsidian/secret.ts
-var PasswordModal = class extends import_obsidian6.Modal {
+var PasswordModal = class extends import_obsidian8.Modal {
   constructor(app, mode, hint, verify, done, keychainWrong = false, onForgot) {
     super(app);
     this.mode = mode;
@@ -14682,7 +15438,7 @@ var PasswordModal = class extends import_obsidian6.Modal {
         ev.preventDefault();
         void submit();
       });
-    new import_obsidian6.Setting(contentEl).addButton((b) => b.setButtonText(t("encCancel")).onClick(() => this.close())).addButton((b) => b.setButtonText(t("encOk")).setCta().onClick(() => void submit()));
+    new import_obsidian8.Setting(contentEl).addButton((b) => b.setButtonText(t("encCancel")).onClick(() => this.close())).addButton((b) => b.setButtonText(t("encOk")).setCta().onClick(() => void submit()));
     window.setTimeout(() => pw.focus(), 0);
   }
   onClose() {
@@ -14693,9 +15449,9 @@ var PasswordModal = class extends import_obsidian6.Modal {
 function confirmBox(app, message, ok) {
   return new Promise((resolve) => {
     let yes = false;
-    const m = new import_obsidian6.Modal(app);
+    const m = new import_obsidian8.Modal(app);
     m.contentEl.createEl("p", { text: message });
-    new import_obsidian6.Setting(m.contentEl).addButton((b) => b.setButtonText(t("encCancel")).onClick(() => m.close())).addButton((b) => {
+    new import_obsidian8.Setting(m.contentEl).addButton((b) => b.setButtonText(t("encCancel")).onClick(() => m.close())).addButton((b) => {
       b.setButtonText(ok).onClick(() => {
         yes = true;
         m.close();
@@ -14765,7 +15521,7 @@ async function forgetMasterPassword(app, box, keychainUsed) {
   const msg = n ? t("encForgetConfirm").replace("{n}", String(n)).replace("{f}", String(files)) : t("encForgetConfirmEmpty");
   if (!await confirmBox(app, msg, t("encForgetGo"))) return;
   if (!await box.reset()) return;
-  new import_obsidian6.Notice(t("encForgetDone") + (keychainUsed ? " " + t("encRekeyKeychain") : ""), 1e4);
+  new import_obsidian8.Notice(t("encForgetDone") + (keychainUsed ? " " + t("encRekeyKeychain") : ""), 1e4);
 }
 async function changeMasterPassword(app, box, keychainUsed) {
   await saveOpenNotes(app);
@@ -14807,7 +15563,7 @@ async function changeMasterPassword(app, box, keychainUsed) {
   for (const x of await scan2()) {
     const pairs2 = await resealAll(x.text);
     if (!pairs2) {
-      new import_obsidian6.Notice(t("encRekeyFailed"));
+      new import_obsidian8.Notice(t("encRekeyFailed"));
       return;
     }
     if (pairs2.length) plan.push({ path: x.path, text: x.text, pairs: pairs2 });
@@ -14838,12 +15594,12 @@ async function changeMasterPassword(app, box, keychainUsed) {
   }
   rk.commit();
   const done = plan.reduce((a, x) => a + x.pairs.length, 0);
-  new import_obsidian6.Notice(t("encRekeyDone").replace("{n}", String(done)).replace("{f}", String(files)) + (keychainUsed ? " " + t("encRekeyKeychain") : ""), 1e4);
+  new import_obsidian8.Notice(t("encRekeyDone").replace("{n}", String(done)).replace("{f}", String(files)) + (keychainUsed ? " " + t("encRekeyKeychain") : ""), 1e4);
 }
 async function saveOpenNotes(app) {
   const jobs = [];
   app.workspace.iterateAllLeaves((leaf) => {
-    if (leaf.view instanceof import_obsidian6.TextFileView && leaf.view.file) jobs.push(leaf.view.save());
+    if (leaf.view instanceof import_obsidian8.TextFileView && leaf.view.file) jobs.push(leaf.view.save());
   });
   await Promise.all(jobs);
 }
@@ -14869,6 +15625,8 @@ var DEFAULT_SETTINGS = {
   hideBlankAbove: false,
   strictStyle: true,
   headBold: true,
+  ...PIN_DEFAULTS,
+  showHiddenColMarks: true,
   addTop: true,
   addBottom: true,
   addLeft: true,
@@ -14883,7 +15641,7 @@ var DEFAULT_SETTINGS = {
 };
 function livePath(app, sourcePath) {
   const file = app.vault.getAbstractFileByPath(sourcePath);
-  return file instanceof import_obsidian7.TFile ? () => file.path : () => sourcePath;
+  return file instanceof import_obsidian9.TFile ? () => file.path : () => sourcePath;
 }
 function linkContextMenu(app, menu, linktext, sourcePath) {
   const ws = app.workspace;
@@ -14922,7 +15680,7 @@ async function copyImage(app, img, file) {
     let blob = null;
     if (file) blob = new Blob([await app.vault.readBinary(file)], { type: file.extension.toLowerCase() === "png" ? "image/png" : "" });
     else if (/^https?:/i.test(src)) {
-      const res = await (0, import_obsidian7.requestUrl)({ url: src });
+      const res = await (0, import_obsidian9.requestUrl)({ url: src });
       blob = new Blob([res.arrayBuffer], { type: res.headers["content-type"] ?? "" });
     }
     let png;
@@ -14937,7 +15695,7 @@ async function copyImage(app, img, file) {
     await win.navigator.clipboard.write([new win.ClipboardItem({ "image/png": png })]);
     return true;
   } catch (e) {
-    new import_obsidian7.Notice(e.message);
+    new import_obsidian9.Notice(e.message);
     return false;
   }
 }
@@ -14949,11 +15707,11 @@ function keepMenu(menu) {
   });
 }
 function viewOf(app, sourcePath) {
-  const active = app.workspace.getActiveViewOfType(import_obsidian7.MarkdownView);
+  const active = app.workspace.getActiveViewOfType(import_obsidian9.MarkdownView);
   if (active?.file?.path === sourcePath) return active;
   for (const leaf of app.workspace.getLeavesOfType("markdown")) {
     const v = leaf.view;
-    if (v instanceof import_obsidian7.MarkdownView && v.file?.path === sourcePath) return v;
+    if (v instanceof import_obsidian9.MarkdownView && v.file?.path === sourcePath) return v;
   }
   return null;
 }
@@ -15034,7 +15792,7 @@ function footnotePopover(app, sourcePath, sup2, ev, hoverParent) {
   const doc = sup2.ownerDocument;
   const el = doc.body.createDiv({ cls: "popover hover-popover ggt-fn-pop" });
   const body = el.createDiv({ cls: "markdown-preview-view markdown-rendered ggt-fn-pop-body" });
-  const comp = new import_obsidian7.Component();
+  const comp = new import_obsidian9.Component();
   comp.load();
   const li = v && v.getMode() === "preview" && Number.isFinite(n) ? v.containerEl.querySelectorAll(".markdown-reading-view .footnotes li")[n - 1] : void 0;
   if (li) {
@@ -15049,7 +15807,7 @@ function footnotePopover(app, sourcePath, sup2, ev, hoverParent) {
       el.remove();
       return;
     }
-    void import_obsidian7.MarkdownRenderer.render(app, md, body, sourcePath, comp);
+    void import_obsidian9.MarkdownRenderer.render(app, md, body, sourcePath, comp);
   }
   const p = { el, anchor: sup2, comp, timer: 0 };
   fnPop = p;
@@ -15094,12 +15852,12 @@ async function saveClipImage(app, file, sourcePath) {
     const saved = await app.vault.createBinary(path, await file.arrayBuffer());
     return `![[${app.metadataCache.fileToLinktext(saved, sourcePath)}]]`;
   } catch (e) {
-    new import_obsidian7.Notice(e.message);
+    new import_obsidian9.Notice(e.message);
     return null;
   }
 }
 function localUrl(fileUrl) {
-  if (!import_obsidian7.Platform.isDesktopApp) return null;
+  if (!import_obsidian9.Platform.isDesktopApp) return null;
   let path;
   try {
     path = decodeURIComponent(new URL(fileUrl).pathname);
@@ -15108,7 +15866,7 @@ function localUrl(fileUrl) {
   }
   if (/^\/[A-Za-z]:\//.test(path)) path = path.slice(1);
   const enc = encodeURI(path).replace(/#/g, "%23").replace(/\?/g, "%3F");
-  const prefix = import_obsidian7.Platform.resourcePathPrefix;
+  const prefix = import_obsidian9.Platform.resourcePathPrefix;
   return prefix.endsWith("/") && enc.startsWith("/") ? prefix + enc.slice(1) : prefix + enc;
 }
 function stamp(d = /* @__PURE__ */ new Date()) {
@@ -15139,19 +15897,22 @@ function makeFactory(app, settings, persist = () => {
       return {
         // 卡片视图（#33）：笔记里的表格都认注释里的 view
         cards: true,
+        stickyHeader: () => settings().stickyHeader,
+        freezeFirstCol: () => settings().freezeFirstCol,
         // 撑满的表（fit:1）按正文宽度铺满：正文、阅读视图的外层宽度不随表格变
         fill: true,
-        renderMarkdown: (el, md) => import_obsidian7.MarkdownRenderer.render(app, withFootnotes(app, src(), md), el, src(), owner),
+        renderMarkdown: (el, md) => import_obsidian9.MarkdownRenderer.render(app, withFootnotes(app, src(), md), el, src(), owner),
         openFootnote: (n, id) => {
           hideFootnote();
           openFootnote(app, src(), n, id);
         },
         hoverFootnote: (el, ev) => footnotePopover(app, src(), el, ev, hoverParent),
-        setIcon: (el, name) => (0, import_obsidian7.setIcon)(el, name),
-        notice: (message) => new import_obsidian7.Notice(message),
+        setIcon: (el, name) => (0, import_obsidian9.setIcon)(el, name),
+        notice: (message) => new import_obsidian9.Notice(message),
+        exportCsv: (csv) => void saveCsvFile(app, src(), csv),
         // 格子里的双链：照 Obsidian 的习惯，⌘/Ctrl 点在新标签打开，⌘⌥ 点在右侧分屏
         openLink: (href, ev) => {
-          void app.workspace.openLinkText(href, src(), import_obsidian7.Keymap.isModEvent(ev));
+          void app.workspace.openLinkText(href, src(), import_obsidian9.Keymap.isModEvent(ev));
         },
         // 悬停预览：和 Obsidian 自己的表格一样，格子里的链接按「预览模式」算（默认不用按 ⌘/Ctrl，按「页面预览」设置）。
         // Obsidian 在外层也会给渲染出来的链接弹一次，不拦住就弹出两个叠在一起
@@ -15170,17 +15931,17 @@ function makeFactory(app, settings, persist = () => {
         // 用 Menu.forEvent：这次右键只有一个菜单，别的插件（比如 adjustable-media）往同一个右键事件里加的项也进这个菜单。
         // 自己 new Menu() 的话，别的插件会另弹一个菜单把这个顶掉，开着「原生菜单」时就什么都看不到（#9）。它会在下一刻自己弹出来
         linkMenu: (ev, href) => {
-          const menu = import_obsidian7.Menu.forEvent(ev);
+          const menu = import_obsidian9.Menu.forEvent(ev);
           keepMenu(menu);
           linkContextMenu(app, menu, href, src());
         },
         // 右键格子里的图片：复制图片 + 原生的文件菜单 + 删除图片（删文件前用 Obsidian 自己的确认框，删了再把格子里的嵌入去掉）
         imageMenu: (ev, img, link, remove) => {
-          const menu = import_obsidian7.Menu.forEvent(ev);
+          const menu = import_obsidian9.Menu.forEvent(ev);
           keepMenu(menu);
           const file = link ? app.metadataCache.getFirstLinkpathDest(link, src()) : null;
           menu.addItem(
-            (item) => item.setSection("action").setTitle(t("copyImage")).setIcon("copy").onClick(() => void copyImage(app, img, file).then((ok) => ok && new import_obsidian7.Notice(t("copiedImage"))))
+            (item) => item.setSection("action").setTitle(t("copyImage")).setIcon("copy").onClick(() => void copyImage(app, img, file).then((ok) => ok && new import_obsidian9.Notice(t("copiedImage"))))
           );
           if (link && file) linkContextMenu(app, menu, link, src());
           if (file && remove)
@@ -15194,7 +15955,7 @@ function makeFactory(app, settings, persist = () => {
         // 右键普通格子：表格弹的是自己画的菜单。别的插件用 Menu.forEvent 往这次右键里加项，Obsidian 会另弹一个只有那几项的菜单
         // （开着「原生菜单」时还盖在表格菜单上面，#9）。这里先认领这次右键的菜单，不让它弹，把里面的项交给表格菜单
         eventMenuItems: (ev, take) => {
-          const menu = import_obsidian7.Menu.forEvent(ev);
+          const menu = import_obsidian9.Menu.forEvent(ev);
           menu.showAtMouseEvent = () => {
             take(foreignMenuItems(menu));
             return menu;
@@ -15225,7 +15986,7 @@ function makeFactory(app, settings, persist = () => {
         // [[笔记# 补全：标题从 Obsidian 的缓存里取，链接用它自己的方法生成，和正文里补全出来的一样
         suggestHeadings: (path) => {
           const file = app.metadataCache.getFirstLinkpathDest(path, src());
-          return headingCandidates((file && app.metadataCache.getFileCache(file)?.headings) ?? [], import_obsidian7.stripHeadingForLink);
+          return headingCandidates((file && app.metadataCache.getFileCache(file)?.headings) ?? [], import_obsidian9.stripHeadingForLink);
         },
         // # 补全：库里已有的标签
         suggestTags: (query) => {
@@ -15247,6 +16008,7 @@ function makeFactory(app, settings, persist = () => {
     attach: (editor) => guardEditorHotkeys(app, editor),
     // 设置里的是默认值：表格自己在注释里定了样式就用表格的（编辑器收到 ggt-restyle 后重新套）
     style: (root) => {
+      root.addClass("ggt-table-plugin");
       root.dataset.defPreset = settings().preset;
       root.dataset.defZebra = settings().zebra ? "1" : "";
       root.dataset.defDensity = settings().density;
@@ -15278,8 +16040,8 @@ function makeFactory(app, settings, persist = () => {
 }
 
 // src/obsidian/reading.ts
-var import_obsidian8 = require("obsidian");
-var TableChild = class extends import_obsidian8.MarkdownRenderChild {
+var import_obsidian10 = require("obsidian");
+var TableChild = class extends import_obsidian10.MarkdownRenderChild {
   constructor() {
     super(...arguments);
     this.editor = null;
@@ -15357,15 +16119,15 @@ async function sectionText(app, ctx, text) {
   if (text) return text;
   let found = "";
   app.workspace.iterateAllLeaves((leaf) => {
-    if (!found && leaf.view instanceof import_obsidian8.MarkdownView && leaf.view.file?.path === ctx.sourcePath) found = leaf.view.data;
+    if (!found && leaf.view instanceof import_obsidian10.MarkdownView && leaf.view.file?.path === ctx.sourcePath) found = leaf.view.data;
   });
   if (found) return found;
   const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
-  return file instanceof import_obsidian8.TFile ? app.vault.cachedRead(file) : "";
+  return file instanceof import_obsidian10.TFile ? app.vault.cachedRead(file) : "";
 }
 async function embedSource(app, ctx, lines, blocks) {
   const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
-  if (!(file instanceof import_obsidian8.TFile)) return null;
+  if (!(file instanceof import_obsidian10.TFile)) return null;
   const sections = app.metadataCache.getFileCache(file)?.sections;
   const last = sections?.length ? sections[sections.length - 1].position.end.line : -1;
   if (last < lines.length) return null;
@@ -15411,7 +16173,7 @@ function domSize(tableEl) {
 }
 async function exportProcessor(app, factory, el, ctx, strict = false) {
   const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
-  if (!(file instanceof import_obsidian8.TFile)) return;
+  if (!(file instanceof import_obsidian10.TFile)) return;
   const tables = Array.from(el.querySelectorAll("table")).filter((t2) => !t2.closest(`blockquote, .callout, ${OTHERS}`));
   if (!el.querySelector("table")) return;
   const lines = (await app.vault.cachedRead(file)).split("\n");
@@ -15459,7 +16221,7 @@ async function exportProcessor(app, factory, el, ctx, strict = false) {
     }, readonly: true });
     if (host.renderMarkdown) {
       host.renderMarkdown = (cell, md) => {
-        let p = import_obsidian8.MarkdownRenderer.render(app, withFootnotes(app, ctx.sourcePath, md), cell, ctx.sourcePath, child);
+        let p = import_obsidian10.MarkdownRenderer.render(app, withFootnotes(app, ctx.sourcePath, md), cell, ctx.sourcePath, child);
         if (docId && hasFootnote(md)) p = p.then(() => anchorFootnotes(holder, fnIdx ?? (fnIdx = footnoteIndex(lines.join("\n"))), start, docId));
         local.push(p);
         promises?.push(p);
@@ -15581,7 +16343,7 @@ function liveCallout(app, factory, sec, ctx) {
   const box = sec.closest(".cm-callout");
   let view = null;
   app.workspace.iterateAllLeaves((leaf) => {
-    const cm = leaf.view instanceof import_obsidian8.MarkdownView ? leaf.view.editor.cm : void 0;
+    const cm = leaf.view instanceof import_obsidian10.MarkdownView ? leaf.view.editor.cm : void 0;
     if (box && cm?.contentDOM.contains(box)) view = cm;
   });
   const ev = view;
@@ -15635,7 +16397,7 @@ function offPageHost(el) {
 var BG_ALPHA = { gray: 0.07, red: 0.14, orange: 0.15, yellow: 0.18, green: 0.14, blue: 0.13, purple: 0.13 };
 async function patchOffPage(app, host, ctx) {
   const file = app.vault.getAbstractFileByPath(ctx.sourcePath);
-  if (!(file instanceof import_obsidian8.TFile)) return;
+  if (!(file instanceof import_obsidian10.TFile)) return;
   const tables = Array.from(host.querySelectorAll("table")).filter(
     (t2) => !t2.closest(`blockquote, .callout, ${OTHERS}`) && !t2.dataset.ggtPatched
   );
@@ -15818,7 +16580,7 @@ function readingProcessor(app, factory) {
         readonly: factory.readingReadonly(),
         onChange: (next, prev) => {
           const file = app.vault.getAbstractFileByPath(src());
-          if (!(file instanceof import_obsidian8.TFile)) return;
+          if (!(file instanceof import_obsidian10.TFile)) return;
           const near = embed ? block.start : ctx.getSectionInfo(el)?.lineStart ?? block.start;
           let written = false;
           void app.vault.process(file, (data) => {
@@ -15841,7 +16603,7 @@ function readingProcessor(app, factory) {
         // 往里缩 / 移出列表：按现在显示的这张在文件里找到，算出新文件
         indentTable: (dir) => {
           const file = app.vault.getAbstractFileByPath(src());
-          if (!(file instanceof import_obsidian8.TFile)) return;
+          if (!(file instanceof import_obsidian10.TFile)) return;
           const near = embed ? block.start : ctx.getSectionInfo(el)?.lineStart ?? block.start;
           const base = editor.getTable();
           void app.vault.process(file, (data) => {
@@ -15855,7 +16617,7 @@ function readingProcessor(app, factory) {
         // 删除整张表：按现在显示的这张在文件里找到，连同注释删掉；前后都是空行时多删一个
         onDeleteTable: () => {
           const file = app.vault.getAbstractFileByPath(src());
-          if (!(file instanceof import_obsidian8.TFile)) return;
+          if (!(file instanceof import_obsidian10.TFile)) return;
           const near = embed ? block.start : ctx.getSectionInfo(el)?.lineStart ?? block.start;
           const base = editor.getTable();
           void app.vault.process(file, (data) => {
@@ -15879,7 +16641,7 @@ function readingProcessor(app, factory) {
 }
 
 // src/core/diag-host.ts
-var import_obsidian9 = require("obsidian");
+var import_obsidian11 = require("obsidian");
 
 // src/core/diag.ts
 var DIAG_DEFAULTS = { blackbox: true, detailedUntil: 0, saveContent: true, notify: true };
@@ -16202,7 +16964,7 @@ var Diag = class {
 };
 
 // src/core/diag-host.ts
-var zh2 = () => (0, import_obsidian9.getLanguage)().toLowerCase().startsWith("zh");
+var zh2 = () => (0, import_obsidian11.getLanguage)().toLowerCase().startsWith("zh");
 var L = (c, e) => zh2() ? c : e;
 var REASON = {
   empty: ["\u53D8\u6210\u4E86\u7A7A\u7684", "became empty"],
@@ -16220,7 +16982,7 @@ function peerDiags(app, self) {
   return out;
 }
 function createDiag(app, plugin, src) {
-  if (!import_obsidian9.Platform.isDesktopApp) return null;
+  if (!import_obsidian11.Platform.isDesktopApp) return null;
   const basePath = app.vault.adapter.basePath ?? app.vault.getName();
   const key = `${app.vault.getName().replace(/[^\p{L}\p{N}_-]+/gu, "_").slice(0, 40)}-${hashText(basePath).slice(0, 6)}`;
   const env = () => {
@@ -16237,7 +16999,7 @@ function createDiag(app, plugin, src) {
     return {
       plugin: src,
       version: plugin.manifest.version,
-      obsidian: import_obsidian9.apiVersion,
+      obsidian: import_obsidian11.apiVersion,
       installer,
       platform: window.process?.platform,
       obsidianSync: !!sync?.enabled,
@@ -16291,7 +17053,7 @@ function incidentNotice(app, plugin, inc, before, diag) {
       ev.stopPropagation();
       diag.setConfig({ notify: false });
       notice?.hide();
-      new import_obsidian9.Notice(L("\u4EE5\u540E\u4E0D\u518D\u5F39\u51FA\u8FD9\u7C7B\u63D0\u793A\uFF0C\u526F\u672C\u7167\u6837\u4FDD\u5B58\u3002\u53EF\u4EE5\u5728\u8BBE\u7F6E\u7684\u300C\u8BCA\u65AD\u300D\u91CC\u91CD\u65B0\u6253\u5F00\u3002", "These notices won't show again; copies are still saved. You can turn them back on under Diagnostics in settings."), 8e3);
+      new import_obsidian11.Notice(L("\u4EE5\u540E\u4E0D\u518D\u5F39\u51FA\u8FD9\u7C7B\u63D0\u793A\uFF0C\u526F\u672C\u7167\u6837\u4FDD\u5B58\u3002\u53EF\u4EE5\u5728\u8BBE\u7F6E\u7684\u300C\u8BCA\u65AD\u300D\u91CC\u91CD\u65B0\u6253\u5F00\u3002", "These notices won't show again; copies are still saved. You can turn them back on under Diagnostics in settings."), 8e3);
     });
     const set = row.createEl("button", { text: L("\u8BCA\u65AD\u8BBE\u7F6E", "Diagnostics settings") });
     set.addEventListener("click", (ev) => {
@@ -16300,7 +17062,7 @@ function incidentNotice(app, plugin, inc, before, diag) {
       openDiagSettings(app, plugin);
     });
   });
-  notice = new import_obsidian9.Notice(frag, 0);
+  notice = new import_obsidian11.Notice(frag, 0);
 }
 function openDiagSettings(app, plugin) {
   const setting = app.setting;
@@ -16345,7 +17107,7 @@ function openFolder(dir) {
     const electron = req?.("electron");
     void electron?.shell?.openPath(dir);
   } catch {
-    new import_obsidian9.Notice(dir);
+    new import_obsidian11.Notice(dir);
   }
 }
 function watchMarkdown(app, plugin, diag, enabled) {
@@ -16369,7 +17131,7 @@ function watchMarkdown(app, plugin, diag, enabled) {
     for (const p of open) {
       if (last.has(p) || !inScope(p)) continue;
       const f = app.vault.getAbstractFileByPath(p);
-      if (!(f instanceof import_obsidian9.TFile)) continue;
+      if (!(f instanceof import_obsidian11.TFile)) continue;
       last.set(p, "");
       void app.vault.read(f).then((text) => {
         if (last.get(p) === "") last.set(p, text);
@@ -16394,7 +17156,7 @@ function watchMarkdown(app, plugin, diag, enabled) {
   );
   plugin.registerEvent(
     app.vault.on("modify", (f) => {
-      if (!(f instanceof import_obsidian9.TFile) || !enabled() || !diag.on) return;
+      if (!(f instanceof import_obsidian11.TFile) || !enabled() || !diag.on) return;
       const path = f.path;
       if (!inScope(path)) {
         last.delete(path);
@@ -16404,28 +17166,29 @@ function watchMarkdown(app, plugin, diag, enabled) {
         if (openPaths().has(path)) void app.vault.read(f).then((now) => last.set(path, now));
         return;
       }
+      const editorValues = [];
+      for (const l of app.workspace.getLeavesOfType("markdown")) {
+        const v = l.view;
+        if (v.file?.path === path && v.editor) editorValues.push(v.editor.getValue());
+      }
       void app.vault.read(f).then((now) => {
         const prev = last.get(path) ?? null;
         last.set(path, now);
         if (prev === now) return;
-        diag.change(path, prev === "" ? null : prev, now, originOf(app, diag, path, now));
+        diag.change(path, prev === "" ? null : prev, now, originOf(app, diag, path, now, editorValues));
       });
     })
   );
 }
-function originOf(app, diag, path, text) {
+function originOf(app, diag, path, text, editorValues) {
   const h = hashText(text);
   for (const d of [diag, ...peerDiags(app, diag)]) {
     const ev = d.events().reverse().find((e) => e.ev === "change" && e.file === path && e.h === h && (e.origin === "mindmap" || e.origin === "table"));
     if (ev) return ev.origin;
   }
-  for (const l of app.workspace.getLeavesOfType("markdown")) {
-    const v = l.view;
-    if (v.file?.path === path && v.editor?.getValue() === text) return "editor";
-  }
-  return "external";
+  return editorValues.includes(text) ? "editor" : "external";
 }
-var ExportModal = class extends import_obsidian9.Modal {
+var ExportModal = class extends import_obsidian11.Modal {
   constructor(app, diag) {
     super(app);
     this.diag = diag;
@@ -16440,18 +17203,18 @@ var ExportModal = class extends import_obsidian9.Modal {
         "Bundles the diagnostics saved on this computer into one file (in the exports folder) to send to the developer. It contains plugin versions, the list of enabled plugins, read/write events and copies of notes that had a problem. You can open it to check before sending."
       )
     });
-    new import_obsidian9.Setting(this.contentEl).setName(L("\u5305\u542B\u7B14\u8BB0\u5185\u5BB9", "Include note content")).setDesc(L("\u51FA\u8FC7\u5F02\u5E38\u7684\u7B14\u8BB0\uFF0C\u53D8\u5316\u524D\u540E\u7684\u5168\u6587\u3002\u4E0D\u5E26\u7684\u8BDD\u53EA\u6709\u957F\u5EA6\u548C\u6458\u8981\uFF0C\u80FD\u770B\u51FA\u662F\u8C01\u6539\u7684\uFF0C\u4F46\u6CA1\u6CD5\u91CD\u653E\u3002", "Full text of affected notes before and after. Without it only lengths and hashes are included: enough to see who changed what, not to replay it.")).addToggle((t2) => t2.setValue(this.content).onChange((v) => this.content = v));
-    new import_obsidian9.Setting(this.contentEl).setName(L("\u9690\u85CF\u6587\u4EF6\u540D", "Hide file names")).setDesc(L("\u7B14\u8BB0\u8DEF\u5F84\u6362\u6210\u4E00\u4E32\u6458\u8981\u3002", "Replace note paths with hashes.")).addToggle((t2) => t2.setValue(this.hide).onChange((v) => this.hide = v));
-    new import_obsidian9.Setting(this.contentEl).addButton(
+    new import_obsidian11.Setting(this.contentEl).setName(L("\u5305\u542B\u7B14\u8BB0\u5185\u5BB9", "Include note content")).setDesc(L("\u51FA\u8FC7\u5F02\u5E38\u7684\u7B14\u8BB0\uFF0C\u53D8\u5316\u524D\u540E\u7684\u5168\u6587\u3002\u4E0D\u5E26\u7684\u8BDD\u53EA\u6709\u957F\u5EA6\u548C\u6458\u8981\uFF0C\u80FD\u770B\u51FA\u662F\u8C01\u6539\u7684\uFF0C\u4F46\u6CA1\u6CD5\u91CD\u653E\u3002", "Full text of affected notes before and after. Without it only lengths and hashes are included: enough to see who changed what, not to replay it.")).addToggle((t2) => t2.setValue(this.content).onChange((v) => this.content = v));
+    new import_obsidian11.Setting(this.contentEl).setName(L("\u9690\u85CF\u6587\u4EF6\u540D", "Hide file names")).setDesc(L("\u7B14\u8BB0\u8DEF\u5F84\u6362\u6210\u4E00\u4E32\u6458\u8981\u3002", "Replace note paths with hashes.")).addToggle((t2) => t2.setValue(this.hide).onChange((v) => this.hide = v));
+    new import_obsidian11.Setting(this.contentEl).addButton(
       (b) => b.setButtonText(L("\u5BFC\u51FA\u5E76\u6253\u5F00\u6587\u4EF6\u5939", "Export and open folder")).setCta().onClick(() => {
         const others = peerDiags(this.app, this.diag).flatMap((d) => d.events());
         const p = this.diag.exportBundle({ content: this.content, hideNames: this.hide }, others);
         this.close();
         if (!p) {
-          new import_obsidian9.Notice(L("\u5BFC\u51FA\u5931\u8D25", "Export failed"));
+          new import_obsidian11.Notice(L("\u5BFC\u51FA\u5931\u8D25", "Export failed"));
           return;
         }
-        new import_obsidian9.Notice(L(`\u5DF2\u5BFC\u51FA\uFF1A${p}`, `Exported: ${p}`), 8e3);
+        new import_obsidian11.Notice(L(`\u5DF2\u5BFC\u51FA\uFF1A${p}`, `Exported: ${p}`), 8e3);
         openFolder(p.replace(/[\\/][^\\/]+$/, ""));
       })
     );
@@ -16466,7 +17229,7 @@ function diagSettingDefinitions(app, diag) {
 }
 function renderDiagSettings(app, diag, el) {
   if (!diag) return;
-  for (const r of diagRows(app, diag)) r.render(new import_obsidian9.Setting(el).setName(r.name).setDesc(r.desc));
+  for (const r of diagRows(app, diag)) r.render(new import_obsidian11.Setting(el).setName(r.name).setDesc(r.desc));
 }
 function diagRows(app, diag) {
   const day = 24 * 3600 * 1e3;
@@ -16551,7 +17314,7 @@ function diagRows(app, diag) {
 }
 
 // src/core/whatsnew.ts
-var import_obsidian10 = require("obsidian");
+var import_obsidian12 = require("obsidian");
 
 // src/core/whatsnew-core.ts
 function cmpVersion(a, b) {
@@ -16596,14 +17359,14 @@ function highlights(notes, lang2) {
 }
 
 // src/core/whatsnew.ts
-var zh3 = () => (0, import_obsidian10.getLanguage)().toLowerCase().startsWith("zh");
+var zh3 = () => (0, import_obsidian12.getLanguage)().toLowerCase().startsWith("zh");
 var L2 = (c, e) => zh3() ? c : e;
-var WhatsNewModal = class extends import_obsidian10.Modal {
+var WhatsNewModal = class extends import_obsidian12.Modal {
   constructor(plugin, opts, notes) {
     super(plugin.app);
     this.opts = opts;
     this.notes = notes;
-    this.comp = new import_obsidian10.Component();
+    this.comp = new import_obsidian12.Component();
   }
   onOpen() {
     this.comp.load();
@@ -16614,7 +17377,7 @@ var WhatsNewModal = class extends import_obsidian10.Modal {
       const sec = body.createDiv({ cls: "gg-whatsnew-version" });
       sec.createEl("h2", { text: n.version }).createSpan({ cls: "gg-whatsnew-date", text: n.date });
       const md = sec.createDiv({ cls: "gg-whatsnew-body markdown-rendered" });
-      void import_obsidian10.MarkdownRenderer.render(this.app, zh3() ? n.zh : n.en, md, "", this.comp);
+      void import_obsidian12.MarkdownRenderer.render(this.app, zh3() ? n.zh : n.en, md, "", this.comp);
     }
     const foot = this.contentEl.createDiv({ cls: "gg-whatsnew-foot" });
     const link = foot.createEl("a", { text: L2("\u5B8C\u6574\u66F4\u65B0\u65E5\u5FD7", "Full changelog"), href: zh3() ? this.opts.changelogUrl.zh : this.opts.changelogUrl.en });
@@ -16630,7 +17393,7 @@ var WhatsNewModal = class extends import_obsidian10.Modal {
     const row = support.createDiv({ cls: "gg-whatsnew-support-actions" });
     if (fund) {
       const btn = row.createEl("button", { cls: "gg-whatsnew-fund" });
-      (0, import_obsidian10.setIcon)(btn.createSpan({ cls: "gg-whatsnew-fund-icon" }), "coffee");
+      (0, import_obsidian12.setIcon)(btn.createSpan({ cls: "gg-whatsnew-fund-icon" }), "coffee");
       btn.createSpan({ text: L2("\u8BF7\u6211\u559D\u676F\u5496\u5561", "Buy me a coffee") });
       btn.addEventListener("click", () => window.open(fund));
     }
@@ -16672,7 +17435,7 @@ function showUpdateNotice(plugin, opts, version, notes) {
   let notice = null;
   const frag = createFragment((f) => {
     const head = f.createDiv({ cls: "gg-update-notice-head" });
-    (0, import_obsidian10.setIcon)(head.createSpan({ cls: "gg-update-notice-icon" }), opts.icon);
+    (0, import_obsidian12.setIcon)(head.createSpan({ cls: "gg-update-notice-icon" }), opts.icon);
     head.createSpan({ cls: "gg-update-notice-name", text: opts.name });
     head.createSpan({ cls: "gg-update-notice-version", text: version });
     const line = highlights(notes, zh3() ? "zh" : "en");
@@ -16690,7 +17453,7 @@ function showUpdateNotice(plugin, opts, version, notes) {
       notice?.hide();
     });
   });
-  notice = new import_obsidian10.Notice(frag, 0);
+  notice = new import_obsidian12.Notice(frag, 0);
   const el = notice.containerEl;
   el.addClass("gg-update-notice");
   let timer = window.setTimeout(() => notice?.hide(), NOTICE_MS);
@@ -16704,6 +17467,42 @@ function showUpdateNotice(plugin, opts, version, notes) {
 
 // src/whatsnew-data.ts
 var WHATS_NEW = [
+  {
+    "version": "0.64.3",
+    "date": "2026-12-24",
+    "zh": "### \u4FEE\u590D\n- \u4FEE\u590D\u6587\u6863\u53EA\u6709\u4E00\u5F20\u8D85\u5C4F\u8868\u683C\u4E14\u4F4D\u4E8E\u9996\u884C\u65F6\uFF0C\u6253\u5F00\u6216\u91CD\u65B0\u6253\u5F00\u7B14\u8BB0\u89C6\u53E3\u4F1A\u76F4\u63A5\u8DF3\u5230\u8868\u683C\u4E2D\u540E\u90E8\u800C\u975E\u505C\u5728\u9876\u90E8\u6807\u9898\u4F4D\u7F6E\u7684\u95EE\u9898\uFF1B\u957F\u8868\u548C\u5BBD\u8868\u6253\u5F00\u65F6\u5747\u505C\u7559\u5728\u6807\u9898\u4E0E\u8868\u683C\u9876\u90E8\uFF0C\u4E0D\u518D\u51FA\u73B0\u7AD6\u5411\u8BEF\u8DF3\u6216\u6A2A\u5411\u8BEF\u53F3\u6EDA\u3002",
+    "en": "### Fixed\n- Fixed an issue where opening or reopening a note that starts on the first line with a single table taller than the viewport jumped straight to the lower part of the table instead of staying at the note title. Both tall and wide tables now open cleanly at the top without unwanted vertical or horizontal scrolling."
+  },
+  {
+    "version": "0.64.2",
+    "date": "2026-12-24",
+    "zh": "### \u4FEE\u590D\n- \u4FEE\u590D\u624B\u673A\u7AEF\u5F00\u542F\u3010\u754C\u9762\u3011\u2192\u3010\u60AC\u6D6E\u5BFC\u822A\u3011\uFF08\u4EE5\u53CA\u56FA\u5B9A\u9876\u680F\u81EA\u52A8\u9690\u85CF\u540E\u6062\u590D\u663E\u793A\uFF09\u65F6\uFF0C\u5BBD\u8868\u4E0E\u7A84\u8868\u7684\u8868\u5934\u5438\u9876\u4E0E\u9876\u90E8\u5BFC\u822A\u6309\u94AE\u91CD\u53E0\u7684\u95EE\u9898\uFF0C\u517C\u5BB9\u5B9E\u65F6\u9884\u89C8\u4E0E\u9605\u8BFB\u89C6\u56FE\u3002\n- \u4FEE\u590D\u5728 Obsidian 1.16 \u53CA\u4EE5\u4E0A\u7248\u672C\u4E2D\u770B\u5927\u56FE\u65F6\uFF0C\u6309\u94AE\u53EF\u80FD\u88AB\u5B98\u65B9\u754C\u9762\u906E\u6321\u7684\u95EE\u9898\uFF1A\u624B\u673A\u7AEF\u5F00\u542F\u539F\u751F\u754C\u9762\u65F6\u81EA\u52A8\u9690\u85CF\u9876\u90E8\u548C\u5E95\u90E8\u539F\u751F\u680F\uFF0CWindows/Linux \u4E0B\u5173\u95ED\u548C\u65CB\u8F6C\u6309\u94AE\u4F1A\u81EA\u52A8\u907F\u5F00\u6807\u9898\u680F\u4E0E\u7A97\u53E3\u63A7\u5236\u6309\u94AE\uFF0C\u5E76\u4FEE\u6B63\u6807\u9898\u680F\u504F\u79FB\u4E0B\u7684\u7F29\u653E\u5B9A\u4F4D\u3002",
+    "en": "### Fixed\n- Fixed an issue where sticky table headers overlapped the top navigation buttons on mobile when floating navigation (or auto-hide fixed navigation) was enabled, for both wide and narrow tables in Live Preview and Reading view.\n- Fixed an issue where image viewer buttons could be covered by Obsidian 1.16+ UI: native top and bottom bars now hide automatically on mobile when native interface is enabled, close and rotate buttons clear the titlebar and window controls on Windows and Linux, and zoom/double-click positioning stays aligned when offset below the titlebar."
+  },
+  {
+    "version": "0.64.1",
+    "date": "2026-12-23",
+    "zh": "### \u4FEE\u590D\n- \u4FEE\u590D\u624B\u673A\u7AEF\u5BBD\u8868\u683C\u4E0A\u4E0B\u6EDA\u52A8\u65F6\u8868\u5934\u5438\u9876\u53EF\u80FD\u5931\u6548\u6216\u88AB\u72B6\u6001\u680F\u906E\u6321\u7684\u95EE\u9898\uFF1B\u6A2A\u5411\u51BB\u7ED3\u5217\u3001\u5B9E\u65F6\u9884\u89C8\u4E0E\u9605\u8BFB\u89C6\u56FE\u5747\u4FDD\u6301\u6B63\u5E38\u3002",
+    "en": "### Fixed\n- Fixed an issue where sticky table headers on wide tables could fail to stick or sit behind the status bar when scrolling vertically on mobile, while keeping frozen columns working in both Live Preview and Reading view."
+  },
+  {
+    "version": "0.64.0",
+    "date": "2026-12-23",
+    "zh": "### \u65B0\u589E\n- \u652F\u6301\u5BFC\u51FA\u8868\u683C\u4E3A CSV \u6587\u4EF6\uFF1A\u5728\u6574\u8868\u83DC\u5355\u70B9\u300C\u5BFC\u51FA\u4E3A CSV\u300D\uFF0C\u6216\u4ECE\u547D\u4EE4\u9762\u677F\u6267\u884C\u300C\u5BFC\u51FA\u5F53\u524D\u8868\u683C\u4E3A CSV\u300D\uFF0C\u4F1A\u5728\u7B14\u8BB0\u540C\u76EE\u5F55\u4FDD\u5B58\u5E26 UTF-8 BOM \u7684 `.csv` \u6587\u4EF6\uFF08\u91CD\u540D\u81EA\u52A8\u9012\u589E\uFF0C\u684C\u9762\u7AEF\u548C\u624B\u673A\u7AEF\u90FD\u53EF\u7528\uFF09\u3002\u4FDD\u7559\u5168\u90E8\u884C\u5217\u4EE5\u53CA\u5408\u5E76\u3001\u516C\u5F0F\u548C\u5408\u8BA1\u7684\u663E\u793A\u503C\uFF0C\u52A0\u5BC6\u683C\u5B50\u7EDF\u4E00\u5BFC\u51FA\u4E3A `\u2022\u2022\u2022\u2022\u2022\u2022`\uFF0C\u4E0D\u4F1A\u6CC4\u9732\u660E\u6587\u3002\n- \u8BBE\u7F6E\u9875\u65B0\u589E\u300C\u8868\u5934\u5438\u9876\u300D\uFF08\u9ED8\u8BA4\u5F00\u542F\uFF09\u548C\u300C\u9ED8\u8BA4\u51BB\u7ED3\u7B2C\u4E00\u5217\u300D\uFF08\u9ED8\u8BA4\u5173\u95ED\uFF09\u4E24\u4E2A\u7EAF\u663E\u793A\u5F00\u5173\uFF0C\u4E0D\u5F80\u7B14\u8BB0\u5199\u5165\u4EFB\u4F55\u6807\u8BB0\uFF1B\u5355\u5F20\u8868\u663E\u5F0F\u8BBE\u7F6E\u8FC7\u51BB\u7ED3\u5217\u65F6\uFF0C\u4EE5\u8BE5\u8868\u4E3A\u51C6\u3002\n\n### \u6539\u8FDB\n- \u5728\u624B\u673A\u548C\u5E73\u677F\u4E0A\uFF0C\u957F\u6309\u5355\u5143\u683C\u91CC\u7684\u94FE\u63A5\u53EF\u6253\u5F00\u5355\u5143\u683C\u83DC\u5355\uFF08\u9876\u90E8\u63D0\u4F9B\u300C\u7F16\u8F91\u5355\u5143\u683C\u300D\uFF09\uFF0C\u4E5F\u53EF\u4EE5\u6309\u4F4F\u7EE7\u7EED\u62D6\u52A8\u6846\u9009\u591A\u4E2A\u683C\u5B50\uFF0C\u4E0D\u518D\u8BEF\u89E6\u8DF3\u8F6C\u6216\u5F39\u51FA\u7CFB\u7EDF\u94FE\u63A5\u83DC\u5355\uFF1B\u8F7B\u70B9\u94FE\u63A5\u4ECD\u7167\u5E38\u6253\u5F00\u3002\n\n### \u4FEE\u590D\n- \u4FEE\u590D\u89E6\u5C4F\u4E0A\u8F7B\u70B9\u5217\u624B\u67C4\u6216\u884C\u624B\u67C4\u6253\u5F00\u83DC\u5355\u65F6\uFF0C\u540C\u4E00\u6B21\u70B9\u51FB\u53EF\u80FD\u8BEF\u89E6\u53D1\u83DC\u5355\u547D\u4EE4\u7684\u95EE\u9898\uFF0C\u5E76\u8BA9\u83DC\u5355\u907F\u5F00\u624B\u67C4\u4F4D\u7F6E\u5F39\u51FA\u3002\n- \u4FEE\u590D\u624B\u52A8\u8C03\u8FC7\u884C\u9AD8\u7684\u8868\u683C\uFF08\u5305\u62EC\u591A\u56FE\u8868\u683C\u548C\u7B2C 1 \u5217\uFF09\u62D6\u52A8\u5217\u5BBD\u8FB9\u7EBF\u65F6\u65E0\u6CD5\u6B63\u5E38\u7F29\u7A84\u7684\u95EE\u9898\uFF1B\u56FE\u7247\u4ECD\u968F\u884C\u9AD8\u548C\u5217\u5BBD\u7B49\u6BD4\u7F29\u5C0F\uFF0C\u672A\u8C03\u5217\u5BBD\u65F6\u7EE7\u7EED\u4FDD\u6301\u81EA\u52A8\u5217\u5BBD\uFF0C\u4E14\u4E0E\u9605\u8BFB\u89C6\u56FE\u4E00\u81F4\u3002",
+    "en": "### Added\n- Export tables to CSV: choose **Export as CSV** from the table menu or run **Export table as CSV** from the command palette to save a UTF-8 BOM `.csv` file next to the note (numbered automatically if the name already exists; works on desktop and mobile). All rows and columns are exported with displayed values for merged, formula and total cells, while encrypted cells are exported as `\u2022\u2022\u2022\u2022\u2022\u2022` without exposing plaintext.\n- Added **Sticky table header** (on by default) and **Freeze first column by default** (off by default) display settings. Nothing is written to your notes, and per-table freeze settings take priority.\n\n### Improved\n- On phones and tablets, long-pressing a link in a cell now opens the cell menu (with **Edit cell** at the top) and lets you drag to select multiple cells, without opening the link or the system link menu. A short tap still opens the link as before.\n\n### Fixed\n- Tapping a column or row handle on touch screens no longer triggers a command in the newly opened menu during the same tap, and the menu opens clear of the handle.\n- Fixed an issue where dragging column borders could not narrow columns in tables with manually resized rows (including tables with multiple images and the first column). Images still scale down proportionally, automatic widths stay intact until resized, and Live Preview matches Reading view."
+  },
+  {
+    "version": "0.63.0",
+    "date": "2026-12-22",
+    "zh": "### \u6539\u8FDB\n- \u624B\u52A8\u8C03\u5C0F\u884C\u9AD8\u65F6\uFF0C\u5355\u5143\u683C\u91CC\u7684\u56FE\u7247\u4F1A\u7B49\u6BD4\u7F29\u5C0F\uFF0C\u5B8C\u6574\u663E\u793A\u3002\u539F\u6709\u5217\u5BBD\u3001\u56FE\u7247\u94FE\u63A5\u548C\u5D4C\u5165\u5BBD\u5EA6\u8BBE\u7F6E\u4FDD\u6301\u4E0D\u53D8\u3002\n- \u5355\u5143\u683C\u73B0\u5728\u80FD\u6309 `<font color>` \u548C `<font style>` \u663E\u793A\u6587\u5B57\u989C\u8272\u3002\u989C\u8272\u683C\u5F0F\u53EA\u8BFB\uFF0C\u4FDD\u7559\u539F\u59CB Markdown\uFF0C\u4E5F\u4E0D\u4F1A\u518D\u628A\u989C\u8272\u503C\u8BEF\u8BA4\u6210 `#\u6807\u7B7E`\u3002\n\n### \u4FEE\u590D\n- \u4FEE\u590D\u4E86\u8FD0\u884C\u4E2D\u66F4\u65B0\u6216\u91CD\u8F7D\u63D2\u4EF6\u540E\uFF0C\u7B14\u8BB0\u88AB\u5916\u90E8\u7A0B\u5E8F\u6E05\u7A7A\u65F6\u53EF\u80FD\u4E0D\u5F39\u51FA\u6062\u590D\u63D0\u793A\u7684\u95EE\u9898\u3002",
+    "en": "### Improved\n- When you make a row shorter, images in its cells scale down proportionally to show the whole image. The column width, image links and embed width settings stay unchanged.\n- Cells now display text colors from `<font color>` and `<font style>` as read-only formatting. The original Markdown stays intact, and color codes no longer appear as tags.\n\n### Fixed\n- After a plugin update or reload while the app was running, the recovery prompt could fail to appear if another app emptied a note."
+  },
+  {
+    "version": "0.62.0",
+    "date": "2026-12-21",
+    "zh": "### \u65B0\u589E\n- \u5728\u5B9E\u65F6\u9884\u89C8\u6216\u6E90\u7801\u6A21\u5F0F\u4E0B\uFF0C\u53F3\u952E\u70B9\u6B63\u6587\u5E76\u9009\u300C\u63D2\u5165\u8868\u683C\u300D\uFF0C\u5C31\u80FD\u5728\u7F51\u683C\u4E0A\u9009\u62E9\u884C\u6570\u548C\u5217\u6570\u3002\n- \u5728\u6574\u8868\u83DC\u5355\u6253\u5F00\u300C\u663E\u793A\u5217\u300D\uFF0C\u53EF\u4EE5\u96C6\u4E2D\u52FE\u9009\u8981\u663E\u793A\u7684\u5217\uFF0C\u4E5F\u53EF\u4EE5\u6062\u590D\u5168\u90E8\u3002\u9690\u85CF\u5217\u7AD6\u7EBF\u9ED8\u8BA4\u663E\u793A\uFF0C\u53EF\u4EE5\u5728\u63D2\u4EF6\u8BBE\u7F6E\u91CC\u5173\u95ED\uFF0C\u4E4B\u540E\u4ECD\u80FD\u4ECE\u6E05\u5355\u6062\u590D\u5217\u3002\n\n### \u6539\u8FDB\n- \u5217\u83DC\u5355\u628A\u4E94\u79CD\u5408\u8BA1\u65B9\u5F0F\u6392\u6210\u4E00\u884C\u56FE\u6807\uFF0C\u652F\u6301\u60AC\u505C\u63D0\u793A\u548C\u952E\u76D8\u9009\u62E9\u3002\u5DF2\u7ECF\u8BBE\u7F6E\u5408\u8BA1\u7684\u5217\u4F1A\u591A\u4E00\u4E2A\u300C\u4E0D\u5408\u8BA1\u300D\u56FE\u6807\u3002\n- \u300C\u8868\u683C\u9ED8\u8BA4\u6491\u6EE1\u6B63\u6587\u5BBD\u5EA6\u300D\u8BBE\u7F6E\u8BF4\u660E\u4E86\u600E\u6837\u62D6\u52A8\u5217\u95F4\u5206\u9694\u7EBF\u6765\u8C03\u6574\u5BBD\u5EA6\u6BD4\u4F8B\uFF0C\u4EE5\u53CA\u600E\u6837\u7528\u5916\u4FA7\u624B\u67C4\u8C03\u6574\u6574\u8868\u5BBD\u5EA6\u5E76\u9000\u51FA\u6491\u6EE1\u3002",
+    "en": "### Added\n- In Live Preview or Source mode, right-click in a note and choose **Insert table**. Pick the number of rows and columns from the grid.\n- Open **Visible columns** from the table menu to choose which columns to show or restore all columns. The hidden column markers are shown by default. You can turn them off in the plugin settings and restore columns from the checklist.\n\n### Improved\n- The column menu puts all five totals in one row, with tooltips and keyboard controls. An icon to clear the total appears when the column has one.\n- The default table width setting explains how to adjust column proportions with the dividers and how to exit fill mode with the outer width handle."
+  },
   {
     "version": "0.61.1",
     "date": "2026-12-19",
@@ -16743,48 +17542,12 @@ var WHATS_NEW = [
 
 ### Fixed
 - After renaming or moving a note, its tables kept using the old name (group chat feedback): the full-screen view showed the old title (such as "Untitled"), footnotes in cells stopped showing as superscripts and didn't jump when clicked, and in an editable reading view, edits to cells weren't saved to the note. Tables now follow the note's current name.`
-  },
-  {
-    "version": "0.59.0",
-    "date": "2026-12-16",
-    "zh": "### \u65B0\u589E\n- \u9690\u85CF\u5217\uFF08\u5FAE\u4FE1\u7FA4\u53CD\u9988\uFF09\uFF1A\u5217\u83DC\u5355\u91CC\u300C\u9690\u85CF\u8FD9\u4E00\u5217\u300D\uFF0C\u9009\u7740\u51E0\u5217\u65F6\u53F3\u952E\u300C\u9690\u85CF\u8FD9\u51E0\u5217\u300D\u3002\u9690\u85CF\u7684\u5217\u5728\u8868\u683C\u91CC\u4E0D\u663E\u793A\uFF0C\u5DE6\u53F3\u4E24\u5217\u6328\u5728\u4E00\u8D77\uFF0C\u8868\u5934\u90A3\u6761\u8FB9\u7EBF\u4E0A\u7559\u4E00\u4E2A\u5C0F\u6807\u8BB0\uFF0C\u70B9\u4E00\u4E0B\u5C31\u663E\u793A\u56DE\u6765\uFF1B\u6709\u9690\u85CF\u5217\u65F6\u8868\u683C\u83DC\u5355\u91CC\u8FD8\u6709\u300C\u663E\u793A\u5168\u90E8\u5217\u300D\u3002\u53EA\u662F\u4E0D\u663E\u793A\uFF0C\u683C\u5B50\u91CC\u7684\u5185\u5BB9\u90FD\u8FD8\u5728\u7B14\u8BB0\u91CC\uFF0C\u516C\u5F0F\u3001\u5408\u8BA1\u7167\u5E38\u7B97\uFF1B\u65B9\u5411\u952E\u3001Tab\u3001\u9009\u533A\u3001\u7C98\u8D34\u3001\u586B\u5145\u90FD\u4F1A\u8DF3\u8FC7\u9690\u85CF\u7684\u5217\u3002\u65E7\u7248\u672C\u3001\u6CA1\u88C5\u63D2\u4EF6\u65F6\u7167\u6837\u663E\u793A\u5168\u90E8\u5217\u3002\n- \u5361\u7247\u89C6\u56FE\u91CC\u5355\u51FB\u56FE\u7247\u5C31\u80FD\u770B\u5927\u56FE\uFF08#38\uFF09\uFF1A\u5C01\u9762\u548C\u5B57\u6BB5\u91CC\u7684\u56FE\u90FD\u884C\uFF0C\u5DE6\u53F3\u5207\u6362\u6309\u5361\u7247\u987A\u5E8F\uFF0C\u53EA\u8BFB\u3001\u89E6\u5C4F\u4E5F\u80FD\u7528\u3002\n\n### \u6539\u8FDB\n- \u53EA\u8BFB\u7684\u8868\u683C\uFF08\u9605\u8BFB\u89C6\u56FE\u9ED8\u8BA4\u5C31\u662F\uFF09\u5355\u51FB\u683C\u5B50\u91CC\u7684\u56FE\u7247\u5C31\u6253\u5F00\u770B\u5927\u56FE\uFF0C\u80FD\u5DE6\u53F3\u5207\u6362\u8FD9\u5F20\u8868\u91CC\u7684\u56FE\uFF0C\u4E0D\u518D\u8D70 Obsidian \u81EA\u5E26\u7684\u770B\u56FE\u3002\u56FE\u7247\u5305\u5728\u94FE\u63A5\u91CC\u65F6\u7167\u65E7\u6253\u5F00\u94FE\u63A5\uFF1B\u80FD\u7F16\u8F91\u7684\u8868\u683C\u8FD8\u662F\u5355\u51FB\u9009\u4E2D\u683C\u5B50\u3001\u53CC\u51FB\u770B\u5927\u56FE\u3002\u770B\u5927\u56FE\u65F6\u5DE6\u53F3\u5207\u6362\u53EA\u5305\u62EC\u770B\u5F97\u89C1\u7684\u683C\u5B50\u91CC\u7684\u56FE\u3002\n\n### \u53D8\u66F4\n- \u8865\u5145 0.58.0 \u7684\u8BF4\u660E\uFF1A\u5347\u7EA7\u524D\u5C31\u70B9\u8FC7\u300C\u6491\u6EE1\u300D\u7684\u8868\u683C\uFF0C\u8FD8\u4E0D\u4F1A\u8DDF\u7740\u9875\u9762\u5BBD\u5EA6\u53D8\u3002\u5728\u8868\u683C\u83DC\u5355\u7684\u5217\u5BBD\u91CC\u518D\u70B9\u4E00\u6B21\u300C\u6491\u6EE1\u300D\uFF0C\u4E4B\u540E\u5C31\u4F1A\u8DDF\u7740\u9875\u9762\u653E\u5927\u7F29\u5C0F\u3002",
-    "en": "### Added\n- Hide columns (group chat feedback): **Hide this column** in the column menu, or right-click a selection that spans several columns and choose **Hide these columns**. Hidden columns aren't drawn and the columns on either side sit together; a small mark on that header border shows them again with one click, and the table menu gets **Show all columns** while any are hidden. Only the display changes: the cells stay in the note, and formulas and totals still count them. Arrow keys, Tab, selections, paste and fill skip hidden columns. Older versions, and Obsidian without the plugin, show every column.\n- Click an image in card view to open it large (#38): cover and field images both work, left/right steps through them in card order, and it works read-only and on touch.\n\n### Improved\n- In a read-only table (reading view is read-only by default), a single click on an image in a cell opens it large, and you can step through the table's images; Obsidian's own image zoom no longer opens instead. Images inside links still follow the link; editable tables keep click to select and double-click to view. Stepping through images only includes images in cells you can see.\n\n### Changed\n- A note on 0.58.0: tables you set to **Fit** before updating don't follow the page width yet. Choose **Fit** once more (under Widths in the table menu) and they'll grow and shrink with the page from then on."
-  },
-  {
-    "version": "0.58.0",
-    "date": "2026-12-16",
-    "zh": '### \u6539\u8FDB\n- \u70B9\u8FC7\u300C\u6491\u6EE1\u300D\uFF08\u8868\u683C\u83DC\u5355\u91CC\u7684\u5217\u5BBD\uFF09\u7684\u8868\u683C\u4F1A\u4E00\u76F4\u8DDF\u7740\u9875\u9762\u5BBD\u5EA6\u94FA\u6EE1\uFF08\u5FAE\u4FE1\u7FA4\u53CD\u9988\uFF09\uFF1A\u6362\u5927\u5C4F\u3001\u5F00\u5173\u4FA7\u680F\u65F6\u5404\u5217\u4E00\u8D77\u653E\u5927\u7F29\u5C0F\uFF0C\u4E0D\u518D\u505C\u5728\u539F\u6765\u7684\u50CF\u7D20\u5BBD\u5EA6\u3001\u7F29\u5728\u5DE6\u8FB9\u3002\u8868\u683C\u6CE8\u91CA\u91CC\u4F1A\u8BB0\u4E00\u4E2A `"fit":1`\uFF1B\u50CF\u7D20\u5217\u5BBD\u7167\u6837\u5B58\u7740\uFF0C\u65E7\u7248\u672C\u3001\u522B\u7684\u8BBE\u5907\u6253\u5F00\u8FD8\u548C\u4EE5\u524D\u4E00\u6837\u3002\u6CA1\u70B9\u8FC7\u6491\u6EE1\u7684\u8868\u683C\u4E0D\u53D7\u5F71\u54CD\u3002\n- \u6491\u6EE1\u7684\u8868\u683C\u62D6\u5217\u5BBD\u65F6\u8868\u683C\u8FD8\u662F\u94FA\u6EE1\uFF1A\u53EA\u5728\u8FD9\u6761\u7EBF\u4E24\u8FB9\u7684\u4E24\u5217\u4E4B\u95F4\u632A\u3002\u62D6\u6700\u53F3\u8FB9\u90A3\u6761\u7EBF\u662F\u6539\u6574\u5F20\u8868\u7684\u5BBD\u5EA6\uFF0C\u4F1A\u53D6\u6D88\u6491\u6EE1\u3002\u53CC\u51FB\u5217\u8FB9\u8BA9\u8FD9\u4E00\u5217\u6309\u5185\u5BB9\u5B9A\u5BBD\uFF0C\u522B\u7684\u5217\u5206\u5269\u4E0B\u7684\uFF1B\u300C\u8BBE\u7F6E\u5217\u5BBD\u2026\u300D\u4E5F\u4FDD\u6301\u603B\u5BBD\u4E0D\u53D8\u3002\n- \u5217\u5BBD\u9009\u300C\u81EA\u52A8\u300D\u300C\u5E73\u5747\u300D\u6216\u8005\u9501\u5B9A\u5217\u5BBD\uFF0C\u4F1A\u53D6\u6D88\u6491\u6EE1\u3002\u8BBE\u7F6E\u91CC\u5F00\u7740\u300C\u8868\u683C\u9ED8\u8BA4\u6491\u6EE1\u9875\u9762\u5BBD\u5EA6\u300D\u65F6\uFF0C\u62D6\u8FD8\u6CA1\u8BBE\u8FC7\u5217\u5BBD\u7684\u8868\u683C\uFF0C\u4E5F\u4F1A\u4FDD\u6301\u6491\u6EE1\u3002',
-    "en": "### Improved\n- Tables set to **Fit** (under Widths in the table menu) now keep filling the page when it gets wider or narrower (group chat feedback): on a bigger screen, or when you open or close the sidebars, the columns grow or shrink together instead of staying at their old pixel widths. The table remembers this in its comment (`\"fit\":1`); the pixel widths are still saved, so older versions and other devices show it as before. Tables you haven't set to Fit are unchanged.\n- Dragging a column border in a Fit table keeps the table filling the page: only the two columns next to the border change. Dragging the rightmost border sets the table's own width and turns Fit off. Double-clicking a border fits that column to its content and the other columns share the rest; **Set column width\u2026** keeps the total width the same too.\n- Choosing **Auto** or **Even** widths, or locking column widths, turns Fit off. With **Tables fill the page width** on in settings, dragging a column in a table that has no widths yet also keeps it filling the page."
-  },
-  {
-    "version": "0.57.0",
-    "date": "2026-12-16",
-    "zh": "### \u4FEE\u590D\n- \u8868\u683C\u5728\u7B14\u8BB0\u7B2C\u4E00\u884C\u65F6\u4E0A\u9762\u52A0\u4E0D\u4E86\u5B57\uFF08B \u7AD9\u53CD\u9988\uFF09\uFF1A\u5728\u8868\u5934\u6309 \u2191 \u4F1A\u5728\u8868\u683C\u4E0A\u9762\u8865\u4E00\u884C\uFF0C\u5149\u6807\u653E\u8FDB\u53BB\uFF0C\u63A5\u7740\u6253\u5B57\u5C31\u884C\u3002\n\n### \u6539\u8FDB\n- \u5220\u8868\u683C\u66F4\u987A\u624B\uFF08B \u7AD9\u53CD\u9988\uFF09\uFF1A\u5728\u8868\u683C\u4E0B\u4E00\u884C\u7684\u884C\u9996\u6309 Backspace\uFF08\u6216\u4E0A\u4E00\u884C\u884C\u5C3E\u6309 Delete\uFF09\uFF0C\u6574\u5F20\u8868\u5148\u88AB\u9009\u4E2D\u3001\u6807\u6210\u7EA2\u6846\uFF0C\u518D\u6309\u4E00\u6B21\u5C31\u5220\u6389\uFF0C\u2318Z \u80FD\u64A4\u56DE\u3002\u4EE5\u524D\u8FD9\u6837\u6309\u4F1A\u628A\u90A3\u4E00\u884C\u63A5\u8FDB\u8868\u683C\uFF0C\u628A\u8868\u683C\u6539\u574F\u3002\u5168\u9009\u683C\u5B50\u6309 Backspace \u5148\u6E05\u7A7A\uFF0C\u683C\u5B50\u90FD\u7A7A\u4E86\u518D\u6309\u4E00\u6B21\u4E5F\u4F1A\u5220\u8868\u3002",
-    "en": "### Fixed\n- You couldn't add text above a table on the first line of a note: pressing \u2191 in the header row now adds a line above the table and puts the cursor there.\n\n### Improved\n- Deleting a table is easier: press Backspace at the start of the line below a table (or Delete at the end of the line above) to select the whole table, shown with a red frame; press it again to delete the table (\u2318Z undoes). This used to join that line into the table and break it. With all cells selected, Backspace first clears them; pressing it again on an empty table deletes it."
-  },
-  {
-    "version": "0.56.0",
-    "date": "2026-12-15",
-    "zh": "### \u65B0\u589E\n- \u300C\u65E0\u8FB9\u6846\u300D\u6837\u5F0F\uFF08B \u7AD9 \u97E6\u5E08\u5085\u4E7E\u5764\u9762\u5EFA\u8BAE\uFF0C\u7528\u8868\u683C\u505A\u591A\u680F\u6392\u7248\uFF09\uFF1A\u4E00\u6761\u7EBF\u90FD\u6CA1\u6709\uFF0C\u8868\u5934\u7167\u6837\u52A0\u7C97\u3001\u6709\u5E95\u8272\uFF0C\u6591\u9A6C\u7EB9\u4E5F\u80FD\u52A0\u3002\u80FD\u7F16\u8F91\u7684\u8868\u9F20\u6807\u79FB\u4E0A\u53BB\u6216\u6B63\u5728\u7F16\u8F91\u65F6\u663E\u793A\u6DE1\u6DE1\u7684\u865A\u7EBF\uFF0C\u8868\u683C\u4E0D\u4F1A\u8DF3\uFF1B\u9605\u8BFB\u89C6\u56FE\u3001\u5BFC\u51FA PDF \u91CC\u6CA1\u6709\u7EBF\u3002\u5728\u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u6216\u8BBE\u7F6E\u7684\u300C\u6837\u5F0F\u300D\u91CC\u9009\u3002\n\n### \u6539\u8FDB\n- \u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u6574\u7406\u4E86\u4E00\u904D\uFF1A\u6837\u5F0F\u3001\u884C\u8DDD\u3001\u6587\u5B57\u5927\u5C0F\u3001\u5BF9\u9F50\u3001\u5217\u5BBD\u3001\u8868\u5934\u884C\u6570\u90FD\u6392\u6210\u4E00\u6392\u6309\u94AE\uFF0C\u540D\u5B57\u5728\u5DE6\u8FB9\u5BF9\u6210\u4E00\u5217\uFF0C\u83DC\u5355\u77EE\u4E86\u4E00\u622A\uFF1B\u6591\u9A6C\u7EB9\u3001\u6298\u53E0\u8868\u683C\u3001\u6807\u9898\u5217\u3001\u51BB\u7ED3\u3001\u9501\u5B9A\u5217\u5BBD\u8FD9\u4E9B\u5F00\u5173\u653E\u5728\u4E00\u8D77\uFF0C\u90FD\u662F\u6253\u52FE\u7684\u884C\u3002\n- \u6837\u5F0F\u6539\u540D\uFF1A\u7F51\u683C\uFF08\u539F\u6765\u7684\u300C\u9ED8\u8BA4\u300D\uFF09\u3001\u6781\u7B80\u3001\u4E09\u7EBF\u8868\u3001\u65E0\u8FB9\u6846\u3001\u4E3B\u9898\uFF08\u539F\u6765\u7684\u300C\u8DDF\u968F\u4E3B\u9898\u300D\uFF09\uFF0C\u9F20\u6807\u505C\u4E0A\u53BB\u6709\u4E00\u53E5\u8BF4\u660E\u3002\u5DF2\u6709\u7684\u8868\u4E0D\u53D7\u5F71\u54CD\u3002\n- \u6837\u5F0F\u3001\u884C\u8DDD\u91CC\u53BB\u6389\u4E86\u300C\u8DDF\u968F\u8BBE\u7F6E\u300D\uFF1A\u8BBE\u7F6E\u91CC\u9009\u7684\u90A3\u4E2A\u6309\u94AE\u53F3\u4E0A\u89D2\u6709\u4E2A\u5C0F\u5706\u70B9\uFF0C\u70B9\u5B83\u8FD9\u5F20\u8868\u5C31\u8DDF\u7740\u8BBE\u7F6E\u8D70\uFF1B\u9009\u522B\u7684\u624D\u5199\u8FDB\u8FD9\u5F20\u8868\u3002\n- \u5217\u5BBD\u53D8\u6210\u4E09\u9009\u4E00\uFF1A\u81EA\u52A8\uFF08\u6CA1\u8BBE\u5217\u5BBD\uFF0C\u6309\u5185\u5BB9\u6392\uFF09\u3001\u5E73\u5747\u3001\u6491\u6EE1\uFF0C\u73B0\u5728\u662F\u54EA\u79CD\u5C31\u4EAE\u54EA\u4E2A\uFF1B\u81EA\u5DF1\u62D6\u8FC7\u5217\u5BBD\u65F6\u4E09\u4E2A\u90FD\u4E0D\u4EAE\u3002\u300C\u9501\u5B9A\u5217\u5BBD\u300D\u632A\u5230\u5F00\u5173\u90A3\u7EC4\u3002\n\n### \u4FEE\u590D\n- \u83DC\u5355\u91CC\u7684\u6309\u94AE\u9F20\u6807\u505C\u4E0A\u53BB\u5192\u51FA\u4E24\u4E2A\u4E00\u6837\u7684\u63D0\u793A\u3002",
-    "en": '### Added\n- **None** style (suggested on Bilibili, for side-by-side layouts): no lines at all; the header stays bold and tinted, and zebra stripes still work. On an editable table, faint dashed lines appear while you hover or edit, without the table shifting; reading view and PDF export show no lines. Pick it in the table menu or under **Style** in settings.\n\n### Changed\n- The table menu is tidier: style, row spacing, text size, align, column widths and header rows are each one row of buttons with their names lined up on the left, so the menu is shorter. Zebra stripes, fold, header column, freeze and lock widths sit together as checked items.\n- Styles renamed: Grid (was Default), Minimal, 3-line, None, Theme (was Follow theme), each with a short hint on hover. Existing tables are unchanged.\n- No more "Follow settings" under style and row spacing: the button chosen in settings has a small dot; pick it and the table follows settings, pick another to set this table on its own.\n- Column widths are now a choice of Auto (no widths set, sized by content), Even and Fit, with the current one highlighted; none is lit after you drag a column yourself. **Lock column widths** moved to the toggles.\n\n### Fixed\n- Menu buttons showed the same tooltip twice on hover.'
-  },
-  {
-    "version": "0.55.0",
-    "date": "2026-12-15",
-    "zh": "### \u65B0\u589E\n- \u8868\u683C\u53EF\u4EE5\u4E0D\u8981\u8868\u5934\uFF08B \u7AD9 ZhangLe_1949101 \u5EFA\u8BAE\uFF09\uFF1A\u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u300C\u8868\u5934\u884C\u6570\u300D\u9009 0\uFF0C\u7B2C\u4E00\u884C\u5C31\u753B\u6210\u666E\u901A\u7684\u884C\uFF0C\u4E0D\u52A0\u7C97\u3001\u6CA1\u6709\u5E95\u8272\uFF0C\u4E5F\u4E0D\u5438\u9876\u3002\u7B2C\u4E00\u884C\u80FD\u5728\u4E0A\u9762\u63D2\u884C\u3001\u5220\u6389\u3001\u62D6\u52A8\uFF0C\u6392\u5E8F\u3001\u5408\u8BA1\u3001\u4E0B\u62C9\u586B\u5145\u90FD\u7B97\u4E0A\u5B83\uFF1B\u8BA1\u7B97\u5217\u6539\u6309\u5217\u53F7\u5F15\u7528\uFF08`{A}`\u3001`{B}`\uFF09\uFF0C\u5207\u6362\u8868\u5934\u65F6\u516C\u5F0F\u81EA\u52A8\u8DDF\u7740\u6539\u3002\u6CA1\u6709\u8868\u5934\u65F6\u4E0D\u80FD\u6298\u53E0\u8868\u683C\u3002Markdown \u89C4\u5B9A\u7B2C\u4E00\u884C\u662F\u8868\u5934\uFF0C\u6240\u4EE5\u6CA1\u88C5\u63D2\u4EF6\u65F6\u5B83\u8FD8\u662F\u663E\u793A\u6210\u8868\u5934\u3002",
-    "en": "### Added\n- Tables without a header (suggested by ZhangLe_1949101 on Bilibili): pick 0 under **Header rows** in the table menu and the first row is drawn as an ordinary row, without bold text, tint or sticking to the top. You can insert rows above it, delete it and drag it, and sorting, totals and fill include it. Calculated columns refer to columns by letter (`{A}`, `{B}`), and formulas are rewritten when you switch. A table without a header can't be folded. Markdown always treats the first row as the header, so it still shows as one without the plugin."
-  },
-  {
-    "version": "0.54.0",
-    "date": "2026-12-14",
-    "zh": "### \u65B0\u589E\n- \u62D6\u52A8\u8C03\u6574\u683C\u5B50\u91CC\u56FE\u7247\u7684\u5927\u5C0F\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u9F20\u6807\u79FB\u5230\u56FE\u7247\u4E0A\uFF0C\u6309\u4F4F\u53F3\u4E0B\u89D2\u7684\u5C0F\u65B9\u5757\u5DE6\u53F3\u62D6\uFF1B\u624B\u673A\u3001\u5E73\u677F\u4E0A\u70B9\u4E00\u4E0B\u56FE\u7247\u5C31\u51FA\u73B0\uFF0C\u518D\u70B9\u4E00\u4E0B\u8FDB\u5165\u7F16\u8F91\u3002\u5BBD\u5EA6\u5199\u8FDB\u56FE\u7247\u94FE\u63A5\uFF08`![[\u56FE.png\\|200]]`\uFF09\uFF0C\u4E0D\u88C5\u63D2\u4EF6\u4E5F\u6709\u6548\uFF0C\u2318Z / Ctrl+Z \u4E00\u6B65\u64A4\u56DE\uFF0C\u53CC\u51FB\u5C0F\u65B9\u5757\u6062\u590D\u9ED8\u8BA4\u5927\u5C0F\u3002\u7F51\u7EDC\u56FE\u7247\u4E5F\u53EF\u4EE5\u3002\n\n### \u6539\u8FDB\n- \u56FE\u7247\u94FE\u63A5\u91CC\u5199\u4E86\u5BBD\u5EA6\u7684\uFF08\u6BD4\u5982 `![[\u56FE.png\\|500]]`\uFF09\uFF0C\u683C\u5B50\u91CC\u6309\u5199\u7684\u5BBD\u5EA6\u663E\u793A\uFF0C\u4E0D\u518D\u6700\u5BBD\u53EA\u5230 320 \u50CF\u7D20\uFF1B\u62D6\u8FC7\u5BBD\u5EA6\u7684\u5217\u91CC\uFF0C\u56FE\u7247\u6700\u5BBD\u5230\u683C\u5B50\u8FB9\u3002\n\n### \u4FEE\u590D\n- \u624B\u673A\u3001\u5E73\u677F\u4E0A\u70B9\u683C\u5B50\u91CC\u7684\u56FE\u7247\uFF0C\u521A\u8FDB\u7F16\u8F91\u5C31\u9000\u4E86\u51FA\u6765\u3002",
-    "en": "### Added\n- Drag to resize images in cells (Bilibili feedback): hover an image and drag the small square at its bottom-right corner. On phones and tablets, tap the image to show the square, and tap again to edit the cell. The width is saved in the image link (`![[image.png\\|200]]`), so it works without the plugin too. Undo takes one step, and double-clicking the square resets the size. Web images work as well.\n\n### Changed\n- Images with a width in their link (such as `![[image.png\\|500]]`) now show at that width in cells instead of stopping at 320 px. In columns with a set width, images go up to the edge of the cell.\n\n### Fixed\n- On phones and tablets, tapping an image in a cell started editing and dropped out of it right away."
   }
 ];
 
 // src/obsidian/presets.ts
-var import_obsidian11 = require("obsidian");
-var PresetModal = class extends import_obsidian11.Modal {
+var import_obsidian13 = require("obsidian");
+var PresetModal = class extends import_obsidian13.Modal {
   constructor(app, initial, save) {
     super(app);
     this.save = save;
@@ -16804,7 +17567,7 @@ var PresetModal = class extends import_obsidian11.Modal {
   }
   iconButton(parent, icon, label, run, cls = "") {
     const b = parent.createEl("button", { cls: `clickable-icon ggt-preset-icon ${cls}`.trim(), attr: { type: "button", "aria-label": label } });
-    (0, import_obsidian11.setIcon)(b, icon);
+    (0, import_obsidian13.setIcon)(b, icon);
     b.addEventListener("click", run);
     return b;
   }
@@ -16904,7 +17667,7 @@ var PresetModal = class extends import_obsidian11.Modal {
 };
 
 // src/main.ts
-var TablePlugin = class extends import_obsidian12.Plugin {
+var TablePlugin = class extends import_obsidian14.Plugin {
   constructor() {
     super(...arguments);
     this.settings = { ...DEFAULT_SETTINGS };
@@ -16949,8 +17712,44 @@ var TablePlugin = class extends import_obsidian12.Plugin {
   forgetMasterPassword() {
     if (this.factory) void forgetMasterPassword(this.app, this.factory.secrets, !!this.settings.secretKeychain);
   }
+  /** 导出当前表格为 CSV：优先当前选中/最近选中的表格编辑器，其次光标所在表格或单表笔记 */
+  runExportCsv(checking) {
+    const active = activeTableEditor();
+    if (active?.canExportCsv()) {
+      if (!checking) active.runCommand("export-csv");
+      return true;
+    }
+    const view = this.app.workspace.getActiveViewOfType(import_obsidian14.MarkdownView);
+    if (!view) return false;
+    const sourceMode = view.getMode() === "source";
+    const text = sourceMode ? view.editor.getValue() : view.data;
+    const lines = text.split("\n");
+    const blocks = findTables(lines, { quotes: true });
+    if (sourceMode) {
+      const line = view.editor.getCursor().line;
+      const at = blocks.find((b) => b.start <= line && line < b.stop);
+      const table = at ? blockTable(lines, at) : null;
+      if (table) {
+        if (!checking) void saveCsvFile(this.app, view.file?.path ?? "", tableToCSV(table, true));
+        return true;
+      }
+    }
+    const recent = recentTableEditor(view.containerEl);
+    if (recent) {
+      if (!checking) recent.runCommand("export-csv");
+      return true;
+    }
+    if (blocks.length === 1) {
+      const table = blockTable(lines, blocks[0]);
+      if (table) {
+        if (!checking) void saveCsvFile(this.app, view.file?.path ?? "", tableToCSV(table, true));
+        return true;
+      }
+    }
+    return false;
+  }
   async onload() {
-    setLanguage((0, import_obsidian12.getLanguage)());
+    setLanguage((0, import_obsidian14.getLanguage)());
     this.diag = createDiag(this.app, this, "table");
     diagRef.diag = this.diag;
     this.register(() => diagRef.diag = null);
@@ -16969,7 +17768,10 @@ var TablePlugin = class extends import_obsidian12.Plugin {
       await this.saveData(this.settings);
     }
     this.registerDomEvent(activeDocument, "click", footnoteBackref, { capture: true });
-    this.registerEvent(this.app.workspace.on("window-open", (_w, win) => this.registerDomEvent(win.document, "click", footnoteBackref, { capture: true })));
+    this.registerEvent(this.app.workspace.on("window-open", (_w, win) => {
+      this.registerDomEvent(win.document, "click", footnoteBackref, { capture: true });
+      this.styleHiddenColMarks(win.document);
+    }));
     initWhatsNew(this, {
       name: "gogoga Table",
       icon: "table",
@@ -17004,8 +17806,9 @@ var TablePlugin = class extends import_obsidian12.Plugin {
       id: "insert-table",
       name: t("cmd_insertTable"),
       icon: "table",
-      editorCallback: (editor) => new GridModal(this.app, (r, c) => insertTableText(editor, serializeTable(emptyTable(r, c)))).open()
+      editorCallback: (editor) => openTableGrid(this.app, (lines) => insertTableText(editor, lines))
     });
+    registerInsertTableMenu(this);
     this.addCommand({
       id: "text-to-table",
       name: t("cmd_textToTable"),
@@ -17021,7 +17824,7 @@ var TablePlugin = class extends import_obsidian12.Plugin {
         if (evt.defaultPrevented || !this.settings.enabled || !evt.clipboardData) return;
         const source = pastedSource(evt.clipboardData);
         const clip = source ? null : pastedGrid(evt.clipboardData, activeDocument);
-        if (!(source ?? clip) || !canPasteTableAt(editor)) return;
+        if (!(source ?? clip) || !canPlaceTableAt(editor)) return;
         evt.preventDefault();
         if (source) return insertTableAtSelection(editor, source);
         if (!clip) return;
@@ -17064,6 +17867,7 @@ var TablePlugin = class extends import_obsidian12.Plugin {
       }
     });
     for (const id of TABLE_COMMANDS) {
+      if (id === "export-csv") continue;
       this.addCommand({
         id,
         name: t(`cmd_${id.replace(/-/g, "_")}`),
@@ -17075,11 +17879,17 @@ var TablePlugin = class extends import_obsidian12.Plugin {
         }
       });
     }
+    this.addCommand({
+      id: "export-csv",
+      name: t("cmd_export_csv"),
+      icon: "download",
+      checkCallback: (checking) => this.runExportCsv(checking)
+    });
     this.app.workspace.onLayoutReady(() => {
       this.register(patchInsertFootnote(this.app));
       this.refresh();
       const timer = window.setTimeout(() => {
-        if (!getComputedStyle(document.body).getPropertyValue("--ggt-styles-loaded").trim()) new import_obsidian12.Notice(t("stylesMissing").replace("{dir}", this.manifest.dir ?? ""), 0);
+        if (!getComputedStyle(document.body).getPropertyValue("--ggt-styles-loaded").trim()) new import_obsidian14.Notice(t("stylesMissing").replace("{dir}", this.manifest.dir ?? ""), 0);
       }, 3e3);
       this.register(() => window.clearTimeout(timer));
     });
@@ -17093,6 +17903,9 @@ var TablePlugin = class extends import_obsidian12.Plugin {
     await this.saveData(this.settings);
     this.refresh();
   }
+  styleHiddenColMarks(doc) {
+    doc.body.toggleClass("ggt-no-hidden-col-marks", this.settings.enabled && !this.settings.showHiddenColMarks && !this.unloaded);
+  }
   /** 设置改了：打开着的笔记重新画一遍表格（阅读视图只重画正在显示的，藏着的重画会变成空白） */
   refresh() {
     this.extensions.length = 0;
@@ -17100,9 +17913,11 @@ var TablePlugin = class extends import_obsidian12.Plugin {
     this.app.workspace.updateOptions();
     const capCenter = this.settings.enabled && this.settings.capAlign === "center" && !this.unloaded;
     document.body.toggleClass("ggt-cap-title-center", capCenter);
+    this.styleHiddenColMarks(this.app.workspace.containerEl.ownerDocument);
     this.app.workspace.iterateAllLeaves((leaf) => {
       leaf.view.containerEl.doc.body.toggleClass("ggt-cap-title-center", capCenter);
-      if (!(leaf.view instanceof import_obsidian12.MarkdownView)) return;
+      this.styleHiddenColMarks(leaf.view.containerEl.doc);
+      if (!(leaf.view instanceof import_obsidian14.MarkdownView)) return;
       leaf.view.containerEl.querySelectorAll(".ggt").forEach((root) => this.factory?.style(root));
       if (leaf.view.getMode() === "preview") leaf.view.previewMode.rerender(true);
     });
@@ -17110,7 +17925,7 @@ var TablePlugin = class extends import_obsidian12.Plugin {
 };
 var ADD_EDGES = ["addTop", "addBottom", "addLeft", "addRight"];
 function settingSpecs(hasKeychain) {
-  const zh4 = (0, import_obsidian12.getLanguage)().startsWith("zh");
+  const zh4 = (0, import_obsidian14.getLanguage)().startsWith("zh");
   return [
     {
       key: "enabled",
@@ -17165,9 +17980,27 @@ function settingSpecs(hasKeychain) {
       type: "toggle"
     },
     {
+      key: "stickyHeader",
+      name: zh4 ? "\u8868\u5934\u5438\u9876" : "Sticky table header",
+      desc: zh4 ? "\u8868\u683C\u8F83\u957F\u5411\u4E0B\u6EDA\u52A8\u65F6\uFF0C\u8868\u5934\u884C\u56FA\u5B9A\u5728\u9876\u90E8\u3002\u5173\u6389\u540E\u8868\u5934\u968F\u6B63\u6587\u4E00\u8D77\u6EDA\u8D70\u3002\u53EA\u6539\u663E\u793A\uFF0C\u4E0D\u5F80\u7B14\u8BB0\u91CC\u5199\u4E1C\u897F\u3002" : "Keep header rows pinned to the top while scrolling tall tables. When off, headers scroll away with the note. Display only \u2014 nothing is written to your notes.",
+      type: "toggle"
+    },
+    {
+      key: "freezeFirstCol",
+      name: zh4 ? "\u9ED8\u8BA4\u51BB\u7ED3\u7B2C\u4E00\u5217" : "Freeze first column by default",
+      desc: zh4 ? "\u8868\u683C\u9700\u8981\u6A2A\u5411\u6EDA\u52A8\u65F6\uFF0C\u9ED8\u8BA4\u628A\u7B2C\u4E00\u5217\u56FA\u5B9A\u5728\u5DE6\u8FB9\u3002\u53EA\u6539\u663E\u793A\uFF0C\u4E0D\u5F80\u7B14\u8BB0\u91CC\u5199\u4E1C\u897F\uFF1B\u5355\u5F20\u8868\u7528\u5217\u83DC\u5355\u8BBE\u8FC7\u300C\u51BB\u7ED3\u5230\u6B64\u5217\u300D\u65F6\u4EE5\u8BE5\u8868\u4E3A\u51C6\u3002" : 'Keep the first column pinned on the left when tables scroll sideways. Display only \u2014 nothing is written to your notes; per-table "Freeze up to this column" settings take priority.',
+      type: "toggle"
+    },
+    {
+      key: "showHiddenColMarks",
+      name: zh4 ? "\u663E\u793A\u9690\u85CF\u5217\u7AD6\u7EBF" : "Show hidden column markers",
+      desc: zh4 ? "\u5728\u9690\u85CF\u5217\u539F\u6765\u7684\u4F4D\u7F6E\u753B\u4E00\u6761\u5C0F\u7AD6\u7EBF\uFF0C\u70B9\u4E00\u4E0B\u5C31\u6062\u590D\u3002\u5173\u6389\u540E\uFF0C\u53EF\u4EE5\u4ECE\u8868\u683C\u83DC\u5355\u7684\u300C\u663E\u793A\u5217\u300D\u6062\u590D\u3002" : "Show a small line where columns are hidden. Click it to restore those columns. With markers off, restore them from Visible columns in the table menu.",
+      type: "toggle"
+    },
+    {
       key: "fullWidth",
-      name: zh4 ? "\u8868\u683C\u9ED8\u8BA4\u6491\u6EE1\u9875\u9762\u5BBD\u5EA6" : "Tables fill the page width",
-      desc: zh4 ? "\u6CA1\u62D6\u8FC7\u5217\u5BBD\u7684\u8868\u683C\u94FA\u6EE1\u6B63\u6587\u5BBD\u5EA6\uFF0C\u5404\u5217\u6309\u5185\u5BB9\u591A\u5C11\u5206\uFF1B\u62D6\u8FC7\u5217\u5BBD\u7684\u8868\u683C\u8FD8\u6309\u8BBE\u7684\u5BBD\u5EA6\u3002\u53EA\u6539\u663E\u793A\uFF0C\u4E0D\u5F80\u7B14\u8BB0\u91CC\u5199\u4E1C\u897F\u3002\u5728\u94FA\u6EE1\u7684\u8868\u683C\u4E0A\u62D6\u5217\u5BBD\uFF0C\u4F1A\u8BB0\u6210\u300C\u6491\u6EE1\u9875\u9762\u5BBD\u5EA6\u300D\u7684\u8868\uFF0C\u7EE7\u7EED\u94FA\u6EE1\u3002\u5355\u5F20\u8868\u4E5F\u53EF\u4EE5\u7528\u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u91CC\u7684\u300C\u6491\u6EE1\u9875\u9762\u5BBD\u5EA6\u300D\u3002" : "Tables whose column widths you haven't set stretch to the page width, with columns sized by their content; tables with set widths keep them. Display only \u2014 nothing is written to your notes. Dragging a column border on such a table makes it a Fit to page width table, so it keeps filling the page. For a single table you can also use Fit to page width in its table menu.",
+      name: zh4 ? "\u8868\u683C\u9ED8\u8BA4\u6491\u6EE1\u6B63\u6587\u5BBD\u5EA6" : "Tables fill the note width by default",
+      desc: zh4 ? "\u5F00\u542F\u540E\uFF0C\u672A\u624B\u52A8\u8BBE\u7F6E\u5217\u5BBD\u7684\u8868\u683C\u9ED8\u8BA4\u94FA\u6EE1\u6B63\u6587\u53EF\u7528\u5BBD\u5EA6\u3002\u6491\u6EE1\u65F6\uFF0C\u62D6\u52A8\u4E24\u5217\u4E4B\u95F4\u7684\u5206\u9694\u7EBF\u53EF\u8C03\u6574\u5BBD\u5EA6\u6BD4\u4F8B\uFF0C\u5217\u5BBD\u4F1A\u968F\u6B63\u6587\u5BBD\u5EA6\u7F29\u653E\u3002\u62D6\u52A8\u8868\u683C\u5916\u4FA7\u7684\u5BBD\u5EA6\u624B\u67C4\u4F1A\u8C03\u6574\u6574\u5F20\u8868\u7684\u5BBD\u5EA6\uFF0C\u5E76\u9000\u51FA\u6491\u6EE1\u6A21\u5F0F\u3002" : "When enabled, tables without manually set column widths fill the available note width by default. While a table fills that width, drag the divider between two columns to adjust their relative widths. The columns scale as the note width changes. Drag the table's outer width handle to resize the whole table and exit fill mode.",
       type: "toggle"
     },
     {
@@ -17267,13 +18100,13 @@ function settingSpecs(hasKeychain) {
     ] : []
   ];
 }
-var TableSettingTab = class extends import_obsidian12.PluginSettingTab {
+var TableSettingTab = class extends import_obsidian14.PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
     this.plugin = plugin;
   }
   getSettingDefinitions() {
-    const items = settingSpecs(!!keychain(this.app) && (0, import_obsidian12.requireApiVersion)("1.13.2")).map((x) => ({
+    const items = settingSpecs(!!keychain(this.app) && (0, import_obsidian14.requireApiVersion)("1.13.2")).map((x) => ({
       name: x.name,
       desc: x.desc,
       ...x.type === "edges" ? { aliases: ["+", "add row", "add column", "\u52A0\u53F7", "\u52A0\u884C", "\u52A0\u5217", "\u8BEF\u89E6"], render: (row) => this.renderEdges(row) } : { control: x.type === "toggle" ? { type: "toggle", key: x.key } : x.type === "secret" ? { type: "secret", key: x.key } : { type: "dropdown", key: x.key, options: x.options ?? {} } }
@@ -17285,7 +18118,7 @@ var TableSettingTab = class extends import_obsidian12.PluginSettingTab {
     const f = this.forgetRow();
     items.push({ name: f.name, desc: f.desc, action: () => f.run(), disabled: () => !f.ready() });
     const diag = diagSettingDefinitions(this.app, this.plugin.diag);
-    if (diag.length) items.push({ type: "group", heading: (0, import_obsidian12.getLanguage)().toLowerCase().startsWith("zh") ? "\u8BCA\u65AD" : "Diagnostics", items: diag });
+    if (diag.length) items.push({ type: "group", heading: (0, import_obsidian14.getLanguage)().toLowerCase().startsWith("zh") ? "\u8BCA\u65AD" : "Diagnostics", items: diag });
     return items;
   }
   /** 「更改主密码」：命令面板里有，设置页也放一行（群友找不到）。还没设过主密码时不能点 */
@@ -17310,7 +18143,7 @@ var TableSettingTab = class extends import_obsidian12.PluginSettingTab {
   }
   /** 「上 下 左 右」四个按钮：亮着（mod-cta）的那边显示加号，点一下切换、马上存 */
   renderEdges(row) {
-    const zh4 = (0, import_obsidian12.getLanguage)().startsWith("zh");
+    const zh4 = (0, import_obsidian14.getLanguage)().startsWith("zh");
     const label = zh4 ? { addTop: "\u4E0A", addBottom: "\u4E0B", addLeft: "\u5DE6", addRight: "\u53F3" } : { addTop: "Top", addBottom: "Bottom", addLeft: "Left", addRight: "Right" };
     const seg = row.controlEl.createDiv({ cls: "ggt-edge-seg" });
     for (const key of ADD_EDGES) {
@@ -17344,8 +18177,8 @@ var TableSettingTab = class extends import_obsidian12.PluginSettingTab {
     containerEl.empty();
     for (const x of settingSpecs(!!keychain(this.app))) {
       if (x.key === "secretLock")
-        new import_obsidian12.Setting(containerEl).setName(t("presetSetting")).setDesc(t("presetSettingDesc")).addButton((b) => b.setButtonText(t("presetManage")).onClick(() => this.plugin.openPresets()));
-      const row = new import_obsidian12.Setting(containerEl).setName(x.name);
+        new import_obsidian14.Setting(containerEl).setName(t("presetSetting")).setDesc(t("presetSettingDesc")).addButton((b) => b.setButtonText(t("presetManage")).onClick(() => this.plugin.openPresets()));
+      const row = new import_obsidian14.Setting(containerEl).setName(x.name);
       if (x.desc) row.setDesc(x.desc);
       if (x.type === "edges") this.renderEdges(row);
       else if (x.type === "secret") row.addText((tx) => tx.setValue(this.getControlValue(x.key)).onChange((v) => this.setControlValue(x.key, v.trim())));
@@ -17353,11 +18186,11 @@ var TableSettingTab = class extends import_obsidian12.PluginSettingTab {
       else row.addDropdown((dd) => dd.addOptions(x.options ?? {}).setValue(this.getControlValue(x.key)).onChange((v) => this.setControlValue(x.key, v)));
     }
     const r = this.rekeyRow();
-    new import_obsidian12.Setting(containerEl).setName(r.name).setDesc(r.desc).addButton((b) => b.setButtonText(r.name).setDisabled(!r.ready()).onClick(() => r.run()));
+    new import_obsidian14.Setting(containerEl).setName(r.name).setDesc(r.desc).addButton((b) => b.setButtonText(r.name).setDisabled(!r.ready()).onClick(() => r.run()));
     const f = this.forgetRow();
-    new import_obsidian12.Setting(containerEl).setName(f.name).setDesc(f.desc).addButton((b) => b.setButtonText(t("encForgetGo")).setDisabled(!f.ready()).onClick(() => f.run()));
+    new import_obsidian14.Setting(containerEl).setName(f.name).setDesc(f.desc).addButton((b) => b.setButtonText(t("encForgetGo")).setDisabled(!f.ready()).onClick(() => f.run()));
     if (this.plugin.diag) {
-      new import_obsidian12.Setting(containerEl).setName((0, import_obsidian12.getLanguage)().toLowerCase().startsWith("zh") ? "\u8BCA\u65AD" : "Diagnostics").setHeading();
+      new import_obsidian14.Setting(containerEl).setName((0, import_obsidian14.getLanguage)().toLowerCase().startsWith("zh") ? "\u8BCA\u65AD" : "Diagnostics").setHeading();
       renderDiagSettings(this.app, this.plugin.diag, containerEl);
     }
   }

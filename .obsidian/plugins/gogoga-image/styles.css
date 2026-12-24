@@ -136,7 +136,7 @@
 .ggi-drop-mark.is-hidden { display: none; }
 
 /* ---------- 看大图（core/image-viewer.ts，和表格、脑图同一份） ---------- */
-.ggi-lightbox { position: fixed; inset: 0; z-index: var(--layer-modal, 50); display: flex; align-items: center; justify-content: center; overflow: hidden; background: rgba(0, 0, 0, 0.78); cursor: zoom-out; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.ggi-lightbox { position: fixed; inset: var(--overlay-top, 0px) 0 0 0; z-index: var(--layer-modal, 50); display: flex; align-items: center; justify-content: center; overflow: hidden; background: rgba(0, 0, 0, 0.78); cursor: zoom-out; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .ggi-lightbox img { max-width: 92vw; max-height: 92vh; object-fit: contain; border-radius: 6px; box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5); }
 .ggi-lightbox.is-ready img { position: absolute; left: 0; top: 0; width: var(--iv-w) !important; height: var(--iv-h) !important; max-width: none !important; max-height: none !important; margin: 0 !important; transform: translate(var(--iv-x), var(--iv-y)) rotate(var(--iv-r, 0deg)); cursor: zoom-in; }
 /* 没读到尺寸时旋转：绕中心转，转了 90°、270° 的最大宽高对调 */
@@ -144,11 +144,11 @@
 .ggi-lightbox.is-turned:not(.is-ready) img { max-width: 92vh !important; max-height: 92vw !important; }
 .ggi-lightbox.is-pannable img { cursor: grab; }
 .ggi-lightbox.is-dragging, .ggi-lightbox.is-dragging img { cursor: grabbing; }
-.ggi-lightbox > button.ggi-lightbox-close.ggi-lightbox-close { position: absolute; top: calc(12px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px))); right: calc(12px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px))); z-index: 1; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; box-shadow: none; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 24px; line-height: 36px; text-align: center; cursor: pointer; }
+.ggi-lightbox > button.ggi-lightbox-close.ggi-lightbox-close { position: absolute; top: calc(12px + var(--overlay-controls-top, 0px) + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px))); right: calc(12px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px))); z-index: 1; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; box-shadow: none; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 24px; line-height: 36px; text-align: center; cursor: pointer; }
 .ggi-lightbox > button.ggi-lightbox-close.ggi-lightbox-close:hover { background: rgba(0, 0, 0, 0.8); }
 .is-mobile .ggi-lightbox > button.ggi-lightbox-close.ggi-lightbox-close { width: 44px; height: 44px; line-height: 44px; }
 /* 旋转按钮：关闭按钮左边 */
-.ggi-lightbox > button.ggi-lightbox-rotate.ggi-lightbox-rotate { position: absolute; top: calc(12px + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px))); right: calc(56px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px))); z-index: 1; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; box-shadow: none; background: rgba(0, 0, 0, 0.55); color: #fff; cursor: pointer; }
+.ggi-lightbox > button.ggi-lightbox-rotate.ggi-lightbox-rotate { position: absolute; top: calc(12px + var(--overlay-controls-top, 0px) + max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px))); right: calc(56px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px))); z-index: 1; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; box-shadow: none; background: rgba(0, 0, 0, 0.55); color: #fff; cursor: pointer; }
 .ggi-lightbox > button.ggi-lightbox-rotate.ggi-lightbox-rotate:hover { background: rgba(0, 0, 0, 0.8); }
 .is-mobile .ggi-lightbox > button.ggi-lightbox-rotate.ggi-lightbox-rotate { right: calc(64px + max(var(--safe-area-inset-right, 0px), env(safe-area-inset-right, 0px))); width: 44px; height: 44px; }
 /* 一组图切换：电脑上箭头在左右两边、右下角「3 / 7」 */
@@ -171,6 +171,8 @@
 .markdown-source-view.mod-cm6 .cm-content > .ggi-lp[contenteditable="false"], .markdown-source-view.mod-cm6 .cm-content > .ggi-lp { overflow: visible !important; }
 /* 后面的行是 position: relative，会盖在浮动的图上、点不到 */
 .ggi-lp.ggi-wrap-left > .ggi-figure, .ggi-lp.ggi-wrap-right > .ggi-figure { z-index: 1; }
+/* 让占位块从普通文档流的位置开始，留空高度由实时预览计算。 */
+.markdown-source-view.mod-cm6 .cm-content .ggi-wrap-spacer { clear: none; contain: none; overflow: visible; pointer-events: none; }
 /* 图片后面的列表行：Obsidian 算错的悬挂缩进（把旁边浮动的图也算进去了）按列表记号的宽度改，见 live-preview.ts measureLists */
 .markdown-source-view.mod-cm6 .cm-line.ggi-wrap-li { display: flow-root; }
 .markdown-source-view.mod-cm6 .cm-line.ggi-li-fix { text-indent: calc(var(--ggi-li) * -1) !important; padding-inline-start: var(--ggi-li) !important; }
@@ -346,6 +348,7 @@
 .ggi-lib-bar select { max-width: 180px; }
 .ggi-lib-count { margin-left: auto; color: var(--text-muted); font-size: var(--font-ui-small); white-space: nowrap; }
 .ggi-lib-banner { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 8px 12px; background: var(--background-secondary); border-bottom: 1px solid var(--background-modifier-border); font-size: var(--font-ui-small); }
+.ggi-lib-banner .ggi-lib-show-ignored { color: var(--text-accent); white-space: normal; height: auto; min-height: var(--input-height); }
 .ggi-lib-banner-hint { flex: 1; color: var(--text-muted); font-size: var(--font-ui-smaller); }
 .ggi-lib-body { flex: 1; min-height: 0; display: flex; }
 .ggi-lib-body > .ggi-grid { padding-top: 0; }
@@ -369,6 +372,7 @@
 .ggi-lib-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
 .ggi-lib-strip img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; }
 /* 窄（手机、侧栏里）：详情改到下面 */
+.ggi-lib.is-phone .ggi-lib-banner { gap: 4px 8px; padding: 6px 8px; }
 .ggi-lib.is-phone .ggi-lib-body { flex-direction: column; }
 .ggi-lib.is-phone .ggi-lib-detail { width: auto; max-height: 45%; border-left: none; border-top: 1px solid var(--background-modifier-border); }
 /* 手机：Obsidian 的标题栏、底部导航栏浮在页面上，让出位置；没选图时详情只剩一行提示 */
@@ -384,6 +388,7 @@
 .ggi-lib.is-phone .ggi-lib-filters::-webkit-scrollbar { display: none; }
 .ggi-lib.is-phone .ggi-lib-filters select { flex: none; max-width: 150px; }
 @container (max-width: 560px) {
+  .ggi-lib-banner-hint { flex-basis: 100%; }
   .ggi-lib-body { flex-direction: column; }
   .ggi-lib-detail { width: auto; max-height: 45%; border-left: none; border-top: 1px solid var(--background-modifier-border); }
   .ggi-lib-detail.is-empty { display: none; }

@@ -128,9 +128,11 @@
   "formatBarInNotes": false,
   "colorsInNotes": true,
   "markersInNotes": "dot",
+  "noteFoldButtonsRight": false,
   "widthHandleOnHover": false,
   "crossGuides": true,
   "crossHover": true,
+  "summaryRangeStyle": "brace",
   "touchToggles": "always",
   "newNodeName": false,
   "numberByTyping": true,
@@ -147,5 +149,5 @@
   "customThemes": [],
   "listIcon": "lucide:mindmap-tree",
   "xmindTakenNoticed": true,
-  "lastSeenVersion": "1.50.1"
+  "lastSeenVersion": "1.54.0"
 }
