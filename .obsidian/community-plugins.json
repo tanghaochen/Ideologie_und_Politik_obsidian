@@ -77,5 +77,6 @@
   "pdf-plus",
   "pdfplus-exporter",
   "pdf-rect-editor",
-  "table-exporter"
+  "table-exporter",
+  "obsidian-local-rest-api"
 ]
