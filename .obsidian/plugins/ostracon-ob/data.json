@@ -9734,6 +9734,18 @@
   ],
   "logs": [
     {
+      "id": "log-my33tmtl-c2d44235971c",
+      "level": "info",
+      "message": "plugin loaded",
+      "at": "2026-12-25T14:47:09.513Z"
+    },
+    {
+      "id": "log-my33tmt9-35942f131a9e",
+      "level": "info",
+      "message": "ws listening on ws://[::1]:27123",
+      "at": "2026-12-25T14:47:09.501Z"
+    },
+    {
       "id": "log-my2je9or-534a8280fca8",
       "level": "info",
       "message": "plugin loaded",
@@ -10320,18 +10332,6 @@
       "level": "info",
       "message": "ws listening on ws://[::1]:27123",
       "at": "2026-11-28T08:51:45.759Z"
-    },
-    {
-      "id": "log-mwxf9svs-068f8ef0b5d4",
-      "level": "info",
-      "message": "plugin loaded",
-      "at": "2026-11-26T10:41:20.248Z"
-    },
-    {
-      "id": "log-mwxf9sv8-f3f6b1ffa8d4",
-      "level": "info",
-      "message": "ws listening on ws://[::1]:27123",
-      "at": "2026-11-26T10:41:20.228Z"
     }
   ]
 }

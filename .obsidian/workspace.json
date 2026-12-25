@@ -35,26 +35,9 @@
               "icon": "lucide-file",
               "title": "关系从句"
             }
-          },
-          {
-            "id": "d2a8f6382b6753f1",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "语言学习/德语/公共知识语法/10句型/第一分词作定语.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": null,
-                "propertiesDisplay": null,
-                "inlineTitle": null
-              },
-              "icon": "lucide-file",
-              "title": "第一分词作定语"
-            }
           }
         ],
-        "currentTab": 2
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -106,16 +89,6 @@
               "icon": "lucide-search",
               "title": "搜索"
             }
-          },
-          {
-            "id": "232e94f80ffd93ce",
-            "type": "leaf",
-            "state": {
-              "type": "recent-files",
-              "state": {},
-              "icon": "clock",
-              "title": "Recent files"
-            }
           }
         ]
       }
@@ -132,30 +105,6 @@
         "type": "tabs",
         "dimension": 78.26617826617827,
         "children": [
-          {
-            "id": "bb4a5eca95208790",
-            "type": "leaf",
-            "state": {
-              "type": "claudian-view",
-              "state": {
-                "tabWorkspace": {
-                  "version": 1,
-                  "openTabs": [
-                    {
-                      "tabId": "tab-1796562107618-ehixq8u",
-                      "conversationId": "conv-1797946003040-iebts2i8i"
-                    }
-                  ],
-                  "activeTabId": "tab-1796562107618-ehixq8u",
-                  "expandedTitleTabIds": [
-                    "tab-1796562107618-ehixq8u"
-                  ]
-                }
-              },
-              "icon": "bot",
-              "title": "Claudian"
-            }
-          },
           {
             "id": "36c96029ae4dd065",
             "type": "leaf",
@@ -246,7 +195,7 @@
             }
           }
         ],
-        "currentTab": 7
+        "currentTab": 6
       },
       {
         "id": "28e75bfc7e894da7",
@@ -316,7 +265,6 @@
       "media-extended:打开媒体快速切换器": true,
       "mermaid-tools:Open Mermaid Toolbar": true,
       "canvas:新建白板": true,
-      "omnisearch:Omnisearch": true,
       "workspaces:管理工作区布局": false,
       "templater-obsidian:Templater": false,
       "audio-recorder:开始/结束录音": true,
@@ -328,7 +276,6 @@
       "command-palette:打开命令面板": true,
       "daily-notes:打开/创建今天的日记": false,
       "obsidian-excalidraw-plugin:新建绘图文件": false,
-      "realclaudian:Open Claudian": false,
       "tech-tree-companion:科技树模板中心": false,
       "pdf-plus:PDF++: Toggle auto-copy": false,
       "pdf-plus:PDF++: Toggle auto-focus": false,
@@ -336,10 +283,11 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "d2a8f6382b6753f1",
+  "active": "4e1991ac23bd34a7",
   "lastOpenFiles": [
-    "file:E:/AI workpace/德语词典库/README.md",
+    "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/05_专项训练记录/2026-12-21_阳性第四格einen.md",
     "语言学习/德语/公共知识语法/10句型/第一分词作定语.md",
+    "file:E:/AI workpace/德语词典库/README.md",
     "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/关系从句.md",
     "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/MP 关系从句.md",
     "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/als和疑问代词作关系代词.md",
@@ -366,7 +314,6 @@
     "assets/形容词-20261224-02.png",
     "assets/形容词-20261224-01.png",
     "未命名 3.md",
-    "电脑、软件、系统/ps-tang.md",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/MARKET_001_atm_night.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/MARKET_001_stall_night.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/BAKERY_001_annotated.png",
