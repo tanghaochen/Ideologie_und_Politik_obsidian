@@ -8,94 +8,24 @@
         "type": "tabs",
         "children": [
           {
-            "id": "787b29819a63e56e",
-            "type": "leaf",
-            "state": {
-              "type": "excalidraw",
-              "state": {
-                "file": "语言学习/德语/公共知识语法/格; 限定词.md"
-              },
-              "icon": "excalidraw-icon",
-              "title": "格; 限定词"
-            }
-          },
-          {
-            "id": "7e27c6a6e015cda3",
-            "type": "leaf",
-            "state": {
-              "type": "excalidraw",
-              "state": {
-                "file": "语言学习/德语/公共知识语法/动词.md"
-              },
-              "icon": "excalidraw-icon",
-              "title": "动词"
-            }
-          },
-          {
-            "id": "189c190dd5e96789",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "语言学习/德语/公共知识语法/0格/不知道词性的备用方案.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": null,
-                "propertiesDisplay": null,
-                "inlineTitle": null
-              },
-              "icon": "lucide-file",
-              "title": "不知道词性的备用方案"
-            }
-          },
-          {
-            "id": "0ad734c7610a1b37",
-            "type": "leaf",
-            "state": {
-              "type": "excalidraw",
-              "state": {
-                "file": "语言学习/德语/公共知识语法/0格/判断格.md"
-              },
-              "icon": "excalidraw-icon",
-              "title": "判断格"
-            }
-          },
-          {
-            "id": "c8740431d9cda982",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "语言学习/德语/公共知识语法/格 与 介词 动词的固定搭配.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": null,
-                "propertiesDisplay": null,
-                "inlineTitle": null
-              },
-              "icon": "lucide-file",
-              "title": "格 与 介词 动词的固定搭配"
-            }
-          },
-          {
             "id": "65f28651c4ee51a3",
             "type": "leaf",
             "state": {
               "type": "mindmap",
               "state": {
-                "file": "语言学习/德语/公共知识语法/0格/GMAP.md"
+                "file": "语言学习/德语/公共知识语法/0格/GMAP 格变化规律总结导图.md"
               },
               "icon": "mindmap-tree",
-              "title": "GMAP"
+              "title": "GMAP 格变化规律总结导图"
             }
           },
           {
-            "id": "63bce0da4892f8e0",
+            "id": "4e1991ac23bd34a7",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "语言学习/德语/公共知识语法/0格/四个格.md",
+                "file": "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/关系从句.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -103,28 +33,46 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "四个格"
+              "title": "关系从句"
             }
           },
           {
-            "id": "75c92a40be12044b",
+            "id": "f80a5efaad47e6ac",
             "type": "leaf",
             "state": {
-              "type": "markdown",
+              "type": "mindmap",
               "state": {
-                "file": "语言学习/德语/公共知识语法/0格/这些介词后面不需要带冠词 也就是零冠词的介词.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": null,
-                "propertiesDisplay": null,
-                "inlineTitle": null
+                "file": "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/MP 关系从句.md"
               },
-              "icon": "lucide-file",
-              "title": "这些介词后面不需要带冠词 也就是零冠词的介词"
+              "icon": "mindmap-tree",
+              "title": "MP 关系从句"
             }
           }
         ],
-        "currentTab": 5
+        "currentTab": 2
+      },
+      {
+        "id": "b673dab97ad8757a",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "480b76a5660b0463",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/als和疑问代词作关系代词.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
+              },
+              "icon": "lucide-file",
+              "title": "als和疑问代词作关系代词"
+            }
+          }
+        ]
       }
     ],
     "direction": "vertical"
@@ -316,7 +264,7 @@
             }
           }
         ],
-        "currentTab": 8
+        "currentTab": 7
       },
       {
         "id": "28e75bfc7e894da7",
@@ -406,10 +354,13 @@
       "periodic-notes:Open today": false
     }
   },
-  "active": "65f28651c4ee51a3",
+  "active": "480b76a5660b0463",
   "lastOpenFiles": [
+    "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/MP 关系从句.md",
+    "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/als和疑问代词作关系代词.md",
+    "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/关系从句.md",
+    "语言学习/德语/公共知识语法/0格/GMAP 格变化规律总结导图.md",
     "语言学习/德语/公共知识语法/格 与 介词 动词的固定搭配.md",
-    "语言学习/德语/公共知识语法/0格/GMAP.md",
     "语言学习/德语/公共知识语法/0格/四个格.md",
     "语言学习/德语/公共知识语法/0格/判断格.md",
     "语言学习/德语/公共知识语法/0格/不知道词性的备用方案.md",
@@ -434,9 +385,6 @@
     "电脑、软件、系统/ps-tang.md",
     "语言学习/德语/公共知识语法/4副词/❌/❌1.md",
     "语言学习/德语/单词/生词/26-9.md",
-    "file:E:/AI workpace/voice-relay/README.md",
-    "语言学习/德语/AI学习记录/2026-12-22 训练摘要.md",
-    "语言学习/德语/柏林广场视频笔记/A1/58 名词做第四格宾语补足语时.md",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/MARKET_001_atm_night.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/_旧版/MARKET_001_stall_night.png",
     "语言学习/德语/AI对话数据/场景数据库/场景图片/成品/BAKERY_001_annotated.png",
