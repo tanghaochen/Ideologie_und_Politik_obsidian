@@ -17022,15 +17022,15 @@
   "电脑、软件、系统/创业项目/网赚项目想法记录.md": {
     "cursor": {
       "from": {
-        "line": 92,
-        "ch": 86
+        "line": 106,
+        "ch": 62
       },
       "to": {
-        "line": 75,
-        "ch": 0
+        "line": 106,
+        "ch": 1
       }
     },
-    "scroll": 63.23484640410452
+    "scroll": 28.056456053641252
   },
   "思想思维心理哲学/爱情/摄影/第六章处理.md": {
     "cursor": {
@@ -21568,6 +21568,19 @@
       "to": {
         "line": 7,
         "ch": 45
+      }
+    }
+  },
+  "_AI-Diagrams/Schülerinnen gegen Sexualisierung der Schuluniform.md": {
+    "scroll": 17.109186998821507,
+    "cursor": {
+      "from": {
+        "line": 43,
+        "ch": 0
+      },
+      "to": {
+        "line": 43,
+        "ch": 0
       }
     }
   }
