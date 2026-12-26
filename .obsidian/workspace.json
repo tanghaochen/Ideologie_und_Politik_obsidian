@@ -52,9 +52,21 @@
               "icon": "lucide-file",
               "title": "网赚项目想法记录"
             }
+          },
+          {
+            "id": "4a03aef45c05f55c",
+            "type": "leaf",
+            "state": {
+              "type": "excalidraw",
+              "state": {
+                "file": "语言学习/德语/公共知识语法/格; 限定词.md"
+              },
+              "icon": "excalidraw-icon",
+              "title": "格; 限定词"
+            }
           }
         ],
-        "currentTab": 2
+        "currentTab": 3
       }
     ],
     "direction": "vertical"
@@ -293,8 +305,9 @@
       "pdf-plus:PDF++: Toggle auto-paste": false
     }
   },
-  "active": "db734d241edb5e53",
+  "active": "4a03aef45c05f55c",
   "lastOpenFiles": [
+    "电脑、软件、系统/创业项目/网赚项目想法记录.md",
     "语言学习/德语/公共知识语法/10句型/从句合集/关系从句/关系从句.md",
     "语言学习/德语/AI学习记录/专项训练档案/08_Anki候选与交接/ANKI_CANDIDATES_2026-12-21_coach001.jsonl",
     "语言学习/德语/AI学习记录/专项训练档案/08_Anki候选与交接",
@@ -318,7 +331,6 @@
     "语言学习/德语/公共知识语法/时态/时态介绍总结.md",
     "语言学习/德语/公共知识语法/时态.md",
     "语言学习/德语/公共知识语法/形容词.md",
-    "电脑、软件、系统/创业项目/网赚项目想法记录.md",
     "_AI-Diagrams/简单逻辑学-论证流水线.excalidraw",
     "_AI-Diagrams/未命名.md",
     "_AI-Diagrams/Schülerinnen gegen Sexualisierung der Schuluniform.md",
