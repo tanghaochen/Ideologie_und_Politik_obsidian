@@ -264,12 +264,9 @@
   },
   "left-ribbon": {
     "hiddenItems": {
-      "pdf-rect-editor:调整 PDF 选区": false,
-      "pdfplus-exporter:Export PDF++ annotations": false,
       "excalidraw-canvas-optimizer:切换 Excalidraw 小地图": false,
       "gogoga-image:图片库": false,
       "notebook-navigator:Notebook Navigator": false,
-      "url-webview-opener:Create .url file": false,
       "templates:插入模板": false,
       "video-player-ai:Open video player": false,
       "video-player-ai:Playlists": false,
@@ -277,16 +274,13 @@
       "hi-note:HiCard": false,
       "hi-note:HiNote": false,
       "gogoga-mindmap:新建思维导图": false,
-      "ostracon-ob:获取MN数据": false,
       "media-extended:打开媒体库": true,
       "media-extended:打开媒体快速切换器": true,
-      "mermaid-tools:Open Mermaid Toolbar": true,
       "canvas:新建白板": true,
       "workspaces:管理工作区布局": false,
       "templater-obsidian:Templater": false,
       "audio-recorder:开始/结束录音": true,
       "obsidian-git:Open Git source control": true,
-      "pexels-banner:🚩 Pixel Banner Menu": true,
       "vscode-editor:新建代码文件": true,
       "darlal-switcher-plus:Open in Headings Mode": true,
       "darlal-switcher-plus:Open Symbols for the active editor": true,
@@ -296,8 +290,7 @@
       "tech-tree-companion:科技树模板中心": false,
       "pdf-plus:PDF++: Toggle auto-copy": false,
       "pdf-plus:PDF++: Toggle auto-focus": false,
-      "pdf-plus:PDF++: Toggle auto-paste": false,
-      "periodic-notes:Open today": false
+      "pdf-plus:PDF++: Toggle auto-paste": false
     }
   },
   "active": "db734d241edb5e53",
