@@ -1,7 +1,7 @@
 {
   "id": "learning-bridge",
   "name": "Learning Bridge",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "minAppVersion": "1.5.0",
   "description": "Read-only local bridge for rendering Obsidian notes inside Learning Assistant.",
   "author": "Learning Assistant",

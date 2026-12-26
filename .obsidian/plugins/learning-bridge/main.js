@@ -5,7 +5,7 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 const API_VERSION = 1;
 const MAX_PATH = 1024;
 const IMAGE_TYPES = new Map([[".png", "image/png"], [".jpg", "image/jpeg"], [".jpeg", "image/jpeg"], [".gif", "image/gif"], [".webp", "image/webp"]]);
@@ -41,15 +41,28 @@ class LearningBridge extends Plugin {
     const url = new URL(request.url, `http://127.0.0.1:${this.port}`);
     if (url.pathname === "/v1/status") return this.reply(response, 200, { apiVersion: API_VERSION, pluginVersion: VERSION, vaultId: this.vaultId, vaultName: this.app.vault.getName(), capabilities: ["status", "list", "render"], readOnly: true });
     if (url.pathname === "/v1/notes") return this.reply(response, 200, { vaultId: this.vaultId, notes: this.app.vault.getMarkdownFiles().map((file) => ({ path: file.path, title: file.basename, mtime: file.stat.mtime, size: file.stat.size })).sort((a, b) => a.path.localeCompare(b.path)) });
-    if (url.pathname === "/v1/render") return this.render(url.searchParams.get("path") || "", response);
+    if (url.pathname === "/v1/render") return this.render(url.searchParams.get("path") || "", response, url.searchParams.get('block'));
     return this.reply(response, 404, { error: "not_found" });
   }
 
-  async render(notePath, response) {
+  async render(notePath, response, block) {
     if (!notePath || notePath.length > MAX_PATH || notePath.includes("\0") || notePath.includes("\\") || notePath.startsWith("/") || notePath.split("/").includes("..")) return this.reply(response, 400, { error: "invalid_note_path" });
     const file = this.app.vault.getAbstractFileByPath(notePath);
     if (!file || file.extension !== "md") return this.reply(response, 404, { error: "note_not_found" });
-    const markdown = await this.app.vault.cachedRead(file);
+    let markdown = await this.app.vault.cachedRead(file);
+    if (block != null) {
+      if (!/^[a-zA-Z0-9-]{1,1024}$/.test(block)) return this.reply(response, 400, { error: 'invalid_block_id' });
+      const cache = this.app.metadataCache.getFileCache(file);
+      const position = cache?.blocks?.[block]?.position;
+      const start = position?.start?.offset;
+      const end = position?.end?.offset;
+      if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || start >= end || end > markdown.length)
+        return this.reply(response, 422, { error: 'block_not_found' });
+      // Only render the indexed block, never the surrounding document or its assets.
+      const fragment = markdown.slice(start, end);
+      const marker = `^${block}`;
+      markdown = fragment.trimEnd().endsWith(marker) ? fragment.trimEnd().slice(0, -marker.length).trimEnd() : fragment;
+    }
     const component = new Component();
     component.load();
     const host = document.createElement("div");
@@ -82,7 +95,7 @@ class LearningBridge extends Plugin {
         const src = image.getAttribute("src") || "";
         if (!/^asset-\d+$/.test(src)) image.remove();
       }
-      return this.reply(response, 200, { vaultId: this.vaultId, pluginVersion: VERSION, path: file.path, title: file.basename, mtime: file.stat.mtime, html: host.innerHTML, assets, limits: { noteChars: markdown.length, htmlChars: host.innerHTML.length } });
+      return this.reply(response, 200, { vaultId: this.vaultId, pluginVersion: VERSION, path: file.path, title: file.basename, mtime: file.stat.mtime, block, html: host.innerHTML, assets, limits: { noteChars: markdown.length, htmlChars: host.innerHTML.length } });
     } finally {
       component.unload();
       host.replaceChildren();
