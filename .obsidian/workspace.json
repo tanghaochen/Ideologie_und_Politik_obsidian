@@ -81,9 +81,26 @@
               "icon": "excalidraw-icon",
               "title": "介词"
             }
+          },
+          {
+            "id": "d50239ce3b70e253",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "电脑、软件、系统/ps-tang.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
+              },
+              "icon": "lucide-file",
+              "title": "ps-tang"
+            }
           }
         ],
-        "currentTab": 4
+        "currentTab": 5
       }
     ],
     "direction": "vertical"
@@ -323,15 +340,15 @@
       "pdf-plus:PDF++: Toggle auto-paste": false
     }
   },
-  "active": "64ee59d4970fa3d8",
+  "active": "d50239ce3b70e253",
   "lastOpenFiles": [
+    "语言学习/德语/公共知识语法/介词.md",
     "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/05_专项训练记录/2026-12-26_混合测试.md",
     "语言学习/德语/AI学习记录/专项训练档案/08_Anki候选与交接/ANKI_CANDIDATES_2026-12-26_coach003.jsonl",
     "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/05_专项训练记录/2026-12-26_动词固定介词.md",
     "语言学习/德语/AI学习记录/专项训练档案/08_Anki候选与交接/ANKI_CANDIDATES_2026-12-26_coach002.jsonl",
     "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/05_专项训练记录/2026-12-26_时间介词短语.md",
     "assets/介词-20261227-01.webp",
-    "语言学习/德语/公共知识语法/介词.md",
     "语言学习/德语/公共知识语法/从句.md",
     "语言学习/德语/公共知识语法/时态/动词现在时.md",
     "电脑、软件、系统/创业项目/学习项目/未命名思维导图.md",
