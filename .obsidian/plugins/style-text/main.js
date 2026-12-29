@@ -29,186 +29,1119 @@ __export(main_exports, {
 module.exports = __toCommonJS(main_exports);
 var import_obsidian2 = require("obsidian");
 
-// src/settings.ts
-var import_obsidian = require("obsidian");
+// src/types.ts
+var CUSTOM_CALLOUT_TYPE = "__custom__";
+var STANDARD_CALLOUT_TYPES = [
+  { value: "note", label: "Note" },
+  { value: "abstract", label: "Abstract" },
+  { value: "summary", label: "Summary" },
+  { value: "tldr", label: "TL;DR" },
+  { value: "info", label: "Info" },
+  { value: "todo", label: "Todo" },
+  { value: "tip", label: "Tip" },
+  { value: "hint", label: "Hint" },
+  { value: "important", label: "Important" },
+  { value: "success", label: "Success" },
+  { value: "check", label: "Check" },
+  { value: "done", label: "Done" },
+  { value: "question", label: "Question" },
+  { value: "help", label: "Help" },
+  { value: "faq", label: "FAQ" },
+  { value: "warning", label: "Warning" },
+  { value: "caution", label: "Caution" },
+  { value: "attention", label: "Attention" },
+  { value: "failure", label: "Failure" },
+  { value: "missing", label: "Missing" },
+  { value: "danger", label: "Danger" },
+  { value: "error", label: "Error" },
+  { value: "bug", label: "Bug" },
+  { value: "example", label: "Example" },
+  { value: "quote", label: "Quote" },
+  { value: "cite", label: "Cite" }
+];
+var STANDARD_CALLOUT_TYPE_SET = new Set(
+  STANDARD_CALLOUT_TYPES.map((t) => t.value)
+);
 var DEFAULT_SETTINGS = {
   styles: [
-    { name: "Super Big", css: "font-size: 28px;", contextMenu: true },
-    { name: "Super Big Yellow Highlight", css: "font-size: 28px; background-color: #fff88f; color: black", contextMenu: false },
-    { name: "Big", css: "font-size: 24px", contextMenu: false },
-    { name: "Big Green Highlight", css: "font-size: 24px; background-color: #1EFF00; color: black", contextMenu: true },
-    { name: "Large", css: "font-size: 20px", contextMenu: false },
-    { name: "Large Yellow", css: "font-size: 20px; color: yellow", contextMenu: false },
-    { name: "Large Orange", css: "font-size: 20px; color: orange", contextMenu: true },
-    { name: "Large Red", css: "font-size: 20px; color: red", contextMenu: false },
-    { name: "Green Highlight", css: "background-color: #1EFF00; color: black", contextMenu: true },
-    { name: "Yellow Highlight", css: "background-color: #fff88f; color: black", contextMenu: true }
+    { id: "style1", name: "Super Big", css: "font-size: 28px;", contextMenu: true },
+    { id: "style2", name: "Super Big Yellow Highlight", css: "font-size: 28px; background-color: #fff88f; color: black", contextMenu: false },
+    { id: "style3", name: "Big", css: "font-size: 24px", contextMenu: false },
+    { id: "style4", name: "Big Green Highlight", css: "font-size: 24px; background-color: #1EFF00; color: black", contextMenu: true },
+    { id: "style5", name: "Large", css: "font-size: 20px", contextMenu: false },
+    { id: "style6", name: "Large Yellow", css: "font-size: 20px; color: yellow", contextMenu: false },
+    { id: "style7", name: "Large Orange", css: "font-size: 20px; color: orange", contextMenu: true },
+    { id: "style8", name: "Large Red", css: "font-size: 20px; color: red", contextMenu: false },
+    { id: "style9", name: "Green Highlight", css: "background-color: #1EFF00; color: black", contextMenu: true },
+    { id: "style10", name: "Yellow Highlight", css: "background-color: #fff88f; color: black", contextMenu: true }
+  ],
+  callouts: [
+    {
+      id: "callout1",
+      name: "Callout Info",
+      calloutType: "info",
+      fold: "collapsed",
+      title: "",
+      firstLineAsTitle: true,
+      customSyntax: "",
+      contextMenu: true
+    },
+    {
+      id: "callout2",
+      name: "Callout Warning",
+      calloutType: "warning",
+      fold: "collapsed",
+      title: "",
+      firstLineAsTitle: true,
+      customSyntax: "",
+      contextMenu: true
+    },
+    {
+      id: "callout3",
+      name: "Callout Tip",
+      calloutType: "tip",
+      fold: "collapsed",
+      title: "",
+      firstLineAsTitle: true,
+      customSyntax: "",
+      contextMenu: true
+    }
   ]
 };
+
+// src/formatting.ts
+function cloneDefaultSettings() {
+  return {
+    styles: DEFAULT_SETTINGS.styles.map((s) => ({ ...s })),
+    callouts: DEFAULT_SETTINGS.callouts.map((c) => ({ ...c }))
+  };
+}
+function generateUniqueId(prefix, existingIds) {
+  const used = new Set(existingIds);
+  let counter = 1;
+  while (used.has(`${prefix}${counter}`)) {
+    counter++;
+  }
+  return `${prefix}${counter}`;
+}
+function getCalloutFoldSuffix(fold) {
+  if (fold === "collapsed") return "-";
+  if (fold === "expanded") return "+";
+  return "";
+}
+function getCalloutLabelForType(calloutType) {
+  if (calloutType === CUSTOM_CALLOUT_TYPE) return "Custom";
+  const found = STANDARD_CALLOUT_TYPES.find((t) => t.value === calloutType);
+  return found ? found.label : calloutType;
+}
+function buildCalloutMarker(callout) {
+  if (callout.calloutType === CUSTOM_CALLOUT_TYPE && callout.customSyntax.trim()) {
+    const trimmed = callout.customSyntax.trim();
+    return trimmed.startsWith(">") ? trimmed : `> ${trimmed}`;
+  }
+  const type = callout.calloutType === CUSTOM_CALLOUT_TYPE ? "custom" : callout.calloutType.trim() || "info";
+  const foldSuffix = getCalloutFoldSuffix(callout.fold);
+  return `> [!${type}]${foldSuffix}`;
+}
+function buildCalloutHeader(callout) {
+  const marker = buildCalloutMarker(callout);
+  if (callout.calloutType === CUSTOM_CALLOUT_TYPE && callout.customSyntax.trim()) {
+    return marker;
+  }
+  const titlePart = !callout.firstLineAsTitle && callout.title.trim() ? ` ${callout.title.trim()}` : "";
+  return `${marker}${titlePart}`;
+}
+var CALLOUT_HEADER_REGEX = /^\s*>\s*\[!([^\]]+)\]([+-])?(?:[ \t]+(.*))?$/;
+function parseCalloutHeader(raw) {
+  var _a;
+  const match = raw.match(CALLOUT_HEADER_REGEX);
+  if (!match) {
+    return {
+      calloutType: CUSTOM_CALLOUT_TYPE,
+      fold: "none",
+      title: "",
+      isStandard: false,
+      customSyntax: raw.trim()
+    };
+  }
+  const rawType = match[1].trim();
+  const normalizedType = rawType.toLowerCase();
+  const fold = match[2] === "-" ? "collapsed" : match[2] === "+" ? "expanded" : "none";
+  const title = ((_a = match[3]) != null ? _a : "").trim();
+  const isStandard = STANDARD_CALLOUT_TYPE_SET.has(normalizedType);
+  return {
+    calloutType: isStandard ? normalizedType : CUSTOM_CALLOUT_TYPE,
+    fold,
+    title,
+    isStandard,
+    customSyntax: isStandard ? "" : raw.trim()
+  };
+}
+function applyCssStyleToText(selection, style) {
+  const isHighlight = style.css.toLowerCase().includes("background-color");
+  const tag = isHighlight ? "mark" : "span";
+  const cleanSelection = removeStyleFromText(selection);
+  return `<${tag} style="${style.css}">${cleanSelection}</${tag}>`;
+}
+function findWrappingStyleTagOffsets(beforeText, afterText) {
+  let beforeRemaining = beforeText;
+  let afterRemaining = afterText;
+  let totalBefore = 0;
+  let totalAfter = 0;
+  while (true) {
+    const openMatch = beforeRemaining.match(/<(span|mark)(?:\s+[^>]*)?>$/i);
+    if (!openMatch) break;
+    const tagName = openMatch[1].toLowerCase();
+    const closeRegex = new RegExp(`^<\\/${tagName}\\s*>`, "i");
+    const closeMatch = afterRemaining.match(closeRegex);
+    if (!closeMatch) break;
+    totalBefore += openMatch[0].length;
+    totalAfter += closeMatch[0].length;
+    beforeRemaining = beforeRemaining.slice(0, beforeRemaining.length - openMatch[0].length);
+    afterRemaining = afterRemaining.slice(closeMatch[0].length);
+  }
+  if (totalBefore === 0 && totalAfter === 0) {
+    return null;
+  }
+  return { beforeChars: totalBefore, afterChars: totalAfter };
+}
+function isCalloutHeaderLine(line) {
+  return CALLOUT_HEADER_REGEX.test(line);
+}
+function applyCalloutToText(selection, callout) {
+  var _a;
+  const normalized = selection.replace(/\r\n/g, "\n");
+  const lines = normalized.split("\n");
+  const existingHeaderMatch = normalized ? lines[0].match(CALLOUT_HEADER_REGEX) : null;
+  if (existingHeaderMatch) {
+    const existingTitle = ((_a = existingHeaderMatch[3]) != null ? _a : "").trim();
+    const marker = buildCalloutMarker(callout);
+    const finalTitle = existingTitle || (!callout.firstLineAsTitle ? callout.title.trim() : "");
+    const newHeaderLine = finalTitle ? `${marker} ${finalTitle}` : marker;
+    const bodyLines2 = lines.slice(1);
+    return bodyLines2.length > 0 ? `${newHeaderLine}
+${bodyLines2.join("\n")}` : newHeaderLine;
+  }
+  const header = buildCalloutHeader(callout);
+  if (callout.firstLineAsTitle) {
+    if (!normalized) {
+      const fallbackTitle = callout.title.trim();
+      return fallbackTitle ? `${header} ${fallbackTitle}
+> ` : `${header} `;
+    }
+    const firstLine = lines[0];
+    const bodyLines2 = lines.slice(1);
+    if (bodyLines2.length === 0) {
+      return `${header} ${firstLine}`;
+    }
+    return `${header} ${firstLine}
+${bodyLines2.map((line) => `> ${line}`).join("\n")}`;
+  }
+  if (!normalized) {
+    return `${header}
+> `;
+  }
+  const bodyLines = lines.map((line) => `> ${line}`).join("\n");
+  return `${header}
+${bodyLines}`;
+}
+function removeStyleFromText(selection) {
+  if (!selection) return "";
+  let result = selection;
+  let previous = "";
+  const styleTagRegex = /<\/?(?:span|mark)(?:\s+[^>]*)?>/gi;
+  while (result !== previous) {
+    previous = result;
+    result = result.replace(styleTagRegex, "");
+  }
+  return result;
+}
+function removeCalloutFromText(selection) {
+  var _a;
+  if (!selection) return "";
+  const normalized = selection.replace(/\r\n/g, "\n");
+  const lines = normalized.split("\n");
+  const output = [];
+  let startIndex = 0;
+  const firstHeaderMatch = lines[0].match(CALLOUT_HEADER_REGEX);
+  if (firstHeaderMatch) {
+    const inlineTitle = ((_a = firstHeaderMatch[3]) != null ? _a : "").trim();
+    if (inlineTitle) {
+      output.push(inlineTitle);
+    }
+    startIndex = 1;
+  }
+  for (let i = startIndex; i < lines.length; i++) {
+    output.push(lines[i].replace(/^\s*>[ \t]?/, ""));
+  }
+  return output.join("\n");
+}
+function isLegacyCalloutCss(css) {
+  return css.trim().startsWith(">");
+}
+function migrateSettings(rawData) {
+  if (!rawData || typeof rawData !== "object") {
+    return { settings: cloneDefaultSettings(), migrated: false };
+  }
+  const data = rawData;
+  let migrated = false;
+  const styles = [];
+  const migratedLegacyCallouts = [];
+  const usedStyleIds = /* @__PURE__ */ new Set();
+  const usedCalloutIds = /* @__PURE__ */ new Set();
+  const rawStyles = Array.isArray(data.styles) ? data.styles : cloneDefaultSettings().styles;
+  rawStyles.forEach((raw, idx) => {
+    const name = typeof raw.name === "string" ? raw.name : `Style ${idx + 1}`;
+    const css = typeof raw.css === "string" ? raw.css : "";
+    const contextMenu = Boolean(raw.contextMenu);
+    if (isLegacyCalloutCss(css)) {
+      migrated = true;
+      const parsed = parseCalloutHeader(css);
+      const id2 = generateUniqueId("callout", usedCalloutIds);
+      usedCalloutIds.add(id2);
+      migratedLegacyCallouts.push({
+        id: id2,
+        name,
+        calloutType: parsed.calloutType,
+        fold: parsed.fold,
+        title: parsed.title,
+        firstLineAsTitle: true,
+        customSyntax: parsed.customSyntax,
+        contextMenu
+      });
+      return;
+    }
+    let id = typeof raw.id === "string" && raw.id.trim() ? raw.id.trim() : `style${idx + 1}`;
+    if (usedStyleIds.has(id)) {
+      id = generateUniqueId("style", usedStyleIds);
+      migrated = true;
+    } else if (!raw.id) {
+      migrated = true;
+    }
+    usedStyleIds.add(id);
+    styles.push({
+      id,
+      name,
+      css,
+      contextMenu
+    });
+  });
+  let callouts = [];
+  if (Array.isArray(data.callouts)) {
+    data.callouts.forEach((raw, idx) => {
+      let id = typeof raw.id === "string" && raw.id.trim() ? raw.id.trim() : generateUniqueId("callout", usedCalloutIds);
+      if (usedCalloutIds.has(id)) {
+        id = generateUniqueId("callout", usedCalloutIds);
+        migrated = true;
+      } else if (!raw.id) {
+        migrated = true;
+      }
+      usedCalloutIds.add(id);
+      const rawType = typeof raw.calloutType === "string" && raw.calloutType.trim() ? raw.calloutType.trim() : "info";
+      const fold = raw.fold === "none" || raw.fold === "expanded" || raw.fold === "collapsed" ? raw.fold : "collapsed";
+      callouts.push({
+        id,
+        name: typeof raw.name === "string" ? raw.name : `Callout ${idx + 1}`,
+        calloutType: rawType,
+        fold,
+        title: typeof raw.title === "string" ? raw.title : "",
+        firstLineAsTitle: typeof raw.firstLineAsTitle === "boolean" ? raw.firstLineAsTitle : true,
+        customSyntax: typeof raw.customSyntax === "string" ? raw.customSyntax : "",
+        contextMenu: typeof raw.contextMenu === "boolean" ? raw.contextMenu : true
+      });
+    });
+    if (migratedLegacyCallouts.length > 0) {
+      callouts = [...callouts, ...migratedLegacyCallouts];
+    }
+  } else {
+    migrated = true;
+    const existingTypes = new Set(migratedLegacyCallouts.map((c) => c.calloutType));
+    callouts = [...migratedLegacyCallouts];
+    for (const def of DEFAULT_SETTINGS.callouts) {
+      if (existingTypes.has(def.calloutType)) continue;
+      const id = generateUniqueId("callout", usedCalloutIds);
+      usedCalloutIds.add(id);
+      callouts.push({ ...def, id });
+    }
+  }
+  return {
+    settings: { styles, callouts },
+    migrated
+  };
+}
+
+// src/settings.ts
+var import_obsidian = require("obsidian");
+function getCalloutAccentColor(calloutType, rawSyntax = "") {
+  let type = (calloutType || "").toLowerCase().trim();
+  if (type === CUSTOM_CALLOUT_TYPE && rawSyntax) {
+    const match = rawSyntax.match(/\[!([^\]|]+)/i);
+    if (match) {
+      type = match[1].toLowerCase().trim();
+    }
+  }
+  if (["warning", "caution", "attention", "question", "help", "faq"].includes(type)) {
+    return "var(--color-orange, var(--text-warning))";
+  }
+  if (["danger", "error", "failure", "fail", "missing", "bug"].includes(type)) {
+    return "var(--color-red, var(--text-error))";
+  }
+  if (["tip", "hint", "important", "success", "check", "done"].includes(type)) {
+    return "var(--color-green, var(--text-success))";
+  }
+  if (["quote", "cite", "example"].includes(type)) {
+    return "var(--color-purple, var(--interactive-accent))";
+  }
+  return "var(--color-blue, var(--interactive-accent))";
+}
+function sanitizePreviewCss(css) {
+  return css.replace(/font-size\s*:\s*[^;]+;?/gi, "").trim();
+}
 var GeneralSettingsTab = class extends import_obsidian.PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
+    this.activeTab = "all";
+    this.cssCollapsed = false;
+    this.calloutsCollapsed = false;
+    this.dragState = { kind: null, fromIndex: -1 };
+    this.saveTimer = null;
+    this.tabButtons = /* @__PURE__ */ new Map();
+    this.tabCssCountEl = null;
+    this.tabCalloutCountEl = null;
+    this.cssSectionEl = null;
+    this.calloutSectionEl = null;
+    this.guideSectionEl = null;
+    this.cssListEl = null;
+    this.cssCountEl = null;
+    this.calloutListEl = null;
+    this.calloutCountEl = null;
     this.plugin = plugin;
   }
   display() {
     const { containerEl } = this;
-    this.clearHtml();
     containerEl.empty();
-    containerEl.createEl("div").createEl("span", { text: "Created by " }).createEl("a", { text: "Juanjo Arranz", href: "https://github.com/juanjoarranz" });
-    containerEl.createEl("p", { text: "CSS styles to be applied to the selected text." });
-    const settingHeader = containerEl.createDiv({ cls: "setting-header" });
-    settingHeader.createDiv({ text: "Name", cls: "name-header" });
-    settingHeader.createDiv({ text: "Style", cls: "style-header" });
-    let containerButton = settingHeader.createEl("div", { cls: "container_add_button" });
-    let addStyleButton = containerButton.createEl("button", { text: "Add Style" });
-    const settingContainer = containerEl.createDiv();
-    addStyleButton.onclick = (ev) => this.addStyle(settingContainer);
-    this.plugin.settings.styles.forEach((s, i) => this.addStyle(settingContainer, i + 1));
-    this.addInstructions(containerEl);
-    this.donate(containerEl);
+    containerEl.removeClass("style-text-settings");
+    const rootEl = containerEl.createDiv({ cls: "style-text-settings" });
+    this.tabButtons.clear();
+    this.renderHeader(rootEl);
+    this.renderCssSection(rootEl);
+    this.renderCalloutsSection(rootEl);
+    this.renderFooter(rootEl);
+    this.applyTabVisibility();
   }
-  clearHtml() {
-    setTimeout(() => {
-      removeClass("setting-item");
-      removeClass("setting-item-info");
-      removeClass("setting-item-control");
-      deleteContainer(".setting-item-description");
-    }, 0);
-    function removeClass(className) {
-      document.querySelectorAll("." + className).forEach((i) => i.removeClass(className));
-    }
-    function deleteContainer(selector) {
-      document.querySelectorAll(selector).forEach((i) => {
-        var _a;
-        return (_a = i.parentElement) == null ? void 0 : _a.remove();
-      });
+  hide() {
+    if (this.saveTimer !== null) {
+      window.clearTimeout(this.saveTimer);
+      this.saveTimer = null;
+      void this.plugin.saveSettings();
     }
   }
-  addStyle(containerEl, counter) {
-    this.clearHtml();
-    const { styles } = this.plugin.settings;
-    const settingItemContainer = containerEl.createDiv({ cls: "setting-item-container" });
-    const stylesCounter = counter != null ? counter : styles.length + 1;
-    if (!counter) {
-      const newStyle = { name: "Large Yellow", css: "font-size: 20px; color: yellow", contextMenu: false };
-      styles.push(newStyle);
-      this.plugin.addStyleCommand(newStyle, stylesCounter);
-      this.plugin.saveSettings();
+  scheduleSave(afterSave) {
+    if (this.saveTimer !== null) {
+      window.clearTimeout(this.saveTimer);
     }
-    const currentStyle = styles[stylesCounter - 1];
-    let styleNameInput = settingItemContainer.createEl("input", { cls: "style-text-setting-item-name" });
-    styleNameInput.value = currentStyle.name;
-    styleNameInput.onchange = async (event) => {
-      const value = styleNameInput.value;
-      currentStyle.name = value;
-      await this.plugin.saveSettings();
-      this.plugin.addStyleCommand({
-        name: value,
-        css: currentStyle.css,
-        contextMenu: currentStyle.contextMenu
-      }, stylesCounter + 1);
-    };
-    new import_obsidian.Setting(settingItemContainer).setClass("style-text-setting-item-css").addText((text) => {
-      return text.setValue(currentStyle.css).onChange(async (value) => {
-        currentStyle.css = value;
-        await this.plugin.saveSettings();
-        this.plugin.addStyleCommand({
-          name: currentStyle.name,
-          css: value,
-          contextMenu: currentStyle.contextMenu
-        }, stylesCounter + 1);
-      });
-    });
-    new import_obsidian.Setting(settingItemContainer).setClass("style-text-setting-item-contextMenu").addToggle((toggle) => {
-      toggle.setValue(currentStyle.contextMenu).setTooltip((toggle.getValue() ? "disable" : "enable") + " contex menu").onChange(async () => {
-        const value = toggle.getValue();
-        toggle.setTooltip((value ? "disable" : "enable") + " contex menu");
-        currentStyle.contextMenu = value;
-        await this.plugin.saveSettings();
-      });
-    });
-    const upDisabled = stylesCounter - 1 === 0;
-    const upButtonContainer = settingItemContainer.createDiv({ cls: "style-text-button-container" });
-    if (!upDisabled) {
-      const upButton = new import_obsidian.ButtonComponent(upButtonContainer);
-      upButton.setIcon("arrow-up").setClass("style-text-delete-style-button").setTooltip("Move up").onClick(() => this.moveStyle("up", stylesCounter, styles));
-    }
-    const downDisabled = stylesCounter === styles.length;
-    const downButtonContainer = settingItemContainer.createDiv({ cls: "style-text-button-container" });
-    if (!downDisabled) {
-      const downButton = new import_obsidian.ButtonComponent(downButtonContainer);
-      downButton.setIcon("arrow-down").setClass("style-text-delete-style-button").setTooltip("Move down").onClick(() => this.moveStyle("down", stylesCounter, styles));
-    }
-    const deleteButtonContainer = settingItemContainer.createDiv({ cls: "style-text-button-container" });
-    const deleteButton = new import_obsidian.ButtonComponent(deleteButtonContainer);
-    deleteButton.setIcon("trash-2").setClass("style-text-delete-style-button").setTooltip("Remove Style").onClick(async () => {
-      this.plugin.settings.styles.splice(stylesCounter - 1, 1);
-      await this.plugin.saveSettings();
-      this.display();
-    });
-    if (!counter)
-      setTimeout(() => this.display(), 0);
+    this.saveTimer = window.setTimeout(() => {
+      this.saveTimer = null;
+      void this.flushSave(afterSave);
+    }, 250);
   }
-  async moveStyle(direction, stylesCounter, styles) {
-    this.plugin.settings.styles = moveStyle(direction, stylesCounter, styles);
+  async flushSave(afterSave) {
+    if (this.saveTimer !== null) {
+      window.clearTimeout(this.saveTimer);
+      this.saveTimer = null;
+    }
     await this.plugin.saveSettings();
-    this.plugin.settings.styles.forEach((style, index) => {
-      this.plugin.addStyleCommand(style, index + 1);
+    afterSave == null ? void 0 : afterSave();
+  }
+  applyTabVisibility() {
+    var _a, _b, _c;
+    (_a = this.cssSectionEl) == null ? void 0 : _a.toggleClass(
+      "style-text-hidden",
+      !(this.activeTab === "all" || this.activeTab === "css")
+    );
+    (_b = this.calloutSectionEl) == null ? void 0 : _b.toggleClass(
+      "style-text-hidden",
+      !(this.activeTab === "all" || this.activeTab === "callouts")
+    );
+    (_c = this.guideSectionEl) == null ? void 0 : _c.toggleClass(
+      "style-text-hidden",
+      !(this.activeTab === "all" || this.activeTab === "guide")
+    );
+    this.tabButtons.forEach((btn, id) => {
+      const isActive = id === this.activeTab;
+      btn.toggleClass("is-active", isActive);
+      btn.setAttribute("aria-selected", String(isActive));
     });
-    this.display();
-    function moveStyle(direction2, stylesCounter2, styles2) {
-      const movingStyle = styles2.splice(stylesCounter2 - 1, 1)[0];
-      const newPosition = direction2 === "up" ? stylesCounter2 - 2 : stylesCounter2;
-      const newStyles = [
-        ...styles2.slice(0, newPosition),
-        movingStyle,
-        ...styles2.slice(newPosition)
-      ];
-      return newStyles;
+  }
+  renderHeader(rootEl) {
+    const header = rootEl.createDiv({ cls: "style-text-header" });
+    const titleRow = header.createDiv({ cls: "style-text-title-row" });
+    titleRow.createDiv({ text: "Style Text", cls: "style-text-title" });
+    titleRow.createSpan({
+      text: `v${this.plugin.manifest.version}`,
+      cls: "style-text-version-badge"
+    });
+    const subtitle = header.createEl("p", { cls: "style-text-subtitle" });
+    subtitle.appendText("Created by ");
+    subtitle.createEl("a", {
+      text: "Juanjo Arranz",
+      href: "https://github.com/juanjoarranz"
+    });
+    subtitle.appendText(" \xB7 Apply custom CSS styles and quick callouts to selected text.");
+    const tabBarWrap = header.createDiv({ cls: "style-text-tab-bar-wrap" });
+    const tabBar = tabBarWrap.createDiv({
+      cls: "style-text-tab-bar",
+      attr: { role: "tablist", "aria-label": "Style Text sections" }
+    });
+    const tabs = [
+      { id: "all", label: "All" },
+      { id: "css", label: "Text Styles", countKind: "css" },
+      { id: "callouts", label: "Callouts", countKind: "callouts" },
+      { id: "guide", label: "Guide" }
+    ];
+    for (const tab of tabs) {
+      const btn = tabBar.createEl("button", {
+        cls: "style-text-tab-btn",
+        attr: { type: "button", role: "tab" }
+      });
+      btn.createSpan({ text: tab.label });
+      if (tab.countKind === "css") {
+        this.tabCssCountEl = btn.createSpan({
+          text: String(this.plugin.settings.styles.length),
+          cls: "style-text-tab-count"
+        });
+      } else if (tab.countKind === "callouts") {
+        this.tabCalloutCountEl = btn.createSpan({
+          text: String(this.plugin.settings.callouts.length),
+          cls: "style-text-tab-count"
+        });
+      }
+      btn.addEventListener("click", () => {
+        this.activeTab = tab.id;
+        this.applyTabVisibility();
+        this.containerEl.scrollTop = 0;
+      });
+      this.tabButtons.set(tab.id, btn);
     }
   }
-  addInstructions(containerEl) {
-    const containerInstructions = containerEl.createEl("div", { cls: "container-instructions" });
-    containerInstructions.createEl("p", { text: "Usage with the Command Palette:", cls: "instructions" });
-    const commandPaletteUl = containerInstructions.createEl("ul", { cls: "instructions" });
-    commandPaletteUl.createEl("li", { text: "Select text on the editor" });
-    commandPaletteUl.createEl("li", { text: "Open the Command Palette: <Ctrl> or <Cmd> + <P>" });
-    commandPaletteUl.createEl("li", { text: 'Look up the Style to apply: "Style Text ..."' });
-    commandPaletteUl.createEl("li", { text: "Choose the Style: <Enter>" });
-    containerInstructions.createEl("p", { text: "Remove Applied Styles:", cls: "instructions" });
-    const removeUl = containerInstructions.createEl("ul", { cls: "instructions" });
-    removeUl.createEl("li", { text: "Select the styled text on the editor" });
-    removeUl.createEl("li", { text: "Open the Command Palette: <Ctrl> or <Cmd> + <P>" });
-    removeUl.createEl("li", { text: 'Look up: "Style Remove"' });
-    removeUl.createEl("li", { text: "Press <Enter>" });
+  renderCssSection(rootEl) {
+    const card = rootEl.createDiv({ cls: "style-text-card" });
+    if (this.cssCollapsed) {
+      card.addClass("is-collapsed");
+    }
+    this.cssSectionEl = card;
+    const header = card.createDiv({ cls: "style-text-card-header" });
+    const headerLeft = header.createDiv({ cls: "style-text-card-header-left" });
+    const collapseBtn = headerLeft.createEl("button", {
+      cls: "clickable-icon style-text-collapse-btn",
+      attr: { type: "button", "aria-label": "Toggle Text Styles section", title: "Collapse / expand section" }
+    });
+    (0, import_obsidian.setIcon)(collapseBtn, "chevron-down");
+    collapseBtn.addEventListener("click", () => {
+      this.cssCollapsed = !this.cssCollapsed;
+      card.toggleClass("is-collapsed", this.cssCollapsed);
+    });
+    const titleBlock = headerLeft.createDiv({ cls: "style-text-card-title-block" });
+    const headingRow = titleBlock.createDiv({ cls: "style-text-card-heading-row" });
+    const iconEl = headingRow.createSpan({ cls: "style-text-section-icon" });
+    (0, import_obsidian.setIcon)(iconEl, "highlighter");
+    headingRow.createDiv({ text: "Text Styles (CSS)", cls: "style-text-card-title" });
+    this.cssCountEl = headingRow.createSpan({ cls: "style-text-count-badge" });
+    const desc = titleBlock.createEl("p", { cls: "style-text-card-desc" });
+    desc.appendText("Inline CSS styles wrapped in ");
+    desc.createEl("code", { text: "<span>" });
+    desc.appendText(" or ");
+    desc.createEl("code", { text: "<mark>" });
+    desc.appendText(". Drag the handle to reorder.");
+    const addBtn = header.createEl("button", {
+      cls: "mod-cta style-text-add-btn",
+      attr: { type: "button" }
+    });
+    const addIcon = addBtn.createSpan({ cls: "style-text-btn-icon" });
+    (0, import_obsidian.setIcon)(addIcon, "plus");
+    addBtn.createSpan({ text: "Add Style" });
+    addBtn.addEventListener("click", () => {
+      if (this.cssCollapsed) {
+        this.cssCollapsed = false;
+        card.removeClass("is-collapsed");
+      }
+      const newId = generateUniqueId(
+        "style",
+        this.plugin.settings.styles.map((s) => s.id)
+      );
+      const nextNum = this.plugin.settings.styles.length + 1;
+      const newStyle = {
+        id: newId,
+        name: `New Style ${nextNum}`,
+        css: "font-size: 20px; color: orange;",
+        contextMenu: false
+      };
+      this.plugin.settings.styles.push(newStyle);
+      this.plugin.registerStyleCommand(newStyle);
+      this.renderCssList();
+      void this.flushSave();
+    });
+    const body = card.createDiv({ cls: "style-text-card-body" });
+    const columns = body.createDiv({ cls: "style-text-css-columns" });
+    columns.createSpan();
+    columns.createSpan({ text: "Preview" });
+    columns.createSpan({ text: "Name" });
+    columns.createSpan({ text: "CSS Rules" });
+    columns.createSpan({ text: "Menu", cls: "style-text-col-center" });
+    columns.createSpan();
+    this.cssListEl = body.createDiv({ cls: "style-text-list" });
+    this.renderCssList();
   }
-  donate(containerEl) {
-    const donateContainer = containerEl.createEl("div", { cls: "donate" });
-    donateContainer.setCssStyles({ marginTop: "40px" });
-    let buyMeCoffeeImage = new Image(130);
-    buyMeCoffeeImage.src = "https://cdn.ko-fi.com/cdn/kofi3.png?v=3";
-    donateContainer.createEl("a", { href: "https://ko-fi.com/F1F6H4TAR", text: "" }).appendChild(buyMeCoffeeImage);
+  renderCssList() {
+    var _a;
+    if (!this.cssListEl || !this.cssCountEl) return;
+    const { styles } = this.plugin.settings;
+    const countText = String(styles.length);
+    this.cssCountEl.setText(countText);
+    (_a = this.tabCssCountEl) == null ? void 0 : _a.setText(countText);
+    this.cssListEl.empty();
+    if (styles.length === 0) {
+      const empty = this.cssListEl.createDiv({ cls: "style-text-empty" });
+      empty.appendText("No CSS styles yet. Click ");
+      empty.createEl("strong", { text: "Add Style" });
+      empty.appendText(" to create one.");
+      return;
+    }
+    styles.forEach((style, index) => {
+      const row = this.cssListEl.createDiv({ cls: "style-text-row style-text-css-row" });
+      const handle = row.createDiv({
+        cls: "style-text-drag-handle",
+        attr: { "aria-label": "Drag to reorder", title: "Drag to reorder" }
+      });
+      (0, import_obsidian.setIcon)(handle, "grip-vertical");
+      const previewWrap = row.createDiv({
+        cls: "style-text-preview-box",
+        attr: { title: "Live CSS preview" }
+      });
+      const previewSpan = previewWrap.createSpan({
+        text: "Aa",
+        cls: "style-text-preview-swatch"
+      });
+      const applySwatch = (css) => {
+        previewSpan.setAttribute("style", sanitizePreviewCss(css));
+        previewSpan.toggleClass(
+          "is-highlight",
+          css.toLowerCase().includes("background-color")
+        );
+      };
+      applySwatch(style.css);
+      const nameInput = row.createEl("input", {
+        type: "text",
+        cls: "style-text-input style-text-name-input",
+        attr: { placeholder: "Style name", "aria-label": "Style name" }
+      });
+      nameInput.value = style.name;
+      nameInput.addEventListener("input", () => {
+        style.name = nameInput.value;
+        this.scheduleSave(() => this.plugin.registerStyleCommand(style));
+      });
+      nameInput.addEventListener("blur", () => {
+        void this.flushSave(() => this.plugin.registerStyleCommand(style));
+      });
+      const cssInput = row.createEl("input", {
+        type: "text",
+        cls: "style-text-input style-text-mono style-text-css-input",
+        attr: { placeholder: "font-size: 20px; color: orange;", "aria-label": "CSS rules" }
+      });
+      cssInput.value = style.css;
+      cssInput.addEventListener("input", () => {
+        style.css = cssInput.value;
+        applySwatch(style.css);
+        this.scheduleSave(() => this.plugin.registerStyleCommand(style));
+      });
+      cssInput.addEventListener("blur", () => {
+        void this.flushSave(() => this.plugin.registerStyleCommand(style));
+      });
+      const toggleWrap = row.createDiv({ cls: "style-text-toggle-cell" });
+      const toggle = new import_obsidian.ToggleComponent(toggleWrap);
+      toggle.setValue(style.contextMenu).setTooltip(style.contextMenu ? "Disable in context menu" : "Enable in context menu").onChange((value) => {
+        style.contextMenu = value;
+        toggle.setTooltip(value ? "Disable in context menu" : "Enable in context menu");
+        void this.flushSave();
+      });
+      const deleteBtn = row.createEl("button", {
+        cls: "clickable-icon style-text-icon-btn style-text-delete-btn",
+        attr: { type: "button", "aria-label": "Delete style", title: "Delete style" }
+      });
+      (0, import_obsidian.setIcon)(deleteBtn, "trash-2");
+      deleteBtn.addEventListener("click", () => {
+        this.plugin.settings.styles.splice(index, 1);
+        this.plugin.unregisterPluginCommand(style.id);
+        this.renderCssList();
+        void this.flushSave();
+      });
+      this.attachDragHandlers(row, handle, "css", index);
+    });
+  }
+  renderCalloutsSection(rootEl) {
+    const card = rootEl.createDiv({ cls: "style-text-card" });
+    if (this.calloutsCollapsed) {
+      card.addClass("is-collapsed");
+    }
+    this.calloutSectionEl = card;
+    const header = card.createDiv({ cls: "style-text-card-header" });
+    const headerLeft = header.createDiv({ cls: "style-text-card-header-left" });
+    const collapseBtn = headerLeft.createEl("button", {
+      cls: "clickable-icon style-text-collapse-btn",
+      attr: { type: "button", "aria-label": "Toggle Callouts section", title: "Collapse / expand section" }
+    });
+    (0, import_obsidian.setIcon)(collapseBtn, "chevron-down");
+    collapseBtn.addEventListener("click", () => {
+      this.calloutsCollapsed = !this.calloutsCollapsed;
+      card.toggleClass("is-collapsed", this.calloutsCollapsed);
+    });
+    const titleBlock = headerLeft.createDiv({ cls: "style-text-card-title-block" });
+    const headingRow = titleBlock.createDiv({ cls: "style-text-card-heading-row" });
+    const iconEl = headingRow.createSpan({ cls: "style-text-section-icon" });
+    (0, import_obsidian.setIcon)(iconEl, "message-square");
+    headingRow.createDiv({ text: "Callouts", cls: "style-text-card-title" });
+    this.calloutCountEl = headingRow.createSpan({ cls: "style-text-count-badge" });
+    titleBlock.createEl("p", {
+      text: "Quick Obsidian callout presets. By default, callouts start collapsed and use the first selected line as title.",
+      cls: "style-text-card-desc"
+    });
+    const addBtn = header.createEl("button", {
+      cls: "mod-cta style-text-add-btn",
+      attr: { type: "button" }
+    });
+    const addIcon = addBtn.createSpan({ cls: "style-text-btn-icon" });
+    (0, import_obsidian.setIcon)(addIcon, "plus");
+    addBtn.createSpan({ text: "Add Callout" });
+    addBtn.addEventListener("click", () => {
+      if (this.calloutsCollapsed) {
+        this.calloutsCollapsed = false;
+        card.removeClass("is-collapsed");
+      }
+      const newId = generateUniqueId(
+        "callout",
+        this.plugin.settings.callouts.map((c) => c.id)
+      );
+      const newCallout = {
+        id: newId,
+        name: "Callout Note",
+        calloutType: "note",
+        fold: "collapsed",
+        title: "",
+        firstLineAsTitle: true,
+        customSyntax: "",
+        contextMenu: true
+      };
+      this.plugin.settings.callouts.push(newCallout);
+      this.plugin.registerCalloutCommand(newCallout);
+      this.renderCalloutList();
+      void this.flushSave();
+    });
+    const body = card.createDiv({ cls: "style-text-card-body" });
+    this.calloutListEl = body.createDiv({ cls: "style-text-list" });
+    this.renderCalloutList();
+  }
+  renderCalloutList() {
+    var _a;
+    if (!this.calloutListEl || !this.calloutCountEl) return;
+    const { callouts } = this.plugin.settings;
+    const countText = String(callouts.length);
+    this.calloutCountEl.setText(countText);
+    (_a = this.tabCalloutCountEl) == null ? void 0 : _a.setText(countText);
+    this.calloutListEl.empty();
+    if (callouts.length === 0) {
+      const empty = this.calloutListEl.createDiv({ cls: "style-text-empty" });
+      empty.appendText("No callouts yet. Click ");
+      empty.createEl("strong", { text: "Add Callout" });
+      empty.appendText(" to create one.");
+      return;
+    }
+    callouts.forEach((callout, index) => {
+      const row = this.calloutListEl.createDiv({ cls: "style-text-row style-text-callout-row" });
+      const handle = row.createDiv({
+        cls: "style-text-drag-handle style-text-callout-handle",
+        attr: { "aria-label": "Drag to reorder", title: "Drag to reorder" }
+      });
+      (0, import_obsidian.setIcon)(handle, "grip-vertical");
+      const content = row.createDiv({ cls: "style-text-callout-content" });
+      const topRow = content.createDiv({ cls: "style-text-callout-top" });
+      const nameInput = topRow.createEl("input", {
+        type: "text",
+        cls: "style-text-input style-text-name-input",
+        attr: { placeholder: "Preset name", "aria-label": "Callout preset name" }
+      });
+      nameInput.value = callout.name;
+      const typeWrap = topRow.createDiv({ cls: "style-text-type-wrap" });
+      const dotEl = typeWrap.createSpan({ cls: "style-text-callout-dot" });
+      const typeSelect = typeWrap.createEl("select", {
+        cls: "dropdown style-text-select style-text-select-with-dot",
+        attr: { "aria-label": "Callout type" }
+      });
+      for (const opt of STANDARD_CALLOUT_TYPES) {
+        const optionEl = typeSelect.createEl("option", {
+          value: opt.value,
+          text: `${opt.label} (${opt.value})`
+        });
+        if (callout.calloutType === opt.value) {
+          optionEl.selected = true;
+        }
+      }
+      const customOption = typeSelect.createEl("option", {
+        value: CUSTOM_CALLOUT_TYPE,
+        text: "Custom..."
+      });
+      const isStandard = STANDARD_CALLOUT_TYPE_SET.has(callout.calloutType);
+      if (!isStandard) {
+        customOption.selected = true;
+      }
+      const foldSelect = topRow.createEl("select", {
+        cls: "dropdown style-text-select",
+        attr: { "aria-label": "Fold behavior" }
+      });
+      const foldOptions = [
+        { value: "collapsed", label: "Collapsed (-)" },
+        { value: "expanded", label: "Expanded (+)" },
+        { value: "none", label: "Default (not foldable)" }
+      ];
+      for (const opt of foldOptions) {
+        const optionEl = foldSelect.createEl("option", {
+          value: opt.value,
+          text: opt.label
+        });
+        if (callout.fold === opt.value) {
+          optionEl.selected = true;
+        }
+      }
+      const actionsWrap = topRow.createDiv({ cls: "style-text-callout-actions" });
+      const toggle = new import_obsidian.ToggleComponent(actionsWrap);
+      toggle.setValue(callout.contextMenu).setTooltip(callout.contextMenu ? "Disable in context menu" : "Enable in context menu").onChange((value) => {
+        callout.contextMenu = value;
+        toggle.setTooltip(value ? "Disable in context menu" : "Enable in context menu");
+        void this.flushSave();
+      });
+      const deleteBtn = actionsWrap.createEl("button", {
+        cls: "clickable-icon style-text-icon-btn style-text-delete-btn",
+        attr: { type: "button", "aria-label": "Delete callout", title: "Delete callout" }
+      });
+      (0, import_obsidian.setIcon)(deleteBtn, "trash-2");
+      deleteBtn.addEventListener("click", () => {
+        this.plugin.settings.callouts.splice(index, 1);
+        this.plugin.unregisterPluginCommand(callout.id);
+        this.renderCalloutList();
+        void this.flushSave();
+      });
+      const bottomRow = content.createDiv({ cls: "style-text-callout-bottom" });
+      const firstLineLabel = bottomRow.createEl("label", { cls: "style-text-checkbox-label" });
+      const firstLineCb = firstLineLabel.createEl("input", { type: "checkbox" });
+      firstLineCb.checked = callout.firstLineAsTitle;
+      firstLineLabel.createSpan({ text: "1st line as title" });
+      const titleInput = bottomRow.createEl("input", {
+        type: "text",
+        cls: "style-text-input style-text-title-input",
+        attr: {
+          placeholder: callout.firstLineAsTitle ? "Uses 1st selected line" : "Optional fixed title...",
+          "aria-label": "Optional fixed title"
+        }
+      });
+      titleInput.value = callout.title;
+      titleInput.disabled = callout.firstLineAsTitle;
+      const syntaxInput = bottomRow.createEl("input", {
+        type: "text",
+        cls: "style-text-syntax-input style-text-mono",
+        attr: {
+          title: "Generated callout header (select Custom... or edit directly for custom callouts)",
+          "aria-label": "Callout syntax"
+        }
+      });
+      const syncVisualsFromModel = () => {
+        const syntax = buildCalloutHeader(callout);
+        syntaxInput.value = syntax;
+        const accent = getCalloutAccentColor(callout.calloutType, syntax);
+        dotEl.style.backgroundColor = accent;
+        syntaxInput.style.borderLeftColor = accent;
+      };
+      syncVisualsFromModel();
+      nameInput.addEventListener("input", () => {
+        callout.name = nameInput.value;
+        this.scheduleSave(() => this.plugin.registerCalloutCommand(callout));
+      });
+      nameInput.addEventListener("blur", () => {
+        void this.flushSave(() => this.plugin.registerCalloutCommand(callout));
+      });
+      typeSelect.addEventListener("change", () => {
+        const selected = typeSelect.value;
+        if (selected === CUSTOM_CALLOUT_TYPE) {
+          callout.calloutType = CUSTOM_CALLOUT_TYPE;
+          callout.name = "Callout Custom";
+          nameInput.value = callout.name;
+          if (!callout.customSyntax.trim()) {
+            const foldSuffix = getCalloutFoldSuffix(callout.fold);
+            callout.customSyntax = `> [!custom]${foldSuffix}`;
+          }
+          syncVisualsFromModel();
+          void this.flushSave(() => this.plugin.registerCalloutCommand(callout));
+          syntaxInput.focus();
+          const start = syntaxInput.value.indexOf("[!") + 2;
+          const end = syntaxInput.value.indexOf("]");
+          if (start >= 2 && end > start) {
+            syntaxInput.setSelectionRange(start, end);
+          }
+        } else {
+          callout.calloutType = selected;
+          callout.customSyntax = "";
+          callout.name = `Callout ${getCalloutLabelForType(selected)}`;
+          nameInput.value = callout.name;
+          syncVisualsFromModel();
+          void this.flushSave(() => this.plugin.registerCalloutCommand(callout));
+        }
+      });
+      foldSelect.addEventListener("change", () => {
+        callout.fold = foldSelect.value;
+        if (callout.calloutType === CUSTOM_CALLOUT_TYPE && callout.customSyntax.trim()) {
+          const foldSuffix = getCalloutFoldSuffix(callout.fold);
+          callout.customSyntax = callout.customSyntax.replace(
+            /(\[![^\]]+\])[+-]?/,
+            `$1${foldSuffix}`
+          );
+        }
+        syncVisualsFromModel();
+        void this.flushSave();
+      });
+      firstLineCb.addEventListener("change", () => {
+        callout.firstLineAsTitle = firstLineCb.checked;
+        titleInput.disabled = callout.firstLineAsTitle;
+        titleInput.placeholder = callout.firstLineAsTitle ? "Uses 1st selected line" : "Optional fixed title...";
+        syncVisualsFromModel();
+        void this.flushSave();
+      });
+      titleInput.addEventListener("input", () => {
+        callout.title = titleInput.value;
+        syncVisualsFromModel();
+        this.scheduleSave();
+      });
+      titleInput.addEventListener("blur", () => {
+        void this.flushSave();
+      });
+      syntaxInput.addEventListener("input", () => {
+        const raw = syntaxInput.value;
+        const parsed = parseCalloutHeader(raw);
+        callout.fold = parsed.fold;
+        foldSelect.value = parsed.fold;
+        if (parsed.isStandard) {
+          callout.calloutType = parsed.calloutType;
+          callout.customSyntax = "";
+          typeSelect.value = parsed.calloutType;
+          if (!callout.firstLineAsTitle) {
+            callout.title = parsed.title;
+            titleInput.value = parsed.title;
+          } else if (parsed.title) {
+            callout.calloutType = CUSTOM_CALLOUT_TYPE;
+            callout.customSyntax = raw;
+            typeSelect.value = CUSTOM_CALLOUT_TYPE;
+          }
+        } else {
+          callout.calloutType = CUSTOM_CALLOUT_TYPE;
+          callout.customSyntax = raw;
+          typeSelect.value = CUSTOM_CALLOUT_TYPE;
+        }
+        const accent = getCalloutAccentColor(callout.calloutType, raw);
+        dotEl.style.backgroundColor = accent;
+        syntaxInput.style.borderLeftColor = accent;
+        this.scheduleSave();
+      });
+      syntaxInput.addEventListener("blur", () => {
+        void this.flushSave();
+      });
+      this.attachDragHandlers(row, handle, "callout", index);
+    });
+  }
+  attachDragHandlers(rowEl, handleEl, kind, index) {
+    let armedFromHandle = false;
+    handleEl.addEventListener("mousedown", () => {
+      armedFromHandle = true;
+      rowEl.setAttribute("draggable", "true");
+    });
+    handleEl.addEventListener("mouseup", () => {
+      armedFromHandle = false;
+      rowEl.setAttribute("draggable", "false");
+    });
+    rowEl.addEventListener("dragstart", (event) => {
+      if (!armedFromHandle) {
+        event.preventDefault();
+        return;
+      }
+      this.dragState = { kind, fromIndex: index };
+      rowEl.addClass("is-dragging");
+      if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", `${kind}:${index}`);
+      }
+    });
+    rowEl.addEventListener("dragend", () => {
+      armedFromHandle = false;
+      rowEl.setAttribute("draggable", "false");
+      rowEl.removeClass("is-dragging");
+      this.clearDropIndicators();
+      this.dragState = { kind: null, fromIndex: -1 };
+    });
+    rowEl.addEventListener("dragover", (event) => {
+      if (this.dragState.kind !== kind || this.dragState.fromIndex === index) return;
+      event.preventDefault();
+      if (event.dataTransfer) {
+        event.dataTransfer.dropEffect = "move";
+      }
+      const rect = rowEl.getBoundingClientRect();
+      const midY = rect.top + rect.height / 2;
+      rowEl.removeClass("drop-before", "drop-after");
+      if (event.clientY < midY) {
+        rowEl.addClass("drop-before");
+      } else {
+        rowEl.addClass("drop-after");
+      }
+    });
+    rowEl.addEventListener("dragleave", () => {
+      rowEl.removeClass("drop-before", "drop-after");
+    });
+    rowEl.addEventListener("drop", (event) => {
+      if (this.dragState.kind !== kind) return;
+      event.preventDefault();
+      const rect = rowEl.getBoundingClientRect();
+      const insertAfter = event.clientY >= rect.top + rect.height / 2;
+      this.clearDropIndicators();
+      const from = this.dragState.fromIndex;
+      let to = insertAfter ? index + 1 : index;
+      if (from < to) to--;
+      if (from === to || from < 0) return;
+      if (kind === "css") {
+        const [moved] = this.plugin.settings.styles.splice(from, 1);
+        this.plugin.settings.styles.splice(to, 0, moved);
+        this.renderCssList();
+        void this.flushSave();
+      } else {
+        const [moved] = this.plugin.settings.callouts.splice(from, 1);
+        this.plugin.settings.callouts.splice(to, 0, moved);
+        this.renderCalloutList();
+        void this.flushSave();
+      }
+    });
+  }
+  clearDropIndicators() {
+    this.containerEl.querySelectorAll(".drop-before, .drop-after").forEach((el) => {
+      el.removeClass("drop-before", "drop-after");
+    });
+  }
+  renderFooter(rootEl) {
+    const footer = rootEl.createDiv({ cls: "style-text-footer-grid" });
+    this.guideSectionEl = footer;
+    const guideCard = footer.createDiv({ cls: "style-text-card style-text-footer-card style-text-guide-card" });
+    guideCard.createDiv({ text: "Quick Guide", cls: "style-text-footer-title" });
+    const guideColumns = guideCard.createDiv({ cls: "style-text-guide-columns" });
+    const col1 = guideColumns.createDiv({ cls: "style-text-guide-col" });
+    col1.createDiv({ text: "Apply & Remove", cls: "style-text-guide-heading" });
+    const ul1 = col1.createEl("ul", { cls: "style-text-guide-list" });
+    const li1 = ul1.createEl("li");
+    li1.appendText("Select text and right-click \u2192 ");
+    li1.createEl("strong", { text: "Style Text" });
+    li1.appendText(".");
+    const li2 = ul1.createEl("li");
+    li2.appendText("Or open Command Palette (");
+    li2.createEl("code", { text: "Ctrl/Cmd+P" });
+    li2.appendText(") and search the style or callout name.");
+    const li3 = ul1.createEl("li");
+    li3.appendText("Select already-styled text or an existing callout and pick another preset to ");
+    li3.createEl("strong", { text: "switch directly" });
+    li3.appendText(" without removing it first.");
+    const li4 = ul1.createEl("li");
+    li4.appendText("Use ");
+    li4.createEl("strong", { text: "Remove Style" });
+    li4.appendText(" or ");
+    li4.createEl("strong", { text: "Remove Callout" });
+    li4.appendText(" to revert formatting.");
+    const col2 = guideColumns.createDiv({ cls: "style-text-guide-col" });
+    col2.createDiv({ text: "Hotkeys & Ordering", cls: "style-text-guide-heading" });
+    const ul2 = col2.createEl("ul", { cls: "style-text-guide-list" });
+    ul2.createEl("li", {
+      text: "Every style and callout is registered as a command you can bind to an Obsidian Hotkey."
+    });
+    ul2.createEl("li", {
+      text: "Drag the handle on the left of any row to reorder items in Settings and the context menu without breaking your hotkeys."
+    });
+    const supportCard = footer.createDiv({ cls: "style-text-card style-text-footer-card style-text-support-card" });
+    const supportTop = supportCard.createDiv();
+    supportTop.createDiv({ text: "Support Development", cls: "style-text-footer-title" });
+    supportTop.createEl("p", {
+      text: "If you enjoy Style Text, consider supporting its maintenance with a coffee.",
+      cls: "style-text-card-desc"
+    });
+    const kofiLink = supportCard.createEl("a", {
+      cls: "style-text-kofi-btn",
+      href: "https://ko-fi.com/F1F6H4TAR"
+    });
+    const coffeeIcon = kofiLink.createSpan({ cls: "style-text-btn-icon" });
+    (0, import_obsidian.setIcon)(coffeeIcon, "coffee");
+    kofiLink.createSpan({ text: "Buy me a coffee on Ko-fi" });
   }
 };
 
 // src/main.ts
+var StyleTextQuickPickerModal = class extends import_obsidian2.FuzzySuggestModal {
+  constructor(app, plugin, editor) {
+    super(app);
+    this.plugin = plugin;
+    this.editor = editor;
+    this.setPlaceholder("Choose a CSS style, callout, or remove action...");
+  }
+  getItems() {
+    const items = [
+      { kind: "remove-style", label: "Remove Style" }
+    ];
+    for (const style of this.plugin.settings.styles) {
+      if (style.contextMenu) {
+        items.push({ kind: "css", label: `Style: ${style.name}`, style });
+      }
+    }
+    items.push({ kind: "remove-callout", label: "Remove Callout" });
+    for (const callout of this.plugin.settings.callouts) {
+      if (callout.contextMenu) {
+        items.push({ kind: "callout", label: `Callout: ${callout.name}`, callout });
+      }
+    }
+    return items;
+  }
+  getItemText(item) {
+    return item.label;
+  }
+  onChooseItem(item) {
+    switch (item.kind) {
+      case "remove-style":
+        this.plugin.applyRemoveStyle(this.editor);
+        break;
+      case "remove-callout":
+        this.plugin.applyRemoveCallout(this.editor);
+        break;
+      case "css":
+        this.plugin.applyCssStyle(this.editor, item.style);
+        break;
+      case "callout":
+        this.plugin.applyCallout(this.editor, item.callout);
+        break;
+    }
+  }
+};
 var StyleText = class extends import_obsidian2.Plugin {
   constructor() {
     super(...arguments);
-    this.styleTextInContextMenu = (menu, editor) => {
-      const enhancedApp = this.app;
-      menu.addItem(
-        (item) => item.setTitle("Remove Style").setIcon("eraser").onClick(() => {
-          enhancedApp.commands.executeCommandById(`style-text:remove-style`);
-        })
-      );
-      this.settings.styles.forEach((style, index) => {
-        if (style.contextMenu) {
-          menu.addItem(
-            (item) => item.setTitle(style.name).setIcon("highlighter").onClick(() => {
-              enhancedApp.commands.executeCommandById(`style-text:style${index + 1}`);
-            })
-          );
+    this.registeredCommandIds = /* @__PURE__ */ new Set();
+    this.handleEditorMenu = (menu, editor) => {
+      menu.addItem((item) => {
+        item.setTitle("Style Text").setIcon("highlighter");
+        const submenuCapable = item;
+        if (typeof submenuCapable.setSubmenu === "function") {
+          const submenu = submenuCapable.setSubmenu();
+          this.populateStyleTextMenu(submenu, editor);
+        } else {
+          item.onClick(() => {
+            new StyleTextQuickPickerModal(this.app, this, editor).open();
+          });
         }
       });
     };
@@ -218,50 +1151,181 @@ var StyleText = class extends import_obsidian2.Plugin {
     this.addCommand({
       id: "remove-style",
       name: "Remove Style",
-      editorCallback: (editor, view) => {
-        const selection = editor.getSelection();
-        editor.replaceSelection(this.betterClearHTMLTags(selection));
+      editorCallback: (editor, _view) => {
+        this.applyRemoveStyle(editor);
       }
     });
-    this.settings.styles.forEach((style, index) => {
-      this.addStyleCommand(style, index + 1);
+    this.addCommand({
+      id: "remove-callout",
+      name: "Remove Callout",
+      editorCallback: (editor, _view) => {
+        this.applyRemoveCallout(editor);
+      }
     });
+    this.syncDynamicCommands();
     this.registerEvent(
-      this.app.workspace.on("editor-menu", this.styleTextInContextMenu)
+      this.app.workspace.on("editor-menu", this.handleEditorMenu)
     );
-    this.updateBodyListClass();
+    document.body.classList.add("style-text");
     this.addSettingTab(new GeneralSettingsTab(this.app, this));
   }
+  onunload() {
+    document.body.classList.remove("style-text");
+  }
   async loadSettings() {
-    this.settings = { ...DEFAULT_SETTINGS, ...await this.loadData() };
+    const rawData = await this.loadData();
+    const { settings, migrated } = migrateSettings(rawData);
+    this.settings = settings;
+    if (migrated) {
+      await this.saveSettings();
+    }
   }
   async saveSettings() {
     await this.saveData(this.settings);
   }
-  clearHTMLTags(strToSanitize) {
-    return strToSanitize.replace(/(<([^>]+)>)/gi, "");
+  expandSelectionAcrossWrappingStyleTags(editor) {
+    const from = editor.getCursor("from");
+    const to = editor.getCursor("to");
+    const beforeText = editor.getLine(from.line).slice(0, from.ch);
+    const afterText = editor.getLine(to.line).slice(to.ch);
+    const offsets = findWrappingStyleTagOffsets(beforeText, afterText);
+    if (!offsets) {
+      return { from, to, text: editor.getSelection() };
+    }
+    const expandedFrom = { line: from.line, ch: from.ch - offsets.beforeChars };
+    const expandedTo = { line: to.line, ch: to.ch + offsets.afterChars };
+    return {
+      from: expandedFrom,
+      to: expandedTo,
+      text: editor.getRange(expandedFrom, expandedTo)
+    };
   }
-  betterClearHTMLTags(strToSanitize) {
-    let myHTML = new DOMParser().parseFromString(strToSanitize, "text/html");
-    return myHTML.body.textContent || "";
+  applyCssStyle(editor, style) {
+    const { from, to, text } = this.expandSelectionAcrossWrappingStyleTags(editor);
+    editor.replaceRange(applyCssStyleToText(text, style), from, to);
   }
-  // index: 1-based
-  addStyleCommand(style, index) {
-    const isHighlight = style.css.indexOf("background-color") !== -1;
-    const tag = isHighlight ? "mark" : "span";
+  applyCallout(editor, callout) {
+    const from = editor.getCursor("from");
+    const to = editor.getCursor("to");
+    let selection = editor.getSelection();
+    if (selection && !isCalloutHeaderLine(selection.split(/\r?\n/)[0])) {
+      const firstLineText = editor.getLine(from.line);
+      const markerIndex = firstLineText.indexOf("[!");
+      if (isCalloutHeaderLine(firstLineText) && markerIndex !== -1 && from.ch <= markerIndex) {
+        const expandedFrom = { line: from.line, ch: 0 };
+        selection = editor.getRange(expandedFrom, to);
+        editor.replaceRange(applyCalloutToText(selection, callout), expandedFrom, to);
+        return;
+      }
+    }
+    editor.replaceSelection(applyCalloutToText(selection, callout));
+  }
+  applyRemoveStyle(editor) {
+    const { from, to, text } = this.expandSelectionAcrossWrappingStyleTags(editor);
+    editor.replaceRange(removeStyleFromText(text), from, to);
+  }
+  applyRemoveCallout(editor) {
+    const from = editor.getCursor("from");
+    const to = editor.getCursor("to");
+    let selection = editor.getSelection();
+    if (selection && !isCalloutHeaderLine(selection.split(/\r?\n/)[0])) {
+      const firstLineText = editor.getLine(from.line);
+      const markerIndex = firstLineText.indexOf("[!");
+      if (isCalloutHeaderLine(firstLineText) && markerIndex !== -1 && from.ch <= markerIndex) {
+        const expandedFrom = { line: from.line, ch: 0 };
+        selection = editor.getRange(expandedFrom, to);
+        editor.replaceRange(removeCalloutFromText(selection), expandedFrom, to);
+        return;
+      }
+    }
+    editor.replaceSelection(removeCalloutFromText(selection));
+  }
+  unregisterPluginCommand(commandId) {
+    if (typeof this.removeCommand === "function") {
+      this.removeCommand(commandId);
+    }
+    this.registeredCommandIds.delete(commandId);
+  }
+  registerStyleCommand(style) {
+    if (this.registeredCommandIds.has(style.id)) {
+      this.unregisterPluginCommand(style.id);
+    }
+    const styleId = style.id;
     this.addCommand({
-      id: `style${index}`,
-      name: `${style.name}`,
-      editorCallback: (editor, view) => {
-        const selection = editor.getSelection();
-        editor.replaceSelection(`<${tag} style="${style.css}">${selection}</${tag}>`);
+      id: styleId,
+      name: style.name || "Untitled Style",
+      editorCallback: (editor, _view) => {
+        const latest = this.settings.styles.find((s) => s.id === styleId);
+        if (latest) {
+          this.applyCssStyle(editor, latest);
+        }
       }
     });
+    this.registeredCommandIds.add(styleId);
   }
-  updateBodyListClass() {
-    document.body.classList.add("style-text");
+  registerCalloutCommand(callout) {
+    if (this.registeredCommandIds.has(callout.id)) {
+      this.unregisterPluginCommand(callout.id);
+    }
+    const calloutId = callout.id;
+    this.addCommand({
+      id: calloutId,
+      name: callout.name || "Untitled Callout",
+      editorCallback: (editor, _view) => {
+        const latest = this.settings.callouts.find((c) => c.id === calloutId);
+        if (latest) {
+          this.applyCallout(editor, latest);
+        }
+      }
+    });
+    this.registeredCommandIds.add(calloutId);
+  }
+  syncDynamicCommands() {
+    const activeIds = /* @__PURE__ */ new Set([
+      ...this.settings.styles.map((s) => s.id),
+      ...this.settings.callouts.map((c) => c.id)
+    ]);
+    for (const existingId of Array.from(this.registeredCommandIds)) {
+      if (!activeIds.has(existingId)) {
+        this.unregisterPluginCommand(existingId);
+      }
+    }
+    for (const style of this.settings.styles) {
+      this.registerStyleCommand(style);
+    }
+    for (const callout of this.settings.callouts) {
+      this.registerCalloutCommand(callout);
+    }
+  }
+  populateStyleTextMenu(submenu, editor) {
+    submenu.addItem(
+      (item) => item.setTitle("Remove Style").setIcon("eraser").onClick(() => {
+        this.applyRemoveStyle(editor);
+      })
+    );
+    for (const style of this.settings.styles) {
+      if (!style.contextMenu) continue;
+      submenu.addItem(
+        (item) => item.setTitle(style.name || "Untitled Style").setIcon("highlighter").onClick(() => {
+          this.applyCssStyle(editor, style);
+        })
+      );
+    }
+    submenu.addSeparator();
+    submenu.addItem(
+      (item) => item.setTitle("Remove Callout").setIcon("eraser").onClick(() => {
+        this.applyRemoveCallout(editor);
+      })
+    );
+    for (const callout of this.settings.callouts) {
+      if (!callout.contextMenu) continue;
+      submenu.addItem(
+        (item) => item.setTitle(callout.name || "Untitled Callout").setIcon("message-square").onClick(() => {
+          this.applyCallout(editor, callout);
+        })
+      );
+    }
   }
 };
-
 
 /* nosourcemap */

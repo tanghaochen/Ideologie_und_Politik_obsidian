@@ -23,6 +23,7 @@
   "addBottom": true,
   "addLeft": true,
   "addRight": true,
+  "showFullscreenBtn": true,
   "cellPadX": 10,
   "fontSize": 1,
   "align": "left",
@@ -45,5 +46,5 @@
   ],
   "secretLock": 15,
   "secretKeychain": "",
-  "lastSeenVersion": "0.64.3"
+  "lastSeenVersion": "0.68.0"
 }

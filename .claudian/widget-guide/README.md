@@ -2,7 +2,9 @@
 
 Use a widget when a visual comparison or changing an input helps answer the question. Give the takeaway in the reply. Use Markdown for a few exact values and Mermaid for a simple flow.
 
-Keep a blank line around each top-level fence. A short plain-text title without quotes or backticks names the frame for assistive technology. Keep data inline. Network requests fail and interactions stay local.
+Leave each fence unindented, with a blank line before and after the block. A short plain-text title without quotes or backticks names the frame for assistive technology. Keep data inline. Network requests fail and interactions stay local.
+
+In Obsidian notes, widgets run in Reading view and Live Preview. Keep widget blocks outside lists, blockquotes and callouts so they render in both views. The note stores the widget code and its default values. If the user wants to paste a widget themselves, suggest **Copy for note** in the chat widget toolbar.
 
 ## Choose the view by question
 

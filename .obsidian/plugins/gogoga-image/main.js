@@ -6613,6 +6613,18 @@ function showUpdateNotice(plugin, opts, version, notes) {
 // src/whatsnew-data.ts
 var WHATS_NEW = [
   {
+    "version": "0.36.0",
+    "date": "2026-12-29",
+    "zh": "### \u65B0\u589E\n- \u5B9E\u65F6\u9884\u89C8\u4E2D\u9009\u4E2D\u56FE\u7247\u6216\u62D6\u52A8\u7F29\u653E\u65F6\uFF0C\u663E\u793A\u5F53\u524D\u7684\u5BBD\u9AD8\u5C3A\u5BF8\u89D2\u6807\uFF08\u5982 `420 \xD7 280`\uFF09\uFF1A\u652F\u6301\u5355\u56FE\u62D6\u5DE6\u53F3\u8FB9\u548C\u56DB\u89D2\u3001`\u2318/Ctrl + \u6EDA\u8F6E` \u7F29\u653E\u3001\u5E76\u6392/\u62FC\u56FE\u9009\u4E2D\u5355\u683C\u4E0E\u62D6\u5217\u7F1D\uFF0C\u4EE5\u53CA\u62D6\u52A8\u5E76\u6392/\u62FC\u56FE\u6574\u7EC4\u56DB\u89D2\u65F6\u5B9E\u65F6\u663E\u793A\u6574\u7EC4\u5BBD\u9AD8\uFF1B\u89D2\u6807\u4E0D\u54CD\u5E94\u70B9\u51FB\u3001\u4E0D\u6321\u624B\u67C4\u548C\u5DE5\u5177\u6761\uFF0C\u5C0F\u56FE\u65F6\u4F1A\u81EA\u52A8\u79FB\u5230\u56FE\u5916\u5E76\u907F\u8BA9\u7FFB\u5230\u4E0B\u65B9\u7684\u5DE5\u5177\u6761\u3002\n\n### \u4FEE\u590D\n- \u4FEE\u590D\u5728\u5305\u542B\u5927\u91CF\u6587\u5B57\u73AF\u7ED5\u56FE\u7247\u7684\u957F\u7B14\u8BB0\u4E2D\uFF0C\u5B9E\u65F6\u9884\u89C8\u4E0B\u7F16\u8F91\u548C\u6EDA\u52A8\u5361\u987F\u7684\u95EE\u9898\u3002",
+    "en": "### Added\n- Show live display dimensions (`width \xD7 height`) in a subtle, non-blocking corner badge when selecting an image or dragging to resize it in Live Preview (including single-image edges/corners, `\u2318/Ctrl` + scroll wheel, side-by-side column dividers, and whole-group corners for rows and grids). On small images, the badge moves outside the image and clears the toolbar when it flips below.\n\n### Fixed\n- Fixed lag when editing or scrolling in Live Preview on long notes with many wrapped images."
+  },
+  {
+    "version": "0.35.0",
+    "date": "2026-12-25",
+    "zh": "### \u65B0\u589E\n- \u56FE\u7247\u5E93\u652F\u6301\u4E0A\u4F20\u548C\u7C98\u8D34\u56FE\u7247\uFF08#23\uFF09\uFF1A\u5728\u56FE\u7247\u5E93\u5DE5\u5177\u680F\u70B9\u300C\u4E0A\u4F20\u56FE\u7247\u300D\u9009\u62E9\u4E00\u5F20\u6216\u591A\u5F20\u672C\u673A\u56FE\u7247\uFF0C\u6216\u76F4\u63A5\u5728\u56FE\u7247\u5E93\u91CC\u7C98\u8D34\u56FE\u7247\uFF0C\u5C31\u80FD\u628A\u56FE\u7247\u76F4\u63A5\u5B58\u8FDB\u5E93\u91CC\u800C\u4E0D\u7528\u5148\u63D2\u5165\u7B14\u8BB0\u3002\u4FDD\u5B58\u65F6\u4F1A\u6309\u5F53\u524D\u7684\u6587\u4EF6\u540D\u6A21\u677F\u547D\u540D\uFF08\u6CA1\u6709\u5BF9\u5E94\u7B14\u8BB0\u65F6\u4F1A\u81EA\u52A8\u53BB\u6389\u7A7A\u7684 `{\u7B14\u8BB0\u540D}` \u548C\u591A\u4F59\u5206\u9694\u7B26\uFF1B\u6A21\u677F\u542B `{\u8F93\u5165}` \u65F6\u4F1A\u5F39\u6846\u8BE2\u95EE\uFF09\u5E76\u6309\u8BBE\u7F6E\u8F6C\u6362\u683C\u5F0F\u3001\u538B\u7F29\u548C\u7F29\u5C0F\uFF1B\u5F53\u524D\u7B5B\u9009\u4E86\u5177\u4F53\u6587\u4EF6\u5939\u65F6\u4F18\u5148\u5B58\u5230\u8BE5\u6587\u4EF6\u5939\uFF0C\u5426\u5219\u6309\u4FDD\u5B58\u4F4D\u7F6E\u6A21\u677F\u6216 Obsidian \u9644\u4EF6\u4F4D\u7F6E\u4FDD\u5B58\u3002\u4FDD\u5B58\u540E\u65B0\u56FE\u4F1A\u7ACB\u5373\u663E\u793A\u5E76\u9009\u4E2D\uFF0C\u7B5B\u300C\u672A\u5F15\u7528\u300D\u65F6\u4E5F\u80FD\u76F4\u63A5\u770B\u5230\uFF1B\u5728\u300C\u5176\u4ED6\u9644\u4EF6\u300D\u89C6\u56FE\u91CC\u7C98\u8D34\u56FE\u7247\u4F1A\u81EA\u52A8\u5207\u56DE\u300C\u56FE\u7247\u300D\u3002\u5373\u4F7F\u5173\u6389\u4E86\u7B14\u8BB0\u91CC\u7684\u300C\u7C98\u8D34\u3001\u62D6\u5165\u56FE\u7247\u65F6\u6309\u6A21\u677F\u547D\u540D\u300D\uFF0C\u56FE\u7247\u5E93\u91CC\u7684\u4E0A\u4F20\u548C\u7C98\u8D34\u4F9D\u7136\u53EF\u7528\uFF1B\u805A\u7126\u641C\u7D22\u6846\u6216\u770B\u5927\u56FE\u65F6\u7C98\u8D34\u4E0D\u4F1A\u88AB\u62E6\u622A\u3002\n\n### \u4FEE\u590D\n- \u4FEE\u590D\u5728 Obsidian 1.16 \u53CA\u4EE5\u4E0A\u7248\u672C\u4E2D\uFF0C\u5F53 Excalidraw \u665A\u4E8E\u672C\u63D2\u4EF6\u52A0\u8F7D\u6216\u91CD\u65B0\u542F\u7528\u65F6\uFF0C\u5B9E\u65F6\u9884\u89C8\u9009\u4E2D\u56FE\u7247\u65E0\u6CD5\u8C03\u7528 Excalidraw \u7684\u300C\u6807\u6CE8\u56FE\u7247\u300D\u300C\u88C1\u526A\u56FE\u7247\u300D\u547D\u4EE4\uFF0C\u4EE5\u53CA\u5728\u6E90\u7801\u6A21\u5F0F\u8C03\u7528\u540E\u56FE\u7247\u6392\u7248\u6CE8\u91CA\u6B8B\u7559\u7684\u95EE\u9898\u3002",
+    "en": '### Added\n- Upload and paste images directly in the image library (#23): click "Upload images" in the library toolbar to pick one or more local images, or paste images directly into the library to save them into your vault without inserting them into a note. Saved images follow your current file name template (empty `{note}` placeholders and extra separators are removed automatically; if the template uses `{prompt}`, you are asked once) as well as your format conversion, compression, and resize settings. When a specific folder is selected in the library filter, images are saved to that folder first; otherwise they follow your save location template or Obsidian\'s attachment folder setting. Newly added images appear and are selected right away (including under the "Unused" filter), and pasting images while viewing "Other attachments" switches back to "Images" automatically. Uploading and pasting in the library still work even when "Name pasted and dropped images with a template" is turned off, and pasting is left alone while typing in the search box or viewing an image full screen.\n\n### Fixed\n- Fixed an issue on Obsidian 1.16+ where, when Excalidraw loaded or was re-enabled after gogoga Image, Excalidraw\'s "Annotate image" and "Crop image" commands were unavailable for a selected image in Live Preview, and the layout comment remained in the note after running them in Source mode.'
+  },
+  {
     "version": "0.34.1",
     "date": "2026-12-24",
     "zh": "### \u4FEE\u590D\n- \u4FEE\u590D\u5728 Obsidian 1.16 \u53CA\u4EE5\u4E0A\u7248\u672C\u4E2D\u770B\u5927\u56FE\u65F6\uFF0C\u6309\u94AE\u53EF\u80FD\u88AB\u5B98\u65B9\u754C\u9762\u906E\u6321\u7684\u95EE\u9898\uFF08#22\uFF09\uFF1A\u624B\u673A\u7AEF\u5F00\u542F\u539F\u751F\u754C\u9762\u65F6\u81EA\u52A8\u9690\u85CF\u9876\u90E8\u548C\u5E95\u90E8\u539F\u751F\u680F\uFF0CWindows/Linux \u4E0B\u5173\u95ED\u548C\u65CB\u8F6C\u6309\u94AE\u4F1A\u81EA\u52A8\u907F\u5F00\u6807\u9898\u680F\u4E0E\u7A97\u53E3\u63A7\u5236\u6309\u94AE\uFF0C\u5E76\u4FEE\u6B63\u6807\u9898\u680F\u504F\u79FB\u4E0B\u7684\u7F29\u653E\u5B9A\u4F4D\u3002",
@@ -6659,18 +6671,6 @@ var WHATS_NEW = [
     "date": "2026-12-15",
     "zh": "### \u65B0\u589E\n- \u89C6\u9891\u4E5F\u80FD\u50CF\u56FE\u7247\u4E00\u6837\u6392\u7248\uFF08\u7FA4\u53CB\u53CD\u9988\uFF09\uFF1A`![[\u89C6\u9891.mp4]]` \u62D6\u56DB\u4E2A\u89D2\u8C03\u5927\u5C0F\uFF0C\u5BBD\u5EA6\u5199\u8FDB\u94FE\u63A5\uFF08`|300`\uFF09\uFF1B\u5BF9\u9F50\u3001\u6587\u5B57\u73AF\u7ED5\u3001\u9898\u6CE8\u3001\u5E76\u6392\u90FD\u548C\u56FE\u7247\u4E00\u6837\uFF0C\u89C6\u9891\u548C\u56FE\u7247\u4E5F\u80FD\u6392\u5728\u540C\u4E00\u884C\u3002\u652F\u6301 mp4\u3001webm\u3001mov\u3001mkv\u3001ogv\u3002\u70B9\u753B\u9762\u7167\u5E38\u64AD\u653E\u3001\u6682\u505C\u3001\u62D6\u8FDB\u5EA6\u6761\uFF1B\u8981\u9009\u4E2D\u6216\u632A\u4F4D\u7F6E\uFF0C\u6309\u4F4F\u53F3\u4E0A\u89D2\u7684\u5C0F\u628A\u624B\u3002\u624B\u673A\u4E0A\u8FD9\u4E2A\u628A\u624B\u5728\u89C6\u9891\u505C\u7740\u65F6\u6DE1\u6DE1\u5730\u663E\u793A\uFF0C\u64AD\u653E\u65F6\u6536\u8D77\u6765\uFF0C\u4E0D\u6321\u753B\u9762\u3002\u9605\u8BFB\u89C6\u56FE\u91CC\u4E5F\u6309\u8BBE\u597D\u7684\u5BBD\u5EA6\u663E\u793A\u3002\u88C1\u526A\u3001\u6807\u6CE8\u8FD9\u4E9B\u53EA\u5BF9\u56FE\u7247\u7684\u529F\u80FD\uFF0C\u89C6\u9891\u4E0A\u4E0D\u51FA\u73B0\u3002\u5F00\u7740 Media Extended \u65F6\uFF0C\u89C6\u9891\u7167\u65E7\u7531\u5B83\u7684\u64AD\u653E\u5668\u663E\u793A\uFF0C\u56FE\u7247\u7167\u5E38\u6392\u7248\u3002",
     "en": "### Added\n- Videos can be laid out like images (user feedback). Drag the four corners of `![[video.mp4]]` to resize it; the width goes into the link (`|300`). Alignment, text wrap, captions and side by side work the same as for images, and a video can share a row with images. Supported formats: mp4, webm, mov, mkv and ogv. Clicking the picture still plays, pauses and seeks as usual; to select or move a video, use the small grip in its top-right corner. On phones the grip shows faintly while the video is stopped and hides while it plays, so it never covers the picture. Reading view uses the width you set, too. Image-only tools such as crop and annotate don't appear on videos. With Media Extended turned on, videos keep its player and only images are laid out here."
-  },
-  {
-    "version": "0.29.2",
-    "date": "2026-12-14",
-    "zh": "### \u6539\u8FDB\n- \u51B2\u7A81\u63D0\u793A\u52A0\u4E86\u300C\u7EE7\u7EED\u7528\u5B83\uFF0C\u5173\u6389\u7C98\u8D34\u547D\u540D\u300D\uFF08B \u7AD9\u7528\u6237\u53CD\u9988\uFF09\uFF1A\u60F3\u63A5\u7740\u7528 Custom Attachment Location \u8FD9\u7C7B\u9644\u4EF6\u63D2\u4EF6\u65F6\u70B9\u4E00\u4E0B\uFF0C\u7C98\u8D34\u3001\u547D\u540D\u4EA4\u7ED9\u5B83\uFF0C\u6392\u7248\u3001\u9898\u6CE8\u3001\u6807\u6CE8\u7167\u5E38\u7528\u3002\u8BBE\u7F6E\u9875\u91CC\u4E5F\u6709\u8FD9\u4E2A\u6309\u94AE\u3002\n\n### \u4FEE\u590D\n- \u5173\u6389\u300C\u7C98\u8D34\u3001\u62D6\u5165\u56FE\u7247\u65F6\u6309\u6A21\u677F\u547D\u540D\u300D\u540E\uFF0C\u6BCF\u6B21\u542F\u52A8\u8FD8\u662F\u63D0\u793A\u548C\u522B\u7684\u9644\u4EF6\u63D2\u4EF6\u51B2\u7A81\u3002\u73B0\u5728\u5173\u4E86\u5C31\u4E0D\u7B97\u51B2\u7A81\uFF1B\u53EA\u6709\u4E5F\u6539\u56FE\u7247\u663E\u793A\u7684\u63D2\u4EF6\u624D\u7EE7\u7EED\u63D0\u793A\u3002",
-    "en": '### Changed\n- The conflict notice has a new button, Keep it, turn off paste naming (Bilibili feedback): click it to keep using an attachment plugin such as Custom Attachment Location. That plugin handles pasting and naming, while layout, captions and annotation here keep working. The button is in settings too.\n\n### Fixed\n- With "Name pasted and dropped images with a template" off, startup still reported a conflict with other attachment plugins. That no longer counts as a conflict; only plugins that also change how images display are still reported.'
-  },
-  {
-    "version": "0.29.1",
-    "date": "2026-12-13",
-    "zh": "### \u4FEE\u590D\n- \u548C Outliner \u63D2\u4EF6\u4E00\u8D77\u7528\u65F6\uFF0C\u5217\u8868\u91CC\u7684\u56FE\u7247\u3001\u5217\u8868\u4E0A\u9762\u7684\u56FE\u7247\u70B9\u4E86\u9009\u4E0D\u4E2D\uFF08[#14](https://github.com/JackWeiGogoga/gogoga-image/issues/14)\uFF09\u3002\n- \u6807\u6CE8\u7A97\u53E3\u91CC\u5199\u5B8C\u6587\u5B57\u3001\u518D\u6309 Esc \u53D6\u6D88\u9009\u4E2D\u65F6\uFF0C\u300C\u9009\u62E9\u300D\u6309\u94AE\u4E0A\u53C8\u591A\u4E00\u4E2A\u5708\uFF08[#14](https://github.com/JackWeiGogoga/gogoga-image/issues/14)\uFF09\u3002",
-    "en": '### Fixed\n- With the Outliner plugin on, images inside a list or right above one could not be selected ([#14](https://github.com/JackWeiGogoga/gogoga-image/issues/14)).\n- In the annotation window, the "Select" button got an extra ring again when pressing Esc after writing a text ([#14](https://github.com/JackWeiGogoga/gogoga-image/issues/14)).'
   }
 ];
 
@@ -7016,6 +7016,10 @@ var zh2 = {
   libraryMentioned: "\u6CA1\u6709\u94FE\u63A5\uFF0C\u4F46\u6709\u7B14\u8BB0\u3001\u767D\u677F\u7684\u539F\u6587\u63D0\u5230\u4E86\u5B83\uFF08\u6E05\u7406\u65F6\u4F1A\u7559\u7740\uFF09",
   libraryLine: (n) => `\u7B2C ${n} \u884C`,
   libraryNoNote: "\u5148\u6253\u5F00\u4E00\u7BC7\u7B14\u8BB0",
+  libraryUpload: "\u4E0A\u4F20\u56FE\u7247",
+  libraryAdded: (n) => `\u5DF2\u6DFB\u52A0 ${n} \u5F20\u56FE\u7247`,
+  libraryAddedSkipped: (n, skipped) => `\u5DF2\u6DFB\u52A0 ${n} \u5F20\u56FE\u7247\uFF08\u8DF3\u8FC7 ${skipped} \u4E2A\u4E0D\u652F\u6301\u7684\u6587\u4EF6\uFF09`,
+  libraryUploadUnsupported: "\u6CA1\u6709\u652F\u6301\u7684\u56FE\u7247\u6587\u4EF6",
   kindImages: "\u56FE\u7247",
   kindOther: "\u5176\u4ED6\u9644\u4EF6",
   otherCount: (n, size) => `${n} \u4E2A \xB7 ${size}`,
@@ -7379,6 +7383,10 @@ var en = {
   libraryMentioned: "No links, but a note or canvas mentions it in its text (cleanup keeps it)",
   libraryLine: (n) => `line ${n}`,
   libraryNoNote: "Open a note first",
+  libraryUpload: "Upload images",
+  libraryAdded: (n) => `Added ${n} image${n === 1 ? "" : "s"}`,
+  libraryAddedSkipped: (n, skipped) => `Added ${n} image${n === 1 ? "" : "s"} (skipped ${skipped} unsupported file${skipped === 1 ? "" : "s"})`,
+  libraryUploadUnsupported: "No supported image files",
   kindImages: "Images",
   kindOther: "Other attachments",
   otherCount: (n, size) => `${n} \xB7 ${size}`,
@@ -7825,13 +7833,18 @@ function applyEdits(lines2, edits2) {
   for (const e of sorted) out.splice(e.from, e.to - e.from, ...e.lines);
   return out;
 }
+var HEADING_RE = /^\s{0,3}#{1,6}(\s|$)/;
+var HR_RE = /^\s{0,3}([-*_])(\s*\1){2,}\s*$/;
+function isWrapBreak(t2) {
+  return HEADING_RE.test(t2) || HR_RE.test(t2);
+}
 function wrapEnd(lines2, b, tail = false) {
   let i = lastLine(b) + 1;
   let paras = 0;
   let inPara = false;
   for (; i < lines2.length; i++) {
     const t2 = lines2[i];
-    if (/^\s{0,3}#{1,6}(\s|$)/.test(t2) || /^\s{0,3}([-*_])(\s*\1){2,}\s*$/.test(t2)) return i;
+    if (isWrapBreak(t2)) return i;
     if (t2.trim() === "") {
       inPara = false;
       continue;
@@ -7845,6 +7858,31 @@ function wrapEnd(lines2, b, tail = false) {
   const k = lines2.length - 1;
   if (tail && b.meta.n && paras >= b.meta.n && k > lastLine(b) + 1 && lines2[k].trim() === "" && lines2[k - 1].trim() === "") return k;
   return -1;
+}
+function wrapEnds(lines2, blocks, tail = false) {
+  const out = /* @__PURE__ */ new Map();
+  let scannedFrom = lines2.length;
+  let nextBreak = -1;
+  for (let idx = blocks.length - 1; idx >= 0; idx--) {
+    const b = blocks[idx];
+    if (!b.meta.wrap || b.list) continue;
+    const start = lastLine(b) + 1;
+    if (b.meta.n || start > scannedFrom) {
+      out.set(b, wrapEnd(lines2, b, tail));
+      continue;
+    }
+    let found = nextBreak;
+    for (let i = start; i < scannedFrom; i++) {
+      if (isWrapBreak(lines2[i])) {
+        found = i;
+        break;
+      }
+    }
+    out.set(b, found);
+    nextBreak = found;
+    scannedFrom = start;
+  }
+  return out;
 }
 function belowWrap(lines2, b) {
   if (!b.meta.wrap || wrapEnd(lines2, b) >= 0) return null;
@@ -7884,6 +7922,109 @@ function retargetImg(img, newName) {
   const nu = bare.slice(0, i + 1) + seg + tail;
   const start = img.raw.indexOf("(" + m[2]) + 1;
   return img.raw.slice(0, start) + (angle ? `<${nu}>` : nu) + img.raw.slice(start + m[2].length);
+}
+
+// src/core/doc-layout.ts
+var LIST_ITEM_RE = /^\s*([-*+]|\d{1,9}[.)])\s/;
+var expandedCache = /* @__PURE__ */ new WeakMap();
+var layoutCache = /* @__PURE__ */ new WeakMap();
+function realLines(doc) {
+  const out = [];
+  for (const line of doc.iterLines()) out.push(line);
+  return out;
+}
+function expanded(doc) {
+  const videos2 = videosOn();
+  const cached = expandedCache.get(doc);
+  if (cached && cached.videos === videos2) return cached.ex;
+  const ex = expandInline(realLines(doc));
+  expandedCache.set(doc, { videos: videos2, ex });
+  return ex;
+}
+function docLineFrom(doc, ex, k) {
+  return doc.line(Math.min(doc.lines, toReal(ex, k) + 1));
+}
+function docLine(doc, k) {
+  return docLineFrom(doc, expanded(doc), k);
+}
+function blockPositions(doc) {
+  const ex = expanded(doc);
+  return findBlocks(ex.lines).map((block) => ({
+    block,
+    from: doc.line(ex.map[block.start] + 1).from + (block.imgs[0].prefix?.length ?? 0),
+    to: doc.line(ex.map[lastLine(block)] + 1).to
+  }));
+}
+function wrapLayout(doc, blocks) {
+  const cached = layoutCache.get(blocks);
+  if (cached && cached.doc === doc) return cached;
+  const ex = expanded(doc);
+  const rawEnds = wrapEnds(
+    ex.lines,
+    blocks.map((b) => b.block),
+    true
+  );
+  const ends = /* @__PURE__ */ new Map();
+  const spacerSet = /* @__PURE__ */ new Set();
+  for (const [block, end] of rawEnds) {
+    if (end < 0) continue;
+    const line = docLineFrom(doc, ex, end);
+    ends.set(block, { from: line.from, number: line.number });
+    spacerSet.add(line.from);
+  }
+  const wrapLiFroms = [];
+  const wrapGapFroms = [];
+  const listLines = [];
+  let wrapLiCoveredTo = 0;
+  let listScannedTo = 0;
+  let listHeadingAt = 0;
+  for (const b of blocks) {
+    if (b.block.list) continue;
+    const afterBlock = doc.lineAt(b.to).number + 1;
+    if (b.block.meta.wrap) {
+      const endLine = ends.get(b.block);
+      const stop = endLine ? endLine.number - 1 : doc.lines;
+      const liLimit = Math.min(stop, afterBlock + 299);
+      for (let n = Math.max(afterBlock, wrapLiCoveredTo + 1); n <= liLimit; n++) {
+        const l = doc.line(n);
+        if (LIST_ITEM_RE.test(l.text)) wrapLiFroms.push(l.from);
+      }
+      if (liLimit >= afterBlock && liLimit > wrapLiCoveredTo) wrapLiCoveredTo = liLimit;
+      const next2 = [];
+      for (let n = afterBlock; n <= doc.lines; n++) {
+        const l = doc.line(n);
+        if (l.text.trim() !== "") {
+          for (const from of next2) wrapGapFroms.push(from);
+          break;
+        }
+        next2.push(l.from);
+      }
+    }
+    const listLimit = Math.min(doc.lines, afterBlock + 299);
+    if (afterBlock > listHeadingAt) {
+      if (listHeadingAt > 0) listHeadingAt = 0;
+      for (let n = Math.max(afterBlock, listScannedTo + 1); n <= listLimit; n++) {
+        const line = doc.line(n);
+        if (HEADING_RE.test(line.text)) {
+          listHeadingAt = n;
+          listScannedTo = n;
+          break;
+        }
+        if (LIST_ITEM_RE.test(line.text)) listLines.push({ from: line.from, to: line.to });
+        listScannedTo = n;
+      }
+    }
+  }
+  const layout = {
+    doc,
+    wrapEnds: ends,
+    wrapSpacerFroms: Array.from(spacerSet),
+    wrapLiFroms,
+    wrapGapFroms,
+    listLines
+  };
+  layoutCache.set(blocks, layout);
+  return layout;
 }
 
 // src/core/ops.ts
@@ -8211,16 +8352,23 @@ var import_obsidian3 = require("obsidian");
 
 // src/core/naming.ts
 var DEFAULT_TEMPLATE = "{\u7B14\u8BB0\u540D}-{\u65E5\u671F}-{\u5E8F\u53F7}";
-var INPUT_SPAN = /([\s\-_.]*)\{(?:输入|prompt|input)(?::\d+)?\}([\s\-_.]*)/giu;
+var INPUT_SPAN = /([\s\-_.]*)\{(?:输入|prompt|input)(?::\d+)?\}([\s\-_.]*)/iu;
+var INPUT_SPAN_G = /([\s\-_.]*)\{(?:输入|prompt|input)(?::\d+)?\}([\s\-_.]*)/giu;
+var NOTE_SPAN = /([\s\-_.]*)\{(?:笔记名|note)(?::\d+)?\}([\s\-_.]*)/iu;
+var NOTE_FOLDER_SPAN = /([\s\-_.]*)\{(?:笔记文件夹|notefolder)\}([\s\-_.]*)/iu;
 function hasInput(tpl) {
   return /\{(?:输入|prompt|input)(?::\d+)?\}/i.test(tpl);
 }
-function dropEmptyInput(tpl, input) {
-  if (input?.trim()) return tpl;
-  return tpl.replace(INPUT_SPAN, (_all, l, r, off, whole) => {
-    const atEdge = off === 0 || off + _all.length === whole.length;
-    return l && r && !atEdge ? l : "";
-  });
+function dropEmptyVar(tpl, span, val) {
+  if (val?.trim()) return tpl;
+  let out = tpl;
+  while (span.test(out)) {
+    out = out.replace(span, (all, l, r, off, whole) => {
+      const atEdge = off === 0 || off + all.length === whole.length;
+      return l && r && !atEdge ? l : "";
+    });
+  }
+  return out;
 }
 var pad = (n, w = 2) => String(n).padStart(w, "0");
 function clip(s, n) {
@@ -8239,7 +8387,7 @@ function hasSeq(tpl) {
   return /\{(序号|seq)\}/i.test(tpl);
 }
 function renderName(tpl, v, seq) {
-  return sanitize(fill(tpl.trim() || DEFAULT_TEMPLATE, v, seq, dateFormatOf)) || "image";
+  return sanitize(fill(tpl.trim() || DEFAULT_TEMPLATE, v, seq, dateFormatOf)) || sanitize(v.orig) || "image";
 }
 function renderCaption(tpl, v, seq) {
   return captionText(fill(tpl.trim(), v, seq, captionDateFormat));
@@ -8253,7 +8401,7 @@ function captionDateFormat(key, arg) {
 function fill(tpl, v, seq, formatOf) {
   const d = v.date;
   let hash = null;
-  return dropEmptyInput(tpl, v.input).replace(VAR, (all, key, arg) => {
+  return dropEmptyVar(dropEmptyVar(tpl, NOTE_SPAN, v.note), INPUT_SPAN, v.input).replace(VAR, (all, key, arg) => {
     const fmt = formatOf(key, arg);
     if (fmt !== null) return formatDate(fmt, d);
     if (arg !== void 0 && !/^\d+$/.test(arg)) return all;
@@ -8333,7 +8481,7 @@ function nameMatcher(tpl, note) {
   const src = tpl.trim() || DEFAULT_TEMPLATE;
   const frags = [];
   const notes = [];
-  const withInput = src.replace(INPUT_SPAN, (all, l, r, off, whole) => {
+  const withInput = src.replace(INPUT_SPAN_G, (all, l, r, off, whole) => {
     const atEdge = off === 0 || off + all.length === whole.length;
     const lit = (x) => escapeRe(x);
     frags.push(`(?:${lit(l)}.+?${lit(r)}|${l && r && !atEdge ? lit(l) : ""})`);
@@ -8625,7 +8773,8 @@ function renderFolder(tpl, v) {
       parts.push(...v.noteFolder.split("/").filter((x) => x && x !== "." && x !== ".."));
       continue;
     }
-    const out = seg.replace(VAR, (all, key, arg) => {
+    const cleanedSeg = dropEmptyVar(dropEmptyVar(seg, NOTE_SPAN, v.note), NOTE_FOLDER_SPAN, v.noteFolder);
+    const out = cleanedSeg.replace(VAR, (all, key, arg) => {
       const fmt = dateFormatOf(key, arg);
       if (fmt !== null) return formatDate(fmt, d);
       if (arg !== void 0 && !/^\d+$/.test(arg)) return all;
@@ -8657,6 +8806,12 @@ function renderFolder(tpl, v) {
   }
   if (rel) parts.unshift(...v.noteFolder.split("/").filter((x) => x && x !== "." && x !== ".."));
   return parts.join("/");
+}
+function resolveAttachmentFolder(cfg) {
+  if (typeof cfg !== "string") return "";
+  const raw = cfg.trim().replace(/\\/g, "/");
+  if (!raw || raw === "/" || raw === "." || raw === "./") return "";
+  return raw.replace(/^\.\/+/, "").split("/").map((s) => s.trim()).filter((s) => s && s !== "." && s !== "..").join("/");
 }
 function extOfMime(mime) {
   const m = {
@@ -9102,23 +9257,11 @@ function renderBlock(root, block, opts) {
 // src/obsidian/live-preview.ts
 var selectEffect = import_state.StateEffect.define();
 var keepSelected = import_state.StateEffect.define();
-function realLines(doc) {
-  const out = [];
-  for (let i = 1; i <= doc.lines; i++) out.push(doc.line(i).text);
-  return out;
-}
-function expanded(doc) {
-  return expandInline(realLines(doc));
-}
 function docLines(doc) {
   return expanded(doc).lines;
 }
-function docLine(doc, k) {
-  return doc.line(Math.min(doc.lines, toReal(expanded(doc), k) + 1));
-}
 function positions(doc) {
-  const ex = expanded(doc);
-  return findBlocks(ex.lines).map((block) => ({ block, from: doc.line(ex.map[block.start] + 1).from + (block.imgs[0].prefix?.length ?? 0), to: doc.line(ex.map[lastLine(block)] + 1).to }));
+  return blockPositions(doc);
 }
 function makeBlocksField(enabled) {
   const compute = (state) => enabled() && state.field(import_obsidian5.editorLivePreviewField, false) ? positions(state.doc) : [];
@@ -9195,13 +9338,14 @@ var WrapSpacer = class extends import_view.WidgetType {
     return this.height;
   }
 };
+var wrapLiDeco = import_view.Decoration.line({ class: "ggi-wrap-li" });
+var wrapGapDeco = import_view.Decoration.line({ class: "ggi-wrap-gap" });
 function buildDeco(state, blocks, host, pads, prev, lis) {
   if (blocks.length === 0) return import_view.Decoration.none;
   const path = state.field(import_obsidian5.editorInfoField, false)?.file?.path ?? "";
   const doc = state.doc;
-  const lines2 = docLines(doc);
+  const layout = wrapLayout(doc, blocks);
   const items = [];
-  const wrapEnds = /* @__PURE__ */ new Set();
   for (const b of blocks) {
     let lastHeight = -1;
     prev?.between(b.from, b.to, (_f, _t, d) => {
@@ -9217,27 +9361,15 @@ function buildDeco(state, blocks, host, pads, prev, lis) {
       continue;
     }
     items.push({ from: b.from, to: b.to, deco: import_view.Decoration.replace({ block: true, widget: new BlockWidget(b.block, state.sliceDoc(b.from, b.to), path, host, lastHeight) }) });
-    if (b.block.meta.wrap) {
-      const end = wrapEnd(lines2, b.block, true);
-      if (end >= 0) wrapEnds.add(docLine(doc, end).from);
-      const stop = end >= 0 ? docLine(doc, end).number - 1 : doc.lines;
-      for (let n = doc.lineAt(b.to).number + 1, k = 0; n <= stop && k < 300; n++, k++) {
-        const l = doc.line(n);
-        if (/^\s*([-*+]|\d{1,9}[.)])\s/.test(l.text)) items.push({ from: l.from, to: l.from, deco: import_view.Decoration.line({ class: "ggi-wrap-li" }) });
-      }
-      const next2 = [];
-      for (let n = doc.lineAt(b.to).number + 1; n <= doc.lines; n++) {
-        const l = doc.line(n);
-        if (l.text.trim() !== "") {
-          for (const from of next2) items.push({ from, to: from, deco: import_view.Decoration.line({ class: "ggi-wrap-gap" }) });
-          break;
-        }
-        next2.push(l.from);
-      }
-    }
   }
-  for (const from of wrapEnds) {
+  for (const from of layout.wrapSpacerFroms) {
     items.push({ from, to: from, deco: import_view.Decoration.widget({ block: true, side: -1, widget: new WrapSpacer(pads.get(from) ?? 0) }) });
+  }
+  for (const from of layout.wrapLiFroms) {
+    items.push({ from, to: from, deco: wrapLiDeco });
+  }
+  for (const from of layout.wrapGapFroms) {
+    items.push({ from, to: from, deco: wrapGapDeco });
   }
   for (const [from, px] of lis ?? []) {
     if (from > state.doc.length) continue;
@@ -9473,13 +9605,25 @@ function livePreviewImages(host, blocksField) {
         this.view = view;
         // 图片读完尺寸：环绕的图浮在外面、块高是 0，编辑器量不到几何变化，自己重量
         this.onLoad = () => this.schedule();
+        this.scrollKey = {};
+        // 滚动时只在选中图片时更新工具条位置，不重测全篇 spacer 与列表缩进
+        this.onScroll = () => {
+          if (!this.view.state.field(selField, false)) return;
+          this.view.requestMeasure({
+            key: this.scrollKey,
+            read: () => null,
+            write: (_v, view) => {
+              host.paint(view, view.state.field(selField), view.state.field(blocksField));
+            }
+          });
+        };
         view.contentDOM.addEventListener("ggi-loaded", this.onLoad);
-        view.scrollDOM.addEventListener("scroll", this.onLoad, { passive: true });
+        view.scrollDOM.addEventListener("scroll", this.onScroll, { passive: true });
         this.schedule();
       }
       destroy() {
         this.view.contentDOM.removeEventListener("ggi-loaded", this.onLoad);
-        this.view.scrollDOM.removeEventListener("scroll", this.onLoad);
+        this.view.scrollDOM.removeEventListener("scroll", this.onScroll);
       }
       update(u) {
         if (u.docChanged || u.selectionSet || u.viewportChanged || u.geometryChanged || u.startState.field(selField, false) !== u.state.field(selField, false)) this.schedule();
@@ -9496,7 +9640,12 @@ function livePreviewImages(host, blocksField) {
               return false;
             };
             const effects = [...differs(view.state.field(padsField), pads) ? [padEffect.of(pads)] : [], ...differs(view.state.field(lisField), lis) ? [liEffect.of(lis)] : []];
-            if (effects.length) view.dom.win.setTimeout(() => view.dispatch({ effects }), 0);
+            if (effects.length) {
+              const doc = view.state.doc;
+              view.dom.win.setTimeout(() => {
+                if (view.dom.isConnected && view.state.doc === doc) view.dispatch({ effects });
+              }, 0);
+            }
           }
         });
       }
@@ -9504,25 +9653,39 @@ function livePreviewImages(host, blocksField) {
   );
   const measurePads = (view) => {
     const pads = /* @__PURE__ */ new Map();
-    const wraps = view.state.field(blocksField).filter((b) => b.block.meta.wrap && !b.block.list);
-    if (wraps.length === 0) return pads;
+    const blocks = view.state.field(blocksField);
+    if (blocks.length === 0) return pads;
+    const ends = wrapLayout(view.state.doc, blocks).wrapEnds;
+    if (ends.size === 0) return pads;
     const old = view.state.field(padsField);
     const spacers = /* @__PURE__ */ new Map();
     for (const el of view.contentDOM.querySelectorAll(".ggi-wrap-spacer")) {
       if (el.closest(".cm-content") === view.contentDOM) spacers.set(view.posAtDOM(el), el);
     }
-    const doc = view.state.doc;
-    const ex = expanded(doc);
-    for (const b of wraps) {
-      const end = wrapEnd(ex.lines, b.block, true);
-      if (end < 0) continue;
-      const { from } = doc.line(toReal(ex, end) + 1);
+    let figures = null;
+    for (const b of blocks) {
+      const endLine = ends.get(b.block);
+      if (!endLine) continue;
+      const from = endLine.from;
       const spacer = spacers.get(from);
-      const fig = host.figureOf(view, b.from);
       let need = old.get(from) ?? 0;
-      if (spacer && fig) {
-        const mb = parseFloat(getComputedStyle(fig).marginBottom) || 0;
-        need = Math.ceil(fig.getBoundingClientRect().bottom + mb + 4 - spacer.getBoundingClientRect().top);
+      if (spacer) {
+        if (!figures) {
+          figures = /* @__PURE__ */ new Map();
+          for (const el of view.contentDOM.querySelectorAll(":scope > .ggi-lp")) {
+            const figEl = el.querySelector(".ggi-figure");
+            if (!figEl) continue;
+            try {
+              figures.set(view.posAtDOM(el), figEl);
+            } catch {
+            }
+          }
+        }
+        const fig = figures.get(b.from);
+        if (fig) {
+          const mb = parseFloat(getComputedStyle(fig).marginBottom) || 0;
+          need = Math.ceil(fig.getBoundingClientRect().bottom + mb + 4 - spacer.getBoundingClientRect().top);
+        }
       }
       if (need > (pads.get(from) ?? 0)) pads.set(from, need);
     }
@@ -9530,40 +9693,36 @@ function livePreviewImages(host, blocksField) {
   };
   const measureLists = (view) => {
     const out = /* @__PURE__ */ new Map();
+    const blocks = view.state.field(blocksField);
+    if (blocks.length === 0) return out;
+    const listLines = wrapLayout(view.state.doc, blocks).listLines;
+    if (listLines.length === 0) return out;
     const old = view.state.field(lisField);
-    const doc = view.state.doc;
-    const seen = /* @__PURE__ */ new Set();
-    for (const b of view.state.field(blocksField)) {
-      if (b.block.list) continue;
-      const first = doc.lineAt(b.to).number + 1;
-      for (let n = first; n <= doc.lines && n < first + 300; n++) {
-        const line = doc.line(n);
-        if (/^\s{0,3}#{1,6}(\s|$)/.test(line.text)) break;
-        if (seen.has(line.from) || !/^\s*([-*+]|\d{1,9}[.)])\s/.test(line.text)) continue;
-        seen.add(line.from);
-        if (line.to < view.viewport.from || line.from > view.viewport.to) {
-          const keep = old.get(line.from);
-          if (keep) out.set(line.from, keep);
-          continue;
-        }
-        let el = null;
-        try {
-          const node = view.domAtPos(line.from).node;
-          el = (node.instanceOf(HTMLElement) ? node : node.parentElement)?.closest(".cm-line") ?? null;
-        } catch {
-          el = null;
-        }
-        if (!el) continue;
-        let w = 0;
-        for (const c of Array.from(el.children)) {
-          if (/(^|\s)(cm-fold-indicator|cm-widgetBuffer)(\s|$)/.test(c.className)) continue;
-          if (!/(^|\s)(cm-formatting-list|cm-hmd-list-indent)(\s|$)/.test(c.className)) break;
-          w += c.getBoundingClientRect().width;
-        }
-        const theirs = parseFloat(el.style.paddingInlineStart);
-        if (!(w > 0) || !Number.isFinite(theirs)) continue;
-        if (Math.abs(theirs - w) > 2) out.set(line.from, Math.round(w * 100) / 100);
+    const vpFrom = view.viewport.from;
+    const vpTo = view.viewport.to;
+    for (const line of listLines) {
+      if (line.to < vpFrom || line.from > vpTo) {
+        const keep = old.get(line.from);
+        if (keep) out.set(line.from, keep);
+        continue;
       }
+      let el = null;
+      try {
+        const node = view.domAtPos(line.from).node;
+        el = (node.instanceOf(HTMLElement) ? node : node.parentElement)?.closest(".cm-line") ?? null;
+      } catch {
+        el = null;
+      }
+      if (!el) continue;
+      let w = 0;
+      for (const c of Array.from(el.children)) {
+        if (/(^|\s)(cm-fold-indicator|cm-widgetBuffer)(\s|$)/.test(c.className)) continue;
+        if (!/(^|\s)(cm-formatting-list|cm-hmd-list-indent)(\s|$)/.test(c.className)) break;
+        w += c.getBoundingClientRect().width;
+      }
+      const theirs = parseFloat(el.style.paddingInlineStart);
+      if (!(w > 0) || !Number.isFinite(theirs)) continue;
+      if (Math.abs(theirs - w) > 2) out.set(line.from, Math.round(w * 100) / 100);
     }
     return out;
   };
@@ -9601,7 +9760,7 @@ function deleteBefore(view, field, select) {
 function writeLines(view, before, after, selection, select, extra) {
   const real = realLines(view.state.doc);
   if (before.length !== real.length || before.some((l, i) => l !== real[i])) {
-    const ex = expandInline(real);
+    const ex = expanded(view.state.doc);
     after = collapseEdit(real, ex, after);
     before = real;
   }
@@ -13014,11 +13173,20 @@ function extOf(f) {
   const m = IMG_NAME.exec(f.name);
   return m ? m[1].toLowerCase().replace("jpeg", "jpg").replace("tiff", "tif").replace("heif", "heic") : null;
 }
-async function saveFolder(o, note, date, ext) {
-  const noteFolder = note.parent && note.parent.path !== "/" ? note.parent.path : "";
-  const custom = renderFolder(o.folder(), { note: noteTitle(note.basename), noteFolder, date });
+async function saveFolder(o, note, date, ext, folderOverride) {
+  const override = folderOverride ? resolveAttachmentFolder(folderOverride) : "";
+  if (override) return override;
+  const noteFolder = note?.parent && note.parent.path !== "/" ? note.parent.path : "";
+  const custom = renderFolder(o.folder(), { note: note ? noteTitle(note.basename) : "", noteFolder, date });
   if (custom !== null) return custom;
-  return folderOf(await o.app.fileManager.getAvailablePathForAttachment(`image.${ext}`, note.path));
+  if (note) return folderOf(await o.app.fileManager.getAvailablePathForAttachment(`image.${ext}`, note.path));
+  const vault = o.app.vault;
+  if (typeof vault.getConfig === "function") return resolveAttachmentFolder(vault.getConfig("attachmentFolderPath"));
+  try {
+    return resolveAttachmentFolder(folderOf(await o.app.fileManager.getAvailablePathForAttachment(`image.${ext}`, "")));
+  } catch {
+    return "";
+  }
 }
 async function inputFor(o, note, date, orig, count, caption = "") {
   const tpl = o.template();
@@ -13026,11 +13194,11 @@ async function inputFor(o, note, date, orig, count, caption = "") {
   const cap = hasInput(caption);
   if (!name && !cap) return void 0;
   return askInput(o.app, count, (input) => {
-    const v = { note: noteTitle(note.basename), date, orig: orig || "image", input };
+    const v = { note: note ? noteTitle(note.basename) : "", date, orig: orig || "image", input };
     return { name: name ? renderName(tpl, v, 1) : void 0, caption: cap ? renderCaption(caption, v, 1) : void 0 };
   });
 }
-async function saveImage(o, raw, rawExt, orig, note, date, shrunk, input, named) {
+async function saveImage(o, raw, rawExt, orig, note, date, shrunk, input, named, folderOverride) {
   const { app } = o;
   const { bytes, ext, changed, kept } = await convert(raw, rawExt, o.convert());
   if (shrunk && changed && bytes.byteLength < raw.byteLength) {
@@ -13039,19 +13207,54 @@ async function saveImage(o, raw, rawExt, orig, note, date, shrunk, input, named)
     shrunk.after += bytes.byteLength;
   }
   if (shrunk && kept) shrunk[kept]++;
-  const folder = await saveFolder(o, note, date, ext);
+  const folder = await saveFolder(o, note, date, ext, folderOverride);
   await ensureFolder(app, folder);
   const at = (b) => folder ? `${folder}/${b}.${ext}` : `${b}.${ext}`;
-  const vars = { note: noteTitle(note.basename), date, orig: orig || "image", bytes, input };
+  const vars = { note: note ? noteTitle(note.basename) : "", date, orig: orig || "image", bytes, input };
   if (named) named.vars = vars;
   const fileAt = (b) => {
     const f = app.vault.getAbstractFileByPath(at(b));
     return f instanceof import_obsidian19.TFile ? f : null;
   };
   const same = await findSame(o.template(), vars, fileAt, (f) => sameBytes(app, f, bytes), named);
-  if (same) return same;
+  if (same) {
+    if (named) named.reused = true;
+    return same;
+  }
   const base = pickName(o.template(), vars, (b) => !!app.vault.getAbstractFileByPath(at(b)), named);
   return app.vault.createBinary(at(base), toBuffer(bytes));
+}
+async function saveLibraryImages(o, files, folderOverride) {
+  const supported = [];
+  let skipped = 0;
+  for (const file of files) {
+    const ext = extOf(file);
+    if (ext) supported.push({ file, ext });
+    else skipped++;
+  }
+  if (supported.length === 0) return { saved: [], created: [], skipped, failed: 0 };
+  const date = /* @__PURE__ */ new Date();
+  const shrunk = newShrunk();
+  const orig0 = supported[0].file.name.replace(/\.[^.]+$/, "");
+  const input = await inputFor(o, null, date, orig0, supported.length);
+  const saved = [];
+  const created = [];
+  let failed = 0;
+  for (const { file, ext } of supported) {
+    try {
+      const named = {};
+      const orig = file.name.replace(/\.[^.]+$/, "");
+      const f = await saveImage(o, new Uint8Array(await file.arrayBuffer()), ext, orig, null, date, shrunk, input, named, folderOverride);
+      saved.push(f);
+      if (!named.reused) created.push(f);
+    } catch (err) {
+      failed++;
+      console.error("[gogoga-image] library save failed", file.name, err);
+      new import_obsidian19.Notice(t.pasteFailed + String(err?.message ?? err));
+    }
+  }
+  if (saved.length > 0) shrunkNotice(o, shrunk);
+  return { saved, created, skipped, failed };
 }
 async function savePastedFor(o, file, sourcePath) {
   const saved = await savePastedFile(o, file, sourcePath);
@@ -13306,12 +13509,12 @@ function hookAttachCommand(o) {
     until = Date.now() + ATTACH_WINDOW;
     return origCb?.apply(this, args);
   };
-  const save2 = async function(name, ext, data) {
+  const save2 = async function(name, ext, data, ...rest) {
     const m = live && o.enabled() ? IMG_NAME.exec(`x.${ext}`) : null;
-    if (!m) return origSave.call(this, name, ext, data);
+    if (!m) return origSave.call(this, name, ext, data, ...rest);
     const raw = m[1].toLowerCase().replace("jpeg", "jpg").replace("tiff", "tif").replace("heif", "heic");
     const drawing = activeDrawing(app);
-    if (drawing) return toDrawing(drawing, data, raw, name, () => origSave.call(this, name, ext, data));
+    if (drawing) return toDrawing(drawing, data, raw, name, () => origSave.call(this, name, ext, data, ...rest));
     const note = app.workspace.getActiveFile();
     if (Date.now() < until && note && note.extension === "md") {
       try {
@@ -13326,7 +13529,7 @@ function hookAttachCommand(o) {
         new import_obsidian19.Notice(t.pasteFailed + String(err?.message ?? err));
       }
     }
-    return origSave.call(this, name, ext, data);
+    return origSave.call(this, name, ext, data, ...rest);
   };
   if (cmd && origCb) cmd.editorCallback = cb;
   app.saveAttachment = save2;
@@ -13525,6 +13728,11 @@ function iconFor(ext) {
   if (/^(ppt|pptx|odp|key)$/.test(e)) return "presentation";
   return "file-text";
 }
+function isEditableEl(el) {
+  if (!el) return false;
+  if (el.closest("input, select, textarea")) return true;
+  return el.instanceOf(HTMLElement) && el.isContentEditable;
+}
 var KINDS = ["image", "other"];
 var SORTS = ["new", "old", "big", "small", "name", "refs"];
 var GROUPS = ["none", "folder", "month", "type"];
@@ -13589,6 +13797,7 @@ var LibraryView = class extends import_obsidian21.ItemView {
     this.scanning = null;
     /** 排序、分组下拉：看本篇笔记时按笔记里的先后排，这两个用不上 */
     this.ordered = [];
+    this.addQueue = Promise.resolve();
     this.reload = (0, import_obsidian21.debounce)(() => this.rebuild(), 250, true);
   }
   getViewType() {
@@ -13678,6 +13887,22 @@ var LibraryView = class extends import_obsidian21.ItemView {
     sel("ggi-lib-group", { none: t.groupNone, folder: t.groupFolder, month: t.groupMonth, type: t.groupType }, () => this.group, (v) => this.group = v);
     this.ordered.push(this.contentEl.querySelector(".ggi-lib-group"));
     this.countEl = filters.createDiv({ cls: "ggi-lib-count" });
+    const uploadBtn = filters.createEl("button", { cls: "ggi-lib-upload", attr: { type: "button", "aria-label": t.libraryUpload } });
+    (0, import_obsidian21.setIcon)(uploadBtn.createSpan({ cls: "ggi-lib-upload-icon" }), "upload");
+    uploadBtn.createSpan({ text: t.libraryUpload });
+    const uploadInput = bar.createEl("input", {
+      cls: "ggi-lib-upload-input",
+      attr: { type: "file", accept: "image/*", multiple: "true", tabindex: "-1", "aria-hidden": "true" }
+    });
+    uploadBtn.addEventListener("click", () => {
+      uploadInput.value = "";
+      uploadInput.click();
+    });
+    uploadInput.addEventListener("change", () => {
+      const picked = Array.from(uploadInput.files ?? []);
+      uploadInput.value = "";
+      if (picked.length) void this.addFiles(picked);
+    });
     this.banner = root.createDiv({ cls: "ggi-lib-banner" });
     this.banner.hide();
     const body = root.createDiv({ cls: "ggi-lib-body" });
@@ -13702,7 +13927,17 @@ var LibraryView = class extends import_obsidian21.ItemView {
     });
     this.detail = body.createDiv({ cls: "ggi-lib-detail" });
     this.scope = new import_obsidian21.Scope(this.app.scope);
-    const viewing = () => !!activeDocument.querySelector(".ggi-lightbox");
+    const viewing = () => !!(root.doc.querySelector(".ggi-lightbox") || activeDocument.querySelector(".ggi-lightbox"));
+    this.registerDomEvent(root, "paste", (evt) => {
+      if (evt.defaultPrevented || viewing()) return;
+      if (isEditableEl(evt.target) || isEditableEl(root.doc.activeElement)) return;
+      const dt = evt.clipboardData;
+      if (!dt) return;
+      const files = Array.from(dt.files);
+      if (files.length === 0 || files.some((f) => !extOf(f))) return;
+      evt.preventDefault();
+      void this.addFiles(files);
+    });
     this.scope.register(["Mod"], "a", (e) => {
       if (viewing() || e.target?.instanceOf?.(HTMLInputElement)) return true;
       this.selectPaths(this.list.map((f) => f.path));
@@ -13734,6 +13969,9 @@ var LibraryView = class extends import_obsidian21.ItemView {
     this.registerEvent(this.app.vault.on("modify", changed));
     this.registerEvent(
       this.app.workspace.on("active-leaf-change", (leaf) => {
+        if (leaf === this.leaf && !root.contains(root.doc.activeElement) && !root.doc.querySelector(".modal-container")) {
+          root.focus({ preventScroll: true });
+        }
         const f = leaf?.view instanceof import_obsidian21.MarkdownView ? leaf.view.file : null;
         if (!f) return;
         if (this.note && f.path !== this.note) this.note = f.path;
@@ -13783,6 +14021,35 @@ var LibraryView = class extends import_obsidian21.ItemView {
     this.focus = this.anchor = null;
     this.setPicking(false);
     if (rebuild) this.rebuild();
+  }
+  /** 串行处理上传 / 粘贴，避免并发抢 {序号} 或叠加 {输入} 弹窗 */
+  addFiles(files) {
+    const run = () => this.doAddFiles(files);
+    this.addQueue = this.addQueue.then(run, run);
+    return this.addQueue;
+  }
+  async doAddFiles(files) {
+    if (!files.length) return;
+    const folderOverride = !this.note && this.folder ? this.folder : void 0;
+    const res = await saveLibraryImages(this.host.pasteOpts(), files, folderOverride);
+    if (res.saved.length) {
+      if (this.kind === "other") {
+        this.setKind("image", false);
+        this.savePrefs();
+      }
+      if (this.unused) {
+        for (const f of res.created) this.unused.add(f.path);
+      }
+      this.rebuild();
+      const visible = res.saved.filter((f) => this.list.includes(f));
+      if (visible.length) {
+        this.selectPaths(visible.map((f) => f.path));
+        this.grid.scrollTo(visible[0]);
+      }
+      new import_obsidian21.Notice(res.skipped ? t.libraryAddedSkipped(res.saved.length, res.skipped) : t.libraryAdded(res.saved.length));
+    } else if (res.skipped && !res.failed) {
+      new import_obsidian21.Notice(t.libraryUploadUnsupported);
+    }
   }
   exts() {
     return this.kind === "other" ? ATTACH_EXT : IMAGE_EXT;
@@ -15921,6 +16188,31 @@ function editItems(app, file, prefs, cb) {
 
 // src/obsidian/widget.ts
 var import_obsidian27 = require("obsidian");
+
+// src/core/size-label.ts
+function formatSizeLabel(w, h) {
+  if (!Number.isFinite(w) || !Number.isFinite(h)) return null;
+  const rw = Math.round(w);
+  const rh = Math.round(h);
+  if (rw <= 0 || rh <= 0) return null;
+  return `${rw} \xD7 ${rh}`;
+}
+function shouldPlaceOutside(boxW, boxH, badgeW, badgeH, mobile = false) {
+  const pad2 = mobile ? 28 : 24;
+  const minW = Math.max(badgeW > 0 ? badgeW + pad2 : 0, mobile ? 108 : 100);
+  const minH = Math.max(badgeH > 0 ? badgeH + pad2 : 0, mobile ? 56 : 48);
+  return boxW < minW || boxH < minH;
+}
+function measureGroupSize(figWidth, rowRects, gap, hasInnerCaps) {
+  if (rowRects.length === 0) return null;
+  const w = Math.round(figWidth);
+  const rawH = rowRects.length === 1 ? rowRects[0].height : hasInnerCaps ? rowRects.reduce((sum, r) => sum + r.height, 0) + (rowRects.length - 1) * gap : rowRects[rowRects.length - 1].bottom - rowRects[0].top;
+  const h = Math.round(rawH);
+  if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) return null;
+  return { w, h };
+}
+
+// src/obsidian/widget.ts
 function roots(view) {
   return Array.from(view.contentDOM.querySelectorAll(":scope > .ggi-lp, :scope > .cm-line .ggi-lp-list"));
 }
@@ -15932,6 +16224,7 @@ var WidgetHost = class {
   constructor(app, blocksOf) {
     this.app = app;
     this.heights = /* @__PURE__ */ new WeakMap();
+    this.groupResizing = /* @__PURE__ */ new WeakSet();
     /** 测试用：最近打开的编辑、标注弹窗 */
     this.lastModal = null;
     /** 标注的颜色、粗细（记在设置里） */
@@ -16139,18 +16432,27 @@ var WidgetHost = class {
     let st = this.wheelW.get(root);
     if (!st) {
       const w0 = img.getBoundingClientRect().width;
-      st = { w: w0, w0, timer: 0 };
+      st = { w: w0, w0, hadW: cell.hasClass("has-w"), timer: 0 };
       this.wheelW.set(root, st);
     }
     const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
     st.w = Math.max(32, Math.min(max, st.w * Math.exp(-dy * 15e-4)));
+    cell.addClass("has-w");
     cell.style.setProperty("--ggi-w", `${Math.round(st.w)}px`);
     cell.style.removeProperty("--ggi-h");
+    if (root.hasClass("is-selected")) this.updateSizeBadge(root);
     window.clearTimeout(st.timer);
     const s = st;
     s.timer = window.setTimeout(() => {
       this.wheelW.delete(root);
-      if (Math.abs(s.w - s.w0) < 2 || !view.dom.isConnected) return;
+      if (Math.abs(s.w - s.w0) < 2 || !view.dom.isConnected) {
+        if (!s.hadW) {
+          cell.removeClass("has-w");
+          cell.style.removeProperty("--ggi-w");
+          if (root.hasClass("is-selected")) this.updateSizeBadge(root);
+        }
+        return;
+      }
       const now = this.posOf(view, root);
       if (!now || now.block.imgs.length !== 1) return;
       const before = docLines2(view);
@@ -16411,6 +16713,7 @@ var WidgetHost = class {
       w = Math.max(32, Math.min(max, w0 + dx));
       cell.style.setProperty("--ggi-w", `${Math.round(w)}px`);
       cell.style.removeProperty("--ggi-h");
+      this.updateSizeBadge(root);
     };
     const up = () => {
       doc.removeEventListener("pointermove", move, true);
@@ -16422,6 +16725,7 @@ var WidgetHost = class {
           cell.removeClass("has-w");
           cell.style.removeProperty("--ggi-w");
         }
+        this.updateSizeBadge(root);
         return;
       }
       const before = docLines2(view);
@@ -16457,21 +16761,31 @@ var WidgetHost = class {
     const y0 = e.clientY;
     let w = w0;
     root.addClass("is-resizing");
+    this.groupResizing.add(root);
+    this.updateSizeBadge(root);
     const move = (ev) => {
       const byX = (ev.clientX - x0) * (left ? -1 : 1) * (center ? 2 : 1);
       const byY = (ev.clientY - y0) * vy * ratio;
       const dx = Math.abs(byY) > Math.abs(byX) ? byY : byX;
       w = Math.max(80, Math.min(max, w0 + dx));
       fig.style.setProperty("--ggi-row-w", `${Math.round(w)}px`);
+      this.updateSizeBadge(root);
     };
     const up = () => {
       doc.removeEventListener("pointermove", move, true);
       doc.removeEventListener("pointerup", up, true);
       doc.removeEventListener("pointercancel", up, true);
       root.removeClass("is-resizing");
-      if (Math.abs(w - w0) < 2) return;
+      this.groupResizing.delete(root);
+      if (Math.abs(w - w0) < 2) {
+        this.updateSizeBadge(root);
+        return;
+      }
       const edit = editMeta(p.block, { w: w >= max - 2 ? void 0 : Math.round(w) });
-      if (!edit) return;
+      if (!edit) {
+        this.updateSizeBadge(root);
+        return;
+      }
       const before = docLines2(view);
       this.b.write(view, before, applyEdits(before, [edit]), void 0, { from: p.from, idx: 0 });
     };
@@ -16510,6 +16824,7 @@ var WidgetHost = class {
         c.style.setProperty("--ggi-grow", String(grow));
         c.style.setProperty("--ggi-ar", String(ratios2[k]));
       });
+      this.updateSizeBadge(root);
     };
     const up = () => {
       doc.removeEventListener("pointermove", move, true);
@@ -16752,17 +17067,105 @@ var WidgetHost = class {
       root.toggleClass("is-selected", on);
       root.querySelectorAll(".ggi-cell").forEach((c, i) => c.toggleClass("is-selected", on && sel.idx === i));
       if (on === had && (!on || hadIdx === String(sel.idx)) && (!on || root.querySelector(".ggi-toolbar"))) {
-        if (on) this.placeToolbar(view, root);
+        if (on) {
+          this.placeToolbar(view, root);
+          this.updateSizeBadge(root);
+        }
         continue;
       }
-      root.querySelectorAll(".ggi-toolbar, .ggi-handle, .ggi-gap").forEach((x) => x.remove());
+      root.querySelectorAll(".ggi-toolbar, .ggi-handle, .ggi-gap, .ggi-size").forEach((x) => x.remove());
       delete root.dataset.sel;
       if (!on || !p) continue;
       root.dataset.sel = String(sel.idx);
       this.toolbar(view, root, p);
       this.handles(root, p);
       this.placeToolbar(view, root);
+      this.updateSizeBadge(root);
     }
+  }
+  /** 更新选中图片或拖动整组时的实时尺寸角标（纯视觉提示，pointer-events: none） */
+  updateSizeBadge(root) {
+    const existing = root.querySelector(".ggi-size");
+    const fig = root.querySelector(".ggi-figure");
+    if (!root.hasClass("is-selected") || root.hasClass("is-source") || !fig) {
+      existing?.remove();
+      return;
+    }
+    const cells = Array.from(root.querySelectorAll(".ggi-cell"));
+    const isRow = cells.length > 1;
+    const isGroup = isRow && this.groupResizing.has(root);
+    let label = null;
+    let insideHost;
+    let outsideHost;
+    let boxW;
+    let boxH;
+    let refRect;
+    let cellEdge = null;
+    if (isGroup) {
+      const rowEls = Array.from(fig.querySelectorAll(":scope > .ggi-imgs"));
+      if (rowEls.length === 0) {
+        existing?.remove();
+        return;
+      }
+      const gap = parseFloat(getComputedStyle(root).getPropertyValue("--ggi-gap")) || 6;
+      const hasInnerCaps = !!fig.querySelector(":scope > .ggi-caps");
+      const figRect = fig.getBoundingClientRect();
+      const rowRects = rowEls.map((r) => r.getBoundingClientRect());
+      const sz = measureGroupSize(figRect.width, rowRects, gap, hasInnerCaps);
+      label = sz ? formatSizeLabel(sz.w, sz.h) : null;
+      const lastRect = rowRects[rowRects.length - 1];
+      insideHost = rowEls[rowEls.length - 1];
+      outsideHost = fig;
+      boxW = lastRect.width;
+      boxH = lastRect.height;
+      refRect = figRect;
+    } else {
+      const cell = cells[isRow ? Number(root.dataset.sel ?? 0) : 0];
+      const media = cell && !cell.hasClass("is-missing") ? mediaOf(cell) : null;
+      if (!cell || !media || !isMediaReady(media)) {
+        existing?.remove();
+        return;
+      }
+      const r = media.getBoundingClientRect();
+      label = formatSizeLabel(r.width, r.height);
+      insideHost = cell;
+      outsideHost = isRow ? cell : fig;
+      boxW = r.width;
+      boxH = r.height;
+      refRect = isRow ? cell.getBoundingClientRect() : fig.getBoundingClientRect();
+      if (isRow && cell.parentElement) {
+        const rowCells = Array.from(cell.parentElement.querySelectorAll(":scope > .ggi-cell"));
+        const pos = rowCells.indexOf(cell);
+        if (rowCells.length > 1 && pos >= 0) cellEdge = pos === 0 ? "left" : pos === rowCells.length - 1 ? "right" : "center";
+      }
+    }
+    if (!label) {
+      existing?.remove();
+      return;
+    }
+    const badge = existing ?? insideHost.createDiv({ cls: "ggi-size", attr: { "aria-hidden": "true" } });
+    if (badge.textContent !== label) badge.setText(label);
+    badge.toggleClass("is-group", isGroup);
+    const br = badge.getBoundingClientRect();
+    const mobile = root.ownerDocument.body.hasClass("is-mobile");
+    const outside = shouldPlaceOutside(boxW, boxH, br.width, br.height, mobile);
+    const host = outside ? outsideHost : insideHost;
+    if (badge.parentElement !== host) host.appendChild(badge);
+    let above = false;
+    let align = "left";
+    if (outside) {
+      const bar = root.querySelector(".ggi-toolbar");
+      above = !!bar && (bar.hasClass("is-below") || bar.hasClass("is-at-cell") && bar.getBoundingClientRect().top >= refRect.bottom - 2);
+      if (cellEdge) align = cellEdge;
+      else if (root.hasClass("ggi-wrap-right") || root.hasClass("ggi-a-right")) align = "right";
+      else if (root.hasClass("ggi-a-center") || root.hasClass("ggi-a-auto") && defaultAlign(root) === "center") align = "center";
+      else align = "left";
+    }
+    badge.toggleClass("is-outside", outside);
+    badge.toggleClass("is-above", outside && above);
+    badge.toggleClass("is-align-left", outside && align === "left");
+    badge.toggleClass("is-align-right", outside && align === "right");
+    badge.toggleClass("is-align-center", outside && align === "center");
   }
   /** 图片顶到编辑区上沿、上面放不下工具条：放到图片下面 */
   placeToolbar(view, root) {
@@ -17142,6 +17545,9 @@ function linkPath(img) {
 function onVideo(el) {
   return el.instanceOf(HTMLVideoElement) && !!el.closest(".ggi-cell");
 }
+function isMediaReady(m) {
+  return m.instanceOf(HTMLVideoElement) ? m.readyState >= 1 && m.videoWidth > 0 && m.videoHeight > 0 : m.complete && m.naturalWidth > 0 && m.naturalHeight > 0;
+}
 function isBlank(el) {
   return !!el.closest(".ggi-lp") && !el.closest(".ggi-figure, .ggi-insert, .ggi-toolbar, .ggi-handle, .ggi-gap, .ggi-src, .ggi-cap-input");
 }
@@ -17434,7 +17840,7 @@ function intercept(editor, line) {
 }
 function hookExcalidraw(o) {
   const cmds = o.app.commands;
-  if (!cmds?.commands || typeof cmds.addCommand !== "function") return () => {
+  if (!cmds?.commands) return () => {
   };
   const pending = /* @__PURE__ */ new Set();
   const wrap = (cmd) => {
@@ -17465,15 +17871,29 @@ function hookExcalidraw(o) {
     };
   };
   for (const id of IDS) wrap(cmds.commands[id]);
-  const origAdd = cmds.addCommand;
-  const add = function(cmd) {
-    const r = origAdd.call(this, cmd);
-    wrap(cmds.commands[cmd.id]);
-    return r;
+  let live = true;
+  const unhooks = [];
+  const hookAdd = (key) => {
+    const orig = cmds[key];
+    if (typeof orig !== "function") return;
+    const own = Object.prototype.hasOwnProperty.call(cmds, key);
+    const add = function(cmd, ...rest) {
+      const r = orig.call(this, cmd, ...rest);
+      if (live && cmd?.id) wrap(cmds.commands[cmd.id]);
+      return r;
+    };
+    cmds[key] = add;
+    unhooks.push(() => {
+      if (cmds[key] !== add) return;
+      if (own) cmds[key] = orig;
+      else delete cmds[key];
+    });
   };
-  cmds.addCommand = add;
+  hookAdd("addCommand");
+  hookAdd("addPluginCommand");
   return () => {
-    if (cmds.addCommand === add) cmds.addCommand = origAdd;
+    live = false;
+    unhooks.forEach((f) => f());
     for (const id of IDS) {
       const c = cmds.commands[id];
       if (c?.[WRAPPED]) {
@@ -18019,6 +18439,7 @@ var GogogaImage = class extends import_obsidian33.Plugin {
       (leaf) => new LibraryView(leaf, {
         convertOpts: () => this.convertOpts(),
         nameTemplate: () => this.settings.template,
+        pasteOpts: () => po,
         lastMarkdown: () => this.markdownForInsert(),
         lastNote: () => this.noteForLibrary(),
         cleanupIgnored: () => ignored,

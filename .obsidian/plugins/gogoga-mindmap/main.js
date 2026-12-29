@@ -229,12 +229,14 @@ var MENU_ITEMS = [
   { id: "hide", place: "more", label: "menu.hideNode" },
   { id: "progress", place: "more", label: "menu.progressSum" },
   { id: "branchLayout", place: "more", label: "menu.branchLayout" },
+  { id: "branchSide", place: "more", label: "menu.branchSide" },
   { id: "float", place: "more", label: "menu.toFloat" },
   { id: "nodeTable", place: "more", label: "menuLayout.nodeTable" },
   { id: "nodeLink", place: "more", label: "menu.copyNodeLink" },
   { id: "reveal", place: "more", label: "menu.revealInMarkdown" },
   { id: "textColor", place: "more", label: "menu.textColor" },
   { id: "fontSize", place: "more", label: "menu.fontSize" },
+  { id: "nodeBorder", place: "more", label: "menu.border" },
   { id: "applyStyle", place: "more", label: "menu.applyStyle" }
 ];
 var DEFS = new Map(MENU_ITEMS.map((d) => [d.id, d]));
@@ -1954,6 +1956,116 @@ var SizeCacheDB = class {
   }
 };
 
+// src/table-hotkeys.ts
+var TABLE_FORMAT_COMMANDS = {
+  "editor:toggle-bold": "bold",
+  "editor:toggle-italics": "italic",
+  "editor:toggle-strikethrough": "strike",
+  "editor:toggle-highlight": "highlight",
+  "editor:insert-link": "link"
+};
+var TABLE_OWN_HOTKEYS = [
+  { modifiers: ["Mod"], key: "B" },
+  { modifiers: ["Mod"], key: "I" },
+  { modifiers: ["Mod"], key: "K" },
+  { modifiers: ["Mod"], key: "U" },
+  { modifiers: ["Mod", "Shift"], key: "X" },
+  { modifiers: ["Mod", "Shift"], key: "H" }
+];
+var TABLE_FALLBACK_HOTKEYS = ["B", "I", "K", "U", "/", "L", "Enter", "]", "["].map((key) => ({
+  modifiers: ["Mod"],
+  key
+}));
+var SKIP_EDITOR_COMMANDS = /* @__PURE__ */ new Set(["editor:undo", "editor:redo"]);
+function hotkeyId(hk) {
+  return [...hk.modifiers].sort().join("+") + "+" + hk.key.toLowerCase();
+}
+function collectTableHotkeys(app) {
+  const hm = app.hotkeyManager;
+  const cmds = Object.values(app.commands?.commands ?? {});
+  const editorList = [];
+  for (const c of cmds) {
+    if (!c.editorCallback && !c.editorCheckCallback || SKIP_EDITOR_COMMANDS.has(c.id)) continue;
+    const keys = hm?.getHotkeys(c.id) ?? hm?.getDefaultHotkeys(c.id) ?? [];
+    for (const k of keys) editorList.push({ ...k, command: c.id });
+  }
+  const searchKeys = hm?.getHotkeys("editor:open-search") ?? hm?.getDefaultHotkeys("editor:open-search");
+  const searchList = searchKeys?.length ? searchKeys : [{ modifiers: ["Mod"], key: "F" }];
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (const hk of [...editorList.length ? editorList : TABLE_FALLBACK_HOTKEYS, ...TABLE_OWN_HOTKEYS]) {
+    const id = hotkeyId(hk);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    out.push({
+      modifiers: hk.modifiers,
+      key: hk.key,
+      kind: "format",
+      format: hk.command ? TABLE_FORMAT_COMMANDS[hk.command] : void 0
+    });
+  }
+  for (const hk of searchList) {
+    const id = hotkeyId(hk);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    out.push({ modifiers: hk.modifiers, key: hk.key, kind: "search" });
+  }
+  return out;
+}
+function dispatchTableHotkey(binding, editor, ev) {
+  if (binding.kind === "search") {
+    editor.runCommand("search-rows");
+    return false;
+  }
+  if (!editor.formatKey(ev) && binding.format) editor.formatCommand(binding.format);
+  return false;
+}
+function mapInlineFormatToTable(fmt2) {
+  switch (fmt2.kind) {
+    case "bold":
+    case "italic":
+    case "strike":
+      return fmt2.kind;
+    case "highlight":
+      return fmt2.color ? null : "highlight";
+    default:
+      return null;
+  }
+}
+function dispatchTableInlineFormat(tbl, fmt2) {
+  if (tbl.readonly) return false;
+  const kind = mapInlineFormatToTable(fmt2);
+  if (kind) return tbl.ed.formatCommand(kind);
+  return tbl.ed.applyInlineFormat(fmt2);
+}
+function bindFocusScope(root, onPush, onPop) {
+  let pushed = false;
+  const push = () => {
+    if (pushed) return;
+    pushed = true;
+    onPush();
+  };
+  const pop = () => {
+    if (!pushed) return;
+    pushed = false;
+    onPop();
+  };
+  const onIn = () => push();
+  const onOut = (ev) => {
+    if (ev.relatedTarget && root.contains(ev.relatedTarget)) return;
+    pop();
+  };
+  root.addEventListener("focusin", onIn);
+  root.addEventListener("focusout", onOut);
+  const active = root.ownerDocument?.activeElement ?? null;
+  if (active && root.contains(active)) push();
+  return () => {
+    root.removeEventListener("focusin", onIn);
+    root.removeEventListener("focusout", onOut);
+    pop();
+  };
+}
+
 // src/heading-limit.ts
 var headingLimit = { get: () => 6 };
 function maxHeading() {
@@ -2163,7 +2275,7 @@ function estimateSize(text, m, measure) {
 }
 
 // src/main.ts
-var import_obsidian25 = require("obsidian");
+var import_obsidian26 = require("obsidian");
 
 // src/link-rank.ts
 var NAME_COLLATOR = new Intl.Collator("zh-Hans-u-co-pinyin", { numeric: true, sensitivity: "base" });
@@ -2785,7 +2897,7 @@ function rankBlocks(list, query, max) {
 }
 
 // src/bar-layout.ts
-var NODEBAR_DEFAULT = ["colors", "textColor", "highlight", "!fontSize", "child", "sibling", "marker", "note", "!media", "box", "link", "copy", "paste", "trash", "!rel", "!table", "!fold", "!moveUp", "!moveDown"];
+var NODEBAR_DEFAULT = ["colors", "textColor", "highlight", "!fontSize", "!nodeBorder", "child", "sibling", "marker", "note", "!media", "box", "link", "copy", "paste", "trash", "!rel", "!table", "!fold", "!moveUp", "!moveDown"];
 var NODEBAR_DEFAULT_MOBILE = NODEBAR_DEFAULT.map((id) => id === "!media" ? "media" : id);
 function nodebarDefault(mobile) {
   return mobile ? NODEBAR_DEFAULT_MOBILE : NODEBAR_DEFAULT;
@@ -3251,6 +3363,7 @@ var CARD_MIN_W = 120;
 var CARD_MAX_W = 800;
 var ROW_MIN_H = 20;
 var ROW_MAX_H = 2e3;
+var MAX_HEAD_ROWS = 5;
 var META_PREFIX = "gogoga-table:";
 var META_RE = /^\s*<!--\s*gogoga-table:\s*(\{.*\})\s*-->\s*$/;
 var DELIM_CELL_RE = /^\s*:?-+:?\s*$/;
@@ -3368,7 +3481,7 @@ function sanitizeMeta(raw) {
   }
   if (raw.wide !== void 0 && raw.wide !== 1) delete meta.wide;
   if (raw.fit !== void 0 && raw.fit !== 1) delete meta.fit;
-  if (raw.head !== void 0 && !(raw.head === 0 || raw.head === 2 || raw.head === 3)) delete meta.head;
+  if (raw.head !== void 0 && !(raw.head === 0 || typeof raw.head === "number" && Number.isInteger(raw.head) && raw.head >= 2)) delete meta.head;
   if (raw.calc !== void 0) {
     const calc = Array.isArray(raw.calc) ? raw.calc.map((x) => CALCS.includes(x) ? x : null) : [];
     if (calc.some(Boolean)) meta.calc = calc;
@@ -3811,7 +3924,7 @@ function clearFloat(n) {
   n.frame = void 0;
   if (n.layout !== "mindmap") return;
   n.layout = void 0;
-  for (const c of n.children) c.side = void 0;
+  for (const c of n.children) if (c.side === "left" || c.side === "right") c.side = void 0;
 }
 function ownLayout(n) {
   if (n.layout === "mindmap" && !isFloatTopic(n)) return void 0;
@@ -3822,6 +3935,17 @@ var NODE_MAX_WIDTH = 4e3;
 var REL_SHAPES = ["curve", "straight", "elbow"];
 var REL_ARROWS = ["end", "both", "none"];
 var REL_STROKES = ["dashed", "solid"];
+var BORDER_STYLES = ["solid", "dashed", "none"];
+var BORDER_WIDTHS = [1, 1.5, 2, 3];
+var BORDER_MIN_WIDTH = 0.5;
+var BORDER_MAX_WIDTH = 4;
+var DEFAULT_BORDER_WIDTH = 1.5;
+function isBorderStyle(v) {
+  return typeof v === "string" && BORDER_STYLES.includes(v);
+}
+function borderWidthOk(v) {
+  return Number.isFinite(v) && v >= BORDER_MIN_WIDTH && v <= BORDER_MAX_WIDTH;
+}
 var BOX_ANCHOR_RE = /^_box\d+$/;
 var FRAME_ANCHOR_RE = /^_frame\d+$/;
 var counter = 0;
@@ -3839,6 +3963,9 @@ function createNode(init) {
     lead: init.lead ?? "",
     hardBreak: init.hardBreak,
     color: init.color,
+    borderStyle: init.borderStyle,
+    borderColor: init.borderStyle === "none" ? void 0 : init.borderColor,
+    borderWidth: init.borderStyle === "none" ? void 0 : init.borderWidth,
     folded: init.folded ?? false,
     box: init.box,
     summary: init.summary,
@@ -4008,7 +4135,7 @@ function groupRange(start, kind) {
   const span = Math.max(1, start[kind]?.span ?? 1);
   return [i, Math.min(sibs.length - 1, i + span - 1)];
 }
-function groupLimits(start, kind) {
+function groupLimits(start, kind, sameGroup) {
   const sibs = start.parent?.children ?? [start];
   const me = sibs.indexOf(start);
   let lo = 0;
@@ -4021,6 +4148,11 @@ function groupLimits(start, kind) {
       else hi = Math.min(hi, i - 1);
       continue;
     }
+    if (i !== me && sameGroup && !sameGroup(start, sibs[i])) {
+      if (i < me) lo = Math.max(lo, i + 1);
+      else hi = Math.min(hi, i - 1);
+      continue;
+    }
     const g = sibs[i][kind];
     if (!g || i === me) continue;
     const end = i + Math.max(1, g.span) - 1;
@@ -4029,10 +4161,10 @@ function groupLimits(start, kind) {
   }
   return { lo, hi };
 }
-function setGroupRange(start, kind, from, to) {
+function setGroupRange(start, kind, from, to, sameGroup) {
   const sibs = start.parent?.children;
   if (!sibs || !start[kind]) return start;
-  const { lo, hi } = groupLimits(start, kind);
+  const { lo, hi } = groupLimits(start, kind, sameGroup);
   const a = Math.max(lo, Math.min(from, to));
   const b = Math.min(hi, Math.max(from, to));
   if (a > b) return start;
@@ -4049,6 +4181,116 @@ function setGroupRange(start, kind, from, to) {
     if (g.topic) g.topic.topicOf = next;
   }
   return next;
+}
+function applyBranchSide(parent, targets, side, forbid = null) {
+  const isFloat = (n) => !parent.parent && !!n.float;
+  const validTargets = targets.filter((n) => n.parent === parent && !isSummaryTopic(n) && !isFloat(n));
+  const changedTargets = validTargets.filter((n) => (n.side === "up" || n.side === "down" ? n.side : void 0) !== side);
+  if (!changedTargets.length) return false;
+  const groupOf = (n) => n.side === "up" || n.side === "down" ? n.side === forbid ? "main" : n.side : "main";
+  const sibs = parent.children;
+  const nonFloatsBefore = sibs.filter((c) => !isFloat(c));
+  const savedBoxes = [];
+  const savedSums = [];
+  const collect = (groups, read, into) => {
+    const byStart = /* @__PURE__ */ new Map();
+    for (const c of nonFloatsBefore) {
+      const s = groups.get(c.id);
+      if (!s) continue;
+      let arr = byStart.get(s);
+      if (!arr) byStart.set(s, arr = []);
+      arr.push(c);
+    }
+    for (const [start, members] of byStart) {
+      const data = read(start);
+      if (data) into.push({ start, data, members });
+    }
+  };
+  collect(boxGroups(nonFloatsBefore), (n) => n.box, savedBoxes);
+  collect(summaryGroups(nonFloatsBefore), (n) => n.summary, savedSums);
+  for (const s of savedBoxes) s.start.box = void 0;
+  for (const s of savedSums) s.start.summary = void 0;
+  for (const n of changedTargets) n.side = side;
+  const groupStable = (list) => [
+    ...list.filter((c) => groupOf(c) === "up"),
+    ...list.filter((c) => groupOf(c) === "main"),
+    ...list.filter((c) => groupOf(c) === "down")
+  ];
+  const nonFloats = sibs.filter((c) => !isFloat(c));
+  const lists = nonFloats.filter((c) => c.kind !== "heading");
+  const headings = nonFloats.filter((c) => c.kind === "heading");
+  const floats = sibs.filter(isFloat);
+  const nextOrder = [...groupStable(lists), ...groupStable(headings), ...floats];
+  const reordered = nextOrder.length !== sibs.length || nextOrder.some((n, i) => n !== sibs[i]);
+  if (reordered) {
+    for (const c of changedTargets) {
+      releaseLead(c);
+      releaseHidden(c);
+    }
+    parent.children = nextOrder;
+  }
+  const changedSet = new Set(changedTargets);
+  const curSibs = parent.children;
+  const pickKept = (members) => {
+    const stayed = members.filter((m) => !changedSet.has(m));
+    const base = stayed.length ? stayed : members;
+    if (!base.length) return [];
+    const keepDir = groupOf(base[0]);
+    const keepKind = base[0].kind;
+    const same = base.filter((m) => groupOf(m) === keepDir && m.kind === keepKind).sort((a, b) => curSibs.indexOf(a) - curSibs.indexOf(b));
+    if (!same.length) return [];
+    const run = [same[0]];
+    for (let i = 1; i < same.length; i++) {
+      if (curSibs.indexOf(same[i]) === curSibs.indexOf(run[run.length - 1]) + 1) run.push(same[i]);
+      else break;
+    }
+    return run;
+  };
+  const sameMembers = (a, b) => a.length === b.length && a.every((m, i) => m === b[i]);
+  for (const s of savedBoxes) {
+    const kept = pickKept(s.members);
+    if (!kept.length) continue;
+    const unchanged = sameMembers(kept, s.members);
+    kept[0].box = { ...s.data, span: kept.length, ...unchanged ? {} : { raw: void 0 } };
+  }
+  for (const s of savedSums) {
+    const kept = pickKept(s.members);
+    if (!kept.length) {
+      if (s.data.topic) {
+        s.data.topic.topicOf = void 0;
+        s.data.topic.parent = null;
+      }
+      continue;
+    }
+    const unchanged = sameMembers(kept, s.members);
+    kept[0].summary = { ...s.data, span: kept.length, ...unchanged ? {} : { raw: void 0 } };
+    if (s.data.topic) s.data.topic.topicOf = kept[0];
+  }
+  return true;
+}
+function insertIndexForSide(parent, side, kind, forbid = null) {
+  const sibs = parent.children;
+  const isFloat = (n) => !parent.parent && !!n.float;
+  const groupOf = (n) => n.side === "up" || n.side === "down" ? n.side === forbid ? "main" : n.side : "main";
+  let lastSame = -1;
+  let firstKind = -1;
+  let lastKind = -1;
+  let firstFloat = sibs.length;
+  for (let i = 0; i < sibs.length; i++) {
+    const c = sibs[i];
+    if (isFloat(c)) {
+      if (firstFloat === sibs.length) firstFloat = i;
+      continue;
+    }
+    if (c.kind === kind) {
+      if (firstKind < 0) firstKind = i;
+      lastKind = i;
+      if (groupOf(c) === side) lastSame = i;
+    }
+  }
+  if (lastSame >= 0) return lastSame + 1;
+  if (side === "up") return firstKind >= 0 ? firstKind : firstFloat;
+  return lastKind >= 0 ? lastKind + 1 : firstFloat;
 }
 function insertParents(nodes, style) {
   const groups = /* @__PURE__ */ new Map();
@@ -4711,6 +4953,13 @@ function splitMarker(text) {
     } else if (/^cc=/.test(lower) && (COLOR_NAMES.includes(lower.slice(3)) || HEX_RE.test(lower.slice(3)))) {
       const c = lower.slice(3);
       marker.calloutColor = c.startsWith("#") || COLOR_NAMES.includes(c) ? c : `#${c}`;
+    } else if (/^bc=/.test(lower) && (COLOR_NAMES.includes(lower.slice(3)) || HEX_RE.test(lower.slice(3)))) {
+      const c = lower.slice(3);
+      marker.borderColor = COLOR_NAMES.includes(c) || c.startsWith("#") ? c : `#${c}`;
+    } else if (/^bw=\d+(?:\.\d{1,2})?$/.test(lower) && borderWidthOk(Number(lower.slice(3)))) {
+      marker.borderWidth = Number(lower.slice(3));
+    } else if (/^bs=/.test(lower) && isBorderStyle(lower.slice(3))) {
+      marker.borderStyle = lower.slice(3);
     } else if (/^summary-topic=\d{1,3}$/.test(lower)) {
       marker.summaryTopic = Math.max(1, Number(lower.slice(14)));
     } else if (/^xsw=\d{1,6}$/.test(lower)) {
@@ -4723,7 +4972,7 @@ function splitMarker(text) {
       marker.textScale = Number(lower.slice(3));
     } else if (lower === "img=side") {
       marker.imgSide = true;
-    } else if (lower === "left" || lower === "right") {
+    } else if (lower === "left" || lower === "right" || lower === "up" || lower === "down") {
       marker.side = lower;
     } else if (/^layout=/.test(lower)) {
       const v = lower.slice(7);
@@ -4753,6 +5002,10 @@ function splitMarker(text) {
   if (sw && marker.summary) marker.summary.width = sw;
   if (xsw && marker.xsummary) marker.xsummary.width = xsw;
   if (!marker.callout) delete marker.calloutColor;
+  if (marker.borderStyle === "none") {
+    delete marker.borderColor;
+    delete marker.borderWidth;
+  }
   if (!isFloat && (fx !== void 0 || fy !== void 0)) return { text: text.trimEnd(), marker: { folded: false } };
   if (isFloat) marker.float = { x: fx ?? 0, y: fy ?? 0 };
   splitBoxLinks(marker, ids, under2);
@@ -4778,6 +5031,13 @@ function splitBoxLinks(marker, ids, under2) {
 function mergeMarker(a, b) {
   const out = { ...a };
   for (const [k, v] of Object.entries(b)) if (v !== void 0 && k !== "folded") out[k] = v;
+  if (b.borderStyle === void 0 && (b.borderColor !== void 0 || b.borderWidth !== void 0) && out.borderStyle === "none") {
+    delete out.borderStyle;
+  }
+  if (out.borderStyle === "none") {
+    delete out.borderColor;
+    delete out.borderWidth;
+  }
   out.folded = a.folded || b.folded;
   return out;
 }
@@ -4785,6 +5045,13 @@ var spanOf = (g) => g.raw && g.raw.visible === g.span ? g.raw.span : g.span;
 function formatMarker(node, noTopic = false, frameTitle = true) {
   const parts = [];
   if (node.color) parts.push(node.color.startsWith("#") ? node.color.slice(1) : node.color);
+  if (node.borderStyle === "none") {
+    parts.push("bs=none");
+  } else {
+    if (node.borderColor) parts.push(`bc=${node.borderColor.startsWith("#") ? node.borderColor.slice(1) : node.borderColor}`);
+    if (node.borderWidth) parts.push(`bw=${node.borderWidth}`);
+    if (node.borderStyle) parts.push(`bs=${node.borderStyle}`);
+  }
   if (node.folded) parts.push("fold");
   if (node.hidden) parts.push("hide");
   if (node.table) parts.push("table");
@@ -5202,6 +5469,9 @@ function parseMarkdown(src, opts = {}) {
         seenRoot = true;
         root.text = text;
         root.color = marker.color;
+        root.borderColor = marker.borderColor;
+        root.borderWidth = marker.borderWidth;
+        root.borderStyle = marker.borderStyle;
         root.folded = marker.folded;
         root.foldId = fid.foldId;
         root.blockId = blockId;
@@ -5233,7 +5503,7 @@ function parseMarkdown(src, opts = {}) {
       } else {
         while (headingStack.length > 1 && headingStack[headingStack.length - 1].level >= tok.level) headingStack.pop();
         const parent = headingStack[headingStack.length - 1];
-        const node = createNode({ parent, kind: "heading", level: tok.level, text, color: marker.color, folded: marker.folded, box: marker.box, summary: marker.summary, width: marker.width, textScale: marker.textScale, imgSide: marker.imgSide, side: marker.side, layout: marker.layout, review: marker.review, reviewId: marker.reviewId, float: marker.float, frame: marker.frame, callout: marker.callout, calloutColor: marker.calloutColor, hidden: marker.hidden, table: marker.table, progress: marker.progress, numbered: marker.num, numStyle: marker.numStyle, anchor: marker.anchor, rels: marker.rels, xsummary: marker.xsummary, topicSpan: marker.summaryTopic, blockId, foldId: fid.foldId });
+        const node = createNode({ parent, kind: "heading", level: tok.level, text, color: marker.color, borderColor: marker.borderColor, borderWidth: marker.borderWidth, borderStyle: marker.borderStyle, folded: marker.folded, box: marker.box, summary: marker.summary, width: marker.width, textScale: marker.textScale, imgSide: marker.imgSide, side: marker.side, layout: marker.layout, review: marker.review, reviewId: marker.reviewId, float: marker.float, frame: marker.frame, callout: marker.callout, calloutColor: marker.calloutColor, hidden: marker.hidden, table: marker.table, progress: marker.progress, numbered: marker.num, numStyle: marker.numStyle, anchor: marker.anchor, rels: marker.rels, xsummary: marker.xsummary, topicSpan: marker.summaryTopic, blockId, foldId: fid.foldId });
         if (markerGap) node.markerGap = markerGap;
         parent.children.push(node);
         headingStack.push(node);
@@ -5262,7 +5532,7 @@ function parseMarkdown(src, opts = {}) {
         blockId = void 0;
         marker.folded = true;
       }
-      const node = createNode({ parent, kind: "list", level: 0, text, color: marker.color, folded: marker.folded, box: marker.box, summary: marker.summary, width: marker.width, textScale: marker.textScale, imgSide: marker.imgSide, side: marker.side, layout: marker.layout, review: marker.review, reviewId: marker.reviewId, float: marker.float, frame: marker.frame, callout: marker.callout, calloutColor: marker.calloutColor, hidden: marker.hidden, table: marker.table, progress: marker.progress, numbered: marker.num, numStyle: marker.numStyle, anchor: marker.anchor, rels: marker.rels, xsummary: marker.xsummary, topicSpan: marker.summaryTopic, bullet: tok.bullet, blockId, foldId });
+      const node = createNode({ parent, kind: "list", level: 0, text, color: marker.color, borderColor: marker.borderColor, borderWidth: marker.borderWidth, borderStyle: marker.borderStyle, folded: marker.folded, box: marker.box, summary: marker.summary, width: marker.width, textScale: marker.textScale, imgSide: marker.imgSide, side: marker.side, layout: marker.layout, review: marker.review, reviewId: marker.reviewId, float: marker.float, frame: marker.frame, callout: marker.callout, calloutColor: marker.calloutColor, hidden: marker.hidden, table: marker.table, progress: marker.progress, numbered: marker.num, numStyle: marker.numStyle, anchor: marker.anchor, rels: marker.rels, xsummary: marker.xsummary, topicSpan: marker.summaryTopic, bullet: tok.bullet, blockId, foldId });
       if (/\S {2,}$/.test(tok.text)) node.hardBreak = true;
       const pending = tailBuf.get(parent);
       if (pending?.some((l) => l.trim() !== "")) {
@@ -6946,6 +7216,42 @@ function showUpdateNotice(plugin, opts, version2, notes) {
 // src/whatsnew-data.ts
 var WHATS_NEW = [
   {
+    "version": "1.59.0",
+    "date": "2026-12-28",
+    "zh": "### \u65B0\u589E\n- \u5927\u7EB2/\u5907\u6CE8\u9762\u677F\u53F3\u4E0A\u89D2\u65B0\u589E\u300C\u79FB\u5230\u4FA7\u8FB9\u680F\u300D\u6309\u94AE\uFF08#104\uFF09\uFF0C\u53EF\u5C06\u9762\u677F\u4F5C\u4E3A\u72EC\u7ACB\u6807\u7B7E\u9875\u653E\u8FDB Obsidian \u53F3\u4FA7\u8FB9\u680F\u5E76\u4FDD\u7559\u5F53\u524D\u9875\u7B7E\uFF0C\u70B9\u4FA7\u680F\u91CC\u7684\u300C\u79FB\u56DE\u8111\u56FE\u300D\u5373\u53EF\u653E\u56DE\u753B\u5E03\u5185\uFF1B\u5207\u6362\u4E0D\u540C\u8111\u56FE\u65F6\u4F1A\u81EA\u52A8\u8DDF\u968F\uFF0C\u5207\u5230\u666E\u901A\u7B14\u8BB0\u6216\u70B9\u8FDB\u4FA7\u680F\u4E0D\u4F1A\u6E05\u7A7A\uFF0C\u5168\u90E8\u8111\u56FE\u5173\u95ED\u540E\u663E\u793A\u7A7A\u6001\u63D0\u793A\u3002\n\n### \u4FEE\u590D\n- \u4FEE\u590D\u5728\u8111\u56FE\u8282\u70B9\u5185\u7684\u8868\u683C\u7F16\u8F91\u5E76\u9009\u4E2D\u6587\u5B57\u65F6\uFF0C\u6587\u5B57\u989C\u8272\u3001\u8367\u5149\u7B14\u9AD8\u4EAE\u3001\u4E0B\u5212\u7EBF\u548C\u6E05\u9664\u683C\u5F0F\u5FEB\u6377\u952E\u4E0D\u751F\u6548\u7684\u95EE\u9898\u3002\n- \u4FEE\u590D\u5C55\u5F00\u5907\u6CE8\u5361\u7247\u4E2D\u7684\u4EE3\u7801\u5757\u5728\u67E5\u770B\u6001\u4E0E\u7F16\u8F91\u6001\u4E0B\u5B57\u53F7\u548C\u5DE6\u53F3\u7559\u767D\u4E0D\u4E00\u81F4\u3001\u5207\u6362\u65F6\u7A81\u7136\u653E\u5927\u6216\u6298\u884C\u7684\u95EE\u9898\u3002\n- \u4FEE\u590D\u5C55\u5F00\u5907\u6CE8\u5361\u7247\u8FDB\u5165\u7F16\u8F91\u6001\u540E\u62D6\u52A8\u53F3\u4E0B\u89D2\u8C03\u6574\u5C3A\u5BF8\u65F6\u9AD8\u5EA6\u4E0E\u89C6\u56FE\u6296\u52A8\u7684\u95EE\u9898\uFF0C\u5E76\u4FEE\u590D\u5185\u5D4C\u8111\u56FE\u4EE3\u7801\u5757\u4E2D\u7F16\u8F91\u6001\u5F39\u7A97\u53F3\u4E0B\u89D2\u65E0\u6CD5\u62D6\u52A8\u8C03\u6574\u5C3A\u5BF8\u7684\u95EE\u9898\u3002",
+    "en": `### Added
+- Added a "Move to the sidebar" button in the outline/notes panel header (#104) to open it as a standalone tab in Obsidian's right sidebar while keeping the current tab; click "Move back to mind map" in the sidebar to dock it back inside the canvas. It follows the active mind map, stays bound when focusing the sidebar or non-mind-map notes, and shows an empty state when no mind map is open.
+
+### Fixed
+- Fixed text color, colored highlight, underline, and clear-formatting hotkeys not taking effect when selecting text while editing a table inside a mind map node.
+- Fixed code blocks inside expanded note cards changing font size and horizontal padding between reading and live-editing modes.
+- Fixed height and layout jitter when dragging the bottom-right corner to resize an expanded note card in edit mode, and fixed dragging to resize edit-mode note popovers inside embedded mind map code blocks.`
+  },
+  {
+    "version": "1.58.0",
+    "date": "2026-12-28",
+    "zh": "### \u65B0\u589E\n- \u65B0\u589E 5 \u4E2A\u4E0A\u4E0B\u5206\u652F\u547D\u4EE4\u9762\u677F\u547D\u4EE4\uFF08\u65E0\u9ED8\u8BA4\u5FEB\u6377\u952E\uFF0C\u53EF\u5728\u5FEB\u6377\u952E\u8BBE\u7F6E\u4E2D\u6309\u9700\u7ED1\u5B9A\uFF09\uFF1A\u300C\u8BBE\u4E3A\u4E0A\u65B9\u5206\u652F\u300D\u300C\u8BBE\u4E3A\u4E0B\u65B9\u5206\u652F\u300D\u300C\u8BBE\u4E3A\u9ED8\u8BA4\u4E3B\u65B9\u5411\u300D\u300C\u5411\u4E0A\u6DFB\u52A0\u5B50\u8282\u70B9\u300D\u300C\u5411\u4E0B\u6DFB\u52A0\u5B50\u8282\u70B9\u300D\u3002\n\n### \u6539\u8FDB\n- \u7236\u8282\u70B9\u8BBE\u7F6E\u4E86\u72EC\u7ACB\u5206\u652F\u7ED3\u6784\u5BFC\u81F4\u65E0\u6CD5\u8BBE\u7F6E\u4E0A\u4E0B\u5206\u652F\u65F6\uFF0C\u83DC\u5355\u7981\u7528\u63D0\u793A\u73B0\u5728\u4F1A\u660E\u786E\u5F15\u5BFC\u5148\u5C06\u7236\u8282\u70B9\u6539\u56DE\u300C\u8DDF\u968F\u4E0A\u7EA7\u300D\u3002\n\n### \u4FEE\u590D\n- \u4FEE\u590D\u4E0A\u4E0B\u5206\u652F\u591A\u9879\u95EE\u9898\uFF1A\u963B\u6B62\u7EC4\u7EC7\u7ED3\u6784\u56FE\u5206\u652F\u53CD\u5411\u6302\u9760\u5BFC\u81F4\u8FDE\u7EBF\u7A7F\u8FC7\u8282\u70B9\uFF08\u4FDD\u7559\u539F\u6587\u6863\u6807\u8BB0\u5E76\u6309\u4E3B\u65B9\u5411\u6392\u5E03\uFF0C\u540C\u65F6\u5728\u83DC\u5355\u548C\u62D6\u653E\u4E2D\u7981\u7528\u53CD\u5411\u65B9\u5411\uFF09\uFF1B\u5207\u6362\u4E0A\u4E0B\u5206\u652F\u65F6\u81EA\u52A8\u6574\u7406\u540C\u5411\u5206\u7EC4\u5E76\u7EF4\u62A4\u8DE8\u4FA7\u5916\u6846\u4E0E\u6982\u8981\uFF0C\u4E14\u652F\u6301\u5355\u6B21\u64A4\u9500\u5B8C\u6574\u8FD8\u539F\uFF1B\u4FEE\u590D\u5E26\u6709\u5DE6/\u53F3\u81EA\u6709\u7ED3\u6784\u7684\u4E0A\u4E0B\u5206\u652F\u65B9\u5411\u952E\u5BFC\u822A\uFF1B\u540C\u5411\u4F7F\u7528 `Alt+\u2191/\u2193` \u8C03\u5E8F\u65F6\u81EA\u52A8\u8DF3\u8FC7\u5F02\u5411\u5144\u5F1F\uFF1B\u5347\u964D\u7EA7\u8282\u70B9\u5230\u4E0D\u652F\u6301\u4E0A\u4E0B\u5206\u652F\u7684\u7236\u7EA7\u65F6\u81EA\u52A8\u6E05\u7406\u65E0\u6548\u7684\u65B9\u5411\u6807\u8BB0\u3002\n- \u4FEE\u590D\u8111\u56FE\u5185\u7F6E\u8868\u683C\uFF08\u540C\u6B65\u8868\u683C\u63D2\u4EF6 0.67.2\uFF09\u4E0E\u5907\u6CE8\u6B63\u6587\u4E2D\u70B9\u51FB\u7F3A\u5C11 `href` \u7684\u7B2C\u4E09\u65B9\u63D2\u4EF6\u5185\u90E8\u94FE\u63A5\uFF08\u4F8B\u5982 Tasks \u63D2\u4EF6\u7684\u4EFB\u52A1\u6765\u6E90\u94FE\u63A5\uFF09\u65F6\uFF0C\u70B9\u51FB\u4E8B\u4EF6\u88AB\u8BEF\u62E6\u622A\u5E76\u62C9\u56DE\u5F53\u524D\u7B14\u8BB0\u5BFC\u81F4\u65E0\u6CD5\u8DF3\u8F6C\u7684\u95EE\u9898\uFF1B\u6B63\u5E38\u53CC\u94FE\u4ECD\u7167\u5E38\u6253\u5F00\u3002",
+    "en": "### Added\n- Added 5 command palette commands for top and bottom side branches (no default hotkeys; bind them in Hotkeys settings as needed): **Set as upward branch**, **Set as downward branch**, **Set as default main direction**, **Add upward child node**, and **Add downward child node**.\n\n### Changed\n- When a parent topic has its own branch structure and cannot use upward or downward branches, the disabled menu explanation now clearly guides you to change the parent back to **Same as parent** first.\n\n### Fixed\n- Fixed several issues with upward and downward side branches: prevented reverse-direction side branches in organization charts from crossing connecting lines (preserving the Markdown markers while laying them out along the main direction, and disabling the reverse direction in menus and drag-and-drop); switching side branches now keeps same-direction siblings grouped, automatically maintains cross-side boundaries and summaries, and restores cleanly in a single undo step; fixed arrow-key navigation inside side branches with a left or right branch structure; `Alt+\u2191/\u2193` sibling reordering now skips siblings in other directions; and promoting or demoting a node under a parent that does not support side branches automatically clears stale direction markers.\n- Fixed an issue where clicking plugin-rendered internal links without an `href` (such as Tasks backlinks) inside embedded mind map tables (following gogoga Table 0.67.2) or note bodies was intercepted and redirected back to the current note instead of navigating; regular wikilinks continue to open as expected."
+  },
+  {
+    "version": "1.57.0",
+    "date": "2026-12-28",
+    "zh": "### \u65B0\u589E\n- \u8282\u70B9\u8868\u683C\uFF08\u540C\u6B65\u8868\u683C\u63D2\u4EF6 0.66.0\uFF09\u652F\u6301\u9009\u4E2D\u8FDE\u7EED\u591A\u884C\u540E\u62D6\u52A8\u884C\u624B\u67C4\u6574\u4F53\u4E0A\u4E0B\u79FB\u52A8\uFF1A\u5355\u5143\u683C\u5185\u5BB9\u3001\u6837\u5F0F\u3001\u884C\u9AD8\u548C\u5757\u5185\u5408\u5E76\u968F\u884C\u79FB\u52A8\uFF0C\u653E\u4E0B\u540E\u4FDD\u7559\u591A\u884C\u9009\u533A\u5E76\u652F\u6301\u5355\u6B21\u64A4\u9500\uFF0C\u540C\u65F6\u4FEE\u590D\u591A\u884C\u8868\u5934\u4E0E\u5408\u8BA1\u884C\u7684\u62D6\u52A8\u8FB9\u754C\u3002\n\n### \u6539\u8FDB\n- \u8282\u70B9\u8868\u683C\uFF08\u540C\u6B65\u8868\u683C\u63D2\u4EF6 0.67.0\uFF09\u652F\u6301 4 \u884C\u53CA\u66F4\u591A\u8868\u5934\uFF1A\u6574\u8868\u83DC\u5355\u7684\u300C\u8868\u5934\u884C\u6570\u300D\u63D0\u4F9B `0`\uFF5E`5`\uFF08\u8D85\u8FC7 5 \u884C\u65F6\u989D\u5916\u663E\u793A\u5F53\u524D\u884C\u6570\uFF09\uFF0C\u8868\u683C\u6CE8\u91CA\u652F\u6301 `0` \u6216 \u2265 2 \u7684\u4EFB\u610F\u6574\u6570\uFF08\u81F3\u5C11\u7559\u4E00\u884C\u6570\u636E\uFF09\uFF0C\u5728 5 \u884C\u8868\u5934\u5185\u7EE7\u7EED\u63D2\u884C\u65F6\u8868\u5934\u884C\u6570\u548C\u5408\u5E76\u533A\u57DF\u80FD\u6B63\u5E38\u4FDD\u5B58\u5E76\u56DE\u8BFB\u3002\n\n### \u4FEE\u590D\n- \u4FEE\u590D\u8282\u70B9\u8BBE\u7F6E\u81EA\u5B9A\u4E49\u8FB9\u6846\uFF08\u4EE5\u53CA PDF++ \u6807\u6CE8\u8272\u5916\u6846\u3001\u5C55\u5F00\u5907\u6CE8\u5361\u7247\uFF09\u65F6\uFF0C\u8FDE\u63A5\u7EBF\u4FB5\u5165\u8FB9\u6846\u7EBF\u5185\u4E0E\u7A7F\u900F\u865A\u7EBF\u6846\u7684\u95EE\u9898\uFF08SVG / PNG / PDF \u5BFC\u51FA\u540C\u6B65\u4FEE\u590D\uFF0C#99\uFF09\u3002",
+    "en": "### Added\n- Embedded tables in nodes (following gogoga Table 0.66.0) now support moving multiple selected rows together: after selecting consecutive rows, drag a row handle up or down to move the whole block with its cell content, styles, row heights, and merged cells inside the selection, keeping the selection and supporting one-step undo, along with fixed drag boundaries for multi-row headers and total rows.\n\n### Improved\n- Embedded tables in nodes (following gogoga Table 0.67.0) now support 4 or more header rows: the **Header rows** row in the table menu offers `0`\u2013`5` (and shows the current count when a table has more than 5), table comments accept any integer `head >= 2` (or `0` for no header) while leaving at least one data row, and inserting rows inside a 5-row header preserves the header count and merges cleanly on reload.\n\n### Fixed\n- Fixed connecting edges intruding into custom node borders (as well as PDF++ highlight outlines and expanded note cards) or showing through dashed borders (#99); SVG, PNG, and PDF exports are fixed as well."
+  },
+  {
+    "version": "1.56.0",
+    "date": "2026-12-27",
+    "zh": "### \u65B0\u589E\n- \u81EA\u5B9A\u4E49\u4E3B\u9898\u7684\u5BBD\u5EA6\u5BF9\u9F50\u6539\u4E3A\u4E09\u6863\u9009\u9879\uFF08\u4E0D\u5BF9\u9F50 / \u540C\u5C42\u5BF9\u9F50 / \u540C\u7236\u7EA7\u5BF9\u9F50\uFF09\uFF0C\u9009\u300C\u540C\u7236\u7EA7\u5BF9\u9F50\u300D\u540E\u6BCF\u4E2A\u7236\u8282\u70B9\u4E0B\u7684\u5B50\u8282\u70B9\u53EA\u548C\u81EA\u5DF1\u7684\u540C\u7EA7\u7EDF\u4E00\u5BBD\u5EA6\uFF1B\u65E7\u4E3B\u9898\u539F\u6709\u7684\u5F00\u5173\u548C\u65E7\u7248\u56FA\u5B9A\u5BBD\u5EA6\u914D\u7F6E\u4F1A\u81EA\u52A8\u517C\u5BB9\u8FC1\u79FB\u3002\n- \u65B0\u589E\u300C\u9F20\u6807\u60AC\u505C\u5907\u6CE8\u56FE\u6807\u65F6\u663E\u793A\u5907\u6CE8\u300D\u8BBE\u7F6E\uFF08\u9ED8\u8BA4\u5173\u95ED\uFF09\uFF1A\u4EC5\u54CD\u5E94\u9F20\u6807\uFF0C\u652F\u6301\u79FB\u5165\u5F39\u7A97\u6EDA\u52A8\u3001\u9009\u4E2D\u590D\u5236\u3001\u70B9\u51FB\u56FE\u6807\u6216\u6B63\u6587\u8F6C\u4E3A\u5E38\u9A7B\uFF0C\u5F00\u542F\u65F6\u907F\u8BA9\u91CD\u590D\u7684\u60AC\u505C\u63D0\u793A\u3002\n- \u903B\u8F91\u56FE\uFF08\u5411\u53F3 / \u5411\u5DE6\uFF09\u548C\u601D\u7EF4\u5BFC\u56FE\u5DE6\u53F3\u4E24\u4FA7\u5206\u652F\u65B0\u589E\u300C\u4E0A\u4E0B\u5206\u652F\u300D\uFF1A\u53F3\u952E\u5B50\u8282\u70B9\u300C\u66F4\u591A > \u5206\u652F\u65B9\u5411\u300D\u53EF\u79FB\u5230\u4E0A\u65B9\u5206\u652F / \u4E0B\u65B9\u5206\u652F / \u4E3B\u65B9\u5411\uFF08\u652F\u6301\u591A\u5144\u5F1F\u4E0E\u591A\u5C42\u5B50\u6811\uFF0C\u5171\u7528\u8282\u70B9\u6298\u53E0\u5F00\u5173\uFF1B\u5355\u4E2A\u4E0A\u4E0B\u5206\u652F\u8BBE\u4E86\u81EA\u6709\u7ED3\u6784\u65F6\uFF0C\u8FDE\u7EBF\u4FDD\u6301\u5782\u76F4\u5BF9\u9F50\u5206\u652F\u8282\u70B9\u672C\u4F53\uFF0C\u6298\u53E0/\u5C55\u5F00\u4E0D\u5DE6\u53F3\u8DF3\u52A8\uFF1B\u5355\u94FE\u4E3B\u5206\u652F\u6302\u4E0A\u4E0B\u5206\u652F\u65F6\u4E3B\u7EBF\u4FDD\u6301\u6C34\u5E73\u5BF9\u9F50\uFF0C\u6298\u53E0/\u5C55\u5F00\u4E0A\u4E0B\u5206\u652F\u4E0D\u4E0A\u4E0B\u8DF3\u52A8\uFF1B\u5199\u5165 `%%up%%` / `%%down%%` \u6807\u8BB0\uFF09\u3002\n- \u81EA\u5B9A\u4E49\u4E3B\u9898\u65B0\u589E\u6309\u5C42\u7EA7\u300C\u6587\u672C\u5BF9\u9F50\u300D\u9009\u9879\uFF08\u5DE6\u5BF9\u9F50 / \u5C45\u4E2D\u5BF9\u9F50 / \u53F3\u5BF9\u9F50\uFF0C\u9ED8\u8BA4\u5DE6\u5BF9\u9F50\uFF09\uFF0C\u5728\u5F00\u542F\u7EDF\u4E00\u5BBD\u5EA6\u6216\u624B\u52A8\u62C9\u5BBD\u8282\u70B9\u65F6\u53EF\u63A7\u5236\u5355\u884C\u3001\u591A\u884C\u53CA\u7F16\u8F91\u6001\u6587\u672C\u5BF9\u9F50\uFF08\u65E7\u4E3B\u9898\u9ED8\u8BA4\u517C\u5BB9\u4E3A\u5DE6\u5BF9\u9F50\uFF0C\u56FE\u7247/\u8868\u683C/\u89C6\u9891\u6846/\u6846\u56FE\u5361\u7247\u4FDD\u6301\u539F\u6837\uFF09\u3002\n\n### \u4FEE\u590D\n- \u95F4\u9694\u590D\u4E60\uFF08#100\uFF09\uFF1A\u4FEE\u590D\u624B\u673A\u7B49\u7A84\u5C4F\u4E0B\u590D\u4E60\u89C6\u56FE\u6A2A\u5411\u6EA2\u51FA\u3001\u7B2C 4 \u4E2A\u8BC4\u5206\u6309\u94AE\u88AB\u6324\u51FA\u5C4F\u5E55\u7684\u95EE\u9898\uFF0C\u5E76\u4F18\u5316\u7A84\u5C4F\u5361\u7247\u6587\u5B57\u4E0E\u56FE\u7247\u6362\u884C\u81EA\u9002\u5E94\u3002\n- \u4FEE\u590D\u72EC\u7ACB\u95F4\u9694\u590D\u4E60\u9875\u5F00\u542F\u8BA1\u65F6\u540E\uFF0C\u8FDE\u7EED\u8BC4\u5206\u3001\u6401\u7F6E\u6216\u6362\u9898\u65F6\u9057\u7559\u65E7\u5B9A\u65F6\u5668\uFF0C\u4EE5\u53CA\u5207\u6362\u5361\u7247\u6216\u5173\u95ED\u590D\u4E60\u9875\u65F6\u6B8B\u7559\u65E7\u5361\u7247\u5185\u5BB9\u6216\u672A\u53CA\u65F6\u6E05\u7406\u7684\u95EE\u9898\u3002\n- \u4FEE\u590D\u8111\u56FE\u8282\u70B9\u8868\u683C\u548C\u5907\u6CE8\u8868\u683C\u5185\u6309 `Cmd/Ctrl+K` \u63D2\u5165\u8D85\u94FE\u63A5\uFF08\u4EE5\u53CA `Cmd/Ctrl+B`\u3001`Cmd/Ctrl+I`\uFF09\u88AB\u5916\u5C42\u8111\u56FE\u622A\u83B7\u7684\u95EE\u9898\uFF0C\u540C\u65F6\u4FEE\u590D\u5D4C\u5165\u5F0F\u8111\u56FE\u5185\u6309 `Cmd/Ctrl+K` \u7A7F\u900F\u5230\u5BBF\u4E3B\u7B14\u8BB0\u6B63\u6587\u7684\u95EE\u9898\u3002\n- \u4FEE\u590D\u53EF\u7F16\u8F91\u72B6\u6001\u4E0B\u6982\u8981\u6587\u5B57\u663E\u793A\u624B\u5F62\u5149\u6807\u3001\u5DE6\u952E\u6846\u9009\u6A21\u5F0F\u4E0B\u753B\u5E03\u7A7A\u767D\u5904\u4ECD\u663E\u793A\u6293\u624B\u5149\u6807\uFF0C\u4EE5\u53CA\u60AC\u505C\u6216\u70B9\u51FB\u6982\u8981\u62EC\u5F27\u7A7F\u900F\u5230\u5E95\u5C42\u753B\u5E03\u7684\u95EE\u9898\uFF1A\u73B0\u5728\u60AC\u505C\u6982\u8981\u62EC\u5F27\u4F1A\u663E\u793A\u9ED8\u8BA4\u7BAD\u5934\u5E76\u4EAE\u51FA\u8303\u56F4\u624B\u67C4\uFF0C\u5355\u51FB\u53EF\u76F4\u63A5\u9009\u4E2D\u6982\u8981\u3002\n- \u8111\u56FE\u5185\u7F6E\u8868\u683C\u540C\u6B65\u8868\u683C\u63D2\u4EF6 0.65.0\uFF1A\u516C\u5F0F\u5217\u548C\u6C47\u603B\u884C\u5355\u5143\u683C\u73B0\u5728\u4F1A\u4FDD\u7559\u5916\u5C42\u884C\u5185\u683C\u5F0F\uFF08\u5982 `Ctrl/\u2318B` \u52A0\u7C97\uFF09\u3002",
+    "en": '### Added\n- Custom theme width alignment now offers three modes (off, same level, same parent), so sibling topics under different parents no longer force each other wider; existing theme toggles and legacy fixed-width settings migrate automatically.\n- Added a default-off **Show note on hovering the note icon** setting: hovering a note icon with a mouse previews the note in a popover you can move into, scroll, copy from, or click to pin open, without overlapping tooltips.\n- Added top and bottom side branches for logic maps (rightward/leftward) and horizontal branches of mind maps via the node context menu ("More > Branch direction"): supports multiple siblings, nested subtrees, shared node folding, drag-drop zones, and 4-way navigation, while keeping a single top/bottom branch with its own layout vertically aligned to the branch node itself so folding or unfolding does not jump horizontally, and keeping single-child horizontal chains level when a child has side branches so folding or unfolding them does not jump vertically (`%%up%%` / `%%down%%`).\n- Custom themes now support per-level text alignment (left, center, or right; default left) across single-line, multi-line, and editing states when nodes share aligned widths or are manually widened (existing themes default to left; image, table, embed frame, and Nested boxes cards keep their existing layout).\n\n### Fixed\n- Spaced review (#100): fixed horizontal overflow on narrow mobile screens where the 4th rating button was pushed off-screen, and improved text and image wrapping in review cards.\n- Fixed an issue in the standalone spaced review view where enabling the timer could leave old timers running across consecutive ratings, buries, or card switches, and where switching cards or closing the view could leave stale card content or resources behind.\n- Fixed an issue where pressing `Cmd/Ctrl+K` to insert a link (as well as `Cmd/Ctrl+B` and `Cmd/Ctrl+I`) inside a mind map node table or note table was intercepted by the outer mind map, and where pressing `Cmd/Ctrl+K` inside an embedded mind map could leak through to the host note.\n- Fixed editable summary labels showing a pointer cursor, empty canvas areas still showing a grab cursor in left-drag marquee selection mode, and hovering or clicking a summary brace passing through to the canvas underneath: hovering a summary brace now shows the default arrow cursor and reveals its range handles, and clicking selects the summary directly.\n- Embedded tables in mind maps follow gogoga Table 0.65.0: formula columns and total row cells now preserve outer inline formatting (such as bold via `Ctrl/\u2318B`).'
+  },
+  {
+    "version": "1.55.0",
+    "date": "2026-12-25",
+    "zh": "### \u65B0\u589E\n- \u652F\u6301\u4E3A\u5355\u4E2A\u8282\u70B9\u5355\u72EC\u8BBE\u7F6E\u8FB9\u6846\uFF1A\u5728\u8282\u70B9\u53F3\u952E\u300C\u66F4\u591A \u2192 \u8FB9\u6846\u300D\u91CC\u53EF\u8BBE\u7F6E\u8FB9\u6846\u989C\u8272\uFF08\u542B 9 \u79CD\u6DF1\u6D45\u8272\u81EA\u9002\u5E94\u547D\u540D\u8272\u53CA\u81EA\u5B9A\u4E49\u989C\u8272\uFF09\u3001\u7C97\u7EC6\uFF081 / 1.5 / 2 / 3px\uFF09\u3001\u7EBF\u578B\uFF08\u5B9E\u7EBF / \u865A\u7EBF\uFF09\u4E0E\u300C\u65E0\u8FB9\u6846\u300D\uFF08\u53EF\u8986\u76D6\u4E3B\u9898\u81EA\u5E26\u8FB9\u6846\u4E0E PDF++ \u6807\u6CE8\u8272\u5916\u6846\uFF09\uFF0C\u5C55\u5F00\u5907\u6CE8\u65F6\u81EA\u52A8\u753B\u5728\u6574\u5F20\u5361\u7247\u5916\u5708\uFF0C\u5BFC\u51FA SVG / PNG / PDF \u65F6\u81EA\u52A8\u4FDD\u7559\uFF1B\u5E76\u53EF\u5728\u300C\u8BBE\u7F6E \u2192 \u5DE5\u5177\u680F\u4E0E\u989C\u8272 \u2192 \u6D6E\u52A8\u5DE5\u5177\u680F\u7684\u6309\u94AE\u300D\u4E2D\u5F00\u542F\u9ED8\u8BA4\u5173\u95ED\u7684\u300C\u8282\u70B9\u8FB9\u6846\u300D\u6309\u94AE\u4E0E\u5FEB\u6377\u9762\u677F\u3002\n\n### \u4FEE\u590D\n- \u4F18\u5316\u6982\u8981\u8303\u56F4\u624B\u67C4\u62D6\u52A8\u4F53\u9A8C\u5E76\u4FEE\u590D\u677E\u624B\u540E\u8303\u56F4\u9009\u6846\u6D88\u5931\u7684\u95EE\u9898\uFF1A\u62D6\u52A8\u671F\u95F4\u652F\u6301\u8DDF\u624B\u5B9E\u65F6\u9884\u89C8\u4E0E\u677E\u624B\u8F7B\u5438\u5408\uFF0C\u51CF\u5C11\u91CD\u6392\u5F00\u9500\uFF0C\u4FEE\u590D\u62D6\u5230\u9996\u5C3E\u5916\u6CBF\u6216\u6DF1\u5C42\u5206\u652F\u8F7B\u52A8\u65F6\u8BEF\u5207\u8DE8\u5206\u652F\u3001\u5BBD\u7A84\u5B50\u6811\u4EA4\u66FF\u8DF3\u8FC7\u7A84\u8282\u70B9\u3001\u4EE5\u53CA\u64A4\u9500\u6216\u4EE3\u7801\u5757\u8111\u56FE\u5199\u56DE\u540E\u9009\u6846\u4E22\u5931\u7684\u95EE\u9898\u3002",
+    "en": "### Added\n- Added per-node border styling: right-click a node and open **More \u2192 Border** to set border color (including 9 theme-adaptive named colors and custom colors), width (1 / 1.5 / 2 / 3px), style (solid / dashed), or **No border** (which overrides both theme borders and PDF++ highlight outlines). When a note is expanded as a combined card, the border wraps around the whole card, and borders are preserved when exporting to SVG, PNG, or PDF. You can also enable the optional **Node border** button (off by default) and its compact panel in **Settings \u2192 Toolbars and colors \u2192 Floating toolbar buttons**.\n\n### Fixed\n- Improved summary range handle dragging and fixed the range frame disappearing after release: added live drag preview with gentle snap-back and lightweight drag-time reflow, and fixed accidental cross-branch upgrades near sibling edges or nested branches, skipping narrow siblings between wider subtrees, and losing the active frame after undo or code-block write-back."
+  },
+  {
     "version": "1.54.0",
     "date": "2026-12-24",
     "zh": "### \u65B0\u589E\n- \u65B0\u589E\u300C\u7F16\u8F91\u4E0E\u64CD\u4F5C \u2192 \u6982\u8981\u8303\u56F4\u624B\u67C4\u6837\u5F0F\u300D\u8BBE\u7F6E\u9879\uFF08\u9ED8\u8BA4\u300C\u62EC\u5F27\u7AEF\u70B9\u300D\uFF0C\u53EF\u5207\u6362\u4E3A\u300C\u8303\u56F4\u9009\u6846\u300D\u6A21\u5F0F\uFF0C\u4EE5\u7EC6\u9009\u6846\u4E0E\u8FB9\u4E2D\u70B9\u65B9\u683C\u624B\u67C4\u8C03\u6574\u8303\u56F4\uFF0C\u8DE8\u5206\u652F\u62D6\u52A8\u65F6\u81EA\u52A8\u5207\u6362\u4E3A\u8282\u70B9\u9AD8\u4EAE\uFF09\uFF0C\u5E76\u8865\u9F50\u6982\u8981\u4E3B\u9898\u9009\u4E2D\u6001\u8303\u56F4\u624B\u67C4\u3001\u89E6\u63A7\u70ED\u533A\u4E0E\u7F29\u653E\u53CD\u7F29\u653E\n\n### \u4FEE\u590D\n- \u4FEE\u590D\u60AC\u505C\u5728\u4EC5\u5305\u542B\u53CC\u94FE\u7684\u8282\u70B9\u4E0A\u65F6\uFF0C\u9875\u9762\u9884\u89C8\u6846\u6709\u65F6\u4F1A\u95EA\u51E0\u4E0B\u7684\u95EE\u9898\n- \u4FEE\u590D\u70B9\u51FB\u8282\u70B9\u94FE\u63A5\u5728\u540C\u7A97\u683C\u5207\u6362\u6807\u7B7E\u9875\u540E\u518D\u5207\u56DE\u6E90\u8111\u56FE\u65F6\uFF0C\u753B\u9762\u5927\u5E45\u504F\u79FB\u6216\u88AB\u62C9\u56DE\u5C45\u4E2D\u7684\u95EE\u9898",
@@ -6974,36 +7280,6 @@ var WHATS_NEW = [
     "date": "2026-12-22",
     "zh": "### \u6539\u8FDB\n- \u5728\u8111\u56FE\u7684\u5185\u7F6E\u8868\u683C\u91CC\u624B\u52A8\u8C03\u5C0F\u884C\u9AD8\u65F6\uFF0C\u5355\u5143\u683C\u91CC\u7684\u56FE\u7247\u4F1A\u7B49\u6BD4\u7F29\u5C0F\uFF0C\u4FDD\u6301\u5B8C\u6574\u663E\u793A\u3002\u539F\u6709\u5217\u5BBD\u3001\u56FE\u7247\u94FE\u63A5\u548C\u5D4C\u5165\u5BBD\u5EA6\u8BBE\u7F6E\u90FD\u4E0D\u53D8\u3002\n\n### \u4FEE\u590D\n- \u4FEE\u590D\u4E86\u80CC\u8BF5\u6A21\u5F0F\u4E0B\u6A2A\u7EBF\u4E24\u7AEF\u6216\u4E0D\u540C\u683C\u5F0F\u6587\u5B57\u4EA4\u754C\u5904\u53EF\u80FD\u51FA\u73B0\u7EC6\u7AD6\u7EBF\u7684\u95EE\u9898\u3002\u5F00\u542F\u300C\u53EA\u7559\u6807\u70B9\u300D\u6216\u906E\u4F4F\u9AD8\u4EAE\u3001\u52A0\u7C97\u6587\u5B57\u65F6\u90FD\u53EF\u80FD\u9047\u5230\u8FD9\u4E2A\u95EE\u9898\u3002\n- \u4FEE\u590D\u4E86\u5728 Obsidian \u8FD0\u884C\u671F\u95F4\u66F4\u65B0\u6216\u91CD\u8F7D\u63D2\u4EF6\u540E\uFF0C\u7B14\u8BB0\u88AB\u5916\u90E8\u7A0B\u5E8F\u6E05\u7A7A\u65F6\u53EF\u80FD\u4E0D\u5F39\u51FA\u6062\u590D\u63D0\u793A\u7684\u95EE\u9898\u3002",
     "en": "### Changed\n- When you manually reduce the height of a row in an embedded table, images in that row now scale down proportionally to fit without cropping. Column widths, image links and embed width settings stay unchanged.\n\n### Fixed\n- In recite mode, thin vertical lines could appear at the ends of underlines or where text formatting changed. This affected punctuation-only mode and masks over highlighted or bold text.\n- After updating or reloading the plugin while Obsidian was running, the recovery prompt could fail to appear if another program cleared a note."
-  },
-  {
-    "version": "1.51.0",
-    "date": "2026-12-21",
-    "zh": "### \u65B0\u589E\n- \u53EA\u8BFB\u517C\u5BB9 `<font color>` \u548C `<font style>` \u5199\u7684\u6587\u5B57\u989C\u8272\uFF1A\u753B\u5E03\u8282\u70B9\u548C\u7F16\u8F91\u6846\u9884\u89C8\u91CC\u4F1A\u6309\u539F\u672C\u7684\u989C\u8272\u663E\u793A\uFF08\u517C\u5BB9\u5F15\u53F7\u5185\u524D\u540E\u7A7A\u683C\uFF09\uFF0C\u4E0D\u4F1A\u6539\u5199\u539F Markdown\uFF0C\u91CC\u9762\u7684\u989C\u8272\u4EE3\u7801\u4E5F\u4E0D\u4F1A\u518D\u88AB\u8BEF\u8BA4\u6210 `#\u6807\u7B7E`\u3002\n\n### \u6539\u8FDB\n- \u590D\u5236\u5E26\u5173\u8054\u7EBF\u7684\u8282\u70B9\uFF08gogoga-mindmap#94\uFF09\uFF1A\u590D\u5236\u8282\u70B9\u6216\u5916\u6846\u65F6\uFF0C\u53EA\u4FDD\u7559\u4E24\u7AEF\u90FD\u5728\u8FD9\u6B21\u590D\u5236\u8303\u56F4\u5185\u7684\u5173\u8054\u7EBF\uFF0C\u4E0D\u518D\u628A\u6307\u5411\u539F\u56FE\u5916\u90E8\u8282\u70B9\u6216\u5916\u6846\u7684\u7EBF\u4E00\u8D77\u5E26\u8FC7\u53BB\uFF1B\u526A\u5207\u7167\u5E38\u4FDD\u7559\u539F\u5173\u8054\u7EBF\uFF0C\u540C\u65F6\u9009\u4E2D\u4E24\u7AEF\u4E00\u8D77\u590D\u5236\u65F6\u5173\u8054\u7EBF\u7167\u65E7\u4FDD\u7559\u3002\n- \u8111\u56FE\u91CC\u7684\u5185\u7F6E\u8868\u683C\u8DDF\u4E0A\u8868\u683C\u63D2\u4EF6 0.62.0\uFF1A\u6574\u8868\u83DC\u5355\u65B0\u589E\u300C\u663E\u793A\u5217\u300D\u6E05\u5355\uFF0C\u53EF\u4EE5\u96C6\u4E2D\u52FE\u9009\u8981\u663E\u793A\u7684\u5217\u6216\u4E00\u952E\u6062\u590D\u5168\u90E8\u5217\uFF1B\u5217\u83DC\u5355\u628A\u4E94\u79CD\u5408\u8BA1\u65B9\u5F0F\u6392\u6210\u4E00\u884C\u56FE\u6807\uFF0C\u652F\u6301\u60AC\u505C\u63D0\u793A\u548C\u952E\u76D8\u9009\u62E9\uFF0C\u5DF2\u8BBE\u7F6E\u5408\u8BA1\u7684\u5217\u8FD8\u4F1A\u663E\u793A\u300C\u4E0D\u5408\u8BA1\u300D\u56FE\u6807\u3002\n\n### \u4FEE\u590D\n- \u5728\u5B9E\u65F6\u9884\u89C8\u7684\u5D4C\u5165\u8111\u56FE\u4E2D\uFF0C\u8F93\u5165\u8282\u70B9\u6587\u5B57\u540E\u8FDE\u7EED\u6309 Tab \u53EF\u4EE5\u9010\u7EA7\u65B0\u5EFA\u5E76\u7F16\u8F91\u5B50\u8282\u70B9\u3002\u5373\u4F7F\u7B14\u8BB0\u91CC\u6709\u591A\u5F20\u8111\u56FE\u6216\u540C\u540D\u8282\u70B9\uFF0C\u63A5\u7740\u8F93\u5165\u7684\u6587\u5B57\u4E5F\u4E0D\u4F1A\u8DD1\u5230\u4EE3\u7801\u5757\u5916\u7684\u6B63\u6587\u91CC\u3002\n- \u4EE3\u7801\u5757\u8111\u56FE\u56DE\u8F66\u8DF3\u5C4F\u4E0E\u591A\u5757\u72B6\u6001\u4E22\u5931\uFF1A\u5B9E\u65F6\u9884\u89C8\u4E0B\u957F\u7B14\u8BB0\u6EDA\u79BB\u4E3B\u5149\u6807\u540E\uFF0C\u5728\u5D4C\u5165\u7684\u8111\u56FE\u4EE3\u7801\u5757\uFF08\u6216\u5927\u7A97\u53E3\u7F16\u8F91\uFF09\u91CC\u7F16\u8F91\u8282\u70B9\u6309\u56DE\u8F66\u5199\u56DE\u65F6\uFF0C\u9875\u9762\u4E0D\u518D\u7A81\u7136\u8DF3\u56DE\u5149\u6807\u5904\uFF0C\u7126\u70B9\u548C\u8FDE\u7EED\u5FEB\u6377\u952E\u3001\u64A4\u9500\u64CD\u4F5C\u4FDD\u6301\u6B63\u5E38\uFF1B\u4E00\u7BC7\u7B14\u8BB0\u91CC\u6709\u591A\u4E2A\u8111\u56FE\u4EE3\u7801\u5757\u65F6\uFF0C\u524D\u9762\u4EE3\u7801\u5757\u589E\u5220\u8282\u70B9\u4E0D\u518D\u5BFC\u81F4\u540E\u9762\u4EE3\u7801\u5757\u4E22\u5931\u7F16\u8F91\u72B6\u6001\u3001\u64A4\u9500\u5386\u53F2\u3001\u5907\u6CE8\u5361\u7247\u72B6\u6001\u548C\u5DF2\u8BB0\u4F4F\u7684\u89C6\u53E3\u4F4D\u7F6E\uFF0C\u5185\u5BB9\u76F8\u540C\u7684\u591A\u4E2A\u4EE3\u7801\u5757\u4E5F\u4E0D\u4F1A\u5199\u9519\u5757\uFF08\u517C\u5BB9\u6B64\u524D\u8BB0\u4F4F\u7684\u5D4C\u5165\u4F4D\u7F6E\uFF09\u3002\n- \u5C55\u5F00\u5907\u6CE8\u540E\u7684 PDF++ \u6807\u6CE8\u8272\u5916\u6846\uFF1A\u5F53\u300C\u5C55\u5F00\u7684\u5907\u6CE8\u300D\u8BBE\u4E3A\u300C\u548C\u6807\u9898\u8FDE\u6210\u4E00\u5F20\u5361\u7247\u300D\u6216\u5728\u6846\u56FE\u7ED3\u6784\u91CC\u5C55\u5F00\u5907\u6CE8\u65F6\uFF0CPDF++ \u6807\u6CE8\u8272\u5916\u6846\u4F1A\u753B\u5728\u6574\u5F20\u5408\u5361\u7684\u5916\u56F4\u5E76\u8DDF\u968F\u900F\u660E\u5EA6\u8BBE\u7F6E\uFF0C\u63A5\u7F1D\u5904\u4E0D\u518D\u591A\u753B\u4E00\u6761\u7EBF\uFF1B\u6846\u56FE\u53F6\u5361\u7247\u6536\u8D77\u5907\u6CE8\u65F6\u4E5F\u4F1A\u6B63\u786E\u663E\u793A PDF++ \u6807\u6CE8\u8272\u5916\u6846\u3002\n- \u4EA4\u4E92\u5F0F\u5D4C\u5165\u8111\u56FE\u7684\u6DF1\u6D45\u4E3B\u9898\u8272\uFF1A\u5728 Excalidraw \u7B49\u5E26\u6709\u72EC\u7ACB\u6DF1\u6D45\u5916\u89C2\u7684\u5D4C\u5165\u5BB9\u5668\u91CC\u6253\u5F00\u8111\u56FE\u65F6\uFF0C\u8111\u56FE\u914D\u8272\u548C\u80CC\u666F\u8272\u677F\u4F1A\u8DDF\u968F\u6240\u5728\u5BB9\u5668\u81EA\u8EAB\u7684\u6DF1\u6D45\u4E3B\u9898\uFF0C\u4E0D\u518D\u88AB\u6574\u4E2A Obsidian \u7A97\u53E3\u7684\u6DF1\u6D45\u6A21\u5F0F\u8986\u76D6\u3002\n- \u5DE6\u4FA7\u81EA\u7531\u4E3B\u9898\u5411\u53F3\u5C55\u5F00\uFF1A\u601D\u7EF4\u5BFC\u56FE\uFF08\u5DE6\u53F3\u5206\u5E03\uFF09\u4E0B\u6446\u5728\u4E2D\u5FC3\u4E3B\u9898\u5DE6\u4FA7\u7684\u81EA\u7531\u4E3B\u9898\uFF0C\u901A\u8FC7\u53F3\u952E\u300C\u66F4\u591A \u25B8 \u5206\u652F\u7ED3\u6784\u300D\u663E\u5F0F\u8BBE\u4E3A\u300C\u903B\u8F91\u56FE\uFF08\u5411\u53F3\uFF09\u300D\u540E\uFF0C\u5B50\u8282\u70B9\u4F1A\u6309\u8BBE\u7F6E\u5411\u53F3\u5C55\u5F00\uFF0C\u65B9\u5411\u952E\u5BFC\u822A\u4E0E\u62D6\u653E\u843D\u70B9\u4E5F\u4FDD\u6301\u4E00\u81F4\u3002",
-    "en": "### Added\n- Read-only support for `<font color>` and `<font style>` text colors: colored text written with `<font>` tags displays with its color on the canvas and in inline edit previews (including leading or trailing spaces inside quotes), without modifying the original Markdown, and hex color codes inside them are no longer mistaken for `#tags`.\n\n### Changed\n- Copying nodes with relationships (gogoga-mindmap#94): copying nodes or boundaries now keeps only relationships whose endpoints are both inside the copied selection, instead of bringing along lines pointing to unselected topics or boundaries. Cutting keeps existing relationships as before, and selecting both ends together still copies the line between them.\n- Embedded tables follow gogoga Table 0.62.0: the table menu adds a **Visible columns** checklist to choose which columns to show or restore all columns at once; the column menu puts all five total options in one row of icons, with tooltips, keyboard selection, and a **No total** icon when a total is already set.\n\n### Fixed\n- In Live Preview, pressing Tab repeatedly while typing in an embedded mind map now keeps the next child node in edit mode. Text stays in the map even when the note contains several maps or topics with the same name.\n- Code-block jump and multi-block state drift: in Live Preview, editing a node inside an embedded mind map code block (or its large editor) and pressing Enter when the main cursor is scrolled out of view no longer jumps the note back to the cursor, keeping canvas focus, follow-up shortcuts, and undo intact. When a note has several mind map code blocks, adding or removing lines in an earlier block no longer resets a later block's edit mode, undo history, note card state, or saved viewport position, and duplicate blocks no longer overwrite the wrong block (previously saved positions are migrated automatically).\n- PDF++ highlight outlines on expanded note cards: when **Expanded note style** is set to **One card with the title** (or on cards in Nested boxes), the PDF++ highlight outline now wraps around the combined title-and-note card at the configured opacity without drawing an extra line across the seam; collapsed leaf cards in Nested boxes also show their PDF++ outline.\n- Theme colors inside interactive embeds: when a mind map is embedded inside a container with its own light or dark appearance (such as Excalidraw), its theme colors and background palette now follow the container's appearance instead of the main Obsidian window's theme.\n- Rightward logic layout on left floating topics: in a left-and-right Mind Map, a floating topic placed on the left side of the central topic now expands to the right when you explicitly set its branch structure to **Logic chart (right)**, with arrow-key navigation and drop targets matching that direction."
-  },
-  {
-    "version": "1.50.1",
-    "date": "2026-12-19",
-    "zh": "### \u4FEE\u590D\n- \u4FEE\u590D Android \u65E7\u7248 WebView\uFF08\u5305\u62EC WebView 87\uFF09\u91CC\u8111\u56FE\u5185\u5D4C\u8868\u683C\u53EA\u663E\u793A\u8868\u5934\u3001\u8868\u8EAB\u88AB\u906E\u4F4F\u7684\u95EE\u9898\u3002",
-    "en": "### Fixed\n- Embedded tables keep their body rows visible on older Android WebViews, including WebView 87."
-  },
-  {
-    "version": "1.50.0",
-    "date": "2026-12-18",
-    "zh": "### \u65B0\u589E\n- \u5C55\u5F00\u7684\u5907\u6CE8\u53EF\u4EE5\u548C\u6807\u9898\u8FDE\u6210\u4E00\u5F20\u5361\u7247\uFF1A\u8BBE\u7F6E \u25B8 \u5907\u6CE8\u91CC\u65B0\u52A0\u300C\u5C55\u5F00\u7684\u5907\u6CE8\u300D\uFF0C\u300C\u5355\u72EC\u4E00\u4E2A\u6846\u300D\u662F\u9ED8\u8BA4\u3001\u548C\u4EE5\u524D\u4E00\u6837\uFF1B\u9009\u300C\u548C\u6807\u9898\u8FDE\u6210\u4E00\u5F20\u5361\u7247\u300D\u540E\uFF0C\u6807\u9898\u53D8\u6210\u548C\u5907\u6CE8\u4E00\u6837\u5BBD\u7684\u6D45\u8272\u6807\u9898\u6761\uFF0C\u5907\u6CE8\u7D27\u63A5\u5728\u4E0B\u9762\uFF0C\u548C\u6846\u56FE\u7ED3\u6784\u91CC\u7684\u5361\u7247\u4E00\u6837\u3002\u5404\u79CD\u7ED3\u6784\u3001\u5355\u72EC\u56FA\u5B9A\u663E\u793A\u7684\u5907\u6CE8\u90FD\u80FD\u7528\uFF0C\u6539\u4E86\u8BBE\u7F6E\uFF0C\u6253\u5F00\u7740\u7684\u8111\u56FE\u9A6C\u4E0A\u53D8\u3002\u6807\u9898\u6761\u7684\u989C\u8272\u662F\u4E3B\u9898\u7684\u4E3B\u8272\u6216\u5206\u652F\u7684\u989C\u8272\u8C03\u6DE1\uFF0C\u81EA\u5DF1\u8BBE\u4E86\u989C\u8272\u7684\u7528\u81EA\u5DF1\u7684\uFF0C\u4E2D\u5FC3\u4E3B\u9898\u4FDD\u6301\u539F\u6765\u7684\u5B9E\u5FC3\u6837\u5B50\uFF1B\u6CA1\u5C55\u5F00\u5907\u6CE8\u7684\u8282\u70B9\u4E0D\u53D8\u3002\u6709\u5B50\u4E3B\u9898\u7684\u8282\u70B9\uFF0C\u5907\u6CE8\u4E5F\u7D27\u8D34\u6807\u9898\u3001\u5B50\u4E3B\u9898\u5F80\u65C1\u8FB9\u8BA9\uFF0C\u4E0D\u518D\u653E\u5230\u6574\u4E2A\u5206\u652F\u4E0B\u9762\u3002\n\n### \u4FEE\u590D\n- \u7A97\u53E3\u8F83\u77EE\u65F6\uFF0C\u5DE6\u53F3\u4E24\u4FA7\u7684\u7AD6\u6392\u5DE5\u5177\u680F\u4F1A\u8BA9\u5F00\u538B\u4F4F\u5E95\u8FB9\u7684 Obsidian \u72B6\u6001\u680F\uFF0C\u5148\u9002\u5EA6\u6536\u7D27\u95F4\u8DDD\u548C\u7559\u767D\uFF0C\u5C3D\u91CF\u5B8C\u6574\u663E\u793A\u9ED8\u8BA4\u6309\u94AE\uFF0C\u56FE\u6807\u548C\u70B9\u51FB\u533A\u57DF\u4FDD\u6301\u539F\u5927\u5C0F\uFF1B\u4ECD\u653E\u4E0D\u4E0B\u65F6\u53EF\u5728\u5DE5\u5177\u680F\u5185\u6EDA\u52A8\uFF0C\u6EDA\u5230\u5934\u4E5F\u4E0D\u4F1A\u5E26\u52A8\u753B\u5E03\u3002\u9AD8\u5EA6\u591F\u7528\u65F6\u4ECD\u6309\u539F\u6837\u5C45\u4E2D\u663E\u793A\u3002",
-    "en": "### Added\n- New setting for expanded notes: show each one as a card together with its node. Under Settings \u25B8 Notes, **Expanded note style** has **Separate box** (the default, same as before) and **One card with the title**: the title becomes a light title bar as wide as the note, with the note attached right below it, like the cards in the Nested boxes structure. It works in every structure and for notes you keep shown, and open maps change right away. The bar is a light tint of the theme's main color or the branch color; a topic with its own color uses that one, and the central topic keeps its solid look. Topics without an expanded note look the same as before. With subtopics, the note stays attached to its title and the subtopics move out of the way, instead of the note going below the whole branch.\n\n### Fixed\n- In short windows, vertical toolbars now stay above Obsidian's status bar when it would cover their bottom edge, on either side of the map. Spacing and padding tighten only when needed to show the default buttons in full, keeping icons and click targets their original size. If they still don't fit, buttons scroll within the available height; scrolling over the toolbar keeps the map still. With enough room, the toolbar stays centered as before."
-  },
-  {
-    "version": "1.49.0",
-    "date": "2026-12-18",
-    "zh": "### \u65B0\u589E\n- \u65B0\u7ED3\u6784\u300C\u6846\u56FE\u300D\uFF0C\u9002\u5408\u9898\u5E93\u8FD9\u7C7B\u6761\u76EE\u5F88\u591A\u7684\u56FE\uFF1A\u6709\u5B50\u4E3B\u9898\u7684\u4E3B\u9898\u662F\u4E00\u4E2A\u5927\u6846\uFF0C\u6807\u9898\u5728\u6846\u5185\u5DE6\u4E0A\u89D2\uFF1B\u6CA1\u6709\u5B50\u4E3B\u9898\u7684\u3001\u6298\u53E0\u7684\u662F\u4E00\u5F20\u5361\u7247\uFF1B\u6846\u91CC\u5957\u6846\uFF0C\u6CA1\u6709\u8FDE\u7EBF\u3002\u6846\u91CC\u7684\u5185\u5BB9\u5148\u4ECE\u4E0A\u5230\u4E0B\u3001\u518D\u6362\u5230\u53F3\u8FB9\u4E00\u5217\uFF0C\u5217\u6570\u81EA\u52A8\u5B9A\uFF0C\u4E0D\u4F1A\u6392\u6210\u5F88\u957F\u4E00\u6761\u3002\u5C55\u5F00\u7684\u5907\u6CE8\u76F4\u63A5\u663E\u793A\u5728\u5361\u7247\u6807\u9898\u4E0B\u9762\u3002\u5927\u6846\u53EA\u6709\u4E00\u6761\u6D45\u7EC6\u7EBF\uFF0C\u5361\u7247\u7684\u6807\u9898\u6761\u7528\u4E3B\u9898\u7684\u4E3B\u8272\u8C03\u6DE1\uFF1B\u5F69\u8679\u3001\u68EE\u6797\u6309\u5206\u652F\u8272\uFF0C\u81EA\u5DF1\u8BBE\u4E86\u989C\u8272\u7684\u7528\u81EA\u5DF1\u7684\u989C\u8272\u3002\u5DE5\u5177\u680F\u7ED3\u6784\u83DC\u5355\u3001\u300C\u66F4\u591A \u25B8 \u5206\u652F\u7ED3\u6784\u300D\u3001\u9ED8\u8BA4\u7ED3\u6784\u8BBE\u7F6E\u91CC\u90FD\u80FD\u9009\uFF0C\u81EA\u7531\u4E3B\u9898\u4E5F\u80FD\u7528\u3002\u6846\u91CC\u7684\u4E3B\u9898\u6682\u65F6\u4E0D\u80FD\u5355\u72EC\u8BBE\u7ED3\u6784\uFF0C\u6807\u6CE8\u3001\u5916\u6846\u3001\u6982\u8981\u5728\u6846\u91CC\u4E0D\u663E\u793A\uFF0C\u5185\u5BB9\u90FD\u8FD8\u5728\u7B14\u8BB0\u91CC\uFF1B\u5BFC\u51FA `.xmind` \u65F6\u6309\u903B\u8F91\u56FE\u5BFC\u51FA\u3002\u8BB0\u5728\u7B14\u8BB0\u91CC\u662F `mindmap-structure: panels`\u3001`%%layout=panels%%`\uFF1B\u591A\u53F0\u8BBE\u5907\u540C\u6B65\u7684\u8BDD\u8BF7\u90FD\u66F4\u65B0\uFF0C\u65E7\u7248\u672C\u4E0D\u8BA4\u8BC6\u8FD9\u4E2A\u6807\u8BB0\uFF0C\u4F1A\u628A\u5B83\u5F53\u666E\u901A\u6587\u5B57\u3002\n- \u5173\u8054\u7EBF\u53EF\u4EE5\u8FDE\u5230\u5916\u6846\u4E86\uFF1A\u6846\u5230\u6846\u3001\u8282\u70B9\u5230\u6846\u3001\u6846\u5230\u8282\u70B9\u90FD\u884C\u3002\u53F3\u952E\u5916\u6846\u9009\u300C\u6DFB\u52A0\u5173\u8054\u7EBF\u300D\uFF0C\u6216\u8FDE\u7EBF\u65F6\u70B9\u5916\u6846\u7684\u8FB9\u6216\u6807\u9898\uFF1B\u5916\u6846\u53D8\u5927\u3001\u632A\u52A8\u65F6\u7EBF\u8DDF\u7740\u8D70\uFF0C\u53BB\u6389\u5916\u6846\u65F6\u7EBF\u4E00\u8D77\u53BB\u6389\u3002\u4ECE XMind \u5BFC\u5165\u65F6\uFF0C\u8FDE\u5728\u5916\u6846\u4E0A\u7684\u5173\u8054\u7EBF\u4E5F\u4E0D\u518D\u4E22\uFF08#93\uFF09\u3002\u591A\u53F0\u8BBE\u5907\u540C\u6B65\u7684\u8BDD\u8BF7\u90FD\u66F4\u65B0\uFF0C\u5728\u65E7\u7248\u672C\u91CC\u7F16\u8F91\u53EF\u80FD\u4F1A\u4E22\u6389\u8FDE\u5230\u5916\u6846\u7684\u7EBF\u3002\n- \u770B\u5927\u56FE\u65F6\u80FD\u4E34\u65F6\u65CB\u8F6C\uFF08gogoga-image#16\uFF09\uFF1A\u53F3\u4E0A\u89D2\u5173\u95ED\u6309\u94AE\u5DE6\u8FB9\u591A\u4E86\u65CB\u8F6C\u6309\u94AE\uFF0C\u70B9\u4E00\u4E0B\u987A\u65F6\u9488\u8F6C 90\xB0\uFF0C\u8F6C\u8FC7\u4EE5\u540E\u7167\u6837\u80FD\u7F29\u653E\u3001\u62D6\u52A8\u3002\u53EA\u662F\u770B\u7684\u65F6\u5019\u8F6C\uFF0C\u4E0D\u6539\u56FE\u7247\u6587\u4EF6\uFF1B\u5207\u5230\u522B\u7684\u56FE\u6216\u5173\u6389\u5C31\u6062\u590D\u3002\n\n### \u6539\u8FDB\n- \u624B\u673A\u548C\u5E73\u677F\u4E0A\u770B\u5927\u56FE\uFF08gogoga-image#16\uFF09\uFF1A\u5DE6\u53F3\u5207\u6362\u7684\u7BAD\u5934\u79FB\u5230\u5E95\u90E8\u3001\u300C3 / 7\u300D\u7684\u4E24\u8FB9\uFF0C\u4E0D\u518D\u538B\u5728\u56FE\u7247\u4E0A\uFF1B\u56FE\u7247\u4F1A\u8BA9\u5F00\u5E95\u90E8\u8FD9\u4E00\u6761\u3002\u6B63\u5728\u6253\u5B57\u65F6\u6253\u5F00\u5927\u56FE\uFF0C\u4F1A\u5148\u6536\u8D77\u952E\u76D8\u548C\u7F16\u8F91\u5DE5\u5177\u6761\uFF0C\u514D\u5F97\u76D6\u4F4F\u7BAD\u5934\u3002\n- \u770B\u5927\u56FE\u65F6\uFF0C\u5728\u6309\u94AE\u4E0A\u6309\u4E0B\u3001\u632A\u5230\u6309\u94AE\u5916\u9762\u518D\u677E\u624B\uFF0C\u4E0D\u4F1A\u518D\u628A\u5927\u56FE\u5173\u6389\u3002\n- \u8282\u70B9\u91CC\u7684\u8868\u683C\uFF0C\u72B6\u6001\u5217\uFF1A\u7F16\u8F91\u65F6\u7528\u9F20\u6807\u70B9\u4E0B\u62C9\u91CC\u7684\u9009\u9879\uFF0C\u76F4\u63A5\u4FDD\u5B58\u5E76\u9000\u51FA\u7F16\u8F91\uFF0C\u8FD8\u9009\u7740\u8FD9\u4E00\u683C\uFF0C\u548C\u65E5\u671F\u5217\u70B9\u65E5\u5386\u4E00\u6837\u3002\u952E\u76D8\u9009\u7684\u6B65\u9AA4\u4E0D\u53D8\uFF08Enter \u9009\u4E2D\uFF0C\u518D\u6309 Enter \u5B8C\u6210\uFF09\uFF1B\u591A\u9009\u5217\u70B9\u5B8C\u8FD8\u80FD\u63A5\u7740\u6311\u3002\u9F20\u6807\u79FB\u5230\u4E0B\u62C9\u9009\u9879\u4E0A\u6709\u9AD8\u4EAE\u3002\n\n### \u4FEE\u590D\n- \u8282\u70B9\u91CC\u7684\u8868\u683C\uFF0C\u72B6\u6001\u5217\u9009\u4E2D\u4E00\u9879\u540E\u4E0B\u62C9\u5217\u8868\u9A6C\u4E0A\u53C8\u5F39\u51FA\u6765\u3001\u505C\u5728\u7B2C\u4E00\u9879\uFF0C\u518D\u6309 Enter \u5C31\u6362\u6210\u4E86\u7B2C\u4E00\u9879\u3002\u73B0\u5728\u9009\u5B8C\u5217\u8868\u5C31\u5173\u6389\uFF0C\u5B58\u7684\u662F\u9009\u4E2D\u7684\u90A3\u4E00\u9879\u3002\n- \u8282\u70B9\u91CC\u7684\u8868\u683C\uFF0C\u72B6\u6001\u5217\uFF1A\u683C\u5B50\u91CC\u5DF2\u7ECF\u6709\u503C\u65F6\uFF0C\u8FDB\u7F16\u8F91\u540E\u76F4\u63A5\u6309 Enter \u6216 Tab\uFF0C\u4F1A\u6362\u6210\u4E0B\u62C9\u91CC\u7684\u7B2C\u4E00\u9879\uFF1B\u628A\u4E00\u4E2A\u9009\u9879\u7684\u540D\u5B57\u6253\u5B8C\u6574\u518D\u6309 Enter \u4E5F\u4E00\u6837\u3002\u73B0\u5728\u4E0B\u62C9\u9ED8\u8BA4\u9AD8\u4EAE\u683C\u5B50\u91CC\u73B0\u5728\u7684\u503C\uFF0C\u4E0D\u6311\u522B\u7684\u5C31\u4FDD\u6301\u539F\u6837\u3002\n- \u70B9\u6298\u53E0\u3001\u5C55\u5F00\u6309\u94AE\u4EE5\u540E\uFF0C\u64A4\u9500\u3001\u65B9\u5411\u952E\u7B49\u6309\u952E\u9A6C\u4E0A\u5C31\u80FD\u7528\uFF0C\u4E0D\u7528\u518D\u70B9\u4E00\u4E0B\u753B\u5E03\uFF1B\u5907\u6CE8\u5361\u7247\u53F3\u4E0A\u89D2\u7684\u6536\u8D77\u6309\u94AE\u3001\u6536\u8D77\u548C\u5C55\u5F00\u5DE5\u5177\u680F\u7684\u6309\u94AE\u4E5F\u4E00\u6837\u3002\u6B63\u5728\u7F16\u8F91\u6587\u5B57\u65F6\u70B9\u6298\u53E0\u6309\u94AE\uFF0C\u6587\u5B57\u5B58\u4E0B\u6765\uFF0C\u70B9\u4E00\u4E0B\u5C31\u6298\u53E0\uFF08\u4EE5\u524D\u8981\u70B9\u4E24\u4E0B\uFF09\u3002",
-    "en": "### Added\n- New structure: Nested boxes, for maps with many items such as a question bank. A topic with subtopics is a box with its title in the top-left corner; a topic without any, or a folded one, is a card; boxes sit inside boxes with no connecting lines. Items run down a column and then continue in the next one, and the number of columns is chosen for you, so the map no longer turns into one long strip. Expanded notes show right under the card's title. Boxes are just a thin light outline, and each card's title bar is a light tint of the theme's main color: Rainbow and Forest follow the branch colors, and a topic with its own color uses that one. Pick it from the structure menu in the toolbar, More \u25B8 Branch structure, or the default structure setting; floating topics can use it too. Topics inside a box can't have their own structure yet, and callouts, boundaries and summaries aren't drawn there (they stay in the note); `.xmind` export uses a logic chart instead. In the note it's `mindmap-structure: panels` or `%%layout=panels%%`; if you sync across devices, update them all, since older versions don't know this marker and show it as plain text.\n- Relationships can now connect to boundaries: boundary to boundary, or between a boundary and a node. Right-click a boundary and choose **Add relationship**, or click its edge or title while connecting. Lines follow the boundary as it grows or moves and are removed with it. XMind imports keep relationships attached to boundaries too (#93). If you sync across devices, update them all, since editing in an older version may drop lines connected to boundaries.\n- Rotate an image while viewing it large (gogoga-image#16): a new button to the left of the close button turns it 90\xB0 clockwise per click, and you can still zoom and drag it afterwards. This only affects the current view: the image file isn't changed, and the rotation resets when you switch images or close the viewer.\n\n### Improved\n- Viewing images large on phones and tablets (gogoga-image#16): the previous / next arrows are now at the bottom, on either side of \"3 / 7\", so they no longer sit on top of the image, and the image stays clear of that strip. If you were typing when you opened the image, the keyboard and editing toolbar are put away first so they don't cover the arrows.\n- Pressing a button in the image viewer and releasing outside it no longer closes the viewer.\n- Status columns in node tables: clicking an option in the dropdown now saves it and finishes editing right away, with the cell still selected, just like clicking a day in a date column. Choosing with the keyboard works as before (Enter picks, Enter again finishes), and multi-select columns still stay open so you can keep picking. Options are highlighted as you move the mouse over them.\n\n### Fixed\n- In node tables, choosing an option in a status column made the dropdown pop up again with the first option highlighted, so pressing Enter replaced your choice with the first option. The dropdown now stays closed and your choice is saved.\n- Status columns in node tables: pressing Enter or Tab right after starting to edit a cell that already had a value replaced it with the first option in the dropdown, and so did typing an option's full name and pressing Enter. The dropdown now starts on the cell's current value, so it stays as it is unless you pick another one.\n- After clicking a collapse or expand button, undo, arrow keys and other shortcuts work right away; you no longer have to click the canvas first. The same goes for the collapse button on an open note card and the buttons that hide and show the toolbar. Clicking a collapse button while you're typing in a node saves the text and collapses in one click (it used to take two)."
-  },
-  {
-    "version": "1.48.0",
-    "date": "2026-12-17",
-    "zh": "### \u6539\u8FDB\n- \u624B\u673A\u4E0A\uFF08gogoga-mindmap#92\uFF09\uFF1A\u5F39\u51FA\u8F93\u5165\u6CD5\u7ED9\u8282\u70B9\u6253\u5B57\u65F6\uFF0C\u5E95\u90E8\u5DE5\u5177\u680F\u81EA\u52A8\u8BA9\u5F00\uFF0C\u4E0D\u518D\u6321\u4F4F\u6B63\u5728\u7F16\u8F91\u7684\u8282\u70B9\uFF0C\u8282\u70B9\u4E5F\u4F1A\u632A\u56DE\u8F93\u5165\u6CD5\u4E0A\u9762\u3002\u6536\u8D77\u8F93\u5165\u6CD5\u6216\u7F16\u8F91\u5B8C\uFF0C\u5DE5\u5177\u680F\u56DE\u6765\uFF1B\u4F60\u539F\u6765\u6709\u6CA1\u6709\u6536\u8D77\u5DE5\u5177\u680F\u4E0D\u53D7\u5F71\u54CD\u3002\n- iPad \u7B49\u89E6\u5C4F\uFF1A\u624B\u6307\u6216\u7B14\u5728\u8282\u70B9\u3001\u5C55\u5F00\u7684\u5907\u6CE8\u5361\u7247\u4E0A\u6ED1\u52A8\uFF0C\u73B0\u5728\u53EA\u662F\u62D6\u52A8\u753B\u5E03\uFF0C\u4E0D\u4F1A\u9009\u4E2D\u8282\u70B9\u3001\u4E5F\u4E0D\u5F39\u6D6E\u52A8\u5DE5\u5177\u680F\u3002\u70B9\u4E00\u4E0B\u8282\u70B9\u662F\u9009\u4E2D\uFF0C\u6309\u4F4F\u7167\u65E7\u62D6\u52A8\u8282\u70B9\uFF1B\u7B14\u548C\u624B\u6307\u4E00\u6837\u3002\u957F\u6309\u5907\u6CE8\u5361\u7247\u91CC\u7684\u6587\u5B57\u5C31\u662F\u9009\u6587\u5B57\uFF0C\u4E0D\u5F39\u83DC\u5355\u3002\u9F20\u6807\u64CD\u4F5C\u4E0D\u53D8\u3002\n- \u7B14\u8BB0\u91CC\u7684\u5927\u8868\u683C\u5207\u5230\u9605\u8BFB\u89C6\u56FE\u66F4\u5FEB\uFF08\u8DDF\u4E0A\u8868\u683C\u63D2\u4EF6\uFF09\uFF1A\u8868\u683C\u753B\u51FA\u6765\u4EE5\u540E\u4E0D\u518D\u8BA9\u9875\u9762\u591A\u6392\u597D\u51E0\u904D\u7248\u3002\n\n### \u4FEE\u590D\n- \u5B89\u5353\uFF1A\u53CC\u51FB\u5907\u6CE8\u5361\u7247\u7F16\u8F91\u65F6\uFF0C\u8F93\u5165\u6CD5\u4E00\u5F39\u51FA\u7F16\u8F91\u6846\u5C31\u5173\u6389\u7684\u95EE\u9898\u4FEE\u597D\u4E86\u3002\u8F93\u5165\u6CD5\u4F1A\u6321\u4F4F\u6B63\u5728\u6253\u7684\u90A3\u4E00\u884C\u65F6\uFF0C\u8111\u56FE\u548C\u7F16\u8F91\u6846\u4E00\u8D77\u5F80\u4E0A\u632A\u3002\n- \u7B14\u8BB0\u6539\u540D\u6216\u79FB\u5230\u522B\u7684\u6587\u4EF6\u5939\u4EE5\u540E\uFF0C\u91CC\u9762\u7684\u8111\u56FE\uFF08\u4EE3\u7801\u5757\u3001`![[\u8111\u56FE]]` \u5D4C\u5165\uFF09\u5728\u91CD\u5F00\u7B14\u8BB0\u524D\u4E00\u76F4\u7528\u65E7\u8DEF\u5F84\uFF1A\u4EE3\u7801\u5757\u8111\u56FE\u91CC\u6539\u8282\u70B9\u5199\u4E0D\u56DE\u53BB\uFF08\u63D0\u793A\u627E\u4E0D\u5230\u6587\u4EF6\uFF09\uFF0C\u91CD\u5F00\u540E\u6539\u52A8\u5C31\u6CA1\u4E86\uFF1B\u76F8\u5BF9\u8DEF\u5F84\u7684\u56FE\u7247\u3001\u94FE\u63A5\u548C\u94FE\u63A5\u8865\u5168\u4E5F\u6309\u65E7\u4F4D\u7F6E\u7B97\u3002\u73B0\u5728\u8DDF\u7740\u7B14\u8BB0\u73B0\u5728\u7684\u8DEF\u5F84\u8D70\u3002",
-    "en": "### Improved\n- Phones (gogoga-mindmap#92): while you type in a node with the on-screen keyboard up, the bottom toolbar steps aside so it no longer covers the node, and the node is moved back above the keyboard. The toolbar comes back when the keyboard closes or you finish editing; whether you had it collapsed is kept.\n- iPad and other touch screens: swiping a finger or pen across a node or an open note card now just moves the map; it no longer selects the node or pops up the floating toolbar. Tap a node to select it, or hold it to drag as before; a pen works like a finger. Long-pressing text in a note card selects text without opening a menu. The mouse works as before.\n- Big tables in notes open faster in reading view (from gogoga Table): the page no longer re-lays itself out several extra times right after the table is drawn.\n\n### Fixed\n- Android: double-tapping a note card to edit it no longer closes the editor as soon as the keyboard comes up. If the keyboard would cover the line you're typing, the map and the editor move up together.\n- After renaming a note or moving it to another folder, mind maps in it (code blocks and embedded `![[map]]`) used the note's old path until the note was reopened: edits in a code-block map failed to save (\"file not found\") and were lost on reopen, and relative image paths, links and link suggestions were resolved from the old location. They now follow the note's current path."
   }
 ];
 
@@ -7331,8 +7607,16 @@ var en = {
   "customTheme.width.auto": "Default",
   "customTheme.width.custom": "Custom",
   "customTheme.widthPx": "Maximum width",
-  "customTheme.align": "Align widths in this level",
-  "customTheme.alignDesc": "Every node in the level takes the width of the widest one, so they line up. Nodes with a dragged width keep their own.",
+  "customTheme.align": "Width alignment",
+  "customTheme.alignDesc": "Match the widest node across the whole level or among siblings under the same parent. Nodes with a dragged width keep their own.",
+  "customTheme.align.none": "None",
+  "customTheme.align.level": "Same level",
+  "customTheme.align.sibling": "Same parent",
+  "customTheme.textAlign": "Text alignment",
+  "customTheme.textAlignDesc": "Align text inside nodes at this level. Noticeable when width alignment, a dragged width, or multiple lines are used.",
+  "customTheme.textAlign.left": "Left",
+  "customTheme.textAlign.center": "Center",
+  "customTheme.textAlign.right": "Right",
   "customTheme.lineColor": "Line into this level: color",
   "customTheme.lineWidth": "Line into this level: width",
   "canvas.edgeTip": "Lines: {name}",
@@ -7410,6 +7694,10 @@ var en = {
   "menu.branchLayoutTopic": "Summary topics can't have their own structure",
   "menu.branchLayoutInTable": "Topics inside a table follow the table and can't have their own structure",
   "menu.branchLayoutInPanels": "Topics inside nested boxes follow the boxes and can't have their own structure",
+  "menu.branchSide": "Branch direction",
+  "menu.branchSideMain": "Main direction",
+  "menu.branchSideUp": "Upward branch",
+  "menu.branchSideDown": "Downward branch",
   "structure.fishbone": "Fishbone",
   "menu.attachFloat": "Attach to central topic",
   "menu.revealInMarkdown": "Show in Markdown",
@@ -7600,10 +7888,23 @@ var en = {
   "fontSize.1": "Normal",
   "fontSize.1.15": "Large",
   "fontSize.1.3": "Largest",
+  "menu.border": "Border",
+  "menu.borderDefault": "Default",
+  "menu.borderNone": "No border",
+  "menu.borderColor": "Color",
+  "menu.borderColorMore": "More colors\u2026",
+  "canvas.defaultBorderColor": "Default",
+  "borderWidth.1": "Thin (1px)",
+  "borderWidth.1.5": "Regular (1.5px)",
+  "borderWidth.2": "Thick (2px)",
+  "borderWidth.3": "Heavy (3px)",
   "canvas.textColorTip": "Text color",
   "canvas.defaultTextColor": "Default",
   "bar.textColor": "Text color",
   "bar.fontSize": "Text size",
+  "bar.nodeBorder": "Node border",
+  "border.style": "Style",
+  "border.width": "Width",
   "bar.highlight": "Highlighter",
   "settings.colorAdd": "Add a color",
   "settings.colorRaw": "Edit as text",
@@ -7681,6 +7982,11 @@ var en = {
   "command.numberingStyle": "Numbering style for the selected nodes and their siblings: {style}",
   "command.addChild": "Add child node",
   "command.addSibling": "Add sibling node",
+  "command.addChildUp": "Add upward child node",
+  "command.addChildDown": "Add downward child node",
+  "command.branchSideUp": "Set as upward branch",
+  "command.branchSideDown": "Set as downward branch",
+  "command.branchSideMain": "Set as default main direction",
   "command.insertBefore": "Insert sibling before",
   "command.insertMindmapBlock": "Insert mind map (code block)",
   "insert.blockRoot": "Central topic",
@@ -7782,6 +8088,10 @@ var en = {
   "outline.noNotes": "No notes yet. Right-click a topic to add one.",
   "outline.toLeft": "Move to the left",
   "outline.toRight": "Move to the right",
+  "outline.toSidebar": "Move to the sidebar",
+  "outline.toView": "Move back to mind map",
+  "outline.sidebarTitle": "Mind map outline",
+  "outline.noMindMap": "Open a mind map to view its outline and notes.",
   "outline.close": "Close outline panel",
   "outline.levels": "Show levels",
   "outline.table": "Table",
@@ -7981,6 +8291,15 @@ var en = {
   "why.mapFloatOnly": "Only floating topics can spread to both sides; an attached branch already grows away from its parent",
   "why.timelineLeft": "This branch is on the left of its parent; a horizontal timeline's axis would overlap the line to the parent",
   "why.branchAgainstParent": "This direction grows back toward the parent and would run into the line to it",
+  "why.branchSideRoot": "The central topic can't be set as an upward or downward branch",
+  "why.branchSideFloat": "Floating topics aren't attached to a parent, so they can't be set as upward or downward branches",
+  "why.branchSideTopic": "Summary topics follow the range they cover and can't change branch direction",
+  "why.branchSideStructure": "Upward and downward branches only work on horizontal logic branches (logic chart or left/right branches of a mind map)",
+  "why.branchSideParentLayout": 'The parent topic has its own branch structure; change the parent back to "Same as parent" to use upward or downward branches',
+  "why.branchSideAgainstParent": "This direction grows back toward the parent and would cross the line to it",
+  "why.branchSideMixed": "Selected topics aren't siblings, or belong to a structure that doesn't support upward/downward branches",
+  "why.boxMixedSide": "Selected siblings are in different branch directions (up, down and main) and can't share one boundary",
+  "why.summaryMixedSide": "Selected siblings are in different branch directions (up, down and main) and can't share one summary",
   "why.topicSibling": "A summary topic follows the range it covers, so nothing can be inserted before, after or above it",
   "why.rootSibling": "The central topic can't have siblings (only when a heading is the central topic and there are no floating topics)",
   "why.rootParent": "The central topic can't get a parent",
@@ -8221,6 +8540,8 @@ var en = {
   "settings.noteMaxWidth.name": "Maximum width of expanded notes",
   "settings.noteMaxWidth.desc": "Wider boxes show images in notes larger. In pixels, scaled with the node text size. Drag the corner of a single note to give it its own size.",
   "settings.resetNoteWidth": "Reset to 320",
+  "settings.noteHoverPreview.name": "Show note on hovering the note icon",
+  "settings.noteHoverPreview.desc": "When on, resting the mouse pointer over a node's note icon opens its note window automatically instead of waiting for a click. Moving the pointer into the window keeps it open so you can scroll, select text, or edit; clicking the icon while it is open keeps it pinned open until you close it. Off by default.",
   "settings.notePopover.name": "Default size of the note window",
   "settings.notePopover.desc": "The window that opens when you click a note icon or add a note. Width \xD7 height in pixels; leave empty to fit the note. Drag a window's corner to give that note its own size, double-click the corner to go back to this default.",
   "settings.notePopover.w": "Width",
@@ -8590,8 +8911,16 @@ var zh3 = {
   "customTheme.width.auto": "\u9ED8\u8BA4",
   "customTheme.width.custom": "\u81EA\u5B9A\u4E49",
   "customTheme.widthPx": "\u6700\u5927\u5BBD\u5EA6",
-  "customTheme.align": "\u540C\u5C42\u5BBD\u5EA6\u5BF9\u9F50",
-  "customTheme.alignDesc": "\u8FD9\u4E00\u5C42\u7684\u8282\u70B9\u7EDF\u4E00\u6210\u540C\u5C42\u6700\u5BBD\u90A3\u4E2A\u7684\u5BBD\u5EA6\uFF0C\u6392\u5F97\u6574\u9F50\uFF1B\u5355\u72EC\u62D6\u8FC7\u5BBD\u5EA6\u7684\u8282\u70B9\u4FDD\u6301\u81EA\u5DF1\u7684\u5BBD\u5EA6\u3002",
+  "customTheme.align": "\u5BBD\u5EA6\u5BF9\u9F50",
+  "customTheme.alignDesc": "\u6574\u5F20\u56FE\u540C\u5C42\u5BF9\u9F50\uFF0C\u6216\u53EA\u5BF9\u9F50\u540C\u4E00\u7236\u8282\u70B9\u4E0B\u7684\u5144\u5F1F\uFF1B\u5355\u72EC\u62D6\u8FC7\u5BBD\u5EA6\u7684\u8282\u70B9\u4FDD\u6301\u81EA\u5DF1\u7684\u5BBD\u5EA6\u3002",
+  "customTheme.align.none": "\u4E0D\u5BF9\u9F50",
+  "customTheme.align.level": "\u540C\u5C42\u5BF9\u9F50",
+  "customTheme.align.sibling": "\u540C\u7236\u7EA7\u5BF9\u9F50",
+  "customTheme.textAlign": "\u6587\u672C\u5BF9\u9F50",
+  "customTheme.textAlignDesc": "\u8282\u70B9\u5185\u6587\u5B57\u7684\u6C34\u5E73\u5BF9\u9F50\u65B9\u5F0F\uFF0C\u5728\u7EDF\u4E00\u5BBD\u5EA6\u3001\u624B\u52A8\u62C9\u5BBD\u6216\u591A\u884C\u6587\u672C\u65F6\u751F\u6548\u3002",
+  "customTheme.textAlign.left": "\u5DE6\u5BF9\u9F50",
+  "customTheme.textAlign.center": "\u5C45\u4E2D\u5BF9\u9F50",
+  "customTheme.textAlign.right": "\u53F3\u5BF9\u9F50",
   "customTheme.lineColor": "\u8FDE\u5230\u8FD9\u4E00\u5C42\u7684\u7EBF\uFF1A\u989C\u8272",
   "customTheme.lineWidth": "\u8FDE\u5230\u8FD9\u4E00\u5C42\u7684\u7EBF\uFF1A\u7C97\u7EC6",
   "canvas.edgeTip": "\u8FDE\u7EBF\uFF1A{name}",
@@ -8667,6 +8996,10 @@ var zh3 = {
   "menu.branchLayoutTopic": "\u6982\u8981\u4E3B\u9898\u4E0D\u80FD\u5355\u72EC\u8BBE\u7ED3\u6784",
   "menu.branchLayoutInTable": "\u8868\u683C\u91CC\u7684\u4E3B\u9898\u8DDF\u7740\u8868\u683C\u6392\uFF0C\u4E0D\u80FD\u5355\u72EC\u8BBE\u7ED3\u6784",
   "menu.branchLayoutInPanels": "\u6846\u56FE\u91CC\u7684\u4E3B\u9898\u8DDF\u7740\u6846\u56FE\u6392\uFF0C\u4E0D\u80FD\u5355\u72EC\u8BBE\u7ED3\u6784",
+  "menu.branchSide": "\u5206\u652F\u65B9\u5411",
+  "menu.branchSideMain": "\u4E3B\u65B9\u5411",
+  "menu.branchSideUp": "\u4E0A\u65B9\u5206\u652F",
+  "menu.branchSideDown": "\u4E0B\u65B9\u5206\u652F",
   "structure.fishbone": "\u9C7C\u9AA8\u56FE",
   "menu.attachFloat": "\u6302\u56DE\u4E2D\u5FC3\u4E3B\u9898",
   "menu.revealInMarkdown": "\u5728 Markdown \u4E2D\u5B9A\u4F4D",
@@ -8857,10 +9190,23 @@ var zh3 = {
   "fontSize.1": "\u6B63\u5E38",
   "fontSize.1.15": "\u5927",
   "fontSize.1.3": "\u5F88\u5927",
+  "menu.border": "\u8FB9\u6846",
+  "menu.borderDefault": "\u9ED8\u8BA4",
+  "menu.borderNone": "\u65E0\u8FB9\u6846",
+  "menu.borderColor": "\u989C\u8272",
+  "menu.borderColorMore": "\u66F4\u591A\u989C\u8272\u2026",
+  "canvas.defaultBorderColor": "\u9ED8\u8BA4\u989C\u8272",
+  "borderWidth.1": "\u7EC6 (1px)",
+  "borderWidth.1.5": "\u5E38\u89C4 (1.5px)",
+  "borderWidth.2": "\u7C97 (2px)",
+  "borderWidth.3": "\u52A0\u7C97 (3px)",
   "canvas.textColorTip": "\u6587\u5B57\u989C\u8272",
   "canvas.defaultTextColor": "\u9ED8\u8BA4",
   "bar.textColor": "\u6587\u5B57\u989C\u8272",
   "bar.fontSize": "\u6587\u5B57\u5927\u5C0F",
+  "bar.nodeBorder": "\u8282\u70B9\u8FB9\u6846",
+  "border.style": "\u7EBF\u578B",
+  "border.width": "\u7C97\u7EC6",
   "bar.highlight": "\u8367\u5149\u7B14",
   "settings.colorAdd": "\u65B0\u589E\u989C\u8272",
   "settings.colorRaw": "\u76F4\u63A5\u5199\u8272\u503C",
@@ -8938,6 +9284,11 @@ var zh3 = {
   "command.numberingStyle": "\u9009\u4E2D\u8282\u70B9\u7684\u540C\u7EA7\u7F16\u53F7\u6837\u5F0F\uFF1A{style}",
   "command.addChild": "\u6DFB\u52A0\u5B50\u8282\u70B9",
   "command.addSibling": "\u6DFB\u52A0\u5144\u5F1F\u8282\u70B9",
+  "command.addChildUp": "\u5411\u4E0A\u6DFB\u52A0\u5B50\u8282\u70B9",
+  "command.addChildDown": "\u5411\u4E0B\u6DFB\u52A0\u5B50\u8282\u70B9",
+  "command.branchSideUp": "\u8BBE\u4E3A\u4E0A\u65B9\u5206\u652F",
+  "command.branchSideDown": "\u8BBE\u4E3A\u4E0B\u65B9\u5206\u652F",
+  "command.branchSideMain": "\u8BBE\u4E3A\u9ED8\u8BA4\u4E3B\u65B9\u5411",
   "command.insertBefore": "\u5728\u524D\u9762\u63D2\u5165\u8282\u70B9",
   "command.insertMindmapBlock": "\u63D2\u5165\u8111\u56FE\uFF08\u4EE3\u7801\u5757\uFF09",
   "insert.blockRoot": "\u4E2D\u5FC3\u4E3B\u9898",
@@ -9037,6 +9388,10 @@ var zh3 = {
   "outline.noNotes": "\u8FD8\u6CA1\u6709\u5907\u6CE8\u3002\u53F3\u952E\u8282\u70B9\u53EF\u4EE5\u6DFB\u52A0\u3002",
   "outline.toLeft": "\u6362\u5230\u5DE6\u8FB9",
   "outline.toRight": "\u6362\u5230\u53F3\u8FB9",
+  "outline.toSidebar": "\u79FB\u5230\u4FA7\u8FB9\u680F",
+  "outline.toView": "\u79FB\u56DE\u8111\u56FE",
+  "outline.sidebarTitle": "\u8111\u56FE\u5927\u7EB2",
+  "outline.noMindMap": "\u6253\u5F00\u601D\u7EF4\u5BFC\u56FE\u540E\uFF0C\u8FD9\u91CC\u4F1A\u663E\u793A\u5B83\u7684\u5927\u7EB2\u548C\u5907\u6CE8\u3002",
   "outline.close": "\u5173\u95ED\u5927\u7EB2\u9762\u677F",
   "outline.levels": "\u663E\u793A\u5C42\u7EA7",
   "outline.table": "\u8868\u683C",
@@ -9234,6 +9589,15 @@ var zh3 = {
   "why.mapFloatOnly": "\u53EA\u6709\u81EA\u7531\u4E3B\u9898\u80FD\u5DE6\u53F3\u5206\u5E03\uFF1A\u6302\u5728\u522B\u7684\u8282\u70B9\u4E0B\u7684\u5206\u652F\u5DF2\u7ECF\u671D\u4E00\u4E2A\u65B9\u5411\u957F\u4E86",
   "why.timelineLeft": "\u8FD9\u4E2A\u5206\u652F\u5728\u7236\u8282\u70B9\u5DE6\u8FB9\uFF0C\u6A2A\u5411\u65F6\u95F4\u8F74\u7684\u4E3B\u8F74\u4F1A\u548C\u8FDE\u5411\u7236\u8282\u70B9\u7684\u7EBF\u53E0\u5728\u4E00\u8D77",
   "why.branchAgainstParent": "\u8FD9\u4E2A\u65B9\u5411\u671D\u7740\u7236\u8282\u70B9\u957F\uFF0C\u4F1A\u649E\u4E0A\u8FDE\u5411\u7236\u8282\u70B9\u7684\u7EBF",
+  "why.branchSideRoot": "\u4E2D\u5FC3\u4E3B\u9898\u4E0D\u80FD\u8BBE\u4E3A\u4E0A\u65B9\u6216\u4E0B\u65B9\u5206\u652F",
+  "why.branchSideFloat": "\u81EA\u7531\u4E3B\u9898\u6CA1\u6709\u6302\u5728\u7236\u8282\u70B9\u4E0B\uFF0C\u4E0D\u80FD\u8BBE\u4E3A\u4E0A\u65B9\u6216\u4E0B\u65B9\u5206\u652F",
+  "why.branchSideTopic": "\u6982\u8981\u4E3B\u9898\u8DDF\u7740\u5B83\u62EC\u4F4F\u7684\u8303\u56F4\u8D70\uFF0C\u4E0D\u80FD\u6539\u5206\u652F\u65B9\u5411",
+  "why.branchSideStructure": "\u4E0A\u4E0B\u5206\u652F\u4EC5\u652F\u6301\u6C34\u5E73\u4E3B\u8F74\u7ED3\u6784\uFF08\u903B\u8F91\u56FE\u6216\u601D\u7EF4\u5BFC\u56FE\u5DE6\u53F3\u4E24\u4FA7\u5206\u652F\uFF09",
+  "why.branchSideParentLayout": "\u7236\u8282\u70B9\u8BBE\u4E86\u5206\u652F\u7ED3\u6784\uFF0C\u5148\u5C06\u7236\u8282\u70B9\u6539\u56DE\u300C\u8DDF\u968F\u4E0A\u7EA7\u300D\u5373\u53EF\u8BBE\u4E0A\u4E0B\u5206\u652F",
+  "why.branchSideAgainstParent": "\u8FD9\u4E2A\u65B9\u5411\u671D\u7740\u7236\u8282\u70B9\uFF0C\u4E0D\u80FD\u53CD\u5411\u6302\u5206\u652F\uFF0C\u4EE5\u514D\u8FDE\u7EBF\u7A7F\u8FC7\u5B50\u8282\u70B9",
+  "why.branchSideMixed": "\u9009\u4E2D\u7684\u8282\u70B9\u4E0D\u662F\u540C\u4E00\u5C42\u5144\u5F1F\uFF0C\u6216\u6240\u5728\u7ED3\u6784\u4E0D\u652F\u6301\u4E0A\u4E0B\u5206\u652F",
+  "why.boxMixedSide": "\u9009\u4E2D\u7684\u540C\u7EA7\u8282\u70B9\u5206\u5C5E\u4E0D\u540C\u65B9\u5411\u7EC4\uFF08\u4E0A\u65B9\u3001\u4E0B\u65B9\u4E0E\u4E3B\u65B9\u5411\uFF09\uFF0C\u4E0D\u80FD\u5171\u7528\u540C\u4E00\u4E2A\u5916\u6846",
+  "why.summaryMixedSide": "\u9009\u4E2D\u7684\u540C\u7EA7\u8282\u70B9\u5206\u5C5E\u4E0D\u540C\u65B9\u5411\u7EC4\uFF08\u4E0A\u65B9\u3001\u4E0B\u65B9\u4E0E\u4E3B\u65B9\u5411\uFF09\uFF0C\u4E0D\u80FD\u5171\u7528\u540C\u4E00\u4E2A\u6982\u8981",
   "why.topicSibling": "\u6982\u8981\u4E3B\u9898\u8DDF\u7740\u5B83\u62EC\u4F4F\u7684\u8303\u56F4\u8D70\uFF0C\u524D\u540E\u548C\u4E0A\u7EA7\u90FD\u63D2\u4E0D\u4E86",
   "why.rootSibling": "\u4E2D\u5FC3\u4E3B\u9898\u4E0D\u80FD\u52A0\u540C\u7EA7\u8282\u70B9\uFF08\u53EA\u6709\u6807\u9898\u5F53\u4E2D\u5FC3\u4E3B\u9898\u3001\u53C8\u6CA1\u6709\u81EA\u7531\u4E3B\u9898\u65F6\u624D\u53EF\u4EE5\uFF09",
   "why.rootParent": "\u4E2D\u5FC3\u4E3B\u9898\u4E0D\u80FD\u518D\u63D2\u4E0A\u7EA7",
@@ -9474,6 +9838,8 @@ var zh3 = {
   "settings.noteMaxWidth.name": "\u5C55\u5F00\u5907\u6CE8\u7684\u6700\u5927\u5BBD\u5EA6",
   "settings.noteMaxWidth.desc": "\u6846\u8D8A\u5BBD\uFF0C\u5907\u6CE8\u91CC\u7684\u56FE\u7247\u663E\u793A\u5F97\u8D8A\u5927\u3002\u5355\u4F4D\u662F\u50CF\u7D20\uFF0C\u8DDF\u7740\u300C\u8282\u70B9\u5B57\u53F7\u300D\u4E00\u8D77\u7F29\u653E\u3002\u60F3\u5355\u72EC\u8C03\u67D0\u4E00\u6761\uFF0C\u62D6\u5B83\u53F3\u4E0B\u89D2\u3002",
   "settings.resetNoteWidth": "\u6062\u590D 320",
+  "settings.noteHoverPreview.name": "\u9F20\u6807\u60AC\u505C\u5907\u6CE8\u56FE\u6807\u65F6\u663E\u793A\u5907\u6CE8",
+  "settings.noteHoverPreview.desc": "\u5F00\u542F\u540E\uFF0C\u9F20\u6807\u505C\u5728\u8282\u70B9\u7684\u5907\u6CE8\u56FE\u6807\u4E0A\u4F1A\u81EA\u52A8\u5F39\u51FA\u5907\u6CE8\u7A97\u53E3\uFF0C\u4E0D\u7528\u70B9\u51FB\u3002\u628A\u9F20\u6807\u79FB\u8FDB\u7A97\u53E3\u91CC\u4F1A\u4FDD\u6301\u6253\u5F00\uFF0C\u65B9\u4FBF\u6EDA\u52A8\u67E5\u770B\u3001\u9009\u5B57\u590D\u5236\u6216\u70B9\u51FB\u7F16\u8F91\uFF1B\u60AC\u505C\u5F39\u51FA\u540E\u5355\u51FB\u56FE\u6807\u4F1A\u8F6C\u4E3A\u5E38\u9A7B\u6253\u5F00\uFF0C\u518D\u6B21\u5355\u51FB\u624D\u5173\u95ED\u3002\u9ED8\u8BA4\u5173\u95ED\u3002",
   "settings.notePopover.name": "\u67E5\u770B\u5907\u6CE8\u7A97\u53E3\u7684\u9ED8\u8BA4\u5927\u5C0F",
   "settings.notePopover.desc": "\u70B9\u5907\u6CE8\u56FE\u6807\u3001\u6DFB\u52A0\u5907\u6CE8\u65F6\u6253\u5F00\u7684\u7A97\u53E3\u3002\u5BBD \xD7 \u9AD8\uFF0C\u5355\u4F4D\u50CF\u7D20\uFF1B\u7559\u7A7A\u5C31\u6309\u5907\u6CE8\u5185\u5BB9\u81EA\u52A8\u5927\u5C0F\u3002\u62D6\u67D0\u4E2A\u7A97\u53E3\u7684\u53F3\u4E0B\u89D2\uFF0C\u90A3\u6761\u5907\u6CE8\u5355\u72EC\u8BB0\u81EA\u5DF1\u7684\u5927\u5C0F\uFF1B\u53CC\u51FB\u53F3\u4E0B\u89D2\u56DE\u5230\u8FD9\u91CC\u7684\u9ED8\u8BA4\u3002",
   "settings.notePopover.w": "\u5BBD",
@@ -9995,6 +10361,8 @@ var zh4 = {
   filterCount: "{n} / {total} \u884C",
   filterTotalNote: " \xB7 \u5408\u8BA1\u6309\u5168\u90E8\u884C\u7B97",
   filterClose: "\u5173\u95ED\u641C\u7D22",
+  whyMoveFixedRow: "\u8868\u5934\u548C\u5408\u8BA1\u884C\u4E0D\u80FD\u79FB\u52A8\uFF0C\u8BF7\u53EA\u9009\u62E9\u6570\u636E\u884C",
+  whyMoveRowMerge: "\u79FB\u52A8\u4F1A\u62C6\u5F00\u5408\u5E76\u7684\u5355\u5143\u683C\uFF0C\u8BF7\u9009\u4E2D\u5408\u5E76\u6D89\u53CA\u7684\u6240\u6709\u884C\u6216\u6362\u4E2A\u4F4D\u7F6E",
   whyFiltering: "\u641C\u7D22\u65F6\u4E0D\u80FD\u505A\u8FD9\u4E2A\u64CD\u4F5C\uFF1A\u4F1A\u6539\u5230\u85CF\u8D77\u6765\u7684\u884C\u3002\u5148\u5173\u6389\u641C\u7D22",
   cmd_search_rows: "\u5728\u8868\u683C\u91CC\u641C\u7D22\uFF08\u53EA\u663E\u793A\u5BF9\u4E0A\u7684\u884C\uFF09",
   whyLinkMulti: "\u9009\u4E2D\u4E86\u591A\u4E2A\u683C\u5B50\uFF0C\u94FE\u63A5\u4E00\u6B21\u53EA\u80FD\u52A0\u5230\u4E00\u4E2A\u683C\u5B50",
@@ -10386,6 +10754,8 @@ var en2 = {
   filterCount: "{n} / {total} rows",
   filterTotalNote: " \xB7 totals count all rows",
   filterClose: "Close search",
+  whyMoveFixedRow: "Header and total rows cannot be moved. Select only data rows.",
+  whyMoveRowMerge: "Moving these rows would split a merged cell. Select all its rows or choose another position.",
   whyFiltering: "Not available while searching: it would change hidden rows. Close the search first",
   cmd_search_rows: "Search this table (show matching rows)",
   whyLinkMulti: "Several cells are selected; a link can only be added to one cell at a time",
@@ -11323,7 +11693,7 @@ function branchStructure(layout, leftward, floating = false) {
 function branchOptions(opts, b) {
   const axis2 = isTimeline(b.structure) || isFishbone(b.structure);
   const gapRoot = b.structure === "org-down" || b.structure === "org-up" ? Math.ceil((opts.gapLevel + 8) / 0.6) : opts.gapLevel;
-  return { ...opts, structure: b.structure, leftward: b.leftward, upward: false, bothSides: false, gapRoot, gapMain: axis2 ? opts.gapMain : opts.gapSibling };
+  return { ...opts, structure: b.structure, leftward: b.leftward, upward: false, bothSides: false, noSideBranches: false, sideGroup: false, sideGapV: void 0, forbidRootSide: void 0, gapRoot, gapMain: axis2 ? opts.gapMain : opts.gapSibling };
 }
 function growsAgainst(own, structure, leftward, upward) {
   if (own === "logic-left") return !leftward && (structure === "logic-right" || structure === "mindmap" || structure === "tree-right");
@@ -11333,6 +11703,10 @@ function growsAgainst(own, structure, leftward, upward) {
 function moveEntry(p, mapX, dy) {
   if (p.entry === void 0) return {};
   return { entry: p.side === "down" || p.side === "up" ? p.entry + dy : mapX(p.entry) };
+}
+function moveSpread(p, mirror) {
+  if (!p.spread) return {};
+  return { spread: mirror ? { left: p.spread.right, right: p.spread.left } : { ...p.spread } };
 }
 function moveSeg(sg, mapX, dy) {
   return { x1: mapX(sg.x1), y1: sg.y1 + dy, x2: mapX(sg.x2), y2: sg.y2 + dy };
@@ -11359,13 +11733,13 @@ function splitSides(kids) {
 }
 function splitBoth(kids) {
   const half = Math.ceil(kids.length / 2);
-  const marked = kids.some((k) => k.side);
+  const marked = kids.some((k) => k.side === "left" || k.side === "right");
   const onLeft = (k, i) => marked ? k.side === "left" : i >= half;
   return { right: kids.filter((k, i) => !onLeft(k, i)), left: kids.filter(onLeft) };
 }
 function settleSides(kids, was) {
   const right = new Set(splitBoth(kids).right);
-  const known = kids.map((k) => k.side ?? was.get(k));
+  const known = kids.map((k) => (k.side === "left" || k.side === "right" ? k.side : void 0) ?? was.get(k));
   let l = known.filter((s) => s === "left").length;
   let r3 = known.filter((s) => s === "right").length;
   const fresh = known.some((s) => !s);
@@ -11380,7 +11754,7 @@ function settleSides(kids, was) {
     }
     if (s === "left") k.side = "left";
   });
-  if (!l && kids.length > 1 && !kids.some((k) => k.side)) kids[0].side = "right";
+  if (!l && kids.length > 1 && !kids.some((k) => k.side === "left" || k.side === "right")) kids[0].side = "right";
   return true;
 }
 function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, measureNote) {
@@ -11460,7 +11834,8 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
     if (!p || n === root) return void 0;
     let g = groupCache.get(p.id);
     if (!g) {
-      g = boxGroups(childrenOf(p));
+      const sibs = opts.sideGroup && p === root ? !p.parent ? p.children.filter((c) => !c.float) : p.children : childrenOf(p);
+      g = boxGroups(sibs);
       groupCache.set(p.id, g);
     }
     return g.get(n.id);
@@ -11507,7 +11882,8 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
     if (!p || n === root) return void 0;
     let g = summaryCache.get(p.id);
     if (!g) {
-      g = summaryGroups(childrenOf(p));
+      const sibs = opts.sideGroup && p === root ? !p.parent ? p.children.filter((c) => !c.float) : p.children : childrenOf(p);
+      g = summaryGroups(sibs);
       summaryCache.set(p.id, g);
     }
     return g.get(n.id);
@@ -11577,7 +11953,8 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
     let o = ownCache.get(key);
     if (!o) {
       const b = branchStructure(own, leftward);
-      const sub = layoutTree(n, measure, branchOptions(opts, b), measureSummary, void 0, measureCallout, measureNote);
+      const forbidRootSide = opts.structure === "org-down" ? opts.upward ? "down" : "up" : void 0;
+      const sub = layoutTree(n, measure, { ...branchOptions(opts, b), forbidRootSide }, measureSummary, void 0, measureCallout, measureNote);
       o = { sub, rb: sub.bounds, toggle: b.toggle };
       ownCache.set(key, o);
     }
@@ -11605,6 +11982,75 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
     for (const sp of allSpines(sub)) nestedSpines.push(moveSpine(sp, mapX, cy));
     branchExtra.set(n.id, at(sub.bounds));
   }
+  const sideBranchesOn = (n) => !opts.noSideBranches && (opts.structure === "logic-right" || opts.structure === "mindmap" && n !== root);
+  const allowedSide = (n, c) => {
+    if (c.side !== "up" && c.side !== "down") return null;
+    if (n === root && opts.forbidRootSide === c.side) return null;
+    return c.side;
+  };
+  const sideCache = /* @__PURE__ */ new Map();
+  function sideBlockOf(n) {
+    if (!sideBranchesOn(n) || n !== root && ownOf(n, false)) return null;
+    if (sideCache.has(n.id)) return sideCache.get(n.id);
+    const all2 = n === root ? n.folded ? [] : childrenOf(n) : visibleChildren(n);
+    const ups = all2.filter((c) => allowedSide(n, c) === "up");
+    const downs = all2.filter((c) => allowedSide(n, c) === "down");
+    if (!ups.length && !downs.length) {
+      sideCache.set(n.id, null);
+      return null;
+    }
+    const s = sizeOf(n);
+    const downOffset = downs.length && isCard(n) ? rawNote(n).h : 0;
+    const subMeasure = (x) => x === n ? s : measure(x);
+    const subCallout = measureCallout ? (x) => x === n ? null : measureCallout(x) : void 0;
+    const subNote = measureNote ? (x) => x === n ? null : measureNote(x) : void 0;
+    const subNoteCard = opts.noteCard ? (x) => x !== n && opts.noteCard(x) : void 0;
+    const skipFor = (dir) => new Set(n.children.filter((c) => n === root && skip?.has(c) || allowedSide(n, c) !== dir));
+    const sideOpts = (structure) => ({
+      ...opts,
+      structure,
+      leftward: false,
+      upward: false,
+      bothSides: false,
+      noSideBranches: false,
+      sideGroup: true,
+      sideGapV: opts.gapLevel,
+      forbidRootSide: void 0,
+      gapMain: opts.gapSibling * 2,
+      xpad: void 0,
+      noteCard: subNoteCard
+    });
+    const up = ups.length ? layoutTree(n, subMeasure, sideOpts("org-up"), measureSummary, skipFor("up"), subCallout, subNote) : null;
+    const down = downs.length ? layoutTree(n, subMeasure, sideOpts("org-down"), measureSummary, skipFor("down"), subCallout, subNote) : null;
+    const spanL = Math.max(s.w / 2, up ? -up.bounds.x : 0, down ? -down.bounds.x : 0);
+    const spanR = Math.max(s.w / 2, up ? up.bounds.x + up.bounds.w : 0, down ? down.bounds.x + down.bounds.w : 0);
+    const upTop = Math.max(s.h / 2, up ? -up.bounds.y : 0, down ? -down.bounds.y : 0);
+    const downBot = Math.max(s.h / 2 + downOffset, down ? down.bounds.y + down.bounds.h + downOffset : 0, up ? up.bounds.y + up.bounds.h : 0);
+    const extraLeft = Math.max(0, spanL - s.w / 2);
+    const extraRight = Math.max(0, spanR - s.w / 2);
+    const block = { up, down, downOffset, extraLeft, extraRight, upTop, downBot };
+    sideCache.set(n.id, block);
+    return block;
+  }
+  function placeSideBlock(n, sb, ccx, ccy) {
+    const merge = (sub, dyOff) => {
+      const dy = ccy + dyOff;
+      const mapX = (x) => x + ccx;
+      const at = (b) => ({ ...b, x: b.x + ccx, y: b.y + dy });
+      for (const q of sub.placed.values()) {
+        if (q.node === n) continue;
+        placed.set(q.node.id, { ...at(q), ...moveEntry(q, mapX, dy), ...q.bone ? { bone: moveSeg(q.bone, mapX, dy) } : {} });
+      }
+      for (const x of sub.callouts) addCallout(x.node, at(x), x.dir);
+      for (const x of sub.notes) addNote(x.node, at(x), x.far);
+      for (const x of sub.boxes) branchBoxes.push(at(x));
+      for (const x of sub.summaries) branchSummaries.push({ ...x, inner: at(x.inner), brace: at(x.brace), label: x.label && at(x.label) });
+      for (const sp of allSpines(sub)) nestedSpines.push(moveSpine(sp, mapX, dy));
+      branchExtra.set(n.id, union2(branchExtra.get(n.id) ?? null, at(sub.bounds)));
+    };
+    if (sb.up) merge(sb.up, 0);
+    if (sb.down) merge(sb.down, sb.downOffset);
+  }
   const rs = sizeOf(root);
   const vertical = opts.structure === "org-down" || opts.structure === "tree-right" || isTimeline(opts.structure) && !isTimelineH(opts.structure);
   placed.set(root.id, { node: root, x: -rs.w / 2, y: -rs.h / 2, w: rs.w, h: rs.h, side: "right", stem: vertical ? stemOf(root) : void 0, ...cardOf(root) });
@@ -11626,7 +12072,15 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
     placeColumn(root, right, "right", 0);
     placeColumn(root, opts.bothSides ? left : left.reverse(), "left", 0);
   } else {
-    placeColumn(root, kids, opts.leftward ? "left" : "right", 0);
+    const sb = sideBlockOf(root);
+    if (sb) {
+      const rp = placed.get(root.id);
+      if (sb.downOffset) rp.stem = sb.downOffset;
+      if (sb.extraLeft || sb.extraRight) rp.spread = { left: sb.extraLeft, right: sb.extraRight };
+      placeSideBlock(root, sb, 0, 0);
+    }
+    const main = sb ? kids.filter((c) => !allowedSide(root, c)) : kids;
+    placeColumn(root, main, opts.leftward ? "left" : "right", 0);
   }
   function layoutTimeline(parent, list) {
     const segs = /* @__PURE__ */ new Map();
@@ -11669,7 +12123,7 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
       const other = alt && i % 2 === 1;
       const up = horiz && other;
       const mirror = !horiz && (s === "timeline-v-left" || other);
-      const laid = layoutTree(c, measure, { ...opts, structure: horiz ? "tree-right" : both ? "mindmap" : "logic-right", bothSides: both, gapRoot: opts.gapLevel, gapMain: opts.gapSibling }, measureSummary, void 0, measureCallout, measureNote);
+      const laid = layoutTree(c, measure, { ...opts, structure: horiz ? "tree-right" : both ? "mindmap" : "logic-right", bothSides: both, noSideBranches: true, gapRoot: opts.gapLevel, gapMain: opts.gapSibling }, measureSummary, void 0, measureCallout, measureNote);
       const sub = mirror ? unmirrorPanels(laid) : laid;
       const own = (n) => n === c;
       const mx = (x, w) => mirror ? -(x + w) : x;
@@ -11724,7 +12178,7 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
         if (own(p.node)) side = horiz ? up ? "up" : "down" : mirror ? "left" : "right";
         else side = up && p.node.parent === c ? "tree-up" : flip(p.side);
         const bone = p.bone && moveSeg(p.bone, (x) => (mirror ? -x : x) + dx, dy + (own(p.node) ? 0 : restDy));
-        placed.set(p.node.id, { ...p, ...at(p, p.node), ...moveEntry(p, (x) => (mirror ? -x : x) + dx, dy + (own(p.node) ? 0 : restDy)), side, ...bone ? { bone } : {} });
+        placed.set(p.node.id, { ...p, ...at(p, p.node), ...moveEntry(p, (x) => (mirror ? -x : x) + dx, dy + (own(p.node) ? 0 : restDy)), ...moveSpread(p, mirror), side, ...bone ? { bone } : {} });
       }
       if (both && c.children.length && !splitBoth(c.children).right.length) placed.get(c.id).toggle = "left";
       for (const sp of allSpines(sub)) nestedSpines.push(moveSpine(sp, (x) => (mirror ? -x : x) + dx, dy + restDy));
@@ -11875,39 +12329,63 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
     if (cached) return cached;
     const ob = ownOf(n, false);
     if (ob) {
-      const own = { up: -ob.rb.y, down: ob.rb.y + ob.rb.h, kids: 0, wide: false, noteFar: false };
+      const own = { up: -ob.rb.y, down: ob.rb.y + ob.rb.h, kidsUp: 0, kidsDown: 0, wide: false, noteFar: false, pinCenter: false };
       halfCache.set(n.id, own);
       return own;
     }
     const s = sizeOf(n);
-    const k = visibleChildren(n);
-    const kids2 = k.length ? extentOfList(k, gapFor(n)) / 2 : 0;
-    const half = Math.max(s.h / 2, kids2);
-    let up = half;
+    const sb = sideBlockOf(n);
+    const k = sb ? visibleChildren(n).filter((c) => !allowedSide(n, c)) : visibleChildren(n);
+    const singlePin = k.length === 1 && halves(k[0]).pinCenter;
+    let kidsUp = 0;
+    let kidsDown = 0;
+    if (singlePin) {
+      const cv = halves(k[0]);
+      const { before, after } = boxPads(k);
+      kidsUp = cv.up + before[0];
+      kidsDown = cv.down + after[0];
+    } else if (k.length) {
+      const kids2 = extentOfList(k, gapFor(n)) / 2;
+      kidsUp = kids2;
+      kidsDown = kids2;
+    }
+    const bodyUp = sb ? sb.upTop : s.h / 2;
+    const bodyDown = sb ? sb.downBot : s.h / 2;
+    const halfUp = Math.max(bodyUp, kidsUp);
+    const halfDown = Math.max(bodyDown, kidsDown);
+    let up = halfUp;
     let wide = false;
     const co = calloutOf(n);
     if (co) {
-      wide = co.w > s.w && kids2 > s.h / 2 + CALLOUT_GAP;
-      up = wide ? half + CALLOUT_GAP + co.h : Math.max(half, s.h / 2 + CALLOUT_GAP + co.h);
+      wide = co.w > s.w && kidsUp > bodyUp + CALLOUT_GAP;
+      up = wide ? halfUp + CALLOUT_GAP + co.h : Math.max(halfUp, bodyUp + CALLOUT_GAP + co.h);
     }
-    let down = half;
+    let down = halfDown;
     let noteFar = false;
     const no = noteOf(n);
     if (no) {
-      noteFar = no.w > s.w && kids2 > s.h / 2 + NOTE_GAP;
-      down = noteFar ? half + NOTE_GAP + no.h : Math.max(half, s.h / 2 + noteGap(n) + no.h);
+      if (sb && isCard(n)) {
+        down = Math.max(halfDown, s.h / 2 + no.h);
+      } else {
+        const noteWide = no.w > s.w && kidsDown > bodyDown + NOTE_GAP;
+        noteFar = !!sb?.down || noteWide;
+        down = noteWide ? halfDown + NOTE_GAP + no.h : Math.max(halfDown, bodyDown + noteGap(n) + no.h);
+      }
     }
-    const v = { up, down, kids: kids2, wide, noteFar };
+    const pinCenter = !!sb || singlePin;
+    const v = { up, down, kidsUp, kidsDown, wide, noteFar, pinCenter };
     halfCache.set(n.id, v);
     return v;
   }
   function placeColumn(parent, list, side, cy) {
     if (!list.length) return;
     const p = placed.get(parent.id);
-    const gapH = depthOf(parent) === 0 ? opts.gapRoot : opts.gapLevel;
+    const pSpread = side === "right" ? p.spread?.right ?? 0 : side === "left" ? p.spread?.left ?? 0 : 0;
+    const gapH = (depthOf(parent) === 0 ? opts.gapRoot : opts.gapLevel) + pSpread;
     const gapV = gapFor(parent);
-    let y = cy - extentOfList(list, gapV) / 2;
     const { before, after } = boxPads(list);
+    const pinSingle = list.length === 1 && halves(list[0]).pinCenter;
+    let y = pinSingle ? cy - halves(list[0]).up - before[0] : cy - extentOfList(list, gapV) / 2;
     recordRuns(parent, list, side);
     const tr = topicRuns(list, before.map(() => 0), after.map(() => 0), false);
     let runTop = 0;
@@ -11918,26 +12396,40 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
       const s = sizeOf(c);
       const v = halves(c);
       const e = v.up + v.down;
-      const ccy = y + v.up;
-      const x = side === "right" ? p.x + p.w + gapH : p.x - gapH - s.w;
+      const ccy = pinSingle ? cy : y + v.up;
       const ob = ownOf(c, side === "left");
       if (ob) {
         placeOwn(c, ob, side === "left" ? p.x - gapH - (ob.rb.x + ob.rb.w) : p.x + p.w + gapH - ob.rb.x, ccy, side);
       } else {
-        placed.set(c.id, { node: c, x, y: ccy - s.h / 2, w: s.w, h: s.h, side, ...cardOf(c) });
+        const sb = sideBlockOf(c);
+        const cShift = sb ? side === "right" ? sb.extraLeft : side === "left" ? sb.extraRight : 0 : 0;
+        const x = side === "right" ? p.x + p.w + gapH + cShift : p.x - gapH - cShift - s.w;
+        const entry = cShift > 0 ? side === "right" ? x - cShift : x + s.w + cShift : void 0;
+        const spread = sb && (sb.extraLeft || sb.extraRight) ? { left: sb.extraLeft, right: sb.extraRight } : void 0;
+        const stem = sb?.downOffset ? sb.downOffset : void 0;
+        placed.set(c.id, { node: c, x, y: ccy - s.h / 2, w: s.w, h: s.h, side, ...stem ? { stem } : {}, ...entry !== void 0 ? { entry } : {}, ...spread ? { spread } : {}, ...cardOf(c) });
+        if (sb) placeSideBlock(c, sb, x + s.w / 2, ccy);
         const co = calloutOf(c);
         if (co) {
           const cx = side === "left" ? x + s.w - co.w : x;
-          const top = v.wide ? ccy - Math.max(s.h / 2, v.kids) : ccy - s.h / 2;
-          addCallout(c, { x: cx, y: top - CALLOUT_GAP - co.h, w: co.w, h: co.h }, "up");
+          const bodyTop = sb ? sb.upTop : s.h / 2;
+          const baseTop = v.wide ? Math.max(bodyTop, v.kidsUp) : bodyTop;
+          addCallout(c, { x: cx, y: ccy - baseTop - CALLOUT_GAP - co.h, w: co.w, h: co.h }, "up");
         }
         const no = noteOf(c);
         if (no) {
           const nx = side === "left" ? x + s.w - no.w : x;
-          const bottom = v.noteFar ? ccy + Math.max(s.h / 2, v.kids) : ccy + s.h / 2;
-          addNote(c, { x: nx, y: bottom + noteGap(c), w: no.w, h: no.h }, v.noteFar);
+          if (isCard(c)) {
+            addNote(c, { x: nx, y: ccy + s.h / 2, w: no.w, h: no.h }, false);
+          } else {
+            const bodyBot = sb ? sb.downBot : s.h / 2;
+            const noteWide = no.w > s.w && v.kidsDown > bodyBot + NOTE_GAP;
+            const baseBot = noteWide ? Math.max(bodyBot, v.kidsDown) : bodyBot;
+            addNote(c, { x: nx, y: ccy + baseBot + noteGap(c), w: no.w, h: no.h }, v.noteFar);
+          }
         }
-        placeColumn(c, visibleChildren(c), side, ccy);
+        const mainKids = sb ? visibleChildren(c).filter((k) => !allowedSide(c, k)) : visibleChildren(c);
+        placeColumn(c, mainKids, side, ccy);
       }
       y += e + after[i];
       const end = tr.find((r3) => r3.last === i);
@@ -11979,7 +12471,7 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
   function layoutDown(parent, list) {
     if (!list.length) return;
     const p = placed.get(parent.id);
-    const gapV = depthOf(parent) === 0 ? Math.round(opts.gapRoot * 0.6) : opts.gapLevel + 8;
+    const gapV = depthOf(parent) === 0 ? opts.sideGapV ?? Math.round(opts.gapRoot * 0.6) : opts.gapLevel + 8;
     const gapX = hGapFor(parent);
     const total = list.reduce((sum, c, i) => sum + extentW(c) + (i > 0 ? gapX : 0), 0) + sidePads(list);
     let x = p.x + p.w / 2 - total / 2;
@@ -11987,6 +12479,15 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
     const gs = list.map(groupOf);
     recordRuns(parent, list, "down");
     const tr = downTopicRuns(list);
+    const singleOwn = opts.sideGroup && parent === root && list.length === 1 ? ownOf(list[0], false) : null;
+    if (singleOwn) {
+      const c = list[0];
+      const self = singleOwn.sub.placed.get(c.id);
+      const anchor = self ? outerBox(self) : null;
+      const anchorCx = anchor ? anchor.x + anchor.w / 2 : 0;
+      const padBefore = (tr[0]?.first === 0 ? tr[0].extra / 2 : 0) + (gs[0] ? BOX_PAD : 0) + (opts.xpad?.get(c.id) ?? 0);
+      x = p.x + p.w / 2 - anchorCx - padBefore - wHalves(c).left;
+    }
     let runLeft = 0;
     list.forEach((c, i) => {
       const run = tr.find((r3) => r3.first === i);
@@ -12144,7 +12645,7 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
     const mx = (x, w) => (mirror ? -(x + w) : x) + dx;
     const flip = (s) => mirror && s === "right" ? "left" : s;
     const mapX = (x) => (mirror ? -x : x) + dx;
-    for (const p of sub.placed.values()) placed.set(p.node.id, { ...p, x: mx(p.x, p.w), y: p.y + dy, ...moveEntry(p, mapX, dy), side: flip(p.side), ...p.bone ? { bone: moveSeg(p.bone, mapX, dy) } : {} });
+    for (const p of sub.placed.values()) placed.set(p.node.id, { ...p, x: mx(p.x, p.w), y: p.y + dy, ...moveEntry(p, mapX, dy), ...moveSpread(p, mirror), side: flip(p.side), ...p.bone ? { bone: moveSeg(p.bone, mapX, dy) } : {} });
     for (const sp of allSpines(sub)) nestedSpines.push(moveSpine(sp, mapX, dy));
     for (const x of sub.boxes) boxes.push({ ...x, x: mx(x.x, x.w), y: x.y + dy, side: flip(x.side) });
     for (const c of sub.callouts) callouts.push({ ...c, x: mx(c.x, c.w), y: c.y + dy });
@@ -12196,20 +12697,30 @@ function layoutTree(root, measure, opts, measureSummary, skip, measureCallout, m
   for (const b of branchBoxes) all = union2(all, b);
   for (const sm of branchSummaries) all = union2(union2(all, sm.brace), sm.label);
   if (spine?.end) all = union2(all, { x: Math.min(spine.end.x1, spine.end.x2), y: Math.min(spine.end.y1, spine.end.y2), w: Math.abs(spine.end.x2 - spine.end.x1), h: Math.abs(spine.end.y2 - spine.end.y1) });
+  const rootSb = sideBlockOf(root);
   if (rootCo && opts.structure !== "org-down" && opts.structure !== "tree-right") {
-    const wide = rootCo.w > rs.w && all.y < -rs.h / 2 - CALLOUT_GAP;
-    const bottom = wide ? all.y : -rs.h / 2;
+    const upTop = rootSb?.up ? -rootSb.upTop : -rs.h / 2;
+    const wide = rootCo.w > rs.w && all.y < upTop - CALLOUT_GAP;
+    const bottom = wide ? all.y : upTop;
     const rect = { x: -rootCo.w / 2, y: bottom - CALLOUT_GAP - rootCo.h, w: rootCo.w, h: rootCo.h };
     addCallout(root, rect, "up");
     all = union2(all, rect);
   }
   if (rootNo && !vertical) {
     const nx = opts.structure === "mindmap" ? -rootNo.w / 2 : -rs.w / 2;
-    const far = rootNo.w > rs.w && all.y + all.h > rs.h / 2 + NOTE_GAP;
-    const top = (far ? all.y + all.h : rs.h / 2) + noteGap(root);
-    const rect = { x: nx, y: top, w: rootNo.w, h: rootNo.h };
-    addNote(root, rect, far);
-    all = union2(all, rect);
+    if (isCard(root)) {
+      const rect = { x: nx, y: rs.h / 2, w: rootNo.w, h: rootNo.h };
+      addNote(root, rect, false);
+      all = union2(all, rect);
+    } else {
+      const downBot = rootSb?.down ? rootSb.downBot : rs.h / 2;
+      const wide = rootNo.w > rs.w && all.y + all.h > downBot + NOTE_GAP;
+      const far = !!rootSb?.down || wide;
+      const top = (wide ? all.y + all.h : downBot) + noteGap(root);
+      const rect = { x: nx, y: top, w: rootNo.w, h: rootNo.h };
+      addNote(root, rect, far);
+      all = union2(all, rect);
+    }
   }
   return { placed, boxes, summaries, callouts, notes, bounds: all, ...spine ? { spine } : {}, ...nestedSpines.length ? { spines: nestedSpines } : {} };
 }
@@ -12272,7 +12783,8 @@ function addFloats(main, floats, ...[measure, opts, measureSummary, measureCallo
     const left = opts.structure === "mindmap" && at.x < 0;
     const fl = ownLayout(f);
     const own = fl ? branchStructure(fl, left, true) : null;
-    const laid = layoutTree(f, measure, own ? branchOptions(opts, own) : { ...opts, structure, gapRoot: opts.gapLevel, gapMain: opts.gapSibling }, measureSummary, void 0, measureCallout, measureNote);
+    const noSide = !own && (isTimeline(opts.structure) || isFishbone(opts.structure));
+    const laid = layoutTree(f, measure, own ? branchOptions(opts, own) : { ...opts, structure, ...noSide ? { noSideBranches: true } : {}, gapRoot: opts.gapLevel, gapMain: opts.gapSibling }, measureSummary, void 0, measureCallout, measureNote);
     const mirror = !own && left;
     const sub = mirror ? unmirrorPanels(laid) : laid;
     const dx = at.x;
@@ -12281,7 +12793,7 @@ function addFloats(main, floats, ...[measure, opts, measureSummary, measureCallo
     const flip = (side) => mirror && side === "right" ? "left" : side;
     const mapX = (x2) => (mirror ? -x2 : x2) + dx;
     for (const p of sub.placed.values()) {
-      main.placed.set(p.node.id, { ...p, x: mx(p.x, p.w), y: p.y + dy, ...moveEntry(p, mapX, dy), side: flip(p.side), ...p.bone ? { bone: moveSeg(p.bone, mapX, dy) } : {}, ...own && p.node === f ? { toggle: own.toggle } : {} });
+      main.placed.set(p.node.id, { ...p, x: mx(p.x, p.w), y: p.y + dy, ...moveEntry(p, mapX, dy), ...moveSpread(p, mirror), side: flip(p.side), ...p.bone ? { bone: moveSeg(p.bone, mapX, dy) } : {}, ...own && p.node === f ? { toggle: own.toggle } : {} });
     }
     for (const sp of allSpines(sub)) (main.spines ?? (main.spines = [])).push(moveSpine(sp, mapX, dy));
     for (const b2 of sub.boxes) main.boxes.push({ ...b2, x: mx(b2.x, b2.w), y: b2.y + dy, side: flip(b2.side) });
@@ -12904,6 +13416,15 @@ function nodeZone(p, wx, wy) {
   const band = Math.min(len * EDGE_BAND, EDGE_BAND_MAX);
   return off < band ? "before" : off > len - band ? "after" : "child";
 }
+function sideBranchZone(p, wx, wy, isRoot) {
+  if (p.w <= 0 || p.h <= 0) return null;
+  const fx = (wx - p.x) / p.w;
+  if (isRoot ? fx < 0.15 || fx > 0.85 : fx < 0.3 || fx > 0.7) return null;
+  const band = Math.min(Math.max(p.h * 0.25, 6), 12);
+  if (wy >= p.y && wy <= p.y + band) return "up";
+  if (wy >= p.y + p.h - band && wy <= p.y + p.h) return "down";
+  return null;
+}
 function childSide(s) {
   switch (s) {
     case "logic-right":
@@ -12998,6 +13519,137 @@ function dropSlot(i) {
 // src/summary-range.ts
 var DEFAULT_SUMMARY_RANGE_STYLE = "brace";
 var SUMMARY_FRAME_PAD = 4;
+var SUMMARY_CROSS_KEEP_PAD = SUMMARY_FRAME_PAD + 8;
+function unionBounds(list) {
+  if (!list.length) return null;
+  let x1 = Infinity;
+  let y1 = Infinity;
+  let x2 = -Infinity;
+  let y2 = -Infinity;
+  for (const b of list) {
+    x1 = Math.min(x1, b.x);
+    y1 = Math.min(y1, b.y);
+    x2 = Math.max(x2, b.x + b.w);
+    y2 = Math.max(y2, b.y + b.h);
+  }
+  return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+}
+function insideBox(b, p, padX = 0, padY = padX) {
+  return p.x >= b.x - padX && p.x <= b.x + b.w + padX && p.y >= b.y - padY && p.y <= b.y + b.h + padY;
+}
+function pickSiblingIndex(slots, pointer, horizontal, currentIndex, hysteresisRatio = 0.2) {
+  if (!slots.length) return -1;
+  if (slots.length === 1) return slots[0].index;
+  let candidates = slots;
+  const sideA = horizontal ? "up" : "left";
+  const sideB = horizontal ? "down" : "right";
+  const hasA = slots.some((s) => s.side === sideA);
+  const hasB = slots.some((s) => s.side === sideB);
+  if (hasA && hasB) {
+    const inside2 = slots.find((s) => insideBox(s.bounds, pointer, 0));
+    if (inside2?.side === sideA || inside2?.side === sideB) {
+      candidates = slots.filter((s) => s.side === inside2.side);
+    } else {
+      const groupA = slots.filter((s) => s.side === sideA);
+      const groupB = slots.filter((s) => s.side === sideB);
+      const uA = unionBounds(groupA.map((s) => s.bounds));
+      const uB = unionBounds(groupB.map((s) => s.bounds));
+      const crossDist = (u) => {
+        if (!u) return Infinity;
+        return horizontal ? Math.max(u.y - pointer.y, 0, pointer.y - (u.y + u.h)) : Math.max(u.x - pointer.x, 0, pointer.x - (u.x + u.w));
+      };
+      const dA = crossDist(uA);
+      const dB = crossDist(uB);
+      if (dA !== dB) candidates = dA < dB ? groupA : groupB;
+    }
+  }
+  const coord = horizontal ? pointer.x : pointer.y;
+  const spanOf2 = (b) => {
+    const lo = horizontal ? b.x : b.y;
+    const hi = lo + (horizontal ? b.w : b.h);
+    return { lo, hi, mid: (lo + hi) / 2 };
+  };
+  let best = candidates[0];
+  let bestD = Infinity;
+  let bestMidD = Infinity;
+  for (const s of candidates) {
+    const { lo, hi, mid } = spanOf2(s.bounds);
+    const d = Math.max(lo - coord, 0, coord - hi);
+    const midD = Math.abs(coord - mid);
+    if (d < bestD - 1e-6 || Math.abs(d - bestD) <= 1e-6 && midD < bestMidD) {
+      bestD = d;
+      bestMidD = midD;
+      best = s;
+    }
+  }
+  if (currentIndex !== void 0 && hysteresisRatio > 0 && best.index !== currentIndex) {
+    const cur = candidates.find((s) => s.index === currentIndex);
+    if (cur) {
+      const bs = spanOf2(best.bounds);
+      const cs = spanOf2(cur.bounds);
+      const inset = Math.min(10, Math.max(0, (bs.hi - bs.lo) * hysteresisRatio));
+      if (bs.mid > cs.mid && coord < bs.lo + inset) return currentIndex;
+      if (bs.mid < cs.mid && coord > bs.hi - inset) return currentIndex;
+    }
+  }
+  return best.index;
+}
+function pickCrossTarget(candidates, siblingUnion, pointer, horizontal, opts) {
+  for (const c of candidates) {
+    if (insideBox(c.box, pointer, 0)) return c.ok ? c.node : null;
+  }
+  if (!opts.inCross) {
+    const enterMainPad = Math.max(SUMMARY_CROSS_KEEP_PAD, opts.gapMain * 0.45);
+    const padX = horizontal ? enterMainPad : SUMMARY_CROSS_KEEP_PAD;
+    const padY = horizontal ? SUMMARY_CROSS_KEEP_PAD : enterMainPad;
+    if (siblingUnion && insideBox(siblingUnion, pointer, padX, padY)) return null;
+    let best2 = null;
+    let bestD2 = 4;
+    for (const c of candidates) {
+      if (!c.ok) continue;
+      const dx = Math.max(c.box.x - pointer.x, 0, pointer.x - (c.box.x + c.box.w));
+      const dy = Math.max(c.box.y - pointer.y, 0, pointer.y - (c.box.y + c.box.h));
+      const d = Math.hypot(dx, dy);
+      if (d <= bestD2) {
+        bestD2 = d;
+        best2 = c.node;
+      }
+    }
+    return best2;
+  }
+  if (siblingUnion && insideBox(siblingUnion, pointer, SUMMARY_FRAME_PAD)) return null;
+  const stickyD = Math.min(24, 16 / Math.max(0.5, opts.zoom));
+  let best = null;
+  let bestD = stickyD;
+  for (const c of candidates) {
+    if (!c.ok) continue;
+    const dx = Math.max(c.box.x - pointer.x, 0, pointer.x - (c.box.x + c.box.w));
+    const dy = Math.max(c.box.y - pointer.y, 0, pointer.y - (c.box.y + c.box.h));
+    const d = Math.hypot(dx, dy);
+    if (d < bestD) {
+      bestD = d;
+      best = c.node;
+    }
+  }
+  if (best) return best;
+  if (opts.currentCross !== null && candidates.some((c) => c.ok && c.node === opts.currentCross)) {
+    return opts.currentCross;
+  }
+  return null;
+}
+function liveRangeRect(snappedRect, fixedBounds, limitBounds, pointer, horizontal, pad2) {
+  const limitMin = (horizontal ? limitBounds.x : limitBounds.y) - pad2;
+  const limitMax = (horizontal ? limitBounds.x + limitBounds.w : limitBounds.y + limitBounds.h) + pad2;
+  const fixedMin = (horizontal ? fixedBounds.x : fixedBounds.y) - pad2;
+  const fixedMax = (horizontal ? fixedBounds.x + fixedBounds.w : fixedBounds.y + fixedBounds.h) + pad2;
+  const raw = Math.max(limitMin, Math.min(limitMax, horizontal ? pointer.x : pointer.y));
+  const liveMin = Math.min(raw, fixedMin);
+  const liveMax = Math.max(raw, fixedMax);
+  const activeEdge = raw < fixedMin ? "min" : raw > fixedMax ? "max" : Math.abs(raw - fixedMin) <= Math.abs(raw - fixedMax) ? "min" : "max";
+  const handleCoord = activeEdge === "min" ? liveMin : liveMax;
+  const rect = horizontal ? { x: liveMin, y: snappedRect.y, w: Math.max(1, liveMax - liveMin), h: snappedRect.h } : { x: snappedRect.x, y: liveMin, w: snappedRect.w, h: Math.max(1, liveMax - liveMin) };
+  return { rect, handleCoord, activeEdge };
+}
 function normalizeSummaryRangeStyle(value) {
   return value === "frame" ? "frame" : "brace";
 }
@@ -14615,6 +15267,23 @@ function nextUserScrolled(prev, maxScrollTop, userInputActive) {
   if (userInputActive) return true;
   return prev;
 }
+function computePopoverResize(input) {
+  const s = Number.isFinite(input.scale) && input.scale > 0 ? input.scale : 1;
+  const minW = input.minW ?? 160;
+  const minH = input.minH ?? 48;
+  const margin = input.margin ?? 8;
+  const bottomCover = Math.max(0, input.bottomCover ?? 0);
+  const rawW = input.startW + input.deltaX / s;
+  const rawH = input.startH + input.deltaY / s;
+  const availW = (input.hostW - margin - input.left) / s;
+  const availH = (input.hostH - margin - bottomCover - input.top) / s;
+  const maxW = Math.max(minW, Math.min(availW, (input.hostW - margin * 2) / s));
+  const maxH = Math.max(minH, Math.min(availH, (input.hostH - margin * 2 - bottomCover) / s));
+  return {
+    width: Math.round(Math.max(minW, Math.min(maxW, rawW))),
+    height: Math.round(Math.max(minH, Math.min(maxH, rawH)))
+  };
+}
 
 // src/panel-colors.ts
 var LIGHT = { base: [255, 255, 255], mix: 0.3 };
@@ -15313,21 +15982,34 @@ function getCustomTheme(id) {
   if (id === PREVIEW_ID) return preview ?? void 0;
   return registry.find((t3) => t3.id === id);
 }
+function normalizeAlign(v, legacyWidth) {
+  if (v === "level" || v === "sibling" || v === "none") return v;
+  if (v === true) return "level";
+  if (v === false) return "none";
+  return legacyWidth ? "level" : "none";
+}
+function normalizeTextAlign(v) {
+  return v === "center" || v === "right" || v === "left" ? v : "left";
+}
 function normalizeCustomTheme(theme) {
-  const tiers = theme.tiers.map((t3) => {
-    const { width: legacy, ...rest } = t3;
-    return {
-      ...rest,
-      maxWidth: rest.maxWidth ?? legacy ?? null,
-      align: rest.align ?? !!legacy
-    };
-  });
+  const tiers = theme.tiers.map(
+    (t3) => {
+      const { width: legacy, align, textAlign, ...rest } = t3;
+      return {
+        ...rest,
+        maxWidth: rest.maxWidth ?? legacy ?? null,
+        align: normalizeAlign(align, legacy),
+        textAlign: normalizeTextAlign(textAlign)
+      };
+    }
+  );
   return { ...theme, tiers };
 }
 function alignedTiers(themeId) {
   const th = getCustomTheme(themeId);
-  if (!th || !th.tiers.some((t3) => t3.align)) return null;
-  return th.tiers.map((t3) => t3.align);
+  if (!th) return null;
+  const modes = th.tiers.map((t3) => normalizeAlign(t3.align));
+  return modes.some((m) => m !== "none") ? modes : null;
 }
 function newCustomThemeId() {
   return CUSTOM_PREFIX + Math.random().toString(36).slice(2, 8);
@@ -15385,7 +16067,23 @@ function tierRules(sel, t3, depth, theme) {
     `${node} { font-size: calc(${t3.fontSize}px * var(--mm-font-scale, 1) * var(--mm-text-scale, 1)); font-weight: ${t3.bold ? 600 : 400}; font-style: ${t3.italic ? "italic" : "normal"}; }`,
     `${node}:not(.is-underline) { border-radius: ${t3.radius}px; border: ${border}; }`
   ];
+  if (t3.borderStyle !== "none" && !t3.underline) {
+    out.push(`${node}:not(.is-underline) { --mm-border-default: ${col(t3.borderColor, "stroke")}; }`);
+    out.push(`${node}:not(.is-underline):is(.has-border, .has-no-border) { border: none; }`);
+  }
   if (t3.maxWidth) out.push(`${node}:not(.has-width):not(.has-table) { max-width: ${t3.maxWidth}px; }`);
+  const textAlign = normalizeTextAlign(t3.textAlign);
+  if (textAlign !== "left") {
+    const target = `${node}:not(.has-image):not(.has-table):not(.has-frame):not([data-panel])`;
+    const justify = textAlign === "center" ? "center" : "flex-end";
+    const gridJustify = textAlign === "center" ? "center" : "end";
+    out.push(`${target} { justify-content: ${justify}; }`);
+    out.push(`${target} > .mm-label, ${target} > .mm-has-editor .cm-content { text-align: ${textAlign}; }`);
+    if (textAlign === "right") {
+      out.push(`${target}.has-progress-below { justify-content: ${gridJustify}; }`);
+    }
+    out.push(`${target}.has-progress-below > .mm-progress { justify-self: ${gridJustify}; }`);
+  }
   const branchFill = theme.branchColors && depth === 1;
   if (!branchFill) {
     out.push(`${node}:not(.has-color):not(.is-underline) { background: ${t3.fill ? col(t3.fill, "fill") : "transparent"}; color: ${col(t3.color, "text")}; }`);
@@ -16640,17 +17338,90 @@ function fillSeries(source2, count, backward = false, copy = false) {
 }
 
 // src/table/core/coltype.ts
-var WRAP_RE = /^(\*\*|__|\*|_|==|~~|`)(.*)\1$/;
+var DOUBLE_MARKS = ["**", "__", "==", "~~"];
+var SINGLE_MARKS = ["*", "_", "`"];
 var NUM_RE2 = /^([+-])?([¥$€£])?([+-])?(\d[\d,]*(?:\.\d+)?|\.\d+)(%)?$/;
-function readNumber(text) {
-  let s = text.trim();
-  let wrap2 = "";
-  const w = WRAP_RE.exec(s);
-  if (w) {
-    wrap2 = w[1];
-    s = w[2];
+function onlyChar(s, ch) {
+  for (let i = 0; i < s.length; i++) if (s[i] !== ch) return false;
+  return true;
+}
+function countEdge(s, ch, fromEnd) {
+  let n = 0;
+  if (fromEnd) while (n < s.length && s[s.length - 1 - n] === ch) n++;
+  else while (n < s.length && s[n] === ch) n++;
+  return n;
+}
+function hasEarlySingleClose(mid, ch) {
+  let i = 0;
+  while (i < mid.length) {
+    if (mid[i] !== ch) {
+      i++;
+      continue;
+    }
+    let j = i;
+    while (j < mid.length && mid[j] === ch) j++;
+    const len = j - i;
+    const prev = i > 0 ? mid[i - 1] : "";
+    const next = j < mid.length ? mid[j] : "";
+    if (len % 2 === 1 && prev && !/\s/.test(prev) && (ch !== "_" || !next || !/\w/.test(next))) return true;
+    i = j;
   }
-  s = s.replace(/[\s，]/g, "");
+  return false;
+}
+function peelOneOuterMark(s) {
+  for (const m of DOUBLE_MARKS) {
+    if (s.length > m.length * 2 && s.startsWith(m) && s.endsWith(m)) {
+      const mid = s.slice(m.length, -m.length);
+      if (mid.trim().length > 0 && !mid.includes(m) && (m !== "**" && m !== "__" || !onlyChar(mid, m[0]))) {
+        return { mark: m, inner: mid };
+      }
+    }
+  }
+  for (const ch of SINGLE_MARKS) {
+    if (s.length > 2 && s.startsWith(ch) && s.endsWith(ch)) {
+      const mid = s.slice(1, -1);
+      if (mid.trim().length === 0) continue;
+      if (ch === "`") {
+        if (!mid.includes("`")) return { mark: ch, inner: mid };
+        continue;
+      }
+      if (countEdge(s, ch, false) % 2 === 1 && countEdge(s, ch, true) % 2 === 1 && !onlyChar(mid, ch) && !hasEarlySingleClose(mid, ch)) {
+        return { mark: ch, inner: mid };
+      }
+    }
+  }
+  return null;
+}
+function splitOuterMarks(text) {
+  const marks = [];
+  let inner2 = text.trim();
+  for (let i = 0; i < 12; i++) {
+    const p = peelOneOuterMark(inner2);
+    if (!p) break;
+    marks.push(p.mark);
+    inner2 = p.inner;
+  }
+  return { marks, inner: inner2 };
+}
+function wrapOuterMarks(marks, text) {
+  if (!text.trim() || !marks.length) return text;
+  let out = text;
+  for (let i = marks.length - 1; i >= 0; i--) out = marks[i] + out + marks[i];
+  return out;
+}
+function hasOuterMark(text, mark) {
+  return splitOuterMarks(text).marks.includes(mark);
+}
+function toggleOuterMark(text, mark, on) {
+  const { marks, inner: inner2 } = splitOuterMarks(text);
+  if (!inner2) return text;
+  if (on) return marks.includes(mark) ? wrapOuterMarks(marks, inner2) : wrapOuterMarks([mark, ...marks], inner2);
+  return wrapOuterMarks(marks.filter((m) => m !== mark), inner2);
+}
+function readNumber(text) {
+  const { marks, inner: inner2 } = splitOuterMarks(text);
+  const wrap2 = marks.join("");
+  const s = inner2.replace(/[\s，]/g, "");
   const m = NUM_RE2.exec(s);
   if (!m || m[1] && m[3]) return null;
   const digits = m[4].replace(/,/g, "");
@@ -16688,6 +17459,7 @@ function trimZeros(text, keep) {
   });
 }
 function reformatNumber(text, f) {
+  const { marks } = splitOuterMarks(text);
   const n = readNumber(text);
   if (!n) return text;
   let shown = n.shown;
@@ -16699,7 +17471,7 @@ function reformatNumber(text, f) {
     places = s.includes(".") ? s.length - s.indexOf(".") - 1 : 0;
   }
   const d = f.d === void 0 ? places : Math.max(f.d, places);
-  return n.wrap + writeShown(shown, f, d) + n.wrap;
+  return wrapOuterMarks(marks, writeShown(shown, f, d));
 }
 function validYmd(y, m, d) {
   if (m < 1 || m > 12 || d < 1 || y < 1e3 || y > 9999) return false;
@@ -17015,18 +17787,17 @@ function cloneMeta(m) {
   return out;
 }
 var rowCount = (t3) => t3.cells.length;
-var MAX_HEAD_ROWS = 3;
 function headRows(t3) {
   const h = t3.meta.head;
   if (h === 0) return 0;
-  return typeof h === "number" && h > 1 ? Math.max(1, Math.min(h, MAX_HEAD_ROWS, t3.cells.length - 1)) : 1;
+  return typeof h === "number" && Number.isInteger(h) && h > 1 ? Math.max(1, Math.min(h, t3.cells.length - 1)) : 1;
 }
 function firstMovable(t3) {
   return headRows(t3) === 0 ? 0 : 1;
 }
 function canSetHead(t3, h) {
   if (h === 0) return true;
-  if (h < 1 || h > MAX_HEAD_ROWS || t3.cells.length - h < 1) return false;
+  if (!Number.isInteger(h) || h < 1 || t3.cells.length - h < 1) return false;
   return !merges(t3).some((m) => m.r1 < h && m.r2 >= h);
 }
 function withHead(n, h) {
@@ -17166,17 +17937,34 @@ function deleteCol(t3, c) {
   return n;
 }
 function moveRow(t3, from, to) {
+  return moveRows(t3, from, from, to);
+}
+function rowMoveCrossesMerge(t3, r1, r22, insertBefore) {
+  return merges(t3).some((m) => {
+    const cuts = (before) => m.r1 < before && before <= m.r2;
+    return cuts(r1) || cuts(r22 + 1) || insertBefore !== void 0 && cuts(insertBefore);
+  });
+}
+function movedBlockIndex(i, r1, r22, dest) {
+  const size = r22 - r1 + 1;
+  if (r1 <= i && i <= r22) return dest + i - r1;
+  if (dest <= i && i < r1) return i + size;
+  if (r22 < i && i < dest + size) return i - size;
+  return i;
+}
+function moveRows(t3, r1, r22, to) {
   const last = rowCount(t3) - 1 - (hasTotal(t3) ? 1 : 0);
   const h = headRows(t3);
-  if (from < h || from > last) return t3;
-  const dest = Math.max(h, Math.min(to, last));
-  if (dest === from) return t3;
+  if (r1 > r22 || r1 < h || r22 > last) return t3;
+  const size = r22 - r1 + 1;
+  const dest = Math.max(h, Math.min(to, last - size + 1));
+  if (dest === r1) return t3;
   const n = cloneTable(t3);
-  const [row] = n.cells.splice(from, 1);
-  n.cells.splice(dest, 0, row);
-  remapCells(n.meta, (r3, c) => [movedIndex(r3, from, dest), c]);
-  remapRows(n.meta, (r3) => movedIndex(r3, from, dest));
-  remapMerges(n.meta, (r3) => movedIndex(r3, from, dest), (c) => c, false);
+  const index = (r3) => movedBlockIndex(r3, r1, r22, dest);
+  n.cells.splice(dest, 0, ...n.cells.splice(r1, size));
+  remapCells(n.meta, (r3, c) => [index(r3), c]);
+  remapRows(n.meta, index);
+  remapMerges(n.meta, index, (c) => c, false);
   return n;
 }
 function moveCol(t3, from, to) {
@@ -17384,9 +18172,10 @@ function unmergeAt(t3, r3, c) {
   return n;
 }
 function clearCells(t3, cells) {
-  if (!cells.some(({ r: r3, c }) => t3.cells[r3]?.[c])) return t3;
+  const can = (r3, c) => !isFxCell(t3, r3, c) && !isCalcCell(t3, r3, c);
+  if (!cells.some(({ r: r3, c }) => t3.cells[r3]?.[c] && can(r3, c))) return t3;
   const n = cloneTable(t3);
-  for (const { r: r3, c } of cells) if (n.cells[r3]?.[c] !== void 0) n.cells[r3][c] = "";
+  for (const { r: r3, c } of cells) if (n.cells[r3]?.[c] !== void 0 && can(r3, c)) n.cells[r3][c] = "";
   return n;
 }
 function pasteGrid(t3, r3, c, grid) {
@@ -17612,16 +18401,18 @@ function editCell(t3, r3, c, text) {
 var NUM_LIKE = /^[-+]?[¥$€£]?\s*[\d,]*\.?\d+\s*%?$/;
 var DATE_LIKE = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/;
 function compareCells(a, b) {
-  const ea = !a.trim();
-  const eb = !b.trim();
+  const sa = splitOuterMarks(a).inner;
+  const sb = splitOuterMarks(b).inner;
+  const ea = !sa;
+  const eb = !sb;
   if (ea || eb) return ea === eb ? 0 : ea ? 1 : -1;
-  const na = NUM_LIKE.test(a.trim());
-  const nb = NUM_LIKE.test(b.trim());
-  if (na && nb) return parseFloat(a.replace(/[^\d.+-]/g, "")) - parseFloat(b.replace(/[^\d.+-]/g, ""));
-  const da = DATE_LIKE.exec(a.trim());
-  const db = DATE_LIKE.exec(b.trim());
+  const na = NUM_LIKE.test(sa);
+  const nb = NUM_LIKE.test(sb);
+  if (na && nb) return parseFloat(sa.replace(/[^\d.+-]/g, "")) - parseFloat(sb.replace(/[^\d.+-]/g, ""));
+  const da = DATE_LIKE.exec(sa);
+  const db = DATE_LIKE.exec(sb);
   if (da && db) return Date.UTC(+da[1], +da[2] - 1, +da[3]) - Date.UTC(+db[1], +db[2] - 1, +db[3]);
-  return a.localeCompare(b, "zh-Hans-CN", { numeric: true, sensitivity: "base" });
+  return sa.localeCompare(sb, "zh-Hans-CN", { numeric: true, sensitivity: "base" });
 }
 function canSortRows(t3) {
   return !merges(t3).some((m) => m.r2 > m.r1 && m.r2 >= headRows(t3));
@@ -17739,8 +18530,11 @@ function toggleTask2(t3, r3, c, n) {
 function hasTotal(t3) {
   return !!t3.meta.calc?.some(Boolean);
 }
+function isCalcCell(t3, r3, c) {
+  return hasTotal(t3) && r3 === rowCount(t3) - 1 && !!t3.meta.calc?.[c];
+}
 function parseNum(s) {
-  const raw = s.trim().replace(/^(\*\*|__|\*|_|==|~~|`)(.*)\1$/, "$2").replace(/[,，\s]/g, "").replace(/^[+]/, "").replace(/^[¥$€£]/, "");
+  const raw = splitOuterMarks(s).inner.replace(/[,，\s]/g, "").replace(/^[+]/, "").replace(/^(-?)[¥$€£]/, "$1");
   const pct = raw.endsWith("%");
   const body = pct ? raw.slice(0, -1) : raw;
   if (!/^-?\d+(\.\d+)?$/.test(body)) return null;
@@ -17805,7 +18599,10 @@ function setCalc(t3, c, how, labels = { sum: "\u5408\u8BA1", mixed: "\u7EDF\u8BA
   if (hasTotal(n) && !calc[0]) {
     const last = rowCount(n) - 1;
     const cur = n.cells[last][0].trim();
-    if (added && !cur || AUTO_LABELS.has(cur)) n.cells[last][0] = totalsAllSum(n) ? names.sum : names.mixed;
+    const { marks, inner: inner2 } = splitOuterMarks(cur);
+    if (added && !cur || AUTO_LABELS.has(inner2)) {
+      n.cells[last][0] = wrapOuterMarks(marks, totalsAllSum(n) ? names.sum : names.mixed);
+    }
   }
   n = computeTotals(n);
   return n;
@@ -17816,10 +18613,12 @@ function computeTotals(t3) {
   let n = null;
   t3.meta.calc?.forEach((how, c) => {
     if (!how || c >= colCount(t3)) return;
+    const cur = (n ?? t3).cells[last][c];
     const raw = calcColumn(t3, c, how);
     const nf = how === "count" ? null : numFmtOf(t3, c);
-    const v = nf && raw ? reformatNumber(raw, nf) : raw;
-    if (t3.cells[last][c] !== v) {
+    const formatted = nf && raw ? reformatNumber(raw, nf) : raw;
+    const v = formatted ? wrapOuterMarks(splitOuterMarks(cur).marks, formatted) : "";
+    if (cur !== v) {
       n ?? (n = cloneTable(t3));
       n.cells[last][c] = v;
     }
@@ -18053,10 +18852,12 @@ function computeFormulas(t3) {
       const m = mergeAt(t3, r3, c);
       if (m && (m.r1 !== r3 || m.c1 !== c)) continue;
       const cells = (n ?? t3).cells;
+      const cur = cells[r3][c];
       const v = i.error ? "" : evalRow(t3, cells, i, r3, idx);
       const nf = numFmtOf(t3, c);
-      const text = typeof v !== "number" ? "" : nf ? formatNumber2(v, nf, fxPlacesOf(t3, c) ?? nf.d ?? null) : formatFx(v, fxPlacesOf(t3, c));
-      if (cells[r3][c] !== text) {
+      const raw = typeof v !== "number" ? "" : nf ? formatNumber2(v, nf, fxPlacesOf(t3, c) ?? nf.d ?? null) : formatFx(v, fxPlacesOf(t3, c));
+      const text = raw ? wrapOuterMarks(splitOuterMarks(cur).marks, raw) : "";
+      if (cur !== text) {
         n ?? (n = cloneTable(t3));
         n.cells[r3][c] = text;
       }
@@ -18160,7 +18961,8 @@ function subTable(t3, rect) {
   };
   const meta = { ...cloneMeta(t3.meta) };
   const oldHead = headRows(t3);
-  const head = oldHead === 0 ? 0 : r1 < oldHead ? Math.max(1, oldHead - r1) : 1;
+  const subRows = r22 - r1 + 1;
+  const head = oldHead === 0 ? 0 : r1 < oldHead ? Math.max(1, Math.min(oldHead - r1, subRows - 1)) : 1;
   if (head !== 1) meta.head = head;
   else delete meta.head;
   meta.w = cols(t3.meta.w);
@@ -20111,6 +20913,21 @@ var CodeMirrorInput = class {
   }
 };
 
+// src/table/editor/fullscreen-layer.ts
+function mountFullscreenLayer(doc) {
+  const focused = doc.activeElement;
+  if (doc.body.classList.contains("is-mobile") && focused?.matches?.("input, textarea, [contenteditable='true']")) {
+    focused.blur?.();
+  }
+  const layer = doc.createElement("div");
+  layer.className = "ggt-fs-layer";
+  layer.tabIndex = -1;
+  layer.dataset.ignoreSwipe = "true";
+  layer.dataset.coversNativeChrome = "true";
+  doc.body.appendChild(layer);
+  return layer;
+}
+
 // src/table/editor/hbar-position.ts
 function hbarBottom(left, right, bottom, height, status) {
   return status && left < status.right && right > status.left && bottom > status.top && bottom - height < status.bottom ? status.top : bottom;
@@ -20207,6 +21024,41 @@ function shouldSuppressPostLongPress(now, active, until) {
 }
 function shouldShowTouchEditCell(opts) {
   return opts.touched && !opts.multi && !opts.readonly && !opts.fx && (opts.onLink || opts.cellHasLink);
+}
+
+// src/table/editor/internal-link.ts
+var CLICK_EDIT_SKIP_SELECTOR = "a, .tag, input, img, .ggt-secret-btn, .internal-embed";
+function closestOf(target, selector) {
+  if (!target || typeof target !== "object" || !("closest" in target)) return null;
+  const host = target;
+  if (typeof host.closest !== "function") return null;
+  return host.closest(selector);
+}
+function internalLinkHref(link2) {
+  if (!link2) return "";
+  return (link2.dataset?.href ?? link2.getAttribute("href") ?? "").trim();
+}
+function handleInternalLinkClick(ev, openLink, opts) {
+  const link2 = closestOf(ev.target, "a.internal-link");
+  if (!link2 || opts?.requireCell && !closestOf(link2, ".ggt-cell")) return "none";
+  const target = internalLinkHref(link2);
+  if (!target || !openLink) return "passthrough";
+  ev.preventDefault();
+  ev.stopPropagation();
+  openLink(target, ev);
+  return "handled";
+}
+function handleInternalLinkAuxClick(ev, openLink) {
+  const link2 = closestOf(ev.target, "a.internal-link");
+  if (!link2 || ev.button !== 1) return "none";
+  const target = internalLinkHref(link2);
+  if (!target || !openLink) return "passthrough";
+  ev.preventDefault();
+  openLink(target, ev);
+  return "handled";
+}
+function shouldSkipClickEdit(target) {
+  return closestOf(target, CLICK_EDIT_SKIP_SELECTOR) !== null;
 }
 
 // src/table/editor/close-menus.ts
@@ -20705,9 +21557,7 @@ var TableEditor = class _TableEditor {
     if (this.editing) this.commit();
     this.closePopover();
     const doc = this.root.ownerDocument;
-    const layer = doc.body.appendChild(doc.createElement("div"));
-    layer.className = "ggt-fs-layer";
-    layer.tabIndex = -1;
+    const layer = mountFullscreenLayer(doc);
     const card = layer.appendChild(doc.createElement("div"));
     card.className = "ggt-fs-card";
     const bar = card.appendChild(doc.createElement("div"));
@@ -22841,17 +23691,11 @@ var TableEditor = class _TableEditor {
   /** 卡片里的双链、脚注、加密格按钮：和表格格子里一样交给宿主；按下不往外冒（不让外面的编辑器把光标放进来） */
   bindCards() {
     const el = this.cardsEl;
-    const href = (a) => a.dataset.href ?? a.getAttribute("href") ?? "";
     this.on(el, "pointerdown", (ev) => ev.stopPropagation());
     this.on(el, "mousedown", (ev) => ev.stopPropagation());
     this.on(el, "click", (ev) => {
       const target = ev.target;
-      const link2 = target.closest("a.internal-link");
-      if (link2 && this.host.openLink) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        return this.host.openLink(href(link2), ev);
-      }
+      if (handleInternalLinkClick(ev, this.host.openLink ? (h, e) => this.host.openLink?.(h, e) : void 0) !== "none") return;
       const fn = target.closest(".ggt-fn");
       if (fn && this.host.openFootnote && Number.isFinite(Number(fn.dataset.fn))) {
         ev.preventDefault();
@@ -22874,14 +23718,12 @@ var TableEditor = class _TableEditor {
       }
     });
     this.on(el, "auxclick", (ev) => {
-      const link2 = ev.target.closest("a.internal-link");
-      if (!link2 || ev.button !== 1 || !this.host.openLink) return;
-      ev.preventDefault();
-      this.host.openLink(href(link2), ev);
+      handleInternalLinkAuxClick(ev, this.host.openLink ? (h, e) => this.host.openLink?.(h, e) : void 0);
     });
     this.on(el, "mouseover", (ev) => {
       const link2 = ev.target.closest("a.internal-link");
-      if (link2 && href(link2)) this.host.hoverLink?.(ev, href(link2), link2);
+      const target = internalLinkHref(link2);
+      if (link2 && target) this.host.hoverLink?.(ev, target, link2);
       const fn = ev.target.closest(".ggt-fn");
       if (fn) this.host.hoverFootnote?.(fn, ev);
     });
@@ -23008,11 +23850,7 @@ var TableEditor = class _TableEditor {
       { passive: false }
     );
     this.on(this.tableEl, "click", (ev) => {
-      const link2 = ev.target.closest("a.internal-link");
-      if (!link2 || !link2.closest(".ggt-cell") || !this.host.openLink) return;
-      ev.preventDefault();
-      ev.stopPropagation();
-      this.host.openLink(link2.dataset.href ?? link2.getAttribute("href") ?? "", ev);
+      handleInternalLinkClick(ev, this.host.openLink ? (h, e) => this.host.openLink?.(h, e) : void 0, { requireCell: true });
     });
     this.on(this.tableEl, "click", (ev) => {
       const fn = ev.target.closest(".ggt-fn");
@@ -23024,15 +23862,12 @@ var TableEditor = class _TableEditor {
       this.host.openFootnote(n, fn.dataset.fnId ?? null, ev);
     });
     this.on(this.tableEl, "auxclick", (ev) => {
-      const link2 = ev.target.closest("a.internal-link");
-      if (!link2 || ev.button !== 1 || !this.host.openLink) return;
-      ev.preventDefault();
-      this.host.openLink(link2.dataset.href ?? link2.getAttribute("href") ?? "", ev);
+      handleInternalLinkAuxClick(ev, this.host.openLink ? (h, e) => this.host.openLink?.(h, e) : void 0);
     });
     this.on(this.tableEl, "mouseover", (ev) => {
       const link2 = ev.target.closest("a.internal-link");
-      const href = link2?.dataset.href ?? link2?.getAttribute("href");
-      if (link2 && href) this.host.hoverLink?.(ev, href, link2);
+      const target = internalLinkHref(link2);
+      if (link2 && target) this.host.hoverLink?.(ev, target, link2);
       const fn = ev.target.closest(".ggt-fn");
       if (fn?.closest(".ggt-cell")) this.host.hoverFootnote?.(fn, ev);
     });
@@ -23065,7 +23900,7 @@ var TableEditor = class _TableEditor {
       if (this.editing || this.host.readonly || this.isMulti() || !this.sel) return;
       const target = ev.target;
       const cell = target.closest(".ggt-cell");
-      if (!cell || target.closest("a, .tag, input, img, .ggt-secret-btn, .internal-embed")) return;
+      if (!cell || shouldSkipClickEdit(target)) return;
       if (Number(cell.dataset.r) !== this.sel.r || Number(cell.dataset.c) !== this.sel.c) return;
       this.startEdit(true);
       if (!this.editing) return;
@@ -23116,7 +23951,7 @@ var TableEditor = class _TableEditor {
         return;
       }
       const a = target.closest(".ggt-content a.internal-link");
-      const href = a?.dataset.href ?? a?.getAttribute("href");
+      const href = internalLinkHref(a);
       if (a && href && this.host.linkMenu) {
         ev.preventDefault();
         ev.stopPropagation();
@@ -23521,6 +24356,11 @@ var TableEditor = class _TableEditor {
     const marks = { bold: "**", italic: "*", strike: "~~", highlight: "==" };
     return this.formatMark(kind === "link" ? null : marks[kind]);
   }
+  /** 编辑中给可见选区应用行内格式（文字颜色、荧光笔、下划线、清除格式等），复用格式栏路径；非编辑、只读、已销毁或无可见选区时返回 false */
+  applyInlineFormat(fmt2) {
+    if (this.destroyed || !this.editing || this.host.readonly) return false;
+    return this.applyFormat(fmt2);
+  }
   /**
    * 宿主的命令往选中的这一格插一段文字（「插入脚注」，#27）：编辑中插在光标处、接着编辑；
    * 只选中格子（比如开命令面板时编辑已经结束）插在上次离开编辑时光标的位置，没有就接在最后。
@@ -23557,12 +24397,10 @@ var TableEditor = class _TableEditor {
     }
     if (!mark) return true;
     const cells = (this.rangeCells().length ? this.rangeCells() : [this.sel]).filter((p) => !isCovered(this.table, p.r, p.c) && this.table.cells[p.r][p.c].trim());
-    const wrapped = (v) => v.length >= mark.length * 2 && v.startsWith(mark) && v.endsWith(mark);
-    const all = cells.length > 0 && cells.every((p) => wrapped(this.table.cells[p.r][p.c].trim()));
+    const all = cells.length > 0 && cells.every((p) => hasOuterMark(this.table.cells[p.r][p.c], mark));
     let next = this.table;
     for (const p of cells) {
-      const v = this.table.cells[p.r][p.c].trim();
-      next = setCell(next, p.r, p.c, all ? v.slice(mark.length, -mark.length) : `${mark}${v}${mark}`);
+      next = setCell(next, p.r, p.c, toggleOuterMark(this.table.cells[p.r][p.c], mark, !all));
     }
     this.applyKeepRange(next);
     return true;
@@ -23633,7 +24471,7 @@ var TableEditor = class _TableEditor {
   applyFormat(fmt2) {
     const el = this.input;
     const { from, to } = el.visibleSelection();
-    if (from === to) return;
+    if (from === to) return false;
     const r3 = applyFormat2(el.value, from, to, fmt2);
     if (r3.text !== el.value) {
       el.value = r3.text;
@@ -23641,6 +24479,7 @@ var TableEditor = class _TableEditor {
       this.autosize();
     }
     this.updateFormatBar();
+    return true;
   }
   buildFormatBar(colors) {
     const doc = this.root.ownerDocument;
@@ -25472,7 +26311,20 @@ var TableEditor = class _TableEditor {
     if (this.editing) this.commit();
     const x0 = ev.clientX;
     const y0 = ev.clientY;
-    const from = row ? p.r : p.c;
+    const tb = this.table;
+    const rect = row && this.rangeRect();
+    const block = rect && rect.r1 < rect.r2 && rect.r1 <= p.r && p.r <= rect.r2 ? rect : null;
+    const from = block?.r1 ?? (row ? p.r : p.c);
+    const end = block?.r2 ?? from;
+    const size = end - from + 1;
+    const top = headRows(tb);
+    const last = rowCount(tb) - 1 - (hasTotal(tb) ? 1 : 0);
+    const blocked = (before) => {
+      if (!row) return false;
+      const reason = this.shown !== null ? "whyFiltering" : from < top || end > last ? "whyMoveFixedRow" : rowMoveCrossesMerge(tb, from, end, before) ? "whyMoveRowMerge" : null;
+      if (reason) this.host.notice?.(t2(reason));
+      return !!reason;
+    };
     let dragging = false;
     let target = null;
     const doc = this.root.ownerDocument;
@@ -25482,31 +26334,49 @@ var TableEditor = class _TableEditor {
       handle.setPointerCapture(ev.pointerId);
     } catch {
     }
-    const marked = () => Array.from(this.tableEl.querySelectorAll(row ? `.ggt-cell[data-r="${from}"]` : `.ggt-cell[data-c="${from}"]`));
-    const top = firstMovable(this.table);
-    const slotAt = (x, y) => {
-      const keys = row ? Array.from({ length: rowCount(this.table) - top }, (_, i) => i + top) : visibleCols(this.table);
-      const found2 = keys.map((k) => ({ k, b: (row ? this.cellEl({ r: k, c: this.visColAt(0) }) : this.cellEl({ r: 0, c: k }))?.getBoundingClientRect() }));
-      const hits = found2.filter((x2) => !!x2.b);
-      const rects = hits.map((x2) => x2.b);
-      let slot = rects.length;
-      for (let i = 0; i < rects.length; i++) {
-        const mid = row ? rects[i].top + rects[i].height / 2 : rects[i].left + rects[i].width / 2;
-        if (row ? y < mid : this.rtl ? x > mid : x < mid) {
-          slot = i;
-          break;
-        }
-      }
-      const edge = slot < rects.length ? row ? rects[slot].top : this.rtl ? rects[slot].right : rects[slot].left : row ? rects[rects.length - 1].bottom : this.rtl ? rects[rects.length - 1].left : rects[rects.length - 1].right;
-      if (slot >= hits.length) return { index: hits[hits.length - 1].k, at: edge };
-      const before = hits[slot].k;
-      return { index: before > from ? before - 1 : before, at: edge };
+    const marked = () => {
+      if (!row) return this.tableEl.querySelectorAll(`.ggt-cell[data-c="${from}"]`);
+      const cells = [];
+      for (let r3 = from; r3 <= end; r3++) cells.push(...this.tableEl.rows[r3].querySelectorAll(".ggt-cell"));
+      return cells;
     };
-    const fixed = row && from < top;
+    const joined = /* @__PURE__ */ new Set();
+    const slotAt = (x, y) => {
+      if (row) {
+        const rows3 = this.tableEl.rows;
+        let before = top;
+        while (before <= last) {
+          let bottom = before;
+          while (bottom < last && joined.has(bottom + 1)) bottom++;
+          const start = rows3[before].getBoundingClientRect().top;
+          const finish = rows3[bottom].getBoundingClientRect().bottom;
+          if (y < (start + finish) / 2) break;
+          before = bottom + 1;
+        }
+        const at = before > last ? rows3[last].getBoundingClientRect().bottom : rows3[before].getBoundingClientRect().top;
+        const index = before <= from ? before : before <= end + 1 ? from : before - size;
+        return { index, at };
+      }
+      const keys = visibleCols(tb);
+      const found2 = keys.map((k) => ({ k, b: this.cellEl({ r: 0, c: k })?.getBoundingClientRect() }));
+      const hits = found2.filter((x2) => !!x2.b);
+      for (const { k, b } of hits) {
+        const mid = b.left + b.width / 2;
+        if (this.rtl ? x > mid : x < mid) return { index: k > from ? k - 1 : k, at: this.rtl ? b.right : b.left };
+      }
+      const tail = hits[hits.length - 1];
+      return { index: tail.k, at: this.rtl ? tail.b.left : tail.b.right };
+    };
     const move = (e) => {
-      if (fixed) return;
+      if (this.table !== tb) return cancel();
       if (!dragging) {
         if (Math.hypot(e.clientX - x0, e.clientY - y0) < (ev.pointerType === "touch" ? 8 : 5)) return;
+        if (blocked()) return cancel();
+        if (row) {
+          for (const m of merges(tb)) {
+            for (let i = m.r1 + 1; i <= m.r2; i++) joined.add(i);
+          }
+        }
         dragging = true;
         this.root.classList.add("is-dragging");
         for (const c of marked()) c.classList.add("is-drag-source");
@@ -25538,7 +26408,7 @@ var TableEditor = class _TableEditor {
           this.touched = true;
           doc.activeElement?.blur?.();
         } else this.input.focus();
-        const rect = handle.getBoundingClientRect();
+        const rect2 = handle.getBoundingClientRect();
         const avoidAt = touch ? () => {
           const win = doc.defaultView ?? window;
           const vv = win.visualViewport;
@@ -25546,12 +26416,20 @@ var TableEditor = class _TableEditor {
           const vBottom = vv ? vv.offsetTop + vv.height : doc.documentElement.clientHeight;
           return handleAvoidBox(handle.getBoundingClientRect(), vTop, vBottom);
         } : void 0;
-        this.openMenu(row ? this.rowMenu(p) : this.colMenu(p), rect.left, rect.bottom + 4, avoidAt, void 0, touch);
+        this.openMenu(row ? this.rowMenu(p) : this.colMenu(p), rect2.left, rect2.bottom + 4, avoidAt, void 0, touch);
         return;
       }
-      if (target === null || target === from) return;
-      if (row) this.apply(moveRow(this.table, from, target), { r: target, c: p.c });
-      else this.apply(moveCol(this.table, from, target), { r: p.r, c: target });
+      if (this.table !== tb || target === null || target === from) return;
+      if (!row) return this.apply(moveCol(tb, from, target), { r: p.r, c: target });
+      if (blocked(target > from ? target + size : target)) return;
+      const next = moveRows(tb, from, end, target);
+      const sel = { r: target + size - 1, c: block?.c2 ?? p.c };
+      this.apply(next, ev.pointerType === "touch" ? void 0 : sel);
+      if (ev.pointerType === "touch") this.setSel(sel, false);
+      if (block) {
+        this.anchor = { r: target, c: block.c1 };
+        this.markSel();
+      }
     };
     const cancel = () => {
       dragging = false;
@@ -25641,7 +26519,7 @@ var TableEditor = class _TableEditor {
     const base = this.root.getBoundingClientRect();
     const k = this.scale();
     if (rowP) {
-      const first = this.cellEl({ r: rowP.r, c: 0 });
+      const first = this.tableEl.rows[rowP.r];
       if (!first) this.rowHandle.classList.remove("is-shown");
       else {
         const fr = first.getBoundingClientRect();
@@ -25650,7 +26528,8 @@ var TableEditor = class _TableEditor {
         this.rowHandle.style.top = `${(rowMid - base.top) / k}px`;
         this.rowHandle.style.left = `${((this.rtl ? Math.min(fr.right, vis.right) : Math.max(fr.left, vis.left)) - base.left) / k}px`;
         this.rowHandle.dataset.r = String(rowP.r);
-        this.rowHandle.classList.toggle("is-fixed", rowP.r < headRows(this.table));
+        const total = hasTotal(this.table) && rowP.r === rowCount(this.table) - 1;
+        this.rowHandle.classList.toggle("is-fixed", rowP.r < headRows(this.table) || total || this.shown !== null);
         this.rowHandle.dataset.c = String(rowP.c);
       }
     }
@@ -25896,16 +26775,21 @@ var TableEditor = class _TableEditor {
       // 列宽也是多选一：自动（没设列宽、按内容排，默认）/ 平均（各列一样宽）/ 撑满（加起来正好是页面宽度）；
       // 自己拖过的三个都不亮。平均、撑满点了是按现在的页面宽度算好写进去
       ...widthChips(),
-      // 表头行数排成一排（0 1 2 3），菜单矮一些，矮窗口里不用滚。0 是没有表头
-      ...Array.from({ length: MAX_HEAD_ROWS + 1 }, (_, i) => ({
-        chipText: String(i),
-        rowLabel: i === 0 ? t2("headerRows") : void 0,
-        title: i === 0 ? t2("headerRowsNone") : t2("headerRowsN").replace("{n}", String(i)),
-        checked: headRows(tb) === i,
-        disabled: headRows(tb) !== i && !canSetHead(tb, i),
-        why: rowCount(tb) - i < 1 ? t2("whyHeadRowsFew").replace("{n}", String(i)) : t2("whyHeadRowsMerge").replace("{n}", String(i)),
-        run: () => keep(setTableLook(this.table, { head: i }))
-      })),
+      // 表头行数排成一排（0～5，超过 5 行时追加当前值），菜单矮一些，矮窗口里不用滚。0 是没有表头
+      ...(() => {
+        const curHead = headRows(tb);
+        const headChoices = Array.from({ length: MAX_HEAD_ROWS + 1 }, (_, i) => i);
+        if (curHead > MAX_HEAD_ROWS) headChoices.push(curHead);
+        return headChoices.map((i) => ({
+          chipText: String(i),
+          rowLabel: i === 0 ? t2("headerRows") : void 0,
+          title: i === 0 ? t2("headerRowsNone") : t2("headerRowsN").replace("{n}", String(i)),
+          checked: curHead === i,
+          disabled: curHead !== i && !canSetHead(tb, i),
+          why: rowCount(tb) - i < 1 ? t2("whyHeadRowsFew").replace("{n}", String(i)) : t2("whyHeadRowsMerge").replace("{n}", String(i)),
+          run: () => keep(setTableLook(this.table, { head: i }))
+        }));
+      })(),
       ...this.captionItems(),
       { separator: true },
       // 开关都是打勾的行，放在一起：斑马纹、折叠、标题列、冻结、锁定列宽
@@ -26384,7 +27268,7 @@ var TableEditor = class _TableEditor {
       { separator: true },
       ...this.linkItems(p, multi),
       { title: CHECK_RE.test(tb.cells[p.r][p.c]) ? t2("removeCheckbox") : t2("addCheckbox"), icon: "square-check", disabled: multi, why: t2("whyCheckboxMulti"), run: () => this.apply(setCell(tb, p.r, p.c, CHECK_RE.test(tb.cells[p.r][p.c]) ? tb.cells[p.r][p.c].replace(CHECK_RE, "").trimStart() : `[ ] ${tb.cells[p.r][p.c]}`.trimEnd()), p) },
-      ...cells.some((c2) => tb.cells[c2.r][c2.c]) ? [{ title: t2("clearCell"), icon: "eraser", run: () => this.apply(clearCells(tb, cells), this.sel ?? p) }] : [],
+      ...cells.some((c2) => tb.cells[c2.r][c2.c] && !isFxCell(tb, c2.r, c2.c) && !isCalcCell(tb, c2.r, c2.c)) ? [{ title: t2("clearCell"), icon: "eraser", run: () => this.apply(clearCells(tb, cells), this.sel ?? p) }] : [],
       ...this.cellSecretItems(cells),
       ...this.deleteItems(p)
     ];
@@ -27891,6 +28775,219 @@ function visible(s) {
   return s.replace(/<[^<>]*>/g, "").trim() !== "";
 }
 
+// src/note-hover-core.ts
+var NOTE_HOVER_OPEN_DELAY = 220;
+var NOTE_HOVER_CLOSE_DELAY = 250;
+var NoteHoverController = class {
+  constructor(hooks) {
+    this.hooks = hooks;
+    this.openTimer = null;
+    this.pendingNodeId = null;
+    this.closeTimer = null;
+    this.hoveredIconNodeId = null;
+    this.suppressedNodeId = null;
+    this.inPopover = false;
+    this.interacting = false;
+    this.setTimer = hooks.setTimer ?? ((fn, ms) => window.setTimeout(fn, ms));
+    this.clearTimer = hooks.clearTimer ?? ((id) => window.clearTimeout(id));
+    this.openDelay = hooks.openDelay ?? NOTE_HOVER_OPEN_DELAY;
+    this.closeDelay = hooks.closeDelay ?? NOTE_HOVER_CLOSE_DELAY;
+  }
+  hasPendingOpen() {
+    return this.openTimer !== null;
+  }
+  cancelOpen() {
+    if (this.openTimer !== null) {
+      this.clearTimer(this.openTimer);
+      this.openTimer = null;
+    }
+    this.pendingNodeId = null;
+  }
+  cancelClose() {
+    if (this.closeTimer !== null) {
+      this.clearTimer(this.closeTimer);
+      this.closeTimer = null;
+    }
+  }
+  /**
+   * 弹窗关闭时清理定时器与弹窗内状态。
+   * 故意保留 hoveredIconNodeId：悬停切换到节点 B 时会先关闭节点 A 的弹窗，此时鼠标仍在 B 的图标上。
+   */
+  onPopoverClosed() {
+    this.cancelOpen();
+    this.cancelClose();
+    this.inPopover = false;
+    this.interacting = false;
+  }
+  /** 彻底重置状态（销毁画布或关闭设置开关时调用）。 */
+  reset() {
+    this.onPopoverClosed();
+    this.hoveredIconNodeId = null;
+    this.suppressedNodeId = null;
+  }
+  /** 用户按 Esc 主动收起或取消时，忽略该图标随后可能补发的合成 pointerenter，直到鼠标离开该图标。 */
+  dismiss() {
+    const pop = this.hooks.getPopover();
+    this.suppressedNodeId = this.pendingNodeId ?? this.hoveredIconNodeId ?? (pop?.mode === "hover" ? pop.nodeId : null);
+    this.cancelOpen();
+    this.cancelClose();
+  }
+  onIconEnter(nodeId, pointerType, buttons) {
+    if (pointerType !== "mouse") return;
+    this.hoveredIconNodeId = nodeId;
+    if (this.suppressedNodeId !== null) {
+      if (this.suppressedNodeId === nodeId) return;
+      this.suppressedNodeId = null;
+    }
+    if (!this.hooks.isEnabled()) return;
+    const pop = this.hooks.getPopover();
+    if (pop && (pop.mode === "click" || pop.editing)) {
+      this.cancelOpen();
+      return;
+    }
+    if (pop && pop.mode === "hover" && pop.nodeId === nodeId) {
+      this.cancelClose();
+      this.cancelOpen();
+      return;
+    }
+    if (buttons !== 0 || this.hooks.isCanvasBusy() || !this.hooks.canPreviewNode(nodeId)) {
+      this.cancelOpen();
+      return;
+    }
+    this.cancelOpen();
+    this.pendingNodeId = nodeId;
+    this.openTimer = this.setTimer(() => {
+      this.openTimer = null;
+      this.pendingNodeId = null;
+      if (this.hoveredIconNodeId !== nodeId) return;
+      if (!this.hooks.isEnabled() || this.hooks.isCanvasBusy() || !this.hooks.canPreviewNode(nodeId)) return;
+      const cur = this.hooks.getPopover();
+      if (cur && (cur.mode === "click" || cur.editing)) return;
+      if (cur && cur.mode === "hover" && cur.nodeId === nodeId) return;
+      this.cancelClose();
+      this.hooks.openHover(nodeId);
+    }, this.openDelay);
+  }
+  onIconLeave(nodeId, pointerType) {
+    if (pointerType !== "mouse") return;
+    if (this.hoveredIconNodeId === nodeId) this.hoveredIconNodeId = null;
+    if (this.suppressedNodeId === nodeId) this.suppressedNodeId = null;
+    if (this.pendingNodeId === nodeId) this.cancelOpen();
+    const pop = this.hooks.getPopover();
+    if (pop && pop.mode === "hover" && !pop.editing && pop.nodeId === nodeId && !this.inPopover && !this.interacting) {
+      this.scheduleClose();
+    }
+  }
+  onPopoverEnter(pointerType) {
+    if (pointerType !== "mouse") return;
+    this.inPopover = true;
+    this.cancelClose();
+  }
+  onPopoverLeave(pointerType) {
+    if (pointerType !== "mouse") return;
+    this.inPopover = false;
+    const pop = this.hooks.getPopover();
+    if (!pop || pop.mode !== "hover" || pop.editing) return;
+    if (this.hoveredIconNodeId === pop.nodeId || this.interacting) return;
+    this.scheduleClose();
+  }
+  onPopoverPointerDown(promote) {
+    const pop = this.hooks.getPopover();
+    if (!pop || pop.mode !== "hover") return;
+    this.cancelClose();
+    if (promote) {
+      this.interacting = false;
+      this.hooks.promoteToClick();
+    } else {
+      this.interacting = true;
+    }
+  }
+  onPopoverPointerUp() {
+    if (!this.interacting) return;
+    this.interacting = false;
+    const pop = this.hooks.getPopover();
+    if (!pop || pop.mode !== "hover" || pop.editing) return;
+    if (!this.inPopover && this.hoveredIconNodeId !== pop.nodeId) {
+      this.scheduleClose();
+    }
+  }
+  onIconClick(nodeId) {
+    if (this.suppressedNodeId === nodeId) this.suppressedNodeId = null;
+    this.cancelOpen();
+    const pop = this.hooks.getPopover();
+    if (pop && pop.mode === "hover" && !pop.editing && pop.nodeId === nodeId) {
+      this.cancelClose();
+      this.hooks.promoteToClick();
+      return "promoted";
+    }
+    return "normal";
+  }
+  onCanvasLeave(pointerType) {
+    if (pointerType !== "mouse") return;
+    this.hoveredIconNodeId = null;
+    this.suppressedNodeId = null;
+    this.inPopover = false;
+    this.cancelOpen();
+    const pop = this.hooks.getPopover();
+    if (pop && pop.mode === "hover" && !pop.editing && !this.interacting) {
+      this.scheduleClose();
+    }
+  }
+  onCanvasPointerActivity(insidePopoverOrOwnIcon, pointerType) {
+    if (pointerType !== "mouse" || insidePopoverOrOwnIcon) return;
+    const pop = this.hooks.getPopover();
+    if (!pop || pop.mode !== "hover" || pop.editing) return;
+    if (this.inPopover || this.hoveredIconNodeId === pop.nodeId || this.interacting) return;
+    if (this.closeTimer === null && !this.hooks.isCloseBlocked()) {
+      this.scheduleClose();
+    }
+  }
+  scheduleClose() {
+    this.cancelClose();
+    this.closeTimer = this.setTimer(() => {
+      this.closeTimer = null;
+      const pop = this.hooks.getPopover();
+      if (!pop || pop.mode !== "hover" || pop.editing) return;
+      if (this.inPopover || this.hoveredIconNodeId === pop.nodeId || this.interacting) return;
+      if (this.hooks.isCloseBlocked()) return;
+      this.hooks.closeHover();
+    }, this.closeDelay);
+  }
+};
+
+// src/note-link.ts
+function bindNoteBodyInteractions(body, handlers) {
+  body.addEventListener("click", (ev) => {
+    const target = ev.target;
+    const link2 = target?.closest?.("a.internal-link") ?? null;
+    if (link2) {
+      const href = internalLinkHref(link2);
+      if (!href) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      handlers.openLink(href, ev);
+      return;
+    }
+    const img = target?.closest?.("img") ?? null;
+    if (!img) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    handlers.openLightbox(img);
+  });
+  body.addEventListener("mouseover", (ev) => {
+    const target = ev.target;
+    const link2 = target?.closest?.("a.internal-link") ?? null;
+    const href = internalLinkHref(link2);
+    if (link2 && href) handlers.hoverLink?.(ev, href, link2);
+  });
+}
+function runOpenLinkIfNonEmpty(href, run) {
+  const target = href.trim();
+  if (!target) return false;
+  run(target);
+  return true;
+}
+
 // src/canvas.ts
 function flattenMenu(entries) {
   const out = [];
@@ -27952,6 +29049,9 @@ function refreshAllBars() {
 function syncAllToolbarAuto() {
   for (const c of liveCanvases) c.syncToolbarAuto();
 }
+function syncAllMarquee() {
+  for (const c of liveCanvases) c.syncMarquee();
+}
 function repositionAllNodebars() {
   for (const c of liveCanvases) c.positionNodebar();
 }
@@ -27960,6 +29060,9 @@ function refreshAllNodebars() {
 }
 function syncNotesExpandedAll() {
   for (const c of liveCanvases) c.syncNotesExpanded();
+}
+function syncNoteHoverPreviewAll() {
+  for (const c of liveCanvases) c.syncNoteHoverPreview();
 }
 var ICONS = {
   lock: '<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
@@ -28018,6 +29121,8 @@ var ICONS = {
   textColor: '<svg viewBox="0 0 24 24"><path d="m6 16 6-12 6 12M8.5 11h7"/><path class="mm-tc-bar" d="M4 20h16" stroke-width="3"/></svg>',
   // 文字大小：一大一小两个 A
   fontSize: '<svg viewBox="0 0 24 24"><path d="m2 19 6-14 6 14M4.2 14h7.6"/><path d="m14.5 19 3.5-8 3.5 8M15.8 16.2h4.4"/></svg>',
+  // 节点边框：圆角方框 + 底部色条（浮动工具栏按钮上按当前节点边框色上色）
+  nodeBorder: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="14" rx="3" stroke-width="2"/><path class="mm-nb-bar" d="M4 21h16" stroke-width="2.5"/></svg>',
   // 浮动工具栏的可选按钮：关联线（带箭头的虚线弧）、表格、折叠
   rel: '<svg viewBox="0 0 24 24"><path d="M4 18C4 9 11 5 19 6" stroke-dasharray="3 3"/><path d="m15 3 4 3-3 4"/></svg>',
   table: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg>',
@@ -28178,9 +29283,9 @@ var MindMapCanvas = class _MindMapCanvas {
     /** 背诵模式下点开了的答案节点 */
     this.revealedAnswers = /* @__PURE__ */ new Set();
     this.reciteDown = null;
-    /** 撤掉同层对齐之前量到的宽高；对齐在它的基础上算 */
+    /** 撤掉宽度对齐之前量到的宽高；对齐在它的基础上算 */
     this.naturalSizes = /* @__PURE__ */ new Map();
-    /** 被同层对齐写过 style.width 的节点 */
+    /** 被宽度对齐写过 style.width 的节点 */
     this.alignedEls = /* @__PURE__ */ new Set();
     /** 表格结构里撑满格子的节点（is-cell）：量自然尺寸前要先撤掉 */
     this.cellEls = /* @__PURE__ */ new Set();
@@ -28219,9 +29324,15 @@ var MindMapCanvas = class _MindMapCanvas {
     this.boxTitleStart = /* @__PURE__ */ new WeakMap();
     this.editingBox = null;
     this.summaryPaths = [];
+    this.summaryHits = [];
+    this.summaryHitInfo = /* @__PURE__ */ new WeakMap();
     /** 外框 / 概要两端的范围手柄（池子按序号复用） */
     this.rangeHandles = [];
     this.rangeHandleInfo = /* @__PURE__ */ new WeakMap();
+    /** 拖动期间的实时预览状态（松手即清空并做轻吸合） */
+    this.rangePreview = null;
+    this.rangeSnapTimer = 0;
+    this.pendingActiveGroup = null;
     /** 范围选框模式下的概要细选框（挂在 overlay 层，天然排除出导出） */
     this.summaryFrames = [];
     /** 鼠标停在哪个概要 / 外框上：它的范围手柄跟着显示 */
@@ -28239,6 +29350,8 @@ var MindMapCanvas = class _MindMapCanvas {
     /** 指针此刻停在哪个跨级概要的文字 / 手柄上（hoverX 离开后还要留一会儿给手柄用） */
     this.hoverXNow = null;
     this.xsumPaths = [];
+    this.xsumHits = [];
+    this.xsumHitInfo = /* @__PURE__ */ new WeakMap();
     this.xsumHandles = [];
     this.xsumHandleInfo = /* @__PURE__ */ new WeakMap();
     this.editingX = null;
@@ -28262,6 +29375,8 @@ var MindMapCanvas = class _MindMapCanvas {
     this.noteLinks = [];
     this.noteEls = /* @__PURE__ */ new Map();
     this.notePdfOutlines = /* @__PURE__ */ new WeakMap();
+    this.noteBorderOutlines = /* @__PURE__ */ new WeakMap();
+    this.recentBorderColors = [];
     this.noteNode = /* @__PURE__ */ new WeakMap();
     this.notesExpanded = false;
     /** 每条展开备注单独的状态，按节点 id 记（改名、挪动时跟着节点走）；写出时换算成文字路径 */
@@ -28368,6 +29483,7 @@ var MindMapCanvas = class _MindMapCanvas {
     this.partOwner = /* @__PURE__ */ new WeakMap();
     this.marquee = null;
     this.popover = null;
+    this.popoverMode = null;
     this.popoverSave = null;
     /** 拖开的备注弹窗和节点之间的连线、跟着弹窗大小重画连线的观察器（见 armPopover） */
     this.popoverLink = null;
@@ -28376,6 +29492,26 @@ var MindMapCanvas = class _MindMapCanvas {
     this.popoverApply = null;
     /** 从非溢出备注卡片进入编辑时的自适应高度回调与清理（见 fitCardEditor） */
     this.popoverFit = null;
+    this.popoverPointerUpOff = null;
+    this.noteHover = new NoteHoverController({
+      isEnabled: () => !!this.opts.noteHoverPreview?.(),
+      isCanvasBusy: () => this.isBusy() || !!this.drag || !!this.pan || !!this.marquee || !!this.carry || !!this.rangeDragging || !!this.cardDrag || !!this.present?.anim || !!this.mapReview || !!this.relFrom,
+      canPreviewNode: (nodeId) => {
+        const n = this.nodeById.get(nodeId);
+        return !!n && !!this.noteShown(n) && !this.isNoteCardShown(n) && !!this.els.get(nodeId)?.isConnected;
+      },
+      getPopover: () => this.popover && this.popover.isConnected && this.popover.dataset.id && this.popoverMode ? { nodeId: this.popover.dataset.id, mode: this.popoverMode, editing: this.isPopoverEditing() } : null,
+      isCloseBlocked: () => this.isHoverPopoverCloseBlocked(),
+      openHover: (nodeId) => {
+        const n = this.nodeById.get(nodeId);
+        if (!n || !this.noteShown(n) || this.isNoteCardShown(n)) return;
+        this.toggleNotePopover(n, false, void 0, void 0, "hover");
+      },
+      closeHover: () => {
+        if (this.popover && this.popoverMode === "hover" && !this.isPopoverEditing()) this.closePopover();
+      },
+      promoteToClick: () => this.promoteHoverPopover()
+    });
     this.notifyTimer = null;
     this.ro = null;
     this.retryTimer = null;
@@ -28616,6 +29752,7 @@ var MindMapCanvas = class _MindMapCanvas {
     this.viewport.append(this.svg, this.nodesEl, this.overlay);
     this.el.append(this.viewport);
     this.el.classList.toggle("is-range-frame", this.isSummaryFrameMode());
+    this.syncMarquee();
     this.syncRangeZoom();
     this.buildToolbar();
     this.setToolbarHidden(!!opts.toolbarHidden?.());
@@ -28720,6 +29857,17 @@ var MindMapCanvas = class _MindMapCanvas {
     const focusPath = this.focusRoot ? pathOf(this.focusRoot) : null;
     const relFrom = this.relFrom;
     const relPath = relFrom ? pathOf(relFrom.node) : null;
+    const groupEndPath = (n, kind) => {
+      const [, to] = groupRange(n, kind);
+      const endNode = n.parent?.children[to];
+      return endNode ? pathOf(endNode) : null;
+    };
+    const activeGroupSnap = this.activeGroup ? { path: pathOf(this.activeGroup), endPath: groupEndPath(this.activeGroup, this.activeKind), kind: this.activeKind } : null;
+    const hoverGroupSnap = this.hoverGroup ? { path: pathOf(this.hoverGroup), endPath: groupEndPath(this.hoverGroup, this.hoverGroupKind), kind: this.hoverGroupKind } : null;
+    const activeXPath = this.activeX ? pathOf(this.activeX) : null;
+    const hoverXPath = this.hoverX ? pathOf(this.hoverX) : null;
+    const hoverXNowPath = this.hoverXNow ? pathOf(this.hoverXNow) : null;
+    const topicEndPath = this.primary && isSummaryTopic(this.primary) && this.primary.topicOf ? groupEndPath(this.primary.topicOf, "summary") : null;
     this.doc = doc;
     this.boxAnchors = this.boxAnchorIds();
     if (relPath !== null) {
@@ -28735,6 +29883,41 @@ var MindMapCanvas = class _MindMapCanvas {
     this.selected = new Set(paths.map((p) => findByPath(doc.root, p)).filter((n) => !!n));
     this.primary = primaryPath !== null ? findByPath(doc.root, primaryPath) : null;
     if (this.primary && !this.selected.has(this.primary)) this.primary = null;
+    const groupSibs = (parent) => !parent.parent ? parent.children.filter((c) => !c.float) : parent.children;
+    if (topicEndPath !== null && !this.primary) {
+      const endNode = findByPath(doc.root, topicEndPath);
+      const cov = endNode?.parent ? summaryGroups(groupSibs(endNode.parent)).get(endNode.id) : void 0;
+      if (cov?.summary?.topic) {
+        this.selected = /* @__PURE__ */ new Set([cov.summary.topic]);
+        this.primary = cov.summary.topic;
+      }
+    }
+    const resolveGroup = (snap) => {
+      if (!snap) return null;
+      const direct = findByPath(doc.root, snap.path);
+      if (direct && (snap.kind === "summary" ? !!direct.summary : this.hasBox(direct))) return direct;
+      if (snap.endPath !== null) {
+        const endNode = findByPath(doc.root, snap.endPath);
+        if (endNode?.parent) {
+          const sibs = groupSibs(endNode.parent);
+          const cov = (snap.kind === "summary" ? summaryGroups(sibs) : boxGroups(sibs)).get(endNode.id);
+          if (cov) return cov;
+        }
+      }
+      return null;
+    };
+    const resolveCross = (p) => {
+      if (p === null) return null;
+      const n = findByPath(doc.root, p);
+      return n?.xsummary ? n : null;
+    };
+    this.activeGroup = resolveGroup(activeGroupSnap);
+    if (this.activeGroup && activeGroupSnap) this.activeKind = activeGroupSnap.kind;
+    this.hoverGroup = resolveGroup(hoverGroupSnap);
+    if (this.hoverGroup && hoverGroupSnap) this.hoverGroupKind = hoverGroupSnap.kind;
+    this.activeX = resolveCross(activeXPath);
+    this.hoverX = resolveCross(hoverXPath);
+    this.hoverXNow = resolveCross(hoverXNowPath);
     this.render();
     if (this.search) this.runSearch(this.search.input.value, false);
     if (!this.sizeCheckedOnce) {
@@ -28970,6 +30153,27 @@ var MindMapCanvas = class _MindMapCanvas {
   getSelectedPath() {
     return this.primary ? pathOf(this.primary) : null;
   }
+  getActiveGroupPath() {
+    if (this.activeGroup) return { kind: this.activeKind, path: pathOf(this.activeGroup) };
+    if (this.activeX) return { kind: "cross", path: pathOf(this.activeX) };
+    return null;
+  }
+  restoreActiveGroup(state) {
+    if (!state) return;
+    if (!this.doc || !this.layout) {
+      this.pendingActiveGroup = state;
+      return;
+    }
+    const node = findByPath(this.doc.root, state.path);
+    if (!node) return;
+    if (!this.nodeById.has(node.id)) {
+      this.pendingActiveGroup = state;
+      return;
+    }
+    if (state.kind === "cross" && node.xsummary) this.activateCross(node);
+    else if (state.kind === "summary" && node.summary) this.activateGroup(node, "summary");
+    else if (state.kind === "box" && this.hasBox(node)) this.activateGroup(node, "box");
+  }
   /** 正在恢复以前的选中，不是用户点的：分屏联动不让旁边的笔记跟着跳 */
   get isRestoringSelection() {
     return this.restoringSelection;
@@ -29165,7 +30369,16 @@ var MindMapCanvas = class _MindMapCanvas {
   redrawAll() {
     this.elSigs = /* @__PURE__ */ new WeakMap();
     this.elContent = /* @__PURE__ */ new WeakMap();
+    this.syncMarquee();
     this.render();
+  }
+  /** 根据 leftDrag 设置同步空白画布光标状态（框选模式显示箭头） */
+  syncMarquee() {
+    this.el.classList.toggle("is-marquee", !!this.opts.marqueeDrag?.());
+  }
+  clearPan() {
+    this.pan = null;
+    this.el.classList.remove("is-panning");
   }
   /** 设置里改了工具栏的按钮：主工具栏重建，浮动工具栏下次显示时按新的清单建 */
   refreshNodebar() {
@@ -29378,7 +30591,7 @@ var MindMapCanvas = class _MindMapCanvas {
   /** 结束所有进行中的编辑并落到树上；视图卸载或换文档前调用 */
   flush() {
     if (this.editing) this.commitEdit(false, false);
-    if (this.popover) this.closePopover();
+    this.closePopover();
     for (const e of [...this.tableEds.values()]) e.ed.flush();
   }
   focus() {
@@ -29389,6 +30602,8 @@ var MindMapCanvas = class _MindMapCanvas {
    * 不然接着按的 ⌘V、退格都落到脑图上（#64）。正在编辑的文字随失焦提交，选中的节点不变（分屏联动要用）
    */
   releaseFocus() {
+    this.noteHover.cancelOpen();
+    if (this.popoverMode === "hover") this.closePopover();
     const active = this.el.ownerDocument.activeElement;
     if (!active || !this.el.contains(active)) return;
     this.away = true;
@@ -29442,6 +30657,8 @@ var MindMapCanvas = class _MindMapCanvas {
     return false;
   }
   destroy() {
+    this.noteHover.reset();
+    this.closePopover();
     this.cancelRel();
     this.closeToolPanel();
     this.toolbarDragOff?.();
@@ -29463,20 +30680,25 @@ var MindMapCanvas = class _MindMapCanvas {
     this.ro?.disconnect();
     this.noteRo?.disconnect();
     for (const id of [...this.tableEds.keys()]) this.dropTable(id);
-    for (const t3 of this.noteTableEds) t3.ed.destroy();
+    for (const t3 of this.noteTableEds) {
+      t3.releaseKeys?.();
+      t3.ed.destroy();
+    }
     this.noteTableEds.clear();
     for (const p of this.mapPreviews.values()) p.dispose();
     this.mapPreviews.clear();
     if (this.retryTimer !== null) window.clearTimeout(this.retryTimer);
     if (this.notifyTimer !== null) window.clearTimeout(this.notifyTimer);
     if (this.reflowTimer !== null) window.clearTimeout(this.reflowTimer);
+    this.clearRangeSnap();
     this.cancelTapCenter();
     this.clearViewAnchor();
     this.stopPanAnim();
     if (this.touchPress) window.clearTimeout(this.touchPress.timer);
     for (const d of this.disposers) d();
+    this.clearPan();
     this.el.replaceChildren();
-    this.el.classList.remove("gg-mm-root");
+    this.el.classList.remove("gg-mm-root", "is-marquee", "is-panning");
     this.crumbs = null;
     this.structureMenu = null;
     this.themeMenu = null;
@@ -29487,6 +30709,8 @@ var MindMapCanvas = class _MindMapCanvas {
     this.markerPicker = null;
     this.markerPickerCleanup = null;
     this.edgePaths = [];
+    this.summaryHits = [];
+    this.xsumHits = [];
     for (const c of [...this.outsideCleanups]) c();
     this.toolbarTips = [];
   }
@@ -29629,6 +30853,11 @@ var MindMapCanvas = class _MindMapCanvas {
       this.pendingSelectPath = null;
       this.selectPath(path);
     }
+    if (this.pendingActiveGroup !== null) {
+      const ag = this.pendingActiveGroup;
+      this.pendingActiveGroup = null;
+      this.restoreActiveGroup(ag);
+    }
     if (this.pendingReveal !== null && this.layout) {
       const path = this.pendingReveal;
       this.pendingReveal = null;
@@ -29692,6 +30921,9 @@ var MindMapCanvas = class _MindMapCanvas {
       const sig = [
         contentSig,
         node.color ?? "",
+        node.borderColor ?? "",
+        node.borderWidth ?? "",
+        node.borderStyle ?? "",
         node.width ?? "",
         node.textScale ?? "",
         underline ? "u" : "",
@@ -29701,7 +30933,8 @@ var MindMapCanvas = class _MindMapCanvas {
         this.selected.has(node) ? "s" : "",
         this.search?.matches.has(node) ? this.search.list[this.search.index] === node ? "M" : "m" : ""
       ].join("");
-      const sizeKey = [contentSig, node.color ?? "", node.width ?? "", node.textScale ?? "", underline ? "u" : role ?? "", Math.min(rel, 3), this.recite ? "r" : ""].join("");
+      const hasBorder = node.borderStyle || node.borderColor || node.borderWidth ? "b" : "";
+      const sizeKey = [contentSig, node.color ?? "", hasBorder, node.width ?? "", node.textScale ?? "", underline ? "u" : role ?? "", Math.min(rel, 3), this.recite ? "r" : ""].join("");
       return { rel, branch, role, underline, nt, num: num2, prog, progText, progBelow, contentSig, sig, sizeKey };
     };
     const build5 = (node, d) => {
@@ -29722,6 +30955,7 @@ var MindMapCanvas = class _MindMapCanvas {
           el.replaceChildren();
         }
         el.removeAttribute("style");
+        this.alignedEls.delete(el);
         el.removeAttribute("data-color");
         el.removeAttribute("data-branch");
         el.removeAttribute("data-panel");
@@ -29756,7 +30990,17 @@ var MindMapCanvas = class _MindMapCanvas {
         if (target !== "text") el.classList.add("has-level-color");
         if (target !== "bg") el.classList.add("has-level-text");
       }
-      const pdf = color ? null : nodeDecor.pdfBorder?.(node.text) ?? null;
+      const hasBorderOverride = !!(node.borderStyle || node.borderColor || node.borderWidth);
+      if (node.borderStyle === "none") {
+        el.classList.add("has-no-border");
+      } else if (hasBorderOverride) {
+        el.classList.add("has-border");
+        const bc = node.borderColor ? COLOR_NAMES.includes(node.borderColor) ? `var(--mm-bc-${node.borderColor})` : node.borderColor : "var(--mm-border-default)";
+        el.style.setProperty("--mm-nb-c", bc);
+        el.style.setProperty("--mm-nb-w", `${node.borderWidth ?? DEFAULT_BORDER_WIDTH}px`);
+        el.style.setProperty("--mm-nb-s", node.borderStyle ?? "solid");
+      }
+      const pdf = color || hasBorderOverride ? null : nodeDecor.pdfBorder?.(node.text) ?? null;
       if (pdf) {
         el.style.setProperty("--mm-pdf-border", pdf);
         el.classList.add("has-pdf-border");
@@ -29867,12 +31111,20 @@ var MindMapCanvas = class _MindMapCanvas {
       if (!keepChildren && this.noteShown(node)) {
         const n = icon("note");
         n.classList.add("mm-note-icon");
-        this.tip(n, t("canvas.viewNote"));
+        this.updateNoteIconTip(n, "popover");
         n.addEventListener("pointerdown", (ev) => ev.stopPropagation());
+        n.addEventListener("pointerenter", (ev) => this.noteHover.onIconEnter(live().id, ev.pointerType, ev.buttons));
+        n.addEventListener("pointerleave", (ev) => this.noteHover.onIconLeave(live().id, ev.pointerType));
         n.addEventListener("click", (ev) => {
           ev.stopPropagation();
-          if ((this.notesExpanded || this.cardState.get(live().id)?.pinned) && this.cardText(live())) this.toggleNoteCard(live());
-          else this.toggleNotePopover(live());
+          const cur = live();
+          if ((this.notesExpanded || this.cardState.get(cur.id)?.pinned) && !this.inTable(cur) && this.cardText(cur)) {
+            this.noteHover.cancelOpen();
+            this.toggleNoteCard(cur);
+            return;
+          }
+          if (this.noteHover.onIconClick(cur.id) === "promoted") return;
+          this.toggleNotePopover(cur);
         });
         el.append(n);
       }
@@ -30122,25 +31374,32 @@ var MindMapCanvas = class _MindMapCanvas {
     }, 30);
   }
   /**
-   * 自定义主题的「同层对齐」：同一层（相对当前根的深度）里，没手动拖过宽度、不是图片节点的，
-   * 统一成这一层最宽那个的自然宽度。只会变宽、不会变窄，所以换行不变，高度直接沿用
+   * 自定义主题的「宽度对齐」：没手动拖过宽度、不是图片、不是框图的节点，
+   * 按该档模式（level 同层 / sibling 同父级）统一成同组最宽那个的自然宽度。
+   * 只会变宽、不会变窄，所以换行不变，高度直接沿用
    */
   alignWidths(base) {
     const tiers = alignedTiers(this.opts.theme);
-    if (!tiers) return;
-    const byDepth = /* @__PURE__ */ new Map();
+    if (!tiers) {
+      for (const el of this.alignedEls) if (!el.classList.contains("has-width")) el.setCssStyles({ width: "" });
+      this.alignedEls.clear();
+      return;
+    }
+    const groups = /* @__PURE__ */ new Map();
     walkMap(base, (n) => {
       if (this.panelRole.has(n)) return;
       const el = this.els.get(n.id);
       if (el ? el.classList.contains("has-width") || el.classList.contains("has-image") : !this.virtual || !this.nodeById.has(n.id) || !!n.width || /!\[/.test(n.text)) return;
       const rel = n.depth - base.depth;
-      if (!tiers[tierOf(rel)]) return;
-      const list = byDepth.get(rel) ?? [];
+      const mode = tiers[tierOf(rel)];
+      if (mode === "none") return;
+      const key = mode === "sibling" ? `${rel}:${n.parent?.id ?? ""}` : String(rel);
+      const list = groups.get(key) ?? [];
       list.push({ el, id: n.id });
-      byDepth.set(rel, list);
+      groups.set(key, list);
     });
     const natural = (id) => this.naturalSizes.get(id) ?? this.baseSizes.get(id);
-    for (const list of byDepth.values()) {
+    for (const list of groups.values()) {
       const max = Math.max(...list.map((x) => natural(x.id)?.w ?? 0));
       for (const { el, id } of list) {
         const size = natural(id);
@@ -30168,12 +31427,12 @@ var MindMapCanvas = class _MindMapCanvas {
     if (remeasure && this.naturalSizes.size === this.els.size) {
       const el = this.els.get(remeasure.id);
       if (el) {
-        if (this.alignedEls.delete(el)) el.setCssStyles({ width: "" });
+        if (this.alignedEls.delete(el) && !el.classList.contains("has-width")) el.setCssStyles({ width: "" });
         if (this.cellEls.delete(el)) el.classList.remove("is-cell");
         this.naturalSizes.set(remeasure.id, { w: el.offsetWidth, h: el.offsetHeight });
       }
     } else {
-      for (const el of this.alignedEls) el.setCssStyles({ width: "" });
+      for (const el of this.alignedEls) if (!el.classList.contains("has-width")) el.setCssStyles({ width: "" });
       this.alignedEls.clear();
       for (const el of this.cellEls) el.classList.remove("is-cell");
       this.cellEls.clear();
@@ -30280,6 +31539,14 @@ var MindMapCanvas = class _MindMapCanvas {
       }
     }
     const spines = allSpines(this.layout);
+    const spineSegInfo = /* @__PURE__ */ new Map();
+    for (const sp of spines) {
+      let prevId;
+      for (const [id, seg] of sp.segs) {
+        spineSegInfo.set(id, { sp, seg, prev: prevId ? this.layout.placed.get(prevId) : void 0 });
+        prevId = id;
+      }
+    }
     let edgeIndex = 0;
     const cover = this.virtual ? this.covered : null;
     const anchorBottom = (p) => !p.cell && !p.panel && p.card === void 0 && isUnderlineAt(theme, p.node.depth - base.depth) && (!p.node.color || p.node.color === NO_FILL);
@@ -30292,17 +31559,26 @@ var MindMapCanvas = class _MindMapCanvas {
       if (child.panel && child.panel.root === parent.panel?.root) continue;
       if (cover && !edgeInRect(parent, outerBox(child), cover)) continue;
       if (child.cell && child.cell === parent.cell) continue;
-      let seg;
-      for (const sp of spines) if (seg = sp.segs.get(child.node.id)) break;
+      const sinfo = spineSegInfo.get(child.node.id);
+      const op = this.nodeOutset(parent);
+      const oc = this.nodeOutset(child);
+      const pBot = anchorBottom(parent);
+      const cBot = anchorBottom(child);
       let g = edgeGeometry(parent, child);
-      if (child.side === "rib") {
-        if (anchorBottom(child)) g = ribGeometry(parent, child, child.y + child.h);
+      if (sinfo) {
+      } else if (child.side === "rib") {
+        if (cBot) g = ribGeometry(parent, child, child.y + child.h);
       } else if (child.side === "right" || child.side === "left") {
-        if (anchorBottom(parent)) g.y1 = parent.y + parent.h;
-        if (anchorBottom(child)) g.y2 = child.y + child.h;
-      } else if ((child.side === "tree" || child.side === "tree-up") && anchorBottom(child)) {
+        if (pBot) g.y1 = parent.y + parent.h;
+        if (cBot) g.y2 = child.y + child.h;
+      } else if ((child.side === "tree" || child.side === "tree-up") && cBot) {
         g.y2 = child.y + child.h;
       }
+      if (!sinfo) g = applyEdgeOutset(g, op, oc, pBot, cBot);
+      const seg = sinfo ? (() => {
+        const segPrev = sinfo.prev ?? parent;
+        return applySpineSegOutset(sinfo.seg, !!sinfo.sp.plain, segPrev, child, this.nodeOutset(segPrev), oc);
+      })() : void 0;
       const style = this.opts.edge?.shape ?? (parentNode === base ? theme.rootEdge : theme.edge);
       let path = this.edgePaths[edgeIndex];
       if (!path) {
@@ -30313,7 +31589,18 @@ var MindMapCanvas = class _MindMapCanvas {
       }
       edgeIndex += 1;
       const vertical = child.side === "down" || child.side === "up";
-      const tail = !anchorBottom(child) ? "" : vertical ? ` M${round2(child.x)},${round2(child.y + child.h)} L${round2(child.x + child.w)},${round2(child.y + child.h)}` : child.side === "rib" ? ` L${round2(g.x2 === child.x ? child.x + child.w : child.x)},${round2(g.y2)}` : ` L${round2(child.side === "left" ? child.x : child.x + child.w)},${round2(g.y2)}`;
+      const tail = !cBot ? "" : vertical ? ` M${round2(child.x)},${round2(child.y + child.h)} L${round2(child.x + child.w)},${round2(child.y + child.h)}` : child.side === "rib" ? ` L${round2(g.x2 === child.x ? child.x + child.w : child.x)},${round2(g.y2)}` : ` L${round2(child.side === "left" ? child.x : child.x + child.w)},${round2(g.y2)}`;
+      let lead = "";
+      if (!seg && (child.side === "right" || child.side === "left") && parent.spread) {
+        const rawOut = child.side === "right" ? parent.spread.right : parent.spread.left;
+        const out = rawOut - (pBot ? 0 : op);
+        const limit = child.entry !== void 0 ? child.entry : g.x2;
+        const canLead = child.side === "right" ? g.x1 + out < limit : g.x1 - out > limit;
+        if (out > 0 && canLead) {
+          lead = `M${round2(g.x1)},${round2(g.y1)} `;
+          g.x1 += child.side === "right" ? out : -out;
+        }
+      }
       let straight = "";
       if (child.entry !== void 0 && (child.side === "right" || child.side === "left")) {
         straight = ` L${round2(g.x2)},${round2(g.y2)}`;
@@ -30322,7 +31609,8 @@ var MindMapCanvas = class _MindMapCanvas {
         straight = ` L${round2(g.x2)},${round2(g.y2)}`;
         g.y2 = child.entry;
       }
-      const d = seg ? `M${round2(seg.x1)},${round2(seg.y1)} L${round2(seg.x2)},${round2(seg.y2)}` : edgePath(g, style, this.opts.edge?.sharp ?? theme.sharp ? 0 : 8) + straight + tail;
+      const body = edgePath(g, style, this.opts.edge?.sharp ?? theme.sharp ? 0 : 8);
+      const d = seg ? `M${round2(seg.x1)},${round2(seg.y1)} L${round2(seg.x2)},${round2(seg.y2)}` : (lead ? lead + body.replace(/^M/, "L") : body) + straight + tail;
       if (path.getAttribute("d") !== d) path.setAttribute("d", d);
       const depth = String(Math.min(child.node.depth - base.depth, 3));
       if (path.dataset.depth !== depth) path.dataset.depth = depth;
@@ -30347,20 +31635,27 @@ var MindMapCanvas = class _MindMapCanvas {
         this.edgePaths.push(path);
       }
       edgeIndex += 1;
-      const horiz = end.y1 === end.y2;
-      const a = 5;
-      const dir = horiz && end.x2 < end.x1 ? -1 : 1;
-      const head = horiz ? ` M${round2(end.x2 - dir * a * 1.4)},${round2(end.y2 - a)} L${round2(end.x2)},${round2(end.y2)} L${round2(end.x2 - dir * a * 1.4)},${round2(end.y2 + a)}` : ` M${round2(end.x2 - a)},${round2(end.y2 - a * 1.4)} L${round2(end.x2)},${round2(end.y2)} L${round2(end.x2 + a)},${round2(end.y2 - a * 1.4)}`;
-      const d = `M${round2(end.x1)},${round2(end.y1)} L${round2(end.x2)},${round2(end.y2)}` + head;
-      if (path.getAttribute("d") !== d) path.setAttribute("d", d);
       if (path.dataset.depth !== "1") path.dataset.depth = "1";
       if (path.dataset.child) delete path.dataset.child;
-      this.partOwner.set(path, [...sp.segs.keys()].pop() ?? "");
-      const last = sp.plain ? void 0 : [...sp.segs.keys()].pop();
+      if (path.style.display) path.setCssStyles({ display: "" });
+      const segKeys = [...sp.segs.keys()];
+      const firstId = segKeys[0];
+      const lastId = segKeys[segKeys.length - 1];
+      const endNode = sp.plain ? firstId ? this.layout.placed.get(this.layout.placed.get(firstId)?.node.parent?.id ?? "") : void 0 : lastId ? this.layout.placed.get(lastId) : void 0;
+      const endOut = endNode ? this.nodeOutset(endNode) : 0;
+      const arrowPad = sp.plain && endOut > 0 ? (parseFloat(getComputedStyle(path).strokeWidth) || 0) / 2 : 0;
+      const adjEnd = applySpineEndOutset(end, !!sp.plain, endNode, endOut, arrowPad);
+      const horiz = adjEnd.y1 === adjEnd.y2;
+      const a = 5;
+      const dir = horiz && adjEnd.x2 < adjEnd.x1 ? -1 : 1;
+      const head = horiz ? ` M${round2(adjEnd.x2 - dir * a * 1.4)},${round2(adjEnd.y2 - a)} L${round2(adjEnd.x2)},${round2(adjEnd.y2)} L${round2(adjEnd.x2 - dir * a * 1.4)},${round2(adjEnd.y2 + a)}` : ` M${round2(adjEnd.x2 - a)},${round2(adjEnd.y2 - a * 1.4)} L${round2(adjEnd.x2)},${round2(adjEnd.y2)} L${round2(adjEnd.x2 + a)},${round2(adjEnd.y2 - a * 1.4)}`;
+      const d = `M${round2(adjEnd.x1)},${round2(adjEnd.y1)} L${round2(adjEnd.x2)},${round2(adjEnd.y2)}` + head;
+      if (path.getAttribute("d") !== d) path.setAttribute("d", d);
+      this.partOwner.set(path, lastId ?? "");
+      const last = sp.plain ? void 0 : lastId;
       const branch = last ? this.branchById.get(last) : void 0;
       const stroke = branch !== void 0 ? `var(--mm-branch-${branch})` : "";
       if (path.style.stroke !== stroke) path.style.stroke = stroke;
-      if (path.style.display) path.setCssStyles({ display: "" });
     }
     for (let i = edgeIndex; i < this.edgePaths.length; i++) {
       if (!this.edgePaths[i].style.display) this.edgePaths[i].setCssStyles({ display: "none" });
@@ -30520,7 +31815,7 @@ var MindMapCanvas = class _MindMapCanvas {
       if (!node) continue;
       const tier = Math.min(node.depth - base.depth, 3) + this.tierKind(node);
       if (this.tierMetrics.has(tier)) continue;
-      if (node.textScale || el.matches(".has-width, .has-image, .has-table, .has-num, .has-frame, .has-progress-below") || el.querySelector(".mm-progress, .mm-math, .mm-toggle.is-folded")) continue;
+      if (node.textScale || el.matches(".has-width, .has-image, .has-table, .has-num, .has-frame, .has-progress-below, .has-border, .has-no-border") || el.querySelector(".mm-progress, .mm-math, .mm-toggle.is-folded")) continue;
       const label = el.querySelector(".mm-label");
       if (!label || !label.textContent) continue;
       const cs = getComputedStyle(el);
@@ -31963,7 +33258,7 @@ var MindMapCanvas = class _MindMapCanvas {
   /** 外框 / 概要菜单里的「范围多括一个 / 少括一个」：都从末尾那一端改，拖两端的手柄可以随意改 */
   rangeMenuEntries(start, kind) {
     const [from, to] = groupRange(start, kind);
-    const { hi } = groupLimits(start, kind);
+    const { hi } = groupLimits(start, kind, (a, b) => this.sideGroupOf(a) === this.sideGroupOf(b));
     return [
       { title: t("menu.extendRange"), icon: "unfold-vertical", disabled: to >= hi, why: t(kind === "summary" ? "why.rangeAtEndSummary" : "why.rangeAtEnd"), run: () => this.resizeGroup(start, kind, from, to + 1) },
       { title: t("menu.shrinkRange"), icon: "fold-vertical", disabled: to <= from, why: t("why.rangeOne"), run: () => this.resizeGroup(start, kind, from, to - 1) }
@@ -31971,7 +33266,7 @@ var MindMapCanvas = class _MindMapCanvas {
   }
   resizeGroup(start, kind, from, to) {
     if (!this.opts.editable) return;
-    setGroupRange(start, kind, from, to);
+    setGroupRange(start, kind, from, to, (a, b) => this.sideGroupOf(a) === this.sideGroupOf(b));
     this.render();
     this.notify();
   }
@@ -32130,6 +33425,104 @@ var MindMapCanvas = class _MindMapCanvas {
     for (const rect of this.boxRects) rect.classList.toggle("is-active", !!activeBox && rect.dataset.start === activeBox.id && rect.style.display !== "none");
     this.syncSummaryFrames();
     this.syncRangeZoom();
+    this.applyRangePreview();
+  }
+  clearRangeSnap() {
+    if (this.rangeSnapTimer) {
+      window.clearTimeout(this.rangeSnapTimer);
+      this.rangeSnapTimer = 0;
+    }
+    for (const el of this.summaryFrames) el.classList.remove("is-snapping");
+    for (const el of this.rangeHandles) el.classList.remove("is-snapping");
+  }
+  triggerRangeSnap() {
+    this.clearRangeSnap();
+    for (const el of this.summaryFrames) if (el.style.display !== "none") el.classList.add("is-snapping");
+    for (const el of this.rangeHandles) if (el.classList.contains("is-active") && el.style.display !== "none") el.classList.add("is-snapping");
+    this.rangeSnapTimer = window.setTimeout(() => this.clearRangeSnap(), 160);
+  }
+  /** 将拖动期的实时预览应用到被拖手柄及对应选框/括弧/外框（零闪动覆盖吸附态） */
+  applyRangePreview() {
+    const pv = this.rangePreview;
+    if (!pv) {
+      for (const el of this.rangeHandles) el.classList.remove("is-dragging");
+      for (const el of this.summaryFrames) el.classList.remove("is-dragging");
+      return;
+    }
+    for (const el of this.rangeHandles) {
+      const info = this.rangeHandleInfo.get(el);
+      const hit = !!info && info.kind === pv.kind && info.start === pv.start && info.end === pv.end && el.style.display !== "none";
+      el.classList.toggle("is-dragging", hit);
+      if (hit) el.setCssStyles({ left: `${round2(pv.handlePos.x)}px`, top: `${round2(pv.handlePos.y)}px` });
+    }
+    if (pv.kind === "summary") {
+      if (this.isSummaryFrameMode()) {
+        const segs = this.layout?.summaries.filter((sm) => sm.start === pv.start) ?? [];
+        const frameEl = this.summaryFrames[0];
+        if (segs.length === 1 && frameEl && frameEl.style.display !== "none") {
+          frameEl.classList.add("is-dragging");
+          frameEl.setCssStyles({
+            left: `${round2(pv.rect.x)}px`,
+            top: `${round2(pv.rect.y)}px`,
+            width: `${round2(pv.rect.w)}px`,
+            height: `${round2(pv.rect.h)}px`
+          });
+        }
+      } else if (this.layout) {
+        const hits = this.layout.summaries.filter((sm) => sm.start === pv.start);
+        if (hits.length === 1) {
+          const idx = this.layout.summaries.indexOf(hits[0]);
+          const path = this.summaryPaths[idx];
+          if (path && path.style.display !== "none") {
+            const d = _MindMapCanvas.bracePath({ brace: pv.rect, side: hits[0].side });
+            if (path.getAttribute("d") !== d) path.setAttribute("d", d);
+            const hit = this.summaryHits[idx];
+            if (hit && hit.style.display !== "none" && hit.getAttribute("d") !== d) hit.setAttribute("d", d);
+          }
+        }
+      }
+    } else if (pv.kind === "box" && this.layout) {
+      const hits = this.layout.boxes.filter((bx) => !bx.frame && bx.start === pv.start);
+      if (hits.length === 1) {
+        const idx = this.layout.boxes.indexOf(hits[0]);
+        const rect = this.boxRects[idx];
+        if (rect && rect.style.display !== "none") {
+          rect.setAttribute("x", String(round2(pv.rect.x)));
+          rect.setAttribute("y", String(round2(pv.rect.y)));
+          rect.setAttribute("width", String(round2(pv.rect.w)));
+          rect.setAttribute("height", String(round2(pv.rect.h)));
+        }
+      }
+    }
+  }
+  /** 拖动期轻量重排：仅变更普通范围时跳过全图 rebuild 与全量尺寸测量，大纲刷新推迟到松手 */
+  reflowGroupRange(kind, oldStart, newStart) {
+    if (!this.doc || !this.layout || !this.layoutArgs || this.naturalSizes.size !== this.els.size) {
+      this.render();
+      return;
+    }
+    if (kind === "summary" && newStart.summary?.topic) {
+      const topic = newStart.summary.topic;
+      const sibs = newStart.parent?.children ?? [newStart];
+      const [from, to] = groupRange(newStart, "summary");
+      const last = sibs[to] ?? sibs[from] ?? newStart;
+      if (topic.kind !== last.kind || topic.level !== last.level) {
+        this.render();
+        return;
+      }
+      fixTopics(this.doc.root);
+    }
+    if (kind === "summary" && !newStart.summary?.topic && oldStart !== newStart) {
+      const el = this.summaryLabels.get(oldStart.id);
+      if (el) {
+        this.summaryLabels.delete(oldStart.id);
+        this.summaryLabels.set(newStart.id, el);
+        this.summaryStart.set(el, newStart);
+      }
+    }
+    const base = this.focusRoot ?? this.doc.root;
+    this.layout = layoutMap(base, ...this.layoutArgs);
+    this.drawLayout();
   }
   activateGroup(start, kind = "box") {
     if (start) this.select(null, "replace");
@@ -32159,6 +33552,7 @@ var MindMapCanvas = class _MindMapCanvas {
     el.addEventListener("pointerdown", (ev) => {
       ev.stopPropagation();
       ev.preventDefault();
+      this.el.focus({ preventScroll: true });
       if (ev.button !== 0) return;
       const info = this.rangeHandleInfo.get(el);
       if (info && this.opts.editable) this.dragGroupRange(info, el.dataset.orient === "h");
@@ -32181,35 +33575,40 @@ var MindMapCanvas = class _MindMapCanvas {
    * 拖的时候实时重排，松手才写回；渲染会换掉手柄元素，所以监听挂在 document 上
    */
   dragGroupRange(info, horizontal) {
+    this.clearRangeSnap();
     if (this.editing) this.commitEdit();
+    this.closePopover();
     const kind = info.kind;
     let start = info.start;
     const sibs = start.parent?.children;
     if (!sibs) return;
     const [from0, to0] = groupRange(start, kind);
     const fixed = info.end === "start" ? to0 : from0;
-    const { lo, hi } = groupLimits(start, kind);
+    const { lo, hi } = groupLimits(start, kind, (a, b) => this.sideGroupOf(a) === this.sideGroupOf(b));
     const doc = this.el.ownerDocument;
+    const win = this.el.win;
+    const hostRect = this.el.getBoundingClientRect();
+    const toWorldFast = (cx, cy) => ({
+      x: (cx - hostRect.left - this.tx) / this.k,
+      y: (cy - hostRect.top - this.ty) / this.k
+    });
+    const initHandleEl = this.rangeHandles.find((el) => {
+      const h = this.rangeHandleInfo.get(el);
+      return !!h && h.kind === kind && h.start === start && h.end === info.end && el.style.display !== "none";
+    });
+    const initX = initHandleEl ? parseFloat(initHandleEl.style.left) || 0 : 0;
+    const initY = initHandleEl ? parseFloat(initHandleEl.style.top) || 0 : 0;
+    const anchorCross = horizontal ? initY : initX;
     let changed = false;
+    let moved = false;
+    let currentBest = info.end === "start" ? from0 : to0;
     this.rangeDragging = start;
     this.rangeDraggingKind = kind;
     const dragCls = horizontal ? "is-range-dragging-h" : "is-range-dragging";
     this.el.classList.add(dragCls);
-    const branchBounds = (node) => {
-      let b = null;
-      walkMap(node, (m) => {
-        const q = this.layout?.placed.get(m.id);
-        if (!q) return;
-        const p = outerBox(q);
-        if (!b) b = { x: p.x, y: p.y, w: p.w, h: p.h };
-        else {
-          const x = Math.min(b.x, p.x);
-          const y = Math.min(b.y, p.y);
-          b = { x, y, w: Math.max(b.x + b.w, p.x + p.w) - x, h: Math.max(b.y + b.h, p.y + p.h) - y };
-        }
-      });
-      return b;
-    };
+    const frameMode = this.isSummaryFrameMode();
+    const gapMain = this.layoutGaps?.gapMain ?? DEFAULT_LAYOUT.gapMain;
+    const hysteresis = kind === "box" || !!start.summary?.topic ? 0.25 : 0.18;
     const parent = start.parent;
     const fixedNode = sibs[fixed];
     const orig = kind === "summary" && start.summary && !start.summary.topic && !start.summary.raw ? { ...start.summary } : null;
@@ -32218,23 +33617,48 @@ var MindMapCanvas = class _MindMapCanvas {
     let wentCross = false;
     const order = /* @__PURE__ */ new Map();
     if (orig && this.doc) walkMap(this.doc.root, (n) => order.set(n, order.size));
-    const pickCross = (wx, wy) => {
-      if (!orig) return null;
-      const okNode = (n) => !!n.parent && n !== parent && !isAncestor(parent, n) && !isAncestor(n, parent) && !isSummaryTopic(n) && !this.crossWhy(fixedNode, n);
-      const placed = [...this.layout?.placed.values() ?? []];
-      for (const q of placed) if (wx >= q.x && wx <= q.x + q.w && wy >= q.y && wy <= q.y + q.h) return okNode(q.node) ? q.node : null;
-      let best = null;
-      let bestD = 40 / this.k;
-      for (const q of placed) {
-        if (!okNode(q.node)) continue;
-        const d = Math.hypot(Math.max(q.x - wx, 0, wx - (q.x + q.w)), Math.max(q.y - wy, 0, wy - (q.y + q.h)));
-        if (d < bestD) {
-          bestD = d;
-          best = q.node;
-        }
+    const okNode = (n) => !!n.parent && n !== parent && !isAncestor(parent, n) && !isAncestor(n, parent) && !isSummaryTopic(n) && !this.crossWhy(fixedNode, n);
+    let siblingSlots = [];
+    let siblingUnion = null;
+    let crossCandidates = [];
+    const buildCaches = () => {
+      const layout = this.layout;
+      if (!layout) {
+        siblingSlots = [];
+        siblingUnion = null;
+        crossCandidates = [];
+        return;
       }
-      return best;
+      const extras = /* @__PURE__ */ new Map();
+      const pushExtra = (id, b) => {
+        const arr = extras.get(id);
+        if (arr) arr.push(b);
+        else extras.set(id, [b]);
+      };
+      for (const c of layout.callouts) pushExtra(c.node.id, c);
+      for (const nt of layout.notes) pushExtra(nt.node.id, nt);
+      for (const bx of layout.boxes) if (!bx.frame) pushExtra(bx.start.id, bx);
+      const fullBranchBounds = (node) => {
+        const list = [];
+        walkMap(node, (m) => {
+          const q = layout.placed.get(m.id);
+          if (q) list.push(outerBox(q));
+          const ex = extras.get(m.id);
+          if (ex) list.push(...ex);
+        });
+        return unionBounds(list);
+      };
+      const slots = [];
+      for (let i = lo; i <= hi; i++) {
+        const b = fullBranchBounds(sibs[i]);
+        if (!b) continue;
+        slots.push({ index: i, bounds: b, side: layout.placed.get(sibs[i].id)?.side });
+      }
+      siblingSlots = slots;
+      siblingUnion = unionBounds(slots.map((s) => s.bounds));
+      crossCandidates = orig ? [...layout.placed.values()].map((q) => ({ node: q.node, box: { x: q.x, y: q.y, w: q.w, h: q.h }, ok: okNode(q.node) })) : [];
     };
+    buildCaches();
     const dropCross = () => {
       if (!cross) return;
       if (xOwner) xOwner.xsummary = void 0;
@@ -32253,6 +33677,7 @@ var MindMapCanvas = class _MindMapCanvas {
       cross = n;
       xOwner = a;
       wentCross = true;
+      this.rangePreview = null;
       this.rangeDragging = null;
       this.activeGroup = null;
       window.clearTimeout(this.hoverTimer);
@@ -32261,69 +33686,157 @@ var MindMapCanvas = class _MindMapCanvas {
       this.activeX = a;
       return true;
     };
-    const move = (ev) => {
-      const p = this.toWorld(ev.clientX, ev.clientY);
-      const xn = pickCross(p.x, p.y);
-      if (xn) {
-        if (xn !== cross && toCross(xn)) {
-          changed = true;
-          this.render();
+    const applyMove = (pt) => {
+      const p = toWorldFast(pt.clientX, pt.clientY);
+      if (orig) {
+        const xn = pickCrossTarget(crossCandidates, siblingUnion, p, horizontal, {
+          inCross: !!cross,
+          currentCross: cross,
+          gapMain,
+          zoom: this.k
+        });
+        if (xn) {
+          this.rangePreview = null;
+          if (xn !== cross && toCross(xn)) {
+            changed = true;
+            this.render();
+            buildCaches();
+          }
+          return;
         }
-        return;
       }
+      const best = pickSiblingIndex(siblingSlots, p, horizontal, cross ? void 0 : currentBest, hysteresis);
+      if (best < 0) return;
+      const [a, b] = [Math.min(best, fixed), Math.max(best, fixed)];
       if (cross) {
         dropCross();
         this.xDragging = null;
         this.activeX = null;
-        start = fixedNode;
-        start.summary = { ...orig, span: 1 };
+        start = sibs[a];
+        start.summary = { ...orig, span: b - a + 1 };
         this.rangeDragging = start;
         this.rangeDraggingKind = "summary";
+        currentBest = best;
         changed = true;
         this.render();
-      }
-      let best = -1;
-      let bestD = Infinity;
-      for (let k = lo; k <= hi; k++) {
-        const b2 = branchBounds(sibs[k]);
-        if (!b2) continue;
-        const dx = Math.max(b2.x - p.x, 0, p.x - (b2.x + b2.w));
-        const dy = Math.max(b2.y - p.y, 0, p.y - (b2.y + b2.h));
-        const d = Math.hypot(dx, dy);
-        if (d < bestD) {
-          bestD = d;
-          best = k;
+        buildCaches();
+      } else {
+        const [ca, cb] = groupRange(start, kind);
+        if (a !== ca || b !== cb) {
+          const prevStart = start;
+          start = setGroupRange(start, kind, a, b, (x, y) => this.sideGroupOf(x) === this.sideGroupOf(y));
+          this.rangeDragging = start;
+          currentBest = best;
+          changed = true;
+          this.reflowGroupRange(kind, prevStart, start);
+          buildCaches();
         }
       }
-      if (best < 0) return;
-      const [a, b] = [Math.min(best, fixed), Math.max(best, fixed)];
-      const [ca, cb] = groupRange(start, kind);
-      if (a === ca && b === cb) return;
-      start = setGroupRange(start, kind, a, b);
-      this.rangeDragging = start;
-      changed = true;
-      this.render();
+      const fixedSlot = siblingSlots.find((s) => s.index === fixed);
+      let snappedRect = null;
+      let segSide = horizontal ? "down" : "right";
+      let pad2 = 0;
+      if (kind === "summary") {
+        const segs = this.layout?.summaries.filter((sm) => sm.start === start) ?? [];
+        if (segs.length === 1) {
+          snappedRect = frameMode ? summaryFrameBounds(segs[0].inner) : segs[0].brace;
+          segSide = segs[0].side;
+          pad2 = frameMode ? SUMMARY_FRAME_PAD : 0;
+        }
+      } else {
+        const segs = this.layout?.boxes.filter((bx) => !bx.frame && bx.start === start) ?? [];
+        if (segs.length === 1) {
+          snappedRect = segs[0];
+          segSide = segs[0].side;
+          pad2 = BOX_PAD;
+        }
+      }
+      if (snappedRect && fixedSlot && siblingUnion && this.layout) {
+        const live = liveRangeRect(snappedRect, fixedSlot.bounds, siblingUnion, p, horizontal, pad2);
+        const [curFrom, curTo] = groupRange(start, kind);
+        const ends = resolveRangeEnds(snappedRect, segSide, this.layout.placed.get(sibs[curFrom].id), this.layout.placed.get(sibs[curTo].id));
+        const startIsMin = horizontal ? ends.start.x <= ends.end.x : ends.start.y <= ends.end.y;
+        const activeLogicalEnd = live.activeEdge === "min" ? startIsMin ? "start" : "end" : startIsMin ? "end" : "start";
+        let crossCoord;
+        if (kind === "summary" && !frameMode) {
+          crossCoord = horizontal ? live.rect.y + live.rect.h / 2 : live.rect.x + live.rect.w / 2;
+        } else {
+          const crossMin = horizontal ? live.rect.y : live.rect.x;
+          const crossMax = horizontal ? live.rect.y + live.rect.h : live.rect.x + live.rect.w;
+          crossCoord = crossMax - crossMin >= 12 ? Math.max(crossMin + 6, Math.min(crossMax - 6, anchorCross)) : (crossMin + crossMax) / 2;
+        }
+        const handlePos = horizontal ? { x: live.handleCoord, y: crossCoord } : { x: crossCoord, y: live.handleCoord };
+        this.rangePreview = { kind, start, rect: live.rect, handlePos, end: activeLogicalEnd, horizontal };
+        this.applyRangePreview();
+      } else {
+        this.rangePreview = null;
+      }
     };
-    const up = () => {
+    let rafId = null;
+    let pendingPt = null;
+    const move = (ev) => {
+      if (ev.pointerType === "mouse" && ev.buttons === 0) {
+        up(ev);
+        return;
+      }
+      moved = true;
+      pendingPt = { clientX: ev.clientX, clientY: ev.clientY };
+      if (rafId === null) {
+        rafId = win.requestAnimationFrame(() => {
+          rafId = null;
+          const pt = pendingPt;
+          pendingPt = null;
+          if (pt) applyMove(pt);
+        });
+      }
+    };
+    const up = (ev) => {
       doc.removeEventListener("pointermove", move);
       doc.removeEventListener("pointerup", up);
       doc.removeEventListener("pointercancel", up);
+      if (rafId !== null) {
+        win.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (ev.type === "pointerup" && moved) {
+        const finalPt = pendingPt ?? { clientX: ev.clientX, clientY: ev.clientY };
+        pendingPt = null;
+        applyMove(finalPt);
+      } else {
+        pendingPt = null;
+      }
+      const hadPreview = !!this.rangePreview;
+      this.rangePreview = null;
       this.rangeDragging = null;
       this.el.classList.remove(dragCls);
+      if (hadPreview && this.layout) {
+        if (kind === "summary" && !frameMode) this.drawSummaries();
+        else if (kind === "box") this.drawBoxes();
+        this.triggerRangeSnap();
+      }
       if (cross) this.xDragging = null;
       else if (kind === "summary" && start.summary?.topic) {
+        window.clearTimeout(this.hoverTimer);
+        this.hoverGroup = null;
         this.activeGroup = null;
         if (this.selected.size !== 1 || !this.selected.has(start.summary.topic)) this.select(start.summary.topic);
       } else {
-        this.activeGroup = start;
-        this.activeKind = kind;
+        window.clearTimeout(this.hoverTimer);
+        this.hoverGroup = null;
+        this.activateGroup(start, kind);
       }
       if (wentCross) {
         this.pruneRels();
         this.render();
+      } else {
+        this.drawRangeHandles();
       }
-      this.syncRangeHandles();
-      if (changed) this.notify();
+      if (changed) {
+        this.scheduleMinimap();
+        this.positionNodebar();
+        this.opts.onRender?.();
+        this.notify();
+      }
     };
     doc.addEventListener("pointermove", move);
     doc.addEventListener("pointerup", up);
@@ -32336,6 +33849,10 @@ var MindMapCanvas = class _MindMapCanvas {
    */
   addBoxToSelected() {
     if (!this.opts.editable) return;
+    if (this.selectionSpansSideGroups(this.selected)) {
+      this.opts.host?.notice?.(t("why.boxMixedSide"));
+      return;
+    }
     const byParent = /* @__PURE__ */ new Map();
     const ancestorSelected = (n) => {
       for (let p = n.parent; p; p = p.parent) if (this.selected.has(p) && p.parent && !isSummaryTopic(p)) return true;
@@ -32605,6 +34122,43 @@ var MindMapCanvas = class _MindMapCanvas {
     this.nodesEl.append(el);
     return el;
   }
+  createCrossHit() {
+    const hit = createSvg("path");
+    hit.setAttribute("class", "mm-summary-hit is-cross");
+    hit.addEventListener("pointerenter", () => {
+      const start = this.xsumHitInfo.get(hit);
+      if (start) this.setHoverX(start);
+    });
+    hit.addEventListener("pointerleave", () => this.setHoverX(null));
+    hit.addEventListener("pointerdown", (ev) => {
+      if (!this.opts.editable || ev.button !== 0 && ev.button !== 2) return;
+      ev.stopPropagation();
+      if (this.editing) this.commitEdit();
+      this.closePopover();
+      this.el.focus({ preventScroll: true });
+    });
+    hit.addEventListener("click", (ev) => {
+      const start = this.xsumHitInfo.get(hit);
+      if (!start || !this.opts.editable || this.editingX === start) return;
+      ev.stopPropagation();
+      this.activateCross(start);
+    });
+    hit.addEventListener("dblclick", (ev) => {
+      const start = this.xsumHitInfo.get(hit);
+      if (!start || !this.opts.editable) return;
+      ev.stopPropagation();
+      this.editSummary(start, false, true);
+    });
+    hit.addEventListener("contextmenu", (ev) => {
+      const start = this.xsumHitInfo.get(hit);
+      if (!start || !this.opts.editable || this.editingX === start) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      this.showContextMenu(this.crossMenuEntries(start), ev);
+    });
+    this.summaryLayer.append(hit);
+    return hit;
+  }
   drawCrosses() {
     const list = this.layout.crosses ?? [];
     const shown = /* @__PURE__ */ new Set();
@@ -32621,6 +34175,15 @@ var MindMapCanvas = class _MindMapCanvas {
       if (path.getAttribute("d") !== d) path.setAttribute("d", d);
       if (path.style.display) path.setCssStyles({ display: "" });
       path.dataset.start = c.start.id;
+      let hit = this.xsumHits[i];
+      if (!hit) {
+        hit = this.createCrossHit();
+        this.xsumHits.push(hit);
+      }
+      this.xsumHitInfo.set(hit, c.start);
+      hit.dataset.start = c.start.id;
+      if (hit.getAttribute("d") !== d) hit.setAttribute("d", d);
+      if (hit.style.display) hit.setCssStyles({ display: "" });
       let guide = this.xsumGuides[i];
       if (!guide) {
         guide = createSvg("path");
@@ -32663,6 +34226,9 @@ var MindMapCanvas = class _MindMapCanvas {
     });
     for (let i = list.length; i < this.xsumPaths.length; i++) {
       if (!this.xsumPaths[i].style.display) this.xsumPaths[i].setCssStyles({ display: "none" });
+    }
+    for (let i = list.length; i < this.xsumHits.length; i++) {
+      if (!this.xsumHits[i].style.display) this.xsumHits[i].setCssStyles({ display: "none" });
     }
     for (let i = list.length; i < this.xsumGuides.length; i++) {
       if (!this.xsumGuides[i].style.display) this.xsumGuides[i].setCssStyles({ display: "none" });
@@ -33440,6 +35006,45 @@ var MindMapCanvas = class _MindMapCanvas {
     const tip = s.side === "left" ? x : x + w;
     return `M${r3(open)},${r3(y)} Q${r3(xm)},${r3(y)} ${r3(xm)},${r3(y + q)} L${r3(xm)},${r3(mid - q)} Q${r3(xm)},${r3(mid)} ${r3(tip)},${r3(mid)} Q${r3(xm)},${r3(mid)} ${r3(xm)},${r3(mid + q)} L${r3(xm)},${r3(y + h - q)} Q${r3(xm)},${r3(y + h)} ${r3(open)},${r3(y + h)}`;
   }
+  createSummaryHit() {
+    const hit = createSvg("path");
+    hit.setAttribute("class", "mm-summary-hit");
+    hit.addEventListener("pointerenter", () => {
+      const start = this.summaryHitInfo.get(hit);
+      if (start) this.setHoverGroup(start, "summary");
+    });
+    hit.addEventListener("pointerleave", () => this.setHoverGroup(null));
+    hit.addEventListener("pointerdown", (ev) => {
+      if (!this.opts.editable || ev.button !== 0 && ev.button !== 2) return;
+      ev.stopPropagation();
+      if (this.editing) this.commitEdit();
+      this.closePopover();
+      this.el.focus({ preventScroll: true });
+    });
+    hit.addEventListener("click", (ev) => {
+      const start = this.summaryHitInfo.get(hit);
+      if (!start || !this.opts.editable) return;
+      ev.stopPropagation();
+      if (start.summary?.topic) this.select(start.summary.topic, "replace");
+      else if (this.editingSummary !== start) this.activateGroup(start, "summary");
+    });
+    hit.addEventListener("dblclick", (ev) => {
+      const start = this.summaryHitInfo.get(hit);
+      if (!start || !this.opts.editable) return;
+      ev.stopPropagation();
+      if (start.summary?.topic) this.editTopic(start.summary.topic);
+      else this.editSummary(start);
+    });
+    hit.addEventListener("contextmenu", (ev) => {
+      const start = this.summaryHitInfo.get(hit);
+      if (!start || !this.opts.editable || this.editingSummary === start) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      this.showContextMenu(this.summaryMenuEntries(start), ev);
+    });
+    this.summaryLayer.append(hit);
+    return hit;
+  }
   drawSummaries() {
     const list = this.layout.summaries;
     const shown = new Set(list.map((s) => s.start.id));
@@ -33459,6 +35064,16 @@ var MindMapCanvas = class _MindMapCanvas {
       const d = _MindMapCanvas.bracePath(s);
       if (path.getAttribute("d") !== d) path.setAttribute("d", d);
       if (path.style.display) path.setCssStyles({ display: "" });
+      let hit = this.summaryHits[i];
+      if (!hit) {
+        hit = this.createSummaryHit();
+        this.summaryHits.push(hit);
+      }
+      this.summaryHitInfo.set(hit, s.start);
+      this.partOwner.set(hit, s.start.id);
+      hit.dataset.start = s.start.id;
+      if (hit.getAttribute("d") !== d) hit.setAttribute("d", d);
+      if (hit.style.display) hit.setCssStyles({ display: "" });
       if (!s.label) return;
       const el = this.summaryLabels.get(s.start.id);
       if (!el) return;
@@ -33467,6 +35082,9 @@ var MindMapCanvas = class _MindMapCanvas {
     });
     for (let i = list.length; i < this.summaryPaths.length; i++) {
       if (!this.summaryPaths[i].style.display) this.summaryPaths[i].setCssStyles({ display: "none" });
+    }
+    for (let i = list.length; i < this.summaryHits.length; i++) {
+      if (!this.summaryHits[i].style.display) this.summaryHits[i].setCssStyles({ display: "none" });
     }
   }
   /** node 所在概要的起始节点 */
@@ -33569,6 +35187,10 @@ var MindMapCanvas = class _MindMapCanvas {
       this.addCrossToSelected();
       return;
     }
+    if (this.selectionSpansSideGroups(this.selected)) {
+      this.opts.host?.notice?.(t("why.summaryMixedSide"));
+      return;
+    }
     const byParent = /* @__PURE__ */ new Map();
     for (const n of this.selected) {
       if (!n.parent || this.summaryOf(n) || this.isFloating(n) || isSummaryTopic(n)) continue;
@@ -33583,7 +35205,8 @@ var MindMapCanvas = class _MindMapCanvas {
       const lo = idx[0];
       const hi = idx[idx.length - 1];
       const span = parent.children.slice(lo, hi + 1);
-      if (span.every((c) => !this.summaryOf(c) && !this.isFloating(c) && !isSummaryTopic(c))) {
+      const group0 = this.sideGroupOf(parent.children[lo]);
+      if (span.every((c) => !this.summaryOf(c) && !this.isFloating(c) && !isSummaryTopic(c) && this.sideGroupOf(c) === group0)) {
         const start = parent.children[lo];
         start.summary = { span: hi - lo + 1, text: "" };
         first ?? (first = start);
@@ -33981,6 +35604,7 @@ var MindMapCanvas = class _MindMapCanvas {
   liftPopover() {
     const pop = this.popover;
     if (!pop?.isConnected) return;
+    if (pop.classList.contains("is-resizing")) return;
     const view = this.el.getBoundingClientRect();
     if (!view.height) return;
     const box = pop.getBoundingClientRect();
@@ -34048,6 +35672,40 @@ var MindMapCanvas = class _MindMapCanvas {
       this.opts.host.setTooltip(el, t3.text, placement, t3.delay);
     } else {
       el.title = t3.text;
+    }
+  }
+  clearTip(el) {
+    this.tips.delete(el);
+    el.removeAttribute("title");
+    if (this.opts.host?.setTooltip) {
+      this.opts.host.setTooltip(el, "", "top");
+    }
+    el.removeAttribute("aria-label");
+    el.removeAttribute("data-tooltip-position");
+    el.removeAttribute("data-tooltip-delay");
+  }
+  updateNoteIconTip(iconEl, state) {
+    if (state === "open") {
+      this.tip(iconEl, t("canvas.collapseNote"));
+      return;
+    }
+    if (this.opts.noteHoverPreview?.()) {
+      this.clearTip(iconEl);
+      return;
+    }
+    this.tip(iconEl, state === "popover" ? t("canvas.viewNote") : t("canvas.expandNote"));
+  }
+  syncNoteHoverPreview() {
+    if (!this.opts.noteHoverPreview?.()) {
+      this.noteHover.reset();
+      if (this.popoverMode === "hover") this.closePopover();
+    }
+    for (const nodeEl of this.els.values()) {
+      const iconEl = nodeEl.querySelector(".mm-note-icon");
+      if (!iconEl) continue;
+      const raw = iconEl.dataset.state;
+      const state = raw === "open" || raw === "closed" ? raw : "popover";
+      this.updateNoteIconTip(iconEl, state);
     }
   }
   /** 工具栏贴着哪条边，提示就往画布里侧弹 */
@@ -34724,7 +36382,7 @@ var MindMapCanvas = class _MindMapCanvas {
   }
   /** 把 node（已经或马上要挂到 parent 下）放到这一边。时间轴（左右两侧）交给 keepSides 按需要标，其余直接标在节点上 */
   putOnSide(node, parent, side) {
-    if (!this.isBothMain(parent)) {
+    if (side === "up" || side === "down" || !this.isBothMain(parent)) {
       node.side = side;
       return;
     }
@@ -34733,10 +36391,89 @@ var MindMapCanvas = class _MindMapCanvas {
     was.set(node, side);
     this.sidesWere.set(parent, was);
   }
+  /** 这个父节点是否允许挂上下分支（up / down）：与 layout.ts 的 sideBranchesOn 一致 */
+  supportsSideBranches(parent, ignoreSelfOwn = false) {
+    const base = this.focusRoot ?? this.doc?.root;
+    if (!base) return false;
+    const chain = [];
+    let root = null;
+    let struct = this.opts.structure;
+    for (let a = parent; a; a = a.parent) {
+      if (this.isStructureRoot(a) && !(ignoreSelfOwn && a === parent && a !== base)) {
+        root = a;
+        const float = this.isFloating(a);
+        const left = float ? this.baseStructure() === "mindmap" && (a.float?.x ?? 0) < 0 : this.layout?.placed.get(a.id)?.side === "left";
+        struct = a === base ? this.baseStructure() : branchStructure(ownLayout(a), left, float).structure;
+        break;
+      }
+      if (this.isFloating(a)) {
+        root = a;
+        const baseStruct = this.baseStructure();
+        if (isTimeline(baseStruct) || isFishbone(baseStruct)) return false;
+        struct = floatDefault(baseStruct);
+        break;
+      }
+      chain.push(a);
+    }
+    if (!root) return false;
+    if (struct !== "logic-right" && struct !== "logic-left" && !(struct === "mindmap" && parent !== root)) return false;
+    for (const cur of chain) {
+      if (isSummaryTopic(cur)) return false;
+      if (cur.parent === root && struct === "mindmap") continue;
+      if (cur.parent === root && (cur.side === "up" || cur.side === "down") && this.forbiddenSideBranch(root) === cur.side) continue;
+      if (cur.side === "up" || cur.side === "down") return false;
+    }
+    return true;
+  }
+  /** 带水平自有结构的上下/垂直分支根节点禁止再挂朝向父节点的反向分支，以免连线穿透子节点 */
+  forbiddenSideBranch(parent) {
+    const base = this.focusRoot ?? this.doc?.root;
+    if (!base || parent === base || !parent.parent || this.isFloating(parent) || isSummaryTopic(parent)) return null;
+    if (!this.isStructureRoot(parent) || !this.supportsSideBranches(parent)) return null;
+    const pStruct = this.kidsStructure(parent.parent);
+    if (pStruct === "org-up") return "down";
+    if (pStruct === "org-down") return "up";
+    if ((parent.side === "up" || parent.side === "down") && this.supportsSideBranches(parent.parent) && this.forbiddenSideBranch(parent.parent) !== parent.side) {
+      return parent.side === "up" ? "down" : "up";
+    }
+    return null;
+  }
+  acceptsBranchSide(parent, side) {
+    if (side !== "up" && side !== "down") return true;
+    return this.supportsSideBranches(parent) && this.forbiddenSideBranch(parent) !== side;
+  }
+  /** 父节点本身设了非水平自有结构导致不能挂上下分支（改回「跟随上级」即可恢复） */
+  parentOwnLayoutBlocksSide(parent) {
+    const base = this.focusRoot ?? this.doc?.root;
+    if (!base || parent === base || this.isFloating(parent) || isSummaryTopic(parent)) return false;
+    if (!ownLayout(parent) || this.branchLayoutBlocked(parent)) return false;
+    return this.supportsSideBranches(parent, true);
+  }
+  branchSideParentBlocked(parent) {
+    return this.parentOwnLayoutBlocksSide(parent) ? t("why.branchSideParentLayout") : t("why.branchSideStructure");
+  }
+  sideGroupOf(n) {
+    if (!n.parent || this.isFloating(n) || isSummaryTopic(n) || !this.supportsSideBranches(n.parent)) return "main";
+    if (n.side !== "up" && n.side !== "down") return "main";
+    return this.forbiddenSideBranch(n.parent) === n.side ? "main" : n.side;
+  }
+  selectionSpansSideGroups(nodes) {
+    const byParent = /* @__PURE__ */ new Map();
+    for (const n of nodes) {
+      if (!n.parent || this.isFloating(n) || isSummaryTopic(n)) continue;
+      let set = byParent.get(n.parent);
+      if (!set) byParent.set(n.parent, set = /* @__PURE__ */ new Set());
+      set.add(this.sideGroupOf(n));
+      if (set.size > 1) return true;
+    }
+    return false;
+  }
   /** 紧挨着 sel 新加的兄弟 made：和 sel 在同一边 */
   followSide(made, sel) {
     const side = sel.parent && this.isBothMain(sel.parent) ? this.sideOfKid(sel) : sel.side;
-    if (side && made.parent) this.putOnSide(made, made.parent, side);
+    if (!side || !made.parent) return;
+    if ((side === "up" || side === "down") && !this.acceptsBranchSide(made.parent, side)) return;
+    this.putOnSide(made, made.parent, side);
   }
   /** 子节点分左右两列的根：左右分布的图的根，设成左右分布的自由主题，或者纵向时间轴（左右两侧）的主主题 */
   isMapRoot(n) {
@@ -34754,8 +36491,15 @@ var MindMapCanvas = class _MindMapCanvas {
    */
   kidsStructure(node) {
     const base = this.focusRoot ?? this.doc?.root;
+    let sideDir = null;
     for (let a = node; a; a = a.parent) {
-      if (!this.isStructureRoot(a)) continue;
+      if (!this.isStructureRoot(a)) {
+        if (!sideDir && a.parent && !this.isFloating(a) && !isSummaryTopic(a) && (a.side === "up" || a.side === "down") && this.supportsSideBranches(a.parent) && this.forbiddenSideBranch(a.parent) !== a.side) {
+          sideDir = a.side === "up" ? "org-up" : "org-down";
+        }
+        continue;
+      }
+      if (sideDir) return sideDir;
       const float = this.isFloating(a);
       const left = float ? this.baseStructure() === "mindmap" && (a.float?.x ?? 0) < 0 : this.layout?.placed.get(a.id)?.side === "left";
       const s = a === base ? this.baseStructure() : branchStructure(ownLayout(a), left, float).structure;
@@ -34764,7 +36508,7 @@ var MindMapCanvas = class _MindMapCanvas {
       if (isTimeline(s)) return "logic-right";
       return s;
     }
-    return this.opts.structure;
+    return sideDir ?? this.opts.structure;
   }
   /** node 在表格里（表格的根格子也算）：子节点按表格排，格子里不画展开的备注、标注 */
   inTable(node) {
@@ -34836,6 +36580,81 @@ var MindMapCanvas = class _MindMapCanvas {
     const targets = [...this.selected].filter((n) => !this.branchLayoutBlocked(n) && n.layout !== layout && (layout !== "mindmap" || this.isFloating(n)) && !(layout && this.growsAgainstParent(n, layout)));
     if (!targets.length) return;
     for (const n of targets) n.layout = layout;
+    this.render();
+    this.notify();
+  }
+  branchSideBlocked(node) {
+    const base = this.focusRoot ?? this.doc?.root;
+    if (!node.parent || node === base) return t("why.branchSideRoot");
+    if (this.isFloating(node)) return t("why.branchSideFloat");
+    if (isSummaryTopic(node)) return t("why.branchSideTopic");
+    if (!this.supportsSideBranches(node.parent)) return this.branchSideParentBlocked(node.parent);
+    return null;
+  }
+  branchSideTargetsBlocked(targets, side) {
+    if (!targets.length) return null;
+    if (targets.length === 1) {
+      const w = this.branchSideBlocked(targets[0]);
+      if (w) return w;
+    } else {
+      const parents = new Set(targets.map((n) => n.parent));
+      if (parents.size > 1) return t("why.branchSideMixed");
+      const blocked = targets.map((n) => this.branchSideBlocked(n)).find((w) => !!w);
+      if (blocked) return blocked;
+    }
+    if ((side === "up" || side === "down") && this.forbiddenSideBranch(targets[0].parent) === side) {
+      return t("why.branchSideAgainstParent");
+    }
+    return null;
+  }
+  branchSideEntry(node) {
+    const group2 = this.selected.size > 1 && this.selected.has(node) ? [...this.selected] : [node];
+    let why = null;
+    if (group2.length === 1) {
+      why = this.branchSideBlocked(group2[0]);
+    } else {
+      const parents = new Set(group2.map((n) => n.parent));
+      const blocked = group2.map((n) => this.branchSideBlocked(n)).filter((w) => !!w);
+      if (parents.size > 1) why = t("why.branchSideMixed");
+      else if (blocked.length) why = blocked[0];
+    }
+    if (why) return { id: "branchSide", title: t("menu.branchSide"), icon: "arrow-up-down", disabled: true, why, run: () => {
+    } };
+    const forbid = this.forbiddenSideBranch(group2[0].parent);
+    const sides = new Set(group2.map((n) => n.side === "up" || n.side === "down" ? n.side : ""));
+    const cur = sides.size === 1 ? [...sides][0] : null;
+    return {
+      id: "branchSide",
+      title: t("menu.branchSide"),
+      icon: "arrow-up-down",
+      submenu: [
+        { title: t("menu.branchSideMain"), checked: cur === "", run: () => this.setBranchSide(void 0, group2) },
+        {
+          title: t("menu.branchSideUp"),
+          checked: cur === "up",
+          ...forbid === "up" ? { disabled: true, why: t("why.branchSideAgainstParent") } : {},
+          run: () => this.setBranchSide("up", group2, true)
+        },
+        {
+          title: t("menu.branchSideDown"),
+          checked: cur === "down",
+          ...forbid === "down" ? { disabled: true, why: t("why.branchSideAgainstParent") } : {},
+          run: () => this.setBranchSide("down", group2, true)
+        }
+      ]
+    };
+  }
+  setBranchSide(side, targets = [...this.selected], notifyBlocked = false) {
+    if (!this.opts.editable || !this.doc || !targets.length) return;
+    if (this.editing) this.commitEdit();
+    const why = this.branchSideTargetsBlocked(targets, side);
+    if (why) {
+      if (notifyBlocked) this.opts.host?.notice?.(why);
+      return;
+    }
+    const parent = targets[0].parent;
+    if (!applyBranchSide(parent, targets, side, this.forbiddenSideBranch(parent))) return;
+    fixTopics(this.doc.root);
     this.render();
     this.notify();
   }
@@ -34984,6 +36803,7 @@ var MindMapCanvas = class _MindMapCanvas {
     split("textColor", "text");
     split("highlight", "bg");
     tool("fontSize", "fontSize", t("bar.fontSize"), () => this.toggleSizeMenu(tools.get("fontSize")));
+    tool("nodeBorder", "nodeBorder", t("bar.nodeBorder"), () => this.toggleBorderMenu(tools.get("nodeBorder")));
     tool("child", "child", t("canvas.addChildTip", { key: "Tab" }), () => this.addChildToSelected());
     tool("sibling", "sibling", t("canvas.addSiblingTip", { key: sc("Enter") }), () => this.addSiblingToSelected(false));
     tool("marker", "marker", t("canvas.markersTip"), () => this.toggleMarkerPicker());
@@ -35291,7 +37111,7 @@ var MindMapCanvas = class _MindMapCanvas {
     bar.addEventListener("mousedown", (ev) => ev.preventDefault());
     bar.addEventListener("dblclick", (ev) => ev.stopPropagation());
     bar.addEventListener("wheel", (ev) => ev.stopPropagation(), { passive: true });
-    const inBar = (ev) => !!ev.target.closest?.(".mm-present-bar, .mm-zen-exit");
+    const inBar = (ev) => !!ev.target.closest?.(".mm-present-bar, .mm-zen-exit, .mm-popover");
     const onDown = (ev) => {
       const p = this.present;
       if (!p || inBar(ev) || ev.button > 0) return;
@@ -35912,6 +37732,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       this.el.append(this.nodebar);
     }
     this.paintThemeSwatch();
+    this.paintBorderTool();
     if (this.nodebarDragging) return;
     const r3 = this.screenRectOf(this.primary);
     if (!r3) return;
@@ -35932,6 +37753,21 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     }
     const toggle = this.layout?.placed.get(this.primary.id)?.side === "up" ? this.els.get(this.primary.id)?.querySelector(".mm-toggle") : null;
     if (toggle) above = Math.min(above, toggle.getBoundingClientRect().top - this.el.getBoundingClientRect().top);
+    const topicStart = this.selectedSummaryTopicStart();
+    const topicHandles = topicStart && this.layout ? this.rangeHandles.filter((el) => {
+      const info = this.rangeHandleInfo.get(el);
+      return !!info && info.kind === "summary" && info.start === topicStart && el.style.display !== "none";
+    }).map((el) => ({
+      sx: this.tx + (parseFloat(el.style.left) || 0) * this.k,
+      sy: this.ty + (parseFloat(el.style.top) || 0) * this.k
+    })) : [];
+    const hw = 16;
+    const hh = 12;
+    for (const h of topicHandles) {
+      if (h.sx + hw > left - 4 && h.sx - hw < left + bw + 4 && h.sy - hh <= above + 4) {
+        above = Math.min(above, h.sy - hh);
+      }
+    }
     const belowTop = () => {
       let below = r3.y + r3.height;
       const card = this.noteEls.get(this.primary.id);
@@ -35939,6 +37775,11 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
         const c = card.getBoundingClientRect();
         const host = this.el.getBoundingClientRect();
         if (c.top - host.top >= below - 1) below = Math.max(below, c.bottom - host.top);
+      }
+      for (const h of topicHandles) {
+        if (h.sx + hw > left - 4 && h.sx - hw < left + bw + 4 && h.sy + hh >= below - 4) {
+          below = Math.max(below, h.sy + hh);
+        }
       }
       return below + 10;
     };
@@ -36119,7 +37960,10 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     this.on(el, "pointerdown", (ev) => {
       if (this.opts.embedded) ev.stopPropagation();
       const target = ev.target;
-      if (target.closest(".gg-mm-toolbar, .mm-popover, .mm-nodebar")) return;
+      if (target.closest(".gg-mm-toolbar, .mm-popover, .mm-nodebar")) {
+        if (!target.closest(".mm-popover")) this.noteHover.cancelOpen();
+        return;
+      }
       this.downOnShield = !!target.closest(".mm-frame-shield");
       this.downOnPreview = target.closest(".mm-map-preview")?.dataset.key ?? null;
       this.downOnImage = this.imageAt(target, ev.clientX, ev.clientY);
@@ -36133,7 +37977,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       if (this.pointers.size === 2) {
         const [a, b] = [...this.pointers.values()];
         this.pinch = { dist: Math.hypot(a.x - b.x, a.y - b.y), k: this.k };
-        this.pan = null;
+        this.clearPan();
         this.pendingDrag = null;
         this.cancelTouchPress();
         return;
@@ -36252,6 +38096,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
         scroll.el.scrollLeft = scroll.left - dx;
         return;
       }
+      this.el.classList.add("is-panning");
       this.panTo(this.pan.tx + dx, this.pan.ty + dy);
     });
     const endPointer = (ev) => {
@@ -36273,7 +38118,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       if (touchMenu && this.drag && ev.type === "pointerup") {
         this.endDrag(false);
         this.cancelTouchPress();
-        this.pan = null;
+        this.clearPan();
         if (el.hasPointerCapture(ev.pointerId)) el.releasePointerCapture(ev.pointerId);
         this.contextMenuAt(touchMenu.ev, touchMenu.node ?? void 0);
         return;
@@ -36322,7 +38167,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       }
       if (this.pan) {
         const { moved, onNode, button, menuNode } = this.pan;
-        this.pan = null;
+        this.clearPan();
         if (button === 2) {
           const menu = this.pendingMenu;
           this.pendingMenu = null;
@@ -36347,7 +38192,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
         const at = ev.target instanceof Element ? ev.target : ev.target.parentElement;
         if (!at?.closest(".mm-note-card")) return;
         this.noteSelectAt = performance.now();
-        if (this.pan?.card) this.pan = null;
+        if (this.pan?.card) this.clearPan();
       },
       { capture: true }
     );
@@ -36470,10 +38315,30 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     });
     this.on(el, "pointerover", (ev) => {
       if (ev.pointerType === "touch") return;
-      const nodeEl = ev.buttons ? null : ev.target.closest(".gg-mm-node");
+      const target = ev.target;
+      if (ev.pointerType === "mouse" && this.popoverMode === "hover" && this.popover) {
+        const popId = this.popover.dataset.id;
+        const ownNodeEl = popId ? this.els.get(popId) : void 0;
+        const ownIcon = ownNodeEl?.querySelector(".mm-note-icon");
+        const inside2 = this.popover.contains(target) || !!ownIcon?.contains(target);
+        this.noteHover.onCanvasPointerActivity(inside2, ev.pointerType);
+      }
+      const nodeEl = ev.buttons ? null : target.closest(".gg-mm-node");
       this.setHoverNode(nodeEl ? this.nodeFromEl(nodeEl) : null);
     });
-    this.on(el, "pointerleave", () => this.setHoverNode(null));
+    this.on(el, "pointerleave", (ev) => {
+      this.setHoverNode(null);
+      this.noteHover.onCanvasLeave(ev.pointerType);
+    });
+    this.onDoc("keydown", (ev) => {
+      if (ev.key !== "Escape" || ev.isComposing || this.lightbox || this.hasBlockingOverlay()) return;
+      if (this.popoverMode === "hover" && this.popover) {
+        this.noteHover.dismiss();
+        this.closePopover();
+      } else if (this.noteHover.hasPendingOpen()) {
+        this.noteHover.dismiss();
+      }
+    });
     this.on(el, "mouseover", (ev) => {
       const target = ev.target;
       if (target.closest(".mm-node-table")) return;
@@ -36965,6 +38830,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       return;
     }
     if (ev.key === "Escape") {
+      this.noteHover.dismiss();
       this.closePopover();
       this.closeMarkerPicker();
       if (!this.selected.size && this.focusRoot) {
@@ -37194,6 +39060,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     const kidsOf = (n) => leaving && n === node ? [] : visibleChildren(n);
     const own = this.kidsStructure(node);
     const structure = node.parent && node !== (this.focusRoot ?? this.doc?.root) ? this.kidsStructure(node.parent) : own;
+    const isSideRoot = !!node.parent && !this.isFloating(node) && !isSummaryTopic(node) && this.supportsSideBranches(node.parent) && (p.side === "up" || p.side === "down");
     const back = (n) => {
       if (isSummaryTopic(n)) this.select(n.topicOf);
       else if (n.parent && !this.isFloating(n)) this.select(n.parent);
@@ -37213,12 +39080,51 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       if (isTimeline(structure) && this.navigateTimeline(node, p, key, forward, parent, structure)) return;
       if (isFishbone(structure) && this.navigateFishbone(node, p, key, forward, parent, structure)) return;
     }
-    if (root && own !== structure && own !== "mindmap" && own !== "panels" && !isTimeline(own) && !isFishbone(own)) {
-      const into = own === "org-down" ? "ArrowDown" : own === "org-up" ? "ArrowUp" : (own === "logic-right" || own === "table") && this.layout.placed.get(kidsOf(node)[0]?.id ?? "")?.side === "left" ? "ArrowLeft" : "ArrowRight";
+    if (isSideRoot && root && own === "logic-right") {
+      const backKey = p.side === "up" ? "ArrowDown" : "ArrowUp";
+      const sideKey = p.side === "up" ? "ArrowUp" : "ArrowDown";
+      const horizLeft = p.toggle === "left" || ownLayout(node) === "logic-left";
+      const horizInto = horizLeft ? "ArrowLeft" : "ArrowRight";
+      if (key === backKey) {
+        back(node);
+        return;
+      }
+      const placedKids = kidsOf(node).filter((c) => !this.isFloating(c) && this.layout.placed.has(c.id));
+      if (key === sideKey) {
+        const sameSideKids = placedKids.filter((c) => this.layout.placed.get(c.id)?.side === p.side);
+        forward(sameSideKids);
+        return;
+      }
+      if (key === horizInto) {
+        const mainKids = placedKids.filter((c) => {
+          const s = this.layout.placed.get(c.id)?.side;
+          return s === "left" || s === "right";
+        });
+        if (mainKids.length) {
+          forward(mainKids);
+          return;
+        }
+      }
+      const sibs = visibleChildren(node.parent).map((c) => this.layout.placed.get(c.id)).filter((q) => !!q && q.side === p.side && !this.isFloating(q.node)).sort((a, b) => a.x - b.x);
+      const idx = sibs.indexOf(p);
+      const next = sibs[idx + (key === "ArrowLeft" ? -1 : 1)];
+      if (next) this.select(next.node);
+      else this.selectNearest(p, key === "ArrowLeft" ? "left" : "right", leaving);
+      return;
+    }
+    const layerStructure = isSideRoot ? p.side === "up" ? "org-up" : "org-down" : structure;
+    if (root && own !== layerStructure && own !== "mindmap" && own !== "panels" && !isTimeline(own) && !isFishbone(own)) {
+      const into = own === "org-down" ? "ArrowDown" : own === "org-up" ? "ArrowUp" : (own === "logic-right" || own === "table") && (p.toggle === "left" || this.layout.placed.get(kidsOf(node)[0]?.id ?? "")?.side === "left") ? "ArrowLeft" : "ArrowRight";
       if (key === into) {
         const kids = kidsOf(node);
         if (kids.length && (own === "tree-right" || own === "table")) this.select(kids[0]);
-        else forward(kids);
+        else if (own === "logic-right" && this.supportsSideBranches(node)) {
+          const mainKids = kids.filter((c) => {
+            const s = this.layout.placed.get(c.id)?.side;
+            return s === "left" || s === "right";
+          });
+          forward(mainKids.length ? mainKids : kids);
+        } else forward(kids);
         return;
       }
     }
@@ -37239,6 +39145,35 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
         }
       }
       return;
+    }
+    if (isSideRoot) {
+      if (p.side === "up") {
+        if (key === "ArrowDown") {
+          back(node);
+          return;
+        }
+        if (key === "ArrowUp") {
+          forward(kidsOf(node));
+          return;
+        }
+      } else {
+        if (key === "ArrowUp") {
+          back(node);
+          return;
+        }
+        if (key === "ArrowDown") {
+          forward(kidsOf(node));
+          return;
+        }
+      }
+      if (key === "ArrowLeft" || key === "ArrowRight") {
+        const sibs = visibleChildren(node.parent).map((c) => this.layout.placed.get(c.id)).filter((q) => !!q && q.side === p.side && !this.isFloating(q.node)).sort((a, b) => a.x - b.x);
+        const idx = sibs.indexOf(p);
+        const next = sibs[idx + (key === "ArrowLeft" ? -1 : 1)];
+        if (next) this.select(next.node);
+        else this.selectNearest(p, key === "ArrowLeft" ? "left" : "right", leaving);
+        return;
+      }
     }
     if (structure === "org-down" || structure === "org-up") {
       const down = structure === "org-down";
@@ -37269,6 +39204,23 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     }
     const dir = this.isFloating(node) && p.toggle ? p.toggle : p.side;
     const towardChildren = key === "ArrowRight" && dir === "right" || key === "ArrowLeft" && dir === "left";
+    const sideAll = this.supportsSideBranches(node) ? kidsOf(node).filter((c) => !this.isFloating(c) && this.layout.placed.has(c.id)) : [];
+    const sideUps = sideAll.filter((c) => this.layout.placed.get(c.id)?.side === "up");
+    const sideDowns = sideAll.filter((c) => this.layout.placed.get(c.id)?.side === "down");
+    if (sideUps.length || sideDowns.length) {
+      if (key === "ArrowUp" && sideUps.length) {
+        forward(sideUps);
+        return;
+      }
+      if (key === "ArrowDown" && sideDowns.length) {
+        forward(sideDowns);
+        return;
+      }
+      if (towardChildren && node.depth !== 0 && !this.isMapRoot(node)) {
+        forward(sideAll.filter((c) => c.side !== "up" && c.side !== "down"));
+        return;
+      }
+    }
     if (key === "ArrowLeft" || key === "ArrowRight") {
       if (node.depth === 0 || this.isMapRoot(node)) {
         const kids = kidsOf(node).filter((c) => !this.isFloating(c) && this.layout.placed.get(c.id)?.side === (key === "ArrowRight" ? "right" : "left"));
@@ -37458,6 +39410,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
   }
   // ---------- 拖拽 ----------
   startDrag(node, ev, press = this.toWorld(ev.clientX, ev.clientY)) {
+    this.noteHover.cancelOpen();
     this.touchDrag = false;
     const el = this.els.get(node.id);
     if (!el || !this.doc) return;
@@ -37550,7 +39503,11 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
   }
   /** 候选父节点在排版里的那一列兄弟（去掉被拖的和自由主题），沿堆叠方向排好 */
   slotKids(target) {
-    return visibleChildren(target.parent).filter((c) => !this.drag.subtree.has(c) && !this.isFloating(c)).map((c) => this.layout.placed.get(c.id)).filter((k) => !!k).map(solidBox).filter((k) => !target.side || k.side === target.side).sort((a, b) => target.side ? a.y - b.y : 0);
+    const canSide = this.supportsSideBranches(target.parent);
+    const list = visibleChildren(target.parent).filter((c) => !this.drag.subtree.has(c) && !this.isFloating(c)).map((c) => this.layout.placed.get(c.id)).filter((k) => !!k).map(solidBox);
+    if (target.side === "up" || target.side === "down") return list.filter((k) => k.side === target.side).sort((a, b) => a.x - b.x);
+    if (target.side === "left" || target.side === "right") return list.filter((k) => k.side === target.side).sort((a, b) => a.y - b.y);
+    return canSide ? list.filter((k) => k.side !== "up" && k.side !== "down") : list;
   }
   /** 画插入线（自由主题拖拽时）或占位块 + 候选父节点到它的预览线（普通拖拽） */
   showSlot(target) {
@@ -37571,7 +39528,10 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     const empty2 = rootStructure === "logic-right" && left ? "left" : rootStructure ? childSide(rootStructure) : null;
     const side = kids[0]?.side ?? target.side ?? (this.isMapRoot(target.parent) ? null : rootStructure ? empty2 : leaf);
     const lo = this.layoutGaps;
-    const gaps = side ? slotGaps(side, target.parent === base, lo) : { gap: lo.gapSibling, gapLevel: lo.gapLevel };
+    const isSideDir = (side === "up" || side === "down") && this.supportsSideBranches(target.parent);
+    const baseGaps = isSideDir ? { gap: lo.gapSibling * 2, gapLevel: lo.gapLevel } : side ? slotGaps(side, target.parent === base, lo) : { gap: lo.gapSibling, gapLevel: lo.gapLevel };
+    const pSpread = !kids.length && parent.spread && (side === "right" || side === "left") ? side === "right" ? parent.spread.right : parent.spread.left : 0;
+    const gaps = pSpread ? { ...baseGaps, gapLevel: baseGaps.gapLevel + pSpread } : baseGaps;
     const slot = dropSlot({
       parent,
       kids,
@@ -37673,7 +39633,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
         if (el) live.parts.push(el);
       }
     }
-    for (const list of [this.edgePaths, [...this.panelRects.values()], this.boxRects, this.summaryPaths, this.calloutTails, this.noteLinks]) {
+    for (const list of [this.edgePaths, [...this.panelRects.values()], this.boxRects, this.summaryPaths, this.summaryHits, this.calloutTails, this.noteLinks]) {
       for (const el of list) if (ids.has(this.partOwner.get(el) ?? "")) live.parts.push(el);
     }
     for (const el of this.rangeHandles) if (ids.has(this.rangeHandleInfo.get(el)?.start.id ?? "")) live.parts.push(el);
@@ -37725,6 +39685,9 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     if (hit) {
       const mainBone = !!hit.node.parent && this.isStructureRoot(hit.node.parent) && isFishbone(this.kidsStructure(hit.node.parent));
       const root = hit.node === (this.focusRoot ?? this.doc?.root) || isSummaryTopic(hit.node) || this.isFloating(hit.node) || this.isStructureRoot(hit.node) || mainBone;
+      const rawSideZone = this.supportsSideBranches(hit.node) ? sideBranchZone(hit, wx, wy, root) : null;
+      const sideZone = rawSideZone && this.forbiddenSideBranch(hit.node) !== rawSideZone ? rawSideZone : null;
+      if (sideZone) return { parent: hit.node, index: hit.node.children.length, kind: "node", side: sideZone };
       const zone = root ? "child" : nodeZone(hit.side === "rib" ? { ...hit, side: hit.toggle === "left" ? "left" : "right" } : hit, wx, wy);
       const sibling = zone === "child" ? null : this.siblingDrop(hit, zone, exclude);
       const half = this.isBothMain(hit.node) ? { side: wx < hit.x + hit.w / 2 ? "left" : "right" } : {};
@@ -37759,38 +39722,70 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     let best = null;
     for (const p of placed) {
       if (mapRoots.includes(p) || fishRoots.includes(p) || p.panel) continue;
-      const kids = kidsOf(p);
-      if (!kids.length) continue;
-      const across = kids[0].side === "down" || kids[0].side === "up";
-      kids.sort((a, b) => across ? a.x - b.x : a.y - b.y);
-      const edgeGap = p.node === base ? DEFAULT_LAYOUT.gapMain : 24;
-      for (let i = 0; i <= kids.length; i++) {
-        const a = kids[i - 1];
-        const b = kids[i];
-        const two = [a, b].filter((k) => !!k).map((k) => this.dropBox(k));
-        let inBand;
-        let size;
-        if (!across) {
-          const top = a ? a.y + a.h : b.y - edgeGap;
-          const bottom = b ? b.y : this.dropBox(a).y + this.dropBox(a).h + edgeGap;
-          const left = Math.min(...two.map((k) => k.x)) - 12;
-          const right = Math.max(...two.map((k) => k.x + k.w)) + 12;
-          inBand = wy >= top && wy <= bottom && wx >= left && wx <= right;
-          size = bottom - top;
-        } else {
-          const left = a ? a.x + a.w : b.x - edgeGap;
-          const right = b ? b.x : this.dropBox(a).x + this.dropBox(a).w + edgeGap;
-          const top = Math.min(...two.map((k) => k.y)) - 12;
-          const bottom = Math.max(...two.map((k) => k.y + k.h)) + 12;
-          inBand = wx >= left && wx <= right && wy >= top && wy <= bottom;
-          size = right - left;
+      const allKids = kidsOf(p);
+      if (!allKids.length) continue;
+      const canSide = this.supportsSideBranches(p.node);
+      const forbid = canSide ? this.forbiddenSideBranch(p.node) : null;
+      const groups = canSide ? [
+        ...forbid === "up" ? [] : [{ list: allKids.filter((k) => k.side === "up"), side: "up", across: true }],
+        ...forbid === "down" ? [] : [{ list: allKids.filter((k) => k.side === "down"), side: "down", across: true }],
+        { list: allKids.filter((k) => k.side !== "up" && k.side !== "down"), across: false }
+      ].filter((g) => g.list.length > 0) : [{ list: allKids, across: allKids[0].side === "down" || allKids[0].side === "up" }];
+      for (const { list: kids, side: groupSide, across } of groups) {
+        kids.sort((a, b) => across ? a.x - b.x : a.y - b.y);
+        const edgeGap = p.node === base ? DEFAULT_LAYOUT.gapMain : 24;
+        for (let i = 0; i <= kids.length; i++) {
+          const a = kids[i - 1];
+          const b = kids[i];
+          const two = [a, b].filter((k) => !!k).map((k) => this.dropBox(k));
+          let inBand;
+          let size;
+          if (!across) {
+            const top = a ? a.y + a.h : b.y - edgeGap;
+            const bottom = b ? b.y : this.dropBox(a).y + this.dropBox(a).h + edgeGap;
+            const left = Math.min(...two.map((k) => k.x)) - 12;
+            const right = Math.max(...two.map((k) => k.x + k.w)) + 12;
+            inBand = wy >= top && wy <= bottom && wx >= left && wx <= right;
+            size = bottom - top;
+          } else {
+            const left = a ? a.x + a.w : b.x - edgeGap;
+            const right = b ? b.x : this.dropBox(a).x + this.dropBox(a).w + edgeGap;
+            const top = Math.min(...two.map((k) => k.y)) - 12;
+            const bottom = Math.max(...two.map((k) => k.y + k.h)) + 12;
+            inBand = wx >= left && wx <= right && wy >= top && wy <= bottom;
+            size = right - left;
+          }
+          if (!inBand || best && size >= best.size || !near(...two)) continue;
+          const index = b ? p.node.children.indexOf(b.node) : p.node.children.indexOf(a.node) + 1;
+          best = { t: { parent: p.node, index, kind: "gap", ...groupSide ? { side: groupSide } : {} }, size };
         }
-        if (!inBand || best && size >= best.size || !near(...two)) continue;
-        const index = b ? p.node.children.indexOf(b.node) : p.node.children.indexOf(a.node) + 1;
-        best = { t: { parent: p.node, index, kind: "gap" }, size };
       }
     }
-    return best?.t ?? null;
+    if (best) return best.t;
+    if (!this.drag?.live) {
+      let sideHit = null;
+      for (const p of placed) {
+        if (!this.supportsSideBranches(p.node) || p.panel) continue;
+        if (wx < p.x + p.w * 0.25 || wx > p.x + p.w * 0.75) continue;
+        const forbid = this.forbiddenSideBranch(p.node);
+        const kids = kidsOf(p);
+        const dUp = p.y - wy;
+        if (forbid !== "up" && dUp > 0 && dUp <= 20) {
+          const ups = kids.filter((k) => k.side === "up");
+          const kidEdge = ups.length ? Math.min(...ups.map((k) => p.y - (k.y + k.h))) : Infinity;
+          if (dUp < kidEdge - 2 && (!sideHit || dUp < sideHit.d)) sideHit = { t: { parent: p.node, index: p.node.children.length, kind: "node", side: "up" }, d: dUp };
+        }
+        const bot = p.y + p.h + (p.card ?? 0);
+        const dDown = wy - bot;
+        if (forbid !== "down" && dDown > 0 && dDown <= 20) {
+          const downs = kids.filter((k) => k.side === "down");
+          const kidEdge = downs.length ? Math.min(...downs.map((k) => k.y - bot)) : Infinity;
+          if (dDown < kidEdge - 2 && (!sideHit || dDown < sideHit.d)) sideHit = { t: { parent: p.node, index: p.node.children.length, kind: "node", side: "down" }, d: dDown };
+        }
+      }
+      if (sideHit) return sideHit.t;
+    }
+    return null;
   }
   /**
    * 节点「屁股后面」：在它那一行（纵向不超出节点本身）、子节点会长出来的那一侧的空白处，
@@ -37818,6 +39813,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       const side = this.isFloating(p.node) && p.toggle ? p.toggle : p.side;
       if (side === "right" || side === "left") {
         if (wy < p.y || wy > p.y + p.h) continue;
+        if (this.supportsSideBranches(p.node)) kids = kids.filter((k) => k.side !== "up" && k.side !== "down");
         const outer = side === "right" ? p.x + p.w : p.x;
         d = side === "right" ? wx - outer : outer - wx;
         const kidEdge = kids.length ? Math.min(...kids.map((k) => side === "right" ? k.x - outer : outer - (k.x + k.w))) : Infinity;
@@ -37879,7 +39875,8 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       return this.sideDropTarget(rp, kids, hit.side === "left" ? rp.x - 1 : rp.x + rp.w + 1, zone === "before" ? hit.y - 1 : hit.y + hit.h + 1);
     }
     const at = parent.children.indexOf(hit.node);
-    return at < 0 ? null : { parent, index: zone === "before" ? at : at + 1, kind: "gap" };
+    const side = this.supportsSideBranches(parent) && (hit.side === "up" || hit.side === "down") && this.forbiddenSideBranch(parent) !== hit.side ? hit.side : void 0;
+    return at < 0 ? null : { parent, index: zone === "before" ? at : at + 1, kind: "gap", ...side ? { side } : {} };
   }
   sideDropTarget(p, kids, wx, wy) {
     const side = wx < p.x + p.w / 2 ? "left" : "right";
@@ -37937,9 +39934,11 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     if (commit && target && this.doc && this.isFloating(node)) {
       if (target.parent !== node && !isAncestor(node, target.parent)) {
         clearFloat(node);
-        if (target.side) this.putOnSide(node, target.parent, target.side);
+        if (target.side && this.acceptsBranchSide(target.parent, target.side)) this.putOnSide(node, target.parent, target.side);
+        else if (node.side === "up" || node.side === "down") node.side = void 0;
         if (target.parent.folded) target.parent.folded = false;
-        moveNode(node, target.parent, target.index, this.doc.style, this.promoted);
+        const insertAt = target.kind === "node" && (target.side === "up" || target.side === "down") && this.acceptsBranchSide(target.parent, target.side) ? insertIndexForSide(target.parent, target.side, kindForNewChild(target.parent, this.doc.style).kind, this.forbiddenSideBranch(target.parent)) : target.index;
+        moveNode(node, target.parent, insertAt, this.doc.style, this.promoted);
         this.select(node);
         this.render();
         this.notify();
@@ -37952,17 +39951,28 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     }
     if (commit && target && this.doc && !isAncestor(node, target.parent) && target.parent !== node) {
       const parent = target.parent;
-      const sideChange = !!target.side && node.parent === parent && this.layout?.placed.get(node.id)?.side !== target.side;
+      const curSide = this.layout?.placed.get(node.id)?.side;
+      const sideChange = node.parent === parent && (!!target.side && curSide !== target.side || !target.side && (node.side === "up" || node.side === "down"));
       const sameSpot = node.parent === parent && parent.children.indexOf(node) === target.index && !sideChange;
+      if (node.parent === parent && sideChange && target.kind === "node" && (!target.side || target.side === "up" || target.side === "down")) {
+        const nextSide = target.side && this.acceptsBranchSide(parent, target.side) ? target.side : void 0;
+        if (applyBranchSide(parent, [node], nextSide, this.forbiddenSideBranch(parent))) {
+          fixTopics(this.doc.root);
+          this.select(node);
+          this.render();
+          this.notify();
+          return;
+        }
+      }
       if (!sameSpot) {
-        if (target.side) {
-          if (!this.isBothMain(parent))
+        if (target.side && this.acceptsBranchSide(parent, target.side)) {
+          if ((target.side === "left" || target.side === "right") && this.isMapRoot(parent) && !this.isBothMain(parent))
             for (const c of parent.children) {
               const s = this.layout?.placed.get(c.id)?.side;
               if (!c.side && !c.float && (s === "left" || s === "right")) c.side = s;
             }
           this.putOnSide(node, parent, target.side);
-        } else if (parent !== (this.focusRoot ?? this.doc.root) || node.parent && this.isBothMain(node.parent)) {
+        } else if (node.side === "up" || node.side === "down" || parent !== (this.focusRoot ?? this.doc.root) || node.parent && this.isBothMain(node.parent)) {
           node.side = void 0;
         }
         if (sideChange && parent.children.indexOf(node) === target.index) {
@@ -37973,7 +39983,8 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
         }
         if (parent.folded) parent.folded = false;
         if (node.parent !== parent) handBoxOver([node]);
-        if (moveNode(node, parent, target.index, this.doc.style, this.promoted)) {
+        const insertAt = node.parent !== parent && target.kind === "node" && (target.side === "up" || target.side === "down") && this.acceptsBranchSide(parent, target.side) ? insertIndexForSide(parent, target.side, kindForNewChild(parent, this.doc.style).kind, this.forbiddenSideBranch(parent)) : target.index;
+        if (moveNode(node, parent, insertAt, this.doc.style, this.promoted)) {
           this.select(node);
           this.render();
           this.notify();
@@ -37995,7 +40006,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       return;
     }
     const anchor = parent.children.slice(target.index).find((c) => !movers.includes(c)) ?? null;
-    if (target.side && !this.isBothMain(parent)) {
+    if ((target.side === "left" || target.side === "right") && this.isMapRoot(parent) && !this.isBothMain(parent)) {
       for (const c of parent.children) {
         const s = this.layout?.placed.get(c.id)?.side;
         if (!c.side && !c.float && (s === "left" || s === "right")) c.side = s;
@@ -38007,8 +40018,8 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       const at = anchor ? parent.children.indexOf(anchor) : parent.children.length;
       if (m.float) clearFloat(m);
       if (!moveNode(m, parent, at, this.doc.style, this.promoted)) continue;
-      if (target.side) this.putOnSide(m, parent, target.side);
-      else if (parent !== (this.focusRoot ?? this.doc.root)) m.side = void 0;
+      if (target.side && this.acceptsBranchSide(parent, target.side)) this.putOnSide(m, parent, target.side);
+      else if (m.side === "up" || m.side === "down" || parent !== (this.focusRoot ?? this.doc.root)) m.side = void 0;
     }
     this.select(null);
     for (const m of movers) this.select(m, "add");
@@ -38172,7 +40183,9 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
         if (!prev) continue;
         if (prev.folded) prev.folded = false;
         handBoxOver(group2);
-        for (const m of group2) moveNode(m, prev, prev.children.length, style, this.promoted);
+        for (const m of group2) {
+          if (moveNode(m, prev, prev.children.length, style, this.promoted)) this.sanitizeSideForParent(m, prev);
+        }
         changed = true;
       } else {
         const grand = parent.parent;
@@ -38180,7 +40193,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
         let at = grand.children.indexOf(parent) + 1;
         handBoxOver(group2);
         for (const m of group2) {
-          moveNode(m, grand, at, style, this.promoted);
+          if (moveNode(m, grand, at, style, this.promoted)) this.sanitizeSideForParent(m, grand);
           at = grand.children.indexOf(m) + 1;
         }
         changed = true;
@@ -38262,11 +40275,24 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     this.render();
     this.notify();
   }
+  /** 节点换到新父节点后，清掉在新父节点下不再合法的 side 标记（不支持上下边、反向禁止、或非分边根的 left/right） */
+  sanitizeSideForParent(node, newParent) {
+    if (!node.side) return;
+    if (node.side === "up" || node.side === "down") {
+      if (!this.acceptsBranchSide(newParent, node.side)) node.side = void 0;
+      return;
+    }
+    if ((node.side === "left" || node.side === "right") && !this.isMapRoot(newParent)) {
+      node.side = void 0;
+    }
+  }
   moveNodeTo(node, parent, index) {
     if (!this.opts.editable || !this.doc) return false;
+    const oldParent = node.parent;
     if (parent.folded) parent.folded = false;
     if (node.parent !== parent && !isAncestor(node, parent) && node !== parent) handBoxOver([node]);
     if (!moveNode(node, parent, index, this.doc.style, this.promoted)) return false;
+    if (oldParent !== parent) this.sanitizeSideForParent(node, parent);
     this.select(node);
     this.render();
     this.notify();
@@ -38295,12 +40321,18 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     if (to < 0 || to >= parent.children.length) return false;
     return this.moveNodeTo(node, parent, delta > 0 ? to + 1 : to);
   }
-  /** 往上 / 往下挪一格换到第几个。时间轴（左右两侧）里跳过对面那边的，不然笔记里换了位置、图上看不出动；出界返回 -1 */
+  /** 往上 / 往下挪一格换到第几个。时间轴（左右两侧）和上下分支里跳过异向兄弟，不然笔记里换了位置、图上看不出动；出界返回 -1 */
   sibIndex(node, dir) {
-    const kids = node.parent.children;
+    const parent = node.parent;
+    const kids = parent.children;
     let j = kids.indexOf(node) + dir;
-    if (this.isBothMain(node.parent)) while (kids[j] && this.sideOfKid(kids[j]) !== this.sideOfKid(node)) j += dir;
-    return j < kids.length ? j : -1;
+    if (this.isBothMain(parent)) {
+      while (kids[j] && this.sideOfKid(kids[j]) !== this.sideOfKid(node)) j += dir;
+    } else if (this.supportsSideBranches(parent) && !this.isFloating(node)) {
+      const g = this.sideGroupOf(node);
+      while (kids[j] && (this.isFloating(kids[j]) || this.sideGroupOf(kids[j]) !== g)) j += dir;
+    }
+    return j >= 0 && j < kids.length ? j : -1;
   }
   toggleFold(node) {
     if (this.editing) this.commitEdit();
@@ -38315,6 +40347,30 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     if (sel.folded) sel.folded = false;
     continueHierarchy(sel);
     const node = addChild(sel, this.doc.style, "");
+    this.select(node);
+    this.render();
+    this.startEdit(node, true);
+    this.followSelection(node);
+  }
+  addChildSideBlocked(parent, side) {
+    if (!this.supportsSideBranches(parent)) return this.branchSideParentBlocked(parent);
+    if (this.forbiddenSideBranch(parent) === side) return t("why.branchSideAgainstParent");
+    return null;
+  }
+  addChildOnSide(side) {
+    const sel = this.primary;
+    if (!sel || !this.doc || !this.opts.editable) return;
+    const why = this.addChildSideBlocked(sel, side);
+    if (why) {
+      this.opts.host?.notice?.(why);
+      return;
+    }
+    if (sel.folded) sel.folded = false;
+    continueHierarchy(sel);
+    const kind = kindForNewChild(sel, this.doc.style).kind;
+    const at = insertIndexForSide(sel, side, kind, this.forbiddenSideBranch(sel));
+    const node = addChild(sel, this.doc.style, "", at);
+    node.side = side;
     this.select(node);
     this.render();
     this.startEdit(node, true);
@@ -38401,6 +40457,19 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     switch (cmd) {
       case "add-child":
         return this.addChildToSelected();
+      case "add-child-up":
+        return this.addChildOnSide("up");
+      case "add-child-down":
+        return this.addChildOnSide("down");
+      case "branch-side-up":
+        this.setBranchSide("up", [...this.selected], true);
+        break;
+      case "branch-side-down":
+        this.setBranchSide("down", [...this.selected], true);
+        break;
+      case "branch-side-main":
+        this.setBranchSide(void 0, [...this.selected], true);
+        break;
       case "add-sibling":
         if (!sel.parent) return this.addChildToSelected();
         return this.addSiblingToSelected(false);
@@ -38489,7 +40558,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       const parent = v.parent;
       if (!parent) continue;
       const idx = parent.children.indexOf(v);
-      const side = this.isBothMain(parent) ? this.sideOfKid(v) : void 0;
+      const side = this.isBothMain(parent) ? this.sideOfKid(v) : (v.side === "up" || v.side === "down") && this.acceptsBranchSide(parent, v.side) ? v.side : void 0;
       const kids = removeNodeKeepChildren(v, this.doc.style);
       if (side) for (const c of kids) this.putOnSide(c, parent, side);
       if (v === primary) next = kids[0] ?? parent.children[Math.min(idx, parent.children.length - 1)] ?? parent;
@@ -39057,13 +41126,20 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     this.foldMenu = null;
   }
   // ---------- 搜索 ----------
-  openSearch() {
+  activeTableEditor() {
     const active = this.el.ownerDocument.activeElement;
-    if (active) {
-      for (const { ed } of [...this.tableEds.values(), ...this.noteTableEds]) {
-        if (ed.root.contains(active) && ed.runCommand("search-rows")) return;
-      }
+    if (!active) return null;
+    for (const { ed } of this.tableEds.values()) {
+      if (ed.root.contains(active)) return { ed, readonly: !this.opts.editable || this.recite };
     }
+    for (const { ed } of this.noteTableEds) {
+      if (ed.root.contains(active)) return { ed, readonly: true };
+    }
+    return null;
+  }
+  openSearch() {
+    const tbl = this.activeTableEditor();
+    if (tbl && tbl.ed.runCommand("search-rows")) return;
     if (this.search) {
       this.search.input.focus();
       this.search.input.select();
@@ -39631,6 +41707,11 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
   // ---------- 节点 ⇄ 笔记 ----------
   /** 已链接：弹菜单（打开 / 取消链接）；未链接：挑一篇笔记或新建，把标签变成 [[笔记|原文]] */
   async linkSelectedToNote() {
+    const tbl = this.activeTableEditor();
+    if (tbl) {
+      if (!tbl.readonly) tbl.ed.formatCommand("link");
+      return;
+    }
     if (this.editing) return this.linkEditSelection();
     const node = this.primary;
     if (!node || !this.opts.editable || this.linkMenu || this.linking) return;
@@ -39740,6 +41821,218 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     this.render();
     this.notify();
   }
+  /** 边框颜色名换成算好的 CSS 颜色（菜单在脑图外面，拿不到 --mm-bc-* 变量） */
+  borderSwatchCss(c) {
+    if (c.startsWith("#") || !COLOR_NAMES.includes(c)) return c;
+    return getComputedStyle(this.el).getPropertyValue(`--mm-bc-${c}`).trim() || c;
+  }
+  rememberBorderColor(c) {
+    this.recentBorderColors = pushRecent(this.recentBorderColors, c);
+  }
+  setBorderDefault() {
+    const nodes = this.textScaleTargets();
+    if (!this.opts.editable || !nodes.length) return;
+    let changed = false;
+    for (const n of nodes) {
+      if (n.borderStyle !== void 0 || n.borderColor !== void 0 || n.borderWidth !== void 0) {
+        n.borderStyle = void 0;
+        n.borderColor = void 0;
+        n.borderWidth = void 0;
+        changed = true;
+      }
+    }
+    if (!changed) return;
+    this.render();
+    this.notify();
+  }
+  setBorderNone() {
+    const nodes = this.textScaleTargets();
+    if (!this.opts.editable || !nodes.length) return;
+    let changed = false;
+    for (const n of nodes) {
+      if (n.borderStyle !== "none" || n.borderColor !== void 0 || n.borderWidth !== void 0) {
+        n.borderStyle = "none";
+        n.borderColor = void 0;
+        n.borderWidth = void 0;
+        changed = true;
+      }
+    }
+    if (!changed) return;
+    this.render();
+    this.notify();
+  }
+  setBorderStyle(style) {
+    const nodes = this.textScaleTargets();
+    if (!this.opts.editable || !nodes.length) return;
+    let changed = false;
+    for (const n of nodes) {
+      const next = style === "solid" && (n.borderColor || n.borderWidth) ? void 0 : style;
+      if (n.borderStyle !== next) {
+        n.borderStyle = next;
+        changed = true;
+      }
+    }
+    if (!changed) return;
+    this.render();
+    this.notify();
+  }
+  setBorderWidth(width2) {
+    const nodes = this.textScaleTargets();
+    if (!this.opts.editable || !nodes.length) return;
+    let changed = false;
+    for (const n of nodes) {
+      const nextStyle = n.borderStyle === "none" ? void 0 : n.borderStyle;
+      if (n.borderStyle !== nextStyle) {
+        n.borderStyle = nextStyle;
+        changed = true;
+      }
+      const nextWidth = width2 === DEFAULT_BORDER_WIDTH && (n.borderColor || nextStyle) ? void 0 : width2;
+      if (n.borderWidth !== nextWidth) {
+        n.borderWidth = nextWidth;
+        changed = true;
+      }
+    }
+    if (!changed) return;
+    this.render();
+    this.notify();
+  }
+  applyBorderColorTo(nodes, color) {
+    if (!this.opts.editable || !nodes.length) return;
+    let changed = false;
+    for (const n of nodes) {
+      if (color === null) {
+        if (n.borderColor !== void 0) {
+          n.borderColor = void 0;
+          changed = true;
+        }
+      } else {
+        if (n.borderStyle === "none") {
+          n.borderStyle = void 0;
+          changed = true;
+        }
+        if (n.borderColor !== color) {
+          n.borderColor = color;
+          changed = true;
+        }
+      }
+    }
+    if (!changed) return;
+    this.render();
+    this.notify();
+  }
+  setBorderColor(color) {
+    this.applyBorderColorTo(this.textScaleTargets(), color);
+  }
+  borderState(targets) {
+    const allDefault = targets.every((n) => !n.borderStyle && !n.borderColor && !n.borderWidth);
+    const allNone = targets.every((n) => n.borderStyle === "none");
+    const allActive = targets.every((n) => !!(n.borderStyle || n.borderColor || n.borderWidth) && n.borderStyle !== "none");
+    const styles = allActive ? new Set(targets.map((n) => n.borderStyle ?? "solid")) : null;
+    const wholeStyle = styles?.size === 1 ? [...styles][0] : null;
+    const widths2 = allActive ? new Set(targets.map((n) => n.borderWidth ?? DEFAULT_BORDER_WIDTH)) : null;
+    const wholeWidth = widths2?.size === 1 ? [...widths2][0] : null;
+    const colors = allActive ? new Set(targets.map((n) => n.borderColor ?? "")) : null;
+    const wholeColor = colors?.size === 1 ? [...colors][0] : null;
+    return { allDefault, allNone, allActive, wholeStyle, wholeWidth, wholeColor };
+  }
+  paintBorderTool() {
+    const btn = this.nodebar?.querySelector('.mm-tool[data-tool="nodeBorder"]');
+    if (!btn) return;
+    const targets = this.textScaleTargets();
+    const { allActive, wholeColor } = targets.length ? this.borderState(targets) : { allActive: false, wholeColor: null };
+    if (allActive && wholeColor) {
+      const css = COLOR_NAMES.includes(wholeColor) ? `var(--mm-bc-${wholeColor})` : wholeColor;
+      btn.style.setProperty("--mm-nb-btn-color", css);
+      btn.classList.add("has-border-color");
+    } else {
+      btn.style.removeProperty("--mm-nb-btn-color");
+      btn.classList.remove("has-border-color");
+    }
+  }
+  openBorderColorPalette(node, anchorEl) {
+    this.textColorMenu?.remove();
+    this.textColorMenu = null;
+    const targets = this.textScaleTargets();
+    if (!this.opts.editable || !targets.length) return this.fileRootNotice();
+    const current2 = targets.every((n) => n.borderStyle !== "none" && !!n.borderColor) && new Set(targets.map((n) => n.borderColor)).size === 1 ? targets[0].borderColor : void 0;
+    let close = () => void 0;
+    const pal = createPalette(this.el.ownerDocument, {
+      text: paletteText(),
+      current: current2,
+      common: this.nodeColors(),
+      recent: this.recentBorderColors,
+      alpha: false,
+      defaultAlpha: 100,
+      paint: (b, c) => {
+        b.style.background = COLOR_NAMES.includes(c) ? `var(--mm-bc-${c}, ${c})` : c;
+      },
+      label: (c) => colorLabel(c),
+      noneLabel: t("canvas.defaultBorderColor"),
+      onPick: (c) => {
+        close();
+        if (c !== null) this.rememberBorderColor(c);
+        this.applyBorderColorTo(targets, c);
+        this.el.focus({ preventScroll: true });
+      },
+      onCustom: () => (c) => {
+        this.rememberBorderColor(c);
+        this.applyBorderColorTo(targets, c);
+        this.el.focus({ preventScroll: true });
+      },
+      tip: (b, text) => this.tip(b, text)
+    });
+    pal.dataset.kind = "border";
+    pal.classList.add("mm-node-palette", "mm-border-palette");
+    const anchor = anchorEl ?? this.els.get(node.id) ?? (this.primary ? this.els.get(this.primary.id) : null);
+    if (anchor) {
+      close = this.showNodePanel(pal, anchor);
+      return;
+    }
+    this.el.append(pal);
+    pal.style.left = `${Math.max(4, Math.round((this.el.clientWidth - pal.offsetWidth) / 2))}px`;
+    pal.style.top = `${Math.max(4, Math.round((this.el.clientHeight - pal.offsetHeight) / 2))}px`;
+    const cleanup = this.dismissOnOutside(pal, () => close());
+    close = () => {
+      pal.remove();
+      if (this.textColorMenu === pal) this.textColorMenu = null;
+      cleanup();
+    };
+    this.textColorMenu = pal;
+  }
+  borderMenuEntries(node) {
+    const targets = this.textScaleTargets();
+    const { allDefault, allNone, wholeStyle, wholeWidth, wholeColor } = this.borderState(targets);
+    return [
+      { title: t("menu.borderDefault"), icon: "rotate-ccw", checked: allDefault, run: () => this.setBorderDefault() },
+      { title: t("menu.borderNone"), icon: "circle-off", checked: allNone, run: () => this.setBorderNone() },
+      { separator: true },
+      {
+        title: t("menu.borderColor"),
+        icon: "palette",
+        submenu: [
+          { title: t("canvas.defaultBorderColor"), icon: "circle-off", checked: wholeColor === "", run: () => this.setBorderColor(null) },
+          ...this.nodeColors().map((c) => ({
+            title: colorLabel(c),
+            icon: "circle",
+            swatch: this.borderSwatchCss(c),
+            checked: wholeColor === c,
+            run: () => this.setBorderColor(c)
+          })),
+          { separator: true },
+          { title: t("menu.borderColorMore"), icon: "pipette", run: () => this.openBorderColorPalette(node) }
+        ]
+      },
+      { separator: true },
+      { title: t("rel.stroke.solid"), icon: "minus", checked: wholeStyle === "solid", run: () => this.setBorderStyle("solid") },
+      { title: t("rel.stroke.dashed"), icon: "ellipsis", checked: wholeStyle === "dashed", run: () => this.setBorderStyle("dashed") },
+      { separator: true },
+      ...BORDER_WIDTHS.map((w) => ({
+        title: t(`borderWidth.${w}`),
+        checked: wholeWidth === w,
+        run: () => this.setBorderWidth(w)
+      }))
+    ];
+  }
   /**
    * 「样式应用到」的目标：同一层 = 整张图（聚焦时是聚焦的分支）里和它同一层的节点；整个分支 = 它下面所有节点。
    * 都不含它自己；概要主题、用文件名当中心主题的不算（后者存不下标记）
@@ -39772,6 +42065,18 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
         n.color = from.color;
         changed = true;
       }
+      if (n.borderColor !== from.borderColor) {
+        n.borderColor = from.borderColor;
+        changed = true;
+      }
+      if (n.borderWidth !== from.borderWidth) {
+        n.borderWidth = from.borderWidth;
+        changed = true;
+      }
+      if (n.borderStyle !== from.borderStyle) {
+        n.borderStyle = from.borderStyle;
+        changed = true;
+      }
       if (n.textScale !== from.textScale) {
         n.textScale = from.textScale;
         changed = true;
@@ -39781,6 +42086,121 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     if (!changed) return;
     this.render();
     this.notify();
+  }
+  /** 浮动工具栏的「节点边框」紧凑面板：默认/无边框、线型、粗细、颜色 + 更多颜色色板 */
+  toggleBorderMenu(anchor) {
+    const was = this.textColorMenu?.dataset.kind;
+    this.textColorMenu?.remove();
+    this.textColorMenu = null;
+    if (was === "borderMenu" || !this.opts.editable || !this.selected.size) return;
+    if (!this.textScaleTargets().length) return this.fileRootNotice();
+    const menu = createDiv({ cls: "mm-palette mm-node-palette mm-border-menu", attr: { role: "group", "aria-label": t("bar.nodeBorder") } });
+    menu.dataset.kind = "borderMenu";
+    menu.addEventListener("pointerdown", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+    });
+    menu.addEventListener("mousedown", (ev) => ev.preventDefault());
+    const refocus = () => this.el.focus({ preventScroll: true });
+    const modeRow = menu.createDiv({ cls: "mm-border-row is-mode" });
+    const defaultBtn = modeRow.createEl("button", { cls: "mm-border-chip", text: t("menu.borderDefault"), attr: { type: "button" } });
+    defaultBtn.dataset.action = "default";
+    const noneBtn = modeRow.createEl("button", { cls: "mm-border-chip", text: t("menu.borderNone"), attr: { type: "button" } });
+    noneBtn.dataset.action = "none";
+    const styleRow = menu.createDiv({ cls: "mm-border-row" });
+    styleRow.createSpan({ cls: "mm-border-label", text: t("border.style") });
+    const styleChips = styleRow.createDiv({ cls: "mm-border-chips" });
+    const styleBtns = ["solid", "dashed"].map((s) => {
+      const b = styleChips.createEl("button", { cls: "mm-border-chip", attr: { type: "button" } });
+      b.dataset.style = s;
+      b.createSpan({ cls: `mm-border-line is-${s}` });
+      b.createSpan({ text: t(`rel.stroke.${s}`) });
+      return { style: s, el: b };
+    });
+    const widthRow = menu.createDiv({ cls: "mm-border-row" });
+    widthRow.createSpan({ cls: "mm-border-label", text: t("border.width") });
+    const widthChips = widthRow.createDiv({ cls: "mm-border-chips" });
+    const widthBtns = BORDER_WIDTHS.map((w) => {
+      const b = widthChips.createEl("button", { cls: "mm-border-chip", text: `${w}px`, attr: { type: "button" } });
+      b.dataset.width = String(w);
+      this.tip(b, t(`borderWidth.${w}`));
+      return { width: w, el: b };
+    });
+    const colorRow = menu.createDiv({ cls: "mm-border-row is-colors" });
+    colorRow.createSpan({ cls: "mm-border-label", text: t("menu.borderColor") });
+    const swatches = colorRow.createDiv({ cls: "mm-border-swatches" });
+    const colorBtns = [];
+    const addSwatch = (color) => {
+      const b = swatches.createEl("button", { cls: "mm-palette-swatch", attr: { type: "button" } });
+      const key = color ?? "";
+      b.dataset.color = key;
+      const title = color ? colorLabel(color) : t("canvas.defaultBorderColor");
+      b.setAttribute("aria-label", title);
+      this.tip(b, title);
+      if (!color) b.classList.add("is-none");
+      else b.style.background = COLOR_NAMES.includes(color) ? `var(--mm-bc-${color}, ${color})` : color;
+      b.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        this.setBorderColor(color);
+        sync();
+        refocus();
+      });
+      colorBtns.push({ color: key, el: b });
+    };
+    addSwatch(null);
+    for (const c of this.nodeColors()) addSwatch(c);
+    const moreBtn = swatches.createEl("button", { cls: "mm-border-more", text: "\xB7\xB7\xB7", attr: { type: "button" } });
+    moreBtn.dataset.action = "more-colors";
+    moreBtn.setAttribute("aria-label", t("menu.borderColorMore"));
+    this.tip(moreBtn, t("menu.borderColorMore"));
+    const setActive = (el, on) => {
+      el.classList.toggle("is-current", on);
+      el.setAttribute("aria-pressed", String(on));
+    };
+    const sync = () => {
+      const st = this.borderState(this.textScaleTargets());
+      setActive(defaultBtn, st.allDefault);
+      setActive(noneBtn, st.allNone);
+      for (const x of styleBtns) setActive(x.el, st.wholeStyle === x.style);
+      for (const x of widthBtns) setActive(x.el, st.wholeWidth === x.width);
+      for (const x of colorBtns) setActive(x.el, st.wholeColor === x.color);
+      this.paintBorderTool();
+    };
+    defaultBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      this.setBorderDefault();
+      sync();
+      refocus();
+    });
+    noneBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      this.setBorderNone();
+      sync();
+      refocus();
+    });
+    for (const x of styleBtns) {
+      x.el.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        this.setBorderStyle(x.style);
+        sync();
+        refocus();
+      });
+    }
+    for (const x of widthBtns) {
+      x.el.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        this.setBorderWidth(x.width);
+        sync();
+        refocus();
+      });
+    }
+    const close = this.showNodePanel(menu, anchor, anchor);
+    moreBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      close();
+      if (this.primary) this.openBorderColorPalette(this.primary, anchor);
+    });
+    sync();
   }
   /** 浮动工具栏的「文字大小」：一排大小不同的 A，点一个就换，再点按钮收起 */
   toggleSizeMenu(anchor) {
@@ -39924,7 +42344,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     this.cancelTouchPress();
     this.touchMenu = null;
     if (this.drag) this.endDrag(false);
-    this.pan = null;
+    this.clearPan();
     this.pinch = null;
     for (const id of this.pointers.keys()) if (this.el.hasPointerCapture(id)) this.el.releasePointerCapture(id);
     this.pointers.clear();
@@ -39965,7 +42385,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     if (!tp) return;
     window.clearTimeout(tp.timer);
     this.touchPress = null;
-    this.pan = null;
+    this.clearPan();
     this.touchPressSelect(tp.node, tp.ev);
     if (this.opts.editable && tp.node.depth > 0) {
       this.startDrag(tp.node, tp.ev);
@@ -40137,14 +42557,16 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
         else if (wrapped) entries.push(fit);
         else if (many.length) entries.push({ ...reset, icon: "move-horizontal" });
       }
+      const selGroup = this.selected.size > 1 && this.selected.has(node) ? [...this.selected] : [node];
+      const mixedSide = this.selectionSpansSideGroups(selGroup);
       const box = this.boxOf(node);
       if (box && !(this.isFloating(node) && this.selected.has(node) && this.needsFrame(this.selectedFloats()))) entries.push({ id: "box", title: t("menu.boxGroup"), icon: "square-dashed", submenu: this.boxMenuEntries(box, node) });
-      else entries.push({ id: "box", title: `${t("menu.addBox")}  ${sc("Mod", "Shift", "B")}`, icon: "square-dashed", disabled: !node.parent || topic, why: !node.parent ? t("why.rootBox") : t("why.topicBox"), run: () => this.addBoxToSelected() });
+      else entries.push({ id: "box", title: `${t("menu.addBox")}  ${sc("Mod", "Shift", "B")}`, icon: "square-dashed", disabled: !node.parent || topic || mixedSide, why: !node.parent ? t("why.rootBox") : topic ? t("why.topicBox") : t("why.boxMixedSide"), run: () => this.addBoxToSelected() });
       const summary = topic ? node.topicOf : this.summaryOf(node);
       if (summary && !topic && this.selected.has(node) && this.selectionCrossesParents())
         entries.push({ id: "summary", title: `${t("menu.addSummary")}  ${sc("Mod", "]")}`, icon: "brackets", run: () => this.addSummaryToSelected() });
-      else if (summary) entries.push({ id: "summary", title: t("menu.summaryGroup"), icon: "brackets", submenu: this.summaryMenuEntries(summary) });
-      else entries.push({ id: "summary", title: `${t("menu.addSummary")}  ${sc("Mod", "]")}`, icon: "brackets", disabled: !node.parent || this.isFloating(node), why: !node.parent ? t("why.rootSummary") : t("why.floatSummary"), run: () => this.addSummaryToSelected() });
+      else if (summary && !(this.selected.has(node) && mixedSide && !this.selectionCrossesParents())) entries.push({ id: "summary", title: t("menu.summaryGroup"), icon: "brackets", submenu: this.summaryMenuEntries(summary) });
+      else entries.push({ id: "summary", title: `${t("menu.addSummary")}  ${sc("Mod", "]")}`, icon: "brackets", disabled: !node.parent || this.isFloating(node) || !this.selectionCrossesParents() && mixedSide, why: !node.parent ? t("why.rootSummary") : this.isFloating(node) ? t("why.floatSummary") : t("why.summaryMixedSide"), run: () => this.addSummaryToSelected() });
       entries.push(sep);
     }
     entries.push({ id: "copy", title: t("menu.copy"), icon: "copy", run: () => this.copySelection() });
@@ -40195,6 +42617,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
         more.push({ id: "progress", title: t("menu.progressSum"), icon: "list-checks", checked: !!node.progress, disabled: fileRoot2, why: t("why.fileRoot"), run: () => this.toggleSumProgress(node) });
       }
       more.push({ id: "branchLayout", title: t("menu.branchLayout"), icon: "network", submenu: this.branchLayoutMenu(node) });
+      more.push(this.branchSideEntry(node));
       if (this.isFloating(node)) more.push({ id: "float", title: t("menu.attachFloat"), icon: "link", run: () => this.attachFloat(node) });
       else if (node.parent && !topic && this.canFloat()) more.push({ id: "float", title: t("menu.toFloat"), icon: "square-dashed-mouse-pointer", run: () => this.convertToFloat(node) });
       more.push(sep);
@@ -40227,6 +42650,13 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
         icon: "a-large-small",
         ...this.textScaleTargets().length ? {} : { disabled: true, why: t("why.fileRootSize") },
         submenu: !this.textScaleTargets().length ? void 0 : FONT_SIZES.map((v) => ({ title: t(`fontSize.${v}`), checked: size === v, run: () => this.setTextScale(v) }))
+      });
+      more.push({
+        id: "nodeBorder",
+        title: t("menu.border"),
+        icon: "square",
+        ...this.textScaleTargets().length ? {} : { disabled: true, why: t("why.fileRoot") },
+        submenu: !this.textScaleTargets().length ? void 0 : this.borderMenuEntries(node)
       });
       const level = this.styleTargets(node, "level");
       const branch = this.styleTargets(node, "branch");
@@ -40334,6 +42764,11 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
    */
   formatText(fmt2) {
     if (!this.opts.editable) return;
+    const tbl = this.activeTableEditor();
+    if (tbl) {
+      dispatchTableInlineFormat(tbl, fmt2);
+      return;
+    }
     if (this.noteFormat) {
       this.noteFormat(fmt2);
       return;
@@ -40953,6 +43388,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       if (!r3.moved && Math.abs(dx) < 1) return;
       r3.moved = true;
       for (const g of r3.group) {
+        this.alignedEls.delete(g.el);
         g.el.classList.add("has-width");
         g.el.style.width = `${Math.round(w)}px`;
       }
@@ -41185,6 +43621,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     if (!this.els.has(node.id)) return;
     if (!this.opts.editable || this.recite) {
       if (this.popover?.dataset.id !== node.id) this.toggleNotePopover(node);
+      else if (this.popoverMode === "hover") this.promoteHoverPopover();
       return;
     }
     const card = this.noteEls.get(node.id);
@@ -41550,7 +43987,8 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
       onDeleteTable: editable ? () => this.deleteNodeTable(live()) : void 0
     };
     const ed = new TableEditor(wrap2, table, tableHost);
-    this.tableEds.set(id, { ed, src: tableSource(table), node: first });
+    const releaseKeys = host?.attachTable?.(ed);
+    this.tableEds.set(id, { ed, src: tableSource(table), node: first, releaseKeys });
     this.noteRo?.observe(wrap2);
   }
   /** 节点 DOM 留着、表格在别处改了（备注弹窗、撤销）：把新表交给编辑器 */
@@ -41569,6 +44007,7 @@ ${t("review.tipCurrent")}` : tips2[i], "fixed", "bottom");
     this.tableEds.delete(id);
     const wrap2 = e.ed.root.parentElement;
     if (wrap2) this.noteRo?.unobserve(wrap2);
+    e.releaseKeys?.();
     e.ed.destroy();
   }
   /** 在表格里改了：写回备注，节点重新量尺寸，交出去存 */
@@ -41708,7 +44147,7 @@ ${rest}` : source2, node.kind === "list");
         if (icon2 && icon2.dataset.state !== state) {
           icon2.dataset.state = state;
           icon2.classList.toggle("is-expanded", shown);
-          this.tip(icon2, state === "popover" ? t("canvas.viewNote") : shown ? t("canvas.collapseNote") : t("canvas.expandNote"));
+          this.updateNoteIconTip(icon2, state);
         }
         if (shown) {
           need.add(n.id);
@@ -42041,6 +44480,11 @@ ${rest}` : source2, node.kind === "list");
     if (el.scrollWidth <= el.clientWidth + 1) return false;
     return ev.deltaX < 0 ? el.scrollLeft > 0 : el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
   }
+  nodeOutset(p) {
+    const el = this.els.get(p.node.id);
+    const hasPdf = el ? el.classList.contains("has-pdf-border") : !p.node.color && !p.node.borderStyle && !p.node.borderColor && !p.node.borderWidth && !!nodeDecor.pdfBorder?.(p.node.text);
+    return nodeBorderOutset(p, hasPdf);
+  }
   /** 画一圈跨过接缝的外框。让它随备注移动、隐藏和导出，不改变标题或备注的尺寸。 */
   drawNotePdfOutline(note, placed, joined) {
     const { node } = placed;
@@ -42060,6 +44504,34 @@ ${rest}` : source2, node.kind === "list");
     const top = `${-round2(placed.h)}px`;
     if (outline.style.top !== top) outline.style.top = top;
     if (outline.style.getPropertyValue("--mm-pdf-border") !== color) outline.style.setProperty("--mm-pdf-border", color);
+    outline.classList.toggle("is-center", placed.card !== void 0 && this.isCenter(node));
+  }
+  /** 画一圈跨过接缝的节点自定义边框，让它随备注移动、隐藏和导出，不描标题与备注之间的接缝。 */
+  drawNoteBorderOutline(note, placed, joined) {
+    const { node } = placed;
+    const nodeEl = joined && !node.hidden ? this.els.get(node.id) : void 0;
+    const active = !!nodeEl?.classList.contains("has-border");
+    let outline = this.noteBorderOutlines.get(note);
+    if (!active) {
+      if (outline) {
+        outline.remove();
+        this.noteBorderOutlines.delete(note);
+      }
+      return;
+    }
+    if (!outline) {
+      outline = note.createSpan({ cls: "mm-note-border-outline", attr: { "aria-hidden": "true" } });
+      this.noteBorderOutlines.set(note, outline);
+    }
+    const top = `${-round2(placed.h)}px`;
+    if (outline.style.top !== top) outline.style.top = top;
+    for (const prop of ["--mm-nb-c", "--mm-nb-w", "--mm-nb-s"]) {
+      const val = nodeEl.style.getPropertyValue(prop);
+      if (outline.style.getPropertyValue(prop) !== val) {
+        if (val) outline.style.setProperty(prop, val);
+        else outline.style.removeProperty(prop);
+      }
+    }
     outline.classList.toggle("is-center", placed.card !== void 0 && this.isCenter(node));
   }
   drawNotes() {
@@ -42091,6 +44563,7 @@ ${rest}` : source2, node.kind === "list");
         if (!el.classList.contains("is-panel-note")) el.classList.add("is-panel-note");
       } else if (this.noteNatural.delete(el)) el.classList.remove("is-panel-note");
       this.drawNotePdfOutline(el, p, isJoined);
+      this.drawNoteBorderOutline(el, p, isJoined);
       el.classList.toggle("is-frame-note", !!p.panel?.frame);
       this.updateNoteFade(el);
       if (!c.far) continue;
@@ -42106,7 +44579,8 @@ ${rest}` : source2, node.kind === "list");
       const k = Math.min(12, p.w / 2);
       const centered = Math.abs(c.x + c.w / 2 - (p.x + p.w / 2)) < 1;
       const x = centered ? p.x + p.w / 2 : p.side === "left" ? p.x + p.w - k : p.x + k;
-      const d = `M${round2(x)},${round2(p.y + p.h)} L${round2(x)},${round2(c.y)}`;
+      const y1 = Math.min(c.y, p.y + p.h + this.nodeOutset(p));
+      const d = `M${round2(x)},${round2(y1)} L${round2(x)},${round2(c.y)}`;
       if (link2.getAttribute("d") !== d) link2.setAttribute("d", d);
       if (link2.style.getPropertyValue("--mm-note-color") !== color) link2.style.setProperty("--mm-note-color", color);
       link2.classList.toggle("is-answer-covered", el.classList.contains("is-answer-covered"));
@@ -42139,6 +44613,7 @@ ${rest}` : source2, node.kind === "list");
       if (this.cardOpen(card) === open) continue;
       if (open) this.updateCard(n, this.notesExpanded ? { collapsed: void 0 } : { pinned: true });
       else this.updateCard(n, { collapsed: this.notesExpanded ? true : void 0, pinned: void 0 });
+      if (open) this.noteHover.cancelOpen();
       if (open && this.popover?.dataset.id === n.id && !this.popover.querySelector("textarea")) this.closePopover();
       changed = true;
     }
@@ -42265,11 +44740,67 @@ ${rest}` : source2, node.kind === "list");
     this.tip(b, this.notesExpanded ? t("canvas.collapseNotes") : t("canvas.expandNotes"), "toolbar");
   }
   // ---------- 备注弹层 ----------
+  isPopoverEditing() {
+    return !!this.popoverApply || !!this.popover?.querySelector("textarea") || !!this.popover?.classList.contains("is-live");
+  }
+  isNoteCardShown(node) {
+    const card = this.cardState.get(node.id);
+    const text = (this.notesExpanded || card?.pinned) && !this.inTable(node) ? this.cardText(node) : "";
+    return !!text && this.cardOpen(card);
+  }
+  hasBlockingOverlay() {
+    const overlays = this.el.ownerDocument.querySelectorAll(".menu, .mm-menu, .modal-container, .popover.hover-popover");
+    for (const ov of overlays) {
+      if (ov.contains(this.el) || !ov.isConnected) continue;
+      const cs = this.el.win.getComputedStyle(ov);
+      if (cs.display !== "none" && cs.visibility !== "hidden") return true;
+    }
+    return false;
+  }
+  isHoverPopoverCloseBlocked() {
+    const pop = this.popover;
+    if (!pop || !pop.isConnected || this.popoverMode !== "hover" || this.isPopoverEditing()) return true;
+    if (this.lightbox || this.hasBlockingOverlay()) return true;
+    const sel = this.el.ownerDocument.getSelection();
+    if (sel && !sel.isCollapsed && (pop.contains(sel.anchorNode) || pop.contains(sel.focusNode))) return true;
+    if (pop.matches(":hover")) return true;
+    const popId = pop.dataset.id;
+    const ownIcon = popId ? this.els.get(popId)?.querySelector(".mm-note-icon") : null;
+    if (ownIcon?.matches(":hover")) return true;
+    return false;
+  }
+  promoteHoverPopover() {
+    const pop = this.popover;
+    if (!pop || this.popoverMode !== "hover") return;
+    this.popoverMode = "click";
+    pop.dataset.mode = "click";
+    pop.classList.remove("is-hover");
+    this.clearPopoverPointerUp();
+  }
+  clearPopoverPointerUp() {
+    this.popoverPointerUpOff?.();
+    this.popoverPointerUpOff = null;
+  }
+  armPopoverPointerUp() {
+    this.clearPopoverPointerUp();
+    const doc = this.el.ownerDocument;
+    const onUp = () => {
+      this.clearPopoverPointerUp();
+      this.noteHover.onPopoverPointerUp();
+    };
+    doc.addEventListener("pointerup", onUp, true);
+    doc.addEventListener("pointercancel", onUp, true);
+    this.popoverPointerUpOff = () => {
+      doc.removeEventListener("pointerup", onUp, true);
+      doc.removeEventListener("pointercancel", onUp, true);
+    };
+  }
   /**
    * spot：双击查看中的备注进来时，双击的字在原文里的位置和鼠标的高度。编辑框打开后光标放在那里、那一行留在鼠标原来的高度，
    * 不用在长备注里重新找刚才看到哪
    */
-  toggleNotePopover(node, edit = false, at, spot) {
+  toggleNotePopover(node, edit = false, at, spot, mode = "click") {
+    if (mode === "hover" && !this.noteShown(node)) return;
     if (edit && !at && node.note && this.popover?.dataset.id !== node.id && this.opts.editable && this.opts.noteLiveEdit?.() && this.opts.host?.createNoteEditor) this.toggleNotePopover(node, false);
     const sameNode = this.popover?.dataset.id === node.id;
     const alreadyEditing = !!this.popover?.querySelector("textarea");
@@ -42292,8 +44823,12 @@ ${rest}` : source2, node.kind === "list");
     pop.addEventListener("dragstart", () => this.dragFromPopover = true);
     pop.addEventListener("dragend", () => this.dragFromPopover = false);
     const editable = this.opts.editable && (edit || !node.note);
+    const effectiveMode = editable ? "click" : mode;
+    pop.dataset.mode = effectiveMode;
+    if (effectiveMode === "hover") pop.classList.add("is-hover");
     if (editable && this.opts.noteLiveEdit?.() && this.opts.host?.createNoteEditor && this.openLiveNote(node, pop, nodeEl, keep, spot)) {
       this.popover = pop;
+      this.popoverMode = effectiveMode;
       if (!at?.card) this.armPopover(pop, node, nodeEl);
       return;
     }
@@ -42518,6 +45053,7 @@ ${rest}` : source2, node.kind === "list");
       } else {
         this.placePopover(pop, nodeEl);
       }
+      if (pop.classList.contains("is-sized")) this.wirePopoverResize(pop, at?.scale ?? 1);
       ta.focus();
       const caret = spot ? Math.min(spot.at, ta.value.length) : ta.value.length;
       ta.setSelectionRange(caret, caret);
@@ -42528,6 +45064,23 @@ ${rest}` : source2, node.kind === "list");
       }
     } else {
       pop.classList.add("is-view");
+      pop.addEventListener("pointerenter", (ev) => this.noteHover.onPopoverEnter(ev.pointerType));
+      pop.addEventListener("pointerleave", (ev) => this.noteHover.onPopoverLeave(ev.pointerType));
+      pop.addEventListener(
+        "pointerdown",
+        (ev) => {
+          if (this.popover !== pop || this.popoverMode !== "hover") return;
+          const target = ev.target;
+          const r3 = pop.getBoundingClientRect();
+          const inCorner = ev.clientX >= r3.right - 18 && ev.clientY >= r3.bottom - 18;
+          const onScrollbar = target === pop && !inCorner && (ev.clientX >= r3.left + pop.clientWidth || ev.clientY >= r3.top + pop.clientHeight);
+          const inActions = !!target?.closest(".mm-popover-actions");
+          const promote = ev.button === 0 && !onScrollbar && !inActions;
+          this.noteHover.onPopoverPointerDown(promote);
+          if (!promote) this.armPopoverPointerUp();
+        },
+        { capture: true }
+      );
       if (this.opts.editable && this.opts.noteLiveEdit?.() && this.opts.host?.createNoteEditor) {
         pop.classList.add("is-live-twin");
         pop.classList.toggle("has-table", /^[ \t]*\|.*\|[ \t]*$/m.test(unescapeNote(node.note)));
@@ -42584,6 +45137,7 @@ ${rest}` : source2, node.kind === "list");
       body.addEventListener("load", () => this.placePopover(pop, nodeEl), true);
     }
     this.popover = pop;
+    this.popoverMode = effectiveMode;
     if (!at?.card) this.armPopover(pop, node, nodeEl);
   }
   /**
@@ -42703,6 +45257,85 @@ ${rest}` : source2, node.kind === "list");
    * 和普通输入框一样：边打边存、点到外面或 Esc / ⌘↵ 关掉、顶上一排格式按钮、⌘B ⌘⇧H 这些只改选中的字、粘贴拖入图片存成附件。
    * 编辑器建不起来（Obsidian 改了内部结构）返回 false，调用方用普通输入框
    */
+  /** 编辑态弹窗右下角自定义调整尺寸手柄：按缩放比例换算 delta，开始拖拽即让出 fitCardEditor，避开原生 resize 在嵌入块中被 mousedown 拦截 */
+  wirePopoverResize(pop, scale = 1) {
+    if (pop.querySelector(".mm-popover-resize")) return;
+    pop.classList.add("has-resize-handle");
+    const grip = pop.createDiv({ cls: "mm-popover-resize" });
+    grip.addEventListener("mousedown", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+    });
+    grip.addEventListener("click", (ev) => ev.stopPropagation());
+    grip.addEventListener("pointerdown", (ev) => {
+      if (ev.button !== 0) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      this.popoverFit?.dispose();
+      const host = this.el.getBoundingClientRect();
+      const pr = pop.getBoundingClientRect();
+      const startX = ev.clientX;
+      const startY = ev.clientY;
+      const startW = pop.offsetWidth;
+      const startH = pop.offsetHeight;
+      const left = pr.left - host.left;
+      const top = pr.top - host.top;
+      pop.setCssStyles({ width: `${startW}px`, height: `${startH}px`, maxWidth: "none", maxHeight: "none" });
+      pop.classList.add("is-resizing");
+      const doc = this.el.ownerDocument;
+      let captured = false;
+      try {
+        grip.setPointerCapture(ev.pointerId);
+        captured = true;
+      } catch {
+      }
+      const move = (e) => {
+        if (e.pointerId !== ev.pointerId) return;
+        e.stopPropagation();
+        const { width: width2, height } = computePopoverResize({
+          startW,
+          startH,
+          deltaX: e.clientX - startX,
+          deltaY: e.clientY - startY,
+          scale,
+          left,
+          top,
+          hostW: host.width,
+          hostH: host.height
+        });
+        pop.setCssStyles({ width: `${width2}px`, height: `${height}px` });
+        this.drawPopoverLink();
+      };
+      const end = (e) => {
+        if (e.pointerId !== ev.pointerId) return;
+        if (captured) {
+          grip.removeEventListener("pointermove", move);
+          grip.removeEventListener("pointerup", end);
+          grip.removeEventListener("pointercancel", end);
+        } else {
+          doc.removeEventListener("pointermove", move);
+          doc.removeEventListener("pointerup", end);
+          doc.removeEventListener("pointercancel", end);
+        }
+        pop.classList.remove("is-resizing");
+        if (captured) {
+          try {
+            grip.releasePointerCapture(ev.pointerId);
+          } catch {
+          }
+        }
+      };
+      if (captured) {
+        grip.addEventListener("pointermove", move);
+        grip.addEventListener("pointerup", end);
+        grip.addEventListener("pointercancel", end);
+      } else {
+        doc.addEventListener("pointermove", move);
+        doc.addEventListener("pointerup", end);
+        doc.addEventListener("pointercancel", end);
+      }
+    });
+  }
   openLiveNote(node, pop, nodeEl, keep, spot) {
     const host = this.opts.host;
     const initial = node.note;
@@ -42857,34 +45490,22 @@ ${rest}` : source2, node.kind === "list");
       pop.setCssStyles({ width: `${Math.round(w)}px`, height: `${Math.round(h)}px` });
       this.placePopover(pop, nodeEl);
     }
+    this.wirePopoverResize(pop, keep?.scale ?? 1);
     ed.focus();
     return true;
   }
   /** 备注正文里的双链、图片：弹窗和展开的卡片共用 */
   wireNoteBody(body) {
-    body.addEventListener("click", (ev) => {
-      const link2 = ev.target.closest("a.internal-link");
-      if (link2) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        this.openHostLink(link2.dataset.href ?? link2.getAttribute("href") ?? "", true, ev);
-        return;
-      }
-      const img = ev.target.closest("img");
-      if (!img) return;
-      ev.preventDefault();
-      ev.stopPropagation();
-      this.openLightbox(img);
-    });
-    body.addEventListener("mouseover", (ev) => {
-      const link2 = ev.target.closest("a.internal-link");
-      const href = link2?.dataset.href ?? link2?.getAttribute("href");
-      if (link2 && href) this.opts.host?.hoverLink?.(ev, href, link2);
+    bindNoteBodyInteractions(body, {
+      openLink: (href, ev) => this.openHostLink(href, true, ev),
+      openLightbox: (img) => this.openLightbox(img),
+      hoverLink: (ev, href, link2) => this.opts.host?.hoverLink?.(ev, href, link2)
     });
   }
   fillNoteBody(body, note) {
     for (const t3 of this.noteTableEds) {
       if (t3.el.isConnected && !body.contains(t3.el)) continue;
+      t3.releaseKeys?.();
       t3.ed.destroy();
       this.noteTableEds.delete(t3);
     }
@@ -42957,7 +45578,8 @@ ${rest}` : source2, node.kind === "list");
       notice: host?.notice
     });
     host?.styleNoteTable?.(ed.root);
-    this.noteTableEds.add({ el: wrap2, ed });
+    const releaseKeys = host?.attachTable?.(ed);
+    this.noteTableEds.add({ el: wrap2, ed, releaseKeys });
   }
   /** 备注窗口该开多大：这条备注自己拖过的尺寸，没有就用设置里的「查看备注窗口的默认大小」；都没有是 undefined（按内容 / 编辑框自己的默认） */
   savedPopoverSize(node) {
@@ -43038,6 +45660,8 @@ ${rest}` : source2, node.kind === "list");
     if (pop === this.popover) this.drawPopoverLink();
   }
   closePopover() {
+    this.noteHover.onPopoverClosed();
+    this.clearPopoverPointerUp();
     if (!this.popover) return;
     const pop = this.popover;
     const save = this.popoverSave;
@@ -43048,6 +45672,7 @@ ${rest}` : source2, node.kind === "list");
     this.popoverLink?.remove();
     this.popoverLink = null;
     this.popover = null;
+    this.popoverMode = null;
     this.popoverSave = null;
     this.popoverApply = null;
     pop.remove();
@@ -43071,10 +45696,117 @@ function toggleSpace(p, toggle, layout, folded = null) {
   for (const c of p.node.children) {
     const q = layout.placed.get(c.id);
     if (!q || layout.floating?.has(c)) continue;
+    if (toggle === "right" && (q.side === "up" || q.side === "down" || q.side === "left")) continue;
+    if (toggle === "left" && (q.side === "up" || q.side === "down" || q.side === "right")) continue;
+    if (toggle === "up" && q.side !== "up" && q.side !== "tree-up") continue;
+    if (toggle === "down" && q.side !== "down" && q.side !== "tree") continue;
     const d = toggle === "left" ? p.x - (q.x + q.w) : toggle === "down" ? q.y - (p.y + p.h + (p.card ?? 0)) : toggle === "up" ? p.y - (q.y + q.h) : q.x - (p.x + p.w);
     if (d >= 0) gap = Math.min(gap, d);
   }
   return Number.isFinite(gap) && gap < 48 ? Math.round(gap) : null;
+}
+function hasCustomBorder(node) {
+  return !node.hidden && node.borderStyle !== "none" && !!(node.borderColor || node.borderWidth || node.borderStyle);
+}
+function nodeBorderOutset(p, hasPdfBorder = false) {
+  if (p.node.hidden || p.cell || p.panel?.frame) return 0;
+  if (hasCustomBorder(p.node)) return p.node.borderWidth ?? DEFAULT_BORDER_WIDTH;
+  if (hasPdfBorder && p.node.borderStyle !== "none") return 2;
+  return 0;
+}
+function clampEdgeSpan(a, b, o1, o2) {
+  const span = b - a;
+  const dist = Math.abs(span);
+  const a1 = Math.max(0, o1);
+  const a2 = Math.max(0, o2);
+  if (dist === 0 || a1 === 0 && a2 === 0) return [a, b];
+  const dir = span > 0 ? 1 : -1;
+  const scale = a1 + a2 > dist ? dist / (a1 + a2) : 1;
+  return [a + dir * a1 * scale, b - dir * a2 * scale];
+}
+function bottomOutset(p, outset) {
+  if (!p.stem) return outset;
+  return p.card !== void 0 && Math.abs(p.stem - p.card) < 1 ? outset : 0;
+}
+function applyEdgeOutset(g, parentOutset, childOutset, parentBottom = false, childBottom = false) {
+  const { parent, child } = g;
+  switch (child.side) {
+    case "right":
+    case "left": {
+      const op = parentBottom ? 0 : parentOutset;
+      const oc = childBottom ? 0 : childOutset;
+      let [x1, x2] = clampEdgeSpan(g.x1, g.x2, op, oc);
+      if (child.entry !== void 0 && oc > 0) {
+        x2 = child.side === "right" ? Math.max(child.entry, x2) : Math.min(child.entry, x2);
+      }
+      return { ...g, x1, x2 };
+    }
+    case "down": {
+      const op = bottomOutset(parent, parentOutset);
+      let [y1, y2] = clampEdgeSpan(g.y1, g.y2, op, childOutset);
+      if (child.entry !== void 0 && childOutset > 0) y2 = Math.max(child.entry, y2);
+      return { ...g, y1, y2 };
+    }
+    case "up": {
+      const oc = bottomOutset(child, childOutset);
+      let [y1, y2] = clampEdgeSpan(g.y1, g.y2, parentOutset, oc);
+      if (child.entry !== void 0 && oc > 0) y2 = Math.min(child.entry, y2);
+      return { ...g, y1, y2 };
+    }
+    case "tree": {
+      const op = bottomOutset(parent, parentOutset);
+      const oc = childBottom ? 0 : childOutset;
+      const y1 = Math.min(g.y2, g.y1 + op);
+      const x2 = Math.max(g.x1, g.x2 - oc);
+      return { ...g, y1, x2 };
+    }
+    case "tree-up": {
+      const oc = childBottom ? 0 : childOutset;
+      const y1 = Math.max(g.y2, g.y1 - parentOutset);
+      const x2 = Math.max(g.x1, g.x2 - oc);
+      return { ...g, y1, x2 };
+    }
+    case "rib": {
+      const oc = childBottom ? 0 : childOutset;
+      const [, x2] = clampEdgeSpan(g.x1, g.x2, 0, oc);
+      return { ...g, x2 };
+    }
+  }
+}
+function applySpineSegOutset(seg, plain2, prev, child, prevOutset, childOutset) {
+  if (plain2) {
+    if (!child || childOutset <= 0) return seg;
+    const dy = seg.y2 - seg.y1;
+    if (dy === 0) return seg;
+    const hitsUp = child.side === "up" && Math.abs(seg.y2 - (child.y + child.h + (child.card ?? 0))) < 1;
+    const hitsDown = child.side === "down" && Math.abs(seg.y2 - child.y) < 1;
+    if (!hitsUp && !hitsDown) return seg;
+    const absDy = Math.abs(dy);
+    const trim = Math.min(childOutset, absDy);
+    const t3 = (absDy - trim) / absDy;
+    return { x1: seg.x1, y1: seg.y1, x2: seg.x1 + (seg.x2 - seg.x1) * t3, y2: seg.y1 + dy * t3 };
+  }
+  if (seg.y1 === seg.y2) {
+    const [x1, x2] = clampEdgeSpan(seg.x1, seg.x2, prevOutset, childOutset);
+    return { x1, y1: seg.y1, x2, y2: seg.y2 };
+  }
+  const startPad = prevOutset > 0 ? (prev?.card ?? 0) + prevOutset : 0;
+  const [y1, y2] = clampEdgeSpan(seg.y1, seg.y2, startPad, childOutset);
+  return { x1: seg.x1, y1, x2: seg.x2, y2 };
+}
+function applySpineEndOutset(end, plain2, node, outset, arrowTipPad = 0) {
+  if (plain2) {
+    if (outset <= 0) return end;
+    const [x1, x2] = clampEdgeSpan(end.x1, end.x2, 0, outset + Math.max(0, arrowTipPad));
+    return { x1, y1: end.y1, x2, y2: end.y2 };
+  }
+  if (end.y1 === end.y2) {
+    const [x1, x2] = clampEdgeSpan(end.x1, end.x2, outset, 0);
+    return { x1, y1: end.y1, x2, y2: end.y2 };
+  }
+  const startPad = outset > 0 ? (node?.card ?? 0) + outset : 0;
+  const [y1, y2] = clampEdgeSpan(end.y1, end.y2, startPad, 0);
+  return { x1: end.x1, y1, x2: end.x2, y2 };
 }
 
 // src/settings.ts
@@ -45057,7 +47789,8 @@ function themeFromBase(base, name, id) {
         borderWidth: borderStyle === "none" ? 1 : parseFloat(cs.borderTopWidth) || 1,
         borderColor: borderStyle === "none" ? "#8a8a8a" : toHex2(cs.borderTopColor),
         maxWidth: null,
-        align: false,
+        align: "none",
+        textAlign: "left",
         lineColor: ps.stroke && ps.stroke !== "none" ? toHex2(ps.stroke) : "#2b2b2b",
         lineWidth: parseFloat(ps.strokeWidth) || 1.5
       });
@@ -45077,7 +47810,7 @@ var CustomThemeModal = class extends import_obsidian12.Modal {
     this.tier = 1;
     this.canvas = null;
     this.relayout = 0;
-    this.draft = structuredClone(theme);
+    this.draft = normalizeCustomTheme(structuredClone(theme));
   }
   onOpen() {
     this.plugin.openThemeEditors.add(this);
@@ -45295,9 +48028,23 @@ var CustomThemeModal = class extends import_obsidian12.Modal {
       })
     );
     if (tier.maxWidth) slider(new import_obsidian12.Setting(el).setName(t("customTheme.widthPx")), 60, 4e3, 10, () => tier.maxWidth ?? 300, (v) => tier.maxWidth = v);
-    new import_obsidian12.Setting(el).setName(t("customTheme.align")).setDesc(t("customTheme.alignDesc")).addToggle(
-      (x) => x.setValue(tier.align).onChange((v) => {
+    new import_obsidian12.Setting(el).setName(t("customTheme.align")).setDesc(t("customTheme.alignDesc")).addDropdown(
+      (x) => x.addOptions({
+        none: t("customTheme.align.none"),
+        level: t("customTheme.align.level"),
+        sibling: t("customTheme.align.sibling")
+      }).setValue(tier.align).onChange((v) => {
         tier.align = v;
+        this.changed();
+      })
+    );
+    new import_obsidian12.Setting(el).setName(t("customTheme.textAlign")).setDesc(t("customTheme.textAlignDesc")).addDropdown(
+      (x) => x.addOptions({
+        left: t("customTheme.textAlign.left"),
+        center: t("customTheme.textAlign.center"),
+        right: t("customTheme.textAlign.right")
+      }).setValue(normalizeTextAlign(tier.textAlign)).onChange((v) => {
+        tier.textAlign = v;
         this.changed();
       })
     );
@@ -45366,6 +48113,7 @@ var DEFAULT_SETTINGS = {
   outlineFoldSync: false,
   outlineWidth: 260,
   outlineSide: "left",
+  outlineDock: "view",
   outlineReveal: "center",
   outlineColors: "off",
   toolbarPosition: "bottom",
@@ -45438,6 +48186,7 @@ var DEFAULT_SETTINGS = {
   spacingScale: 100,
   fontScale: 100,
   notesExpanded: false,
+  noteHoverPreview: false,
   noteCardStyle: "box",
   noteCardShow: "all",
   noteEditSize: "readable",
@@ -45540,8 +48289,12 @@ var MindMapSettingTab = class extends import_obsidian13.PluginSettingTab {
       case "maxHeadingLevel":
       case "newMapFormat":
         return p.reloadMaps();
+      case "leftDrag":
+        return syncAllMarquee();
       case "notesExpanded":
         return syncNotesExpandedAll();
+      case "noteHoverPreview":
+        return syncNoteHoverPreviewAll();
       case "markdownSideButton":
         return p.syncMapButtons();
       case "canvasCardAs":
@@ -45586,11 +48339,17 @@ var MindMapSettingTab = class extends import_obsidian13.PluginSettingTab {
         this.refresh();
         return;
       case "embedBarAutoHide":
-      case "outlineWrap":
       case "outlineGuides":
       case "outlineColors":
       case "touchToggles":
         return p.applyEmbedToolbar();
+      case "outlineWrap":
+        p.applyEmbedToolbar();
+        p.refreshOutlines();
+        return;
+      case "outlineFoldSync":
+        p.refreshOutlines();
+        return;
       case "customMarkers":
       case "customMarkersExclusive":
       case "answerMarker":
@@ -45814,6 +48573,7 @@ var MindMapSettingTab = class extends import_obsidian13.PluginSettingTab {
         this.sliderWithReset("noteFontSize", t("settings.noteFontSize.name"), t("settings.noteFontSize.desc"), 11, 22, 1, DEFAULT_SETTINGS.noteFontSize, t("settings.resetNoteFontSize"), () => this.plugin.applyDisplayScale()),
         this.sizeSetting("noteMaxHeight", t("settings.noteMaxHeight.name"), t("settings.noteMaxHeight.desc"), 120, 800, t("settings.resetNoteHeight")),
         this.sizeSetting("noteMaxWidth", t("settings.noteMaxWidth.name"), t("settings.noteMaxWidth.desc"), 160, 960, t("settings.resetNoteWidth")),
+        toggle("noteHoverPreview", t("settings.noteHoverPreview.name"), t("settings.noteHoverPreview.desc"), ["hover", "tooltip", "popover", "preview", "\u60AC\u505C", "\u60AC\u6D6E", "\u9F20\u6807", "\u5907\u6CE8", "\u9884\u89C8", "\u5F39\u7A97"]),
         this.notePopoverSetting(),
         this.sizeSetting("tableMaxWidth", t("settings.tableMaxWidth.name"), t("settings.tableMaxWidth.desc"), 320, 4e3, t("settings.resetTableWidth")),
         this.sizeSetting("tableMaxHeight", t("settings.tableMaxHeight.name"), t("settings.tableMaxHeight.desc"), 160, 3e3, t("settings.resetTableHeight")),
@@ -46825,7 +49585,7 @@ async function buildSvg(canvas, opts = {}) {
     const a = (k) => r3.getAttribute(k) ?? "0";
     return `<rect x="${a("x")}" y="${a("y")}" width="${a("width")}" height="${a("height")}" rx="${a("rx")}" fill="${cs.fill}" fill-opacity="${cs.fillOpacity}" stroke="${cs.stroke}" stroke-opacity="${cs.strokeOpacity}" stroke-width="${cs.strokeWidth}" stroke-dasharray="${cs.strokeDasharray}"/>`;
   });
-  const paths = [...edges.querySelectorAll("path")].filter((p) => p.style.display !== "none" && !p.classList.contains("is-peek") && !p.classList.contains("mm-rel-hit") && !p.classList.contains("mm-rel-draft")).map((p) => {
+  const paths = [...edges.querySelectorAll("path")].filter((p) => p.style.display !== "none" && !p.classList.contains("is-peek") && !p.classList.contains("mm-rel-hit") && !p.classList.contains("mm-summary-hit") && !p.classList.contains("mm-rel-draft")).map((p) => {
     const cs = getComputedStyle(p);
     const d = p.getAttribute("d") ?? "";
     const dash = cs.strokeDasharray && cs.strokeDasharray !== "none" ? ` stroke-dasharray="${cs.strokeDasharray}"` : "";
@@ -48663,6 +51423,7 @@ var OutlinePanel = class {
     this.rows = /* @__PURE__ */ new Map();
     this.editing = null;
     this.disposers = [];
+    this.destroyed = false;
     this.tipFrame = 0;
     this.el = container;
     this.el.classList.add("mm-outline");
@@ -48701,6 +51462,14 @@ var OutlinePanel = class {
       side.addEventListener("click", () => fold.switchSide?.());
       this.sideButton = side;
     }
+    if (fold.onToggleDock) {
+      const dock = tools.createEl("button", { cls: "mm-tool mm-outline-dock" });
+      dock.type = "button";
+      const inSidebar = fold.dock === "sidebar";
+      (0, import_obsidian17.setIcon)(dock, inSidebar ? "arrow-down-left" : "arrow-up-right");
+      canvas.tipFor(dock, t(inSidebar ? "outline.toView" : "outline.toSidebar"), "left");
+      dock.addEventListener("click", () => fold.onToggleDock?.());
+    }
     tools.append(close);
     header.append(tabs, tools);
     const searchBox = createDiv({ cls: "mm-outline-search" });
@@ -48728,13 +51497,17 @@ var OutlinePanel = class {
     this.refresh();
   }
   destroy() {
+    this.destroyed = true;
     this.editing?.editor.destroy();
     this.editing = null;
     for (const d of this.disposers) d();
     this.el.replaceChildren();
     this.el.classList.remove("mm-outline", "is-notes", "is-searching");
-    this.el.win.cancelAnimationFrame(this.tipFrame);
+    (this.el.win ?? window).cancelAnimationFrame(this.tipFrame);
     this.el.style.removeProperty("--mm-ol-inset");
+  }
+  getTab() {
+    return this.tab;
   }
   /** 换边按钮：图标和提示写的是点了会到哪边 */
   syncSide() {
@@ -48788,11 +51561,24 @@ var OutlinePanel = class {
     if (this.tab === "notes") this.refreshNotes();
     else this.refreshOutline();
   }
+  runWithVisible(fn) {
+    const pending = this.fold.ensureVisible?.();
+    if (!pending) {
+      fn();
+      return;
+    }
+    void pending.then(() => {
+      if (!this.destroyed) fn();
+    });
+  }
   /** 定位到节点：收在折叠分支里就先展开上级，选中，挪进视野 */
-  locate(node) {
-    this.canvas.unfoldAncestors(node);
-    this.canvas.select(node);
-    this.canvas.revealFromOutline(node, this.fold.edge?.() ?? false);
+  locate(node, refocus = false) {
+    this.runWithVisible(() => {
+      this.canvas.unfoldAncestors(node);
+      this.canvas.select(node);
+      this.canvas.revealFromOutline(node, this.fold.edge?.() ?? false);
+      if (refocus) this.el.focus({ preventScroll: true });
+    });
   }
   /** 有备注的节点，顺序和大纲一样；搜索时只留名字或备注里有这些字的 */
   notedNodes() {
@@ -48846,12 +51632,11 @@ ${text}`;
     el.dataset.id = node.id;
     const row = { el, title: el.createDiv({ cls: "mm-outline-note-title" }), body: el.createDiv({ cls: "mm-outline-note-text" }), key: "", node };
     el.addEventListener("click", () => {
-      this.locate(row.node);
-      this.el.focus({ preventScroll: true });
+      this.locate(row.node, true);
     });
     el.addEventListener("dblclick", (ev) => {
       ev.preventDefault();
-      this.canvas.openNote(row.node);
+      this.runWithVisible(() => this.canvas.openNote(row.node));
     });
     return row;
   }
@@ -48896,7 +51681,7 @@ ${text}`;
       const b = tp.topicOf && branchOf.get(tp.topicOf.id);
       if (b !== void 0) walkMap(tp, (n) => branchOf.set(n.id, b));
     }
-    const cs = getComputedStyle(this.canvas.el);
+    const cs = (this.canvas.el.win ?? window).getComputedStyle(this.canvas.el);
     const branchColor = Array.from({ length: BRANCH_COLOR_COUNT }, (_, i) => cs.getPropertyValue(`--mm-branch-${i}`).trim());
     const visit = (node) => {
       const row = createDiv();
@@ -48946,8 +51731,7 @@ ${text}`;
         row.append(n);
       }
       row.addEventListener("click", () => {
-        this.locate(node);
-        this.el.focus({ preventScroll: true });
+        this.locate(node, true);
       });
       row.addEventListener("dblclick", (ev) => {
         ev.preventDefault();
@@ -48974,18 +51758,28 @@ ${text}`;
     visit(root);
     return out;
   }
+  rowTipPlacement() {
+    if (this.fold.dock === "sidebar") {
+      const r3 = this.el.getBoundingClientRect();
+      const width2 = (this.el.win ?? window).innerWidth;
+      if (r3.width <= 0 || !width2) return "left";
+      return r3.left + r3.width / 2 >= width2 / 2 ? "left" : "right";
+    }
+    return this.onRight() ? "left" : "right";
+  }
   /** 被省略号截断的行：鼠标停上去显示全文（宽度变了要重算，拖大纲宽度时调用） */
   updateTips() {
     const win = this.el.win ?? window;
     win.cancelAnimationFrame(this.tipFrame);
     this.tipFrame = win.requestAnimationFrame(() => {
       this.el.style.setProperty("--mm-ol-inset", `${Math.round(this.canvas.coverOver(this.el))}px`);
+      const placement = this.rowTipPlacement();
       for (const row of this.rows.values()) {
         const text = row.querySelector(".mm-outline-text");
         if (!text) continue;
         const cut = text.scrollWidth > text.clientWidth + 1;
         const full = cut ? (text.textContent ?? "").trim() : "";
-        if (full) (0, import_obsidian17.setTooltip)(row, full, { placement: this.onRight() ? "left" : "right" });
+        if (full) (0, import_obsidian17.setTooltip)(row, full, { placement });
         else if (row.hasAttribute("aria-label")) {
           row.removeAttribute("aria-label");
           row.removeAttribute("data-tooltip-position");
@@ -49087,8 +51881,7 @@ ${text}`;
     const list = this.visibleNodes();
     const first = this.tab === "outline" && q ? list.find((n) => plainText(n.text).toLowerCase().includes(q)) : list[0];
     if (!first) return;
-    this.locate(first);
-    this.el.focus({ preventScroll: true });
+    this.locate(first, true);
   }
   onKeyDown(ev) {
     if (ev.target === this.search) {
@@ -49134,7 +51927,7 @@ ${text}`;
         if (next) this.locate(next);
       } else if ((ev.key === "Enter" || ev.key === "F2") && node && idx >= 0) {
         ev.preventDefault();
-        this.canvas.openNote(node);
+        this.runWithVisible(() => this.canvas.openNote(node));
       }
       return;
     }
@@ -49148,8 +51941,10 @@ ${text}`;
         }
         const next = list[ev.key === "ArrowUp" ? Math.max(0, idx - 1) : Math.min(list.length - 1, idx + 1)];
         if (next) {
-          this.canvas.select(next);
-          this.canvas.revealFromOutline(next, this.fold.edge?.() ?? false);
+          this.runWithVisible(() => {
+            this.canvas.select(next);
+            this.canvas.revealFromOutline(next, this.fold.edge?.() ?? false);
+          });
         }
         return;
       }
@@ -49410,7 +52205,33 @@ var MindMapView = class extends import_obsidian18.TextFileView {
     const n = this.canvas?.getPrimary();
     return n ? this.canvas?.copyNodeLink(n, alias) ?? Promise.resolve() : Promise.resolve();
   }
+  getCanvas() {
+    return this.canvas;
+  }
+  getOutlineFolded() {
+    return this.outlineFolded;
+  }
+  getOutlineTab() {
+    return this.outlineTab;
+  }
+  setOutlineTab(tab) {
+    this.outlineTab = tab;
+  }
+  hasInlineOutline() {
+    return !!this.outline;
+  }
+  flushForOutlineDock() {
+    this.outline?.commitRename(false, false);
+    this.canvas?.flush();
+  }
+  refreshInlineOutline() {
+    this.outline?.refresh();
+  }
   async toggleOutline() {
+    if (this.plugin.settings.outlineDock === "sidebar") {
+      await this.plugin.toggleOutline(this);
+      return;
+    }
     if (this.outline) this.closeOutline();
     else this.openOutline();
     this.plugin.settings.outlineOpen = !!this.outline;
@@ -49423,11 +52244,14 @@ var MindMapView = class extends import_obsidian18.TextFileView {
       setSync: (on) => {
         this.plugin.settings.outlineFoldSync = on;
         void this.plugin.saveSettings();
+        this.plugin.refreshOutlines();
       },
       folded: this.outlineFolded,
       edge: () => this.plugin.settings.outlineReveal === "edge",
       side: () => this.plugin.settings.outlineSide,
       switchSide: () => this.plugin.setOutlineSide(this.plugin.settings.outlineSide === "right" ? "left" : "right"),
+      dock: "view",
+      onToggleDock: () => void this.plugin.moveOutlineToSidebar(this),
       tab: this.outlineTab,
       onTab: (tab) => this.outlineTab = tab
     });
@@ -49443,10 +52267,12 @@ var MindMapView = class extends import_obsidian18.TextFileView {
     this.canvas?.moved();
   }
   closeOutline() {
+    this.outline?.commitRename(false, false);
     this.outline?.destroy();
     this.outline = null;
     this.contentEl.removeClass("has-outline");
     this.outlineHost?.style.removeProperty("width");
+    this.canvas?.moved();
   }
   /** 大纲宽度：180px 起，最多占视图的 60% */
   clampOutlineWidth(w) {
@@ -49746,9 +52572,13 @@ var MindMapView = class extends import_obsidian18.TextFileView {
       onStructureChange: (s) => this.persistStructure(s),
       onThemeChange: (t3) => this.persistTheme(t3),
       onEdgeChange: (e) => this.persistEdge(e),
-      onRender: () => this.outline?.refresh(),
+      onRender: () => {
+        this.outline?.refresh();
+        this.plugin.syncSidebarOutlineRender(this);
+      },
       onSelectionChange: (primary) => {
         this.outline?.syncSelection(primary);
+        this.plugin.syncSidebarOutlineSelection(this, primary);
         this.rememberViewportSoon();
         if (!this.following && !this.canvas?.isRestoringSelection) this.plugin.syncMarkdownToMap(this);
       },
@@ -49808,6 +52638,7 @@ var MindMapView = class extends import_obsidian18.TextFileView {
       },
       wheelZoom: () => this.plugin.settings.wheelAction === "zoom",
       notePreview: () => this.plugin.settings.notePreview,
+      noteHoverPreview: () => this.plugin.settings.noteHoverPreview,
       noteLiveEdit: () => this.plugin.settings.noteLiveEdit,
       noteEditSize: () => this.plugin.settings.noteEditSize,
       formatBar: () => this.plugin.settings.formatBar,
@@ -49873,7 +52704,8 @@ var MindMapView = class extends import_obsidian18.TextFileView {
         this.plugin.applyToolbarPosition(this);
       }
     });
-    if (this.plugin.settings.outlineOpen) this.openOutline();
+    if (this.plugin.settings.outlineOpen && this.plugin.settings.outlineDock === "view") this.openOutline();
+    this.plugin.onMindMapViewReady(this);
   }
   getSelectedPath() {
     return this.canvas?.getSelectedPath() ?? null;
@@ -50040,6 +52872,8 @@ var MindMapView = class extends import_obsidian18.TextFileView {
     this.saveSizesNow();
     if (this.canvas?.isPresenting()) this.canvas.endPresent();
     this.rememberViewportNow();
+    this.outline?.commitRename(false, false);
+    this.plugin.commitSidebarOutlineFor(this);
     this.canvas?.flush();
     this.flushImageSweep();
     return super.onUnloadFile(file);
@@ -50122,6 +52956,8 @@ var MindMapView = class extends import_obsidian18.TextFileView {
   async onClose() {
     this.unsubReview?.();
     this.canvas?.setZen(false);
+    this.outline?.commitRename(false, false);
+    this.plugin.commitSidebarOutlineFor(this);
     this.canvas?.flush();
     if (this.plugin.pdfExcerpt.isOn(this)) this.plugin.pdfExcerpt.stop();
     await super.onClose();
@@ -50129,6 +52965,7 @@ var MindMapView = class extends import_obsidian18.TextFileView {
     this.outline = null;
     this.canvas?.destroy();
     this.canvas = null;
+    this.plugin.onMindMapViewClosed(this);
   }
   onPaneMenu(menu, source2) {
     super.onPaneMenu(menu, source2);
@@ -50728,8 +53565,198 @@ var MindMapView = class extends import_obsidian18.TextFileView {
   }
 };
 
-// src/review/view.ts
+// src/outline-dock.ts
+function normalizeOutlineDock(value) {
+  return value === "sidebar" ? "sidebar" : "view";
+}
+function resolveSidebarTarget(input) {
+  if (input.active !== null && input.openViews.some((x) => x.view === input.active)) return input.active;
+  if (input.current !== null && input.openViews.some((x) => x.view === input.current)) return input.current;
+  return input.openViews.find((x) => x.shown)?.view ?? input.openViews[0]?.view ?? null;
+}
+function planToggleOutline(input) {
+  if (input.dock === "view") return input.viewHasInlineOutline ? "close-inline" : "open-inline";
+  if (!input.hasSidebarLeaf) return "open-sidebar";
+  if (!input.sidebarShown) return "reveal-sidebar";
+  return "close-sidebar";
+}
+function shouldClearOutlineOpenOnSidebarClose(input) {
+  return !input.unloading && !input.movingDock && input.remainingSidebarLeaves === 0 && input.outlineOpen;
+}
+
+// src/outline-view.ts
 var import_obsidian19 = require("obsidian");
+var VIEW_TYPE_MINDMAP_OUTLINE = "gogoga-mindmap-outline";
+var OutlineSidebarView = class extends import_obsidian19.ItemView {
+  constructor(leaf, plugin) {
+    super(leaf);
+    this.plugin = plugin;
+    this.target = null;
+    this.panel = null;
+    this.tab = "outline";
+    this.hasBoundOnce = false;
+    this.resizeObserver = null;
+  }
+  getViewType() {
+    return VIEW_TYPE_MINDMAP_OUTLINE;
+  }
+  getDisplayText() {
+    return t("outline.sidebarTitle");
+  }
+  getIcon() {
+    return "list-tree";
+  }
+  async onOpen() {
+    this.contentEl.addClass("mm-outline-sidebar-view");
+    this.plugin.applyEmbedToolbar(this.contentEl.ownerDocument);
+    if (typeof ResizeObserver !== "undefined") {
+      this.resizeObserver = new ResizeObserver(() => this.panel?.updateTips());
+      this.resizeObserver.observe(this.contentEl);
+    }
+    this.registerEvent(this.app.workspace.on("active-leaf-change", () => this.syncTarget()));
+    this.registerEvent(this.app.workspace.on("layout-change", () => this.syncTarget()));
+    this.syncTarget(this.plugin.consumePendingSidebarTarget());
+    await Promise.resolve();
+  }
+  async onClose() {
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
+    this.clearPanel();
+    this.target = null;
+    this.plugin.onSidebarOutlineClosed(this);
+    await Promise.resolve();
+  }
+  getTarget() {
+    return this.target;
+  }
+  getTab() {
+    return this.tab;
+  }
+  commitEdit() {
+    this.panel?.commitRename(false, false);
+  }
+  commitEditFor(view) {
+    if (this.target === view) this.panel?.commitRename(false, false);
+  }
+  refresh() {
+    this.panel?.refresh();
+  }
+  onTargetRender(view) {
+    if (this.target === view) this.panel?.refresh();
+  }
+  onTargetSelection(view, primary) {
+    if (this.target === view) this.panel?.syncSelection(primary);
+  }
+  onMindMapReady(view) {
+    if (!this.target || this.plugin.activeMindMapView() === view) this.syncTarget();
+  }
+  onMindMapClosed(view) {
+    if (this.target !== view) return;
+    this.target = null;
+    this.clearPanel();
+    this.syncTarget();
+  }
+  bindView(view, preferredTab) {
+    if (!view.isAlive()) {
+      this.syncTarget();
+      return;
+    }
+    if (this.target === view && (!preferredTab || preferredTab === this.tab) && this.panel) {
+      this.panel.refresh();
+      const canvas = view.getCanvas();
+      if (canvas) this.panel.syncSelection(canvas.getPrimary());
+      return;
+    }
+    this.mountTarget(view, preferredTab);
+  }
+  syncTarget(preferred) {
+    if (preferred?.view.isAlive()) {
+      this.mountTarget(preferred.view, preferred.tab);
+      return;
+    }
+    const next = resolveSidebarTarget({
+      current: this.target,
+      active: this.plugin.activeMindMapView(),
+      openViews: this.plugin.openMindMapViews()
+    });
+    if (next === this.target) {
+      if (next === null && !this.contentEl.firstElementChild) this.mountTarget(null);
+      return;
+    }
+    this.mountTarget(next);
+  }
+  clearPanel() {
+    this.panel?.commitRename(false, false);
+    this.panel?.destroy();
+    this.panel = null;
+    this.contentEl.replaceChildren();
+  }
+  mountTarget(view, preferredTab) {
+    this.clearPanel();
+    this.target = view;
+    if (!view) {
+      this.renderEmpty();
+      return;
+    }
+    const canvas = view.getCanvas();
+    if (!canvas) {
+      this.target = null;
+      this.renderEmpty();
+      return;
+    }
+    const initialTab = preferredTab ?? (this.hasBoundOnce ? this.tab : view.getOutlineTab());
+    this.tab = initialTab;
+    this.hasBoundOnce = true;
+    const host = this.contentEl.createDiv({ cls: "mm-outline-sidebar-host" });
+    this.panel = new OutlinePanel(host, canvas, () => void this.plugin.closeSidebarOutline(), {
+      sync: () => this.plugin.settings.outlineFoldSync,
+      setSync: (on) => {
+        this.plugin.settings.outlineFoldSync = on;
+        void this.plugin.saveSettings();
+        this.plugin.refreshOutlines();
+      },
+      folded: view.getOutlineFolded(),
+      edge: () => this.plugin.settings.outlineReveal === "edge",
+      dock: "sidebar",
+      onToggleDock: () => void this.plugin.moveOutlineToView(view, this.tab),
+      ensureVisible: () => this.ensureTargetVisible(view),
+      tab: this.tab,
+      onTab: (tab) => {
+        this.tab = tab;
+        view.setOutlineTab(tab);
+      }
+    });
+    this.panel.syncSelection(canvas.getPrimary());
+  }
+  renderEmpty() {
+    const box = this.contentEl.createDiv({ cls: "mm-outline mm-outline-sidebar-host is-empty" });
+    const header = box.createDiv({ cls: "mm-outline-header is-empty-header" });
+    header.createDiv({ cls: "mm-outline-empty-title", text: t("outline.sidebarTitle") });
+    const tools = header.createDiv({ cls: "mm-outline-tools" });
+    const dock = tools.createEl("button", { cls: "mm-tool mm-outline-dock" });
+    dock.type = "button";
+    (0, import_obsidian19.setIcon)(dock, "arrow-down-left");
+    (0, import_obsidian19.setTooltip)(dock, t("outline.toView"), { placement: "left", delay: 150 });
+    dock.addEventListener("click", () => void this.plugin.moveOutlineToView(null, this.tab));
+    const close = tools.createEl("button", { cls: "mm-tool mm-outline-close" });
+    close.type = "button";
+    (0, import_obsidian19.setIcon)(close, "x");
+    (0, import_obsidian19.setTooltip)(close, t("outline.close"), { placement: "left", delay: 150 });
+    close.addEventListener("click", () => void this.plugin.closeSidebarOutline());
+    box.createDiv({ cls: "mm-outline-empty is-sidebar-empty", text: t("outline.noMindMap") });
+  }
+  ensureTargetVisible(view) {
+    if (view.containerEl.isShown()) return void 0;
+    return this.app.workspace.revealLeaf(view.leaf).then(
+      () => new Promise((resolve2) => {
+        (view.containerEl.win ?? window).requestAnimationFrame(() => resolve2());
+      })
+    );
+  }
+};
+
+// src/review/view.ts
+var import_obsidian20 = require("obsidian");
 var VIEW_TYPE_REVIEW = "gogoga-mindmap-review";
 var GRADE_KEYS = {
   [Rating.Again]: "review.again",
@@ -50738,7 +53765,7 @@ var GRADE_KEYS = {
   [Rating.Easy]: "review.easy"
 };
 var units = () => ({ m: t("review.unitM"), h: t("review.unitH"), d: t("review.unitD"), mo: t("review.unitMo"), y: t("review.unitY") });
-var ReviewView = class extends import_obsidian19.ItemView {
+var ReviewView = class extends import_obsidian20.ItemView {
   constructor(leaf, host) {
     super(leaf);
     this.host = host;
@@ -50749,10 +53776,14 @@ var ReviewView = class extends import_obsidian19.ItemView {
     this.cardStart = 0;
     this.timer = 0;
     this.waitTimer = 0;
+    this.insetFrame = 0;
+    this.cardComponent = null;
+    this.cardRenderSeq = 0;
+    this.closed = false;
     this.collapsed = /* @__PURE__ */ new Set();
     this.unsub = null;
     this.renderSeq = 0;
-    this.scope = new import_obsidian19.Scope(this.app.scope);
+    this.scope = new import_obsidian20.Scope(this.app.scope);
     const key = (k, fn, mods = []) => this.scope.register(mods, k, (ev) => {
       if (ev.isComposing) return;
       fn();
@@ -50779,6 +53810,7 @@ var ReviewView = class extends import_obsidian19.ItemView {
     return "layers";
   }
   async onOpen() {
+    this.closed = false;
     this.contentEl.addClass("ggmm-review");
     this.contentEl.tabIndex = -1;
     const ro = new ResizeObserver(() => this.updateInset());
@@ -50790,16 +53822,39 @@ var ReviewView = class extends import_obsidian19.ItemView {
     await this.render();
   }
   async onClose() {
+    this.closed = true;
+    this.renderSeq++;
     this.unsub?.();
+    this.unsub = null;
+    this.clearStudy();
+    this.session = null;
+    this.byKey.clear();
+  }
+  clearTimer() {
     window.clearInterval(this.timer);
+    this.timer = 0;
     window.clearTimeout(this.waitTimer);
+    this.waitTimer = 0;
+  }
+  clearCard() {
+    this.cardRenderSeq++;
+    if (this.cardComponent) this.removeChild(this.cardComponent);
+    this.cardComponent = null;
+  }
+  clearStudy() {
+    this.clearTimer();
+    this.clearCard();
+    window.cancelAnimationFrame(this.insetFrame);
+    this.insetFrame = 0;
   }
   /** 从别处打开：复习这张图（可以只要一个分支）、一个文件夹，或回到主页 */
   async show(screen) {
+    if (this.closed) return;
     this.screen = screen;
+    this.byKey.clear();
     this.session = null;
     await this.render();
-    this.contentEl.focus();
+    if (!this.closed) this.contentEl.focus();
   }
   onPrimary() {
     if (this.screen.kind === "overview") void this.startStudy(this.screen.scope);
@@ -50814,9 +53869,9 @@ var ReviewView = class extends import_obsidian19.ItemView {
     else if (this.screen.kind === "overview") void this.show({ kind: "home" });
   }
   async render() {
+    if (this.closed) return;
     const seq = ++this.renderSeq;
-    window.clearInterval(this.timer);
-    window.clearTimeout(this.waitTimer);
+    if (this.screen.kind !== "study") this.clearStudy();
     const el = this.contentEl;
     if (this.screen.kind === "home") {
       const body = createDiv({ cls: "ggmm-rv-home" });
@@ -50829,6 +53884,7 @@ var ReviewView = class extends import_obsidian19.ItemView {
       if (seq !== this.renderSeq) return;
       el.replaceChildren(body);
     } else await this.renderStudy();
+    if (seq !== this.renderSeq) return;
     this.leaf.updateHeader?.();
   }
   // ---------- 复习主页 ----------
@@ -50943,8 +53999,12 @@ var ReviewView = class extends import_obsidian19.ItemView {
   // ---------- 复习 ----------
   async startStudy(scope) {
     const svc = this.host.service;
+    const screen = this.screen;
+    if (this.closed) return;
     await svc.ensureIds(scope.files);
+    if (this.closed || screen !== this.screen) return;
     const { decks, byKey } = await svc.scopeDecks(scope);
+    if (this.closed || screen !== this.screen) return;
     for (const d of decks) d.cards = d.cards.filter((c) => !c.id.startsWith("tmp-"));
     this.byKey = byKey;
     this.session = new Session(
@@ -50956,7 +54016,7 @@ var ReviewView = class extends import_obsidian19.ItemView {
     );
     this.screen = { kind: "study", scope };
     await this.render();
-    this.contentEl.focus();
+    if (!this.closed) this.contentEl.focus();
   }
   current() {
     const s = this.session;
@@ -50964,6 +54024,8 @@ var ReviewView = class extends import_obsidian19.ItemView {
     return ref ? this.byKey.get(`${ref.deckId}|${ref.id}`) ?? null : null;
   }
   async renderStudy() {
+    this.clearStudy();
+    if (this.closed) return;
     const s = this.session;
     const el = this.contentEl;
     if (!s) return;
@@ -50973,7 +54035,7 @@ var ReviewView = class extends import_obsidian19.ItemView {
     if (!ref) return this.renderDone();
     const hit = this.current();
     if (!hit) {
-      new import_obsidian19.Notice(t("review.missing"));
+      new import_obsidian20.Notice(t("review.missing"));
       s.setAside("bury", now);
       return this.renderStudy();
     }
@@ -50999,12 +54061,13 @@ var ReviewView = class extends import_obsidian19.ItemView {
     const card = wrap2.createDiv({ cls: "ggmm-rv-card" });
     const bot = wrap2.createDiv({ cls: "ggmm-rv-bot" });
     el.replaceChildren(wrap2);
-    await this.renderCard(card, hit, false);
     card.addEventListener("click", (ev) => {
       if (ev.target.closest("a, img")) return;
       if (!this.shown) this.reveal();
     });
-    this.renderBar(bot);
+    const seq = this.cardRenderSeq;
+    await this.renderCard(card, hit, false);
+    if (seq === this.cardRenderSeq) this.renderBar(bot);
   }
   /**
    * 底栏给浮在上面的东西让位置：手机上 Obsidian 底部悬浮的导航栏（position: fixed）、电脑上右下角的状态栏。
@@ -51025,7 +54088,8 @@ var ReviewView = class extends import_obsidian19.ItemView {
   renderBar(bot) {
     const s = this.session;
     if (!s) return;
-    window.requestAnimationFrame(() => this.updateInset());
+    window.cancelAnimationFrame(this.insetFrame);
+    this.insetFrame = window.requestAnimationFrame(() => this.updateInset());
     bot.empty();
     const edit = bot.createEl("button", { cls: "ggmm-rv-edit", text: t("review.edit") });
     edit.addEventListener("click", () => void this.openCurrent());
@@ -51036,7 +54100,7 @@ var ReviewView = class extends import_obsidian19.ItemView {
       const counts = mid.createDiv({ cls: "ggmm-rv-counts" });
       const num2 = (n, cls, on, tip) => {
         const sp = counts.createSpan({ cls: `${cls}${on ? " is-current" : ""}`, text: String(n) });
-        (0, import_obsidian19.setTooltip)(sp, on ? `${tip}
+        (0, import_obsidian20.setTooltip)(sp, on ? `${tip}
 ${t("review.tipCurrent")}` : tip, { placement: "top" });
         return sp;
       };
@@ -51047,7 +54111,7 @@ ${t("review.tipCurrent")}` : tip, { placement: "top" });
       num2(c.review, "is-review", kind === "review", t("review.tipReview", { n: c.review }));
       const show = mid.createEl("button", { cls: "mod-cta ggmm-rv-show" });
       show.createSpan({ text: t("review.showAnswer") });
-      if (!import_obsidian19.Platform.isMobile) show.createSpan({ cls: "ggmm-rv-kbd", text: t("review.space") });
+      if (!import_obsidian20.Platform.isMobile) show.createSpan({ cls: "ggmm-rv-kbd", text: t("review.space") });
       show.addEventListener("click", () => this.reveal());
     } else {
       const now = Date.now();
@@ -51057,7 +54121,7 @@ ${t("review.tipCurrent")}` : tip, { placement: "top" });
         const b = grades.createEl("button", { cls: `ggmm-rv-grade is-g${g}` });
         b.createSpan({ cls: "ggmm-rv-iv", text: p ? formatInterval(p[g].due - now, units()) : "" });
         b.createSpan({ cls: "ggmm-rv-gname", text: t(GRADE_KEYS[g]) });
-        if (!import_obsidian19.Platform.isMobile) b.createSpan({ cls: "ggmm-rv-kbd", text: g === Rating.Good ? `${g} / ${t("review.space")}` : String(g) });
+        if (!import_obsidian20.Platform.isMobile) b.createSpan({ cls: "ggmm-rv-kbd", text: g === Rating.Good ? `${g} / ${t("review.space")}` : String(g) });
         b.addEventListener("click", () => void this.grade(g));
       }
     }
@@ -51066,7 +54130,8 @@ ${t("review.tipCurrent")}` : tip, { placement: "top" });
   }
   reveal() {
     const hit = this.current();
-    if (!hit || this.shown) return;
+    if (!hit || this.shown || !this.cardComponent) return;
+    this.clearCard();
     this.shown = true;
     const card = this.contentEl.querySelector(".ggmm-rv-card");
     const bot = this.contentEl.querySelector(".ggmm-rv-bot");
@@ -51078,18 +54143,13 @@ ${t("review.tipCurrent")}` : tip, { placement: "top" });
     if (!s?.current || !this.shown) return;
     const now = Date.now();
     const deckId = s.grade(g, now, Math.min(now - this.cardStart, 6e4));
-    if (deckId) await this.host.service.store.save(deckId);
-    this.host.service.changed();
-    await this.renderStudy();
+    await this.saveAndAdvance(deckId);
   }
   async setAside(how) {
     const s = this.session;
     if (this.screen.kind !== "study" || !s?.current) return;
     const deckId = s.setAside(how, Date.now());
-    if (deckId) await this.host.service.store.save(deckId);
-    new import_obsidian19.Notice(t(how === "bury" ? "review.buried" : "review.suspended"));
-    this.host.service.changed();
-    await this.renderStudy();
+    await this.saveAndAdvance(deckId, t(how === "bury" ? "review.buried" : "review.suspended"));
   }
   async undo() {
     const s = this.session;
@@ -51097,16 +54157,17 @@ ${t("review.tipCurrent")}` : tip, { placement: "top" });
     s.current = null;
     const done = s.undo();
     if (!done) return;
-    await this.host.service.store.save(done.deckId);
-    this.host.service.changed();
-    const hit = this.current();
-    if (done.grade) new import_obsidian19.Notice(t("review.undone", { g: t(GRADE_KEYS[done.grade]) }));
+    await this.saveAndAdvance(done.deckId, done.grade ? t("review.undone", { g: t(GRADE_KEYS[done.grade]) }) : void 0);
+  }
+  async saveAndAdvance(deckId, message) {
+    this.clearStudy();
     this.shown = false;
-    const card = this.contentEl.querySelector(".ggmm-rv-card");
-    const bot = this.contentEl.querySelector(".ggmm-rv-bot");
-    if (card && hit) await this.renderCard(card, hit, false);
-    this.cardStart = Date.now();
-    if (bot) this.renderBar(bot);
+    const seq = this.cardRenderSeq;
+    if (deckId) await this.host.service.store.save(deckId);
+    this.host.service.changed();
+    if (seq !== this.cardRenderSeq) return;
+    if (message) new import_obsidian20.Notice(message);
+    await this.renderStudy();
   }
   async openCurrent() {
     const hit = this.current();
@@ -51114,14 +54175,14 @@ ${t("review.tipCurrent")}` : tip, { placement: "top" });
     await this.host.openNode(hit.file, hit.card.node.reviewId, pathOf(hit.card.node));
   }
   moreMenu(ev) {
-    const m = new import_obsidian19.Menu();
+    const m = new import_obsidian20.Menu();
     m.addItem((i) => i.setTitle(`${t("review.menuOpen")}  E`).setIcon("network").onClick(() => void this.openCurrent()));
     m.addSeparator();
     m.addItem((i) => i.setTitle(`${t("review.menuBury")}  -`).setIcon("eye-off").onClick(() => void this.setAside("bury")));
     m.addItem((i) => i.setTitle(`${t("review.menuSuspend")}  @`).setIcon("pause").onClick(() => void this.setAside("suspend")));
     m.addSeparator();
     m.addItem(
-      (i) => i.setTitle(`${t("review.menuUndo")}  ${import_obsidian19.Platform.isMacOS ? "\u2318Z" : "Ctrl+Z"}`).setIcon("undo-2").setDisabled(!this.session?.canUndo()).onClick(() => void this.undo())
+      (i) => i.setTitle(`${t("review.menuUndo")}  ${import_obsidian20.Platform.isMacOS ? "\u2318Z" : "Ctrl+Z"}`).setIcon("undo-2").setDisabled(!this.session?.canUndo()).onClick(() => void this.undo())
     );
     m.addItem((i) => i.setTitle(`${t("review.menuInfo")}  I`).setIcon("info").onClick(() => this.cardInfo()));
     m.showAtMouseEvent(ev);
@@ -51131,7 +54192,7 @@ ${t("review.tipCurrent")}` : tip, { placement: "top" });
     const ref = s?.current?.ref;
     if (!s || !ref) return;
     const rec = s.record(ref);
-    const modal = new import_obsidian19.Modal(this.app);
+    const modal = new import_obsidian20.Modal(this.app);
     modal.titleEl.setText(t("review.menuInfo"));
     const table = modal.contentEl.createEl("table", { cls: "ggmm-rv-info" });
     const row = (k, v) => {
@@ -51166,7 +54227,10 @@ ${t("review.tipCurrent")}` : tip, { placement: "top" });
     } else {
       box.createDiv({ cls: "ggmm-rv-title", text: t("review.doneTitle") });
       if (s?.done) box.createDiv({ cls: "ggmm-rv-msg", text: t("review.doneStats", { n: s.done, min: Math.max(1, Math.round(s.spent / 6e4)) }) });
-      void this.nextDue().then((when) => box.createDiv({ cls: "ggmm-rv-msg", text: when ? t("review.doneNext", { when }) : t("review.doneNone") }));
+      const seq = this.cardRenderSeq;
+      void this.nextDue().then((when) => {
+        if (seq === this.cardRenderSeq) box.createDiv({ cls: "ggmm-rv-msg", text: when ? t("review.doneNext", { when }) : t("review.doneNone") });
+      });
     }
     const back = box.createEl("button", { text: t("review.backHome") });
     back.addEventListener("click", () => void this.show({ kind: "home" }));
@@ -51191,32 +54255,48 @@ ${t("review.tipCurrent")}` : tip, { placement: "top" });
     return ` ${new Date(min).toLocaleDateString()} `;
   }
   // ---------- 卡片内容 ----------
-  async md(el, text, path) {
-    await import_obsidian19.MarkdownRenderer.render(this.app, text, el, path, this);
-  }
   async renderCard(el, hit, back) {
     const { card, file } = hit;
+    const seq = this.cardRenderSeq;
+    const component = this.cardComponent = this.addChild(new import_obsidian20.Component());
+    component.register(() => {
+      if (seq === this.cardRenderSeq) this.cardRenderSeq++;
+    });
+    const stale = () => seq !== this.cardRenderSeq;
+    const md = (target, text) => import_obsidian20.MarkdownRenderer.render(this.app, text, target, file.path, component);
+    const extra = (target, text) => md(target.createDiv({ cls: "ggmm-rv-extra" }), text);
+    const subtree = async (target, node) => {
+      if (node.note) await extra(target, node.note);
+      if (stale() || !node.children.length) return;
+      await extra(target, node.children.map((c) => subtreeToList(c, "	", true)).join(""));
+    };
     const n = card.node;
     const body = createDiv({ cls: `ggmm-rv-body is-${card.kind}` });
     if (card.kind === "cloze") {
       const q = body.createDiv({ cls: "ggmm-rv-q" });
-      await this.md(q, displayText2(n.text), file.path);
+      await md(q, displayText2(n.text));
+      if (stale()) return;
       for (const m of q.querySelectorAll(clozeSelector())) m.addClass(back ? "ggmm-rv-reveal" : "ggmm-rv-mask");
-      if (back && n.note) await this.extra(body, n.note, file.path);
+      if (back && n.note) await extra(body, n.note);
+      if (stale()) return;
     } else if (card.kind === "answer") {
       const parent = n.parent;
       const q = body.createDiv({ cls: "ggmm-rv-q" });
-      await this.md(q, displayText2(parent.text), file.path);
+      await md(q, displayText2(parent.text));
+      if (stale()) return;
       if (back) {
         body.createEl("hr", { cls: "ggmm-rv-hr" });
         const a = body.createDiv({ cls: "ggmm-rv-a" });
-        await this.md(a, displayText2(n.text), file.path);
-        await this.subtree(body, n, file.path);
+        await md(a, displayText2(n.text));
+        if (stale()) return;
+        await subtree(body, n);
+        if (stale()) return;
       }
     } else {
       const quiz = body.createDiv({ cls: "ggmm-rv-quiz" });
       const stem = quiz.createDiv({ cls: "ggmm-rv-stem" });
-      await this.md(stem, displayText2(n.text), file.path);
+      await md(stem, displayText2(n.text));
+      if (stale()) return;
       stem.createSpan({ cls: "ggmm-rv-badge", text: t(isMultiChoice(n) ? "review.multi" : "review.single") });
       for (const o of n.children) {
         const state = taskState(o.text);
@@ -51224,33 +54304,24 @@ ${t("review.tipCurrent")}` : tip, { placement: "top" });
         const opt = quiz.createDiv({ cls: "ggmm-rv-opt" });
         if (back) opt.addClass(state === "done" ? "is-ok" : "is-no");
         const box = opt.createSpan({ cls: "ggmm-rv-box" });
-        if (back && state === "done") (0, import_obsidian19.setIcon)(box, "check");
+        if (back && state === "done") (0, import_obsidian20.setIcon)(box, "check");
         const txt = opt.createDiv({ cls: "ggmm-rv-opttext" });
-        await this.md(txt, displayText2(o.text), file.path);
-        if (back) await this.subtree(txt, o, file.path);
+        await md(txt, displayText2(o.text));
+        if (stale()) return;
+        if (back) await subtree(txt, o);
+        if (stale()) return;
       }
-      if (back && n.note) await this.extra(body, n.note, file.path);
+      if (back && n.note) await extra(body, n.note);
+      if (stale()) return;
     }
     el.replaceChildren(body);
-  }
-  /** 子节点（和备注）按缩进列在答案下面，小一号、灰一点 */
-  async subtree(el, n, path) {
-    if (n.note) await this.extra(el, n.note, path);
-    if (!n.children.length) return;
-    const list = n.children.map((c) => subtreeToList(c, "	", true)).join("");
-    const box = el.createDiv({ cls: "ggmm-rv-extra" });
-    await this.md(box, list, path);
-  }
-  async extra(el, note, path) {
-    const box = el.createDiv({ cls: "ggmm-rv-extra" });
-    await this.md(box, note, path);
   }
 };
 
 // src/note-tags.ts
 var import_state8 = require("@codemirror/state");
 var import_view8 = require("@codemirror/view");
-var import_obsidian20 = require("obsidian");
+var import_obsidian21 = require("obsidian");
 
 // src/fence.ts
 function fencedLines(line, count) {
@@ -51289,7 +54360,7 @@ function noteBreaks(line) {
 var HIDE3 = import_view8.Decoration.replace({});
 var U = import_view8.Decoration.mark({ class: "mm-note-u" });
 var MARK2 = import_view8.Decoration.mark({ class: "mm-note-mark" });
-var livePreview3 = (state) => state.field(import_obsidian20.editorLivePreviewField, false) ?? false;
+var livePreview3 = (state) => state.field(import_obsidian21.editorLivePreviewField, false) ?? false;
 function fenced(state, upToLine) {
   const doc = state.doc;
   return fencedLines((i) => doc.line(i + 1).text, Math.min(upToLine, doc.lines));
@@ -51316,8 +54387,8 @@ var TagsWidget = class extends import_view8.WidgetType {
     const el = createSpan({ cls: "mm-note-tags" });
     renderInline(el, this.src, {
       renderMath: (tex) => {
-        const m = (0, import_obsidian20.renderMath)(tex, false);
-        void (0, import_obsidian20.finishRenderMath)();
+        const m = (0, import_obsidian21.renderMath)(tex, false);
+        void (0, import_obsidian21.finishRenderMath)();
         return m;
       }
     });
@@ -51874,7 +54945,7 @@ function noteMarkersExtension(mode, active) {
 
 // src/note-format-bar.ts
 var import_view10 = require("@codemirror/view");
-var import_obsidian21 = require("obsidian");
+var import_obsidian22 = require("obsidian");
 
 // src/note-format-core.ts
 var import_state11 = require("@codemirror/state");
@@ -51981,7 +55052,7 @@ function noteFormatBarExtension(o) {
         view.requestMeasure({
           read: () => {
             const state = view.state;
-            if (!view.hasFocus || o.skip?.(view) || !(state.field(import_obsidian21.editorLivePreviewField, false) || o.cell?.(view)) || !canShowFormatBar(state)) return null;
+            if (!view.hasFocus || o.skip?.(view) || !(state.field(import_obsidian22.editorLivePreviewField, false) || o.cell?.(view)) || !canShowFormatBar(state)) return null;
             const sel = state.selection.main;
             const a = view.coordsAtPos(sel.from, 1);
             const b = view.coordsAtPos(sel.to, -1);
@@ -52183,7 +55254,7 @@ function paintNoteColors(el, ctx, isMindMap, fallbackText) {
 var import_state14 = require("@codemirror/state");
 var import_view12 = require("@codemirror/view");
 var import_language2 = require("@codemirror/language");
-var import_obsidian22 = require("obsidian");
+var import_obsidian23 = require("obsidian");
 
 // src/note-fold-core.ts
 var LIST_LINE_RE = /^([ \t]*)(?:[-*+]|\d{1,9}[.)])(?:[ \t]+|$)/;
@@ -52314,7 +55385,7 @@ var FoldButtonWidget = class extends import_view12.WidgetType {
     el.setAttribute("aria-expanded", String(!this.folded));
     el.setAttribute("aria-label", t(this.folded ? "noteFold.unfold" : "noteFold.fold"));
     el.dataset.folded = String(this.folded);
-    (0, import_obsidian22.setIcon)(el, "chevron-right");
+    (0, import_obsidian23.setIcon)(el, "chevron-right");
     el.addEventListener("mousedown", (ev) => {
       if (ev.button !== 0) return;
       ev.preventDefault();
@@ -52348,7 +55419,7 @@ function noteFoldRightExtension(active) {
         const next = active(u.view);
         const toggled = next !== this.on;
         if (toggled) this.on = next;
-        if (toggled || u.docChanged || u.viewportChanged || u.startState.field(import_language2.foldState, false) !== u.state.field(import_language2.foldState, false) || u.startState.field(import_obsidian22.editorLivePreviewField, false) !== u.state.field(import_obsidian22.editorLivePreviewField, false) || u.transactions.some((tr) => tr.reconfigured)) {
+        if (toggled || u.docChanged || u.viewportChanged || u.startState.field(import_language2.foldState, false) !== u.state.field(import_language2.foldState, false) || u.startState.field(import_obsidian23.editorLivePreviewField, false) !== u.state.field(import_obsidian23.editorLivePreviewField, false) || u.transactions.some((tr) => tr.reconfigured)) {
           this.decorations = this.build(u.view);
         }
       }
@@ -52410,9 +55481,9 @@ function pickFollowTarget(maps, noteWin, file) {
 }
 
 // src/xmind-view.ts
-var import_obsidian23 = require("obsidian");
+var import_obsidian24 = require("obsidian");
 var VIEW_TYPE_XMIND = "mindmap-xmind";
-var XmindView = class extends import_obsidian23.FileView {
+var XmindView = class extends import_obsidian24.FileView {
   constructor(leaf, plugin) {
     super(leaf);
     this.plugin = plugin;
@@ -52446,6 +55517,7 @@ var XmindView = class extends import_obsidian23.FileView {
       structure: this.plugin.settings.defaultStructure,
       theme: this.plugin.settings.defaultTheme,
       editable: false,
+      noteHoverPreview: () => this.plugin.settings.noteHoverPreview,
       host: this.plugin.canvasHost(() => this.file?.path ?? "", this)
     });
   }
@@ -52461,7 +55533,7 @@ var XmindView = class extends import_obsidian23.FileView {
       this.sheets = await parseXmind(await this.app.vault.readBinary(file));
     } catch (e) {
       this.sheets = [];
-      new import_obsidian23.Notice(t("xmind.readFailed", { name: file.name, error: e.message }));
+      new import_obsidian24.Notice(t("xmind.readFailed", { name: file.name, error: e.message }));
     }
     this.current = 0;
     this.renderSheet();
@@ -52539,13 +55611,13 @@ icon: ${icon2}
     const created = await this.app.vault.create(path, md);
     await this.leaf.setViewState({ type: VIEW_TYPE_MINDMAP, state: { file: created.path }, active: true });
     const lost = describeLost(sheet.lost);
-    new import_obsidian23.Notice(t("xmind.converted", { path: created.path }) + (lost ? `
+    new import_obsidian24.Notice(t("xmind.converted", { path: created.path }) + (lost ? `
 ${lost}` : ""), lost ? 8e3 : void 0);
   }
 };
 
 // src/embed.ts
-var import_obsidian24 = require("obsidian");
+var import_obsidian25 = require("obsidian");
 
 // src/print-snapshot.ts
 function inExportHost(el) {
@@ -52605,7 +55677,7 @@ function inCanvasCard(ctx) {
   const el = ctx.containerEl;
   return !!el?.closest?.(".canvas-node") && !el.closest(".internal-embed");
 }
-var MindMapEmbed = class extends import_obsidian24.Component {
+var MindMapEmbed = class extends import_obsidian25.Component {
   constructor(plugin, ctx, file, subpath = "", inNode = false) {
     super();
     this.plugin = plugin;
@@ -52690,6 +55762,7 @@ var MindMapEmbed = class extends import_obsidian24.Component {
         toolbarPosition: settings.toolbarPosition,
         wheelZoom: () => settings.wheelAction === "zoom",
         notePreview: () => settings.notePreview,
+        noteHoverPreview: () => settings.noteHoverPreview,
         formatBar: () => settings.formatBar,
         centerOnSelect: () => settings.centerOnSelect,
         crossGuides: () => settings.crossGuides,
@@ -52703,7 +55776,7 @@ var MindMapEmbed = class extends import_obsidian24.Component {
         showNodebar: () => settings.showNodebar,
         onToggleNodebar: () => void this.plugin.toggleNodebar(),
         reciteOpts: this.plugin.reciteOptions(),
-        nodebarLayout: () => mergeLayout(settings.nodebarLayout, nodebarDefault(import_obsidian24.Platform.isMobile)),
+        nodebarLayout: () => mergeLayout(settings.nodebarLayout, nodebarDefault(import_obsidian25.Platform.isMobile)),
         toolbarLayout: () => embedToolbarLayout(settings),
         nodeColors: () => parseNodeColors(settings.nodeColors),
         colorLegend: () => settings.colorLegend,
@@ -52713,7 +55786,7 @@ var MindMapEmbed = class extends import_obsidian24.Component {
         colorMemory: this.plugin.colorMemory,
         marqueeDrag: () => settings.leftDrag === "select",
         caretAtEnd: () => settings.editCaret === "end",
-        enterNewline: () => import_obsidian24.Platform.isMobile && settings.mobileEnter !== "commit",
+        enterNewline: () => import_obsidian25.Platform.isMobile && settings.mobileEnter !== "commit",
         autoPair: () => settings.autoPair,
         dragToFloat: () => settings.dragToFloat,
         // 备注展开、单条收起 / 固定和打开这个文件时共用一份，按文件记住（#75）
@@ -53145,7 +56218,7 @@ function versionBefore(a, b) {
   }
   return false;
 }
-var MindMapPlugin = class extends import_obsidian25.Plugin {
+var MindMapPlugin = class extends import_obsidian26.Plugin {
   constructor() {
     super(...arguments);
     this.settings = { ...DEFAULT_SETTINGS };
@@ -53156,7 +56229,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
     /** PDF 自动摘录：同一时间只有一张脑图接 PDF++ 复制的内容 */
     this.pdfExcerpt = new PdfExcerpt(this.app);
     /** 删除节点时清理不再使用的图片（设置项 cleanAttachments） */
-    this.janitor = new AttachmentJanitor(this.app, (n) => new import_obsidian25.Notice(t("notice.attachmentsCleaned", { n: String(n) })));
+    this.janitor = new AttachmentJanitor(this.app, (n) => new import_obsidian26.Notice(t("notice.attachmentsCleaned", { n: String(n) })));
     /** 用户明确要求以 Markdown 打开的文件，跳过一次视图重定向 */
     this.markdownOverride = /* @__PURE__ */ new Set();
     /** 脑图笔记临时以 Markdown 打开时，标签页右上角那个「以思维导图打开」按钮 */
@@ -53164,6 +56237,10 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
     /** Markdown 视图右上角的「分屏对照」按钮（设置 markdownSideButton）；旁边显示着这篇的脑图时藏起来（updateSplitSyncButtons） */
     this.sideButtons = /* @__PURE__ */ new Map();
     this.mathReady = false;
+    this.unloading = false;
+    this.movingOutlineDock = false;
+    this.sidebarCloseTimer = null;
+    this.pendingSidebarTarget = null;
     /** 跨笔记块引用补全缓存（按路径与 mtime，写回时立即清掉） */
     this.blockCache = /* @__PURE__ */ new Map();
     /** 大图节点尺寸的本机缓存（每个库一份） */
@@ -53181,7 +56258,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
     this.noteTagExt = [];
     /** 「显示隐藏的节点」：只在这次运行里有效，所有脑图一起切换 */
     this.showHidden = false;
-    this.saveSoon = (0, import_obsidian25.debounce)(() => void this.saveSettings(), 400, true);
+    this.saveSoon = (0, import_obsidian26.debounce)(() => void this.saveSettings(), 400, true);
     /** 颜色下拉记住的颜色（上次用的、最近使用），脑图、嵌入的脑图、笔记里的格式栏共用一份 */
     this.colorMemory = {
       last: (k) => this.settings.colorMemory?.last?.[k] ?? null,
@@ -53269,7 +56346,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
     const version2 = table?.manifest?.version;
     if (!version2 || !versionBefore(version2, MIN_TABLE_VERSION)) return;
     this.oldTableWarned = true;
-    new import_obsidian25.Notice(t("notice.oldTablePlugin", { version: version2, min: MIN_TABLE_VERSION }), 15e3);
+    new import_obsidian26.Notice(t("notice.oldTablePlugin", { version: version2, min: MIN_TABLE_VERSION }), 15e3);
   }
   resetNodeDecor() {
     this.levelCache = null;
@@ -53349,9 +56426,10 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
     return `${this.manifest.dir ?? `${this.app.vault.configDir}/plugins/${this.manifest.id}`}/export-tmp`;
   }
   async onload() {
+    this.unloading = false;
     const atStartup = !this.app.workspace.layoutReady;
-    setLocale((0, import_obsidian25.getLanguage)());
-    setLanguage((0, import_obsidian25.getLanguage)());
+    setLocale((0, import_obsidian26.getLanguage)());
+    setLanguage((0, import_obsidian26.getLanguage)());
     registerMindMapIcon();
     this.diag = createDiag(this.app, this, "mindmap");
     const fresh = await this.loadData() == null;
@@ -53438,8 +56516,8 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
       for (const el of this.customCssEls) el.remove();
       this.customCssEls = [];
     });
-    void (0, import_obsidian25.loadMathJax)().then(() => this.mathReady = true).catch(() => void 0);
-    void (0, import_obsidian25.loadPrism)().catch(() => void 0);
+    void (0, import_obsidian26.loadMathJax)().then(() => this.mathReady = true).catch(() => void 0);
+    void (0, import_obsidian26.loadPrism)().catch(() => void 0);
     this.registerHoverLinkSource(HOVER_SOURCE, { display: t("hover.display"), defaultMod: true });
     try {
       this.registerView(VIEW_TYPE_MINDMAP, (leaf) => new MindMapView(leaf, this));
@@ -53449,13 +56527,21 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
       this.registerView(VIEW_TYPE_MINDMAP, (leaf) => new MindMapView(leaf, this));
     }
     this.registerView(VIEW_TYPE_XMIND, (leaf) => new XmindView(leaf, this));
+    this.registerView(VIEW_TYPE_MINDMAP_OUTLINE, (leaf) => new OutlineSidebarView(leaf, this));
+    this.register(() => {
+      this.unloading = true;
+      if (this.sidebarCloseTimer !== null) {
+        window.clearTimeout(this.sidebarCloseTimer);
+        this.sidebarCloseTimer = null;
+      }
+    });
     this.setupReview();
     try {
       this.registerExtensions(["xmind"], VIEW_TYPE_XMIND);
     } catch (e) {
       console.warn("gogoga Mind Map: .xmind is opened by another plugin", e);
       if (!this.settings.xmindTakenNoticed) {
-        new import_obsidian25.Notice(t("notice.xmindTaken"), 1e4);
+        new import_obsidian26.Notice(t("notice.xmindTaken"), 1e4);
         this.settings.xmindTakenNoticed = true;
         void this.saveSettings();
       }
@@ -53480,7 +56566,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
         () => {
           let found2 = "";
           this.app.workspace.iterateAllLeaves((leaf) => {
-            if (!found2 && leaf.view instanceof import_obsidian25.MarkdownView && leaf.view.file?.path === ctx.sourcePath) found2 = leaf.view.data;
+            if (!found2 && leaf.view instanceof import_obsidian26.MarkdownView && leaf.view.file?.path === ctx.sourcePath) found2 = leaf.view.data;
           });
           return found2;
         }
@@ -53489,7 +56575,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
     this.registerCommands();
     this.registerEvent(
       this.app.workspace.on("file-menu", (menu, file, _source, leaf) => {
-        if (file instanceof import_obsidian25.TFolder) this.addFolderMenuItems(menu, file);
+        if (file instanceof import_obsidian26.TFolder) this.addFolderMenuItems(menu, file);
         else this.addFileMenuItems(menu, file, leaf);
       })
     );
@@ -53529,14 +56615,14 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
         this.fileState.rename(oldPath, f.path);
         this.viewports.rename(oldPath, f.path);
         this.janitor.rename(oldPath, f.path);
-        if (f instanceof import_obsidian25.TFile) this.renameBlockStates(oldPath, f.path);
+        if (f instanceof import_obsidian26.TFile) this.renameBlockStates(oldPath, f.path);
       })
     );
     this.registerEvent(
       this.app.vault.on("delete", (f) => {
         this.fileState.remove(f.path);
         this.viewports.remove(f.path);
-        if (f instanceof import_obsidian25.TFile) this.removeBlockStates(f.path);
+        if (f instanceof import_obsidian26.TFile) this.removeBlockStates(f.path);
       })
     );
     const refreshState = () => void this.fileState.refresh().then((changed) => changed && this.applyFileState());
@@ -53558,14 +56644,22 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
       if (atStartup) this.convertOpenLeaves();
       this.propertyIcons?.schedule();
       const timer = window.setTimeout(() => {
-        if (!getComputedStyle(document.body).getPropertyValue("--gg-mm-styles-loaded").trim()) new import_obsidian25.Notice(t("notice.stylesMissing", { dir: this.manifest.dir ?? "" }), 0);
+        if (!getComputedStyle(document.body).getPropertyValue("--gg-mm-styles-loaded").trim()) new import_obsidian26.Notice(t("notice.stylesMissing", { dir: this.manifest.dir ?? "" }), 0);
       }, 3e3);
       this.register(() => window.clearTimeout(timer));
     });
   }
+  onunload() {
+    this.unloading = true;
+    if (this.sidebarCloseTimer !== null) {
+      window.clearTimeout(this.sidebarCloseTimer);
+      this.sidebarCloseTimer = null;
+    }
+  }
   async loadSettings() {
     const raw = await this.loadData() ?? {};
     this.settings = { ...DEFAULT_SETTINGS, ...raw };
+    this.settings.outlineDock = normalizeOutlineDock(raw.outlineDock);
     this.settings.review = { ...DEFAULT_REVIEW_PREFS, ...raw.review ?? {} };
     this.settings.colorMemory = { last: { ...raw.colorMemory?.last }, recent: { ...raw.colorMemory?.recent } };
     this.settings.colorNames = cleanColorNames(raw.colorNames);
@@ -53576,7 +56670,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
     if (!EXPORT_LOCATIONS.includes(this.settings.exportLocation)) this.settings.exportLocation = DEFAULT_SETTINGS.exportLocation;
     if (typeof this.settings.exportFolder !== "string") this.settings.exportFolder = "";
     this.settings.summaryRangeStyle = normalizeSummaryRangeStyle(raw.summaryRangeStyle);
-    if (import_obsidian25.Platform.isMobileApp) void clearExportTmp(this.app, this.exportTmpDir());
+    if (import_obsidian26.Platform.isMobileApp) void clearExportTmp(this.app, this.exportTmpDir());
     this.fileState = new FileStateStore(this.app.vault.adapter, `${this.manifest.dir}/state.json`);
     await this.fileState.load();
     this.viewports = new ViewportStore(this.app);
@@ -53694,14 +56788,14 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
     if (this.settings.colorsInNotes) {
       this.noteTagExt.push(
         noteColorsExtension((view) => {
-          if (!view.state.field(import_obsidian25.editorLivePreviewField, false)) return false;
-          const path = view.state.field(import_obsidian25.editorInfoField, false)?.file?.path;
+          if (!view.state.field(import_obsidian26.editorLivePreviewField, false)) return false;
+          const path = view.state.field(import_obsidian26.editorInfoField, false)?.file?.path;
           return !!path && this.isMindMapFile(path) || textIsMindMap(view.state.sliceDoc(0, 2e3));
         })
       );
     }
     if (refresh) this.rerenderReadingViews();
-    if (!import_obsidian25.Platform.isMobile) {
+    if (!import_obsidian26.Platform.isMobile) {
       const inLive = (view) => !!view.dom.closest(".mm-note-live");
       this.noteTagExt.push(
         noteFormatBarExtension({
@@ -53713,15 +56807,15 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
     }
     this.noteTagExt.push(
       markerWrapGuard((s) => {
-        const path = s.field(import_obsidian25.editorInfoField, false)?.file?.path;
+        const path = s.field(import_obsidian26.editorInfoField, false)?.file?.path;
         return !!path && this.isMindMapFile(path) || textIsMindMap(s.sliceDoc(0, 2e3));
       })
     );
     if (this.settings.markersInNotes !== "show") {
       this.noteTagExt.push(
         noteMarkersExtension(this.settings.markersInNotes, (s) => {
-          if (!s.field(import_obsidian25.editorLivePreviewField, false)) return false;
-          const path = s.field(import_obsidian25.editorInfoField, false)?.file?.path;
+          if (!s.field(import_obsidian26.editorLivePreviewField, false)) return false;
+          const path = s.field(import_obsidian26.editorInfoField, false)?.file?.path;
           return !!path && this.isMindMapFile(path) || textIsMindMap(s.sliceDoc(0, 2e3));
         })
       );
@@ -53730,8 +56824,8 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
       this.noteTagExt.push(
         noteFoldRightExtension((view) => {
           if (view.dom.closest(".mm-note-live, .table-cell-wrapper")) return false;
-          if (!view.state.field(import_obsidian25.editorLivePreviewField, false)) return false;
-          const path = view.state.field(import_obsidian25.editorInfoField, false)?.file?.path;
+          if (!view.state.field(import_obsidian26.editorLivePreviewField, false)) return false;
+          const path = view.state.field(import_obsidian26.editorInfoField, false)?.file?.path;
           return !!path && this.isMindMapFile(path) || textIsMindMap(view.state.sliceDoc(0, 2e3));
         })
       );
@@ -53741,7 +56835,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
   /** 设置改了以后，打开着的阅读视图重新渲染（节点颜色是渲染时加上去的） */
   rerenderReadingViews() {
     this.app.workspace.iterateAllLeaves((l) => {
-      if (l.view instanceof import_obsidian25.MarkdownView && l.view.getMode() === "preview") l.view.previewMode.rerender(true);
+      if (l.view instanceof import_obsidian26.MarkdownView && l.view.getMode() === "preview") l.view.previewMode.rerender(true);
     });
   }
   toggleShowHidden() {
@@ -53758,7 +56852,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
   quickSettings() {
     const s = this.settings;
     const save = () => void this.saveSettings();
-    const touch = import_obsidian25.Platform.isMobile || window.matchMedia("(pointer: coarse)").matches;
+    const touch = import_obsidian26.Platform.isMobile || window.matchMedia("(pointer: coarse)").matches;
     return [
       {
         label: t("settings.showNodebar.name"),
@@ -54090,6 +57184,190 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
     }
     void this.saveSettings();
   }
+  consumePendingSidebarTarget() {
+    const pending = this.pendingSidebarTarget;
+    this.pendingSidebarTarget = null;
+    return pending;
+  }
+  openMindMapViews() {
+    const out = [];
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_MINDMAP)) {
+      if (leaf.view instanceof MindMapView && leaf.view.isAlive()) {
+        out.push({ view: leaf.view, shown: leaf.view.containerEl.isShown() });
+      }
+    }
+    return out;
+  }
+  activeMindMapView() {
+    const view = this.app.workspace.getActiveViewOfType(MindMapView);
+    return view?.isAlive() ? view : null;
+  }
+  sidebarOutlineViews() {
+    const out = [];
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_MINDMAP_OUTLINE)) {
+      if (leaf.view instanceof OutlineSidebarView) out.push(leaf.view);
+    }
+    return out;
+  }
+  isSidebarLeafVisible(leaf) {
+    const ws = this.app.workspace;
+    const root = leaf.getRoot();
+    if (root === ws.rightSplit && ws.rightSplit.collapsed) return false;
+    if (root === ws.leftSplit && ws.leftSplit.collapsed) return false;
+    if (!leaf.view.containerEl.isShown()) return false;
+    const r3 = leaf.view.containerEl.getBoundingClientRect();
+    return r3.width > 0 && r3.height > 0;
+  }
+  detachSidebarOutlineLeaves() {
+    for (const leaf of [...this.app.workspace.getLeavesOfType(VIEW_TYPE_MINDMAP_OUTLINE)]) {
+      leaf.detach();
+    }
+  }
+  async moveOutlineToSidebar(source2) {
+    if (this.movingOutlineDock) return;
+    this.movingOutlineDock = true;
+    try {
+      const open = this.openMindMapViews();
+      const target = source2?.isAlive() ? source2 : this.activeMindMapView() ?? open.find((x) => x.shown)?.view ?? open[0]?.view ?? null;
+      const tab = target?.getOutlineTab();
+      for (const { view } of open) {
+        view.flushForOutlineDock();
+        view.closeOutline();
+      }
+      this.settings.outlineDock = "sidebar";
+      this.settings.outlineOpen = true;
+      await this.saveSettings();
+      await this.openSidebarOutline(target, tab);
+    } finally {
+      this.movingOutlineDock = false;
+    }
+  }
+  async moveOutlineToView(preferred, tab) {
+    if (this.movingOutlineDock) return;
+    this.movingOutlineDock = true;
+    try {
+      for (const sv of this.sidebarOutlineViews()) sv.commitEdit();
+      const open = this.openMindMapViews();
+      const target = preferred?.isAlive() ? preferred : this.activeMindMapView() ?? open.find((x) => x.shown)?.view ?? open[0]?.view ?? null;
+      if (target && tab) target.setOutlineTab(tab);
+      this.settings.outlineDock = "view";
+      this.settings.outlineOpen = true;
+      await this.saveSettings();
+      this.detachSidebarOutlineLeaves();
+      if (target?.isAlive()) {
+        target.openOutline();
+        this.app.workspace.setActiveLeaf(target.leaf, { focus: false });
+      }
+    } finally {
+      this.movingOutlineDock = false;
+    }
+  }
+  async openSidebarOutline(preferred, preferredTab) {
+    const open = this.openMindMapViews();
+    const target = preferred?.isAlive() ? preferred : this.activeMindMapView() ?? open.find((x) => x.shown)?.view ?? open[0]?.view ?? null;
+    this.pendingSidebarTarget = target ? { view: target, tab: preferredTab } : null;
+    let leaf = this.app.workspace.getLeavesOfType(VIEW_TYPE_MINDMAP_OUTLINE)[0] ?? null;
+    if (!leaf) {
+      leaf = this.app.workspace.getRightLeaf(false);
+      if (!leaf) {
+        this.pendingSidebarTarget = null;
+        return;
+      }
+      await leaf.setViewState({ type: VIEW_TYPE_MINDMAP_OUTLINE, active: false });
+    }
+    await this.app.workspace.revealLeaf(leaf);
+    if (leaf.view instanceof OutlineSidebarView) {
+      const pending = this.consumePendingSidebarTarget();
+      if (pending) leaf.view.bindView(pending.view, pending.tab);
+      else leaf.view.syncTarget();
+    } else {
+      this.pendingSidebarTarget = null;
+    }
+  }
+  async closeSidebarOutline() {
+    if (this.movingOutlineDock) return;
+    this.movingOutlineDock = true;
+    try {
+      for (const sv of this.sidebarOutlineViews()) sv.commitEdit();
+      this.settings.outlineOpen = false;
+      await this.saveSettings();
+      this.detachSidebarOutlineLeaves();
+    } finally {
+      this.movingOutlineDock = false;
+    }
+  }
+  async toggleOutline(source2) {
+    const view = source2?.isAlive() ? source2 : this.activeMindMapView();
+    const sidebarLeaves = this.app.workspace.getLeavesOfType(VIEW_TYPE_MINDMAP_OUTLINE);
+    const action = planToggleOutline({
+      dock: this.settings.outlineDock,
+      hasSidebarLeaf: sidebarLeaves.length > 0,
+      sidebarShown: sidebarLeaves.some((l) => this.isSidebarLeafVisible(l)),
+      viewHasInlineOutline: view?.hasInlineOutline() ?? false
+    });
+    if (action === "open-inline") {
+      if (!view) return;
+      view.openOutline();
+      this.settings.outlineOpen = true;
+      await this.saveSettings();
+    } else if (action === "close-inline") {
+      if (!view) return;
+      view.closeOutline();
+      this.settings.outlineOpen = false;
+      await this.saveSettings();
+    } else if (action === "close-sidebar") {
+      await this.closeSidebarOutline();
+    } else {
+      this.settings.outlineOpen = true;
+      await this.saveSettings();
+      await this.openSidebarOutline(view);
+    }
+  }
+  onSidebarOutlineClosed(closedView) {
+    const movingDock = this.movingOutlineDock;
+    const remainingAtClose = this.app.workspace.getLeavesOfType(VIEW_TYPE_MINDMAP_OUTLINE).filter((l) => l.view !== closedView).length;
+    if (!shouldClearOutlineOpenOnSidebarClose({
+      unloading: this.unloading,
+      movingDock,
+      remainingSidebarLeaves: remainingAtClose,
+      outlineOpen: this.settings.outlineOpen
+    })) {
+      return;
+    }
+    if (this.sidebarCloseTimer !== null) window.clearTimeout(this.sidebarCloseTimer);
+    this.sidebarCloseTimer = window.setTimeout(() => {
+      this.sidebarCloseTimer = null;
+      const remainingSidebarLeaves = this.app.workspace.getLeavesOfType(VIEW_TYPE_MINDMAP_OUTLINE).length;
+      if (shouldClearOutlineOpenOnSidebarClose({
+        unloading: this.unloading,
+        movingDock,
+        remainingSidebarLeaves,
+        outlineOpen: this.settings.outlineOpen
+      })) {
+        this.settings.outlineOpen = false;
+        void this.saveSettings();
+      }
+    }, 0);
+  }
+  syncSidebarOutlineRender(view) {
+    for (const sv of this.sidebarOutlineViews()) sv.onTargetRender(view);
+  }
+  syncSidebarOutlineSelection(view, primary) {
+    for (const sv of this.sidebarOutlineViews()) sv.onTargetSelection(view, primary);
+  }
+  commitSidebarOutlineFor(view) {
+    for (const sv of this.sidebarOutlineViews()) sv.commitEditFor(view);
+  }
+  onMindMapViewReady(view) {
+    for (const sv of this.sidebarOutlineViews()) sv.onMindMapReady(view);
+  }
+  onMindMapViewClosed(view) {
+    for (const sv of this.sidebarOutlineViews()) sv.onMindMapClosed(view);
+  }
+  refreshOutlines() {
+    for (const { view } of this.openMindMapViews()) view.refreshInlineOutline();
+    for (const sv of this.sidebarOutlineViews()) sv.refresh();
+  }
   /** state.json 读回了别的设备的改动：打开着的脑图跟上 */
   applyFileState() {
     for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_MINDMAP)) {
@@ -54211,8 +57489,8 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
       let count = 0;
       for (const src of sources) {
         const srcFile = this.app.vault.getAbstractFileByPath(src);
-        const cache2 = srcFile instanceof import_obsidian25.TFile ? this.app.metadataCache.getFileCache(srcFile) : null;
-        if (!(srcFile instanceof import_obsidian25.TFile) || !cache2) continue;
+        const cache2 = srcFile instanceof import_obsidian26.TFile ? this.app.metadataCache.getFileCache(srcFile) : null;
+        if (!(srcFile instanceof import_obsidian26.TFile) || !cache2) continue;
         const swaps = [];
         for (const l of [...cache2.links ?? [], ...cache2.embeds ?? []]) {
           const hash = l.link.indexOf("#");
@@ -54239,13 +57517,13 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
           return text;
         });
       }
-      if (count) new import_obsidian25.Notice(t("notice.headingLinksUpdated", { n: count }));
+      if (count) new import_obsidian26.Notice(t("notice.headingLinksUpdated", { n: count }));
     })();
   }
   /** 库里有多少处链接（含嵌入）指向这篇笔记的标题（keep 这个标题除外）：整篇转为列表前提醒用 */
   countHeadingLinks(file, keep) {
     const { metadataCache } = this.app;
-    const plain2 = (s) => (0, import_obsidian25.stripHeadingForLink)(s).trim().toLowerCase();
+    const plain2 = (s) => (0, import_obsidian26.stripHeadingForLink)(s).trim().toLowerCase();
     let n = 0;
     for (const [src, targets] of Object.entries(metadataCache.resolvedLinks)) {
       if (src !== file.path && !targets[file.path]) continue;
@@ -54290,12 +57568,12 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
   async addListIcons() {
     const icon2 = this.settings.listIcon;
     if (!icon2) {
-      new import_obsidian25.Notice(t("notice.setIconFirst"));
+      new import_obsidian26.Notice(t("notice.setIconFirst"));
       return;
     }
     const targets = this.app.vault.getMarkdownFiles().filter((f) => this.isMindMapFile(f.path) && !this.isEnhancingFile(f.path) && !this.app.metadataCache.getCache(f.path)?.frontmatter?.[ICON_KEY]);
     if (!targets.length) {
-      new import_obsidian25.Notice(t("notice.allHaveIcons"));
+      new import_obsidian26.Notice(t("notice.allHaveIcons"));
       return;
     }
     let done = 0;
@@ -54309,7 +57587,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
         console.error(t("log.iconWriteFailed", { path: file.path }), e);
       }
     }
-    new import_obsidian25.Notice(t("notice.iconsAdded", { count: done }));
+    new import_obsidian26.Notice(t("notice.iconsAdded", { count: done }));
   }
   /** 把设置里的工具栏位置应用到所有打开的脑图视图（except 可跳过刚发起改动的那个） */
   /** 设置「在画布左上角显示导图标题」改了：所有开着的导图跟着显示 / 隐藏 */
@@ -54361,7 +57639,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
   }
   patchSetViewState() {
     const shouldRedirect = (file) => !this.markdownOverride.has(file) && this.isMindMapFile(file);
-    const proto = import_obsidian25.WorkspaceLeaf.prototype;
+    const proto = import_obsidian26.WorkspaceLeaf.prototype;
     const plugin = this;
     const original = Object.getOwnPropertyDescriptor(proto, "setViewState").value;
     let active = true;
@@ -54421,7 +57699,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
       this.markdownOverride.delete(file.path);
     }
     const view = leaf.view;
-    if (!(view instanceof import_obsidian25.MarkdownView) || view.file !== file) return;
+    if (!(view instanceof import_obsidian26.MarkdownView) || view.file !== file) return;
     const editor = view.editor;
     const line = path === null ? null : lineOfPath(editor.getValue(), path, this.rootRule());
     const rule = this.rootRule();
@@ -54462,7 +57740,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
     const sides = /* @__PURE__ */ new Set();
     for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
       const view = leaf.view;
-      if (!(view instanceof import_obsidian25.MarkdownView) || !view.file) continue;
+      if (!(view instanceof import_obsidian26.MarkdownView) || !view.file) continue;
       const isMap = this.isMindMapFile(view.file.path);
       const side = this.settings.markdownSideButton;
       if (side === "all" || side === "mindmap" && isMap) sides.add(view);
@@ -54482,7 +57760,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
       el.remove();
       this.mapButtons.delete(view);
     }
-    for (const view of import_obsidian25.Platform.isPhone ? [] : sides) {
+    for (const view of import_obsidian26.Platform.isPhone ? [] : sides) {
       if (this.sideButtons.has(view)) continue;
       const el = view.addAction("columns-2", t("command.openPreview"), () => {
         if (view.file) void this.openSideBySide(view.file, view.leaf);
@@ -54507,7 +57785,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
     const onSelectionChange = (ev) => {
       if (!this.settings.syncSplit) return;
       const doc = ev.target;
-      const view = this.app.workspace.getLeavesOfType("markdown").map((l) => l.view).find((v) => v instanceof import_obsidian25.MarkdownView && v.containerEl.doc === doc && v.editor.hasFocus());
+      const view = this.app.workspace.getLeavesOfType("markdown").map((l) => l.view).find((v) => v instanceof import_obsidian26.MarkdownView && v.containerEl.doc === doc && v.editor.hasFocus());
       const file = view?.file;
       if (!view || !file || !view.editor.hasFocus()) return;
       const maps = this.visibleMapsOf(file.path);
@@ -54527,7 +57805,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
     const onPreviewClick = (ev) => {
       const target = ev.target;
       if (!target?.closest?.(".markdown-reading-view")) return;
-      const view = this.app.workspace.getLeavesOfType("markdown").map((l) => l.view).find((v) => v instanceof import_obsidian25.MarkdownView && v.getMode() === "preview" && v.containerEl.contains(target));
+      const view = this.app.workspace.getLeavesOfType("markdown").map((l) => l.view).find((v) => v instanceof import_obsidian26.MarkdownView && v.getMode() === "preview" && v.containerEl.contains(target));
       const file = view?.file;
       if (!view || !file) return;
       const line = previewLineAt(view, target);
@@ -54577,7 +57855,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
   }
   registerFollowActive() {
     const followOnce = async () => {
-      const view = this.app.workspace.getActiveViewOfType(import_obsidian25.MarkdownView);
+      const view = this.app.workspace.getActiveViewOfType(import_obsidian26.MarkdownView);
       const file = view?.file;
       if (!view || !file || file.extension !== "md") return false;
       const maps = this.app.workspace.getLeavesOfType(VIEW_TYPE_MINDMAP).filter((l) => l !== view.leaf && l.view instanceof MindMapView && l.view.containerEl.isShown()).map((l) => ({
@@ -54641,7 +57919,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
     this.registerEvent(this.app.workspace.on("layout-change", soon));
     this.registerEvent(
       this.app.vault.on("modify", (f) => {
-        if (f instanceof import_obsidian25.TFile && this.app.workspace.getLeavesOfType("markdown").some((l) => l.view.file?.path === f.path)) soon();
+        if (f instanceof import_obsidian26.TFile && this.app.workspace.getLeavesOfType("markdown").some((l) => l.view.file?.path === f.path)) soon();
       })
     );
     this.register(() => {
@@ -54656,7 +57934,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
     if (!this.settings.foldFollow) return;
     for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
       const view = leaf.view;
-      if (!(view instanceof import_obsidian25.MarkdownView) || !view.file) continue;
+      if (!(view instanceof import_obsidian26.MarkdownView) || !view.file) continue;
       if (!this.isMindMapFile(view.file.path) && !this.visibleMapsOf(view.file.path).length) continue;
       const mode = view.currentMode;
       if (typeof mode?.getFoldInfo !== "function" || typeof mode.applyFoldInfo !== "function") continue;
@@ -54708,7 +57986,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
   /** 每个脑图看一下同一篇的 Markdown 有没有显示着，有才在工具栏显示分屏联动按钮 */
   updateSplitSyncButtons() {
     const shownMd = new Set(
-      this.app.workspace.getLeavesOfType("markdown").map((l) => l.view).filter((v) => v instanceof import_obsidian25.MarkdownView && !!v.file && v.containerEl.isShown()).map((v) => v.file.path)
+      this.app.workspace.getLeavesOfType("markdown").map((l) => l.view).filter((v) => v instanceof import_obsidian26.MarkdownView && !!v.file && v.containerEl.isShown()).map((v) => v.file.path)
     );
     for (const l of this.app.workspace.getLeavesOfType(VIEW_TYPE_MINDMAP)) {
       const v = l.view;
@@ -54728,13 +58006,13 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
     const path = from.getSelectedPath();
     if (path === null) return;
     const file = from.file;
-    const stale = this.app.workspace.getLeavesOfType("markdown").some((l) => l.view instanceof import_obsidian25.MarkdownView && l.view.file === file && l.view.containerEl.isShown() && l.view.editor.getValue() !== from.getViewData());
+    const stale = this.app.workspace.getLeavesOfType("markdown").some((l) => l.view instanceof import_obsidian26.MarkdownView && l.view.file === file && l.view.containerEl.isShown() && l.view.editor.getValue() !== from.getViewData());
     if (stale && from.hasUnsavedChanges()) {
       void (async () => {
         await from.save();
         const win = from.containerEl.win;
         const started = win.performance.now();
-        const ready = () => this.app.workspace.getLeavesOfType("markdown").every((l) => !(l.view instanceof import_obsidian25.MarkdownView) || l.view.file !== file || l.view.editor.getValue() === from.getViewData());
+        const ready = () => this.app.workspace.getLeavesOfType("markdown").every((l) => !(l.view instanceof import_obsidian26.MarkdownView) || l.view.file !== file || l.view.editor.getValue() === from.getViewData());
         while (!ready() && win.performance.now() - started < 1e3) await new Promise((r3) => win.setTimeout(r3, 30));
         if (from.file === file && from.getSelectedPath() === path) this.revealSelectedInMarkdown(from, path);
       })();
@@ -54746,7 +58024,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
     if (!from.file) return;
     for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
       const view = leaf.view;
-      if (!(view instanceof import_obsidian25.MarkdownView) || view.file?.path !== from.file.path || !view.containerEl.isShown()) continue;
+      if (!(view instanceof import_obsidian26.MarkdownView) || view.file?.path !== from.file.path || !view.containerEl.isShown()) continue;
       if (view.getMode() === "preview") {
         const line2 = lineOfPath(view.editor.getValue(), path, this.rootRule());
         if (line2 === null) continue;
@@ -54852,7 +58130,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
     const timers = /* @__PURE__ */ new Map();
     this.registerEvent(
       this.app.workspace.on("editor-change", (editor, info) => {
-        if (!(info instanceof import_obsidian25.MarkdownView) || info.editor !== editor) return;
+        if (!(info instanceof import_obsidian26.MarkdownView) || info.editor !== editor) return;
         const path = info.file?.path;
         if (!path) return;
         const mapsOf = () => this.app.workspace.getLeavesOfType(VIEW_TYPE_MINDMAP).map((l) => l.view).filter((v) => v instanceof MindMapView && v.file?.path === path);
@@ -54878,8 +58156,8 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
    * 没给 leaf、或 leaf 显示的不是这篇：先在当前标签页打开 Markdown
    */
   async openSideBySide(file, leaf) {
-    if (import_obsidian25.Platform.isPhone) {
-      new import_obsidian25.Notice(t("notice.noSplitOnPhone"));
+    if (import_obsidian26.Platform.isPhone) {
+      new import_obsidian26.Notice(t("notice.noSplitOnPhone"));
       return;
     }
     const target = leaf ?? this.app.workspace.getLeaf(false);
@@ -54918,7 +58196,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
     const ws = this.app.workspace;
     if (root === ws.leftSplit || root === ws.rightSplit) return null;
     const leafOf = (n, last) => {
-      if (n instanceof import_obsidian25.WorkspaceTabs) return n;
+      if (n instanceof import_obsidian26.WorkspaceTabs) return n;
       const kids = n.children ?? [];
       for (const k of last ? [...kids].reverse() : kids) {
         const hit = leafOf(k, last);
@@ -54961,7 +58239,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
       mapLeaf.view.rememberViewportNow();
       await mapLeaf.view.save();
     }
-    if (mdLeaf.view instanceof import_obsidian25.MarkdownView) await mdLeaf.view.save();
+    if (mdLeaf.view instanceof import_obsidian26.MarkdownView) await mdLeaf.view.save();
     const mdState = mdLeaf.getViewState();
     await mdLeaf.setViewState({ type: VIEW_TYPE_MINDMAP, state: { file: file.path }, active: false });
     this.markdownOverride.add(file.path);
@@ -54985,7 +58263,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
     }
     const from = leaf.view;
     let path = null;
-    if (from instanceof import_obsidian25.MarkdownView && from.file === file) {
+    if (from instanceof import_obsidian26.MarkdownView && from.file === file) {
       const mode = from.getMode();
       this.mdSpot.set(file.path, { mode, scroll: from.currentMode.getScroll(), cursor: mode === "source" ? from.editor.getCursor() : this.mdSpot.get(file.path)?.cursor ?? null });
       const line = mode === "preview" ? previewFocusLine(from, this.previewPick.get(from)?.path === file.path ? this.previewPick.get(from) : void 0) : sourceFocusLine(from);
@@ -54999,7 +58277,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
   applyTableMarker(editor, hit) {
     const old = editor.getLine(hit.line);
     editor.replaceRange(hit.text, { line: hit.line, ch: 0 }, { line: hit.line, ch: old.length });
-    new import_obsidian25.Notice(t(hit.on ? "notice.tableInNodeMd" : "notice.tableToNoteMd"));
+    new import_obsidian26.Notice(t(hit.on ? "notice.tableInNodeMd" : "notice.tableToNoteMd"));
   }
   /** Markdown 里光标所在的行 → 脑图里对应的节点：旁边开着这篇的脑图就在那边选中、居中；没开就把这个标签页切成脑图（切过去时本来就按光标选中） */
   async revealInMindMap(view) {
@@ -55105,11 +58383,11 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
   async setReviewFor(file, on) {
     const leaf = this.app.workspace.getLeavesOfType(VIEW_TYPE_MINDMAP).find((l) => l.view instanceof MindMapView && l.view.file === file);
     if (leaf && leaf.view instanceof MindMapView && leaf.view.setWholeReview(on)) {
-      new import_obsidian25.Notice(t(on ? "notice.reviewAdded" : "notice.reviewRemoved", { name: file.basename }));
+      new import_obsidian26.Notice(t(on ? "notice.reviewAdded" : "notice.reviewRemoved", { name: file.basename }));
       return;
     }
     await this.review.setFileReview(file, on);
-    new import_obsidian25.Notice(t(on ? "notice.reviewAdded" : "notice.reviewRemoved", { name: file.basename }));
+    new import_obsidian26.Notice(t(on ? "notice.reviewAdded" : "notice.reviewRemoved", { name: file.basename }));
   }
   updateReviewStatusSoon() {
     window.clearTimeout(this.reviewTimer);
@@ -55186,7 +58464,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
       id: "toggle-view",
       name: t("command.toggleView"),
       checkCallback: (checking) => {
-        const view = this.app.workspace.getActiveViewOfType(import_obsidian25.FileView);
+        const view = this.app.workspace.getActiveViewOfType(import_obsidian26.FileView);
         const leaf = view?.leaf;
         const file = view?.file;
         if (!leaf || !file || !view) return false;
@@ -55200,7 +58478,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
       id: "reveal-in-mindmap",
       name: t("command.revealInMindMap"),
       checkCallback: (checking) => {
-        const view = this.app.workspace.getActiveViewOfType(import_obsidian25.MarkdownView);
+        const view = this.app.workspace.getActiveViewOfType(import_obsidian26.MarkdownView);
         if (!view?.file || !this.isMindMapFile(view.file.path)) return false;
         if (!checking) void this.revealInMindMap(view);
         return true;
@@ -55223,7 +58501,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
       id: "toggle-node-table-in-markdown",
       name: t("command.toggleNodeTableMd"),
       editorCheckCallback: (checking, editor, info) => {
-        const view = info instanceof import_obsidian25.MarkdownView ? info : null;
+        const view = info instanceof import_obsidian26.MarkdownView ? info : null;
         if (!view?.file || !this.isMindMapFile(view.file.path)) return false;
         const hit = toggleTableMarkerAt(editor.getValue(), editor.getCursor().line, this.rootRule());
         if (!hit) return false;
@@ -55235,7 +58513,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
       id: "insert-node-break",
       name: t("command.insertNodeBreak"),
       editorCheckCallback: (checking, editor, info) => {
-        const view = info instanceof import_obsidian25.MarkdownView ? info : null;
+        const view = info instanceof import_obsidian26.MarkdownView ? info : null;
         if (!view?.file || !this.isMindMapFile(view.file.path)) return false;
         if (!checking) editor.replaceSelection("<br>");
         return true;
@@ -55243,7 +58521,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
     });
     this.registerEvent(
       this.app.workspace.on("editor-menu", (menu, editor, info) => {
-        const view = info instanceof import_obsidian25.MarkdownView ? info : null;
+        const view = info instanceof import_obsidian26.MarkdownView ? info : null;
         if (!view?.file || !this.isMindMapFile(view.file.path)) return;
         menu.addItem((item) => item.setTitle(t("menu.revealInMindMap")).setIcon(MINDMAP_ICON).setSection("view").onClick(() => void this.revealInMindMap(view)));
         const hit = toggleTableMarkerAt(editor.getValue(), editor.getCursor().line, this.rootRule());
@@ -55275,7 +58553,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
       id: "swap-sides",
       name: t("command.swapSides"),
       checkCallback: (checking) => {
-        const leaf = this.app.workspace.getActiveViewOfType(import_obsidian25.MarkdownView)?.leaf ?? this.app.workspace.getActiveViewOfType(MindMapView)?.leaf;
+        const leaf = this.app.workspace.getActiveViewOfType(import_obsidian26.MarkdownView)?.leaf ?? this.app.workspace.getActiveViewOfType(MindMapView)?.leaf;
         if (!leaf || !this.sidePartner(leaf)) return false;
         if (!checking) void this.swapSides(leaf);
         return true;
@@ -55285,15 +58563,31 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
       id: "open-preview",
       name: t("command.openPreview"),
       checkCallback: (checking) => {
-        const view = this.app.workspace.getActiveViewOfType(import_obsidian25.MarkdownView) ?? this.app.workspace.getActiveViewOfType(MindMapView);
+        const view = this.app.workspace.getActiveViewOfType(import_obsidian26.MarkdownView) ?? this.app.workspace.getActiveViewOfType(MindMapView);
         const file = view?.file;
-        if (!view || !file || file.extension !== "md" || import_obsidian25.Platform.isPhone) return false;
+        if (!view || !file || file.extension !== "md" || import_obsidian26.Platform.isPhone) return false;
         if (!checking) void this.openSideBySide(file, view.leaf);
         return true;
       }
     });
     exportCommand("link-note", t("command.linkNote"), (v) => v.linkSelectedToNote());
-    exportCommand("toggle-outline", t("command.toggleOutline"), (v) => v.toggleOutline());
+    this.addCommand({
+      id: "toggle-outline",
+      name: t("command.toggleOutline"),
+      checkCallback: (checking) => {
+        const activeView = this.activeMindMapView();
+        if (this.settings.outlineDock === "sidebar") {
+          const activeSidebar = this.app.workspace.getActiveViewOfType(OutlineSidebarView);
+          const hasAny = !!activeView || !!activeSidebar || this.app.workspace.getLeavesOfType(VIEW_TYPE_MINDMAP).length > 0 || this.app.workspace.getLeavesOfType(VIEW_TYPE_MINDMAP_OUTLINE).length > 0;
+          if (!hasAny) return false;
+          if (!checking) void this.toggleOutline(activeView);
+          return true;
+        }
+        if (!activeView) return false;
+        if (!checking) void activeView.toggleOutline();
+        return true;
+      }
+    });
     this.addCommand({
       id: "add-list-icons",
       name: t("command.addListIcons"),
@@ -55349,7 +58643,12 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
       ["remove-task", "task-remove", "command.removeTask"],
       ["toggle-task-done", "task-done", "command.toggleTaskDone"],
       ["add-numbering", "number-on", "command.addNumbering"],
-      ["remove-numbering", "number-off", "command.removeNumbering"]
+      ["remove-numbering", "number-off", "command.removeNumbering"],
+      ["set-branch-side-up", "branch-side-up", "command.branchSideUp"],
+      ["set-branch-side-down", "branch-side-down", "command.branchSideDown"],
+      ["set-branch-side-main", "branch-side-main", "command.branchSideMain"],
+      ["add-child-up", "add-child-up", "command.addChildUp"],
+      ["add-child-down", "add-child-down", "command.addChildDown"]
     ];
     for (const [id, cmd, name] of nodeCommands) exportCommand(id, t(name), async (v) => v.runNodeCommand(cmd));
     this.addCommand({
@@ -55382,7 +58681,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
         await this.saveSettings();
         if (key === "formatBarInNotes") this.applyNoteTags();
         else refreshAllBars();
-        new import_obsidian25.Notice(t(this.settings[key] ? "notice.toggledOn" : "notice.toggledOff", { name: t(label) }));
+        new import_obsidian26.Notice(t(this.settings[key] ? "notice.toggledOn" : "notice.toggledOff", { name: t(label) }));
       }
     });
     toggleSetting("toggle-nodebar", "showNodebar", "command.toggleNodebar", "settings.showNodebar.name");
@@ -55408,7 +58707,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
    * leaf 是标签页 ⋯ 菜单传进来的；文件列表右键没有 leaf，就看当前活动标签页是不是这个文件。
    */
   addFileMenuItems(menu, file, leaf) {
-    if (!(file instanceof import_obsidian25.TFile) || file.extension !== "md") return;
+    if (!(file instanceof import_obsidian26.TFile) || file.extension !== "md") return;
     const active = this.app.workspace.getMostRecentLeaf();
     const shown = leaf ?? (active?.view?.file === file ? active : null);
     const shownType = shown?.view.getViewType();
@@ -55419,7 +58718,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
         void (isMap ? this.openAsMarkdown(file, target) : this.openAsMindMap(file, target));
       })
     );
-    if (!import_obsidian25.Platform.isPhone)
+    if (!import_obsidian26.Platform.isPhone)
       menu.addItem(
         (item) => item.setTitle(t("command.openPreview")).setIcon("columns-2").onClick(() => void this.openSideBySide(file, shown ?? void 0))
       );
@@ -55441,7 +58740,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
     const file = await this.app.vault.create(joinPath(folder.path, name), content);
     const leaf = this.app.workspace.getLeaf(false);
     await leaf.setViewState({ type: VIEW_TYPE_MINDMAP, state: { file: file.path }, active: true });
-    new import_obsidian25.Notice(t("notice.created", { path: file.path }));
+    new import_obsidian26.Notice(t("notice.created", { path: file.path }));
   }
   /**
    * 「打开使用指南」：库里没有就把指南和它链接到的示例放进根目录的「脑图示例」文件夹，再用脑图打开指南。
@@ -55454,7 +58753,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
     if (!file) {
       const folder = t("guide.folder");
       const taken = this.app.vault.getAbstractFileByPath(folder);
-      const dir = !taken ? (await this.app.vault.createFolder(folder), folder) : taken instanceof import_obsidian25.TFolder ? folder : "";
+      const dir = !taken ? (await this.app.vault.createFolder(folder), folder) : taken instanceof import_obsidian26.TFolder ? folder : "";
       for (const f of GUIDE_FILES) {
         if (find(f.name)) continue;
         const path = joinPath(dir, f.name);
@@ -55463,7 +58762,7 @@ var MindMapPlugin = class extends import_obsidian25.Plugin {
       }
       file = this.app.vault.getFileByPath(joinPath(dir, guide.name));
       if (!file) return;
-      new import_obsidian25.Notice(t("notice.guideAdded", { folder: dir || "/" }));
+      new import_obsidian26.Notice(t("notice.guideAdded", { folder: dir || "/" }));
     }
     const leaf = this.app.workspace.getLeaf(false);
     await leaf.setViewState({ type: VIEW_TYPE_MINDMAP, state: { file: file.path }, active: true });
@@ -55493,11 +58792,11 @@ ${topics}`;
     const path = this.settings.newFileTemplate.trim();
     if (!path) return null;
     const file = this.app.vault.getAbstractFileByPath(path) ?? this.app.metadataCache.getFirstLinkpathDest(path.replace(/\.md$/, ""), "");
-    if (!(file instanceof import_obsidian25.TFile)) {
-      new import_obsidian25.Notice(t("notice.templateMissing", { path }));
+    if (!(file instanceof import_obsidian26.TFile)) {
+      new import_obsidian26.Notice(t("notice.templateMissing", { path }));
       return null;
     }
-    const text = fillTemplate(await this.app.vault.cachedRead(file), title, (p) => (0, import_obsidian25.moment)().format(p));
+    const text = fillTemplate(await this.app.vault.cachedRead(file), title, (p) => (0, import_obsidian26.moment)().format(p));
     const values = [[FRONTMATTER_KEY, "true"]];
     if (this.settings.listIcon) values.push([ICON_KEY, this.settings.listIcon]);
     return withFrontmatter(text, values, [ICON_KEY]);
@@ -55571,7 +58870,7 @@ ${topics}`;
   registerCodeBlock() {
     const processor = (source2, el, ctx) => {
       const wrap2 = el.createDiv({ cls: "mm-codeblock" });
-      const child = new import_obsidian25.MarkdownRenderChild(wrap2);
+      const child = new import_obsidian26.MarkdownRenderChild(wrap2);
       const info = ctx.getSectionInfo(el);
       const src = this.livePath(ctx.sourcePath);
       const normalized = source2.replace(/\r\n/g, "\n").replace(/\n$/, "");
@@ -55659,6 +58958,7 @@ ${topics}`;
         current2 = next;
         state.lastSource = next;
         state.selected = canvas.getSelectedPath();
+        state.activeGroup = canvas.getActiveGroupPath();
         state.view = canvas.getViewState();
         state.viewAuto = !canvas.hasUserView();
         state.keepView = true;
@@ -55677,7 +58977,7 @@ ${topics}`;
             await this.replaceCodeBlock(ctx, el, src, prev, next, idx);
           } catch (e) {
             state.resumeChild = void 0;
-            new import_obsidian25.Notice(t("notice.writeBackFailed", { error: e.message }));
+            new import_obsidian26.Notice(t("notice.writeBackFailed", { error: e.message }));
           }
         });
       };
@@ -55709,7 +59009,7 @@ ${topics}`;
         },
         onChange: (d) => {
           if (promoteRoot(d) === "full") {
-            new import_obsidian25.Notice(t("notice.rootNoRoom"));
+            new import_obsidian26.Notice(t("notice.rootNoRoom"));
             d.root.text = "";
             wrap2.win.setTimeout(() => canvas.render(), 0);
           }
@@ -55717,12 +59017,12 @@ ${topics}`;
         },
         onUndo: () => {
           const r3 = state.history.undo(current2);
-          if (r3 && "conflict" in r3) new import_obsidian25.Notice(t("notice.undoConflict"));
+          if (r3 && "conflict" in r3) new import_obsidian26.Notice(t("notice.undoConflict"));
           else if (r3) writeBack(r3.text, false);
         },
         onRedo: () => {
           const r3 = state.history.redo(current2);
-          if (r3 && "conflict" in r3) new import_obsidian25.Notice(t("notice.redoConflict"));
+          if (r3 && "conflict" in r3) new import_obsidian26.Notice(t("notice.redoConflict"));
           else if (r3) writeBack(r3.text, false);
         },
         onStructureChange: (s) => {
@@ -55797,6 +59097,7 @@ ${topics}`;
       const resume = state.resumeChild?.source === normalized ? state.resumeChild : void 0;
       state.resumeChild = void 0;
       canvas.selectPath(resume?.parent ?? state.selected);
+      if (!resume && !state.selected && state.activeGroup) canvas.restoreActiveGroup(state.activeGroup);
       if (state.focused) {
         state.focused = false;
         let tries = 0;
@@ -55816,6 +59117,7 @@ ${topics}`;
       }
       child.register(() => {
         state.selected = canvas.getSelectedPath();
+        state.activeGroup = canvas.getActiveGroupPath();
         state.view = canvas.getViewState();
         state.viewAuto = !canvas.hasUserView();
         if (wrap2.contains(wrap2.ownerDocument.activeElement)) state.focused = true;
@@ -55842,14 +59144,14 @@ ${topics}`;
       textColors: parseColorList(this.settings.textColors),
       highlightColors: parseColorList(this.settings.highlightColors, true),
       memory: this.colorMemory,
-      text: formatBarText(import_obsidian25.Platform.isMacOS ? "\u2318U" : "Ctrl+U"),
+      text: formatBarText(import_obsidian26.Platform.isMacOS ? "\u2318U" : "Ctrl+U"),
       colorLabel: colorTitle,
       icon: (name) => {
         const span = createSpan({ cls: "mm-icon" });
-        (0, import_obsidian25.setIcon)(span, name);
+        (0, import_obsidian26.setIcon)(span, name);
         return span;
       },
-      tip: (el, text) => (0, import_obsidian25.setTooltip)(el, text, { placement: "top" })
+      tip: (el, text) => (0, import_obsidian26.setTooltip)(el, text, { placement: "top" })
     };
   }
   /** 把新的块内容写回宿主笔记：文件在编辑器里打开就走编辑器，否则直接改文件 */
@@ -55859,6 +59161,7 @@ ${topics}`;
       toolbarPosition: this.settings.toolbarPosition,
       wheelZoom: () => this.settings.wheelAction === "zoom",
       notePreview: () => this.settings.notePreview,
+      noteHoverPreview: () => this.settings.noteHoverPreview,
       noteLiveEdit: () => this.settings.noteLiveEdit,
       noteEditSize: () => this.settings.noteEditSize,
       formatBar: () => this.settings.formatBar,
@@ -55881,7 +59184,7 @@ ${topics}`;
       onToggleNodebar: () => void this.toggleNodebar(),
       reciteOpts: this.reciteOptions(),
       barPlacement: () => this.settings.barPlacement,
-      nodebarLayout: () => mergeLayout(this.settings.nodebarLayout, nodebarDefault(import_obsidian25.Platform.isMobile)),
+      nodebarLayout: () => mergeLayout(this.settings.nodebarLayout, nodebarDefault(import_obsidian26.Platform.isMobile)),
       nodeColors: () => parseNodeColors(this.settings.nodeColors),
       textColors: () => parseColorList(this.settings.textColors),
       menuLayout: () => this.settings.menuLayout,
@@ -55889,7 +59192,7 @@ ${topics}`;
       colorMemory: this.colorMemory,
       marqueeDrag: () => this.settings.leftDrag === "select",
       caretAtEnd: () => this.settings.editCaret === "end",
-      enterNewline: () => import_obsidian25.Platform.isMobile && this.settings.mobileEnter !== "commit",
+      enterNewline: () => import_obsidian26.Platform.isMobile && this.settings.mobileEnter !== "commit",
       autoPair: () => this.settings.autoPair,
       dragToFloat: () => this.settings.dragToFloat,
       notesExpanded: () => this.settings.notesExpanded,
@@ -55938,7 +59241,7 @@ ${topics}`;
                 lineEnd: range.lineStart + 1 + (clean === "" ? 0 : clean.split("\n").length)
               };
             } catch (e) {
-              new import_obsidian25.Notice(t("notice.writeBackFailed", { error: e.message }));
+              new import_obsidian26.Notice(t("notice.writeBackFailed", { error: e.message }));
             }
           });
         };
@@ -55954,7 +59257,7 @@ ${topics}`;
           host: this.canvasHost(target.sourcePath, component),
           onChange: (d) => {
             if (promoteRoot(d) === "full") {
-              new import_obsidian25.Notice(t("notice.rootNoRoom"));
+              new import_obsidian26.Notice(t("notice.rootNoRoom"));
               d.root.text = "";
               host.win.setTimeout(() => canvas.render(), 0);
             }
@@ -55962,7 +59265,7 @@ ${topics}`;
           },
           onUndo: () => {
             const r3 = state.history.undo(current2);
-            if (r3 && "conflict" in r3) new import_obsidian25.Notice(t("notice.undoConflict"));
+            if (r3 && "conflict" in r3) new import_obsidian26.Notice(t("notice.undoConflict"));
             else if (r3) {
               writeBack(r3.text, false);
               canvas.setDoc(parseMarkdown(r3.text, { fallbackTitle: "", style }));
@@ -55970,7 +59273,7 @@ ${topics}`;
           },
           onRedo: () => {
             const r3 = state.history.redo(current2);
-            if (r3 && "conflict" in r3) new import_obsidian25.Notice(t("notice.redoConflict"));
+            if (r3 && "conflict" in r3) new import_obsidian26.Notice(t("notice.redoConflict"));
             else if (r3) {
               writeBack(r3.text, false);
               canvas.setDoc(parseMarkdown(r3.text, { fallbackTitle: "", style }));
@@ -56024,7 +59327,7 @@ ${topics}`;
     const info = ctx.getSectionInfo(el);
     const path = sourcePath();
     const found2 = this.app.vault.getAbstractFileByPath(path);
-    const file = found2 instanceof import_obsidian25.TFile ? found2 : null;
+    const file = found2 instanceof import_obsidian26.TFile ? found2 : null;
     const views = this.app.workspace.getLeavesOfType("markdown").map((l) => l.view).filter((v) => v.file?.path === path);
     const view = views.find((v) => v.containerEl.contains(el)) ?? views[0] ?? null;
     const card = this.canvasTextCard(el);
@@ -56046,7 +59349,7 @@ ${topics}`;
       return range;
     }
     const found2 = target.file && this.app.vault.getAbstractFileByPath(target.file.path) === target.file ? target.file : this.app.vault.getAbstractFileByPath(target.sourcePath());
-    if (!(found2 instanceof import_obsidian25.TFile)) throw new Error(t("error.fileNotFound", { path: target.sourcePath() }));
+    if (!(found2 instanceof import_obsidian26.TFile)) throw new Error(t("error.fileNotFound", { path: target.sourcePath() }));
     const file = found2;
     const views = this.app.workspace.getLeavesOfType("markdown").map((l) => l.view).filter((v) => v.file?.path === file.path);
     const editorView = target.view && views.includes(target.view) ? target.view : views[0];
@@ -56121,7 +59424,7 @@ ${topics}`;
   }
   /** 本插件命令现在的快捷键，写成菜单里显示的样子（⌘L / Ctrl+L）；没绑返回 null（切换任务没绑时是 ⌘L） */
   commandKeys(id) {
-    const mac = import_obsidian25.Platform.isMacOS || import_obsidian25.Platform.isIosApp;
+    const mac = import_obsidian26.Platform.isMacOS || import_obsidian26.Platform.isIosApp;
     const hk = this.bakedHotkey(id) ?? (id === "toggle-task" ? { modifiers: mac ? "Meta" : "Ctrl", key: "L" } : null);
     if (!hk) return null;
     const names = mac ? { Ctrl: "\u2303", Alt: "\u2325", Shift: "\u21E7", Meta: "\u2318" } : { Ctrl: "Ctrl+", Alt: "Alt+", Shift: "Shift+", Meta: "Win+" };
@@ -56136,7 +59439,7 @@ ${topics}`;
   isTaskKey(ev) {
     const own = this.ownHotkeyCommand(ev);
     if (this.bakedHotkey("toggle-task")) return own === `${this.manifest.id}:toggle-task`;
-    const mod = import_obsidian25.Platform.isMacOS || import_obsidian25.Platform.isIosApp ? ev.metaKey && !ev.ctrlKey : ev.ctrlKey && !ev.metaKey;
+    const mod = import_obsidian26.Platform.isMacOS || import_obsidian26.Platform.isIosApp ? ev.metaKey && !ev.ctrlKey : ev.ctrlKey && !ev.metaKey;
     return !own && mod && !ev.shiftKey && !ev.altKey && ev.key.toLowerCase() === "l";
   }
   /** 按键命中的本插件命令 id（用户在快捷键设置里绑的），没有返回 null */
@@ -56188,7 +59491,7 @@ ${topics}`;
   /** 抓网页标题；10 秒没回来、出错、不是网页都当没有 */
   async fetchPageTitle(url) {
     const fetch2 = (async () => {
-      const res = await (0, import_obsidian25.requestUrl)({ url, method: "GET", throw: false });
+      const res = await (0, import_obsidian26.requestUrl)({ url, method: "GET", throw: false });
       if (res.status >= 400) return null;
       const type = res.headers["content-type"] ?? res.headers["Content-Type"];
       if (type && !/html/i.test(type)) return null;
@@ -56216,7 +59519,7 @@ ${topics}`;
    */
   livePath(sourcePath) {
     const file = this.app.vault.getAbstractFileByPath(sourcePath);
-    return file instanceof import_obsidian25.TFile ? () => file.path : () => sourcePath;
+    return file instanceof import_obsidian26.TFile ? () => file.path : () => sourcePath;
   }
   canvasHost(sourcePath, component, hoverParent, opts = {}) {
     return {
@@ -56233,12 +59536,12 @@ ${topics}`;
         return { dispose: () => component.removeChild(embed), fit: () => embed.fitView() };
       },
       claimKeys: (el, onKey) => {
-        const scope = new import_obsidian25.Scope(this.app.scope);
+        const scope = new import_obsidian26.Scope(this.app.scope);
         scope.register([], "F2", (ev) => {
           onKey(ev);
           return false;
         });
-        for (const k of ["b", "i"]) {
+        for (const k of ["b", "i", "k"]) {
           scope.register(["Mod"], k, (ev) => {
             onKey(ev);
             return false;
@@ -56258,35 +59561,54 @@ ${topics}`;
         const onOut = (ev) => {
           if (!el.contains(ev.relatedTarget)) pop();
         };
-        el.addEventListener("focusin", onIn);
+        el.addEventListener("focusin", onIn, true);
         el.addEventListener("focusout", onOut);
         return () => {
-          el.removeEventListener("focusin", onIn);
+          el.removeEventListener("focusin", onIn, true);
           el.removeEventListener("focusout", onOut);
           pop();
         };
       },
+      attachTable: (editor) => {
+        let scope = null;
+        return bindFocusScope(
+          editor.root,
+          () => {
+            if (scope) return;
+            scope = new import_obsidian26.Scope(this.app.scope);
+            for (const binding of collectTableHotkeys(this.app)) {
+              scope.register(binding.modifiers, binding.key, (ev) => dispatchTableHotkey(binding, editor, ev));
+            }
+            this.app.keymap.pushScope(scope);
+          },
+          () => {
+            if (!scope) return;
+            this.app.keymap.popScope(scope);
+            scope = null;
+          }
+        );
+      },
       createNoteEditor: (parent, o) => {
         const f = this.app.vault.getAbstractFileByPath(sourcePath());
         if (/^\s*\|.*\|\s*$/m.test(o.text)) this.warnOldTablePlugin();
-        return createLiveNoteEditor(this.app, parent, { ...o, file: f instanceof import_obsidian25.TFile ? f : null, extensions: [noteFormatBarExtension({ bar: () => this.noteBarOptions() })] });
+        return createLiveNoteEditor(this.app, parent, { ...o, file: f instanceof import_obsidian26.TFile ? f : null, extensions: [noteFormatBarExtension({ bar: () => this.noteBarOptions() })] });
       },
       notePreviewScope: () => {
-        const scope = new import_obsidian25.Component();
+        const scope = new import_obsidian26.Component();
         scope.load();
         let child = null;
         return {
           render: (el, markdown) => {
             if (child) scope.removeChild(child);
-            child = scope.addChild(new import_obsidian25.Component());
+            child = scope.addChild(new import_obsidian26.Component());
             el.empty();
-            void import_obsidian25.MarkdownRenderer.render(this.app, markdown, el, sourcePath(), child);
+            void import_obsidian26.MarkdownRenderer.render(this.app, markdown, el, sourcePath(), child);
           },
           dispose: () => scope.unload()
         };
       },
       renderNote: (el, markdown) => {
-        return import_obsidian25.MarkdownRenderer.render(this.app, markdown, el, sourcePath(), component).then(() => {
+        return import_obsidian26.MarkdownRenderer.render(this.app, markdown, el, sourcePath(), component).then(() => {
           const prism = window.Prism;
           if (el.querySelector("pre code[class*=language-]")) prism?.highlightAllUnder?.(el);
           keepSpaces(el);
@@ -56295,13 +59617,13 @@ ${topics}`;
       renderMath: (tex) => {
         if (!this.mathReady) return null;
         try {
-          return this.mathCache.get(tex, (t3) => (0, import_obsidian25.renderMath)(t3, false));
+          return this.mathCache.get(tex, (t3) => (0, import_obsidian26.renderMath)(t3, false));
         } catch {
           return null;
         }
       },
       afterRender: () => {
-        if (this.mathReady) void (0, import_obsidian25.finishRenderMath)();
+        if (this.mathReady) void (0, import_obsidian26.finishRenderMath)();
       },
       renderPdfCrop: (link2, el, onImage) => {
         const plugins = this.app.plugins;
@@ -56320,7 +59642,7 @@ ${topics}`;
           else img.addEventListener("load", () => settle(img), { once: true });
         });
         observer.observe(el, { childList: true, subtree: true });
-        void import_obsidian25.MarkdownRenderer.render(this.app, `![[${link2}]]`, el, sourcePath(), component);
+        void import_obsidian26.MarkdownRenderer.render(this.app, `![[${link2}]]`, el, sourcePath(), component);
         return true;
       },
       resolveImage: (link2) => {
@@ -56329,10 +59651,10 @@ ${topics}`;
         return file ? this.app.vault.getResourcePath(file) : null;
       },
       showMenu: (entries, ev, onClose) => {
-        const menu = new import_obsidian25.Menu();
+        const menu = new import_obsidian26.Menu();
         if (onClose) menu.onHide(onClose);
         let canSub = false;
-        new import_obsidian25.Menu().addItem((item) => {
+        new import_obsidian26.Menu().addItem((item) => {
           canSub = typeof item.setSubmenu === "function";
         });
         const fill = (m, list) => {
@@ -56358,9 +59680,9 @@ ${topics}`;
                 const dom = item.dom;
                 if (dom) {
                   dom.addClass("mm-menu-why");
-                  (0, import_obsidian25.setTooltip)(dom, why);
+                  (0, import_obsidian26.setTooltip)(dom, why);
                 }
-                item.onClick(() => new import_obsidian25.Notice(why));
+                item.onClick(() => new import_obsidian26.Notice(why));
                 return;
               }
               if (e.submenu) {
@@ -56384,7 +59706,7 @@ ${topics}`;
         const d = this.app.dragManager?.draggable;
         if (!d) return null;
         const files = d.type === "file" && d.file ? [d.file] : d.type === "files" && d.files ? d.files : [];
-        return files.filter((f) => f instanceof import_obsidian25.TFile).map((f) => ({
+        return files.filter((f) => f instanceof import_obsidian26.TFile).map((f) => ({
           name: f.name,
           basename: f.basename,
           linktext: this.app.metadataCache.fileToLinktext(f, sourcePath()),
@@ -56430,13 +59752,13 @@ ${topics}`;
       fileBasename: () => {
         const p = sourcePath();
         const f = this.app.vault.getAbstractFileByPath(p);
-        return f instanceof import_obsidian25.TFile ? f.basename : p.replace(/\.md$/, "").split("/").pop() ?? p;
+        return f instanceof import_obsidian26.TFile ? f.basename : p.replace(/\.md$/, "").split("/").pop() ?? p;
       },
-      notice: (m) => new import_obsidian25.Notice(m),
+      notice: (m) => new import_obsidian26.Notice(m),
       linkTitle: (url) => this.settings.pasteLinkTitle ? this.fetchPageTitle(url) : null,
       // 工具栏按钮只有图标：提示别让人等（Obsidian 默认要停一会儿才出）
-      setTooltip: (el, text, placement, delay) => (0, import_obsidian25.setTooltip)(el, text, { placement, delay: delay ?? 150 }),
-      setIcon: (el, name) => (0, import_obsidian25.setIcon)(el, name),
+      setTooltip: (el, text, placement, delay) => (0, import_obsidian26.setTooltip)(el, text, { placement, delay: delay ?? 150 }),
+      setIcon: (el, name) => (0, import_obsidian26.setIcon)(el, name),
       dailyNote: () => dailyNote(this.app),
       // 节点表格的加密格子：用 gogoga Table 的主密码会话（两边共用主密码、一起锁定）；没装、没开就只能看到 ••••••
       tableSecrets: () => this.app.plugins?.plugins?.["gogoga-table"]?.secrets ?? null,
@@ -56469,22 +59791,24 @@ ${topics}`;
       confirm: (message, ok) => confirmBox(this.app, message, ok, t("customTheme.cancel")),
       listTags: () => Object.keys(this.app.metadataCache.getTags?.() ?? {}).map((x) => x.replace(/^#/, "")),
       openLink: (href, internal, ev) => {
-        if (!internal) {
-          window.open(href, "_blank");
-          return;
-        }
-        const mod = import_obsidian25.Keymap.isModEvent(ev);
-        const sp = sourcePath();
-        if (!mod && this.revealInOpenPdf(href, sp)) return;
-        if (!mod && this.settings.linkReuseOpen && this.revealInOpenLeaf(href, sp)) return;
-        void (async () => {
-          await this.ensureLinkTarget(href, sp);
-          if (mod === "split" || !mod && this.settings.linkOpen === "split") await this.openInLinkSplit(href, sp);
-          else await this.app.workspace.openLinkText(href, sp, mod || (this.settings.linkOpen === "tab" ? "tab" : false));
-        })();
+        runOpenLinkIfNonEmpty(href, (target) => {
+          if (!internal) {
+            window.open(target, "_blank");
+            return;
+          }
+          const mod = import_obsidian26.Keymap.isModEvent(ev);
+          const sp = sourcePath();
+          if (!mod && this.revealInOpenPdf(target, sp)) return;
+          if (!mod && this.settings.linkReuseOpen && this.revealInOpenLeaf(target, sp)) return;
+          void (async () => {
+            await this.ensureLinkTarget(target, sp);
+            if (mod === "split" || !mod && this.settings.linkOpen === "split") await this.openInLinkSplit(target, sp);
+            else await this.app.workspace.openLinkText(target, sp, mod || (this.settings.linkOpen === "tab" ? "tab" : false));
+          })();
+        });
       },
       linkContextMenu: (ev, linktext, extra) => {
-        const menu = new import_obsidian25.Menu();
+        const menu = new import_obsidian26.Menu();
         for (const x of extra)
           menu.addItem((item) => {
             item.setSection(x.warning ? "danger" : "action").setTitle(x.title).setIcon(x.icon).onClick(() => x.run());
@@ -56509,7 +59833,7 @@ ${topics}`;
       })),
       listHeadings: (path) => {
         const file = this.app.metadataCache.getFirstLinkpathDest(path, sourcePath());
-        return headingCandidates((file && this.app.metadataCache.getFileCache(file)?.headings) ?? [], import_obsidian25.stripHeadingForLink);
+        return headingCandidates((file && this.app.metadataCache.getFileCache(file)?.headings) ?? [], import_obsidian26.stripHeadingForLink);
       },
       listBlocks: (path) => {
         const sp = sourcePath();
@@ -56556,10 +59880,10 @@ ${topics}`;
     const mode = this.settings.newMapFolder;
     if (mode === "current") return active?.parent ?? fallback;
     if (mode !== "custom") return fallback;
-    const path = (0, import_obsidian25.normalizePath)(this.settings.newMapFolderPath.trim() || "/");
+    const path = (0, import_obsidian26.normalizePath)(this.settings.newMapFolderPath.trim() || "/");
     if (path === "/") return this.app.vault.getRoot();
     const hit = this.app.vault.getAbstractFileByPath(path);
-    if (hit instanceof import_obsidian25.TFolder) return hit;
+    if (hit instanceof import_obsidian26.TFolder) return hit;
     if (hit) return fallback;
     try {
       return await this.app.vault.createFolder(path);
@@ -56573,15 +59897,15 @@ ${topics}`;
     const mode = this.settings.newNoteFolder;
     if (mode === "default") return fallback;
     const map = this.app.vault.getAbstractFileByPath(sourcePath);
-    const parent = map instanceof import_obsidian25.TFile ? map.parent : null;
+    const parent = map instanceof import_obsidian26.TFile ? map.parent : null;
     let path = "";
     if (mode === "map") path = parent?.path ?? "/";
-    else if (mode === "mapSub") path = map instanceof import_obsidian25.TFile ? joinPath(parent?.path ?? "", map.basename) : "";
-    else path = (0, import_obsidian25.normalizePath)(this.settings.newNoteFolderPath.trim() || "/");
+    else if (mode === "mapSub") path = map instanceof import_obsidian26.TFile ? joinPath(parent?.path ?? "", map.basename) : "";
+    else path = (0, import_obsidian26.normalizePath)(this.settings.newNoteFolderPath.trim() || "/");
     if (!path) return fallback;
     if (path === "/") return this.app.vault.getRoot();
     const hit = this.app.vault.getAbstractFileByPath(path);
-    if (hit instanceof import_obsidian25.TFolder) return hit;
+    if (hit instanceof import_obsidian26.TFolder) return hit;
     if (hit) return fallback;
     try {
       return await this.app.vault.createFolder(path);
@@ -56595,7 +59919,7 @@ ${topics}`;
    */
   async ensureLinkTarget(href, sourcePath) {
     if (this.settings.newNoteFolder === "default") return;
-    const { path } = (0, import_obsidian25.parseLinktext)(href);
+    const { path } = (0, import_obsidian26.parseLinktext)(href);
     if (!path || path.includes("/") || this.app.metadataCache.getFirstLinkpathDest(path, sourcePath)) return;
     const ext = /\.([^./]+)$/.exec(path)?.[1];
     if (ext && ext.toLowerCase() !== "md") return;
@@ -56606,7 +59930,7 @@ ${topics}`;
     try {
       await this.app.vault.create(file, "");
     } catch (e) {
-      new import_obsidian25.Notice(t("notice.createNoteFailed", { error: e.message }));
+      new import_obsidian26.Notice(t("notice.createNoteFailed", { error: e.message }));
     }
   }
   /**
@@ -56614,11 +59938,11 @@ ${topics}`;
    * 同一组标签页里的（切过去就看不到脑图了）焦点跟过去；别的分屏里的，焦点按「分屏打开链接后把焦点放到笔记」走
    */
   revealInOpenLeaf(href, sourcePath) {
-    const { path, subpath } = (0, import_obsidian25.parseLinktext)(href);
+    const { path, subpath } = (0, import_obsidian26.parseLinktext)(href);
     if (!path) return false;
     const file = this.app.metadataCache.getFirstLinkpathDest(path, sourcePath);
     if (!file) return false;
-    const origin = this.app.workspace.getActiveViewOfType(import_obsidian25.ItemView)?.leaf;
+    const origin = this.app.workspace.getActiveViewOfType(import_obsidian26.ItemView)?.leaf;
     if (origin?.view?.file?.path === file.path) return false;
     const open = [];
     this.app.workspace.iterateAllLeaves((l) => {
@@ -56642,16 +59966,16 @@ ${topics}`;
     const folder = await this.newNoteFolder(sourcePath);
     const path = joinPath(folder.path, `${name}.md`);
     let file = this.app.vault.getAbstractFileByPath(path);
-    if (!(file instanceof import_obsidian25.TFile)) {
+    if (!(file instanceof import_obsidian26.TFile)) {
       try {
         file = await this.app.vault.create(path, "");
       } catch (e) {
-        new import_obsidian25.Notice(t("notice.createNoteFailed", { error: e.message }));
+        new import_obsidian26.Notice(t("notice.createNoteFailed", { error: e.message }));
         return null;
       }
     }
-    if (!(file instanceof import_obsidian25.TFile)) return null;
-    const origin = this.app.workspace.getActiveViewOfType(import_obsidian25.ItemView)?.leaf;
+    if (!(file instanceof import_obsidian26.TFile)) return null;
+    const origin = this.app.workspace.getActiveViewOfType(import_obsidian26.ItemView)?.leaf;
     const leaf = this.linkSplit(origin);
     await leaf.openFile(file, { active: false });
     this.focusAfterLinkSplit(origin, leaf);
@@ -56668,8 +59992,8 @@ ${topics}`;
   }
   /** 在右侧分屏里打开链接，焦点留在脑图上 */
   async openInLinkSplit(href, sourcePath) {
-    const origin = this.app.workspace.getActiveViewOfType(import_obsidian25.ItemView)?.leaf;
-    const { path, subpath } = (0, import_obsidian25.parseLinktext)(href);
+    const origin = this.app.workspace.getActiveViewOfType(import_obsidian26.ItemView)?.leaf;
+    const { path, subpath } = (0, import_obsidian26.parseLinktext)(href);
     const file = this.app.metadataCache.getFirstLinkpathDest(path, sourcePath);
     if (!file) {
       await this.app.workspace.openLinkText(href, sourcePath, "split");

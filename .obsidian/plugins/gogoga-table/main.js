@@ -408,6 +408,8 @@ var zh = {
   filterCount: "{n} / {total} \u884C",
   filterTotalNote: " \xB7 \u5408\u8BA1\u6309\u5168\u90E8\u884C\u7B97",
   filterClose: "\u5173\u95ED\u641C\u7D22",
+  whyMoveFixedRow: "\u8868\u5934\u548C\u5408\u8BA1\u884C\u4E0D\u80FD\u79FB\u52A8\uFF0C\u8BF7\u53EA\u9009\u62E9\u6570\u636E\u884C",
+  whyMoveRowMerge: "\u79FB\u52A8\u4F1A\u62C6\u5F00\u5408\u5E76\u7684\u5355\u5143\u683C\uFF0C\u8BF7\u9009\u4E2D\u5408\u5E76\u6D89\u53CA\u7684\u6240\u6709\u884C\u6216\u6362\u4E2A\u4F4D\u7F6E",
   whyFiltering: "\u641C\u7D22\u65F6\u4E0D\u80FD\u505A\u8FD9\u4E2A\u64CD\u4F5C\uFF1A\u4F1A\u6539\u5230\u85CF\u8D77\u6765\u7684\u884C\u3002\u5148\u5173\u6389\u641C\u7D22",
   cmd_search_rows: "\u5728\u8868\u683C\u91CC\u641C\u7D22\uFF08\u53EA\u663E\u793A\u5BF9\u4E0A\u7684\u884C\uFF09",
   whyLinkMulti: "\u9009\u4E2D\u4E86\u591A\u4E2A\u683C\u5B50\uFF0C\u94FE\u63A5\u4E00\u6B21\u53EA\u80FD\u52A0\u5230\u4E00\u4E2A\u683C\u5B50",
@@ -799,6 +801,8 @@ var en = {
   filterCount: "{n} / {total} rows",
   filterTotalNote: " \xB7 totals count all rows",
   filterClose: "Close search",
+  whyMoveFixedRow: "Header and total rows cannot be moved. Select only data rows.",
+  whyMoveRowMerge: "Moving these rows would split a merged cell. Select all its rows or choose another position.",
   whyFiltering: "Not available while searching: it would change hidden rows. Close the search first",
   cmd_search_rows: "Search this table (show matching rows)",
   whyLinkMulti: "Several cells are selected; a link can only be added to one cell at a time",
@@ -1558,6 +1562,7 @@ var CARD_MIN_W = 120;
 var CARD_MAX_W = 800;
 var ROW_MIN_H = 20;
 var ROW_MAX_H = 2e3;
+var MAX_HEAD_ROWS = 5;
 var META_PREFIX = "gogoga-table:";
 var META_RE = /^\s*<!--\s*gogoga-table:\s*(\{.*\})\s*-->\s*$/;
 var DELIM_CELL_RE = /^\s*:?-+:?\s*$/;
@@ -1675,7 +1680,7 @@ function sanitizeMeta(raw) {
   }
   if (raw.wide !== void 0 && raw.wide !== 1) delete meta.wide;
   if (raw.fit !== void 0 && raw.fit !== 1) delete meta.fit;
-  if (raw.head !== void 0 && !(raw.head === 0 || raw.head === 2 || raw.head === 3)) delete meta.head;
+  if (raw.head !== void 0 && !(raw.head === 0 || typeof raw.head === "number" && Number.isInteger(raw.head) && raw.head >= 2)) delete meta.head;
   if (raw.calc !== void 0) {
     const calc = Array.isArray(raw.calc) ? raw.calc.map((x) => CALCS.includes(x) ? x : null) : [];
     if (calc.some(Boolean)) meta.calc = calc;
@@ -2011,17 +2016,90 @@ function fillSeries(source, count, backward = false, copy = false) {
 }
 
 // src/core/coltype.ts
-var WRAP_RE = /^(\*\*|__|\*|_|==|~~|`)(.*)\1$/;
+var DOUBLE_MARKS = ["**", "__", "==", "~~"];
+var SINGLE_MARKS = ["*", "_", "`"];
 var NUM_RE2 = /^([+-])?([¥$€£])?([+-])?(\d[\d,]*(?:\.\d+)?|\.\d+)(%)?$/;
-function readNumber(text) {
-  let s = text.trim();
-  let wrap = "";
-  const w = WRAP_RE.exec(s);
-  if (w) {
-    wrap = w[1];
-    s = w[2];
+function onlyChar(s, ch) {
+  for (let i = 0; i < s.length; i++) if (s[i] !== ch) return false;
+  return true;
+}
+function countEdge(s, ch, fromEnd) {
+  let n = 0;
+  if (fromEnd) while (n < s.length && s[s.length - 1 - n] === ch) n++;
+  else while (n < s.length && s[n] === ch) n++;
+  return n;
+}
+function hasEarlySingleClose(mid, ch) {
+  let i = 0;
+  while (i < mid.length) {
+    if (mid[i] !== ch) {
+      i++;
+      continue;
+    }
+    let j = i;
+    while (j < mid.length && mid[j] === ch) j++;
+    const len = j - i;
+    const prev = i > 0 ? mid[i - 1] : "";
+    const next = j < mid.length ? mid[j] : "";
+    if (len % 2 === 1 && prev && !/\s/.test(prev) && (ch !== "_" || !next || !/\w/.test(next))) return true;
+    i = j;
   }
-  s = s.replace(/[\s，]/g, "");
+  return false;
+}
+function peelOneOuterMark(s) {
+  for (const m of DOUBLE_MARKS) {
+    if (s.length > m.length * 2 && s.startsWith(m) && s.endsWith(m)) {
+      const mid = s.slice(m.length, -m.length);
+      if (mid.trim().length > 0 && !mid.includes(m) && (m !== "**" && m !== "__" || !onlyChar(mid, m[0]))) {
+        return { mark: m, inner: mid };
+      }
+    }
+  }
+  for (const ch of SINGLE_MARKS) {
+    if (s.length > 2 && s.startsWith(ch) && s.endsWith(ch)) {
+      const mid = s.slice(1, -1);
+      if (mid.trim().length === 0) continue;
+      if (ch === "`") {
+        if (!mid.includes("`")) return { mark: ch, inner: mid };
+        continue;
+      }
+      if (countEdge(s, ch, false) % 2 === 1 && countEdge(s, ch, true) % 2 === 1 && !onlyChar(mid, ch) && !hasEarlySingleClose(mid, ch)) {
+        return { mark: ch, inner: mid };
+      }
+    }
+  }
+  return null;
+}
+function splitOuterMarks(text) {
+  const marks = [];
+  let inner2 = text.trim();
+  for (let i = 0; i < 12; i++) {
+    const p = peelOneOuterMark(inner2);
+    if (!p) break;
+    marks.push(p.mark);
+    inner2 = p.inner;
+  }
+  return { marks, inner: inner2 };
+}
+function wrapOuterMarks(marks, text) {
+  if (!text.trim() || !marks.length) return text;
+  let out = text;
+  for (let i = marks.length - 1; i >= 0; i--) out = marks[i] + out + marks[i];
+  return out;
+}
+function hasOuterMark(text, mark) {
+  return splitOuterMarks(text).marks.includes(mark);
+}
+function toggleOuterMark(text, mark, on) {
+  const { marks, inner: inner2 } = splitOuterMarks(text);
+  if (!inner2) return text;
+  if (on) return marks.includes(mark) ? wrapOuterMarks(marks, inner2) : wrapOuterMarks([mark, ...marks], inner2);
+  return wrapOuterMarks(marks.filter((m) => m !== mark), inner2);
+}
+function readNumber(text) {
+  const { marks, inner: inner2 } = splitOuterMarks(text);
+  const wrap = marks.join("");
+  const s = inner2.replace(/[\s，]/g, "");
   const m = NUM_RE2.exec(s);
   if (!m || m[1] && m[3]) return null;
   const digits = m[4].replace(/,/g, "");
@@ -2059,6 +2137,7 @@ function trimZeros(text, keep) {
   });
 }
 function reformatNumber(text, f) {
+  const { marks } = splitOuterMarks(text);
   const n = readNumber(text);
   if (!n) return text;
   let shown2 = n.shown;
@@ -2070,7 +2149,7 @@ function reformatNumber(text, f) {
     places = s.includes(".") ? s.length - s.indexOf(".") - 1 : 0;
   }
   const d = f.d === void 0 ? places : Math.max(f.d, places);
-  return n.wrap + writeShown(shown2, f, d) + n.wrap;
+  return wrapOuterMarks(marks, writeShown(shown2, f, d));
 }
 function validYmd(y, m, d) {
   if (m < 1 || m > 12 || d < 1 || y < 1e3 || y > 9999) return false;
@@ -2386,18 +2465,17 @@ function cloneMeta(m) {
   return out;
 }
 var rowCount = (t2) => t2.cells.length;
-var MAX_HEAD_ROWS = 3;
 function headRows(t2) {
   const h = t2.meta.head;
   if (h === 0) return 0;
-  return typeof h === "number" && h > 1 ? Math.max(1, Math.min(h, MAX_HEAD_ROWS, t2.cells.length - 1)) : 1;
+  return typeof h === "number" && Number.isInteger(h) && h > 1 ? Math.max(1, Math.min(h, t2.cells.length - 1)) : 1;
 }
 function firstMovable(t2) {
   return headRows(t2) === 0 ? 0 : 1;
 }
 function canSetHead(t2, h) {
   if (h === 0) return true;
-  if (h < 1 || h > MAX_HEAD_ROWS || t2.cells.length - h < 1) return false;
+  if (!Number.isInteger(h) || h < 1 || t2.cells.length - h < 1) return false;
   return !merges(t2).some((m) => m.r1 < h && m.r2 >= h);
 }
 function withHead(n, h) {
@@ -2537,17 +2615,34 @@ function deleteCol(t2, c) {
   return n;
 }
 function moveRow(t2, from, to) {
+  return moveRows(t2, from, from, to);
+}
+function rowMoveCrossesMerge(t2, r1, r2, insertBefore) {
+  return merges(t2).some((m) => {
+    const cuts = (before) => m.r1 < before && before <= m.r2;
+    return cuts(r1) || cuts(r2 + 1) || insertBefore !== void 0 && cuts(insertBefore);
+  });
+}
+function movedBlockIndex(i, r1, r2, dest) {
+  const size = r2 - r1 + 1;
+  if (r1 <= i && i <= r2) return dest + i - r1;
+  if (dest <= i && i < r1) return i + size;
+  if (r2 < i && i < dest + size) return i - size;
+  return i;
+}
+function moveRows(t2, r1, r2, to) {
   const last = rowCount(t2) - 1 - (hasTotal(t2) ? 1 : 0);
   const h = headRows(t2);
-  if (from < h || from > last) return t2;
-  const dest = Math.max(h, Math.min(to, last));
-  if (dest === from) return t2;
+  if (r1 > r2 || r1 < h || r2 > last) return t2;
+  const size = r2 - r1 + 1;
+  const dest = Math.max(h, Math.min(to, last - size + 1));
+  if (dest === r1) return t2;
   const n = cloneTable(t2);
-  const [row] = n.cells.splice(from, 1);
-  n.cells.splice(dest, 0, row);
-  remapCells(n.meta, (r, c) => [movedIndex(r, from, dest), c]);
-  remapRows(n.meta, (r) => movedIndex(r, from, dest));
-  remapMerges(n.meta, (r) => movedIndex(r, from, dest), (c) => c, false);
+  const index = (r) => movedBlockIndex(r, r1, r2, dest);
+  n.cells.splice(dest, 0, ...n.cells.splice(r1, size));
+  remapCells(n.meta, (r, c) => [index(r), c]);
+  remapRows(n.meta, index);
+  remapMerges(n.meta, index, (c) => c, false);
   return n;
 }
 function moveCol(t2, from, to) {
@@ -2755,9 +2850,10 @@ function unmergeAt(t2, r, c) {
   return n;
 }
 function clearCells(t2, cells) {
-  if (!cells.some(({ r, c }) => t2.cells[r]?.[c])) return t2;
+  const can = (r, c) => !isFxCell(t2, r, c) && !isCalcCell(t2, r, c);
+  if (!cells.some(({ r, c }) => t2.cells[r]?.[c] && can(r, c))) return t2;
   const n = cloneTable(t2);
-  for (const { r, c } of cells) if (n.cells[r]?.[c] !== void 0) n.cells[r][c] = "";
+  for (const { r, c } of cells) if (n.cells[r]?.[c] !== void 0 && can(r, c)) n.cells[r][c] = "";
   return n;
 }
 function pasteGrid(t2, r, c, grid) {
@@ -2983,16 +3079,18 @@ function editCell(t2, r, c, text) {
 var NUM_LIKE = /^[-+]?[¥$€£]?\s*[\d,]*\.?\d+\s*%?$/;
 var DATE_LIKE = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/;
 function compareCells(a, b) {
-  const ea = !a.trim();
-  const eb = !b.trim();
+  const sa = splitOuterMarks(a).inner;
+  const sb = splitOuterMarks(b).inner;
+  const ea = !sa;
+  const eb = !sb;
   if (ea || eb) return ea === eb ? 0 : ea ? 1 : -1;
-  const na = NUM_LIKE.test(a.trim());
-  const nb = NUM_LIKE.test(b.trim());
-  if (na && nb) return parseFloat(a.replace(/[^\d.+-]/g, "")) - parseFloat(b.replace(/[^\d.+-]/g, ""));
-  const da = DATE_LIKE.exec(a.trim());
-  const db = DATE_LIKE.exec(b.trim());
+  const na = NUM_LIKE.test(sa);
+  const nb = NUM_LIKE.test(sb);
+  if (na && nb) return parseFloat(sa.replace(/[^\d.+-]/g, "")) - parseFloat(sb.replace(/[^\d.+-]/g, ""));
+  const da = DATE_LIKE.exec(sa);
+  const db = DATE_LIKE.exec(sb);
   if (da && db) return Date.UTC(+da[1], +da[2] - 1, +da[3]) - Date.UTC(+db[1], +db[2] - 1, +db[3]);
-  return a.localeCompare(b, "zh-Hans-CN", { numeric: true, sensitivity: "base" });
+  return sa.localeCompare(sb, "zh-Hans-CN", { numeric: true, sensitivity: "base" });
 }
 function canSortRows(t2) {
   return !merges(t2).some((m) => m.r2 > m.r1 && m.r2 >= headRows(t2));
@@ -3110,8 +3208,11 @@ function toggleTask(t2, r, c, n) {
 function hasTotal(t2) {
   return !!t2.meta.calc?.some(Boolean);
 }
+function isCalcCell(t2, r, c) {
+  return hasTotal(t2) && r === rowCount(t2) - 1 && !!t2.meta.calc?.[c];
+}
 function parseNum(s) {
-  const raw = s.trim().replace(/^(\*\*|__|\*|_|==|~~|`)(.*)\1$/, "$2").replace(/[,，\s]/g, "").replace(/^[+]/, "").replace(/^[¥$€£]/, "");
+  const raw = splitOuterMarks(s).inner.replace(/[,，\s]/g, "").replace(/^[+]/, "").replace(/^(-?)[¥$€£]/, "$1");
   const pct = raw.endsWith("%");
   const body = pct ? raw.slice(0, -1) : raw;
   if (!/^-?\d+(\.\d+)?$/.test(body)) return null;
@@ -3176,7 +3277,10 @@ function setCalc(t2, c, how, labels = { sum: "\u5408\u8BA1", mixed: "\u7EDF\u8BA
   if (hasTotal(n) && !calc[0]) {
     const last = rowCount(n) - 1;
     const cur = n.cells[last][0].trim();
-    if (added && !cur || AUTO_LABELS.has(cur)) n.cells[last][0] = totalsAllSum(n) ? names.sum : names.mixed;
+    const { marks, inner: inner2 } = splitOuterMarks(cur);
+    if (added && !cur || AUTO_LABELS.has(inner2)) {
+      n.cells[last][0] = wrapOuterMarks(marks, totalsAllSum(n) ? names.sum : names.mixed);
+    }
   }
   n = computeTotals(n);
   return n;
@@ -3187,10 +3291,12 @@ function computeTotals(t2) {
   let n = null;
   t2.meta.calc?.forEach((how, c) => {
     if (!how || c >= colCount(t2)) return;
+    const cur = (n ?? t2).cells[last][c];
     const raw = calcColumn(t2, c, how);
     const nf = how === "count" ? null : numFmtOf(t2, c);
-    const v = nf && raw ? reformatNumber(raw, nf) : raw;
-    if (t2.cells[last][c] !== v) {
+    const formatted = nf && raw ? reformatNumber(raw, nf) : raw;
+    const v = formatted ? wrapOuterMarks(splitOuterMarks(cur).marks, formatted) : "";
+    if (cur !== v) {
       n ?? (n = cloneTable(t2));
       n.cells[last][c] = v;
     }
@@ -3424,10 +3530,12 @@ function computeFormulas(t2) {
       const m = mergeAt(t2, r, c);
       if (m && (m.r1 !== r || m.c1 !== c)) continue;
       const cells = (n ?? t2).cells;
+      const cur = cells[r][c];
       const v = i.error ? "" : evalRow(t2, cells, i, r, idx);
       const nf = numFmtOf(t2, c);
-      const text = typeof v !== "number" ? "" : nf ? formatNumber(v, nf, fxPlacesOf(t2, c) ?? nf.d ?? null) : formatFx(v, fxPlacesOf(t2, c));
-      if (cells[r][c] !== text) {
+      const raw = typeof v !== "number" ? "" : nf ? formatNumber(v, nf, fxPlacesOf(t2, c) ?? nf.d ?? null) : formatFx(v, fxPlacesOf(t2, c));
+      const text = raw ? wrapOuterMarks(splitOuterMarks(cur).marks, raw) : "";
+      if (cur !== text) {
         n ?? (n = cloneTable(t2));
         n.cells[r][c] = text;
       }
@@ -3531,7 +3639,8 @@ function subTable(t2, rect) {
   };
   const meta = { ...cloneMeta(t2.meta) };
   const oldHead = headRows(t2);
-  const head = oldHead === 0 ? 0 : r1 < oldHead ? Math.max(1, oldHead - r1) : 1;
+  const subRows = r2 - r1 + 1;
+  const head = oldHead === 0 ? 0 : r1 < oldHead ? Math.max(1, Math.min(oldHead - r1, subRows - 1)) : 1;
   if (head !== 1) meta.head = head;
   else delete meta.head;
   meta.w = cols(t2.meta.w);
@@ -5616,6 +5725,21 @@ var CodeMirrorInput = class {
   }
 };
 
+// src/editor/fullscreen-layer.ts
+function mountFullscreenLayer(doc) {
+  const focused = doc.activeElement;
+  if (doc.body.classList.contains("is-mobile") && focused?.matches?.("input, textarea, [contenteditable='true']")) {
+    focused.blur?.();
+  }
+  const layer = doc.createElement("div");
+  layer.className = "ggt-fs-layer";
+  layer.tabIndex = -1;
+  layer.dataset.ignoreSwipe = "true";
+  layer.dataset.coversNativeChrome = "true";
+  doc.body.appendChild(layer);
+  return layer;
+}
+
 // src/editor/hbar-position.ts
 function hbarBottom(left, right, bottom, height, status) {
   return status && left < status.right && right > status.left && bottom > status.top && bottom - height < status.bottom ? status.top : bottom;
@@ -5712,6 +5836,41 @@ function shouldSuppressPostLongPress(now, active, until) {
 }
 function shouldShowTouchEditCell(opts) {
   return opts.touched && !opts.multi && !opts.readonly && !opts.fx && (opts.onLink || opts.cellHasLink);
+}
+
+// src/editor/internal-link.ts
+var CLICK_EDIT_SKIP_SELECTOR = "a, .tag, input, img, .ggt-secret-btn, .internal-embed";
+function closestOf(target, selector) {
+  if (!target || typeof target !== "object" || !("closest" in target)) return null;
+  const host = target;
+  if (typeof host.closest !== "function") return null;
+  return host.closest(selector);
+}
+function internalLinkHref(link) {
+  if (!link) return "";
+  return (link.dataset?.href ?? link.getAttribute("href") ?? "").trim();
+}
+function handleInternalLinkClick(ev, openLink, opts) {
+  const link = closestOf(ev.target, "a.internal-link");
+  if (!link || opts?.requireCell && !closestOf(link, ".ggt-cell")) return "none";
+  const target = internalLinkHref(link);
+  if (!target || !openLink) return "passthrough";
+  ev.preventDefault();
+  ev.stopPropagation();
+  openLink(target, ev);
+  return "handled";
+}
+function handleInternalLinkAuxClick(ev, openLink) {
+  const link = closestOf(ev.target, "a.internal-link");
+  if (!link || ev.button !== 1) return "none";
+  const target = internalLinkHref(link);
+  if (!target || !openLink) return "passthrough";
+  ev.preventDefault();
+  openLink(target, ev);
+  return "handled";
+}
+function shouldSkipClickEdit(target) {
+  return closestOf(target, CLICK_EDIT_SKIP_SELECTOR) !== null;
 }
 
 // src/editor/close-menus.ts
@@ -6241,9 +6400,7 @@ var TableEditor = class _TableEditor {
     if (this.editing) this.commit();
     this.closePopover();
     const doc = this.root.ownerDocument;
-    const layer = doc.body.appendChild(doc.createElement("div"));
-    layer.className = "ggt-fs-layer";
-    layer.tabIndex = -1;
+    const layer = mountFullscreenLayer(doc);
     const card = layer.appendChild(doc.createElement("div"));
     card.className = "ggt-fs-card";
     const bar = card.appendChild(doc.createElement("div"));
@@ -8377,17 +8534,11 @@ var TableEditor = class _TableEditor {
   /** 卡片里的双链、脚注、加密格按钮：和表格格子里一样交给宿主；按下不往外冒（不让外面的编辑器把光标放进来） */
   bindCards() {
     const el = this.cardsEl;
-    const href = (a) => a.dataset.href ?? a.getAttribute("href") ?? "";
     this.on(el, "pointerdown", (ev) => ev.stopPropagation());
     this.on(el, "mousedown", (ev) => ev.stopPropagation());
     this.on(el, "click", (ev) => {
       const target = ev.target;
-      const link = target.closest("a.internal-link");
-      if (link && this.host.openLink) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        return this.host.openLink(href(link), ev);
-      }
+      if (handleInternalLinkClick(ev, this.host.openLink ? (h, e) => this.host.openLink?.(h, e) : void 0) !== "none") return;
       const fn = target.closest(".ggt-fn");
       if (fn && this.host.openFootnote && Number.isFinite(Number(fn.dataset.fn))) {
         ev.preventDefault();
@@ -8410,14 +8561,12 @@ var TableEditor = class _TableEditor {
       }
     });
     this.on(el, "auxclick", (ev) => {
-      const link = ev.target.closest("a.internal-link");
-      if (!link || ev.button !== 1 || !this.host.openLink) return;
-      ev.preventDefault();
-      this.host.openLink(href(link), ev);
+      handleInternalLinkAuxClick(ev, this.host.openLink ? (h, e) => this.host.openLink?.(h, e) : void 0);
     });
     this.on(el, "mouseover", (ev) => {
       const link = ev.target.closest("a.internal-link");
-      if (link && href(link)) this.host.hoverLink?.(ev, href(link), link);
+      const target = internalLinkHref(link);
+      if (link && target) this.host.hoverLink?.(ev, target, link);
       const fn = ev.target.closest(".ggt-fn");
       if (fn) this.host.hoverFootnote?.(fn, ev);
     });
@@ -8544,11 +8693,7 @@ var TableEditor = class _TableEditor {
       { passive: false }
     );
     this.on(this.tableEl, "click", (ev) => {
-      const link = ev.target.closest("a.internal-link");
-      if (!link || !link.closest(".ggt-cell") || !this.host.openLink) return;
-      ev.preventDefault();
-      ev.stopPropagation();
-      this.host.openLink(link.dataset.href ?? link.getAttribute("href") ?? "", ev);
+      handleInternalLinkClick(ev, this.host.openLink ? (h, e) => this.host.openLink?.(h, e) : void 0, { requireCell: true });
     });
     this.on(this.tableEl, "click", (ev) => {
       const fn = ev.target.closest(".ggt-fn");
@@ -8560,15 +8705,12 @@ var TableEditor = class _TableEditor {
       this.host.openFootnote(n, fn.dataset.fnId ?? null, ev);
     });
     this.on(this.tableEl, "auxclick", (ev) => {
-      const link = ev.target.closest("a.internal-link");
-      if (!link || ev.button !== 1 || !this.host.openLink) return;
-      ev.preventDefault();
-      this.host.openLink(link.dataset.href ?? link.getAttribute("href") ?? "", ev);
+      handleInternalLinkAuxClick(ev, this.host.openLink ? (h, e) => this.host.openLink?.(h, e) : void 0);
     });
     this.on(this.tableEl, "mouseover", (ev) => {
       const link = ev.target.closest("a.internal-link");
-      const href = link?.dataset.href ?? link?.getAttribute("href");
-      if (link && href) this.host.hoverLink?.(ev, href, link);
+      const target = internalLinkHref(link);
+      if (link && target) this.host.hoverLink?.(ev, target, link);
       const fn = ev.target.closest(".ggt-fn");
       if (fn?.closest(".ggt-cell")) this.host.hoverFootnote?.(fn, ev);
     });
@@ -8601,7 +8743,7 @@ var TableEditor = class _TableEditor {
       if (this.editing || this.host.readonly || this.isMulti() || !this.sel) return;
       const target = ev.target;
       const cell = target.closest(".ggt-cell");
-      if (!cell || target.closest("a, .tag, input, img, .ggt-secret-btn, .internal-embed")) return;
+      if (!cell || shouldSkipClickEdit(target)) return;
       if (Number(cell.dataset.r) !== this.sel.r || Number(cell.dataset.c) !== this.sel.c) return;
       this.startEdit(true);
       if (!this.editing) return;
@@ -8652,7 +8794,7 @@ var TableEditor = class _TableEditor {
         return;
       }
       const a = target.closest(".ggt-content a.internal-link");
-      const href = a?.dataset.href ?? a?.getAttribute("href");
+      const href = internalLinkHref(a);
       if (a && href && this.host.linkMenu) {
         ev.preventDefault();
         ev.stopPropagation();
@@ -9057,6 +9199,11 @@ var TableEditor = class _TableEditor {
     const marks = { bold: "**", italic: "*", strike: "~~", highlight: "==" };
     return this.formatMark(kind === "link" ? null : marks[kind]);
   }
+  /** 编辑中给可见选区应用行内格式（文字颜色、荧光笔、下划线、清除格式等），复用格式栏路径；非编辑、只读、已销毁或无可见选区时返回 false */
+  applyInlineFormat(fmt2) {
+    if (this.destroyed || !this.editing || this.host.readonly) return false;
+    return this.applyFormat(fmt2);
+  }
   /**
    * 宿主的命令往选中的这一格插一段文字（「插入脚注」，#27）：编辑中插在光标处、接着编辑；
    * 只选中格子（比如开命令面板时编辑已经结束）插在上次离开编辑时光标的位置，没有就接在最后。
@@ -9093,12 +9240,10 @@ var TableEditor = class _TableEditor {
     }
     if (!mark) return true;
     const cells = (this.rangeCells().length ? this.rangeCells() : [this.sel]).filter((p) => !isCovered(this.table, p.r, p.c) && this.table.cells[p.r][p.c].trim());
-    const wrapped = (v) => v.length >= mark.length * 2 && v.startsWith(mark) && v.endsWith(mark);
-    const all = cells.length > 0 && cells.every((p) => wrapped(this.table.cells[p.r][p.c].trim()));
+    const all = cells.length > 0 && cells.every((p) => hasOuterMark(this.table.cells[p.r][p.c], mark));
     let next = this.table;
     for (const p of cells) {
-      const v = this.table.cells[p.r][p.c].trim();
-      next = setCell(next, p.r, p.c, all ? v.slice(mark.length, -mark.length) : `${mark}${v}${mark}`);
+      next = setCell(next, p.r, p.c, toggleOuterMark(this.table.cells[p.r][p.c], mark, !all));
     }
     this.applyKeepRange(next);
     return true;
@@ -9169,7 +9314,7 @@ var TableEditor = class _TableEditor {
   applyFormat(fmt2) {
     const el = this.input;
     const { from, to } = el.visibleSelection();
-    if (from === to) return;
+    if (from === to) return false;
     const r = applyFormat(el.value, from, to, fmt2);
     if (r.text !== el.value) {
       el.value = r.text;
@@ -9177,6 +9322,7 @@ var TableEditor = class _TableEditor {
       this.autosize();
     }
     this.updateFormatBar();
+    return true;
   }
   buildFormatBar(colors) {
     const doc = this.root.ownerDocument;
@@ -11008,7 +11154,20 @@ var TableEditor = class _TableEditor {
     if (this.editing) this.commit();
     const x0 = ev.clientX;
     const y0 = ev.clientY;
-    const from = row ? p.r : p.c;
+    const tb = this.table;
+    const rect = row && this.rangeRect();
+    const block = rect && rect.r1 < rect.r2 && rect.r1 <= p.r && p.r <= rect.r2 ? rect : null;
+    const from = block?.r1 ?? (row ? p.r : p.c);
+    const end = block?.r2 ?? from;
+    const size = end - from + 1;
+    const top = headRows(tb);
+    const last = rowCount(tb) - 1 - (hasTotal(tb) ? 1 : 0);
+    const blocked = (before) => {
+      if (!row) return false;
+      const reason = this.shown !== null ? "whyFiltering" : from < top || end > last ? "whyMoveFixedRow" : rowMoveCrossesMerge(tb, from, end, before) ? "whyMoveRowMerge" : null;
+      if (reason) this.host.notice?.(t(reason));
+      return !!reason;
+    };
     let dragging = false;
     let target = null;
     const doc = this.root.ownerDocument;
@@ -11018,31 +11177,49 @@ var TableEditor = class _TableEditor {
       handle.setPointerCapture(ev.pointerId);
     } catch {
     }
-    const marked = () => Array.from(this.tableEl.querySelectorAll(row ? `.ggt-cell[data-r="${from}"]` : `.ggt-cell[data-c="${from}"]`));
-    const top = firstMovable(this.table);
-    const slotAt = (x, y) => {
-      const keys = row ? Array.from({ length: rowCount(this.table) - top }, (_, i) => i + top) : visibleCols(this.table);
-      const found = keys.map((k) => ({ k, b: (row ? this.cellEl({ r: k, c: this.visColAt(0) }) : this.cellEl({ r: 0, c: k }))?.getBoundingClientRect() }));
-      const hits = found.filter((x2) => !!x2.b);
-      const rects = hits.map((x2) => x2.b);
-      let slot = rects.length;
-      for (let i = 0; i < rects.length; i++) {
-        const mid = row ? rects[i].top + rects[i].height / 2 : rects[i].left + rects[i].width / 2;
-        if (row ? y < mid : this.rtl ? x > mid : x < mid) {
-          slot = i;
-          break;
-        }
-      }
-      const edge = slot < rects.length ? row ? rects[slot].top : this.rtl ? rects[slot].right : rects[slot].left : row ? rects[rects.length - 1].bottom : this.rtl ? rects[rects.length - 1].left : rects[rects.length - 1].right;
-      if (slot >= hits.length) return { index: hits[hits.length - 1].k, at: edge };
-      const before = hits[slot].k;
-      return { index: before > from ? before - 1 : before, at: edge };
+    const marked = () => {
+      if (!row) return this.tableEl.querySelectorAll(`.ggt-cell[data-c="${from}"]`);
+      const cells = [];
+      for (let r = from; r <= end; r++) cells.push(...this.tableEl.rows[r].querySelectorAll(".ggt-cell"));
+      return cells;
     };
-    const fixed = row && from < top;
+    const joined = /* @__PURE__ */ new Set();
+    const slotAt = (x, y) => {
+      if (row) {
+        const rows2 = this.tableEl.rows;
+        let before = top;
+        while (before <= last) {
+          let bottom = before;
+          while (bottom < last && joined.has(bottom + 1)) bottom++;
+          const start = rows2[before].getBoundingClientRect().top;
+          const finish = rows2[bottom].getBoundingClientRect().bottom;
+          if (y < (start + finish) / 2) break;
+          before = bottom + 1;
+        }
+        const at = before > last ? rows2[last].getBoundingClientRect().bottom : rows2[before].getBoundingClientRect().top;
+        const index = before <= from ? before : before <= end + 1 ? from : before - size;
+        return { index, at };
+      }
+      const keys = visibleCols(tb);
+      const found = keys.map((k) => ({ k, b: this.cellEl({ r: 0, c: k })?.getBoundingClientRect() }));
+      const hits = found.filter((x2) => !!x2.b);
+      for (const { k, b } of hits) {
+        const mid = b.left + b.width / 2;
+        if (this.rtl ? x > mid : x < mid) return { index: k > from ? k - 1 : k, at: this.rtl ? b.right : b.left };
+      }
+      const tail = hits[hits.length - 1];
+      return { index: tail.k, at: this.rtl ? tail.b.left : tail.b.right };
+    };
     const move = (e) => {
-      if (fixed) return;
+      if (this.table !== tb) return cancel();
       if (!dragging) {
         if (Math.hypot(e.clientX - x0, e.clientY - y0) < (ev.pointerType === "touch" ? 8 : 5)) return;
+        if (blocked()) return cancel();
+        if (row) {
+          for (const m of merges(tb)) {
+            for (let i = m.r1 + 1; i <= m.r2; i++) joined.add(i);
+          }
+        }
         dragging = true;
         this.root.classList.add("is-dragging");
         for (const c of marked()) c.classList.add("is-drag-source");
@@ -11074,7 +11251,7 @@ var TableEditor = class _TableEditor {
           this.touched = true;
           doc.activeElement?.blur?.();
         } else this.input.focus();
-        const rect = handle.getBoundingClientRect();
+        const rect2 = handle.getBoundingClientRect();
         const avoidAt = touch ? () => {
           const win = doc.defaultView ?? window;
           const vv = win.visualViewport;
@@ -11082,12 +11259,20 @@ var TableEditor = class _TableEditor {
           const vBottom = vv ? vv.offsetTop + vv.height : doc.documentElement.clientHeight;
           return handleAvoidBox(handle.getBoundingClientRect(), vTop, vBottom);
         } : void 0;
-        this.openMenu(row ? this.rowMenu(p) : this.colMenu(p), rect.left, rect.bottom + 4, avoidAt, void 0, touch);
+        this.openMenu(row ? this.rowMenu(p) : this.colMenu(p), rect2.left, rect2.bottom + 4, avoidAt, void 0, touch);
         return;
       }
-      if (target === null || target === from) return;
-      if (row) this.apply(moveRow(this.table, from, target), { r: target, c: p.c });
-      else this.apply(moveCol(this.table, from, target), { r: p.r, c: target });
+      if (this.table !== tb || target === null || target === from) return;
+      if (!row) return this.apply(moveCol(tb, from, target), { r: p.r, c: target });
+      if (blocked(target > from ? target + size : target)) return;
+      const next = moveRows(tb, from, end, target);
+      const sel = { r: target + size - 1, c: block?.c2 ?? p.c };
+      this.apply(next, ev.pointerType === "touch" ? void 0 : sel);
+      if (ev.pointerType === "touch") this.setSel(sel, false);
+      if (block) {
+        this.anchor = { r: target, c: block.c1 };
+        this.markSel();
+      }
     };
     const cancel = () => {
       dragging = false;
@@ -11177,7 +11362,7 @@ var TableEditor = class _TableEditor {
     const base = this.root.getBoundingClientRect();
     const k = this.scale();
     if (rowP) {
-      const first = this.cellEl({ r: rowP.r, c: 0 });
+      const first = this.tableEl.rows[rowP.r];
       if (!first) this.rowHandle.classList.remove("is-shown");
       else {
         const fr = first.getBoundingClientRect();
@@ -11186,7 +11371,8 @@ var TableEditor = class _TableEditor {
         this.rowHandle.style.top = `${(rowMid - base.top) / k}px`;
         this.rowHandle.style.left = `${((this.rtl ? Math.min(fr.right, vis.right) : Math.max(fr.left, vis.left)) - base.left) / k}px`;
         this.rowHandle.dataset.r = String(rowP.r);
-        this.rowHandle.classList.toggle("is-fixed", rowP.r < headRows(this.table));
+        const total = hasTotal(this.table) && rowP.r === rowCount(this.table) - 1;
+        this.rowHandle.classList.toggle("is-fixed", rowP.r < headRows(this.table) || total || this.shown !== null);
         this.rowHandle.dataset.c = String(rowP.c);
       }
     }
@@ -11432,16 +11618,21 @@ var TableEditor = class _TableEditor {
       // 列宽也是多选一：自动（没设列宽、按内容排，默认）/ 平均（各列一样宽）/ 撑满（加起来正好是页面宽度）；
       // 自己拖过的三个都不亮。平均、撑满点了是按现在的页面宽度算好写进去
       ...widthChips(),
-      // 表头行数排成一排（0 1 2 3），菜单矮一些，矮窗口里不用滚。0 是没有表头
-      ...Array.from({ length: MAX_HEAD_ROWS + 1 }, (_, i) => ({
-        chipText: String(i),
-        rowLabel: i === 0 ? t("headerRows") : void 0,
-        title: i === 0 ? t("headerRowsNone") : t("headerRowsN").replace("{n}", String(i)),
-        checked: headRows(tb) === i,
-        disabled: headRows(tb) !== i && !canSetHead(tb, i),
-        why: rowCount(tb) - i < 1 ? t("whyHeadRowsFew").replace("{n}", String(i)) : t("whyHeadRowsMerge").replace("{n}", String(i)),
-        run: () => keep(setTableLook(this.table, { head: i }))
-      })),
+      // 表头行数排成一排（0～5，超过 5 行时追加当前值），菜单矮一些，矮窗口里不用滚。0 是没有表头
+      ...(() => {
+        const curHead = headRows(tb);
+        const headChoices = Array.from({ length: MAX_HEAD_ROWS + 1 }, (_, i) => i);
+        if (curHead > MAX_HEAD_ROWS) headChoices.push(curHead);
+        return headChoices.map((i) => ({
+          chipText: String(i),
+          rowLabel: i === 0 ? t("headerRows") : void 0,
+          title: i === 0 ? t("headerRowsNone") : t("headerRowsN").replace("{n}", String(i)),
+          checked: curHead === i,
+          disabled: curHead !== i && !canSetHead(tb, i),
+          why: rowCount(tb) - i < 1 ? t("whyHeadRowsFew").replace("{n}", String(i)) : t("whyHeadRowsMerge").replace("{n}", String(i)),
+          run: () => keep(setTableLook(this.table, { head: i }))
+        }));
+      })(),
       ...this.captionItems(),
       { separator: true },
       // 开关都是打勾的行，放在一起：斑马纹、折叠、标题列、冻结、锁定列宽
@@ -11920,7 +12111,7 @@ var TableEditor = class _TableEditor {
       { separator: true },
       ...this.linkItems(p, multi),
       { title: CHECK_RE.test(tb.cells[p.r][p.c]) ? t("removeCheckbox") : t("addCheckbox"), icon: "square-check", disabled: multi, why: t("whyCheckboxMulti"), run: () => this.apply(setCell(tb, p.r, p.c, CHECK_RE.test(tb.cells[p.r][p.c]) ? tb.cells[p.r][p.c].replace(CHECK_RE, "").trimStart() : `[ ] ${tb.cells[p.r][p.c]}`.trimEnd()), p) },
-      ...cells.some((c2) => tb.cells[c2.r][c2.c]) ? [{ title: t("clearCell"), icon: "eraser", run: () => this.apply(clearCells(tb, cells), this.sel ?? p) }] : [],
+      ...cells.some((c2) => tb.cells[c2.r][c2.c] && !isFxCell(tb, c2.r, c2.c) && !isCalcCell(tb, c2.r, c2.c)) ? [{ title: t("clearCell"), icon: "eraser", run: () => this.apply(clearCells(tb, cells), this.sel ?? p) }] : [],
       ...this.cellSecretItems(cells),
       ...this.deleteItems(p)
     ];
@@ -13875,6 +14066,77 @@ var import_obsidian6 = require("obsidian");
 // src/obsidian/insert-footnote.ts
 var import_obsidian5 = require("obsidian");
 
+// src/obsidian/insert-footnote-patch.ts
+function patchCommandCallbacks(cmd, handlers) {
+  if (!cmd) return () => {
+  };
+  const origEditorCheck = typeof cmd.editorCheckCallback === "function" ? cmd.editorCheckCallback : void 0;
+  const origCheck = typeof cmd.checkCallback === "function" ? cmd.checkCallback : void 0;
+  const origEditor = typeof cmd.editorCallback === "function" ? cmd.editorCallback : void 0;
+  if (!origEditorCheck && !origCheck && !origEditor) return () => {
+  };
+  let depth = 0;
+  const delegate = (fn) => {
+    depth++;
+    try {
+      return fn();
+    } finally {
+      depth--;
+    }
+  };
+  const restores = [];
+  if (origEditorCheck) {
+    const wrappedEditorCheck = (checking, editor, ctx) => {
+      if (depth === 0) {
+        if (checking) {
+          if (handlers.canHandle(editor, ctx)) return true;
+        } else if (handlers.canHandle(editor, ctx) && handlers.handle(editor, ctx)) {
+          return true;
+        }
+      }
+      return delegate(() => origEditorCheck.call(cmd, checking, editor, ctx));
+    };
+    cmd.editorCheckCallback = wrappedEditorCheck;
+    restores.push(() => {
+      if (cmd.editorCheckCallback === wrappedEditorCheck) cmd.editorCheckCallback = origEditorCheck;
+    });
+  }
+  if (origCheck) {
+    const wrappedCheck = (checking) => {
+      if (depth === 0) {
+        const resolved = handlers.resolveContext();
+        if (resolved) {
+          if (checking) {
+            if (handlers.canHandle(resolved.editor, resolved.ctx)) return true;
+          } else if (handlers.canHandle(resolved.editor, resolved.ctx) && handlers.handle(resolved.editor, resolved.ctx)) {
+            return true;
+          }
+          return delegate(() => origCheck.call(cmd, checking));
+        }
+        return origCheck.call(cmd, checking);
+      }
+      return delegate(() => origCheck.call(cmd, checking));
+    };
+    cmd.checkCallback = wrappedCheck;
+    restores.push(() => {
+      if (cmd.checkCallback === wrappedCheck) cmd.checkCallback = origCheck;
+    });
+  }
+  if (origEditor) {
+    const wrappedEditor = (editor, ctx) => {
+      if (depth === 0 && handlers.canHandle(editor, ctx) && handlers.handle(editor, ctx)) return;
+      return delegate(() => origEditor.call(cmd, editor, ctx));
+    };
+    cmd.editorCallback = wrappedEditor;
+    restores.push(() => {
+      if (cmd.editorCallback === wrappedEditor) cmd.editorCallback = origEditor;
+    });
+  }
+  return () => {
+    for (const restore of restores) restore();
+  };
+}
+
 // src/obsidian/live-preview.ts
 var import_state4 = require("@codemirror/state");
 var import_view5 = require("@codemirror/view");
@@ -14068,17 +14330,33 @@ function setCaption(lines, b, kind, on, text) {
 // src/obsidian/cap-align.ts
 var CAP = ".ggt-cap-title, .ggt-cap-note";
 var HOLDER = ".ggt-lp, .ggt-reading";
-function blockOf(e) {
+var CAP_NOTE_SCALE = 0.875;
+function parsePx(raw) {
+  const s = (raw ?? "").trim();
+  if (!s.endsWith("px")) return 0;
+  const v = parseFloat(s);
+  return Number.isFinite(v) && v > 0 ? v : 0;
+}
+function capNoteFontSize(rawTsize, rawFs, fallbackTableFontSize = "") {
+  const tsize = parsePx(rawTsize) || parsePx(fallbackTableFontSize);
+  if (!tsize) return 0;
+  const parsedFs = parseFloat((rawFs ?? "").trim());
+  const fs = Number.isFinite(parsedFs) && parsedFs > 0 ? parsedFs : 1;
+  const base = tsize * fs;
+  const note = Math.round(base * CAP_NOTE_SCALE * 100) / 100;
+  return note < base ? note : Math.max(0.01, Math.floor(base * 100 - 1) / 100);
+}
+function blockOf(e, scope) {
   if (e.matches(".cm-line")) return e;
   let b = e;
-  while (b && !b.parentElement?.matches(".markdown-preview-section, .markdown-rendered")) b = b.parentElement;
+  while (b && b.parentElement !== scope && !b.parentElement?.matches(".markdown-preview-section, .markdown-rendered")) b = b.parentElement;
   return b;
 }
 function holderIn(b) {
   return b.matches(HOLDER) ? b : b.querySelector(HOLDER);
 }
-function tableFor(e) {
-  const b = blockOf(e);
+function tableFor(e, scope) {
+  const b = blockOf(e, scope);
   if (!b) return null;
   const down = e.matches(".ggt-cap-title");
   let n = down ? b.nextElementSibling : b.previousElementSibling;
@@ -14090,6 +14368,20 @@ function tableFor(e) {
     n = down ? n.nextElementSibling : n.previousElementSibling;
   }
   return null;
+}
+function noteSizeOf(holder) {
+  const root = holder.querySelector(".ggt");
+  if (!root || !root.isConnected) return 0;
+  const win = root.win;
+  const cs = win.getComputedStyle(root);
+  const rawTsize = cs.getPropertyValue("--ggt-tsize");
+  const rawFs = cs.getPropertyValue("--ggt-fs");
+  let fallback = "";
+  if (!parsePx(rawTsize)) {
+    const tableEl = root.querySelector(".ggt-table");
+    if (tableEl) fallback = win.getComputedStyle(tableEl).fontSize;
+  }
+  return capNoteFontSize(rawTsize, rawFs, fallback);
 }
 function prefixWidth(e, n) {
   const w = e.doc.createTreeWalker(e, NodeFilter.SHOW_TEXT);
@@ -14135,6 +14427,7 @@ var setInsets = import_state3.StateEffect.define();
 function insetDeco(it) {
   const style = [];
   if (it.l || it.r) style.push(`--ggt-cap-l: ${it.l}px; --ggt-cap-r: ${it.r}px`);
+  if (it.sz) style.push(`--ggt-cap-size: ${it.sz}px`);
   if (it.h) style.push(`--ggt-cap-base: ${it.base}px; --ggt-cap-hang: ${it.h}px`);
   return import_view4.Decoration.line({ attributes: { style: style.join("; "), ...it.h && it.first ? { class: "ggt-cap-hang-first" } : {} } });
 }
@@ -14155,7 +14448,7 @@ var insetField = import_state3.StateField.define({
   provide: (f) => import_view4.EditorView.decorations.from(f, (v) => v.deco)
 });
 var capInsetField = insetField;
-function alignCaptionsIn(scope) {
+function alignCaptionsIn(scope, pass = 0) {
   if (!scope) return;
   const caps = Array.from(scope.querySelectorAll(CAP));
   const view = scope.matches(".cm-content") ? import_view4.EditorView.findFromDOM(scope) : null;
@@ -14165,43 +14458,68 @@ function alignCaptionsIn(scope) {
     const plain = scope.querySelector(":scope > .cm-line:not(.ggt-cap-note):not(.ggt-cap-title)");
     const base = plain ? parseFloat(plain.win.getComputedStyle(plain).paddingInlineStart) || 0 : 0;
     let hang = 0;
+    let sz = 0;
+    let remeasureHang = false;
     for (const e of caps) {
-      const h = tableFor(e);
+      const h = tableFor(e, scope);
       const [l, r] = h ? insets(e, h) : [0, 0];
       const note = e.matches(".ggt-cap-note");
       const first = note && !e.previousElementSibling?.matches(".ggt-cap-note");
-      if (!note) hang = 0;
-      else if (first) hang = lpHang(e);
-      if (!l && !r && !hang) continue;
+      if (!note) {
+        hang = 0;
+        sz = 0;
+      } else if (first) {
+        sz = h ? noteSizeOf(h) : 0;
+        const hasHang = !!e.nextElementSibling?.matches(".ggt-cap-note") && hangPrefixLength(e.textContent ?? "") > 0;
+        hang = hasHang ? lpHang(e) : 0;
+        if (hasHang && parsePx(e.style.getPropertyValue("--ggt-cap-size")) !== sz) remeasureHang = true;
+      }
+      if (!l && !r && !hang && !sz) continue;
       let pos;
       try {
         pos = view.state.doc.lineAt(view.posAtDOM(e)).from;
       } catch {
         continue;
       }
-      list.push({ pos, l, r, h: note ? hang : 0, first, base });
+      list.push({ pos, l, r, h: note ? hang : 0, sz: note ? sz : 0, first, base });
     }
     list.sort((a, b) => a.pos - b.pos);
     const cur = view.state.field(insetField).list;
-    const same = cur.length === list.length && cur.every((c, i) => c.pos === list[i].pos && c.l === list[i].l && c.r === list[i].r && c.h === list[i].h && c.first === list[i].first && c.base === list[i].base);
-    if (!same) view.dispatch({ effects: setInsets.of(list) });
+    const same = cur.length === list.length && cur.every(
+      (c, i) => c.pos === list[i].pos && c.l === list[i].l && c.r === list[i].r && c.sz === list[i].sz && (c.h === list[i].h || c.h > 0 && list[i].h > 0 && Math.abs(c.h - list[i].h) < 0.1) && c.first === list[i].first && c.base === list[i].base
+    );
+    if (!same) {
+      view.dispatch({ effects: setInsets.of(list) });
+      if (pass === 0 && remeasureHang) alignCaptionsIn(scope, 1);
+    }
     return;
   }
   if (!caps.length) return;
   const todo = caps.map((e) => {
-    const h = tableFor(e);
-    return [e, h ? insets(e, h) : [0, 0], e.matches(".ggt-cap-note") ? readingHang(e) : 0];
+    const h = tableFor(e, scope);
+    const note = e.matches(".ggt-cap-note");
+    return [e, h ? insets(e, h) : [0, 0], note && h ? noteSizeOf(h) : 0, note];
   });
-  for (const [e, [l, r], hang] of todo) {
-    if (hang) e.style.setProperty("--ggt-cap-hang", `${hang}px`);
-    else e.style.removeProperty("--ggt-cap-hang");
+  for (const [e, [l, r], sz] of todo) {
+    if (sz) {
+      const val = `${sz}px`;
+      if (e.style.getPropertyValue("--ggt-cap-size") !== val) e.style.setProperty("--ggt-cap-size", val);
+    } else if (e.style.getPropertyValue("--ggt-cap-size")) e.style.removeProperty("--ggt-cap-size");
     if (l || r) {
-      e.style.setProperty("--ggt-cap-l", `${l}px`);
-      e.style.setProperty("--ggt-cap-r", `${r}px`);
+      const lv = `${l}px`, rv = `${r}px`;
+      if (e.style.getPropertyValue("--ggt-cap-l") !== lv) e.style.setProperty("--ggt-cap-l", lv);
+      if (e.style.getPropertyValue("--ggt-cap-r") !== rv) e.style.setProperty("--ggt-cap-r", rv);
     } else {
-      e.style.removeProperty("--ggt-cap-l");
-      e.style.removeProperty("--ggt-cap-r");
+      if (e.style.getPropertyValue("--ggt-cap-l")) e.style.removeProperty("--ggt-cap-l");
+      if (e.style.getPropertyValue("--ggt-cap-r")) e.style.removeProperty("--ggt-cap-r");
     }
+  }
+  const hangs = todo.map(([e, , , note]) => [e, note ? readingHang(e) : 0]);
+  for (const [e, hang] of hangs) {
+    if (hang) {
+      const cur = parsePx(e.style.getPropertyValue("--ggt-cap-hang"));
+      if (!cur || Math.abs(cur - hang) >= 0.1) e.style.setProperty("--ggt-cap-hang", `${hang}px`);
+    } else if (e.style.getPropertyValue("--ggt-cap-hang")) e.style.removeProperty("--ggt-cap-hang");
   }
 }
 var scopeOf = (el) => el.closest(".cm-content, .markdown-preview-sizer, .markdown-rendered");
@@ -14379,6 +14697,7 @@ var TableWidget = class extends import_view5.WidgetType {
     if (!editor) return false;
     this.place(dom);
     editor.update(this.table);
+    queueAlign(dom);
     this.editor = editor;
     this.dom = dom;
     return true;
@@ -14978,20 +15297,39 @@ function parseAt(doc, from, to) {
 
 // src/obsidian/insert-footnote.ts
 var COMMAND = "editor:insert-footnote";
+function isInTitleOrProperties(view) {
+  const ae = view.containerEl.ownerDocument?.activeElement;
+  if (!ae) return false;
+  const v = view;
+  if (ae === v.inlineTitleEl || ae === v.titleEl) return true;
+  return Boolean(ae.closest?.(".inline-title, .view-header-title, .metadata-container"));
+}
+function resolveActiveContext(app) {
+  const ws = app.workspace;
+  const candidate = ws.activeEditor !== void 0 ? ws.activeEditor : ws.getActiveViewOfType?.(import_obsidian5.MarkdownView);
+  if (!(candidate instanceof import_obsidian5.MarkdownView)) return null;
+  if (candidate.getMode() !== "source" || isInTitleOrProperties(candidate)) return null;
+  if (!candidate.editor) return null;
+  return { editor: candidate.editor, ctx: candidate };
+}
+function matchTableEditor(editor, ctx) {
+  if (!(ctx instanceof import_obsidian5.MarkdownView)) return null;
+  if (ctx.getMode() !== "source" || isInTitleOrProperties(ctx)) return null;
+  const ed = activeTableEditor();
+  if (!ed || !ctx.containerEl.contains(ed.root)) return null;
+  if (!editor.cm) return null;
+  return { view: ctx, ed };
+}
 function patchInsertFootnote(app) {
   const cmd = app.commands?.commands?.[COMMAND];
-  const orig = cmd?.editorCallback;
-  if (!cmd || !orig) return () => {
-  };
-  const wrapped = (editor, ctx) => {
-    const ed = activeTableEditor();
-    if (ed && ctx instanceof import_obsidian5.MarkdownView && ctx.containerEl.contains(ed.root) && insertInTable(app, editor, ctx, ed)) return;
-    return orig.call(cmd, editor, ctx);
-  };
-  cmd.editorCallback = wrapped;
-  return () => {
-    if (cmd.editorCallback === wrapped) cmd.editorCallback = orig;
-  };
+  return patchCommandCallbacks(cmd, {
+    canHandle: (editor, ctx) => matchTableEditor(editor, ctx) !== null,
+    handle: (editor, ctx) => {
+      const hit = matchTableEditor(editor, ctx);
+      return hit ? insertInTable(app, editor, hit.view, hit.ed) : false;
+    },
+    resolveContext: () => resolveActiveContext(app)
+  });
 }
 function isInsertFootnote(command) {
   return command === COMMAND;
@@ -15604,6 +15942,14 @@ async function saveOpenNotes(app) {
   await Promise.all(jobs);
 }
 
+// src/obsidian/open-link.ts
+function openLinkIfNonEmpty(href, ev, openLinkText, sourcePath, isModEvent) {
+  const target = href.trim();
+  if (!target) return false;
+  void openLinkText(target, sourcePath(), isModEvent(ev));
+  return true;
+}
+
 // src/obsidian/host.ts
 var FORMAT_TEXT_COLORS = ["#e03e3e", "#2f80ed", "#27ae60"];
 var FORMAT_HIGHLIGHT_COLORS = ["#ffd43b99", "#69db7c99", "#ff8fab99"];
@@ -15631,6 +15977,7 @@ var DEFAULT_SETTINGS = {
   addBottom: true,
   addLeft: true,
   addRight: true,
+  showFullscreenBtn: true,
   cellPadX: 10,
   fontSize: 1,
   align: "left",
@@ -15912,7 +16259,13 @@ function makeFactory(app, settings, persist = () => {
         exportCsv: (csv) => void saveCsvFile(app, src(), csv),
         // 格子里的双链：照 Obsidian 的习惯，⌘/Ctrl 点在新标签打开，⌘⌥ 点在右侧分屏
         openLink: (href, ev) => {
-          void app.workspace.openLinkText(href, src(), import_obsidian9.Keymap.isModEvent(ev));
+          openLinkIfNonEmpty(
+            href,
+            ev,
+            (linktext, sourcePath, newLeaf) => app.workspace.openLinkText(linktext, sourcePath, newLeaf),
+            src,
+            (e) => import_obsidian9.Keymap.isModEvent(e)
+          );
         },
         // 悬停预览：和 Obsidian 自己的表格一样，格子里的链接按「预览模式」算（默认不用按 ⌘/Ctrl，按「页面预览」设置）。
         // Obsidian 在外层也会给渲染出来的链接弹一次，不拦住就弹出两个叠在一起
@@ -16024,6 +16377,7 @@ function makeFactory(app, settings, persist = () => {
       root.toggleClass("is-no-add-bottom", !settings().addBottom);
       root.toggleClass("is-no-add-left", !settings().addLeft);
       root.toggleClass("is-no-add-right", !settings().addRight);
+      root.toggleClass("is-no-fs-btn", settings().showFullscreenBtn === false);
       const holder = root.parentElement;
       if (holder?.matches(".ggt-lp, .ggt-reading")) {
         holder.toggleClass("ggt-center-host", settings().center);
@@ -16236,9 +16590,9 @@ async function exportProcessor(app, factory, el, ctx, strict = false) {
       else sized.push([editor, table.meta.fit === 1]);
     }
   }
-  if (!sized.length) return;
-  await Promise.all(local);
+  if (sized.length || caps && local.length) await Promise.all(local);
   for (const [editor, full] of sized) fitWidths(editor.root, full);
+  if (caps) alignCaptionsIn(el);
 }
 function fitWidths(root, full) {
   const tableEl = root.querySelector("table.ggt-table");
@@ -16480,6 +16834,7 @@ function refreshAbove(el, lines, lineStart, lineEnd) {
         if (editor && sameCells(editor.getTable(), table)) {
           editor.update(table);
           h.toggleClass("is-noted", captionLines(lines, block).note !== null);
+          queueAlign(h);
           return;
         }
       }
@@ -16579,6 +16934,7 @@ function readingProcessor(app, factory) {
         // 设置「阅读视图里表格只读」（默认开）：和 Obsidian 的阅读视图一致，点格子不进编辑、没有手柄和加号
         readonly: factory.readingReadonly(),
         onChange: (next, prev) => {
+          queueAlign(holder);
           const file = app.vault.getAbstractFileByPath(src());
           if (!(file instanceof import_obsidian10.TFile)) return;
           const near = embed ? block.start : ctx.getSectionInfo(el)?.lineStart ?? block.start;
@@ -16593,6 +16949,7 @@ function readingProcessor(app, factory) {
           }).then(() => {
             if (!written) {
               editor.update(prev);
+              queueAlign(holder);
               return;
             }
             window.setTimeout(() => {
@@ -17468,6 +17825,42 @@ function showUpdateNotice(plugin, opts, version, notes) {
 // src/whatsnew-data.ts
 var WHATS_NEW = [
   {
+    "version": "0.68.0",
+    "date": "2026-12-28",
+    "zh": "### \u6539\u8FDB\n- \u8868\u6CE8\u5B57\u53F7\u73B0\u5728\u8DDF\u968F\u5BF9\u5E94\u8868\u683C\u7684\u57FA\u7840\u5B57\u53F7\uFF08\u4E3B\u9898\u8868\u683C\u5B57\u53F7 \xD7 \u6574\u8868\u6587\u5B57\u5927\u5C0F\u6216\u5168\u5C40\u9ED8\u8BA4\u6587\u5B57\u5927\u5C0F\uFF09\u6309 87.5% \u7B49\u6BD4\u7F29\u653E\uFF0C\u5728\u5B9E\u65F6\u9884\u89C8\u3001\u9605\u8BFB\u89C6\u56FE\u548C\u5BFC\u51FA PDF \u4E2D\u59CB\u7EC8\u5C0F\u4E8E\u8868\u683C\u57FA\u7840\u6587\u5B57\uFF0C\u4E14\u4E0D\u53D7\u5355\u4E2A\u5355\u5143\u683C\u5B57\u53F7\u5F71\u54CD\uFF1B\u4FEE\u6539\u6574\u8868\u6216\u5168\u5C40\u6587\u5B57\u5927\u5C0F\u65F6\uFF0C\u591A\u884C\u8868\u6CE8\uFF08\u5982\u300C\u6CE8:\u300D\u300CNote:\u300D\uFF09\u7684\u60AC\u6302\u7F29\u8FDB\u4E5F\u4F1A\u6309\u65B0\u5B57\u53F7\u81EA\u52A8\u91CD\u65B0\u5BF9\u9F50\u3002",
+    "en": "### Improved\n- Table note font size now scales with the table's base text size (table theme size \xD7 whole-table text size or global default text size) at 87.5%, keeping notes strictly smaller than table text across Live Preview, Reading view, and PDF export without being affected by per-cell text sizes. Multi-line hanging indents (for notes starting with `\u6CE8:` / `Note:`) also re-measure cleanly when the text size changes."
+  },
+  {
+    "version": "0.67.2",
+    "date": "2026-12-28",
+    "zh": "### \u4FEE\u590D\n- \u4FEE\u590D\u8868\u683C\u5355\u5143\u683C\u4E0E\u5361\u7247\u89C6\u56FE\u4E2D\u70B9\u51FB\u7F3A\u5C11 `href` \u7684\u7B2C\u4E09\u65B9\u63D2\u4EF6\u5185\u90E8\u94FE\u63A5\uFF08\u4F8B\u5982 Tasks \u63D2\u4EF6\u7684\u4EFB\u52A1\u6765\u6E90\u94FE\u63A5\uFF09\u65F6\uFF0C\u70B9\u51FB\u4E8B\u4EF6\u88AB\u8BEF\u62E6\u622A\u5E76\u62C9\u56DE\u5F53\u524D\u7B14\u8BB0\u5BFC\u81F4\u65E0\u6CD5\u8DF3\u8F6C\u7684\u95EE\u9898\uFF1B\u6B63\u5E38\u53CC\u94FE\u548C\u9875\u5185\u951A\u70B9\u4ECD\u7167\u5E38\u6253\u5F00\u3002",
+    "en": "### Fixed\n- Fixed an issue where clicking plugin-rendered internal links without an `href` (such as Tasks backlinks) inside table cells or card view was intercepted and redirected back to the current note instead of navigating; regular wikilinks and in-note anchors continue to open as expected."
+  },
+  {
+    "version": "0.67.1",
+    "date": "2026-12-28",
+    "zh": "### \u4FEE\u590D\n- \u4FEE\u590D\u5728 Obsidian 1.16 \u53CA\u4EE5\u4E0A\u7248\u672C\u4E2D\u5168\u5C4F\u67E5\u770B\u8868\u683C\u65F6\uFF0C\u9876\u90E8\u6807\u9898\u680F\u4E0E\u5173\u95ED\u6309\u94AE\u53EF\u80FD\u88AB\u5B98\u65B9\u754C\u9762\u906E\u6321\u7684\u95EE\u9898\uFF1A\u624B\u673A\u7AEF\u6253\u5F00\u5168\u5C4F\u8868\u683C\u65F6\u81EA\u52A8\u9690\u85CF\u539F\u751F\u9876\u90E8\u548C\u5E95\u90E8\u680F\u3001\u6536\u8D77\u8F93\u5165\u6CD5\u4E0E\u7F16\u8F91\u5DE5\u5177\u680F\u5E76\u7981\u6B62\u8BEF\u89E6\u4FA7\u680F\u6ED1\u52A8\uFF0C\u5168\u5C4F\u9876\u680F\u4E0E\u5361\u7247\u4E5F\u4F1A\u81EA\u52A8\u907F\u5F00\u72B6\u6001\u680F\u3001\u5218\u6D77\u5B89\u5168\u533A\u4E0E\u7A97\u53E3\u60AC\u6D6E\u63A7\u4EF6\u3002",
+    "en": "### Fixed\n- Fixed an issue where fullscreen tables could be covered by Obsidian 1.16+ UI: mobile native top and bottom bars now hide automatically, active editors blur to dismiss the soft keyboard and toolbar, sidebar edge-swipe gestures are suppressed, and the fullscreen header and close button stay clear of status bars, screen cutouts, and window overlay controls."
+  },
+  {
+    "version": "0.67.0",
+    "date": "2026-12-28",
+    "zh": "### \u6539\u8FDB\n- \u652F\u6301 4 \u884C\u53CA\u66F4\u591A\u8868\u5934\uFF1A\u6574\u8868\u83DC\u5355\u7684\u300C\u8868\u5934\u884C\u6570\u300D\u73B0\u63D0\u4F9B `0`\uFF5E`5`\uFF08\u8D85\u8FC7 5 \u884C\u65F6\u989D\u5916\u663E\u793A\u5F53\u524D\u884C\u6570\uFF09\uFF0C\u6CE8\u91CA\u652F\u6301 `0` \u6216 \u2265 2 \u7684\u4EFB\u610F\u6574\u6570\uFF08\u81F3\u5C11\u7559\u4E00\u884C\u6570\u636E\uFF09\u3002\u5728 5 \u884C\u8868\u5934\u5185\u7EE7\u7EED\u63D2\u884C\u65F6\uFF0C\u8868\u5934\u884C\u6570\u548C\u5408\u5E76\u533A\u57DF\u80FD\u6B63\u5E38\u4FDD\u5B58\u5E76\u56DE\u8BFB\uFF0C\u4E0D\u518D\u9000\u56DE 1 \u884C\u3002",
+    "en": "### Improved\n- Support 4 or more header rows: the **Header rows** row in the table menu now offers `0`\u2013`5` (and shows the current count when a table has more than 5), and comments accept any integer `head >= 2` (or `0` for no header) while leaving at least one data row. Inserting rows inside a 5-row header now preserves the header count and merges cleanly instead of reverting to 1 on reload."
+  },
+  {
+    "version": "0.66.0",
+    "date": "2026-12-27",
+    "zh": "### \u65B0\u589E\n- \u652F\u6301\u9009\u4E2D\u8FDE\u7EED\u591A\u884C\u540E\u6574\u4F53\u4E0A\u4E0B\u62D6\u52A8\u8C03\u6574\u987A\u5E8F\uFF08#41\uFF09\uFF1A\u9009\u4E2D\u591A\u884C\u6570\u636E\u884C\u540E\uFF0C\u6309\u4F4F\u4EFB\u610F\u9009\u4E2D\u884C\u7684\u884C\u624B\u67C4\u5373\u53EF\u6574\u4F53\u62D6\u52A8\uFF08\u684C\u9762\u7AEF\u4E0E\u89E6\u5C4F\u5747\u53EF\u7528\uFF09\uFF0C\u5355\u5143\u683C\u6837\u5F0F\u3001\u884C\u9AD8\u4E0E\u5757\u5185\u5408\u5E76\u5355\u5143\u683C\u968F\u884C\u79FB\u52A8\uFF0C\u653E\u4E0B\u540E\u4FDD\u7559\u591A\u884C\u9009\u533A\uFF0C\u4E14\u652F\u6301\u5355\u6B21\u64A4\u9500\u4E0E\u91CD\u505A\u3002\n\n### \u4FEE\u590D\n- \u4FEE\u6B63\u591A\u884C\u8868\u5934\u548C\u5408\u8BA1\u884C\u7684\u62D6\u52A8\u8FB9\u754C\uFF0C\u8868\u5934\u548C\u5408\u8BA1\u884C\u4E0D\u518D\u88AB\u8BEF\u62D6\u6216\u8D8A\u754C\u62D6\u5165\uFF1B\u5F53\u8868\u683C\u5904\u4E8E\u641C\u7D22\u7B5B\u9009\u72B6\u6001\uFF0C\u6216\u79FB\u52A8\u4F1A\u62C6\u5F00\u8DE8\u754C\u5408\u5E76\u5355\u5143\u683C\u65F6\uFF0C\u4F1A\u963B\u6B62\u79FB\u52A8\u5E76\u63D0\u793A\u539F\u56E0\uFF0C\u62D6\u8FC7\u5176\u4ED6\u7EB5\u5411\u5408\u5E76\u5355\u5143\u683C\u65F6\u4F1A\u81EA\u52A8\u5438\u9644\u5230\u5408\u5E76\u533A\u57DF\u5916\u6CBF\u3002",
+    "en": "### Added\n- Move multiple selected rows together (#41): after selecting consecutive data rows, drag the row handle of any selected row up or down to reorder the whole block at once (works with mouse and touch). Cell styles, row heights, and merged cells inside the selection move with their rows, the multi-row selection stays intact after dropping, and the whole move can be undone or redone in one step.\n\n### Fixed\n- Fixed row-drag boundaries for tables with multi-row headers or a total row so header and total rows cannot be dragged or crossed, and protected active row search and vertical merges that cross the selection boundary with a notice (dropping over other vertical merges snaps cleanly to their outer edge)."
+  },
+  {
+    "version": "0.65.0",
+    "date": "2026-12-27",
+    "zh": "### \u65B0\u589E\n- \u8BBE\u7F6E\u9875\u65B0\u589E\u300C\u663E\u793A\u53F3\u4E0A\u89D2\u300E\u5168\u5C4F\u67E5\u770B\u300F\u6309\u94AE\u300D\u5F00\u5173\uFF08\u9ED8\u8BA4\u5F00\u542F\uFF0C#42\uFF09\uFF1A\u5173\u6389\u540E\u4E0D\u518D\u5728\u8868\u683C\u53F3\u4E0A\u89D2\u663E\u793A\u300C\u5168\u5C4F\u67E5\u770B\u300D\u6309\u94AE\uFF08\u684C\u9762\u7AEF\u548C\u624B\u673A\u7AEF\u5747\u751F\u6548\uFF09\uFF0C\u4ECD\u53EF\u4ECE\u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u9876\u90E8\u7684\u300C\u5168\u5C4F\u67E5\u770B\u300D\u6253\u5F00\u3002\u53EA\u6539\u663E\u793A\uFF0C\u4E0D\u5F80\u7B14\u8BB0\u5199\u5165\u4EFB\u4F55\u5185\u5BB9\u3002\n\n### \u4FEE\u590D\n- \u4FEE\u590D\u516C\u5F0F\u5217\u548C\u6C47\u603B\u884C\u5355\u5143\u683C\u65E0\u6CD5\u4FDD\u7559\u5916\u5C42\u884C\u5185\u683C\u5F0F\uFF08\u5982 `Ctrl/\u2318B` \u52A0\u7C97\uFF0C#43\uFF09\u7684\u95EE\u9898\u3002\n- \u517C\u5BB9\u65B0\u7248 Obsidian\uFF081.16+\uFF09\uFF0C\u4FEE\u590D\u8868\u683C\u5185\u6267\u884C\u300C\u63D2\u5165\u811A\u6CE8\u300D\u672A\u88AB\u63A5\u7BA1\u5BFC\u81F4\u811A\u6CE8\u63D2\u5230\u8868\u683C\u5916\u6B63\u6587\u7684\u95EE\u9898\u3002",
+    "en": "### Added\n- Added a **Show top-right full-screen button** setting (on by default, #42): turn it off to hide the top-right full-screen button on tables (on both desktop and mobile) while keeping **View full screen** in the top-left table menu. Display only \u2014 nothing is written to your notes.\n\n### Fixed\n- Formula columns and total row cells now preserve outer inline formatting (such as bold via `Ctrl/\u2318B`, #43).\n- Adapted to newer Obsidian versions (1.16+) so running **Insert footnote** inside a table inserts the footnote in the cell instead of outside the table in the note body."
+  },
+  {
     "version": "0.64.3",
     "date": "2026-12-24",
     "zh": "### \u4FEE\u590D\n- \u4FEE\u590D\u6587\u6863\u53EA\u6709\u4E00\u5F20\u8D85\u5C4F\u8868\u683C\u4E14\u4F4D\u4E8E\u9996\u884C\u65F6\uFF0C\u6253\u5F00\u6216\u91CD\u65B0\u6253\u5F00\u7B14\u8BB0\u89C6\u53E3\u4F1A\u76F4\u63A5\u8DF3\u5230\u8868\u683C\u4E2D\u540E\u90E8\u800C\u975E\u505C\u5728\u9876\u90E8\u6807\u9898\u4F4D\u7F6E\u7684\u95EE\u9898\uFF1B\u957F\u8868\u548C\u5BBD\u8868\u6253\u5F00\u65F6\u5747\u505C\u7559\u5728\u6807\u9898\u4E0E\u8868\u683C\u9876\u90E8\uFF0C\u4E0D\u518D\u51FA\u73B0\u7AD6\u5411\u8BEF\u8DF3\u6216\u6A2A\u5411\u8BEF\u53F3\u6EDA\u3002",
@@ -17490,58 +17883,6 @@ var WHATS_NEW = [
     "date": "2026-12-23",
     "zh": "### \u65B0\u589E\n- \u652F\u6301\u5BFC\u51FA\u8868\u683C\u4E3A CSV \u6587\u4EF6\uFF1A\u5728\u6574\u8868\u83DC\u5355\u70B9\u300C\u5BFC\u51FA\u4E3A CSV\u300D\uFF0C\u6216\u4ECE\u547D\u4EE4\u9762\u677F\u6267\u884C\u300C\u5BFC\u51FA\u5F53\u524D\u8868\u683C\u4E3A CSV\u300D\uFF0C\u4F1A\u5728\u7B14\u8BB0\u540C\u76EE\u5F55\u4FDD\u5B58\u5E26 UTF-8 BOM \u7684 `.csv` \u6587\u4EF6\uFF08\u91CD\u540D\u81EA\u52A8\u9012\u589E\uFF0C\u684C\u9762\u7AEF\u548C\u624B\u673A\u7AEF\u90FD\u53EF\u7528\uFF09\u3002\u4FDD\u7559\u5168\u90E8\u884C\u5217\u4EE5\u53CA\u5408\u5E76\u3001\u516C\u5F0F\u548C\u5408\u8BA1\u7684\u663E\u793A\u503C\uFF0C\u52A0\u5BC6\u683C\u5B50\u7EDF\u4E00\u5BFC\u51FA\u4E3A `\u2022\u2022\u2022\u2022\u2022\u2022`\uFF0C\u4E0D\u4F1A\u6CC4\u9732\u660E\u6587\u3002\n- \u8BBE\u7F6E\u9875\u65B0\u589E\u300C\u8868\u5934\u5438\u9876\u300D\uFF08\u9ED8\u8BA4\u5F00\u542F\uFF09\u548C\u300C\u9ED8\u8BA4\u51BB\u7ED3\u7B2C\u4E00\u5217\u300D\uFF08\u9ED8\u8BA4\u5173\u95ED\uFF09\u4E24\u4E2A\u7EAF\u663E\u793A\u5F00\u5173\uFF0C\u4E0D\u5F80\u7B14\u8BB0\u5199\u5165\u4EFB\u4F55\u6807\u8BB0\uFF1B\u5355\u5F20\u8868\u663E\u5F0F\u8BBE\u7F6E\u8FC7\u51BB\u7ED3\u5217\u65F6\uFF0C\u4EE5\u8BE5\u8868\u4E3A\u51C6\u3002\n\n### \u6539\u8FDB\n- \u5728\u624B\u673A\u548C\u5E73\u677F\u4E0A\uFF0C\u957F\u6309\u5355\u5143\u683C\u91CC\u7684\u94FE\u63A5\u53EF\u6253\u5F00\u5355\u5143\u683C\u83DC\u5355\uFF08\u9876\u90E8\u63D0\u4F9B\u300C\u7F16\u8F91\u5355\u5143\u683C\u300D\uFF09\uFF0C\u4E5F\u53EF\u4EE5\u6309\u4F4F\u7EE7\u7EED\u62D6\u52A8\u6846\u9009\u591A\u4E2A\u683C\u5B50\uFF0C\u4E0D\u518D\u8BEF\u89E6\u8DF3\u8F6C\u6216\u5F39\u51FA\u7CFB\u7EDF\u94FE\u63A5\u83DC\u5355\uFF1B\u8F7B\u70B9\u94FE\u63A5\u4ECD\u7167\u5E38\u6253\u5F00\u3002\n\n### \u4FEE\u590D\n- \u4FEE\u590D\u89E6\u5C4F\u4E0A\u8F7B\u70B9\u5217\u624B\u67C4\u6216\u884C\u624B\u67C4\u6253\u5F00\u83DC\u5355\u65F6\uFF0C\u540C\u4E00\u6B21\u70B9\u51FB\u53EF\u80FD\u8BEF\u89E6\u53D1\u83DC\u5355\u547D\u4EE4\u7684\u95EE\u9898\uFF0C\u5E76\u8BA9\u83DC\u5355\u907F\u5F00\u624B\u67C4\u4F4D\u7F6E\u5F39\u51FA\u3002\n- \u4FEE\u590D\u624B\u52A8\u8C03\u8FC7\u884C\u9AD8\u7684\u8868\u683C\uFF08\u5305\u62EC\u591A\u56FE\u8868\u683C\u548C\u7B2C 1 \u5217\uFF09\u62D6\u52A8\u5217\u5BBD\u8FB9\u7EBF\u65F6\u65E0\u6CD5\u6B63\u5E38\u7F29\u7A84\u7684\u95EE\u9898\uFF1B\u56FE\u7247\u4ECD\u968F\u884C\u9AD8\u548C\u5217\u5BBD\u7B49\u6BD4\u7F29\u5C0F\uFF0C\u672A\u8C03\u5217\u5BBD\u65F6\u7EE7\u7EED\u4FDD\u6301\u81EA\u52A8\u5217\u5BBD\uFF0C\u4E14\u4E0E\u9605\u8BFB\u89C6\u56FE\u4E00\u81F4\u3002",
     "en": "### Added\n- Export tables to CSV: choose **Export as CSV** from the table menu or run **Export table as CSV** from the command palette to save a UTF-8 BOM `.csv` file next to the note (numbered automatically if the name already exists; works on desktop and mobile). All rows and columns are exported with displayed values for merged, formula and total cells, while encrypted cells are exported as `\u2022\u2022\u2022\u2022\u2022\u2022` without exposing plaintext.\n- Added **Sticky table header** (on by default) and **Freeze first column by default** (off by default) display settings. Nothing is written to your notes, and per-table freeze settings take priority.\n\n### Improved\n- On phones and tablets, long-pressing a link in a cell now opens the cell menu (with **Edit cell** at the top) and lets you drag to select multiple cells, without opening the link or the system link menu. A short tap still opens the link as before.\n\n### Fixed\n- Tapping a column or row handle on touch screens no longer triggers a command in the newly opened menu during the same tap, and the menu opens clear of the handle.\n- Fixed an issue where dragging column borders could not narrow columns in tables with manually resized rows (including tables with multiple images and the first column). Images still scale down proportionally, automatic widths stay intact until resized, and Live Preview matches Reading view."
-  },
-  {
-    "version": "0.63.0",
-    "date": "2026-12-22",
-    "zh": "### \u6539\u8FDB\n- \u624B\u52A8\u8C03\u5C0F\u884C\u9AD8\u65F6\uFF0C\u5355\u5143\u683C\u91CC\u7684\u56FE\u7247\u4F1A\u7B49\u6BD4\u7F29\u5C0F\uFF0C\u5B8C\u6574\u663E\u793A\u3002\u539F\u6709\u5217\u5BBD\u3001\u56FE\u7247\u94FE\u63A5\u548C\u5D4C\u5165\u5BBD\u5EA6\u8BBE\u7F6E\u4FDD\u6301\u4E0D\u53D8\u3002\n- \u5355\u5143\u683C\u73B0\u5728\u80FD\u6309 `<font color>` \u548C `<font style>` \u663E\u793A\u6587\u5B57\u989C\u8272\u3002\u989C\u8272\u683C\u5F0F\u53EA\u8BFB\uFF0C\u4FDD\u7559\u539F\u59CB Markdown\uFF0C\u4E5F\u4E0D\u4F1A\u518D\u628A\u989C\u8272\u503C\u8BEF\u8BA4\u6210 `#\u6807\u7B7E`\u3002\n\n### \u4FEE\u590D\n- \u4FEE\u590D\u4E86\u8FD0\u884C\u4E2D\u66F4\u65B0\u6216\u91CD\u8F7D\u63D2\u4EF6\u540E\uFF0C\u7B14\u8BB0\u88AB\u5916\u90E8\u7A0B\u5E8F\u6E05\u7A7A\u65F6\u53EF\u80FD\u4E0D\u5F39\u51FA\u6062\u590D\u63D0\u793A\u7684\u95EE\u9898\u3002",
-    "en": "### Improved\n- When you make a row shorter, images in its cells scale down proportionally to show the whole image. The column width, image links and embed width settings stay unchanged.\n- Cells now display text colors from `<font color>` and `<font style>` as read-only formatting. The original Markdown stays intact, and color codes no longer appear as tags.\n\n### Fixed\n- After a plugin update or reload while the app was running, the recovery prompt could fail to appear if another app emptied a note."
-  },
-  {
-    "version": "0.62.0",
-    "date": "2026-12-21",
-    "zh": "### \u65B0\u589E\n- \u5728\u5B9E\u65F6\u9884\u89C8\u6216\u6E90\u7801\u6A21\u5F0F\u4E0B\uFF0C\u53F3\u952E\u70B9\u6B63\u6587\u5E76\u9009\u300C\u63D2\u5165\u8868\u683C\u300D\uFF0C\u5C31\u80FD\u5728\u7F51\u683C\u4E0A\u9009\u62E9\u884C\u6570\u548C\u5217\u6570\u3002\n- \u5728\u6574\u8868\u83DC\u5355\u6253\u5F00\u300C\u663E\u793A\u5217\u300D\uFF0C\u53EF\u4EE5\u96C6\u4E2D\u52FE\u9009\u8981\u663E\u793A\u7684\u5217\uFF0C\u4E5F\u53EF\u4EE5\u6062\u590D\u5168\u90E8\u3002\u9690\u85CF\u5217\u7AD6\u7EBF\u9ED8\u8BA4\u663E\u793A\uFF0C\u53EF\u4EE5\u5728\u63D2\u4EF6\u8BBE\u7F6E\u91CC\u5173\u95ED\uFF0C\u4E4B\u540E\u4ECD\u80FD\u4ECE\u6E05\u5355\u6062\u590D\u5217\u3002\n\n### \u6539\u8FDB\n- \u5217\u83DC\u5355\u628A\u4E94\u79CD\u5408\u8BA1\u65B9\u5F0F\u6392\u6210\u4E00\u884C\u56FE\u6807\uFF0C\u652F\u6301\u60AC\u505C\u63D0\u793A\u548C\u952E\u76D8\u9009\u62E9\u3002\u5DF2\u7ECF\u8BBE\u7F6E\u5408\u8BA1\u7684\u5217\u4F1A\u591A\u4E00\u4E2A\u300C\u4E0D\u5408\u8BA1\u300D\u56FE\u6807\u3002\n- \u300C\u8868\u683C\u9ED8\u8BA4\u6491\u6EE1\u6B63\u6587\u5BBD\u5EA6\u300D\u8BBE\u7F6E\u8BF4\u660E\u4E86\u600E\u6837\u62D6\u52A8\u5217\u95F4\u5206\u9694\u7EBF\u6765\u8C03\u6574\u5BBD\u5EA6\u6BD4\u4F8B\uFF0C\u4EE5\u53CA\u600E\u6837\u7528\u5916\u4FA7\u624B\u67C4\u8C03\u6574\u6574\u8868\u5BBD\u5EA6\u5E76\u9000\u51FA\u6491\u6EE1\u3002",
-    "en": "### Added\n- In Live Preview or Source mode, right-click in a note and choose **Insert table**. Pick the number of rows and columns from the grid.\n- Open **Visible columns** from the table menu to choose which columns to show or restore all columns. The hidden column markers are shown by default. You can turn them off in the plugin settings and restore columns from the checklist.\n\n### Improved\n- The column menu puts all five totals in one row, with tooltips and keyboard controls. An icon to clear the total appears when the column has one.\n- The default table width setting explains how to adjust column proportions with the dividers and how to exit fill mode with the outer width handle."
-  },
-  {
-    "version": "0.61.1",
-    "date": "2026-12-19",
-    "zh": "### \u4FEE\u590D\n- \u4FEE\u590D Android \u65E7\u7248 WebView\uFF08\u5305\u62EC WebView 87\uFF09\u91CC\u8868\u683C\u53EA\u663E\u793A\u8868\u5934\u3001\u8868\u8EAB\u88AB\u906E\u4F4F\u7684\u95EE\u9898\uFF08#39\uFF09\u3002",
-    "en": "### Fixed\n- Table body rows stay visible on older Android WebViews, including WebView 87 (#39)."
-  },
-  {
-    "version": "0.61.0",
-    "date": "2026-12-17",
-    "zh": "### \u65B0\u589E\n- \u770B\u5927\u56FE\u65F6\u80FD\u4E34\u65F6\u65CB\u8F6C\uFF08gogoga-image#16\uFF09\uFF1A\u53F3\u4E0A\u89D2\u5173\u95ED\u6309\u94AE\u5DE6\u8FB9\u591A\u4E86\u65CB\u8F6C\u6309\u94AE\uFF0C\u70B9\u4E00\u4E0B\u987A\u65F6\u9488\u8F6C 90\xB0\uFF0C\u8F6C\u8FC7\u4EE5\u540E\u7167\u6837\u80FD\u7F29\u653E\u3001\u62D6\u52A8\u3002\u53EA\u662F\u770B\u7684\u65F6\u5019\u8F6C\uFF0C\u4E0D\u6539\u56FE\u7247\u6587\u4EF6\uFF1B\u5207\u5230\u522B\u7684\u56FE\u6216\u5173\u6389\u5C31\u6062\u590D\u3002\n\n### \u6539\u8FDB\n- \u72B6\u6001\u5217\uFF1A\u7F16\u8F91\u65F6\u7528\u9F20\u6807\u70B9\u4E0B\u62C9\u91CC\u7684\u9009\u9879\uFF0C\u76F4\u63A5\u4FDD\u5B58\u5E76\u9000\u51FA\u7F16\u8F91\uFF0C\u8FD8\u9009\u7740\u8FD9\u4E00\u683C\uFF0C\u548C\u65E5\u671F\u5217\u70B9\u65E5\u5386\u4E00\u6837\u3002\u952E\u76D8\u9009\u7684\u6B65\u9AA4\u4E0D\u53D8\uFF08Enter \u9009\u4E2D\uFF0C\u518D\u6309 Enter \u5B8C\u6210\uFF09\uFF1B\u591A\u9009\u5217\u70B9\u5B8C\u8FD8\u80FD\u63A5\u7740\u6311\u3002\n- \u9F20\u6807\u79FB\u5230\u4E0B\u62C9\u9009\u9879\u4E0A\u6709\u9AD8\u4EAE\u3002\n- \u624B\u673A\u548C\u5E73\u677F\u4E0A\u770B\u5927\u56FE\uFF08gogoga-image#16\uFF09\uFF1A\u5DE6\u53F3\u5207\u6362\u7684\u7BAD\u5934\u79FB\u5230\u5E95\u90E8\u3001\u300C3 / 7\u300D\u7684\u4E24\u8FB9\uFF0C\u4E0D\u518D\u538B\u5728\u56FE\u7247\u4E0A\uFF1B\u56FE\u7247\u4F1A\u8BA9\u5F00\u5E95\u90E8\u8FD9\u4E00\u6761\u3002\u6B63\u5728\u6253\u5B57\u65F6\u6253\u5F00\u5927\u56FE\uFF0C\u4F1A\u5148\u6536\u8D77\u952E\u76D8\u548C\u7F16\u8F91\u5DE5\u5177\u6761\uFF0C\u514D\u5F97\u76D6\u4F4F\u7BAD\u5934\u3002\n- \u770B\u5927\u56FE\u65F6\uFF0C\u5728\u6309\u94AE\u4E0A\u6309\u4E0B\u3001\u632A\u5230\u6309\u94AE\u5916\u9762\u518D\u677E\u624B\uFF0C\u4E0D\u4F1A\u518D\u628A\u5927\u56FE\u5173\u6389\u3002\n\n### \u4FEE\u590D\n- \u5F00\u7740\u300C\u7F16\u8F91\u683C\u5B50\u65F6\u76F4\u63A5\u663E\u793A\u683C\u5F0F\u300D\u65F6\uFF0C\u72B6\u6001\u5217\u9009\u4E2D\u4E00\u9879\u540E\uFF08\u5FAE\u4FE1\u7FA4\u53CD\u9988\uFF09\u4E0B\u62C9\u5217\u8868\u9A6C\u4E0A\u53C8\u5F39\u51FA\u6765\u3001\u505C\u5728\u7B2C\u4E00\u9879\uFF0C\u518D\u6309 Enter \u5C31\u6362\u6210\u4E86\u7B2C\u4E00\u9879\u3002\u73B0\u5728\u9009\u5B8C\u5217\u8868\u5C31\u5173\u6389\uFF0C\u5B58\u7684\u662F\u9009\u4E2D\u7684\u90A3\u4E00\u9879\u3002\n- \u72B6\u6001\u5217\uFF1A\u683C\u5B50\u91CC\u5DF2\u7ECF\u6709\u503C\u65F6\uFF0C\u8FDB\u7F16\u8F91\u540E\u76F4\u63A5\u6309 Enter \u6216 Tab\uFF0C\u4F1A\u6362\u6210\u4E0B\u62C9\u91CC\u7684\u7B2C\u4E00\u9879\uFF1B\u628A\u4E00\u4E2A\u9009\u9879\u7684\u540D\u5B57\u6253\u5B8C\u6574\u518D\u6309 Enter \u4E5F\u4E00\u6837\u3002\u73B0\u5728\u4E0B\u62C9\u9ED8\u8BA4\u9AD8\u4EAE\u683C\u5B50\u91CC\u73B0\u5728\u7684\u503C\uFF0C\u4E0D\u6311\u522B\u7684\u5C31\u4FDD\u6301\u539F\u6837\u3002",
-    "en": `### Added
-- Rotate an image while viewing it large (gogoga-image#16): a new button to the left of the close button turns it 90\xB0 clockwise per click, and you can still zoom and drag it afterwards. This only affects the current view: the image file isn't changed, and the rotation resets when you switch images or close the viewer.
-
-### Improved
-- Status columns: clicking an option in the dropdown now saves it and finishes editing right away, with the cell still selected, just like clicking a day in a date column. Choosing with the keyboard works as before (Enter picks, Enter again finishes), and multi-select columns still stay open so you can keep picking.
-- Options in the dropdown are highlighted as you move the mouse over them.
-- Viewing images large on phones and tablets (gogoga-image#16): the previous / next arrows are now at the bottom, on either side of "3 / 7", so they no longer sit on top of the image, and the image stays clear of that strip. If you were typing when you opened the image, the keyboard and editing toolbar are put away first so they don't cover the arrows.
-- Pressing a button in the image viewer and releasing outside it no longer closes the viewer.
-
-### Fixed
-- With "Show formatting while editing a cell" on, choosing an option in a status column (group chat feedback) made the dropdown pop up again with the first option highlighted, so pressing Enter replaced your choice with the first option. The dropdown now stays closed and your choice is saved.
-- Status columns: pressing Enter or Tab right after starting to edit a cell that already had a value replaced it with the first option in the dropdown, and so did typing an option's full name and pressing Enter. The dropdown now starts on the cell's current value, so it stays as it is unless you pick another one.`
-  },
-  {
-    "version": "0.60.0",
-    "date": "2026-12-17",
-    "zh": "### \u6539\u8FDB\n- \u8868\u6CE8\u4EE5\u300C\u6CE8:\u300D\u300C\u6CE8\uFF1A\u300D\u6216\u300CNote:\u300D\u5F00\u5934\u3001\u5199\u4E86\u597D\u51E0\u884C\u65F6\uFF0C\u7B2C\u4E8C\u884C\u8D77\u60AC\u6302\u7F29\u8FDB\uFF08B \u7AD9\u53CD\u9988\uFF09\uFF1A\u7B2C\u4E8C\u884C\u8D77\uFF08\u8FDE\u540C\u7B2C\u4E00\u884C\u592A\u957F\u6298\u4E0B\u6765\u7684\u90E8\u5206\uFF09\u548C\u7B2C\u4E00\u884C\u300C\u6CE8:\u300D\u540E\u9762\u7684\u5B57\u5BF9\u9F50\uFF0C\u4E0D\u518D\u9876\u5230\u300C\u6CE8\u300D\u5B57\u5E95\u4E0B\u3002\u5B9E\u65F6\u9884\u89C8\u3001\u9605\u8BFB\u89C6\u56FE\u90FD\u662F\u8FD9\u6837\uFF0C\u8868\u683C\u5C45\u4E2D\u65F6\u4E5F\u4E00\u6837\u3002\u53EA\u6709\u4E00\u884C\u7684\u8868\u6CE8\u3001\u4E0D\u662F\u8FD9\u6837\u5F00\u5934\u7684\u8868\u6CE8\u548C\u4EE5\u524D\u4E00\u6837\u3002",
-    "en": `### Improved
-- Table notes that start with "\u6CE8:", "\u6CE8\uFF1A" or "Note:" and run over several lines now hang-indent (Bilibili feedback): the second line onward, and any wrapped part of the first line, starts under the text after "Note:" instead of under "Note:" itself. Works in live preview and reading view, with centered tables too. One-line notes, and notes that don't start this way, look the same as before.`
-  },
-  {
-    "version": "0.59.1",
-    "date": "2026-12-17",
-    "zh": "### \u6539\u8FDB\n- \u5927\u8868\u683C\u5207\u5230\u9605\u8BFB\u89C6\u56FE\u66F4\u5FEB\uFF1A1000 \u884C \xD7 20 \u5217\u7684\u8868\u753B\u51FA\u6765\u4EE5\u540E\uFF0C\u4E0D\u518D\u8BA9\u9875\u9762\u591A\u6392\u56DB\u904D\u7248\uFF0C\u7A33\u5B9A\u4E0B\u6765\u5927\u7EA6\u5FEB 0.3 \u79D2\u3002\u6EDA\u52A8\u3001\u6539\u7A97\u53E3\u5927\u5C0F\u65F6\u4E5F\u5C11\u6392\u51E0\u904D\u3002\n\n### \u4FEE\u590D\n- \u7B14\u8BB0\u6539\u540D\u3001\u79FB\u5230\u522B\u7684\u6587\u4EF6\u5939\u4EE5\u540E\uFF0C\u91CC\u9762\u7684\u8868\u683C\u8FD8\u5728\u7528\u65E7\u540D\u5B57\uFF08\u5FAE\u4FE1\u7FA4\u53CD\u9988\uFF09\uFF1A\u5168\u5C4F\u67E5\u770B\u9876\u4E0A\u7684\u6807\u9898\u8FD8\u662F\u65E7\u7684\uFF08\u6BD4\u5982\u300C\u672A\u547D\u540D\u300D\uFF09\uFF0C\u683C\u5B50\u91CC\u7684\u811A\u6CE8\u4E0D\u518D\u663E\u793A\u6210\u4E0A\u6807\u3001\u70B9\u4E86\u4E0D\u8DF3\uFF0C\u9605\u8BFB\u89C6\u56FE\u91CC\u80FD\u7F16\u8F91\u65F6\u6539\u683C\u5B50\u5B58\u4E0D\u8FDB\u7B14\u8BB0\u3002\u73B0\u5728\u8868\u683C\u8DDF\u7740\u7B14\u8BB0\u73B0\u5728\u7684\u540D\u5B57\u8D70\u3002",
-    "en": `### Improved
-- Big tables open faster in reading view: a 1000 \xD7 20 table no longer makes the page re-lay itself out four extra times right after it's drawn, so it settles about 0.3 seconds sooner. Scrolling and window resizes also skip some of that work.
-
-### Fixed
-- After renaming or moving a note, its tables kept using the old name (group chat feedback): the full-screen view showed the old title (such as "Untitled"), footnotes in cells stopped showing as superscripts and didn't jump when clicked, and in an editable reading view, edits to cells weren't saved to the note. Tables now follow the note's current name.`
   }
 ];
 
@@ -17885,6 +18226,13 @@ var TablePlugin = class extends import_obsidian14.Plugin {
       icon: "download",
       checkCallback: (checking) => this.runExportCsv(checking)
     });
+    this.registerEvent(this.app.workspace.on("css-change", () => {
+      if (!this.settings.enabled || this.unloaded) return;
+      this.app.workspace.iterateAllLeaves((leaf) => {
+        if (!(leaf.view instanceof import_obsidian14.MarkdownView)) return;
+        leaf.view.containerEl.querySelectorAll(".cm-content, .markdown-preview-sizer").forEach((scope) => queueAlign(scope));
+      });
+    }));
     this.app.workspace.onLayoutReady(() => {
       this.register(patchInsertFootnote(this.app));
       this.refresh();
@@ -18021,6 +18369,12 @@ function settingSpecs(hasKeychain) {
       name: zh4 ? "\u52A0\u884C\u3001\u52A0\u5217\u7684\u300C+\u300D" : "+ buttons for adding rows and columns",
       desc: zh4 ? "\u8868\u683C\u56DB\u8FB9\u7684\u52A0\u884C\u3001\u52A0\u5217\u6309\u94AE\uFF0C\u4EAE\u7740\u7684\u90A3\u8FB9\u663E\u793A\uFF0C\u70B9\u4E00\u4E0B\u5207\u6362\u3002\u5ACC\u4E0B\u9762\u90A3\u6761\u5BB9\u6613\u8BEF\u70B9\uFF0C\u5C31\u53EA\u5173\u300C\u4E0B\u300D\uFF1B\u5173\u6389\u540E\u8FD8\u80FD\u7528\u884C\u5217\u83DC\u5355\u52A0\uFF0C\u6216\u5728\u6700\u540E\u4E00\u683C\u6309 Tab \u52A0\u4E00\u884C\u3002" : "The add row / add column buttons along a table's edges. Highlighted edges show them; click to switch. Turn off just Bottom if you keep hitting it by accident; you can still add from the row and column menus, or press Tab in the last cell.",
       type: "edges"
+    },
+    {
+      key: "showFullscreenBtn",
+      name: zh4 ? "\u663E\u793A\u53F3\u4E0A\u89D2\u300C\u5168\u5C4F\u67E5\u770B\u300D\u6309\u94AE" : "Show top-right full-screen button",
+      desc: zh4 ? "\u5728\u8868\u683C\u53F3\u4E0A\u89D2\u663E\u793A\u300C\u5168\u5C4F\u67E5\u770B\u300D\u6309\u94AE\u3002\u5173\u6389\u540E\uFF0C\u4ECD\u53EF\u4ECE\u8868\u683C\u5DE6\u4E0A\u89D2\u83DC\u5355\u91CC\u7684\u300C\u5168\u5C4F\u67E5\u770B\u300D\u6253\u5F00\u3002\u53EA\u6539\u663E\u793A\uFF0C\u4E0D\u5F80\u7B14\u8BB0\u91CC\u5199\u4E1C\u897F\u3002" : "Show the View full screen button at the top-right corner of tables. When off, you can still open it from View full screen in the top-left table menu. Display only \u2014 nothing is written to your notes.",
+      type: "toggle"
     },
     {
       key: "hideBlankAbove",

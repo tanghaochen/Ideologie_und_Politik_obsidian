@@ -12,6 +12,7 @@
   "outlineFoldSync": true,
   "outlineWidth": 260,
   "outlineSide": "right",
+  "outlineDock": "view",
   "outlineReveal": "center",
   "outlineColors": "off",
   "toolbarPosition": "bottom",
@@ -98,6 +99,7 @@
   "spacingScale": 100,
   "fontScale": 100,
   "notesExpanded": true,
+  "noteHoverPreview": false,
   "noteCardStyle": "box",
   "noteCardShow": "all",
   "noteEditSize": "readable",
@@ -149,5 +151,5 @@
   "customThemes": [],
   "listIcon": "lucide:mindmap-tree",
   "xmindTakenNoticed": true,
-  "lastSeenVersion": "1.54.0"
+  "lastSeenVersion": "1.59.0"
 }

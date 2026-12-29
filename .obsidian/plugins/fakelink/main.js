@@ -27,8 +27,8 @@ __export(main_exports, {
   default: () => LinkerPlugin
 });
 module.exports = __toCommonJS(main_exports);
-var import_obsidian15 = require("obsidian");
-var import_view4 = require("@codemirror/view");
+var import_obsidian16 = require("obsidian");
+var import_view5 = require("@codemirror/view");
 
 // src/lang/helpers.ts
 var _a, _b;
@@ -47,48 +47,48 @@ var zhCN = {
   "Conversion": "\u8F6C\u6362",
   "Appearance": "\u5916\u89C2",
   "Background": "\u80CC\u666F",
-  "Failed to save settings. The change may be lost when Obsidian reloads.": "\u8BBE\u7F6E\u4FDD\u5B58\u5931\u8D25\uFF0C\u66F4\u6539\u53EF\u80FD\u5728\u91CD\u542F Obsidian \u540E\u4E22\u5931\u3002",
+  "Failed to save settings. Changes may be lost after reload; please retry.": "\u8BBE\u7F6E\u4FDD\u5B58\u5931\u8D25\uFF0C\u66F4\u6539\u53EF\u80FD\u5728\u91CD\u542F Obsidian \u540E\u4E22\u5931\uFF0C\u8BF7\u91CD\u8BD5\u3002",
   "No links in the cell being edited": "\u7F16\u8F91\u4E2D\u7684\u5355\u5143\u683C\u4E0D\u663E\u793A\u94FE\u63A5",
-  "While a table cell is open for editing, no virtual links are rendered inside that cell, so the text stays plain and can be typed into normally. The other cells keep their links. Everything comes back when you leave the cell. Live Preview tables only.": "\u5F53\u67D0\u4E2A\u8868\u683C\u5355\u5143\u683C\u5904\u4E8E\u7F16\u8F91\u72B6\u6001\u65F6\uFF0C\u8FD9\u4E00\u683C\u5185\u4E0D\u6E32\u67D3\u865A\u62DF\u94FE\u63A5\uFF0C\u6587\u5B57\u4FDD\u6301\u7EAF\u6587\u672C\u3001\u53EF\u6B63\u5E38\u8F93\u5165\uFF1B\u5176\u4ED6\u5355\u5143\u683C\u7684\u94FE\u63A5\u4E0D\u53D7\u5F71\u54CD\uFF0C\u9000\u51FA\u7F16\u8F91\u540E\u5168\u90E8\u6062\u590D\u3002\u4EC5\u5BF9\u5B9E\u65F6\u9884\u89C8\uFF08Live Preview\uFF09\u4E2D\u7684\u8868\u683C\u751F\u6548\u3002",
-  "Background tint strength": "\u80CC\u666F\u7740\u8272\u5F3A\u5EA6",
-  "Opacity of the light blue tint on list / indented / table / callout lines. 10 is the default.": "\u5217\u8868 / \u7F29\u8FDB / \u8868\u683C / \u8C03\u7528\u5757\u884C\u7684\u6DE1\u84DD\u5E95\u8272\u7684\u4E0D\u900F\u660E\u5EA6\u3002\u9ED8\u8BA4 10\u3002",
+  "Live Preview tables only: the edited cell hides virtual links; other cells keep theirs.": "\u7F16\u8F91\u4E2D\u7684\u8868\u683C\u5355\u5143\u683C\u4E0D\u6E32\u67D3\u865A\u62DF\u94FE\u63A5\uFF0C\u6587\u5B57\u53EF\u76F4\u63A5\u8F93\u5165\uFF0C\u9000\u51FA\u540E\u6062\u590D\uFF1B\u4EC5\u5B9E\u65F6\u9884\u89C8\u8868\u683C\u751F\u6548\u3002",
+  "Line and block tint strength": "\u884C\u4E0E\u5757\u5E95\u8272\u5F3A\u5EA6",
+  "Opacity of the light blue tint on list, indented, table and callout lines. Default 10.": "\u5217\u8868\u884C\u3001\u7F29\u8FDB\u884C\u3001\u8868\u683C\u4E0E\u8C03\u7528\u5757\u5E95\u8272\u7684\u4E0D\u900F\u660E\u5EA6\uFF0C\u9ED8\u8BA4 10\u3002",
   "Cursor line strength": "\u5149\u6807\u884C\u5F3A\u5EA6",
-  "Strength of the cursor-line marks (line number chip and the pseudo-3D band). 35 is the default.": "\u5149\u6807\u884C\u6807\u8BB0\u7684\u5F3A\u5EA6\uFF08\u884C\u53F7\u8272\u5757\u4E0E\u4F2A 3D \u8272\u5E26\uFF09\u3002\u9ED8\u8BA4 35\u3002",
-  "Master switch for the look below. Each part of it can then be switched off separately with the toggles under it, so you keep only what you want instead of getting everything at once. Off by default; every colour is a CSS variable (--fakelink-...).": "\u4E0B\u65B9\u6574\u5957\u5916\u89C2\u7684\u603B\u5F00\u5173\u3002\u5176\u4E2D\u6BCF\u4E00\u90E8\u5206\u90FD\u53EF\u4EE5\u7528\u4E0B\u9762\u7684\u5F00\u5173\u5355\u72EC\u5173\u6389\uFF0C\u53EA\u4FDD\u7559\u60F3\u8981\u7684\u6548\u679C\uFF0C\u4E0D\u4F1A\u88AB\u5F3A\u5236\u5957\u7528\u5168\u5957\u3002\u9ED8\u8BA4\u5173\u95ED\u3002\u6240\u6709\u989C\u8272\u90FD\u662F CSS \u53D8\u91CF\uFF08--fakelink-...\uFF09\uFF0C\u53EF\u81EA\u884C\u8C03\u6574\u3002",
+  "Strength of the cursor-line marks (line number chip and pseudo-3D band). Default 35.": "\u5149\u6807\u884C\u6807\u8BB0\uFF08\u884C\u53F7\u8272\u5757\u4E0E\u4F2A 3D \u8272\u5E26\uFF09\u7684\u5F3A\u5EA6\uFF0C\u9ED8\u8BA4 35\u3002",
+  "Master switch for the options below (off by default). Each part can be toggled separately.": "\u4E0B\u65B9\u5916\u89C2\u9009\u9879\u7684\u603B\u5F00\u5173\uFF0C\u9ED8\u8BA4\u5173\u95ED\uFF1B\u5404\u90E8\u5206\u53EF\u5355\u72EC\u5F00\u5173\u3002",
   "Overall tint": "\u6574\u4F53\u5E95\u8272",
-  "The very faint background colour of the app surfaces (aliceblue in light themes, dark grey in dark ones). Also feeds Obsidian own --background-* variables, so themes that read them follow along.": "\u5E94\u7528\u5404\u5C42\u754C\u9762\u6781\u6DE1\u7684\u5E95\u8272\uFF08\u6D45\u8272\u4E3B\u9898\u4E3A aliceblue\uFF0C\u6DF1\u8272\u4E3B\u9898\u4E3A\u6DF1\u7070\uFF09\u3002\u540C\u65F6\u6539\u5199 Obsidian \u81EA\u8EAB\u7684 --background-* \u53D8\u91CF\uFF0C\u8BFB\u53D6\u8FD9\u4E9B\u53D8\u91CF\u7684\u4E3B\u9898\u4E5F\u4F1A\u968F\u4E4B\u53D8\u5316\u3002",
+  "Faint surface tint (aliceblue light, dark grey dark); overrides Obsidian --background-* variables.": "\u5404\u5C42\u754C\u9762\u7684\u6781\u6DE1\u5E95\u8272\uFF08\u6D45\u8272 aliceblue\u3001\u6DF1\u8272\u6DF1\u7070\uFF09\uFF0C\u540C\u65F6\u6539\u5199 --background-* \u53D8\u91CF\u3002",
   "Line and block tint": "\u884C\u4E0E\u5757\u5E95\u8272",
-  'Light blue background on list lines, on tab-indented lines (and the line above them), on tables and on callouts. All four use one colour - set its opacity with the strength slider below. Every callout type gets it, not just "note".': "\u5217\u8868\u884C\u3001Tab \u7F29\u8FDB\u884C\uFF08\u8FDE\u540C\u5B83\u4E0A\u9762\u7684\u4E00\u884C\uFF09\u3001\u8868\u683C\u4E0E\u8C03\u7528\u5757\u7684\u6DE1\u84DD\u80CC\u666F\u3002\u56DB\u8005\u5171\u7528\u540C\u4E00\u4E2A\u989C\u8272\uFF0C\u900F\u660E\u5EA6\u7531\u4E0B\u65B9\u7684\u5F3A\u5EA6\u6ED1\u5757\u63A7\u5236\u3002\u6240\u6709\u7C7B\u578B\u7684\u8C03\u7528\u5757\u90FD\u4F1A\u751F\u6548\uFF0C\u4E0D\u9650\u4E8E note\u3002",
+  "Light blue tint on list, indented (and the line above), table and all callout types.": "\u5217\u8868\u884C\u3001\u7F29\u8FDB\u884C\uFF08\u8FDE\u540C\u4E0A\u4E00\u884C\uFF09\u3001\u8868\u683C\u4E0E\u5404\u7C7B\u8C03\u7528\u5757\u7684\u6DE1\u84DD\u5E95\u8272\uFF0C\u900F\u660E\u5EA6\u89C1\u4E0B\u65B9\u6ED1\u5757\u3002",
   "Cursor line": "\u5149\u6807\u884C",
-  "Marks the cursor line: its line number gets a colour chip and, when the pseudo-3D band is on, the line gets a subtle raised band. Also colours the caret.": "\u6807\u8BB0\u5149\u6807\u6240\u5728\u884C\uFF1A\u884C\u53F7\u663E\u793A\u4E3A\u8272\u5757\uFF0C\u5F00\u542F\u4F2A 3D \u65F6\u884C\u5185\u518D\u53E0\u52A0\u4E00\u6761\u7EC6\u5FAE\u7684\u6D6E\u8D77\u8272\u5E26\uFF1B\u5149\u6807\u672C\u8EAB\u4E5F\u4F7F\u7528\u8BE5\u989C\u8272\u3002",
+  "Marks the cursor line: line-number chip, caret colour, and a raised band with pseudo-3D on.": "\u6807\u8BB0\u5149\u6807\u6240\u5728\u884C\uFF1A\u884C\u53F7\u663E\u793A\u8272\u5757\uFF0C\u5149\u6807\u4F7F\u7528\u8BE5\u989C\u8272\uFF0C\u5F00\u542F\u4F2A 3D \u65F6\u53E0\u52A0\u8272\u5E26\u3002",
   "Pseudo-3D band": "\u4F2A 3D \u8272\u5E26",
-  "Adds a subtle raised band across the cursor line (a light top edge and a dark bottom edge). Turn it off if the band moving with the caret feels tiring.": "\u5728\u5149\u6807\u884C\u4E0A\u53E0\u52A0\u4E00\u6761\u7EC6\u5FAE\u7684\u6D6E\u8D77\u8272\u5E26\uFF08\u9876\u90E8\u4EAE\u8FB9 + \u5E95\u90E8\u6697\u8FB9\uFF09\u3002\u5982\u679C\u8272\u5E26\u8DDF\u968F\u5149\u6807\u79FB\u52A8\u8BA9\u4F60\u89C9\u5F97\u7D2F\uFF0C\u53EF\u4EE5\u5173\u6389\u3002",
+  "Adds a subtle raised band on the cursor line (light top, dark bottom). Turn off if distracting.": "\u5728\u5149\u6807\u884C\u4E0A\u53E0\u52A0\u4E00\u6761\u4E0A\u4EAE\u4E0B\u6697\u7684\u6D6E\u8D77\u8272\u5E26\uFF1B\u611F\u5230\u5E72\u6270\u53EF\u5173\u95ED\u3002",
   "Cursor line colour": "\u5149\u6807\u884C\u989C\u8272",
-  "Colour for the cursor-line line number chip and the pseudo-3D band. Leave empty to use the caret colour.": "\u5149\u6807\u884C\u7684\u884C\u53F7\u8272\u5757\u4E0E\u4F2A 3D \u8272\u5E26\u4F7F\u7528\u7684\u989C\u8272\u3002\u7559\u7A7A\u5219\u4F7F\u7528\u5149\u6807\u989C\u8272\u3002",
+  "Colour for the line-number chip and the pseudo-3D band; leave empty to use the caret colour.": "\u5149\u6807\u884C\u884C\u53F7\u8272\u5757\u4E0E\u4F2A 3D \u8272\u5E26\u7684\u989C\u8272\uFF1B\u7559\u7A7A\u5219\u4F7F\u7528\u5149\u6807\u989C\u8272\u3002",
   "Improved: the cursor line now marks its line number with a colour chip, so the current line stays identifiable even with the in-text band off.": "\u6539\u8FDB\uFF1A\u5149\u6807\u884C\u73B0\u5728\u4F1A\u7528\u8272\u5757\u6807\u8BB0\u884C\u53F7\uFF0C\u5373\u4F7F\u5173\u95ED\u884C\u5185\u8272\u5E26\u4E5F\u80FD\u8FA8\u8BA4\u5F53\u524D\u884C\u3002",
   'New: a "Pseudo-3D band" toggle and a "Cursor line colour" picker; the line number chip and the band both follow the chosen colour.': "\u65B0\u589E\uFF1A\u300C\u4F2A 3D \u8272\u5E26\u300D\u5F00\u5173\u4E0E\u300C\u5149\u6807\u884C\u989C\u8272\u300D\u9009\u62E9\u5668\uFF0C\u884C\u53F7\u8272\u5757\u548C\u8272\u5E26\u90FD\u8DDF\u968F\u6240\u9009\u989C\u8272\u3002",
   "Improved: the pseudo-3D band is built from the cursor-line colour instead of a grey shadow, so it blends with the background.": "\u6539\u8FDB\uFF1A\u4F2A 3D \u8272\u5E26\u6539\u4E3A\u57FA\u4E8E\u5149\u6807\u884C\u989C\u8272\u751F\u6210\uFF08\u975E\u7070\u8272\u9634\u5F71\uFF09\uFF0C\u80FD\u4E0E\u80CC\u666F\u66F4\u597D\u5730\u878D\u5408\u3002",
   "Changed: the cursor-line gutter styles no longer use !important, as requested by the Obsidian review. Appearance is unchanged.": "\u8C03\u6574\uFF1A\u5149\u6807\u884C\u884C\u53F7\u6837\u5F0F\u4E0D\u518D\u4F7F\u7528 !important\uFF08\u6309 Obsidian \u5BA1\u6838\u8981\u6C42\uFF09\uFF0C\u5916\u89C2\u4E0D\u53D8\u3002",
   "Tab accent": "\u6807\u7B7E\u9875\u5F3A\u8C03",
-  "Makes the active tab header stand out: a raised background, an accent-coloured underline and label, a bolder label and a soft shadow.": "\u8BA9\u6FC0\u6D3B\u7684\u6807\u7B7E\u9875\u5934\u90E8\u66F4\u7A81\u51FA\uFF1A\u52A0\u9AD8\u7684\u80CC\u666F\u3001\u5F3A\u8C03\u8272\u7684\u4E0B\u5212\u7EBF\u4E0E\u6807\u9898\u3001\u66F4\u7C97\u7684\u6807\u9898\u5B57\u91CD\uFF0C\u4EE5\u53CA\u67D4\u548C\u6295\u5F71\u3002",
+  "Highlights the active tab: raised background, accent underline and label, bold text and soft shadow.": "\u7A81\u51FA\u5F53\u524D\u6807\u7B7E\u9875\uFF1A\u52A0\u9AD8\u80CC\u666F\u3001\u5F3A\u8C03\u8272\u4E0B\u5212\u7EBF\u4E0E\u6587\u5B57\u3001\u52A0\u7C97\u6587\u5B57\u548C\u67D4\u548C\u6295\u5F71\u3002",
   "Unfocused mask": "\u5931\u7126\u8499\u7248",
-  "Dims the workspace with a gentle mask while the Obsidian window is not focused, so it stays obvious which window you are typing into.": "\u5F53 Obsidian \u7A97\u53E3\u672A\u83B7\u5F97\u7126\u70B9\u65F6\uFF0C\u7528\u4E00\u5C42\u8F7B\u8499\u7248\u538B\u6697\u5DE5\u4F5C\u533A\uFF0C\u4FBF\u4E8E\u5206\u8FA8\u5F53\u524D\u6B63\u5728\u8F93\u5165\u7684\u662F\u54EA\u4E2A\u7A97\u53E3\u3002",
+  "Dims the workspace while the Obsidian window is unfocused, so you can tell where you are typing.": "Obsidian \u7A97\u53E3\u5931\u53BB\u7126\u70B9\u65F6\u538B\u6697\u5DE5\u4F5C\u533A\uFF0C\u4FBF\u4E8E\u5206\u8FA8\u5F53\u524D\u8F93\u5165\u7A97\u53E3\u3002",
   "Auto-toggle activation status by mode": "\u6309\u6A21\u5F0F\u81EA\u52A8\u5207\u6362\u6FC0\u6D3B\u72B6\u6001",
-  "When enabled, the plugin will automatically activate in edit mode if inactive, and automatically deactivate in read mode if active": "\u542F\u7528\u540E\uFF0C\u63D2\u4EF6\u5C06\u5728\u7F16\u8F91\u6A21\u5F0F\u4E2D\u81EA\u52A8\u6FC0\u6D3B\uFF0C\u5728\u9605\u8BFB\u6A21\u5F0F\u4E2D\u81EA\u52A8\u505C\u7528",
-  "Activate virtual linker": "\u6FC0\u6D3B\u865A\u62DF\u94FE\u63A5",
-  "To show/hide virtual links in the body of regular notes (paragraphs, lists, etc.), please turn on/off this toggle. Note: This toggle cannot control virtual links inside tables and Canvas (due to different rendering mechanisms). If virtual links in tables or Canvas are not displayed or show rendering glitches, do not toggle this switch \u2014 simply restart the plugin (via QuickAdd or other means).": "\u5982\u9700\u3010\u663E\u793A/\u5173\u95ED\u3011\u666E\u901A\u7B14\u8BB0\u6B63\u6587\uFF08\u6BB5\u843D\u3001\u5217\u8868\u7B49\uFF09\u4E2D\u7684\u865A\u62DF\u94FE\u63A5\uFF0C\u8BF7\u3010\u6253\u5F00/\u5173\u95ED\u3011\u6B64\u5F00\u5173\u3002\n\u6CE8\uFF1A\u6B64\u5F00\u5173\u3010\u65E0\u6CD5\u63A7\u5236\u3011\u8868\u683C\u548C Canvas \u4E2D\u7684\u865A\u62DF\u94FE\u63A5\uFF08\u7531\u4E8E\u6E32\u67D3\u673A\u5236\u4E0D\u540C\uFF09\u3002\u82E5\u8868\u683C\u6216 Canvas \u4E2D\u7684\u865A\u62DF\u94FE\u63A5\u4E0D\u663E\u793A\u6216\u51FA\u73B0\u6E32\u67D3\u5F02\u5E38\uFF0C\u8BF7\u52FF\u64CD\u4F5C\u6B64\u5F00\u5173\uFF0C\u76F4\u63A5\u91CD\u542F\u672C\u63D2\u4EF6\uFF08\u901A\u8FC7 QuickAdd \u6216\u5176\u4ED6\u65B9\u5F0F\uFF09\u5373\u53EF\u3002",
+  "Automatically enable in edit mode and disable in read mode (also enables in Canvas).": "\u7F16\u8F91\u6A21\u5F0F\u81EA\u52A8\u542F\u7528\uFF0C\u9605\u8BFB\u6A21\u5F0F\u81EA\u52A8\u505C\u7528\uFF1BCanvas \u4E2D\u81EA\u52A8\u542F\u7528\u3002",
+  "Enable virtual links": "\u542F\u7528\u865A\u62DF\u94FE\u63A5",
+  "Show virtual links in regular note text (not tables/Canvas); restart the plugin if those glitch.": "\u663E\u793A\u666E\u901A\u7B14\u8BB0\u6B63\u6587\uFF08\u6BB5\u843D\u3001\u5217\u8868\uFF09\u4E2D\u7684\u865A\u62DF\u94FE\u63A5\uFF1B\u8868\u683C\u4E0E Canvas \u4E0D\u53D7\u6B64\u5F00\u5173\u63A7\u5236\uFF0C\u5F02\u5E38\u65F6\u91CD\u542F\u63D2\u4EF6\u3002",
   "Show advanced settings": "\u663E\u793A\u9AD8\u7EA7\u8BBE\u7F6E",
   "Include aliases": "\u5305\u542B\u522B\u540D",
-  "If enabled, the virtual linker will also match file aliases.": "\u542F\u7528\u540E\uFF0C\u865A\u62DF\u94FE\u63A5\u4E5F\u4F1A\u5339\u914D\u6587\u4EF6\u7684\u522B\u540D\u3002",
+  "Also match file aliases.": "\u540C\u65F6\u5339\u914D\u6587\u4EF6\u522B\u540D\u3002",
   "Only link once": "\u4EC5\u94FE\u63A5\u4E00\u6B21",
-  "When enabled, identical terms in the same note will only be linked once.": "\u542F\u7528\u540E\uFF0C\u540C\u4E00\u7B14\u8BB0\u4E2D\u76F8\u540C\u7684\u8BCD\u53EA\u4F1A\u88AB\u94FE\u63A5\u4E00\u6B21\u3002",
-  "Exclude links to real linked files": "\u6392\u9664\u5DF2\u624B\u52A8\u94FE\u63A5\u7684\u6587\u4EF6",
-  "When enabled, terms that are already manually linked in the note will not be auto-linked.": "\u542F\u7528\u540E\uFF0C\u7B14\u8BB0\u4E2D\u5DF2\u5B58\u5728\u7684\u624B\u52A8\u94FE\u63A5\u4E0D\u4F1A\u88AB\u81EA\u52A8\u94FE\u63A5\u3002",
+  "Link only the first occurrence of each keyword in a note.": "\u540C\u4E00\u7B14\u8BB0\u4E2D\uFF0C\u6BCF\u4E2A\u5173\u952E\u8BCD\u53EA\u94FE\u63A5\u7B2C\u4E00\u6B21\u51FA\u73B0\u7684\u4F4D\u7F6E\u3002",
+  "Skip terms already linked manually": "\u8DF3\u8FC7\u5DF2\u624B\u52A8\u94FE\u63A5\u7684\u5173\u952E\u8BCD",
+  "Do not add a virtual link for a term that already has a manual link in the note.": "\u5173\u952E\u8BCD\u5728\u7B14\u8BB0\u4E2D\u5DF2\u6709\u771F\u5B9E\u94FE\u63A5\u65F6\uFF0C\u4E0D\u518D\u4E3A\u5B83\u751F\u6210\u865A\u62DF\u94FE\u63A5\u3002",
   "Include headers": "\u5305\u542B\u6807\u9898",
-  "When enabled, Markdown headings (lines starting with #) will also be included for virtual linking.": "\u542F\u7528\u540E\uFF0CMarkdown \u6807\u9898\uFF08\u4EE5 # \u5F00\u5934\u7684\u884C\uFF09\u4E5F\u4F1A\u88AB\u5305\u542B\u5728\u865A\u62DF\u94FE\u63A5\u4E2D\u3002",
-  "Allow links to headers in the current note": "\u5141\u8BB8\u94FE\u63A5\u5230\u5F53\u524D\u7B14\u8BB0\u7684\u6807\u9898",
-  'If toggled, links to the note itself are excluded from the linker: its own name and aliases. Headings are a separate option, "Allow links to headers in the current note" in the Headers group.': "\u542F\u7528\u540E\uFF0C\u6307\u5411\u5F53\u524D\u7B14\u8BB0\u81EA\u8EAB\u7684\u94FE\u63A5\u4F1A\u88AB\u6392\u9664\uFF1A\u53EA\u5305\u62EC\u5B83\u7684\u7B14\u8BB0\u540D\u4E0E\u522B\u540D\u3002\u6807\u9898\u662F\u53E6\u4E00\u4E2A\u5F00\u5173\u7684\u4E8B\uFF0C\u89C1\u300C\u6807\u9898\u300D\u7EC4\u91CC\u7684\u300C\u5141\u8BB8\u94FE\u63A5\u5230\u5F53\u524D\u7B14\u8BB0\u7684\u6807\u9898\u300D\u3002",
-  'Recommended when typing non-latin scripts such as Chinese, Japanese or Korean with an IME: it keeps virtual linking from interfering with IME composition at the beginning of lines. Languages written without spaces (Chinese, Japanese, Korean) have no word boundaries, so the "match any part of a word" / beginning / end options do not apply to them - this option is the one that matters there and should stay on.': "\u4F7F\u7528\u4E2D\u6587\u3001\u65E5\u6587\u3001\u97E9\u6587\u7B49\u975E\u62C9\u4E01\u6587\u5B57\u8F93\u5165\u6CD5\u65F6\u5EFA\u8BAE\u5F00\u542F\uFF1A\u907F\u514D\u865A\u62DF\u94FE\u63A5\u5E72\u6270\u884C\u9996\u7684\u8F93\u5165\u6CD5\u7EC4\u5408\u3002\u4E2D\u65E5\u97E9\u8FD9\u7C7B\u4E0D\u4EE5\u7A7A\u683C\u5206\u8BCD\u7684\u6587\u5B57\u6CA1\u6709\u300C\u8BCD\u8FB9\u754C\u300D\uFF0C\u56E0\u6B64\u300C\u5339\u914D\u5355\u8BCD\u7684\u4EFB\u610F\u90E8\u5206\uFF0F\u5F00\u5934\uFF0F\u7ED3\u5C3E\u300D\u8FD9\u4E9B\u9009\u9879\u5BF9\u5B83\u4EEC\u4E0D\u9002\u7528\u2014\u2014\u771F\u6B63\u9700\u8981\u7684\u662F\u8FD9\u4E2A\u5F00\u5173\uFF0C\u5E94\u4FDD\u6301\u5F00\u542F\u3002",
+  "Also use Markdown headings (lines starting with #) as keywords.": "\u540C\u65F6\u628A Markdown \u6807\u9898\uFF08\u4EE5 # \u5F00\u5934\uFF09\u4F5C\u4E3A\u94FE\u63A5\u5173\u952E\u8BCD\u3002",
+  "Allow links to headings in the current note": "\u5141\u8BB8\u94FE\u63A5\u5230\u5F53\u524D\u7B14\u8BB0\u7684\u6807\u9898",
+  "Do not link the note's own name or aliases back to itself; headings have a separate option.": "\u4E0D\u628A\u5F53\u524D\u7B14\u8BB0\u7684\u540D\u79F0\u548C\u522B\u540D\u94FE\u56DE\u81EA\u8EAB\uFF1B\u6807\u9898\u7531\u300C\u5141\u8BB8\u94FE\u63A5\u5230\u5F53\u524D\u7B14\u8BB0\u7684\u6807\u9898\u300D\u63A7\u5236\u3002",
+  "Stop virtual links interrupting IME composition at line start; recommended for CJK input, keep on.": "\u4F7F\u7528\u4E2D\u65E5\u97E9\u8F93\u5165\u6CD5\u65F6\u5F00\u542F\uFF0C\u907F\u514D\u884C\u9996\u8F93\u5165\u88AB\u865A\u62DF\u94FE\u63A5\u5E72\u6270\uFF1B\u4E2D\u65E5\u97E9\u6587\u5B57\u65E0\u8BCD\u8FB9\u754C\uFF0C\u5E94\u4FDD\u6301\u5F00\u542F\u3002",
   '"Exclude self-links to the current note" now only governs the note name and its aliases: links to its headings are controlled by "Allow links to headers in the current note" alone, so the two options no longer override each other. Enabling "Allow virtual links in headers" no longer switches the other option on behind your back.': "\u300C\u6392\u9664\u6307\u5411\u81EA\u8EAB\u7684\u94FE\u63A5\u300D\u73B0\u5728\u53EA\u4F5C\u7528\u4E8E\u7B14\u8BB0\u540D\u4E0E\u522B\u540D\uFF1A\u6307\u5411\u672C\u7BC7\u6807\u9898\u7684\u94FE\u63A5\u7531\u300C\u5141\u8BB8\u94FE\u63A5\u5230\u5F53\u524D\u7B14\u8BB0\u7684\u6807\u9898\u300D\u5355\u72EC\u63A7\u5236\uFF0C\u4E24\u4E2A\u5F00\u5173\u4E0D\u518D\u4E92\u76F8\u8986\u76D6\uFF1B\u5F00\u542F\u300C\u5141\u8BB8\u5728\u6807\u9898\u4E2D\u663E\u793A\u865A\u62DF\u94FE\u63A5\u300D\u4E5F\u4E0D\u4F1A\u518D\u5077\u5077\u6253\u5F00\u53E6\u4E00\u4E2A\u5F00\u5173\u3002",
   '"Only link once" now counts a note plus its heading as one target, so a glossary written as headings inside a single note keeps one link per entry instead of one per note.': "\u300C\u53EA\u94FE\u4E00\u6B21\u300D\u73B0\u5728\u6309\u300C\u7B14\u8BB0 + \u6807\u9898\u300D\u8BA1\u76EE\u6807\uFF1A\u628A\u8BCD\u6C47\u8868\u5199\u6210\u6807\u9898\u3001\u653E\u5728\u540C\u4E00\u7BC7\u7B14\u8BB0\u91CC\u65F6\uFF0C\u6BCF\u4E2A\u8BCD\u6761\u5404\u94FE\u4E00\u6B21\uFF0C\u4E0D\u518D\u6574\u7BC7\u53EA\u94FE\u4E00\u4E2A\u3002",
   'Fixed: with "Only link once" on, the reading view dropped every link (its bookkeeping survived a re-render and marked the whole note as already linked).': "\u4FEE\u590D\uFF1A\u5F00\u542F\u300C\u53EA\u94FE\u4E00\u6B21\u300D\u65F6\u9605\u8BFB\u89C6\u56FE\u4F1A\u628A\u6574\u7BC7\u7B14\u8BB0\u7684\u94FE\u63A5\u5168\u90E8\u6E05\u7A7A\uFF08\u8BB0\u8D26\u8DE8\u6E32\u67D3\u6B8B\u7559\uFF0C\u91CD\u6E32\u67D3\u540E\u628A\u6574\u7BC7\u5224\u6210\u5DF2\u94FE\u63A5\uFF09\u3002",
@@ -115,182 +115,192 @@ var zhCN = {
   "Nothing changes on screen; editing, switching notes, changing a setting or re-indexing clears the cache as before.": "\u754C\u9762\u65E0\u53D8\u5316\uFF1B\u7F16\u8F91\u3001\u5207\u6362\u7B14\u8BB0\u3001\u6539\u8BBE\u7F6E\u6216\u7D22\u5F15\u66F4\u65B0\u90FD\u4F1A\u50CF\u4EE5\u524D\u4E00\u6837\u8BA9\u7F13\u5B58\u5931\u6548\u3002",
   'Fixed a regression from 1.24.38: when a longer keyword started at the same position as a shorter one (for example an alias "\u5BB6\u7535\u96F6\u90E8\u4EF6" and a shorter alias "\u5BB6\u7535"), Live Preview linked only the shorter one. The duplicate check compared start positions instead of the match itself, so the longer match was dropped before the longest-match rule could see it.': "\u4FEE\u590D 1.24.38 \u5F15\u5165\u7684\u56DE\u5F52\uFF1A\u957F\u77ED\u4E24\u4E2A\u522B\u540D\u4ECE\u540C\u4E00\u4F4D\u7F6E\u5F00\u59CB\u65F6\uFF08\u4F8B\u5982\u522B\u540D\u300C\u5BB6\u7535\u96F6\u90E8\u4EF6\u300D\u548C\u300C\u5BB6\u7535\u300D\uFF09\uFF0C\u7F16\u8F91\u89C6\u56FE\u53EA\u94FE\u4E86\u77ED\u7684\u90A3\u4E2A\u3002\u53BB\u91CD\u7528\u7684\u662F\u8D77\u59CB\u4F4D\u7F6E\u800C\u4E0D\u662F\u5339\u914D\u672C\u8EAB\uFF0C\u957F\u5339\u914D\u5728\u6700\u957F\u5339\u914D\u89C4\u5219\u770B\u5230\u4E4B\u524D\u5C31\u88AB\u4E22\u6389\u4E86\u3002",
   "Reading view and the editor now agree again: the whole alias wins.": "\u9605\u8BFB\u89C6\u56FE\u4E0E\u7F16\u8F91\u89C6\u56FE\u91CD\u65B0\u4E00\u81F4\uFF1A\u5B8C\u6574\u7684\u957F\u522B\u540D\u4F18\u5148\u3002",
-  'When enabled, body text can link to the headings of the note it is written in, independently of "Exclude self-links to the current note". A heading line still never links to its own note. Requires "Include headers".': "\u542F\u7528\u540E\uFF0C\u7B14\u8BB0\u6B63\u6587\u53EF\u4EE5\u94FE\u63A5\u5230\u672C\u7BC7\u7B14\u8BB0\u81EA\u8EAB\u7684\u6807\u9898\uFF0C\u4E0E\u300C\u6392\u9664\u6307\u5411\u81EA\u8EAB\u7684\u94FE\u63A5\u300D\u4E92\u4E0D\u5F71\u54CD\u3002\u6807\u9898\u884C\u672C\u8EAB\u4ECD\u7136\u4E0D\u4F1A\u94FE\u63A5\u5230\u81EA\u5DF1\u6240\u5728\u7684\u7B14\u8BB0\u3002\u6B64\u9879\u9700\u8981\u5F00\u542F\u300C\u5305\u542B\u6807\u9898\u300D\u3002",
+  'Keywords inside bare URLs (www.example.com, https://...) are no longer linked or converted, and fenced code blocks are properly excluded from batch conversion and "Only link once".': "\u88F8\u7F51\u5740\uFF08www.example.com\u3001https://\u2026\uFF09\u91CC\u7684\u8BCD\u4E0D\u518D\u751F\u6210\u6216\u8F6C\u6362\u94FE\u63A5\uFF0C\u56F4\u680F\u4EE3\u7801\u5757\u6B63\u6587\u4E5F\u6B63\u786E\u6392\u9664\u5728\u6279\u91CF\u8F6C\u6362\u4E0E\u300C\u53EA\u94FE\u4E00\u6B21\u300D\u4E4B\u5916\u3002",
+  'New right-click item "Exclude this keyword here only": hides just that one occurrence in both views and in batch conversion, without affecting other occurrences of the same keyword.': "\u53F3\u952E\u65B0\u589E\u300C\u4EC5\u672C\u6B21\u6392\u9664\u8BE5\u5173\u952E\u8BCD\u300D\uFF1A\u53EA\u9690\u85CF\u5F53\u524D\u8FD9\u4E00\u5904\uFF0C\u4E24\u4E2A\u89C6\u56FE\u548C\u6279\u91CF\u8F6C\u6362\u90FD\u4E0D\u518D\u5904\u7406\u5B83\uFF0C\u540C\u4E00\u5173\u952E\u8BCD\u7684\u5176\u4ED6\u51FA\u73B0\u4E0D\u53D7\u5F71\u54CD\u3002",
+  "Excluding a keyword or a file now refreshes virtual links inside Live Preview tables and callouts immediately, without editing or reopening the note.": "\u6392\u9664\u5173\u952E\u8BCD\u6216\u6587\u4EF6\u540E\uFF0C\u5B9E\u65F6\u9884\u89C8\u7684\u8868\u683C\u4E0E callout \u91CC\u7684\u94FE\u63A5\u4F1A\u7ACB\u523B\u5237\u65B0\uFF0C\u4E0D\u5FC5\u6539\u6587\u6863\u6216\u91CD\u5F00\u7B14\u8BB0\u3002",
+  "Batch conversion now has checkboxes to choose notes, and new commands convert all virtual links in a folder or in the entire vault. Tables remain skipped as before.": "\u6279\u91CF\u8F6C\u6362\u73B0\u5728\u652F\u6301\u7528\u590D\u9009\u6846\u52FE\u9009\u7B14\u8BB0\uFF0C\u5E76\u65B0\u589E\u300C\u8F6C\u6362\u6587\u4EF6\u5939\u5185\u6240\u6709\u7B14\u8BB0\u300D\u4E0E\u300C\u8F6C\u6362\u6574\u4E2A\u4ED3\u5E93\u300D\u4E24\u4E2A\u547D\u4EE4\uFF1B\u8868\u683C\u4ECD\u6309\u539F\u8BBE\u8BA1\u8DF3\u8FC7\u3002",
+  "Maintenance release: nothing changes on screen. Two span elements in the batch conversion dialog now use Obsidian's createSpan helper to clear the remaining source-code warning from the community review.": "\u7EF4\u62A4\u7248\u672C\uFF1A\u754C\u9762\u65E0\u53D8\u5316\u3002\u6279\u91CF\u8F6C\u6362\u5F39\u7A97\u91CC\u7684\u4E24\u5904 span \u5143\u7D20\u6539\u7528 Obsidian \u7684 createSpan \u8F85\u52A9\u51FD\u6570\uFF0C\u4EE5\u6E05\u9664\u793E\u533A\u5BA1\u6838\u5269\u4E0B\u7684\u90A3\u6761\u6E90\u7801\u8B66\u544A\u3002",
+  'New right-click item "Convert all links of this keyword in this document": converts every virtual link with the same keyword in the current note, including table cells when enabled.': "\u53F3\u952E\u65B0\u589E\u300C\u8F6C\u6362\u672C\u6587\u6863\u4E2D\u6240\u6709\u8BE5\u5173\u952E\u8BCD\u94FE\u63A5\u300D\uFF1A\u628A\u5F53\u524D\u7B14\u8BB0\u91CC\u540C\u4E00\u5173\u952E\u8BCD\u7684\u865A\u62DF\u94FE\u63A5\u5168\u90E8\u8F6C\u4E3A\u771F\u5B9E\u94FE\u63A5\uFF0C\u5F00\u542F\u8868\u683C\u5F00\u5173\u65F6\u4E5F\u5305\u62EC\u8868\u683C\u5355\u5143\u683C\u3002",
+  'New setting "Convert links inside tables" (on by default): single-note conversion can now handle table cells and escapes the pipe character so tables stay intact. Multi-note, folder and vault batch conversion still skips tables.': "\u65B0\u589E\u8BBE\u7F6E\u300C\u8F6C\u6362\u8868\u683C\u5185\u7684\u94FE\u63A5\u300D\uFF08\u9ED8\u8BA4\u5F00\u542F\uFF09\uFF1A\u5355\u7BC7\u7B14\u8BB0\u8F6C\u6362\u53EF\u5904\u7406\u8868\u683C\u5355\u5143\u683C\uFF0C\u5E76\u8F6C\u4E49\u7AD6\u7EBF\u4EE5\u514D\u62C6\u5217\uFF1B\u591A\u7BC7\u7B14\u8BB0\u3001\u6587\u4EF6\u5939\u548C\u6574\u5E93\u6279\u91CF\u8F6C\u6362\u4ECD\u8DF3\u8FC7\u8868\u683C\u3002",
+  "The settings page and batch conversion dialogs have a cleaner layout and shorter copy, with consistent Chinese/English terminology.": "\u8BBE\u7F6E\u9875\u4E0E\u6279\u91CF\u8F6C\u6362\u5F39\u7A97\u7684\u6392\u7248\u66F4\u6E05\u6670\u3001\u6587\u6848\u66F4\u7B80\u77ED\uFF0C\u4E2D\u82F1\u6587\u672F\u8BED\u7EDF\u4E00\u3002",
+  'Link body text to this note\'s headings; heading lines never self-link. Requires "Include headers".': "\u6B63\u6587\u53EF\u94FE\u63A5\u5230\u672C\u7B14\u8BB0\u7684\u6807\u9898\uFF0C\u4E0D\u53D7\u81EA\u94FE\u63A5\u6392\u9664\u5F71\u54CD\uFF1B\u6807\u9898\u884C\u4E0D\u4F5C\u94FE\u63A5\uFF0C\u9700\u5F00\u542F\u300C\u5305\u542B\u6807\u9898\u300D\u3002",
   "When enabled, body text can link to the headings of the note it is written in. A heading line still never links to its own note.": "\u542F\u7528\u540E\uFF0C\u7B14\u8BB0\u6B63\u6587\u53EF\u4EE5\u94FE\u63A5\u5230\u672C\u7BC7\u7B14\u8BB0\u81EA\u8EAB\u7684\u6807\u9898\uFF1B\u6807\u9898\u884C\u672C\u8EAB\u4ECD\u7136\u4E0D\u4F1A\u94FE\u63A5\u5230\u81EA\u5DF1\u6240\u5728\u7684\u7B14\u8BB0\u3002",
   'When enabled, body text can link to the headings of the note it is written in. A heading line still never links to its own note. Requires "Include headers", and has no effect while "Exclude self-links to the current note" is on.': "\u542F\u7528\u540E\uFF0C\u7B14\u8BB0\u6B63\u6587\u53EF\u4EE5\u94FE\u63A5\u5230\u672C\u7BC7\u7B14\u8BB0\u81EA\u8EAB\u7684\u6807\u9898\uFF1B\u6807\u9898\u884C\u672C\u8EAB\u4ECD\u7136\u4E0D\u4F1A\u94FE\u63A5\u5230\u81EA\u5DF1\u6240\u5728\u7684\u7B14\u8BB0\u3002\u6B64\u9879\u9700\u8981\u5F00\u542F\u300C\u5305\u542B\u6807\u9898\u300D\uFF0C\u5E76\u4E14\u5728\u300C\u6392\u9664\u6307\u5411\u81EA\u8EAB\u7684\u94FE\u63A5\u300D\u5F00\u542F\u65F6\u4E0D\u751F\u6548\u3002",
   'New toggle "Allow links to headers in the current note": body text can now link to a heading of the note it is written in, while a heading line still never links to itself. It needs "Include headers" on and has no effect while "Exclude self-links to the current note" is on.': "\u65B0\u5F00\u5173\u300C\u5141\u8BB8\u94FE\u63A5\u5230\u5F53\u524D\u7B14\u8BB0\u7684\u6807\u9898\u300D\uFF1A\u6B63\u6587\u91CC\u7684\u8BCD\u53EF\u4EE5\u94FE\u63A5\u5230\u672C\u7BC7\u7B14\u8BB0\u7684\u6807\u9898\uFF0C\u800C\u6807\u9898\u884C\u672C\u8EAB\u4ECD\u7136\u4E0D\u4F1A\u94FE\u63A5\u5230\u81EA\u5DF1\u3002\u9700\u8981\u5F00\u542F\u300C\u5305\u542B\u6807\u9898\u300D\uFF0C\u5E76\u4E14\u5728\u300C\u6392\u9664\u6307\u5411\u81EA\u8EAB\u7684\u94FE\u63A5\u300D\u5F00\u542F\u65F6\u4E0D\u751F\u6548\u3002",
   "Links no longer vanish for about 150 ms when the viewport jumps (dragging the scrollbar, following a link, switching notes): the rebuild now happens in the same update instead of after a 150 ms debounce.": "\u89C6\u53E3\u5927\u8DF3\uFF08\u62D6\u52A8\u6EDA\u52A8\u6761\u3001\u70B9\u51FB\u94FE\u63A5\u8DF3\u8F6C\u3001\u5207\u6362\u7B14\u8BB0\uFF09\u65F6\u94FE\u63A5\u4E0D\u518D\u6D88\u5931\u7EA6 150 \u6BEB\u79D2\uFF1A\u91CD\u5EFA\u6539\u4E3A\u4E0E\u89C6\u53E3\u66F4\u65B0\u5728\u540C\u4E00\u6B21\u66F4\u65B0\u5185\u5B8C\u6210\uFF0C\u4E0D\u518D\u7B49\u5F85 150 \u6BEB\u79D2\u9632\u6296\u3002",
   "Changing a matching setting now refreshes the open note immediately - the rebuilt links used to wait for the next keystroke.": "\u6539\u52A8\u5339\u914D\u8BBE\u7F6E\u540E\u4F1A\u7ACB\u5373\u5237\u65B0\u5DF2\u6253\u5F00\u7684\u7B14\u8BB0\uFF1B\u6B64\u524D\u91CD\u5EFA\u7684\u94FE\u63A5\u8981\u7B49\u5230\u4E0B\u4E00\u6B21\u6572\u952E\u76D8\u624D\u51FA\u73B0\u3002",
-  "Enable header symbol keywords": "\u542F\u7528\u6807\u9898\u7B26\u53F7\u5173\u952E\u8BCD",
-  "When enabled, text between start and end symbols in headers will be used as virtual link keywords. Tip: use EasyTyping to select text and add symbols.": "\u542F\u7528\u540E\uFF0C\u6807\u9898\u4E2D\u8D77\u6B62\u7B26\u53F7\u4E4B\u95F4\u7684\u6587\u672C\u5C06\u88AB\u7528\u4F5C\u865A\u62DF\u94FE\u63A5\u5173\u952E\u8BCD\u3002\u63A8\u8350\u4F7F\u7528 EasyTyping \u7B49\u5DE5\u5177\u9009\u4E2D\u6587\u5B57\u5E76\u6DFB\u52A0\u5BF9\u5E94\u7B26\u53F7\u3002",
+  "Enable heading symbol keywords": "\u542F\u7528\u6807\u9898\u7B26\u53F7\u5173\u952E\u8BCD",
+  "Use text between the start and end symbols in headings as keywords; EasyTyping can add the symbols.": "\u6807\u9898\u4E2D\u8D77\u6B62\u7B26\u53F7\u4E4B\u95F4\u7684\u6587\u5B57\u4F5C\u4E3A\u5173\u952E\u8BCD\uFF0C\u53EF\u7528 EasyTyping \u5FEB\u901F\u6DFB\u52A0\u7B26\u53F7\u3002",
   "Start symbol": "\u8D77\u59CB\u7B26\u53F7",
   "Exclusion start symbol": "\u6392\u9664\u8D77\u59CB\u7B26\u53F7",
-  "Symbol marking the start of the keyword in headers. Must be different from end symbol.": "\u6807\u8BB0\u6807\u9898\u4E2D\u5173\u952E\u8BCD\u8D77\u59CB\u4F4D\u7F6E\u7684\u7B26\u53F7\u3002\u5FC5\u987B\u4E0E\u7ED3\u675F\u7B26\u53F7\u4E0D\u540C\u3002",
+  "Symbol before the heading keyword. Must differ from the end symbol.": "\u6807\u9898\u5173\u952E\u8BCD\u524D\u7684\u8D77\u59CB\u7B26\u53F7\uFF0C\u4E0D\u80FD\u4E0E\u7ED3\u675F\u7B26\u53F7\u76F8\u540C\u3002",
   "End symbol": "\u7ED3\u675F\u7B26\u53F7",
   "Exclusion end symbol": "\u6392\u9664\u7ED3\u675F\u7B26\u53F7",
-  "Symbol marking the end of the keyword in headers. Must be different from start symbol.": "\u6807\u8BB0\u6807\u9898\u4E2D\u5173\u952E\u8BCD\u7ED3\u675F\u4F4D\u7F6E\u7684\u7B26\u53F7\u3002\u5FC5\u987B\u4E0E\u8D77\u59CB\u7B26\u53F7\u4E0D\u540C\u3002",
-  "Only match headers between symbols": "\u4EC5\u5339\u914D\u542B\u7B26\u53F7\u7684\u6807\u9898",
-  "When enabled, only headers containing start and end symbols will produce virtual links. Unmarked headers will not produce virtual links.": "\u542F\u7528\u540E\uFF0C\u53EA\u6709\u5305\u542B\u8D77\u6B62\u7B26\u53F7\u7684\u6807\u9898\u624D\u4F1A\u4EA7\u751F\u865A\u62DF\u94FE\u63A5\u3002\u65E0\u6807\u8BB0\u7684\u6807\u9898\u4E0D\u4F1A\u4EA7\u751F\u865A\u62DF\u94FE\u63A5\u3002",
-  "Allow virtual links in headers": "\u5141\u8BB8\u6807\u9898\u4E2D\u7684\u865A\u62DF\u94FE\u63A5",
-  "When enabled, virtual links will be displayed inside Markdown headings. Tip: use with Quick Switcher++ for header navigation.": "\u542F\u7528\u540E\uFF0C\u865A\u62DF\u94FE\u63A5\u5C06\u663E\u793A\u5728 Markdown \u6807\u9898\u4E2D\u3002\u53EF\u4EE5\u914D\u5408 Quick Switcher++ \u8FDB\u884C\u6807\u9898\u7684\u68C0\u7D22\u4F7F\u7528\u3002",
-  "Fuzzy meaning matching": "\u8BCD\u4E49\u6A21\u7CCA\u5339\u914D",
-  'When enabled, keywords are normalized before matching so related forms link to the same note or heading. English: each word is reduced to its stem and irregular verbs are aligned (e.g. "He ran to the store" matches "he runs to the store"). Chinese: common function words are stripped (e.g. "\u6211\u7684\u9879\u76EE\u8BA1\u5212" matches "\u9879\u76EE\u8BA1\u5212"). Off by default.': '\u542F\u7528\u540E\uFF0C\u5173\u952E\u8BCD\u5728\u5339\u914D\u524D\u4F1A\u88AB\u5F52\u4E00\u5316\uFF0C\u4F7F\u76F8\u5173\u5F62\u5F0F\u94FE\u5230\u540C\u4E00\u4E2A\u7B14\u8BB0\u6216\u6807\u9898\u3002\u82F1\u6587\uFF1A\u6BCF\u4E2A\u8BCD\u8FD8\u539F\u4E3A\u8BCD\u6839\u5E76\u5BF9\u9F50\u4E0D\u89C4\u5219\u52A8\u8BCD\uFF08\u5982 "He ran to the store" \u53EF\u94FE "he runs to the store"\uFF09\u3002\u4E2D\u6587\uFF1A\u53BB\u9664\u5E38\u89C1\u865A\u8BCD\uFF08\u5982 "\u6211\u7684\u9879\u76EE\u8BA1\u5212" \u53EF\u94FE "\u9879\u76EE\u8BA1\u5212"\uFF09\u3002\u9ED8\u8BA4\u5173\u95ED\u3002',
-  "Fuzzy matching language": "\u8BCD\u4E49\u6A21\u7CCA\u5339\u914D\u8BED\u8A00",
-  'Language used for fuzzy matching. "en" = English stemming + irregular verbs; "zh" = Chinese function-word stripping. Choose "auto" to apply both based on each keyword\'s script.': '\u7528\u4E8E\u8BCD\u4E49\u6A21\u7CCA\u5339\u914D\u7684\u8BED\u8A00\u3002"en" = \u82F1\u6587\u8BCD\u5E72 + \u4E0D\u89C4\u5219\u52A8\u8BCD\uFF1B"zh" = \u4E2D\u6587\u53BB\u865A\u8BCD\u3002\u9009 "auto" \u5219\u6309\u6BCF\u4E2A\u5173\u952E\u8BCD\u7684\u6587\u5B57\u7C7B\u578B\u81EA\u52A8\u5957\u7528\u3002',
-  "Fuzzy match similarity threshold": "\u8BCD\u4E49\u6A21\u7CCA\u76F8\u4F3C\u5EA6\u9608\u503C",
-  "When fuzzy matching is on, a word is linked only if its similarity to a normalized keyword is above this percentage. Range 80%-100%. Higher = stricter (fewer but more accurate links).": "\u5F00\u542F\u8BCD\u4E49\u6A21\u7CCA\u5339\u914D\u540E\uFF0C\u53EA\u6709\u5F53\u4E00\u4E2A\u8BCD\u4E0E\u5F52\u4E00\u5316\u5173\u952E\u8BCD\u7684\u76F8\u4F3C\u5EA6\u9AD8\u4E8E\u8BE5\u767E\u5206\u6BD4\u65F6\u624D\u5EFA\u7ACB\u865A\u62DF\u94FE\u63A5\u3002\u8303\u56F4 80%-100%\u3002\u503C\u8D8A\u5927\u8D8A\u4E25\u683C\uFF08\u94FE\u63A5\u66F4\u5C11\u4F46\u66F4\u51C6\u786E\uFF09\u3002",
-  "Minimum keyword length for fuzzy matching": "\u8BCD\u4E49\u6A21\u7CCA\u5339\u914D\u7684\u6700\u5C0F\u5173\u952E\u8BCD\u957F\u5EA6",
+  "Symbol after the heading keyword. Must differ from the start symbol.": "\u6807\u9898\u5173\u952E\u8BCD\u540E\u7684\u7ED3\u675F\u7B26\u53F7\uFF0C\u4E0D\u80FD\u4E0E\u8D77\u59CB\u7B26\u53F7\u76F8\u540C\u3002",
+  "Only match headings with symbols": "\u4EC5\u5339\u914D\u542B\u7B26\u53F7\u7684\u6807\u9898",
+  "Only headings containing both start and end symbols produce links; others are skipped.": "\u4EC5\u5BF9\u542B\u8D77\u6B62\u7B26\u53F7\u7684\u6807\u9898\u751F\u6210\u865A\u62DF\u94FE\u63A5\uFF0C\u65E0\u7B26\u53F7\u7684\u6807\u9898\u8DF3\u8FC7\u3002",
+  "Show virtual links in headings": "\u6807\u9898\u4E2D\u663E\u793A\u865A\u62DF\u94FE\u63A5",
+  "Render virtual links inside Markdown headings. Pairs with Quick Switcher++ for heading navigation.": "\u5728 Markdown \u6807\u9898\u5185\u663E\u793A\u865A\u62DF\u94FE\u63A5\uFF0C\u53EF\u914D\u5408 Quick Switcher++ \u8DF3\u8F6C\u6807\u9898\u3002",
+  "Enable fuzzy matching": "\u542F\u7528\u6A21\u7CCA\u5339\u914D",
+  "English stems + irregular verbs, Chinese function-word removal, plus fuzzy similarity. Off by default.": "\u82F1\u6587\u505A\u8BCD\u5E72\u63D0\u53D6\u4E0E\u4E0D\u89C4\u5219\u52A8\u8BCD\u8FD8\u539F\uFF0C\u4E2D\u6587\u53BB\u9664\u865A\u8BCD\uFF0C\u5E76\u6309\u76F8\u4F3C\u5EA6\u5339\u914D\u76F8\u8FD1\u8BCD\u5F62\uFF1B\u9ED8\u8BA4\u5173\u95ED\u3002",
+  "Fuzzy matching language": "\u6A21\u7CCA\u5339\u914D\u8BED\u8A00",
+  "Fuzzy matching language: English stems + irregular verbs, Chinese function words; Auto by script.": "\u6A21\u7CCA\u5339\u914D\u4F7F\u7528\u7684\u8BED\u8A00\uFF1A\u82F1\u6587\u8BCD\u5E72\u63D0\u53D6\u4E0E\u4E0D\u89C4\u5219\u52A8\u8BCD\u8FD8\u539F\uFF0C\u4E2D\u6587\u53BB\u9664\u865A\u8BCD\uFF1B\u81EA\u52A8\u6309\u6587\u5B57\u5224\u65AD\u3002",
+  "Fuzzy match similarity threshold": "\u6A21\u7CCA\u5339\u914D\u76F8\u4F3C\u5EA6\u9608\u503C",
+  "Link a fuzzy match only at or above this similarity percentage (80\u2013100); higher is stricter.": "\u76F8\u4F3C\u5EA6\u4E0D\u4F4E\u4E8E\u6B64\u503C\uFF0880%\u2013100%\uFF09\u65F6\u624D\u5EFA\u7ACB\u6A21\u7CCA\u5339\u914D\u94FE\u63A5\uFF1B\u503C\u8D8A\u9AD8\u8D8A\u4E25\u683C\u3002",
+  "Minimum keyword length for fuzzy matching": "\u6A21\u7CCA\u5339\u914D\u6700\u77ED\u5173\u952E\u8BCD\u957F\u5EA6",
   "Sliding window for fuzzy matching": "\u6A21\u7CCA\u5339\u914D\u6ED1\u52A8\u7A97\u53E3",
-  "Also try shorter suffixes of the text run, not just the whole run. Chinese has no spaces, so a term is usually glued to the words before it, and those extra characters drag the similarity below the threshold. Off by default; turn it on if you need terms embedded in Chinese text to match, at the cost of slower scrolling on long lines.": "\u9664\u6574\u6BB5\u5916\uFF0C\u540C\u65F6\u5C1D\u8BD5\u9010\u6B65\u622A\u53BB\u5F00\u5934\u5B57\u7B26\u540E\u7684\u7247\u6BB5\u3002\u4E2D\u6587\u6CA1\u6709\u7A7A\u683C\uFF0C\u8BCD\u6761\u5E38\u4E0E\u524D\u9762\u7684\u6587\u5B57\u8FDE\u5728\u4E00\u8D77\uFF0C\u591A\u51FA\u7684\u5B57\u7B26\u4F1A\u628A\u76F8\u4F3C\u5EA6\u62C9\u5230\u9608\u503C\u4EE5\u4E0B\u3002\u9ED8\u8BA4\u5173\u95ED\uFF1B\u5982\u9700\u5339\u914D\u5939\u5728\u4E2D\u6587\u91CC\u7684\u8BCD\u6761\u53EF\u5F00\u542F\uFF0C\u4EE3\u4EF7\u662F\u957F\u884C\u6EDA\u52A8\u53D8\u6162\u3002",
-  "Sliding window max offset": "\u6ED1\u52A8\u7A97\u53E3\u6700\u5927\u504F\u79FB",
-  "Maximum number of characters stripped from the front of a text run while searching for a fuzzy match. Lower values are faster but may miss a term buried more than this many characters after the last punctuation/space. Default 10.": "\u6A21\u7CCA\u5339\u914D\u65F6\uFF0C\u4ECE\u6587\u672C\u6BB5\u5F00\u5934\u6700\u591A\u622A\u53BB\u7684\u5B57\u7B26\u6570\u3002\u503C\u8D8A\u5C0F\u8D8A\u5FEB\uFF0C\u4F46\u53EF\u80FD\u6F0F\u6389\u90A3\u4E9B\u8DDD\u4E0A\u4E00\u4E2A\u6807\u70B9/\u7A7A\u683C\u8D85\u8FC7\u8BE5\u5B57\u7B26\u6570\u7684\u8BCD\u6761\u3002\u9ED8\u8BA4 10\u3002",
-  "Titles or note names whose normalized length is longer than this are processed by fuzzy matching; those of this length or shorter are skipped (exact matching still works). This keeps fuzzy matching focused on long titles/notes, where inflected or fuzzy variants are common, and avoids false links on short words. Default 6 (Chinese: only titles longer than 6 characters). Range 1-20.": "\u8BCD\u4E49\u6A21\u7CCA\u5339\u914D\u4EC5\u5904\u7406\u5F52\u4E00\u5316\u540E\u957F\u5EA6\u3010\u5927\u4E8E\u3011\u6B64\u503C\u7684\u6807\u9898\u6216\u7B14\u8BB0\u540D\uFF1B\u957F\u5EA6\u7B49\u4E8E\u6216\u5C0F\u4E8E\u6B64\u503C\u7684\u4F1A\u88AB\u8DF3\u8FC7\uFF08\u7CBE\u786E\u5339\u914D\u4E0D\u53D7\u5F71\u54CD\uFF09\u3002\u8FD9\u6837\u6A21\u7CCA\u5339\u914D\u53EA\u9488\u5BF9\u957F\u6807\u9898/\u957F\u6587\u7AE0\u540D\u2014\u2014\u8BCD\u5F62\u53D8\u4F53\u901A\u5E38\u51FA\u73B0\u5728\u957F\u8BCD\u4E0A\uFF0C\u77ED\u8BCD\u5BB9\u6613\u8BEF\u94FE\u3002\u9ED8\u8BA4 6\uFF0C\u5373\u53EA\u6709\u957F\u4E8E 6 \u4E2A\u6C49\u5B57\u7684\u6807\u9898\u624D\u505A\u6A21\u7CCA\u5904\u7406\u3002\u8303\u56F4 1-20\u3002",
-  "Convert all virtual links in note to real links (preview)": "\u5C06\u7B14\u8BB0\u4E2D\u6240\u6709\u865A\u62DF\u94FE\u63A5\u8F6C\u6362\u4E3A\u771F\u5B9E\u94FE\u63A5\uFF08\u9884\u89C8\uFF09",
-  "Toggle virtual linker": "\u5207\u6362\u865A\u62DF\u94FE\u63A5",
-  "Toggle header marker symbol": "\u5207\u6362\u6807\u9898\u6807\u8BB0\u7B26\u53F7",
-  "Convert all virtual links in selection to real links": "\u5C06\u9009\u4E2D\u5185\u5BB9\u4E2D\u7684\u865A\u62DF\u94FE\u63A5\u8F6C\u6362\u4E3A\u771F\u5B9E\u94FE\u63A5",
-  "Convert all virtual links in multiple notes to real links": "\u5C06\u591A\u7BC7\u7B14\u8BB0\u4E2D\u7684\u865A\u62DF\u94FE\u63A5\u8F6C\u6362\u4E3A\u771F\u5B9E\u94FE\u63A5",
-  "Auto (by script)": "\u81EA\u52A8\uFF08\u6309\u6587\u5B57\uFF09",
+  "Also try text with leading characters stripped for Chinese-embedded terms; off by default, slower.": "\u9664\u6574\u6BB5\u5916\u8FD8\u5C1D\u8BD5\u622A\u53BB\u5F00\u5934\u5B57\u7B26\u540E\u7684\u7247\u6BB5\uFF0C\u4FBF\u4E8E\u5339\u914D\u5939\u5728\u4E2D\u6587\u91CC\u7684\u8BCD\u6761\uFF1B\u9ED8\u8BA4\u5173\u95ED\uFF0C\u957F\u884C\u4F1A\u53D8\u6162\u3002",
+  "Sliding window max strip": "\u6ED1\u52A8\u7A97\u53E3\u6700\u5927\u622A\u65AD\u5B57\u7B26\u6570",
+  "Maximum characters stripped from the front of a text run when searching a fuzzy match. Default 10.": "\u6A21\u7CCA\u5339\u914D\u65F6\u4ECE\u6587\u672C\u5F00\u5934\u6700\u591A\u622A\u53BB\u7684\u5B57\u7B26\u6570\uFF1B\u8D8A\u5C0F\u8D8A\u5FEB\u4F46\u53EF\u80FD\u6F0F\u5339\u914D\uFF0C\u9ED8\u8BA4 10\u3002",
+  "Fuzzy-match only names longer than this after normalization; exact matching still works. Default 6.": "\u4EC5\u5BF9\u5F52\u4E00\u5316\u540E\u957F\u4E8E\u8BE5\u503C\u7684\u6807\u9898\u6216\u7B14\u8BB0\u540D\u505A\u6A21\u7CCA\u5339\u914D\uFF1B\u7CBE\u786E\u5339\u914D\u4E0D\u53D7\u5F71\u54CD\uFF0C\u9ED8\u8BA4 6\u3002",
+  "Convert virtual links in note to real links (preview)": "\u5C06\u5F53\u524D\u7B14\u8BB0\u7684\u865A\u62DF\u94FE\u63A5\u8F6C\u4E3A\u771F\u5B9E\u94FE\u63A5\uFF08\u9884\u89C8\uFF09",
+  "Toggle virtual links": "\u5207\u6362\u865A\u62DF\u94FE\u63A5\u5F00\u5173",
+  "Toggle heading lock symbol": "\u5207\u6362\u6807\u9898\u9501\u5B9A\u7B26\u53F7",
+  "Convert virtual links in selection to real links": "\u5C06\u9009\u4E2D\u5185\u5BB9\u4E2D\u7684\u865A\u62DF\u94FE\u63A5\u8F6C\u4E3A\u771F\u5B9E\u94FE\u63A5",
+  "Convert virtual links in multiple notes to real links": "\u5C06\u591A\u7BC7\u7B14\u8BB0\u4E2D\u7684\u865A\u62DF\u94FE\u63A5\u8F6C\u4E3A\u771F\u5B9E\u94FE\u63A5",
+  "Auto (by script)": "\u81EA\u52A8\uFF08\u6309\u6587\u5B57\u7C7B\u578B\uFF09",
   "English": "\u82F1\u6587",
   "Chinese": "\u4E2D\u6587",
   "Shortest": "\u6700\u77ED\u8DEF\u5F84",
   "Relative": "\u76F8\u5BF9\u8DEF\u5F84",
   "Absolute": "\u7EDD\u5BF9\u8DEF\u5F84",
-  "List of directory names (separated by new line)": "\u76EE\u5F55\u540D\u5217\u8868\uFF08\u6BCF\u884C\u4E00\u4E2A\uFF09",
-  "{count} more reference(s)": "{count} \u4E2A\u66F4\u591A\u5F15\u7528",
-  "Skip links with multiple targets (batch convert)": "\u6279\u91CF\u8F6C\u6362\u65F6\u8DF3\u8FC7\u591A\u6307\u5411\u7684\u94FE\u63A5",
-  'When using "Convert all virtual links to real links (preview)", virtual links that point to more than one note are skipped so you can convert them one by one manually. When off, they are included but unchecked by default and only the first target is converted.': "\u4F7F\u7528\u300C\u5C06\u7B14\u8BB0\u4E2D\u6240\u6709\u865A\u62DF\u94FE\u63A5\u8F6C\u6362\u4E3A\u771F\u5B9E\u94FE\u63A5\uFF08\u9884\u89C8\uFF09\u300D\u65F6\uFF0C\u6307\u5411\u591A\u4E2A\u7B14\u8BB0\u7684\u865A\u62DF\u94FE\u63A5\u4F1A\u88AB\u8DF3\u8FC7\uFF0C\u65B9\u4FBF\u4F60\u624B\u52A8\u9010\u4E00\u8F6C\u6362\u3002\u5173\u95ED\u540E\u5B83\u4EEC\u4F1A\u5305\u542B\u5728\u5217\u8868\u4E2D\uFF0C\u4F46\u9ED8\u8BA4\u4E0D\u52FE\u9009\uFF0C\u8F6C\u6362\u65F6\u4EC5\u53D6\u7B2C\u4E00\u4E2A\u76EE\u6807\u3002",
+  "Directory names, one per line": "\u76EE\u5F55\u540D\uFF0C\u6BCF\u884C\u4E00\u4E2A",
+  "{count} more references": "\u53E6\u6709 {count} \u4E2A\u5F15\u7528",
+  "Skip multi-target links in batch convert": "\u6279\u91CF\u8F6C\u6362\u65F6\u8DF3\u8FC7\u591A\u76EE\u6807\u94FE\u63A5",
+  "Skip links with several targets in batch conversion; when off, convert them to the first target.": "\u6279\u91CF\u8F6C\u6362\u65F6\u8DF3\u8FC7\u591A\u76EE\u6807\u94FE\u63A5\uFF08\u9884\u89C8\u4E2D\u4E0D\u52FE\u9009\uFF09\uFF1B\u5173\u95ED\u540E\u6309\u7B2C\u4E00\u4E2A\u76EE\u6807\u8F6C\u6362\u3002",
+  "Convert links inside tables": "\u8F6C\u6362\u8868\u683C\u5185\u7684\u94FE\u63A5",
+  'Let the current-note preview, selection conversion and "Convert all links of this keyword" convert links in table cells. Multi-note, folder and vault batch conversion still skips tables.': "\u5141\u8BB8\u5F53\u524D\u7B14\u8BB0\u9884\u89C8\u3001\u9009\u533A\u8F6C\u6362\u548C\u300C\u8F6C\u6362\u672C\u6587\u6863\u4E2D\u6240\u6709\u8BE5\u5173\u952E\u8BCD\u94FE\u63A5\u300D\u5904\u7406\u8868\u683C\u5355\u5143\u683C\u4E2D\u7684\u94FE\u63A5\uFF1B\u591A\u7BC7\u7B14\u8BB0\u3001\u6587\u4EF6\u5939\u548C\u6574\u5E93\u6279\u91CF\u8F6C\u6362\u4ECD\u4E0D\u5904\u7406\u8868\u683C\u3002",
   "Match any part of a word": "\u5339\u914D\u5355\u8BCD\u7684\u4EFB\u610F\u90E8\u5206",
-  "When disabled, only complete word matches are linked. When enabled, any substring match will be linked. These matching options only affect space-separated scripts such as English; Chinese, Japanese and Korean always match as substrings.": "\u5173\u95ED\u65F6\u4EC5\u5339\u914D\u5B8C\u6574\u5355\u8BCD\uFF0C\u542F\u7528\u65F6\u4EFB\u4F55\u5B50\u4E32\u5339\u914D\u90FD\u4F1A\u4EA7\u751F\u94FE\u63A5\u3002\u8FD9\u4E9B\u5339\u914D\u9009\u9879\u4EC5\u5BF9\u7A7A\u683C\u5206\u9694\u7684\u6587\u5B57\uFF08\u5982\u82F1\u6587\uFF09\u751F\u6548\uFF1B\u4E2D\u6587\u3001\u65E5\u6587\u3001\u97E9\u6587\u59CB\u7EC8\u6309\u5B50\u4E32\u5339\u914D\u3002",
+  "Off: whole words only; on: any substring. Affects spaced languages only; CJK matches substrings.": "\u5173\u95ED\u4EC5\u5339\u914D\u5B8C\u6574\u5355\u8BCD\uFF0C\u5F00\u542F\u5339\u914D\u4EFB\u610F\u5B50\u4E32\uFF1B\u4EC5\u5BF9\u82F1\u6587\u7B49\u7A7A\u683C\u5206\u8BCD\u6587\u5B57\u751F\u6548\uFF0C\u4E2D\u65E5\u97E9\u59CB\u7EC8\u6309\u5B50\u4E32\u5339\u914D\u3002",
   "Match the beginning of words": "\u5339\u914D\u5355\u8BCD\u5F00\u5934",
-  "When enabled, word prefixes will be linked even without complete word matches.": "\u542F\u7528\u540E\uFF0C\u5355\u8BCD\u524D\u7F00\u5373\u4F7F\u4E0D\u662F\u5B8C\u6574\u5339\u914D\u4E5F\u4F1A\u88AB\u94FE\u63A5\u3002",
+  "Also match word prefixes, not only whole words.": "\u5141\u8BB8\u5339\u914D\u5355\u8BCD\u524D\u7F00\uFF0C\u4E0D\u5FC5\u5339\u914D\u5B8C\u6574\u5355\u8BCD\u3002",
   "Match the end of words": "\u5339\u914D\u5355\u8BCD\u7ED3\u5C3E",
-  "When enabled, word suffixes will be linked even without complete word matches.": "\u542F\u7528\u540E\uFF0C\u5355\u8BCD\u540E\u7F00\u5373\u4F7F\u4E0D\u662F\u5B8C\u6574\u5339\u914D\u4E5F\u4F1A\u88AB\u94FE\u63A5\u3002",
-  "Suppress suffix for sub words": "\u90E8\u5206\u5339\u914D\u65F6\u4E0D\u663E\u793A\u540E\u7F00",
-  "When enabled, the link suffix will only be shown for complete word matches, not partial matches.": "\u542F\u7528\u540E\uFF0C\u94FE\u63A5\u540E\u7F00\u4EC5\u5BF9\u5B8C\u6574\u5355\u8BCD\u5339\u914D\u663E\u793A\uFF0C\u90E8\u5206\u5339\u914D\u4E0D\u663E\u793A\u3002",
-  "Fix ime typing issues": "\u4FEE\u590D\u8F93\u5165\u6CD5\u95EE\u9898",
+  "Also match word suffixes, not only whole words.": "\u5141\u8BB8\u5339\u914D\u5355\u8BCD\u540E\u7F00\uFF0C\u4E0D\u5FC5\u5339\u914D\u5B8C\u6574\u5355\u8BCD\u3002",
+  "Hide suffix for partial matches": "\u90E8\u5206\u5339\u914D\u65F6\u4E0D\u663E\u793A\u540E\u7F00",
+  "Show the link suffix only for whole-word matches, not partial matches.": "\u4EC5\u5728\u5B8C\u6574\u5355\u8BCD\u5339\u914D\u65F6\u663E\u793A\u94FE\u63A5\u540E\u7F00\u3002",
+  "Fix IME typing issues": "\u4FEE\u590D\u8F93\u5165\u6CD5\u95EE\u9898",
   "This option is recommended when using ime for typing non-latin scripts such as chinese, japanese, or korean and prevents virtual linking from interfering with ime composition at the start of lines.": "\u4F7F\u7528\u8F93\u5165\u6CD5\u8F93\u5165\u4E2D\u6587\u3001\u65E5\u6587\u3001\u97E9\u6587\u7B49\u975E\u62C9\u4E01\u6587\u5B57\u65F6\u63A8\u8350\u5F00\u542F\uFF0C\u53EF\u9632\u6B62\u865A\u62DF\u94FE\u63A5\u5E72\u6270\u884C\u9996\u7684\u8F93\u5165\u6CD5\u7EC4\u5408\u3002",
-  "Avoid linking in current line": "\u5F53\u524D\u884C\u4E0D\u663E\u793A\u94FE\u63A5",
-  "If activated, there will be no links in the current line.": "\u542F\u7528\u540E\uFF0C\u5F53\u524D\u884C\u4E0D\u4F1A\u663E\u793A\u4EFB\u4F55\u865A\u62DF\u94FE\u63A5\u3002",
+  "No links on the current line": "\u5F53\u524D\u884C\u4E0D\u663E\u793A\u94FE\u63A5",
+  "Do not show virtual links on the cursor line.": "\u5149\u6807\u6240\u5728\u884C\u4E0D\u663E\u793A\u865A\u62DF\u94FE\u63A5\u3002",
   "Maximum references to show": "\u6700\u591A\u663E\u793A\u5F15\u7528\u6570",
-  'The maximum number of reference markers [1][2]... shown after a virtual link. When a link has more references, a "..." indicator is shown.': '\u865A\u62DF\u94FE\u63A5\u540E\u663E\u793A\u7684\u5F15\u7528\u6807\u8BB0 [1][2]... \u7684\u6700\u5927\u6570\u91CF\u3002\u5F53\u94FE\u63A5\u6709\u66F4\u591A\u5F15\u7528\u65F6\uFF0C\u4F1A\u663E\u793A "..." \u63D0\u793A\u3002',
+  'Maximum reference markers shown after a virtual link; more references show as "...".': "\u865A\u62DF\u94FE\u63A5\u540E\u6700\u591A\u663E\u793A\u7684\u5F15\u7528\u6807\u8BB0\u6570\u91CF\uFF0C\u8D85\u51FA\u65F6\u663E\u793A\u300C...\u300D\u3002",
   "Hide link when references exceed": "\u5F15\u7528\u8FC7\u591A\u65F6\u9690\u85CF\u94FE\u63A5",
-  "Matched {count} notes, over the hide limit ({limit}) \u2014 no virtual link is shown": "\u5339\u914D\u5230 {count} \u4E2A\u7B14\u8BB0\uFF0C\u8D85\u8FC7\u9690\u85CF\u9608\u503C\uFF08{limit}\uFF09\uFF0C\u56E0\u6B64\u4E0D\u663E\u793A\u865A\u62DF\u94FE\u63A5",
-  "When the total number of matching files (names + aliases + headers) exceeds this threshold, the virtual link will not be displayed.": "\u5F53\u5339\u914D\u7684\u6587\u4EF6\u603B\u6570\uFF08\u6587\u4EF6\u540D + \u522B\u540D + \u6807\u9898\uFF09\u8D85\u8FC7\u6B64\u9608\u503C\u65F6\uFF0C\u5C06\u4E0D\u663E\u793A\u8BE5\u865A\u62DF\u94FE\u63A5\u3002",
+  "Matched {count} notes, over hide limit ({limit}); no link shown": "\u5339\u914D\u5230 {count} \u4E2A\u7B14\u8BB0\uFF0C\u8D85\u8FC7\u9690\u85CF\u9608\u503C\uFF08{limit}\uFF09\uFF0C\u672A\u663E\u793A\u865A\u62DF\u94FE\u63A5\u3002",
+  "Hide the virtual link when matching files (names, aliases, headings) exceed this count.": "\u5339\u914D\u6587\u4EF6\u6570\uFF08\u540D\u79F0\u3001\u522B\u540D\u3001\u6807\u9898\uFF09\u8D85\u8FC7\u6B64\u503C\u65F6\uFF0C\u9690\u85CF\u865A\u62DF\u94FE\u63A5\u3002",
   "Case sensitive": "\u533A\u5206\u5927\u5C0F\u5199",
-  "If activated, the matching is case sensitive.": "\u542F\u7528\u540E\uFF0C\u5339\u914D\u5C06\u533A\u5206\u5927\u5C0F\u5199\u3002",
-  "Capital letter percentage for automatic match case": "\u81EA\u52A8\u533A\u5206\u5927\u5C0F\u5199\u7684\u5927\u5199\u6BD4\u4F8B",
-  "The percentage (0 - 100) of capital letters in a file name or alias to be automatically considered as case sensitive.": "\u6587\u4EF6\u540D\u6216\u522B\u540D\u4E2D\u5927\u5199\u5B57\u6BCD\u7684\u767E\u5206\u6BD4\uFF080-100\uFF09\uFF0C\u8D85\u8FC7\u6B64\u9608\u503C\u5C06\u81EA\u52A8\u89C6\u4E3A\u533A\u5206\u5927\u5C0F\u5199\u3002",
+  "Match letter case.": "\u5339\u914D\u65F6\u533A\u5206\u5B57\u6BCD\u5927\u5C0F\u5199\u3002",
+  "Auto case-sensitive uppercase threshold": "\u81EA\u52A8\u533A\u5206\u5927\u5C0F\u5199\u7684\u5927\u5199\u6BD4\u4F8B",
+  "Treat a name or alias as case-sensitive when uppercase letters reach this percentage (0\u2013100).": "\u6587\u4EF6\u540D\u6216\u522B\u540D\u4E2D\u5927\u5199\u5B57\u6BCD\u8FBE\u5230\u6B64\u6BD4\u4F8B\uFF080\u2013100\uFF09\u65F6\uFF0C\u81EA\u52A8\u6309\u533A\u5206\u5927\u5C0F\u5199\u5339\u914D\u3002",
   "Tag to ignore case": "\u5FFD\u7565\u5927\u5C0F\u5199\u7684\u6807\u7B7E",
-  "By adding this tag to a file, the linker will ignore the case for the file.": "\u7ED9\u6587\u4EF6\u6DFB\u52A0\u6B64\u6807\u7B7E\u540E\uFF0C\u8BE5\u6587\u4EF6\u7684\u5339\u914D\u5C06\u4E0D\u533A\u5206\u5927\u5C0F\u5199\u3002",
+  "Files with this tag match case-insensitively.": "\u6587\u4EF6\u5E26\u6B64\u6807\u7B7E\u65F6\u4E0D\u533A\u5206\u5927\u5C0F\u5199\u3002",
   "Tag to match case": "\u533A\u5206\u5927\u5C0F\u5199\u7684\u6807\u7B7E",
-  "By adding this tag to a file, the linker will match the case for the file.": "\u7ED9\u6587\u4EF6\u6DFB\u52A0\u6B64\u6807\u7B7E\u540E\uFF0C\u8BE5\u6587\u4EF6\u7684\u5339\u914D\u5C06\u533A\u5206\u5927\u5C0F\u5199\u3002",
+  "Files with this tag match case-sensitively.": "\u6587\u4EF6\u5E26\u6B64\u6807\u7B7E\u65F6\u533A\u5206\u5927\u5C0F\u5199\u3002",
   "Property name to ignore case": "\u5FFD\u7565\u5927\u5C0F\u5199\u7684\u5C5E\u6027\u540D",
-  "By adding this property to a note, containing a list of names, the linker will ignore the case for the specified names / aliases.": "\u5728\u7B14\u8BB0\u4E2D\u6DFB\u52A0\u6B64\u5C5E\u6027\uFF08\u5305\u542B\u540D\u79F0\u5217\u8868\uFF09\uFF0C\u6307\u5B9A\u7684\u540D\u79F0/\u522B\u540D\u5C06\u4E0D\u533A\u5206\u5927\u5C0F\u5199\u3002",
-  "By adding this property to a note, containing a list of names, the linker will ignore the case for the specified names / aliases. This way you can decide, which alias should be insensitive.": "\u5728\u7B14\u8BB0\u4E2D\u6DFB\u52A0\u6B64\u5C5E\u6027\uFF08\u5305\u542B\u540D\u79F0\u5217\u8868\uFF09\uFF0C\u6307\u5B9A\u7684\u540D\u79F0/\u522B\u540D\u5C06\u4E0D\u533A\u5206\u5927\u5C0F\u5199\u3002",
+  "By adding this property to a note, containing a list of names, the linker will ignore the case for the specified names / aliases.": "\u7B14\u8BB0\u4E2D\u6B64\u5C5E\u6027\u5217\u51FA\u7684\u540D\u79F0\u6216\u522B\u540D\u4E0D\u533A\u5206\u5927\u5C0F\u5199\u3002",
+  "Names or aliases listed in this note property match case-insensitively.": "\u7B14\u8BB0\u4E2D\u6B64\u5C5E\u6027\u5217\u51FA\u7684\u540D\u79F0\u6216\u522B\u540D\u4E0D\u533A\u5206\u5927\u5C0F\u5199\u3002",
   "Property name to match case": "\u533A\u5206\u5927\u5C0F\u5199\u7684\u5C5E\u6027\u540D",
-  "By adding this property to a note, containing a list of names, the linker will match the case for the specified names / aliases.": "\u5728\u7B14\u8BB0\u4E2D\u6DFB\u52A0\u6B64\u5C5E\u6027\uFF08\u5305\u542B\u540D\u79F0\u5217\u8868\uFF09\uFF0C\u6307\u5B9A\u7684\u540D\u79F0/\u522B\u540D\u5C06\u533A\u5206\u5927\u5C0F\u5199\u3002",
-  "By adding this property to a note, containing a list of names, the linker will match the case for the specified names / aliases. This way you can decide, which alias should be case sensitive.": "\u5728\u7B14\u8BB0\u4E2D\u6DFB\u52A0\u6B64\u5C5E\u6027\uFF08\u5305\u542B\u540D\u79F0\u5217\u8868\uFF09\uFF0C\u6307\u5B9A\u7684\u540D\u79F0/\u522B\u540D\u5C06\u533A\u5206\u5927\u5C0F\u5199\u3002",
+  "By adding this property to a note, containing a list of names, the linker will match the case for the specified names / aliases.": "\u7B14\u8BB0\u4E2D\u6B64\u5C5E\u6027\u5217\u51FA\u7684\u540D\u79F0\u6216\u522B\u540D\u533A\u5206\u5927\u5C0F\u5199\u3002",
+  "Names or aliases listed in this note property match case-sensitively.": "\u7B14\u8BB0\u4E2D\u6B64\u5C5E\u6027\u5217\u51FA\u7684\u540D\u79F0\u6216\u522B\u540D\u533A\u5206\u5927\u5C0F\u5199\u3002",
   "Include all files": "\u5305\u542B\u6240\u6709\u6587\u4EF6",
-  "Include all files for the virtual linker.": "\u4E3A\u865A\u62DF\u94FE\u63A5\u5305\u542B\u6240\u6709\u6587\u4EF6\u3002",
-  "Glossary linker directories": "\u8BCD\u5E93\u76EE\u5F55",
-  "Directories to include for the virtual linker (separated by new lines).": "\u865A\u62DF\u94FE\u63A5\u8981\u5305\u542B\u7684\u76EE\u5F55\uFF08\u6BCF\u884C\u4E00\u4E2A\uFF09\u3002",
+  "Include all files, not just glossary folders.": "\u5305\u542B\u6240\u6709\u6587\u4EF6\uFF0C\u4E0D\u9650\u8BCD\u5E93\u76EE\u5F55\u3002",
+  "Glossary folders": "\u8BCD\u5E93\u76EE\u5F55",
+  "Folders used as the glossary, one per line.": "\u4F5C\u4E3A\u8BCD\u5E93\u7684\u76EE\u5F55\uFF0C\u6BCF\u884C\u4E00\u4E2A\u3002",
   "Excluded directories": "\u6392\u9664\u7684\u76EE\u5F55",
-  "Directories from which files are to be excluded for the virtual linker (separated by new lines). Files in these directories will not create any virtual links in other files.": "\u865A\u62DF\u94FE\u63A5\u8981\u6392\u9664\u7684\u76EE\u5F55\uFF08\u6BCF\u884C\u4E00\u4E2A\uFF09\u3002\u8FD9\u4E9B\u76EE\u5F55\u4E2D\u7684\u6587\u4EF6\u4E0D\u4F1A\u5728\u5176\u4ED6\u6587\u4EF6\u4E2D\u521B\u5EFA\u865A\u62DF\u94FE\u63A5\u3002",
+  "Files in these folders are not linked (unless tagged to include); one per line.": "\u8FD9\u4E9B\u76EE\u5F55\u4E2D\u7684\u6587\u4EF6\u4E0D\u4F5C\u4E3A\u94FE\u63A5\u76EE\u6807\uFF08\u5E26\u5305\u542B\u6807\u7B7E\u7684\u9664\u5916\uFF09\uFF0C\u6BCF\u884C\u4E00\u4E2A\u3002",
   "Tag to include file": "\u5305\u542B\u6587\u4EF6\u7684\u6807\u7B7E",
-  "Tag to explicitly include the file for the linker.": "\u7ED9\u6587\u4EF6\u6DFB\u52A0\u6B64\u6807\u7B7E\u540E\uFF0C\u8BE5\u6587\u4EF6\u5C06\u88AB\u663E\u5F0F\u5305\u542B\u3002",
+  "Include a file even outside glossary folders (the exclude tag wins if both are set).": "\u6587\u4EF6\u5E26\u6B64\u6807\u7B7E\u65F6\u5F3A\u5236\u7EB3\u5165\u8BCD\u5E93\u8303\u56F4\uFF08\u6392\u9664\u6807\u7B7E\u4F18\u5148\uFF09\u3002",
   "Tag to ignore file": "\u6392\u9664\u6587\u4EF6\u7684\u6807\u7B7E",
-  "Tag to ignore the file for the linker.": "\u7ED9\u6587\u4EF6\u6DFB\u52A0\u6B64\u6807\u7B7E\u540E\uFF0C\u8BE5\u6587\u4EF6\u5C06\u88AB\u6392\u9664\u3002",
+  "Files with this tag are excluded from virtual linking.": "\u6587\u4EF6\u5E26\u6B64\u6807\u7B7E\u65F6\u6392\u9664\u51FA\u865A\u62DF\u94FE\u63A5\u3002",
   "Align heading (jump and preview)": "\u5BF9\u9F50\u6807\u9898\uFF08\u8DF3\u8F6C\u4E0E\u9884\u89C8\uFF09",
-  "Centres the target heading after a jump, and inside hover previews. Jump: Obsidian already centres the heading when it navigates - clicking a real link shows this - so this only puts it back when content that finishes rendering later (a PDF embed, a page of display math) pushes it away. Preview: a popover opens at the position of the LINK, so the heading is often nowhere near the middle and is centred outright. Off by default: a real link jump is already correct, and most notes render without drifting.": "\u8BA9\u76EE\u6807\u6807\u9898\u5728\u8DF3\u8F6C\u4E4B\u540E\u3001\u4EE5\u53CA\u60AC\u6D6E\u9884\u89C8\u4E2D\u4FDD\u6301\u5728\u4E2D\u95F4\u3002\u8DF3\u8F6C\uFF1AObsidian \u8DF3\u8F6C\u65F6\u672C\u6765\u5C31\u4F1A\u628A\u6807\u9898\u5C45\u4E2D\uFF08\u70B9\u51FB\u771F\u5B9E\u94FE\u63A5\u5373\u53EF\u9A8C\u8BC1\uFF09\uFF0C\u6240\u4EE5\u8FD9\u91CC\u53EA\u5728\u5185\u5BB9\u5EF6\u8FDF\u6E32\u67D3\u5B8C\u6210\uFF08PDF \u5D4C\u5165\u3001\u6574\u9875\u516C\u5F0F\uFF09\u628A\u6807\u9898\u63A8\u8D70\u65F6\uFF0C\u624D\u628A\u5B83\u653E\u56DE\u539F\u6765\u7684\u4F4D\u7F6E\u3002\u9884\u89C8\uFF1A\u5F39\u7A97\u662F\u6309\u300C\u94FE\u63A5\u300D\u6240\u5728\u4F4D\u7F6E\u6253\u5F00\u7684\uFF0C\u6807\u9898\u5E38\u5E38\u5E76\u4E0D\u5728\u4E2D\u95F4\uFF0C\u56E0\u6B64\u8FD9\u91CC\u76F4\u63A5\u628A\u5B83\u5C45\u4E2D\u3002\u9ED8\u8BA4\u5173\u95ED\uFF1A\u771F\u5B9E\u94FE\u63A5\u7684\u8DF3\u8F6C\u672C\u6765\u5C31\u6B63\u786E\uFF0C\u591A\u6570\u7B14\u8BB0\u6E32\u67D3\u65F6\u4E5F\u4E0D\u4F1A\u6F02\u79FB\u3002",
-  "Exclude self-links to the current note": "\u6392\u9664\u6307\u5411\u81EA\u8EAB\u7684\u94FE\u63A5",
+  "Center target headings after a jump and in hover previews. Off by default; fixes late-render drift.": "\u8DF3\u8F6C\u6216\u6253\u5F00\u60AC\u6D6E\u9884\u89C8\u540E\uFF0C\u5C06\u76EE\u6807\u6807\u9898\u5BF9\u9F50\u5230\u4E2D\u592E\uFF1B\u9ED8\u8BA4\u5173\u95ED\uFF0C\u53EF\u51CF\u5C11\u5EF6\u8FDF\u6E32\u67D3\u9020\u6210\u7684\u4F4D\u7F6E\u504F\u79FB\u3002",
+  "Exclude links to the current note": "\u6392\u9664\u6307\u5411\u5F53\u524D\u7B14\u8BB0\u7684\u94FE\u63A5",
   'If toggled, links to the note itself are excluded from the linker. Enabling "Allow virtual links in headers" also turns this on automatically.': "\u542F\u7528\u540E\uFF0C\u6307\u5411\u5F53\u524D\u7B14\u8BB0\u81EA\u8EAB\u7684\u94FE\u63A5\u5C06\u88AB\u6392\u9664\u3002\u5F00\u542F\u300C\u5141\u8BB8\u5728\u6807\u9898\u4E2D\u663E\u793A\u865A\u62DF\u94FE\u63A5\u300D\u65F6\u4F1A\u81EA\u52A8\u5F00\u542F\u6B64\u9879\u3002",
   'If toggled, links to the note itself are excluded from the linker. Enabling "Allow virtual links in headers" also turns this on automatically. While it is on, "Allow links to headers in the current note" has no effect.': "\u542F\u7528\u540E\uFF0C\u6307\u5411\u5F53\u524D\u7B14\u8BB0\u81EA\u8EAB\u7684\u94FE\u63A5\u5C06\u88AB\u6392\u9664\u3002\u5F00\u542F\u300C\u5141\u8BB8\u5728\u6807\u9898\u4E2D\u663E\u793A\u865A\u62DF\u94FE\u63A5\u300D\u65F6\u4F1A\u81EA\u52A8\u5F00\u542F\u6B64\u9879\u3002\u6B64\u9879\u5F00\u542F\u671F\u95F4\uFF0C\u300C\u5141\u8BB8\u94FE\u63A5\u5230\u5F53\u524D\u7B14\u8BB0\u7684\u6807\u9898\u300D\u4E0D\u751F\u6548\u3002",
-  "Excluded directories for generating virtual links": "\u4E0D\u751F\u6210\u94FE\u63A5\u7684\u76EE\u5F55",
-  "Directories in which the plugin will not create virtual links (separated by new lines).": "\u8FD9\u4E9B\u76EE\u5F55\u4E2D\u4E0D\u4F1A\u751F\u6210\u865A\u62DF\u94FE\u63A5\uFF08\u6BCF\u884C\u4E00\u4E2A\uFF09\u3002",
+  "Folders that generate no virtual links": "\u4E0D\u751F\u6210\u94FE\u63A5\u7684\u76EE\u5F55",
+  "Notes in these folders render no virtual links; one per line.": "\u8FD9\u4E9B\u6587\u4EF6\u5939\u4E2D\u7684\u7B14\u8BB0\u4E0D\u751F\u6210\u865A\u62DF\u94FE\u63A5\uFF0C\u6BCF\u884C\u4E00\u4E2A\u3002",
   "Excluded keywords": "\u6392\u9664\u7684\u5173\u952E\u8BCD",
-  "Keywords to exclude from virtual linking (comma separated). Files/aliases or headings matching these keywords will not be linked.": "\u8981\u6392\u9664\u7684\u5173\u952E\u8BCD\uFF08\u9017\u53F7\u5206\u9694\uFF09\u3002\u5339\u914D\u8FD9\u4E9B\u5173\u952E\u8BCD\u7684\u6587\u4EF6\u3001\u522B\u540D\u6216\u6807\u9898\u4E0D\u4F1A\u88AB\u94FE\u63A5\u3002",
+  "Keywords excluded from linking (comma separated); matching files, aliases or headings are skipped.": "\u4E0D\u53C2\u4E0E\u94FE\u63A5\u7684\u5173\u952E\u8BCD\uFF08\u9017\u53F7\u5206\u9694\uFF09\uFF1A\u5339\u914D\u7684\u6587\u4EF6\u3001\u522B\u540D\u6216\u6807\u9898\u4E0D\u4F1A\u88AB\u94FE\u63A5\u3002",
   "Excluded file extensions": "\u6392\u9664\u7684\u6587\u4EF6\u6269\u5C55\u540D",
-  "File extensions to exclude from virtual linking (one per line or comma separated)": "\u8981\u6392\u9664\u7684\u6587\u4EF6\u6269\u5C55\u540D\uFF08\u6BCF\u884C\u4E00\u4E2A\u6216\u9017\u53F7\u5206\u9694\uFF09",
+  "File extensions excluded from virtual linking (one per line or comma separated).": "\u4E0D\u53C2\u4E0E\u865A\u62DF\u94FE\u63A5\u7684\u6587\u4EF6\u6269\u5C55\u540D\uFF08\u6BCF\u884C\u4E00\u4E2A\u6216\u9017\u53F7\u5206\u9694\uFF09\u3002",
   "Auto-exclude renamed duplicates": "\u81EA\u52A8\u6392\u9664\u91CD\u547D\u540D\u526F\u672C",
-  'When enabled, if one note\'s file name fully contains another note\'s file name (e.g. "\u6559\u80B2\u6559\u5B66" and "\u6559\u80B2\u6559\u5B66\u9644\u4EF6") and both notes start with the same first sentence, the longer-named note is automatically excluded from virtual linking (treated like a linker-exclude note). This keeps a copied-and-renamed duplicate from producing links. Off by default.': "\u542F\u7528\u540E\uFF0C\u82E5\u67D0\u7B14\u8BB0\u7684\u6587\u4EF6\u540D\u5B8C\u6574\u5305\u542B\u53E6\u4E00\u4E2A\u7B14\u8BB0\u7684\u6587\u4EF6\u540D\uFF08\u5982\u300C\u6559\u80B2\u6559\u5B66\u300D\u4E0E\u300C\u6559\u80B2\u6559\u5B66\u9644\u4EF6\u300D\uFF09\uFF0C\u4E14\u4E24\u7BC7\u7B14\u8BB0\u7684\u7B2C\u4E00\u53E5\u76F8\u540C\uFF0C\u5219\u81EA\u52A8\u5C06\u6587\u4EF6\u540D\u66F4\u957F\u7684\u90A3\u4E2A\u7B14\u8BB0\u6392\u9664\u51FA\u865A\u62DF\u94FE\u63A5\uFF08\u7B49\u540C\u4E8E\u4E3A\u5176\u6DFB\u52A0 linker-exclude\uFF09\u3002\u8FD9\u6837\u590D\u5236\u5E76\u91CD\u547D\u540D\u7684\u526F\u672C\u5C31\u4E0D\u4F1A\u518D\u4EA7\u751F\u94FE\u63A5\u3002\u9ED8\u8BA4\u5173\u95ED\u3002",
+  "Exclude the longer name when its name contains another's and both share the first sentence. Off by default.": "\u6587\u4EF6\u540D\u5B8C\u6574\u5305\u542B\u53E6\u4E00\u7B14\u8BB0\u7684\u6587\u4EF6\u540D\u4E14\u4E24\u8005\u9996\u53E5\u76F8\u540C\u65F6\uFF0C\u6392\u9664\u6587\u4EF6\u540D\u8F83\u957F\u8005\uFF1B\u9ED8\u8BA4\u5173\u95ED\u3002",
   "Exclude by file name prefix/suffix": "\u6309\u6587\u4EF6\u540D\u9996\u5C3E\u6392\u9664",
-  "Notes whose file name starts or ends with any of these words or symbols (comma separated) are excluded from virtual linking, like a linker-exclude note.": "\u6587\u4EF6\u540D\u4EE5\u8FD9\u4E9B\u5B57\u8BCD\u6216\u7B26\u53F7\u5F00\u5934\u6216\u7ED3\u5C3E\u7684\u7B14\u8BB0\u5C06\u88AB\u6392\u9664\u51FA\u865A\u62DF\u94FE\u63A5\uFF08\u9017\u53F7\u5206\u9694\uFF09\uFF0C\u7B49\u540C\u4E8E\u4E3A\u5176\u6DFB\u52A0 linker-exclude\u3002",
+  "Exclude notes whose name starts or ends with one of these words or symbols (comma separated).": "\u6587\u4EF6\u540D\u4EE5\u8FD9\u4E9B\u5B57\u8BCD\u6216\u7B26\u53F7\u5F00\u5934\u6216\u7ED3\u5C3E\u7684\u7B14\u8BB0\u4E0D\u53C2\u4E0E\u94FE\u63A5\uFF08\u9017\u53F7\u5206\u9694\uFF09\u3002",
   "Open note: {name}": "\u6253\u5F00\u7B14\u8BB0\uFF1A{name}",
   "Auto-insert heading lock symbol": "\u81EA\u52A8\u63D2\u5165\u6807\u9898\u9501\u5B9A\u7B26\u53F7",
-  "When enabled, a unique symbol is automatically placed at the front of new or modified header text, preventing accidental matching by regular body text.": "\u542F\u7528\u540E\uFF0C\u5C06\u5728\u65B0\u5EFA\u6216\u4FEE\u6539\u7684\u6807\u9898\u6587\u672C\u524D\u81EA\u52A8\u63D2\u5165\u4E00\u4E2A\u72EC\u7279\u7B26\u53F7\uFF0C\u9632\u6B62\u88AB\u6B63\u6587\u610F\u5916\u5339\u914D\u3002",
+  "Add the lock symbol to new or edited headings to avoid accidental body matches.": "\u65B0\u5EFA\u6216\u4FEE\u6539\u6807\u9898\u65F6\u81EA\u52A8\u5728\u6807\u9898\u524D\u52A0\u9501\u5B9A\u7B26\u53F7\uFF0C\u907F\u514D\u88AB\u6B63\u6587\u8BEF\u5339\u914D\u3002",
   "Heading lock symbol": "\u6807\u9898\u9501\u5B9A\u7B26\u53F7",
-  "The symbol placed at the front of header text (after # but before content). Use a rare character not found in normal text.": "\u653E\u7F6E\u5728\u6807\u9898\u6587\u672C\u524D\u7684\u7B26\u53F7\uFF08\u5728 # \u4E4B\u540E\u3001\u5185\u5BB9\u4E4B\u524D\uFF09\u3002\u4F7F\u7528\u4E00\u4E2A\u5728\u6B63\u6587\u4E2D\u7F55\u89C1\u7684\u5B57\u7B26\u3002",
+  "Symbol placed at the start of heading text (after #). Use a rare character.": "\u52A0\u5728\u6807\u9898\u6587\u672C\u6700\u524D\u9762\uFF08# \u4E4B\u540E\uFF09\u7684\u7B26\u53F7\uFF0C\u5E94\u9009\u6B63\u6587\u5C11\u89C1\u7684\u5B57\u7B26\u3002",
   "Heading symbol whitelist": "\u6807\u9898\u7B26\u53F7\u767D\u540D\u5355",
-  "Symbols in headings that are stripped from the virtual-link keyword (comma separated). Use this to decorate headings with markers (e.g. \u{1F525}) without those markers affecting matching.": "\u6807\u9898\u4E2D\u9700\u8981\u4ECE\u865A\u62DF\u94FE\u63A5\u5173\u952E\u8BCD\u4E2D\u5254\u9664\u7684\u7B26\u53F7\uFF08\u9017\u53F7\u5206\u9694\uFF09\u3002\u7528\u4E8E\u7ED9\u6807\u9898\u6DFB\u52A0\u6807\u8BB0\uFF08\u5982 \u{1F525}\uFF09\u800C\u4E0D\u5F71\u54CD\u5339\u914D\u3002",
+  "Symbols stripped from heading keywords (comma separated), e.g. decorative markers like \u{1F525}.": "\u4ECE\u6807\u9898\u5173\u952E\u8BCD\u4E2D\u5254\u9664\u7684\u7B26\u53F7\uFF08\u9017\u53F7\u5206\u9694\uFF09\uFF0C\u5982\u88C5\u9970\u7528\u7684 \u{1F525}\u3002",
   "Color-only display": "\u7EAF\u989C\u8272\u663E\u793A",
-  "No hover preview for virtual links": "\u865A\u62DF\u94FE\u63A5\u4E0D\u89E6\u53D1\u60AC\u505C\u9884\u89C8",
-  'When enabled, hovering a virtual link no longer opens a page preview / Hover Editor popover. Virtual links are rendered by this plugin rather than written in the note, so the popover can be unwanted while reading; clicking still opens the note. Off by default. Tip: to keep previews but only when you ask for them, turn on "Require Ctrl/Cmd to trigger" in the core Page preview plugin settings instead.': "\u542F\u7528\u540E\uFF0C\u60AC\u505C\u865A\u62DF\u94FE\u63A5\u4E0D\u518D\u5F39\u51FA\u9875\u9762\u9884\u89C8 / Hover Editor \u6D6E\u7A97\u3002\u865A\u62DF\u94FE\u63A5\u662F\u672C\u63D2\u4EF6\u6E32\u67D3\u7684\u3001\u5E76\u975E\u7B14\u8BB0\u91CC\u771F\u5B9E\u5B58\u5728\u7684\u94FE\u63A5\uFF0C\u9605\u8BFB\u65F6\u5F39\u7A97\u53EF\u80FD\u9020\u6210\u6253\u6270\uFF1B\u70B9\u51FB\u8DF3\u8F6C\u4E0D\u53D7\u5F71\u54CD\u3002\u9ED8\u8BA4\u5173\u95ED\u3002\u63D0\u793A\uFF1A\u82E5\u4F60\u60F3\u4FDD\u7559\u9884\u89C8\u3001\u4F46\u53EA\u5728\u9700\u8981\u65F6\u624D\u51FA\u73B0\uFF0C\u53EF\u4EE5\u6539\u4E3A\u5728\u6838\u5FC3\u63D2\u4EF6\u300C\u9875\u9762\u9884\u89C8\u300D\u7684\u8BBE\u7F6E\u91CC\u6253\u5F00\u300C\u9700\u8981\u6309\u4F4F Ctrl/Cmd \u624D\u89E6\u53D1\u300D\u3002",
-  "When enabled, virtual links are shown in a custom text color instead of the default background shadow.": "\u542F\u7528\u540E\uFF0C\u865A\u62DF\u94FE\u63A5\u4EE5\u81EA\u5B9A\u4E49\u6587\u672C\u989C\u8272\u663E\u793A\uFF0C\u800C\u975E\u9ED8\u8BA4\u80CC\u666F\u9634\u5F71\u3002",
-  "Header link color": "\u6807\u9898\u94FE\u63A5\u989C\u8272",
-  "Color for header virtual links (e.g., #517ea0).": "\u6807\u9898\u865A\u62DF\u94FE\u63A5\u7684\u989C\u8272\uFF08\u5982 #517ea0\uFF09\u3002",
+  "No hover preview for virtual links": "\u865A\u62DF\u94FE\u63A5\u7981\u7528\u60AC\u505C\u9884\u89C8",
+  "Disable hover preview for virtual links; clicking still opens them. Off by default.": "\u60AC\u505C\u865A\u62DF\u94FE\u63A5\u65F6\u4E0D\u5F39\u51FA\u9875\u9762\u9884\u89C8\uFF0C\u70B9\u51FB\u4ECD\u53EF\u6253\u5F00\uFF1B\u9ED8\u8BA4\u5173\u95ED\u3002",
+  "Show virtual links in a custom text color instead of the default background shadow.": "\u865A\u62DF\u94FE\u63A5\u6539\u7528\u81EA\u5B9A\u4E49\u6587\u5B57\u989C\u8272\uFF0C\u4E0D\u4F7F\u7528\u9ED8\u8BA4\u80CC\u666F\u9634\u5F71\u3002",
+  "Heading link color": "\u6807\u9898\u94FE\u63A5\u989C\u8272",
+  "Color for heading virtual links (e.g. #517ea0).": "\u6807\u9898\u865A\u62DF\u94FE\u63A5\u7684\u989C\u8272\uFF08\u5982 #517ea0\uFF09\u3002",
   "Note link color": "\u7B14\u8BB0\u94FE\u63A5\u989C\u8272",
-  "Color for note and alias virtual links (e.g., #c0392b).": "\u7B14\u8BB0\u548C\u522B\u540D\u865A\u62DF\u94FE\u63A5\u7684\u989C\u8272\uFF08\u5982 #c0392b\uFF09\u3002",
-  "Fuzzy link base color": "\u6A21\u7CCA\u94FE\u63A5\u57FA\u8272",
-  "Base color for fuzzy matches. It is mixed with the header / note color, so a fuzzy link looks like a tinted version of its exact-match counterpart.": "\u8BCD\u4E49\u6A21\u7CCA\u5339\u914D\u94FE\u63A5\u7684\u57FA\u8272\u3002\u5B83\u4F1A\u4E0E\u6807\u9898\u8272/\u7B14\u8BB0\u8272\u6DF7\u5408\uFF0C\u4F7F\u6A21\u7CCA\u94FE\u63A5\u5448\u73B0\u4E3A\u5BF9\u5E94\u7CBE\u786E\u5339\u914D\u989C\u8272\u7684\u300C\u67D3\u8272\u7248\u300D\u3002",
-  "Fuzzy color mix": "\u6A21\u7CCA\u914D\u8272\u6DF7\u5408\u5EA6",
-  "How much of the fuzzy base color is mixed in. 0% = fuzzy links use the normal colors (feature off); 100% = fuzzy links use the base color only; 50% = an even blend, keeping the header/note hue while tinting it.": "\u6A21\u7CCA\u57FA\u8272\u7684\u6DF7\u5165\u6BD4\u4F8B\u30020% = \u6A21\u7CCA\u94FE\u63A5\u4F7F\u7528\u5E38\u89C4\u989C\u8272\uFF08\u76F8\u5F53\u4E8E\u5173\u95ED\u6B64\u529F\u80FD\uFF09\uFF1B100% = \u6A21\u7CCA\u94FE\u63A5\u7EAF\u7528\u57FA\u8272\uFF1B50% = \u5747\u5300\u6DF7\u5408\uFF0C\u4FDD\u7559\u6807\u9898/\u7B14\u8BB0\u7684\u8272\u76F8\u540C\u65F6\u67D3\u4E0A\u57FA\u8272\u8C03\u3002",
+  "Color for note and alias virtual links (e.g. #c0392b).": "\u7B14\u8BB0\u548C\u522B\u540D\u865A\u62DF\u94FE\u63A5\u7684\u989C\u8272\uFF08\u5982 #c0392b\uFF09\u3002",
+  "Fuzzy link base color": "\u6A21\u7CCA\u5339\u914D\u94FE\u63A5\u57FA\u8272",
+  "Base color for fuzzy matches, mixed with the heading or note color.": "\u6A21\u7CCA\u5339\u914D\u94FE\u63A5\u7684\u57FA\u8272\uFF0C\u4E0E\u6807\u9898\u8272\u6216\u7B14\u8BB0\u8272\u6DF7\u5408\u540E\u663E\u793A\u3002",
+  "Fuzzy color mix ratio": "\u6A21\u7CCA\u914D\u8272\u6DF7\u5408\u6BD4\u4F8B",
+  "Fuzzy base color mix: 0% normal colors, 50% even blend, 100% base color only.": "\u6A21\u7CCA\u5339\u914D\u57FA\u8272\u7684\u6DF7\u5165\u6BD4\u4F8B\uFF1A0% \u7528\u5E38\u89C4\u8272\uFF0C50% \u7B49\u6BD4\u4F8B\u6DF7\u5408\uFF0C100% \u53EA\u7528\u57FA\u8272\u3002",
   "Per-note excluded keywords": "\u6309\u7B14\u8BB0\u6392\u9664\u5173\u952E\u8BCD",
-  'When enabled, the global excluded keywords only apply to notes that opt in via a frontmatter property. When disabled, excluded keywords apply to all notes. Usage: add "fakelink-exclude: true" to a note\'s frontmatter to opt in for that note.': '\u542F\u7528\u540E\uFF0C\u5168\u5C40\u6392\u9664\u5173\u952E\u8BCD\u4EC5\u5BF9 frontmatter \u4E2D\u8BBE\u7F6E\u4E86\u8BE5\u5C5E\u6027\u7684\u7B14\u8BB0\u751F\u6548\u3002\u5173\u95ED\u540E\u5BF9\u6240\u6709\u7B14\u8BB0\u751F\u6548\u3002\u7528\u6CD5\uFF1A\u5728\u7B14\u8BB0 frontmatter \u4E2D\u6DFB\u52A0 "fakelink-exclude: true" \u5373\u53EF\u5BF9\u8BE5\u7B14\u8BB0\u542F\u7528\u6392\u9664\u3002',
+  "Apply global excluded keywords only to notes that opt in via frontmatter; off applies to every note.": "\u542F\u7528\u540E\uFF0C\u5168\u5C40\u6392\u9664\u5173\u952E\u8BCD\u4EC5\u5BF9 frontmatter \u4E2D\u8BE5\u5C5E\u6027\u4E3A true \u7684\u7B14\u8BB0\u751F\u6548\uFF1B\u5173\u95ED\u540E\u5BF9\u6240\u6709\u7B14\u8BB0\u751F\u6548\u3002",
   "Frontmatter exclusion property": "Frontmatter \u6392\u9664\u5C5E\u6027\u540D",
-  "The frontmatter property name to check. Only notes with this property set to true will have the global excluded keywords applied. Default: fakelink-exclude.": "\u8981\u68C0\u67E5\u7684 frontmatter \u5C5E\u6027\u540D\u3002\u4EC5\u5F53\u7B14\u8BB0\u7684\u6B64\u5C5E\u6027\u8BBE\u4E3A true \u65F6\uFF0C\u5168\u5C40\u6392\u9664\u5173\u952E\u8BCD\u624D\u4F1A\u5BF9\u8BE5\u7B14\u8BB0\u751F\u6548\u3002\u9ED8\u8BA4\uFF1Afakelink-exclude\u3002",
+  "Frontmatter property to check; default fakelink-exclude.": "\u8981\u68C0\u67E5\u7684 frontmatter \u5C5E\u6027\u540D\uFF0C\u9ED8\u8BA4 fakelink-exclude\u3002",
   "Enable frontmatter exclude list": "\u542F\u7528 Frontmatter \u6392\u9664\u5217\u8868",
-  'When enabled, each note can define excluded keywords in its frontmatter. These keywords will not be linked anywhere (added on top of the global excluded keywords). Usage: add "fakelink-exclude-keywords: [keyword1, keyword2]" or "fakelink-exclude-keywords: keyword1, keyword2" to a note\'s frontmatter.': '\u542F\u7528\u540E\uFF0C\u6BCF\u7BC7\u7B14\u8BB0\u53EF\u5728 frontmatter \u4E2D\u5B9A\u4E49\u6392\u9664\u5173\u952E\u8BCD\uFF0C\u8FD9\u4E9B\u5173\u952E\u8BCD\u5728\u4EFB\u4F55\u5730\u65B9\u90FD\u4E0D\u4F1A\u88AB\u81EA\u52A8\u94FE\u63A5\uFF08\u4E0E\u5168\u5C40\u6392\u9664\u5173\u952E\u8BCD\u53E0\u52A0\u751F\u6548\uFF09\u3002\u7528\u6CD5\uFF1A\u5728\u7B14\u8BB0 frontmatter \u4E2D\u6DFB\u52A0 "fakelink-exclude-keywords: [\u5173\u952E\u8BCD1, \u5173\u952E\u8BCD2]" \u6216 "fakelink-exclude-keywords: \u5173\u952E\u8BCD1, \u5173\u952E\u8BCD2"\u3002',
+  "Let notes add excluded keywords in frontmatter (on top of the global list); property name below.": "\u5141\u8BB8\u7B14\u8BB0\u5728 frontmatter \u4E2D\u8FFD\u52A0\u6392\u9664\u5173\u952E\u8BCD\uFF08\u4E0E\u5168\u5C40\u5217\u8868\u53E0\u52A0\uFF09\uFF0C\u5C5E\u6027\u540D\u89C1\u4E0B\u9879\u3002",
   "Frontmatter exclude list property": "Frontmatter \u6392\u9664\u5217\u8868\u5C5E\u6027\u540D",
-  "The frontmatter property name for per-note excluded keyword lists. Default: fakelink-exclude-keywords.": "\u7528\u4E8E\u6392\u9664\u5173\u952E\u8BCD\u5217\u8868\u7684 frontmatter \u5C5E\u6027\u540D\u3002\u9ED8\u8BA4\uFF1Afakelink-exclude-keywords\u3002",
+  "Frontmatter property for per-note excluded keyword lists; default fakelink-exclude-keywords.": "\u7B14\u8BB0\u6392\u9664\u5173\u952E\u8BCD\u5217\u8868\u7684 frontmatter \u5C5E\u6027\u540D\uFF0C\u9ED8\u8BA4 fakelink-exclude-keywords\u3002",
   "Alternative display style": "\u66FF\u4EE3\u663E\u793A\u6837\u5F0F",
-  "When enabled, strikethrough is replaced with underline, and %%comments%% are collapsed into small dots that expand on the active line.": "\u542F\u7528\u540E\uFF0C\u5220\u9664\u7EBF\u88AB\u66FF\u6362\u4E3A\u4E0B\u5212\u7EBF\uFF0C%%\u6CE8\u91CA%%\u6298\u53E0\u4E3A\u5C0F\u5706\u70B9\uFF0C\u5149\u6807\u6240\u5728\u884C\u81EA\u52A8\u5C55\u5F00\u3002",
+  "Replace strikethrough with underline; collapse %%comments%% to dots that expand on the active line.": "\u5220\u9664\u7EBF\u6539\u4E3A\u4E0B\u5212\u7EBF\uFF0C%%\u6CE8\u91CA%%\u6298\u53E0\u4E3A\u5C0F\u5706\u70B9\u5E76\u5728\u5149\u6807\u884C\u5C55\u5F00\u3002",
   "Always show multiple references": "\u59CB\u7EC8\u663E\u793A\u591A\u4E2A\u5F15\u7528",
-  "If toggled, if there are multiple matching notes, all references are shown behind the match. If not toggled, the references are only shown if hovering over the match.": "\u542F\u7528\u540E\uFF0C\u5F53\u5B58\u5728\u591A\u4E2A\u5339\u914D\u7B14\u8BB0\u65F6\uFF0C\u6240\u6709\u5F15\u7528\u90FD\u4F1A\u663E\u793A\u5728\u5339\u914D\u9879\u540E\u9762\u3002\u5173\u95ED\u65F6\u4EC5\u5728\u60AC\u505C\u65F6\u663E\u793A\u3002",
+  "Always show all references after a match; when off, they show on hover only.": "\u6709\u591A\u4E2A\u5339\u914D\u7B14\u8BB0\u65F6\u59CB\u7EC8\u663E\u793A\u5168\u90E8\u5F15\u7528\uFF1B\u5173\u95ED\u65F6\u4EC5\u5728\u60AC\u505C\u65F6\u663E\u793A\u3002",
   "Virtual link suffix": "\u865A\u62DF\u94FE\u63A5\u540E\u7F00",
-  "The suffix to add to auto generated virtual links.": "\u81EA\u52A8\u751F\u6210\u7684\u865A\u62DF\u94FE\u63A5\u540E\u6DFB\u52A0\u7684\u540E\u7F00\u3002",
+  "Suffix appended to auto-generated virtual links.": "\u81EA\u52A8\u751F\u6210\u7684\u865A\u62DF\u94FE\u63A5\u540E\u8FFD\u52A0\u7684\u540E\u7F00\u3002",
   "Virtual link suffix for aliases": "\u522B\u540D\u865A\u62DF\u94FE\u63A5\u540E\u7F00",
-  "The suffix to add to auto generated virtual links for aliases.": "\u522B\u540D\u81EA\u52A8\u751F\u6210\u7684\u865A\u62DF\u94FE\u63A5\u540E\u6DFB\u52A0\u7684\u540E\u7F00\u3002",
+  "Suffix appended to virtual links matched through aliases.": "\u522B\u540D\u547D\u4E2D\u7684\u865A\u62DF\u94FE\u63A5\u540E\u8FFD\u52A0\u7684\u540E\u7F00\u3002",
   "Apply default link styling": "\u5E94\u7528\u9ED8\u8BA4\u94FE\u63A5\u6837\u5F0F",
-  "If toggled, the default link styling will be applied to virtual links. Furthermore, you can style the links yourself with a CSS-snippet affecting the class `virtual-link`. (Find the CSS snippet directory at Appearance -> CSS Snippets -> Open snippets folder)": "\u542F\u7528\u540E\uFF0C\u9ED8\u8BA4\u94FE\u63A5\u6837\u5F0F\u5C06\u5E94\u7528\u4E8E\u865A\u62DF\u94FE\u63A5\u3002\u4F60\u4E5F\u53EF\u4EE5\u901A\u8FC7 CSS \u4EE3\u7801\u7247\u6BB5\u81EA\u884C\u8BBE\u7F6E `virtual-link` \u7C7B\u7684\u6837\u5F0F\u3002",
+  "Apply default link styling to virtual links; override via the .virtual-link CSS class.": "\u4E3A\u865A\u62DF\u94FE\u63A5\u5E94\u7528\u9ED8\u8BA4\u94FE\u63A5\u6837\u5F0F\uFF1B\u53EF\u7528 .virtual-link \u7C7B\u7684 CSS \u7247\u6BB5\u81EA\u5B9A\u4E49\u3002",
   "Use default link style for conversion": "\u8F6C\u6362\u65F6\u4F7F\u7528\u9ED8\u8BA4\u94FE\u63A5\u6837\u5F0F",
-  "If toggled, the default link style will be used for the conversion of virtual links to real links.": "\u542F\u7528\u540E\uFF0C\u5C06\u865A\u62DF\u94FE\u63A5\u8F6C\u6362\u4E3A\u771F\u5B9E\u94FE\u63A5\u65F6\u5C06\u4F7F\u7528\u9ED8\u8BA4\u94FE\u63A5\u6837\u5F0F\u3002",
+  "Use the default link style when converting virtual links to real links.": "\u5C06\u865A\u62DF\u94FE\u63A5\u8F6C\u6362\u4E3A\u771F\u5B9E\u94FE\u63A5\u65F6\u4F7F\u7528\u9ED8\u8BA4\u94FE\u63A5\u6837\u5F0F\u3002",
   "Use [[wikilinks]]": "\u4F7F\u7528 [[\u53CC\u94FE]]",
-  "If toggled, the virtual links will be created as wikilinks instead of Markdown links.": "\u542F\u7528\u540E\uFF0C\u865A\u62DF\u94FE\u63A5\u5C06\u4F7F\u7528\u53CC\u94FE\u683C\u5F0F\u800C\u975E Markdown \u94FE\u63A5\u683C\u5F0F\u3002",
+  "Convert virtual links to wikilinks instead of Markdown links.": "\u8F6C\u6362\u4E3A\u771F\u5B9E\u94FE\u63A5\u65F6\u4F7F\u7528 [[\u53CC\u94FE]]\uFF0C\u800C\u975E Markdown \u94FE\u63A5\u3002",
   "Link format": "\u94FE\u63A5\u683C\u5F0F",
-  "The format of the generated links.": "\u751F\u6210\u94FE\u63A5\u7684\u683C\u5F0F\u3002",
+  "Path format for converted links.": "\u8F6C\u6362\u540E\u771F\u5B9E\u94FE\u63A5\u7684\u8DEF\u5F84\u683C\u5F0F\u3002",
   "Exclude text between symbols": "\u6392\u9664\u7B26\u53F7\u4E4B\u95F4\u7684\u6587\u672C",
-  'When enabled, text between the configured start and end symbols (e.g. { ... }) will not produce virtual links. Separate multiple symbol pairs with commas (e.g. start "{,\uFF08" end "},\uFF09"). Useful for pandoc citations or other special syntax.': '\u542F\u7528\u540E\uFF0C\u914D\u7F6E\u7684\u8D77\u59CB\u548C\u7ED3\u675F\u7B26\u53F7\uFF08\u5982 { ... }\uFF09\u4E4B\u95F4\u7684\u6587\u672C\u5C06\u4E0D\u4F1A\u751F\u6210\u865A\u62DF\u94FE\u63A5\u3002\u53EF\u7528\u9017\u53F7\u5206\u9694\u591A\u7EC4\u7B26\u53F7\uFF08\u5982 \u8D77\u59CB "{,\uFF08" \u7ED3\u675F "},\uFF09"\uFF09\u3002\u9002\u7528\u4E8E pandoc \u5F15\u7528\u6216\u5176\u4ED6\u7279\u6B8A\u8BED\u6CD5\u3002',
-  "Symbol marking the start of the excluded text. Separate multiple symbols with commas (matched positionally with the end symbols). Each must differ from its corresponding end symbol.": "\u6807\u8BB0\u8981\u6392\u9664\u6587\u672C\u8D77\u59CB\u4F4D\u7F6E\u7684\u7B26\u53F7\u3002\u53EF\u7528\u9017\u53F7\u5206\u9694\u591A\u4E2A\u7B26\u53F7\uFF08\u4E0E\u7ED3\u675F\u7B26\u53F7\u6309\u4F4D\u7F6E\u4E00\u4E00\u5BF9\u5E94\uFF09\u3002\u6BCF\u4E2A\u7B26\u53F7\u5FC5\u987B\u4E0E\u5176\u5BF9\u5E94\u7684\u7ED3\u675F\u7B26\u53F7\u4E0D\u540C\u3002",
-  "Symbol marking the end of the excluded text. Separate multiple symbols with commas (matched positionally with the start symbols). Each must differ from its corresponding start symbol.": "\u6807\u8BB0\u8981\u6392\u9664\u6587\u672C\u7ED3\u675F\u4F4D\u7F6E\u7684\u7B26\u53F7\u3002\u53EF\u7528\u9017\u53F7\u5206\u9694\u591A\u4E2A\u7B26\u53F7\uFF08\u4E0E\u8D77\u59CB\u7B26\u53F7\u6309\u4F4D\u7F6E\u4E00\u4E00\u5BF9\u5E94\uFF09\u3002\u6BCF\u4E2A\u7B26\u53F7\u5FC5\u987B\u4E0E\u5176\u5BF9\u5E94\u7684\u8D77\u59CB\u7B26\u53F7\u4E0D\u540C\u3002",
-  "Bare internal link syntax": "\u5185\u90E8\u94FE\u63A5\u8BED\u6CD5",
-  'When enabled, plain text like "note#heading", "note#^block-id", or "note#heading|alias" is treated as a virtual link. Append "|alias" to set a custom display name. Links end at a space or punctuation; letters/digits directly after the alias become part of it, so add a space before them if needed.': '\u542F\u7528\u540E\uFF0C\u7EAF\u6587\u672C\u5982 "note#heading"\u3001"note#^block-id" \u6216 "note#heading|\u522B\u540D" \u5C06\u88AB\u89C6\u4E3A\u865A\u62DF\u94FE\u63A5\u3002\u8FFD\u52A0 "|\u522B\u540D" \u53EF\u8BBE\u7F6E\u81EA\u5B9A\u4E49\u663E\u793A\u540D\u79F0\u3002\u94FE\u63A5\u4EE5\u7A7A\u683C\u6216\u6807\u70B9\u7B26\u53F7\u7ED3\u675F\uFF1B\u7D27\u8DDF\u5728\u522B\u540D\u540E\u7684\u5B57\u6BCD/\u6570\u5B57\u4F1A\u5E76\u5165\u522B\u540D\uFF0C\u5982\u9700\u5206\u9694\u8BF7\u5728\u5176\u524D\u52A0\u7A7A\u683C\u3002',
-  "Context-aware header disambiguation": "\u4E0A\u4E0B\u6587\u611F\u77E5\u7684\u6807\u9898\u6D88\u6B67",
-  "When a heading name exists in multiple notes, prefer the note whose file name (or alias) appears closest to the match in the current paragraph. This keeps links pointing to the most relevant note instead of listing all of them.": "\u5F53\u6807\u9898\u540D\u5B58\u5728\u4E8E\u591A\u4E2A\u7B14\u8BB0\u4E2D\u65F6\uFF0C\u4F18\u5148\u6307\u5411\u5F53\u524D\u6BB5\u843D\u4E2D\u8DDD\u79BB\u5339\u914D\u4F4D\u7F6E\u6700\u8FD1\u5904\u51FA\u73B0\u5176\u6587\u4EF6\u540D\uFF08\u6216\u522B\u540D\uFF09\u7684\u7B14\u8BB0\uFF0C\u4F7F\u94FE\u63A5\u6307\u5411\u6700\u76F8\u5173\u7684\u7B14\u8BB0\uFF0C\u800C\u4E0D\u662F\u5217\u51FA\u6240\u6709\u5339\u914D\u9879\u3002",
+  "Text between start and end symbols (e.g. { ... }) produces no links; separate pairs with commas.": "\u8D77\u6B62\u7B26\u53F7\u4E4B\u95F4\u7684\u6587\u672C\u4E0D\u751F\u6210\u865A\u62DF\u94FE\u63A5\uFF1B\u591A\u7EC4\u7B26\u53F7\u7528\u9017\u53F7\u5206\u9694\uFF08\u5982 {\u2026}\uFF09\u3002",
+  "Start symbol of excluded text; comma-separated symbols pair with end symbols by position.": "\u6807\u8BB0\u8981\u6392\u9664\u6587\u672C\u8D77\u59CB\u4F4D\u7F6E\u7684\u7B26\u53F7\uFF1B\u591A\u4E2A\u7528\u9017\u53F7\u5206\u9694\uFF0C\u4E0E\u7ED3\u675F\u7B26\u53F7\u6309\u987A\u5E8F\u914D\u5BF9\u3002",
+  "End symbol of excluded text; comma-separated symbols pair with start symbols by position.": "\u6807\u8BB0\u8981\u6392\u9664\u6587\u672C\u7ED3\u675F\u4F4D\u7F6E\u7684\u7B26\u53F7\uFF1B\u591A\u4E2A\u7528\u9017\u53F7\u5206\u9694\uFF0C\u4E0E\u8D77\u59CB\u7B26\u53F7\u6309\u987A\u5E8F\u914D\u5BF9\u3002",
+  "Unbracketed internal link syntax": "\u65E0\u62EC\u53F7\u5185\u90E8\u94FE\u63A5\u8BED\u6CD5",
+  "Treat note#heading or note#^block-id as links; |alias sets the label; ends at space or punctuation.": "\u542F\u7528\u540E\uFF0Cnote#heading\u3001note#^block-id \u7B49\u7EAF\u6587\u672C\u89C6\u4E3A\u865A\u62DF\u94FE\u63A5\uFF1B\u52A0 |\u522B\u540D \u53EF\u8BBE\u663E\u793A\u540D\uFF0C\u4EE5\u7A7A\u683C\u6216\u6807\u70B9\u7ED3\u675F\u3002",
+  "Context-aware heading matching": "\u6309\u4E0A\u4E0B\u6587\u5339\u914D\u540C\u540D\u6807\u9898",
+  "For a heading in several notes, prefer the note whose name or alias appears nearest.": "\u540C\u540D\u6807\u9898\u51FA\u73B0\u5728\u591A\u7BC7\u7B14\u8BB0\u65F6\uFF0C\u4F18\u5148\u94FE\u63A5\u5230\u5F53\u524D\u6BB5\u843D\u4E2D\u6700\u8FD1\u63D0\u5230\u5176\u7B14\u8BB0\u540D\u6216\u522B\u540D\u7684\u76EE\u6807\u3002",
   "Copy line link (adv-uri)": "\u590D\u5236\u884C\u94FE\u63A5\uFF08adv-uri\uFF09",
   "Line link copied": "\u884C\u94FE\u63A5\u5DF2\u590D\u5236",
-  "Failed to copy line link": "\u590D\u5236\u884C\u94FE\u63A5\u5931\u8D25",
+  "Couldn't copy line link; please retry.": "\u590D\u5236\u884C\u94FE\u63A5\u5931\u8D25\uFF0C\u8BF7\u91CD\u8BD5\u3002",
   "Jump to line on adv-uri click": "\u70B9\u51FB adv-uri \u94FE\u63A5\u65F6\u8DF3\u8F6C\u5230\u884C",
-  'When enabled, FakeLink registers the obsidian://adv-uri protocol and handles line jumping itself, including links fired from external apps (e.g. a browser or a custom obsidianjump:// handler). Obsidian allows only ONE plugin to handle this protocol, so you must NOT enable the Advanced URI plugin at the same time \u2014 keep it disabled, otherwise one of the two plugins will fail to load. Generate line links via the right-click menu "Copy line link (adv-uri)".': "\u542F\u7528\u540E\uFF0CFakeLink \u5C06\u6CE8\u518C obsidian://adv-uri \u534F\u8BAE\u5E76\u81EA\u884C\u5904\u7406\u884C\u8DF3\u8F6C\uFF0C\u5305\u62EC\u6765\u81EA\u5916\u90E8\u5E94\u7528\u89E6\u53D1\u7684\u94FE\u63A5\uFF08\u5982\u6D4F\u89C8\u5668\u6216\u81EA\u5B9A\u4E49 obsidianjump:// \u5904\u7406\u5668\uFF09\u3002Obsidian \u53EA\u5141\u8BB8\u4E00\u4E2A\u63D2\u4EF6\u5904\u7406\u8BE5\u534F\u8BAE\uFF0C\u56E0\u6B64\u5207\u52FF\u540C\u65F6\u542F\u7528 Advanced URI \u63D2\u4EF6\u2014\u2014\u8BF7\u4FDD\u6301\u5176\u7981\u7528\uFF0C\u5426\u5219\u4E24\u4E2A\u63D2\u4EF6\u4E2D\u4F1A\u6709\u4E00\u4E2A\u65E0\u6CD5\u52A0\u8F7D\u3002\u751F\u6210\u884C\u94FE\u63A5\u8BF7\u4F7F\u7528\u53F3\u952E\u83DC\u5355\u300C\u590D\u5236\u884C\u94FE\u63A5\uFF08adv-uri\uFF09\u300D\u3002",
-  "Self-heal line links": "\u884C\u94FE\u63A5\u81EA\u6108",
-  "When enabled, copied line links also store the text of the target line. If the note is edited and line numbers drift, the jump re-finds the line by its text instead of landing on the wrong line. Works for both plain and aliased line links. Line links copied before enabling this have no anchor and keep the old behavior.": "\u542F\u7528\u540E\uFF0C\u590D\u5236\u7684\u884C\u94FE\u63A5\u4F1A\u540C\u65F6\u8BB0\u5F55\u76EE\u6807\u884C\u7684\u6587\u672C\u3002\u82E5\u7B14\u8BB0\u88AB\u7F16\u8F91\u5BFC\u81F4\u884C\u53F7\u504F\u79FB\uFF0C\u8DF3\u8F6C\u65F6\u4F1A\u6309\u6587\u672C\u91CD\u65B0\u627E\u5230\u8BE5\u884C\uFF0C\u800C\u4E0D\u662F\u8DF3\u5230\u9519\u8BEF\u7684\u884C\u3002\u884C\u53F7\u5F62\u5F0F\u548C\u522B\u540D\u5F62\u5F0F\u7684\u884C\u94FE\u63A5\u90FD\u9002\u7528\u3002\u542F\u7528\u524D\u590D\u5236\u7684\u884C\u94FE\u63A5\u6CA1\u6709\u951A\u70B9\uFF0C\u4ECD\u6309\u65E7\u884C\u4E3A\u8DF3\u8F6C\u3002",
+  "Handle adv-uri jumps (disable Advanced URI plugin; only one allowed). Copy line links via right-click menu.": "\u5904\u7406 adv-uri \u884C\u8DF3\u8F6C\uFF08\u542B\u5916\u90E8\u5E94\u7528\uFF09\uFF1B\u987B\u7981\u7528 Advanced URI \u63D2\u4EF6\uFF0C\u884C\u94FE\u63A5\u7528\u53F3\u952E\u83DC\u5355\u590D\u5236\u3002",
+  "Relocate moved lines by text": "\u884C\u94FE\u63A5\u6309\u6587\u672C\u5B9A\u4F4D",
+  "Line links also store target line text, so jumps survive line shifts. Older links use line numbers.": "\u590D\u5236\u7684\u884C\u94FE\u63A5\u4F1A\u8BB0\u5F55\u76EE\u6807\u884C\u6587\u672C\uFF0C\u884C\u53F7\u504F\u79FB\u540E\u6309\u6587\u672C\u627E\u56DE\u8BE5\u884C\uFF1B\u65E7\u94FE\u63A5\u4ECD\u6309\u884C\u53F7\u8DF3\u8F6C\u3002",
   "Line jump wait limit (seconds)": "\u884C\u8DF3\u8F6C\u7B49\u5F85\u4E0A\u9650\uFF08\u79D2\uFF09",
-  "Heading align watch window (seconds)": "\u6807\u9898\u5BF9\u9F50\u89C2\u5BDF\u7A97\uFF08\u79D2\uFF09",
-  "How long (in SECONDS) the heading keeps being watched after a jump, and while a hover preview stays open. Whenever the content above it changes height (a PDF or an image finishing, MathJax typesetting) the heading is put back - the watch is event-driven, so nothing polls while the page is quiet. After this many seconds the plugin stops following, so a change minutes later never moves your view. The number you type is the number of seconds (12 = 12 seconds); there is no conversion. Raise it for very slow notes (e.g. 60).": "\u8DF3\u8F6C\u4E4B\u540E\u3001\u4EE5\u53CA\u60AC\u6D6E\u9884\u89C8\u6253\u5F00\u671F\u95F4\uFF0C\u6700\u591A\u6301\u7EED\u8DDF\u968F\u591A\u5C11\u79D2\u3002\u53EA\u8981\u6807\u9898\u4E0A\u65B9\u7684\u5185\u5BB9\u9AD8\u5EA6\u53D1\u751F\u53D8\u5316\uFF08PDF/\u56FE\u7247\u6E32\u67D3\u5B8C\u6210\u3001\u516C\u5F0F\u6392\u7248\u5B8C\u6210\uFF09\uFF0C\u5C31\u4F1A\u7ACB\u523B\u628A\u6807\u9898\u6446\u56DE\u539F\u4F4D\u2014\u2014\u89C2\u5BDF\u662F\u4E8B\u4EF6\u9A71\u52A8\u7684\uFF0C\u9875\u9762\u9759\u6B62\u65F6\u4E0D\u505A\u4EFB\u4F55\u8F6E\u8BE2\u3002\u8D85\u8FC7\u8FD9\u4E2A\u79D2\u6570\u5C31\u5B8C\u5168\u6536\u624B\uFF0C\u56E0\u6B64\u51E0\u5206\u949F\u540E\u624D\u51FA\u73B0\u7684\u53D8\u5316\u4E0D\u4F1A\u518D\u79FB\u52A8\u4F60\u7684\u89C6\u56FE\u3002\u8FD9\u91CC\u586B\u7684\u5C31\u662F\u79D2\u6570\uFF0812 \u21D2 12 \u79D2\uFF09\uFF0C\u4E0D\u9700\u8981\u6362\u7B97\uFF1B\u7B14\u8BB0\u5F88\u5927\u5F88\u6162\u65F6\u53EF\u8C03\u5230 60\u3002",
-  "The maximum time (in SECONDS) to wait for the target file to render before positioning the cursor. Small files jump almost immediately; large files wait up to this limit. The number you type is the number of seconds (8 = 8 seconds); 0 means do not wait.": "\u5B9A\u4F4D\u5149\u6807\u524D\u7B49\u5F85\u76EE\u6807\u6587\u4EF6\u6E32\u67D3\u7684\u6700\u957F\u65F6\u95F4\uFF08\u79D2\uFF09\u3002\u5C0F\u6587\u4EF6\u51E0\u4E4E\u7ACB\u5373\u8DF3\u8F6C\uFF1B\u5927\u6587\u4EF6\u6700\u591A\u7B49\u5F85\u5230\u6B64\u4E0A\u9650\u3002\u8FD9\u91CC\u586B\u7684\u5C31\u662F\u79D2\u6570\uFF088 \u21D2 8 \u79D2\uFF09\uFF1B\u586B 0 \u8868\u793A\u4E0D\u7B49\u5F85\u3002",
+  "Heading align watch window (seconds)": "\u6807\u9898\u5BF9\u9F50\u6301\u7EED\u65F6\u957F\uFF08\u79D2\uFF09",
+  "Seconds to keep adjusting the heading after a jump or in preview as content above loads; then stops.": "\u8DF3\u8F6C\u6216\u6253\u5F00\u9884\u89C8\u540E\uFF0C\u6807\u9898\u4E0A\u65B9\u5185\u5BB9\u52A0\u8F7D\u5F15\u8D77\u4F4D\u7F6E\u53D8\u5316\u65F6\uFF0C\u7EE7\u7EED\u5BF9\u9F50\u7684\u6700\u957F\u65F6\u95F4\uFF1B\u8D85\u65F6\u540E\u505C\u6B62\u3002",
+  "Max seconds to wait for the target file to render before placing the cursor; 0 means no wait.": "\u5B9A\u4F4D\u5149\u6807\u524D\u7B49\u5F85\u76EE\u6807\u6587\u4EF6\u6E32\u67D3\u7684\u6700\u957F\u65F6\u95F4\uFF08\u79D2\uFF09\uFF0C0 \u8868\u793A\u4E0D\u7B49\u5F85\u3002",
   "Open in new tab": "\u5728\u65B0\u6807\u7B7E\u9875\u6253\u5F00",
-  "When the target file is not already open, open it in a new tab. When off, the current tab is reused.": "\u5F53\u76EE\u6807\u6587\u4EF6\u5C1A\u672A\u6253\u5F00\u65F6\uFF0C\u5728\u65B0\u6807\u7B7E\u9875\u4E2D\u6253\u5F00\u3002\u5173\u95ED\u65F6\u5219\u590D\u7528\u5F53\u524D\u6807\u7B7E\u9875\u3002",
-  "Single-note opt-out": "\u5355\u7BC7\u7981\u7528\u865A\u62DF\u94FE\u63A5",
-  'Lets one note switch off virtual links inside itself (the opposite of "linker-exclude", which stops it being linked from elsewhere). Pick one method; the matching field below is used.': "\u5141\u8BB8\u5355\u7BC7\u7B14\u8BB0\u5173\u95ED\u81EA\u8EAB\u5185\u90E8\u7684\u865A\u62DF\u94FE\u63A5\u6E32\u67D3\uFF08\u4E0E linker-exclude \u76F8\u53CD\u2014\u2014\u540E\u8005\u662F\u8BA9\u8BE5\u7B14\u8BB0\u4E0D\u88AB\u522B\u5904\u94FE\u63A5\u5230\uFF09\u3002\u9009\u62E9\u4E00\u79CD\u65B9\u5F0F\uFF0C\u4E0B\u65B9\u5BF9\u5E94\u7684\u8F93\u5165\u6846\u751F\u6548\u3002",
+  "Open the target in a new tab if not already open; off reuses the current tab.": "\u76EE\u6807\u6587\u4EF6\u672A\u6253\u5F00\u65F6\u5728\u65B0\u6807\u7B7E\u9875\u6253\u5F00\uFF1B\u5173\u95ED\u65F6\u590D\u7528\u5F53\u524D\u6807\u7B7E\u9875\u3002",
+  "Disable links inside one note": "\u5355\u7BC7\u7981\u7528\u865A\u62DF\u94FE\u63A5",
+  'Render no virtual links inside one note (opposite of "Exclude this file"); pick one method below.': "\u8BA9\u5355\u7BC7\u7B14\u8BB0\u4E0D\u6E32\u67D3\u81EA\u8EAB\u5185\u90E8\u7684\u865A\u62DF\u94FE\u63A5\uFF08\u4E0E\u300C\u6392\u9664\u6B64\u6587\u4EF6\u300D\u76F8\u53CD\uFF09\uFF1B\u5728\u4E0B\u65B9\u9009\u62E9\u4E00\u79CD\u65B9\u5F0F\u3002",
   "Off \u2014 no note can opt out": "\u5173\u95ED\uFF08\u4E0D\u5141\u8BB8\u5355\u7BC7\u7981\u7528\uFF09",
   "By tag": "\u6309\u6807\u7B7E",
   "By frontmatter property": "\u6309 Frontmatter \u5C5E\u6027",
-  "Opt-out tag name": "\u7981\u7528\u6807\u7B7E\u540D",
-  'Used when the method is "By tag": a note carrying this tag renders no virtual links at all. Put it in the frontmatter (tags: [linker-ignore]) or anywhere in the note as #linker-ignore.': "\u5F53\u65B9\u5F0F\u4E3A\u300C\u6309\u6807\u7B7E\u300D\u65F6\uFF0C\u5E26\u6709\u8BE5\u6807\u7B7E\u7684\u7B14\u8BB0\u5B8C\u5168\u4E0D\u6E32\u67D3\u865A\u62DF\u94FE\u63A5\u3002\u53EF\u5199\u5728 frontmatter\uFF08tags: [linker-ignore]\uFF09\u6216\u6B63\u6587\u4EFB\u610F\u5904\uFF08#linker-ignore\uFF09\uFF0C\u4E5F\u652F\u6301\u5C42\u7EA7\u6807\u7B7E\uFF08\u5982 #linker-ignore/xxx\uFF09\u3002",
-  "Opt-out property name": "\u7981\u7528\u5C5E\u6027\u540D",
-  'Used when the method is "By frontmatter property": a note with this property set to true renders no virtual links at all. Usage: add "linker-ignore: true" to the note frontmatter.': '\u5F53\u65B9\u5F0F\u4E3A\u300C\u6309 Frontmatter \u5C5E\u6027\u300D\u65F6\uFF0C\u8BE5\u5C5E\u6027\u8BBE\u4E3A true \u7684\u7B14\u8BB0\u5B8C\u5168\u4E0D\u6E32\u67D3\u865A\u62DF\u94FE\u63A5\u3002\u7528\u6CD5\uFF1A\u5728\u7B14\u8BB0 frontmatter \u6DFB\u52A0 "linker-ignore: true"\u3002',
-  "What is new": "\u66F4\u65B0\u4E86\u4EC0\u4E48",
-  "See the full release notes": "\u67E5\u770B\u5B8C\u6574\u66F4\u65B0\u8BF4\u660E",
+  "Opt-out tag": "\u7981\u7528\u6807\u7B7E\u540D",
+  'Used with "By tag": notes with this tag render no links (frontmatter or inline, nested too).': "\u6309\u6807\u7B7E\u7981\u7528\u65F6\u751F\u6548\uFF1A\u5E26\u6B64\u6807\u7B7E\u7684\u7B14\u8BB0\u4E0D\u6E32\u67D3\u865A\u62DF\u94FE\u63A5\uFF0C\u53EF\u5199\u5728 frontmatter \u6216\u6B63\u6587\uFF08\u542B\u5C42\u7EA7\uFF09\u3002",
+  "Opt-out property": "\u7981\u7528\u5C5E\u6027\u540D",
+  'Used with "By frontmatter property": notes with this property set to true render no virtual links.': "\u6309 Frontmatter \u5C5E\u6027\u7981\u7528\u65F6\u751F\u6548\uFF1A\u8BE5\u5C5E\u6027\u8BBE\u4E3A true \u7684\u7B14\u8BB0\u4E0D\u6E32\u67D3\u865A\u62DF\u94FE\u63A5\u3002",
+  "What's new": "\u66F4\u65B0\u5185\u5BB9",
+  "See full release notes": "\u67E5\u770B\u5B8C\u6574\u66F4\u65B0\u8BF4\u660E",
   "Fixed: in a split view the non-focused pane now renders against its own note; folder exclusions, per-note keyword exclusions and the self-link rule no longer read the focused note.": "\u4FEE\u590D\uFF1A\u5206\u5C4F\u89C6\u56FE\u4E0B\u672A\u6FC0\u6D3B\u7684\u7A97\u683C\u73B0\u5728\u6309\u81EA\u8EAB\u7684\u7B14\u8BB0\u6E32\u67D3\uFF1B\u6587\u4EF6\u5939\u6392\u9664\u3001\u6309\u7B14\u8BB0\u5173\u952E\u8BCD\u6392\u9664\u4E0E\u81EA\u94FE\u63A5\u89C4\u5219\u4E0D\u518D\u8BFB\u53D6\u6FC0\u6D3B\u7684\u7B14\u8BB0\u3002",
   "Fixed: case-sensitive keywords no longer receive fuzzy or stemmed links, which used to bypass the case rule.": "\u4FEE\u590D\uFF1A\u533A\u5206\u5927\u5C0F\u5199\u7684\u5173\u952E\u8BCD\u4E0D\u518D\u4EA7\u751F\u6A21\u7CCA\u6216\u8BCD\u5E72\u94FE\u63A5\uFF0C\u6B64\u524D\u8FD9\u4E9B\u8DEF\u5F84\u4F1A\u7ED5\u8FC7\u5927\u5C0F\u5199\u89C4\u5219\u3002",
   "Fixed: notes deleted or renamed no longer linger in the fuzzy index, per-view listeners are released on close, and converting a link in an unfocused pane edits that pane.": "\u4FEE\u590D\uFF1A\u88AB\u5220\u9664\u6216\u91CD\u547D\u540D\u7684\u7B14\u8BB0\u4E0D\u518D\u6B8B\u7559\u5728\u6A21\u7CCA\u7D22\u5F15\u4E2D\uFF0C\u5404\u89C6\u56FE\u7684\u76D1\u542C\u5728\u5173\u95ED\u65F6\u91CA\u653E\uFF0C\u5728\u672A\u6FC0\u6D3B\u7A97\u683C\u4E2D\u8F6C\u6362\u94FE\u63A5\u73B0\u5728\u7F16\u8F91\u7684\u662F\u8BE5\u7A97\u683C\u3002",
@@ -318,43 +328,56 @@ var zhCN = {
   "Nothing changes on screen - the elements stay detached, no createElement call remains and no lint rule is disabled.": "\u754C\u9762\u6CA1\u6709\u53D8\u5316\uFF1A\u5143\u7D20\u4F9D\u65E7\u6E38\u79BB\uFF0C\u6E90\u7801\u91CC\u4E0D\u518D\u6709 createElement \u8C03\u7528\uFF0C\u4E5F\u6CA1\u6709\u7981\u7528\u4EFB\u4F55 lint \u89C4\u5219\u3002",
   "Open a Markdown note first, then run this command.": "\u8BF7\u5148\u6253\u5F00\u4E00\u4E2A Markdown \u7B14\u8BB0\uFF0C\u518D\u8FD0\u884C\u6B64\u547D\u4EE4\u3002",
   "Add to excluded keywords": "\u52A0\u5165\u6392\u9664\u5173\u952E\u8BCD",
+  "Exclude this keyword here only": "\u4EC5\u672C\u6B21\u6392\u9664\u8BE5\u5173\u952E\u8BCD",
+  "Convert all links of this keyword in this document": "\u8F6C\u6362\u672C\u6587\u6863\u4E2D\u6240\u6709\u8BE5\u5173\u952E\u8BCD\u94FE\u63A5",
+  "No links of this keyword to convert in this document.": "\u672C\u6587\u6863\u4E2D\u6CA1\u6709\u53EF\u8F6C\u6362\u7684\u8BE5\u5173\u952E\u8BCD\u94FE\u63A5\u3002",
+  "Converted {n} links of this keyword in this document.": "\u5DF2\u8F6C\u6362\u672C\u6587\u6863\u4E2D {n} \u5904\u8BE5\u5173\u952E\u8BCD\u94FE\u63A5\u3002",
   "Convert to real link": "\u8F6C\u6362\u4E3A\u771F\u5B9E\u94FE\u63A5",
   "Exclude this file": "\u6392\u9664\u6B64\u6587\u4EF6",
   "Include this file": "\u5305\u542B\u6B64\u6587\u4EF6",
   "Exclude this directory": "\u6392\u9664\u6B64\u6587\u4EF6\u5939",
   "Include this directory": "\u5305\u542B\u6B64\u6587\u4EF6\u5939",
-  "The note changed while the dialog was open. Please run the command again.": "\u5BF9\u8BDD\u6846\u6253\u5F00\u671F\u95F4\u7B14\u8BB0\u5DF2\u5207\u6362\uFF0C\u8BF7\u91CD\u65B0\u8FD0\u884C\u8BE5\u547D\u4EE4\u3002",
-  "When enabled, advanced options are shown throughout the settings tab. Turn it off for a simpler view.": "\u542F\u7528\u540E\uFF0C\u8BBE\u7F6E\u9762\u677F\u5404\u5904\u4F1A\u663E\u793A\u9AD8\u7EA7\u9009\u9879\uFF1B\u5173\u95ED\u53EF\u83B7\u5F97\u66F4\u7B80\u6D01\u7684\u89C6\u56FE\u3002",
-  "Virtual links are currently disabled. Enable them in the settings before running the batch conversion.": "\u865A\u62DF\u94FE\u63A5\u529F\u80FD\u5F53\u524D\u5DF2\u5173\u95ED\uFF0C\u8BF7\u5148\u5728\u8BBE\u7F6E\u4E2D\u542F\u7528\u540E\u518D\u8FD0\u884C\u6279\u91CF\u8F6C\u6362\u3002",
-  "Select some text first, then run this command.": "\u8BF7\u5148\u9009\u62E9\u4E00\u6BB5\u6587\u672C\uFF0C\u518D\u8FD0\u884C\u6B64\u547D\u4EE4\u3002",
+  "The note changed while the dialog was open. Run the command again.": "\u5BF9\u8BDD\u6846\u6253\u5F00\u671F\u95F4\u5207\u6362\u4E86\u7B14\u8BB0\uFF0C\u8BF7\u91CD\u65B0\u8FD0\u884C\u547D\u4EE4\u3002",
+  "Show advanced options across the settings tab. Turn off for a simpler view.": "\u5173\u95ED\u540E\u9690\u85CF\u9AD8\u7EA7\u9009\u9879\uFF0C\u8BBE\u7F6E\u9875\u66F4\u7B80\u6D01\u3002",
+  "Virtual links are disabled. Enable them in settings before batch conversion.": "\u865A\u62DF\u94FE\u63A5\u5DF2\u5173\u95ED\uFF0C\u8BF7\u5148\u5728\u8BBE\u7F6E\u4E2D\u542F\u7528\u540E\u518D\u8FD0\u884C\u6279\u91CF\u8F6C\u6362\u3002",
+  "Select some text first, then run this command.": "\u8BF7\u5148\u9009\u4E2D\u6587\u672C\uFF0C\u518D\u8FD0\u884C\u6B64\u547D\u4EE4\u3002",
   "in the selection": "\u9009\u4E2D\u5185\u5BB9\u4E2D",
   "in this note": "\u5F53\u524D\u7B14\u8BB0\u4E2D",
-  "Convert virtual links to real links": "\u6279\u91CF\u56FA\u5316\u865A\u62DF\u94FE\u63A5\u4E3A\u771F\u5B9E\u94FE\u63A5",
-  'Found {n} virtual links {scope}. Check the ones to convert, then click "Convert".': "\u5728{scope}\u5171\u627E\u5230 {n} \u4E2A\u865A\u62DF\u94FE\u63A5\u3002\u52FE\u9009\u9700\u8981\u8F6C\u6362\u7684\u9879\uFF0C\u70B9\u51FB\u300C\u8F6C\u6362\u300D\u3002",
-  "No convertible virtual links found.": "\u672A\u68C0\u6D4B\u5230\u53EF\u8F6C\u6362\u7684\u865A\u62DF\u94FE\u63A5\u3002",
-  "Multiple targets - will convert to the first target": "\u591A\u4E2A\u6307\u5411 \u2014 \u5C06\u8F6C\u6362\u4E3A\u7B2C\u4E00\u4E2A\u76EE\u6807",
+  "Convert virtual links to real links": "\u5C06\u865A\u62DF\u94FE\u63A5\u8F6C\u6362\u4E3A\u771F\u5B9E\u94FE\u63A5",
+  'Found {n} virtual links {scope}. Check the ones to convert, then click "Convert".': "\u5728{scope}\u627E\u5230 {n} \u4E2A\u865A\u62DF\u94FE\u63A5\u3002\u52FE\u9009\u8981\u8F6C\u6362\u7684\u9879\u540E\u70B9\u51FB\u300C\u8F6C\u6362\u300D\u3002",
+  "No convertible virtual links found.": "\u6CA1\u6709\u53EF\u8F6C\u6362\u7684\u865A\u62DF\u94FE\u63A5\u3002",
+  "Multiple targets \u2014 converts to the first target": "\u591A\u4E2A\u76EE\u6807\uFF0C\u5C06\u8F6C\u6362\u4E3A\u7B2C\u4E00\u4E2A\u76EE\u6807",
   "Convert": "\u8F6C\u6362",
   "Cancel": "\u53D6\u6D88",
-  "Converted {n} virtual links to real links.": "\u5DF2\u56FA\u5316 {n} \u4E2A\u865A\u62DF\u94FE\u63A5\u4E3A\u771F\u5B9E\u94FE\u63A5\u3002",
-  "Convert virtual links in multiple notes": "\u6279\u91CF\u56FA\u5316\u591A\u4E2A\u7B14\u8BB0\u4E2D\u7684\u865A\u62DF\u94FE\u63A5",
+  "Converted {n} virtual links to real links.": "\u5DF2\u5C06 {n} \u4E2A\u865A\u62DF\u94FE\u63A5\u8F6C\u6362\u4E3A\u771F\u5B9E\u94FE\u63A5\u3002",
+  "Convert virtual links in multiple notes": "\u8F6C\u6362\u591A\u7BC7\u7B14\u8BB0\u4E2D\u7684\u865A\u62DF\u94FE\u63A5",
+  "Selected {n} of {m} notes": "\u5DF2\u52FE\u9009 {n} / {m} \u7BC7\u7B14\u8BB0",
+  "No notes selected yet.": "\u5C1A\u672A\u6DFB\u52A0\u7B14\u8BB0\u3002",
+  "Folder: {name}": "\u6587\u4EF6\u5939\uFF1A{name}",
+  "Entire vault": "\u6574\u4E2A\u4ED3\u5E93",
+  "Convert all virtual links in a folder to real links": "\u8F6C\u6362\u6587\u4EF6\u5939\u5185\u6240\u6709\u7B14\u8BB0\u7684\u865A\u62DF\u94FE\u63A5",
+  "Convert all virtual links in the entire vault to real links": "\u8F6C\u6362\u6574\u4E2A\u4ED3\u5E93\u6240\u6709\u7B14\u8BB0\u4E2D\u7684\u865A\u62DF\u94FE\u63A5",
+  'Click "Choose notes..." to add notes, check the ones to process, then click "Scan and convert". Links inside tables are not processed.': "\u70B9\u51FB\u300C\u9009\u62E9\u7B14\u8BB0\u2026\u300D\u6DFB\u52A0\u7B14\u8BB0\uFF0C\u52FE\u9009\u8981\u5904\u7406\u7684\u7B14\u8BB0\u540E\u70B9\u51FB\u300C\u626B\u63CF\u5E76\u8F6C\u6362\u300D\uFF1B\u8868\u683C\u5185\u7684\u865A\u62DF\u94FE\u63A5\u4E0D\u5904\u7406\u3002",
+  '{scope}: check the notes to process, then click "Scan and convert". Links inside tables are not processed.': "{scope}\uFF1A\u52FE\u9009\u8981\u5904\u7406\u7684\u7B14\u8BB0\u540E\u70B9\u51FB\u300C\u626B\u63CF\u5E76\u8F6C\u6362\u300D\uFF1B\u8868\u683C\u5185\u7684\u865A\u62DF\u94FE\u63A5\u4E0D\u5904\u7406\u3002",
   'Steps: 1) click "Choose notes..."; 2) click each note to process in the search box (you can pick several - the chosen ones are listed below); 3) click "Scan and convert" to convert every virtual link in each note (links inside tables are not processed).': "\u4F7F\u7528\u6B65\u9AA4\uFF1A1) \u70B9\u51FB\u300C\u9009\u62E9\u7B14\u8BB0\u2026\u300D\uFF1B2) \u5728\u5F39\u51FA\u7684\u641C\u7D22\u6846\u4E2D\u9010\u4E2A\u70B9\u51FB\u8981\u5904\u7406\u7684\u7B14\u8BB0\uFF08\u53EF\u591A\u6B21\u70B9\u9009\uFF0C\u5DF2\u9009\u7B14\u8BB0\u4F1A\u5217\u5728\u4E0B\u65B9\uFF09\uFF1B3) \u9009\u597D\u540E\u70B9\u51FB\u300C\u626B\u63CF\u5E76\u8F6C\u6362\u300D\uFF0C\u63D2\u4EF6\u4F1A\u4E00\u6B21\u6027\u628A\u6BCF\u4E2A\u7B14\u8BB0\u91CC\u7684\u865A\u62DF\u94FE\u63A5\u56FA\u5316\u4E3A\u771F\u5B9E\u94FE\u63A5\uFF08\u8868\u683C\u5185\u7684\u865A\u62DF\u94FE\u63A5\u4E0D\u4F1A\u88AB\u5904\u7406\uFF09\u3002",
   "Choose notes...": "\u9009\u62E9\u7B14\u8BB0\u2026",
   "Scan and convert": "\u626B\u63CF\u5E76\u8F6C\u6362",
   "Selected {n} notes:": "\u5DF2\u9009\u62E9 {n} \u4E2A\u7B14\u8BB0\uFF1A",
-  "Select at least one note first.": "\u8BF7\u5148\u9009\u62E9\u81F3\u5C11\u4E00\u4E2A\u7B14\u8BB0\u3002",
-  "Virtual links are currently disabled. Enable them in the settings first.": "\u865A\u62DF\u94FE\u63A5\u529F\u80FD\u5F53\u524D\u5DF2\u5173\u95ED\uFF0C\u8BF7\u5148\u5728\u8BBE\u7F6E\u4E2D\u542F\u7528\u3002",
-  "Done. {n} links converted ({errors} files failed, see the console).": "\u5B8C\u6210\u3002{n} \u4E2A\u94FE\u63A5\u5DF2\u56FA\u5316\uFF08{errors} \u4E2A\u6587\u4EF6\u51FA\u9519\uFF0C\u8BE6\u89C1\u63A7\u5236\u53F0\uFF09\u3002",
-  "Done. Converted {n} virtual links across {files} notes.": "\u5DF2\u5B8C\u6210\u3002\u5728 {files} \u4E2A\u7B14\u8BB0\u4E2D\u56FA\u5316\u4E86 {n} \u4E2A\u865A\u62DF\u94FE\u63A5\u3002",
-  "Added: {path} ({n} total)": "\u5DF2\u6DFB\u52A0\uFF1A{path}\uFF08\u5171 {n} \u4E2A\uFF09",
+  "Select at least one note first.": "\u8BF7\u5148\u9009\u62E9\u81F3\u5C11\u4E00\u7BC7\u7B14\u8BB0\u3002",
+  "Virtual links are disabled. Enable them in the settings first.": "\u865A\u62DF\u94FE\u63A5\u5DF2\u5173\u95ED\uFF0C\u8BF7\u5148\u5728\u8BBE\u7F6E\u4E2D\u542F\u7528\u3002",
+  "Converted {n} links; {errors} files failed (see console).": "\u5DF2\u8F6C\u6362 {n} \u4E2A\u94FE\u63A5\uFF0C{errors} \u4E2A\u6587\u4EF6\u5931\u8D25\uFF0C\u8BE6\u89C1\u63A7\u5236\u53F0\u3002",
+  "Converted {n} virtual links across {files} notes.": "\u5DF2\u5728 {files} \u7BC7\u7B14\u8BB0\u4E2D\u8F6C\u6362 {n} \u4E2A\u865A\u62DF\u94FE\u63A5\u3002",
+  "Added: {path} ({n} total)": "\u5DF2\u6DFB\u52A0 {path}\uFF08\u5171 {n} \u7BC7\uFF09",
+  "Select all": "\u5168\u9009",
   "Limit dictionary by folder": "\u6309\u6587\u4EF6\u5939\u9650\u5B9A\u8BCD\u5E93",
-  "Notes inside a folder range only link to notes of the same range, global notes, and the files they reference with a real link.": "\u540C\u4E00\u8303\u56F4\u5185\u7684\u7B14\u8BB0\u53EA\u94FE\u63A5\u540C\u8303\u56F4\u7684\u7B14\u8BB0\u3001\u5168\u5C40\u7B14\u8BB0\uFF0C\u4EE5\u53CA\u5B83\u7528\u771F\u5B9E\u94FE\u63A5\u5F15\u7528\u8FC7\u7684\u6587\u4EF6\u3002",
-  "Top-level folders have their own range by default": "\u4E00\u7EA7\u6587\u4EF6\u5939\u9ED8\u8BA4\u6709\u72EC\u7ACB\u8303\u56F4",
-  'When on, every top-level folder is its own range. When off, no top-level folder has one - list the folders you want under "Custom range folders" below.': "\u5F00\u542F\u65F6\uFF0C\u6240\u6709\u4E00\u7EA7\u6587\u4EF6\u5939\u5404\u81EA\u6210\u4E3A\u4E00\u4E2A\u8303\u56F4\uFF1B\u5173\u95ED\u65F6\uFF0C\u4E00\u7EA7\u6587\u4EF6\u5939\u90FD\u6CA1\u6709\u8303\u56F4\u2014\u2014\u8981\u9650\u5B9A\u54EA\u4E2A\u6587\u4EF6\u5939\uFF0C\u8BF7\u5199\u5728\u4E0B\u9762\u7684\u300C\u81EA\u5B9A\u4E49\u8303\u56F4\u6587\u4EF6\u5939\u300D\u91CC\u3002",
+  "Notes in a range link only within the range, plus global notes and their real-link targets.": "\u540C\u4E00\u8303\u56F4\u5185\u7684\u7B14\u8BB0\u53EA\u94FE\u63A5\u540C\u8303\u56F4\u7B14\u8BB0\u3001\u5168\u5C40\u7B14\u8BB0\u53CA\u5176\u771F\u5B9E\u94FE\u63A5\u76EE\u6807\u3002",
+  "Top-level folders as ranges by default": "\u4E00\u7EA7\u6587\u4EF6\u5939\u9ED8\u8BA4\u6709\u72EC\u7ACB\u8303\u56F4",
+  'On: each top-level folder is its own range. Off: list them under "Custom range folders" below.': "\u5F00\u542F\u65F6\u6BCF\u4E2A\u4E00\u7EA7\u6587\u4EF6\u5939\u5404\u6210\u8303\u56F4\uFF1B\u5173\u95ED\u65F6\u8BF7\u5728\u4E0B\u65B9\u300C\u81EA\u5B9A\u4E49\u8303\u56F4\u6587\u4EF6\u5939\u300D\u4E2D\u586B\u5199\u3002",
   "Custom range folders": "\u81EA\u5B9A\u4E49\u8303\u56F4\u6587\u4EF6\u5939",
-  'Folder paths that get their own dictionary range (one per line). A deeper path cancels the range of ALL its parent folders: writing "Work/Project A" turns "Work" and every folder above it back into plain folders (unrelated top-level ranges stay).': "\u4F7F\u7528\u72EC\u7ACB\u8BCD\u5E93\u8303\u56F4\u7684\u6587\u4EF6\u5939\u8DEF\u5F84\uFF08\u6BCF\u884C\u4E00\u4E2A\uFF09\u3002\u66F4\u6DF1\u7684\u8DEF\u5F84\u4F1A\u53D6\u6D88\u5B83\u6240\u6709\u7236\u7EA7\u6587\u4EF6\u5939\u7684\u8303\u56F4\uFF1A\u5199\u4E86\u300C\u5DE5\u4F5C/\u9879\u76EEA\u300D\uFF0C\u300C\u5DE5\u4F5C\u300D\u53CA\u5176\u6240\u6709\u4E0A\u7EA7\u90FD\u6062\u590D\u4E3A\u666E\u901A\u6587\u4EF6\u5939\uFF08\u4E0D\u76F8\u5173\u7684\u4E00\u7EA7\u8303\u56F4\u4E0D\u53D7\u5F71\u54CD\uFF09\u3002",
-  "Folder paths (separated by new line)": "\u6587\u4EF6\u5939\u8DEF\u5F84\uFF08\u6BCF\u884C\u4E00\u4E2A\uFF09",
-  "Notes in a range may link to their real link targets": "\u8303\u56F4\u5185\u7684\u7B14\u8BB0\u53EF\u4EE5\u94FE\u63A5\u5230\u771F\u5B9E\u94FE\u63A5\u76EE\u6807",
-  "A note inside a range may also link to a file it references with a real [[link]], even when that file lives in another range. Direct targets only - nothing cascades.": "\u8303\u56F4\u5185\u7684\u7B14\u8BB0\u4E5F\u53EF\u4EE5\u94FE\u63A5\u5230\u5B83\u7528\u771F\u5B9E\u94FE\u63A5\uFF08[[...]]\uFF09\u5F15\u7528\u8FC7\u7684\u6587\u4EF6\uFF0C\u5373\u4F7F\u90A3\u4E2A\u6587\u4EF6\u5728\u53E6\u4E00\u4E2A\u8303\u56F4\u3002\u53EA\u653E\u884C\u76F4\u63A5\u5F15\u7528\u7684\u76EE\u6807\uFF0C\u4E0D\u4F1A\u7EA7\u8054\u6269\u6563\u3002",
+  "Folders with their own range (one per line). A deeper path cancels all parent folder ranges.": "\u72EC\u7ACB\u6210\u8303\u56F4\u7684\u6587\u4EF6\u5939\u8DEF\u5F84\uFF08\u6BCF\u884C\u4E00\u4E2A\uFF09\uFF1B\u66F4\u6DF1\u8DEF\u5F84\u4F1A\u53D6\u6D88\u6240\u6709\u4E0A\u7EA7\u6587\u4EF6\u5939\u7684\u8303\u56F4\u3002",
+  "Folder paths, one per line": "\u6587\u4EF6\u5939\u8DEF\u5F84\uFF08\u6BCF\u884C\u4E00\u4E2A\uFF09",
+  "Range notes may link to real-link targets": "\u8303\u56F4\u5185\u7684\u7B14\u8BB0\u53EF\u4EE5\u94FE\u63A5\u5230\u771F\u5B9E\u94FE\u63A5\u76EE\u6807",
+  "Also link to files a note references with a real [[link]] in another range; direct targets only.": "\u8303\u56F4\u5185\u7B14\u8BB0\u4E5F\u53EF\u94FE\u63A5\u5230\u7528\u771F\u5B9E [[\u94FE\u63A5]] \u5F15\u7528\u3001\u4F4D\u4E8E\u5176\u4ED6\u8303\u56F4\u7684\u6587\u4EF6\uFF1B\u53EA\u9650\u76F4\u63A5\u76EE\u6807\u3002",
   "Searching (Ctrl/Cmd+F) keeps virtual links interactive: click, hover preview and bold/italic/highlight formatting keep working, the current match is marked with the official accent box inside the link, and inline markers such as ** / == / ~~ stay hidden while a query is active.": "\u641C\u7D22\uFF08Ctrl/Cmd+F\uFF09\u65F6\u865A\u62DF\u94FE\u63A5\u4FDD\u6301\u53EF\u7528\uFF1A\u70B9\u51FB\u3001hover \u9884\u89C8\u3001\u52A0\u7C97/\u659C\u4F53/\u9AD8\u4EAE\u683C\u5F0F\u90FD\u6B63\u5E38\uFF0C\u5F53\u524D\u5339\u914D\u5728\u94FE\u63A5\u5185\u663E\u793A\u5B98\u65B9\u7684 accent \u65B9\u6846\uFF0C\u641C\u7D22\u671F\u95F4 ** / == / ~~ \u7B49\u884C\u5185\u6807\u8BB0\u4FDD\u6301\u9690\u85CF\u3002",
   "Matches inside a virtual link other than the current one get a faint outline hint, so the current match stays easy to spot.": "\u94FE\u63A5\u5185\u9664\u5F53\u524D\u5339\u914D\u5916\u7684\u5176\u4ED6\u547D\u4E2D\u4F7F\u7528\u6DE1\u8272\u8F6E\u5ED3\u63D0\u793A\uFF0C\u65B9\u4FBF\u4E00\u773C\u770B\u51FA\u5F53\u524D\u5339\u914D\u3002",
   'Fixed: typing "|" at the start of a line (which turns the line into a table) no longer swallows the following keystrokes - the search tracking no longer rebuilds decorations on editor input.': "\u4FEE\u590D\uFF1A\u5728\u884C\u9996\u8F93\u5165\u300C|\u300D\u521B\u5EFA\u8868\u683C\u65F6\uFF0C\u540E\u7EED\u6309\u952E\u4E0D\u518D\u88AB\u541E\u6389\u2014\u2014\u641C\u7D22\u8DDF\u8E2A\u4E0D\u518D\u5BF9\u7F16\u8F91\u5668\u8F93\u5165\u89E6\u53D1\u91CD\u5EFA\u3002",
@@ -371,7 +394,7 @@ function t(text) {
 }
 
 // linker/readModeLinker.ts
-var import_obsidian7 = require("obsidian");
+var import_obsidian9 = require("obsidian");
 
 // linker/linkerCache.ts
 var import_obsidian2 = require("obsidian");
@@ -2139,7 +2162,7 @@ var LinkerCache = class {
 };
 
 // linker/virtualLinkDom.ts
-var import_obsidian5 = require("obsidian");
+var import_obsidian8 = require("obsidian");
 
 // linker/convertLink.ts
 var import_obsidian3 = require("obsidian");
@@ -2462,1173 +2485,100 @@ function convertVirtualLinkToReal(linkElement, target, app, settings) {
   editor == null ? void 0 : editor.replaceRange(replacement, fromEditorPos, toEditorPos);
 }
 
-// linker/virtualLinkMatch.ts
-var import_obsidian4 = require("obsidian");
-
-// linker/targetKey.ts
-function targetKeyOf(path, headerId) {
-  return headerId ? `${path}#${headerId}` : path;
-}
-
-// linker/virtualLinkMatch.ts
-function createDetached(tag) {
-  const host = createFragment();
-  return host.createEl(tag);
-}
-function parseInternalLinkSyntax(app, text, currentFile) {
-  var _a2, _b2;
-  const tokens = [];
-  const regex = /(?:^|(?<![[\w]))((?:(?!\[\[)[^\s[\]|#\p{P}])+)(#(?:[^\s[\]|\p{P}]+)?)+(?:\|([^\s[\]|\p{P}]+))?/gu;
-  let m;
-  while ((m = regex.exec(text)) !== null) {
-    const full = m[0];
-    if (full.startsWith("[["))
-      continue;
-    let targetPart = full;
-    let aliasPart;
-    const pipeIdx = full.indexOf("|");
-    if (pipeIdx > 0) {
-      targetPart = full.slice(0, pipeIdx);
-      const alias = full.slice(pipeIdx + 1);
-      if (alias)
-        aliasPart = alias;
-    }
-    const hashIdx = targetPart.indexOf("#");
-    if (hashIdx <= 0)
-      continue;
-    let notePart = targetPart.slice(0, hashIdx);
-    const anchorPart = targetPart.slice(hashIdx + 1);
-    let dest = app.metadataCache.getFirstLinkpathDest((0, import_obsidian4.getLinkpath)(notePart), currentFile.path);
-    let prefixCut = 0;
-    if (!dest && notePart.length > 1) {
-      for (let cut = 1; cut < notePart.length; cut++) {
-        const candidate = notePart.slice(cut);
-        const d = app.metadataCache.getFirstLinkpathDest((0, import_obsidian4.getLinkpath)(candidate), currentFile.path);
-        if (d) {
-          dest = d;
-          notePart = candidate;
-          prefixCut = cut;
-          break;
-        }
-      }
-    }
-    if (!dest)
-      continue;
-    const displayText = aliasPart || notePart + "#" + anchorPart;
-    const blockIdx = anchorPart.indexOf("^");
-    const headingPath = blockIdx === -1 ? anchorPart : anchorPart.slice(0, blockIdx);
-    const blockId = blockIdx === -1 ? void 0 : anchorPart.slice(blockIdx + 1);
-    let headerId;
-    const headings = (_b2 = (_a2 = app.metadataCache.getFileCache(dest)) == null ? void 0 : _a2.headings) != null ? _b2 : [];
-    if (blockId) {
-      headerId = "^" + blockId;
-    } else if (headingPath && headings.length > 0) {
-      const segments = headingPath.split("#");
-      const lastSegment = segments[segments.length - 1].trim();
-      const heading = headings.find((h) => h.heading.trim().toLowerCase() === lastSegment.toLowerCase());
-      if (heading) {
-        headerId = heading.heading.trim();
-      } else {
-        continue;
-      }
-    } else {
-      continue;
-    }
-    tokens.push({ dest, displayText, headerId, index: m.index, prefixCut, length: full.length });
-  }
-  return tokens;
-}
-var VirtualMatch = class {
-  constructor(id, originText, from, to, files, type, isSubWord, settings, plugin, headerId, isBoldContext = false, isItalicContext = false, isHighlightContext = false, isTripleStarContext = false, isStrikethroughContext = false, isCommentContext = false, isInHeaderContext = false, isFuzzy = false) {
-    this.id = id;
-    this.originText = originText;
-    this.from = from;
-    this.to = to;
-    this.files = files;
-    this.type = type;
-    this.isSubWord = isSubWord;
-    this.settings = settings;
-    this.plugin = plugin;
-    this.headerId = headerId;
-    this.isBoldContext = isBoldContext;
-    this.isItalicContext = isItalicContext;
-    this.isHighlightContext = isHighlightContext;
-    this.isTripleStarContext = isTripleStarContext;
-    this.isStrikethroughContext = isStrikethroughContext;
-    this.isCommentContext = isCommentContext;
-    this.isInHeaderContext = isInHeaderContext;
-    this.isFuzzy = isFuzzy;
-    this.fileHeaderIds = /* @__PURE__ */ new Map();
-    this.fileContextDistances = /* @__PURE__ */ new Map();
-    if (headerId) {
-      for (const file of files) {
-        this.fileHeaderIds.set(file.path, headerId);
-      }
-    }
-  }
-  setFileContextDistance(path, distance) {
-    this.fileContextDistances.set(path, distance);
-  }
-  getFileContextDistance(path) {
-    return this.fileContextDistances.get(path);
-  }
-  setAlreadyLinkedFiles(files) {
-    this.alreadyLinkedFiles = files;
-  }
-  isMentioned(file) {
-    var _a2;
-    if ((_a2 = this.alreadyLinkedFiles) == null ? void 0 : _a2.has(file))
-      return true;
-    return this.fileContextDistances.has(file.path);
-  }
-  setFileHeaderId(file, headerId) {
-    this.fileHeaderIds.set(file.path, headerId);
-  }
-  getFileHeaderId(file) {
-    return this.fileHeaderIds.get(file.path);
-  }
-  clone(nextId) {
-    const copy = new VirtualMatch(nextId, this.originText, this.from, this.to, [...this.files], this.type, this.isSubWord, this.settings, this.plugin, this.headerId, this.isBoldContext, this.isItalicContext, this.isHighlightContext, this.isTripleStarContext, this.isStrikethroughContext, this.isCommentContext, this.isInHeaderContext, this.isFuzzy);
-    this.fileHeaderIds.forEach((headerId, path) => copy.fileHeaderIds.set(path, headerId));
-    this.fileContextDistances.forEach((distance, path) => copy.fileContextDistances.set(path, distance));
-    copy.alreadyLinkedFiles = this.alreadyLinkedFiles;
-    return copy;
-  }
-  targetKeys() {
-    return this.files.map((file) => targetKeyOf(file.path, this.getFileHeaderId(file)));
-  }
-  get isAlias() {
-    return this.type === 1 /* Alias */;
-  }
-  get isHiddenByReferenceLimit() {
-    return this.settings.maxReferencesToHideLink > 0 && this.files.length > this.settings.maxReferencesToHideLink;
-  }
-  getLockKey() {
-    return this.originText;
-  }
-  renderKey() {
-    var _a2, _b2, _c;
-    const s = this.settings;
-    const filePaths = this.files.map((f) => f.path).sort().join("");
-    const headerIds = this.files.map((f) => {
-      var _a3;
-      return `${f.path}=${(_a3 = this.fileHeaderIds.get(f.path)) != null ? _a3 : ""}`;
-    }).sort().join("");
-    const ctxDistances = this.files.map((f) => {
-      var _a3;
-      return `${f.path}=${(_a3 = this.fileContextDistances.get(f.path)) != null ? _a3 : ""}`;
-    }).sort().join("");
-    const linkedFlags = this.files.map((f) => {
-      var _a3;
-      return `${f.path}=${((_a3 = this.alreadyLinkedFiles) == null ? void 0 : _a3.has(f)) ? 1 : 0}`;
-    }).sort().join("");
-    return [
-      this.from,
-      this.to,
-      this.originText,
-      this.type,
-      this.isSubWord ? 1 : 0,
-      this.isFuzzy ? 1 : 0,
-      (_a2 = this.headerId) != null ? _a2 : "",
-      this.isBoldContext ? 1 : 0,
-      this.isItalicContext ? 1 : 0,
-      this.isHighlightContext ? 1 : 0,
-      this.isTripleStarContext ? 1 : 0,
-      this.isStrikethroughContext ? 1 : 0,
-      this.isCommentContext ? 1 : 0,
-      this.isInHeaderContext ? 1 : 0,
-      filePaths,
-      headerIds,
-      ctxDistances,
-      linkedFlags,
-      s.maxReferencesToHideLink,
-      s.maxReferenceCount,
-      s.suppressSuffixForSubWords ? 1 : 0,
-      s.applyDefaultLinkStyling ? 1 : 0,
-      s.disableVirtualLinkPreview ? 1 : 0,
-      s.alwaysShowMultipleReferences ? 1 : 0,
-      (_b2 = s.virtualLinkSuffix) != null ? _b2 : "",
-      (_c = s.virtualLinkAliasSuffix) != null ? _c : "",
-      s.headingAlignWatchSeconds
-    ].join("");
-  }
-  sortedFiles() {
-    return [...this.files].sort((a, b) => this.compareFiles(a, b));
-  }
-  compareFiles(a, b) {
-    var _a2, _b2, _c, _d;
-    const mentionedA = this.isMentioned(a);
-    const mentionedB = this.isMentioned(b);
-    if (mentionedA !== mentionedB)
-      return mentionedA ? -1 : 1;
-    const byType = this.getFileTypeOrder(a) - this.getFileTypeOrder(b);
-    if (byType !== 0)
-      return byType;
-    const da = this.fileContextDistances.get(a.path);
-    const db = this.fileContextDistances.get(b.path);
-    if (da !== void 0 && db !== void 0) {
-      if (da !== db)
-        return da - db;
-    } else if (da !== void 0) {
-      return -1;
-    } else if (db !== void 0) {
-      return 1;
-    }
-    return ((_b2 = (_a2 = b.stat) == null ? void 0 : _a2.mtime) != null ? _b2 : 0) - ((_d = (_c = a.stat) == null ? void 0 : _c.mtime) != null ? _d : 0);
-  }
-  getCompleteLinkElement(inTableCellEditor = false) {
-    if (this.settings.maxReferencesToHideLink > 0 && this.files.length > this.settings.maxReferencesToHideLink) {
-      const emptySpan = createDetached("span");
-      emptySpan.textContent = this.originText;
-      const tip = t("Matched {count} notes, over the hide limit ({limit}) \u2014 no virtual link is shown");
-      emptySpan.setAttribute("title", tip.replace("{count}", String(this.files.length)).replace("{limit}", String(this.settings.maxReferencesToHideLink)));
-      return emptySpan;
-    }
-    const sortedFiles = this.sortedFiles();
-    let visibleFiles = sortedFiles;
-    let hasMore = false;
-    if (this.settings.maxReferenceCount > 0 && sortedFiles.length > this.settings.maxReferenceCount) {
-      visibleFiles = sortedFiles.slice(0, this.settings.maxReferenceCount);
-      hasMore = true;
-    }
-    const span = this.getLinkRootSpan(inTableCellEditor);
-    const firstFile = visibleFiles.length > 0 ? visibleFiles[0] : void 0;
-    const firstPath = firstFile ? (0, import_obsidian4.getLinkpath)(firstFile.path) : "";
-    span.appendChild(this.getLinkAnchorElement(this.originText, firstPath, firstFile));
-    if (visibleFiles.length > 1) {
-      if (!this.isSubWord) {
-        span.appendChild(this.getMultipleReferencesIndicatorSpan());
-      }
-      span.appendChild(this.getMultipleReferencesSpan(visibleFiles, hasMore ? sortedFiles.length - visibleFiles.length : 0));
-    } else if (hasMore) {
-      span.appendChild(this.getOverflowIndicatorSpan(sortedFiles.length - visibleFiles.length));
-    }
-    if (!this.isSubWord || !this.settings.suppressSuffixForSubWords) {
-      const icon = this.getIconSpan();
-      if (icon)
-        span.appendChild(icon);
-    }
-    return span;
-  }
-  getFileTypeOrder(file) {
-    const key = this.originText.toLowerCase();
-    const base = file.basename.toLowerCase();
-    if (base === key)
-      return 0;
-    if (base.includes(key))
-      return 1;
-    const headerId = this.fileHeaderIds.get(file.path);
-    if (headerId) {
-      let hk = headerId.trim();
-      const ss = this.settings.headerMatchStartSymbol;
-      const es = this.settings.headerMatchEndSymbol;
-      if (ss && es && hk.startsWith(ss) && hk.endsWith(es)) {
-        const inner = hk.slice(ss.length, hk.length - es.length).trim();
-        if (inner)
-          hk = inner;
-      }
-      hk = hk.toLowerCase();
-      if (hk === key)
-        return 3;
-      if (PrefixTree.stripHeadingNumber(hk).trim().toLowerCase() === key)
-        return 4;
-      return 5;
-    }
-    return 2;
-  }
-  getLinkAnchorElement(linkText, href, file) {
-    const link = createDetached("a");
-    let headerIdToUse;
-    if (file) {
-      headerIdToUse = this.getFileHeaderId(file);
-    } else if (this.files.length > 0) {
-      headerIdToUse = this.getFileHeaderId(this.files[0]) || this.headerId;
-    } else {
-      headerIdToUse = this.headerId;
-    }
-    let fullPath = href;
-    if (headerIdToUse) {
-      link.href = `${href}#${headerIdToUse}`;
-      link.setAttribute("data-heading-id", headerIdToUse);
-      fullPath = `${href}#${headerIdToUse}`;
-    } else {
-      link.href = href;
-    }
-    link.setAttribute("data-href", fullPath);
-    link.textContent = linkText;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.setAttribute("from", this.from.toString());
-    link.setAttribute("to", this.to.toString());
-    link.setAttribute("origin-text", this.originText);
-    link.classList.add("virtual-link-a");
-    if (!this.settings.disableVirtualLinkPreview) {
-      link.classList.add("internal-link");
-    }
-    const titleFile = file || (this.files.length > 0 ? this.files[0] : void 0);
-    if (titleFile) {
-      link.title = t("Open note: {name}").replace("{name}", titleFile.basename);
-    }
-    link.onclick = (event) => {
-      var _a2, _b2;
-      event.preventDefault();
-      event.stopPropagation();
-      const targetFile = file || (this.files.length > 0 ? this.files[0] : null);
-      if (!targetFile)
-        return false;
-      const active = activeDocument.activeElement;
-      const inCellEditor = Boolean(active && active.closest(".table-cell-wrapper"));
-      const doNav = () => {
-        var _a3, _b3, _c, _d;
-        if (this.plugin && this.plugin.app) {
-          const clicked = event.target;
-          const scope = (_c = (_a3 = clicked == null ? void 0 : clicked.closest) == null ? void 0 : _a3.call(clicked, ".hover-popover")) != null ? _c : (_b3 = clicked == null ? void 0 : clicked.closest) == null ? void 0 : _b3.call(clicked, ".workspace-leaf");
-          patchAllEditorsDispatchClamp();
-          void this.plugin.app.workspace.openLinkText(fullPath, "", false, { active: true });
-          if (headerIdToUse) {
-            const alignWindow = Math.max(3e3, (this.settings.headingAlignWatchSeconds || 12) * 1e3);
-            const alreadyFramed = () => {
-              const el = findHeadingElement(document.body, headerIdToUse);
-              if (!el)
-                return false;
-              const sc = findScrollableAncestor(el);
-              if (!sc)
-                return false;
-              const r = el.getBoundingClientRect();
-              const sr = sc.getBoundingClientRect();
-              return r.top >= sr.top - 4 && r.bottom <= sr.bottom + 4;
-            };
-            if ((_d = clicked == null ? void 0 : clicked.closest) == null ? void 0 : _d.call(clicked, ".cm-editor")) {
-              let alignmentWorking = false;
-              let targetViewport;
-              const editorScroll = (el, headingText) => {
-                var _a4, _b4;
-                alignmentWorking = true;
-                if ((_b4 = (_a4 = this.plugin) == null ? void 0 : _a4.centerHeadingElement) == null ? void 0 : _b4.call(_a4, el, alignWindow, targetViewport))
-                  return true;
-                const target = resolveHeadingTarget(this.plugin.app, el, headingText, null);
-                if (!target)
-                  return false;
-                this.plugin.centerHeadingLine(target.view, target.line, alignWindow, targetViewport);
-                return true;
-              };
-              if (this.settings.alignHeadingAfterJump) {
-                keepScrolledHeadingAligned(scope, "click-editor", alignWindow, editorScroll, headerIdToUse, (o) => {
-                  targetViewport = o;
-                }, "centre", (id) => this.plugin ? headingElementByLine(this.plugin.app, scope, id) : null);
-              }
-              const abort = new AbortController();
-              const stop = () => abort.abort();
-              window.addEventListener("wheel", stop, { capture: true, passive: true, signal: abort.signal });
-              window.addEventListener("mousedown", stop, { capture: true, signal: abort.signal });
-              window.addEventListener("keydown", stop, { capture: true, signal: abort.signal });
-              for (const delay of [3e3, 8e3]) {
-                if (delay > alignWindow)
-                  break;
-                window.setTimeout(() => {
-                  if (abort.signal.aborted)
-                    return;
-                  if (!this.settings.alignHeadingAfterJump)
-                    return;
-                  if (alreadyFramed())
-                    return;
-                  if (alignmentWorking)
-                    return;
-                  if (findHeadingElement(document.body, headerIdToUse))
-                    return;
-                  void this.plugin.app.workspace.openLinkText(fullPath, "", false, { active: true });
-                }, delay);
-              }
-            } else {
-              if (this.settings.alignHeadingAfterJump) {
-                keepScrolledHeadingAligned(scope, "click", alignWindow, void 0, headerIdToUse, void 0, "centre", (id) => this.plugin ? headingElementByLine(this.plugin.app, scope, id) : null);
-              }
-            }
-          }
-        }
-      };
-      if (inCellEditor) {
-        active.blur();
-        (_b2 = (_a2 = this.plugin) == null ? void 0 : _a2.app.workspace.getActiveViewOfType(import_obsidian4.MarkdownView)) == null ? void 0 : _b2.editor.focus();
-        window.setTimeout(doNav, 250);
-      } else {
-        doNav();
-      }
-      return false;
-    };
-    return link;
-  }
-  getRootSpanClasses() {
-    const classes = ["virtual-link", "virtual-link-span"];
-    if (this.settings.applyDefaultLinkStyling) {
-      classes.push("virtual-link-default");
-    }
-    if (this.isFuzzy) {
-      classes.push(this.type === 2 /* Header */ ? "virtual-link-type-fuzzy-header" : "virtual-link-type-fuzzy-note");
-    } else if (this.type === 2 /* Header */) {
-      classes.push("virtual-link-type-header");
-    }
-    if (this.isBoldContext)
-      classes.push("virtual-link-in-bold");
-    if (this.isItalicContext)
-      classes.push("virtual-link-in-italic");
-    if (this.isHighlightContext)
-      classes.push("virtual-link-in-highlight");
-    if (this.isTripleStarContext)
-      classes.push("virtual-link-in-triple-star");
-    if (this.isStrikethroughContext)
-      classes.push("virtual-link-in-strikethrough");
-    if (this.isCommentContext)
-      classes.push("virtual-link-in-comment");
-    if (this.isInHeaderContext)
-      classes.push("virtual-link-in-header");
-    return classes;
-  }
-  getLinkRootSpan(inTableCellEditor = false) {
-    const span = createDetached("span");
-    span.classList.add(...this.getRootSpanClasses());
-    if (contextLockedLinks.has(this.getLockKey())) {
-      span.classList.add("virtual-link-hover-lock");
-      span.dataset.fkContextLock = "1";
-    }
-    span.addEventListener("mouseenter", () => {
-      const pending = hoverUnlockTimers.get(span);
-      if (pending !== void 0) {
-        window.clearTimeout(pending);
-        hoverUnlockTimers.delete(span);
-      }
-      span.classList.add("virtual-link-hover-lock");
-      const anchor = span.querySelector(".virtual-link-a");
-      const hid = anchor == null ? void 0 : anchor.getAttribute("data-heading-id");
-      setHoveredHeadingId(hid != null ? hid : null);
-    });
-    span.addEventListener("mouseleave", () => {
-      const pending = hoverUnlockTimers.get(span);
-      if (pending !== void 0)
-        window.clearTimeout(pending);
-      if (span.dataset.fkContextLock)
-        return;
-      hoverUnlockTimers.set(span, window.setTimeout(() => {
-        hoverUnlockTimers.delete(span);
-        span.classList.remove("virtual-link-hover-lock");
-      }, MULTI_REFERENCE_HOVER_GRACE_MS));
-    });
-    span.addEventListener("mousedown", (e) => {
-      if (e.button !== 2)
-        return;
-      contextLockedLinks.add(this.getLockKey());
-      e.preventDefault();
-      e.stopPropagation();
-    }, true);
-    if (!this.isHighlightContext) {
-      let parent = span.parentElement;
-      while (parent) {
-        if (parent.tagName === "MARK") {
-          span.classList.add("virtual-link-in-highlight");
-          break;
-        }
-        parent = parent.parentElement;
-      }
-    }
-    if (inTableCellEditor) {
-      attachTableCellContextMenu(span, this);
-    }
-    return span;
-  }
-  getMultipleReferencesSpan(files, overflowCount = 0) {
-    const spanReferences = createDetached("span");
-    if (!this.settings.alwaysShowMultipleReferences) {
-      spanReferences.classList.add("multiple-files-references");
-    }
-    const fileList = files != null ? files : this.files;
-    if (!fileList || fileList.length === 0) {
-      return spanReferences;
-    }
-    fileList.forEach((file, index) => {
-      if (index === 0) {
-        const bracket = createDetached("span");
-        bracket.textContent = "[";
-        spanReferences.appendChild(bracket);
-      }
-      let linkText = ` ${index + 1} `;
-      if (index < fileList.length - 1) {
-        linkText += "|";
-      }
-      const linkHref = file.path;
-      const link = this.getLinkAnchorElement(linkText, linkHref, file);
-      spanReferences.appendChild(link);
-      if (index === fileList.length - 1) {
-        if (overflowCount > 0) {
-          const overflow = createDetached("span");
-          overflow.textContent = "|...";
-          overflow.setAttribute("title", t("{count} more reference(s)").replace("{count}", String(overflowCount)));
-          spanReferences.appendChild(overflow);
-        }
-        const bracket = createDetached("span");
-        bracket.textContent = "]";
-        spanReferences.appendChild(bracket);
-      }
-    });
-    return spanReferences;
-  }
-  getMultipleReferencesIndicatorSpan() {
-    const spanIndicator = createDetached("span");
-    spanIndicator.textContent = " [...]";
-    spanIndicator.classList.add("multiple-files-indicator");
-    return spanIndicator;
-  }
-  getOverflowIndicatorSpan(hiddenCount) {
-    const spanIndicator = createDetached("span");
-    spanIndicator.textContent = " [...]";
-    if (!this.settings.alwaysShowMultipleReferences) {
-      spanIndicator.classList.add("multiple-files-references");
-    }
-    spanIndicator.setAttribute("title", t("{count} more reference(s)").replace("{count}", String(hiddenCount)));
-    return spanIndicator;
-  }
-  getIconSpan() {
-    var _a2;
-    const suffix = this.isAlias ? this.settings.virtualLinkAliasSuffix : this.settings.virtualLinkSuffix;
-    if (((_a2 = suffix == null ? void 0 : suffix.length) != null ? _a2 : 0) > 0) {
-      const icon = createDetached("sup");
-      icon.textContent = suffix;
-      icon.classList.add("linker-suffix-icon");
-      return icon;
-    }
-    return null;
-  }
-  static compare(a, b) {
-    if (a.from === b.from) {
-      if (a.isFuzzy !== b.isFuzzy) {
-        return a.isFuzzy ? 1 : -1;
-      }
-      if (b.to === a.to) {
-        return b.files.length - a.files.length;
-      }
-      return b.to - a.to;
-    }
-    return a.from - b.from;
-  }
-  static sort(matches) {
-    return Array.from(matches).sort((a, b) => VirtualMatch.compare(a, b));
-  }
-  static filterAlreadyLinked(matches, linkedFiles, mode = "every") {
-    return matches.filter((match) => {
-      if (mode === "every") {
-        return !match.files.every((file) => linkedFiles.has(file));
-      } else {
-        return !match.files.some((file) => linkedFiles.has(file));
-      }
-    });
-  }
-  static filterOverlapping(matches, onlyLinkOnce = true, excludedIntervalTree) {
-    const matchesToDelete = /* @__PURE__ */ new Map();
-    const survivorIdsByFile = /* @__PURE__ */ new Map();
-    for (let i = 0; i < matches.length; i++) {
-      const addition = matches[i];
-      if (matchesToDelete.has(addition.id)) {
-        continue;
-      }
-      if (excludedIntervalTree) {
-        const overlaps = excludedIntervalTree.search([addition.from, addition.to]);
-        if (overlaps.length > 0) {
-          matchesToDelete.set(addition.id, true);
-          continue;
-        }
-      }
-      if (addition.isFuzzy) {
-        let yieldsToExact = false;
-        for (let j = i + 1; j < matches.length; j++) {
-          const other = matches[j];
-          if (other.from >= addition.to)
-            break;
-          if (!other.isFuzzy) {
-            yieldsToExact = true;
-            break;
-          }
-        }
-        if (yieldsToExact) {
-          matchesToDelete.set(addition.id, true);
-          continue;
-        }
-      }
-      for (let j = i + 1; j < matches.length; j++) {
-        const otherAddition = matches[j];
-        if (otherAddition.from >= addition.to) {
-          break;
-        }
-        matchesToDelete.set(otherAddition.id, true);
-      }
-      if (onlyLinkOnce) {
-        const paths = addition.files.map((f) => targetKeyOf(f.path, addition.getFileHeaderId(f)));
-        let covered = false;
-        if (paths.length > 0) {
-          const survivorSets = paths.map((p) => survivorIdsByFile.get(p));
-          if (survivorSets.every((s) => s !== void 0)) {
-            const first = survivorSets[0];
-            const rest = survivorSets.slice(1);
-            for (const id of first) {
-              if (rest.every((s) => s.has(id))) {
-                covered = true;
-                break;
-              }
-            }
-          }
-        }
-        if (covered) {
-          matchesToDelete.set(addition.id, true);
-          continue;
-        }
-        for (const p of paths) {
-          let s = survivorIdsByFile.get(p);
-          if (!s) {
-            s = /* @__PURE__ */ new Set();
-            survivorIdsByFile.set(p, s);
-          }
-          s.add(addition.id);
-        }
-      }
-    }
-    return matches.filter((match) => !matchesToDelete.has(match.id));
-  }
-};
-function getVirtualLinkRawPath(anchor) {
-  if (!anchor)
-    return "";
-  const raw = anchor.getAttribute("data-href");
-  if (raw)
-    return raw;
-  try {
-    return decodeURIComponent(anchor.getAttribute("href") || "");
-  } catch (e) {
-    return anchor.getAttribute("href") || "";
-  }
-}
-
-// linker/virtualLinkDom.ts
+// src/ignoreOccurrence.ts
 var import_view = require("@codemirror/view");
-var ALIGN_MAX_MS = 12e3;
-var ALIGN_DEBOUNCE_MS = 150;
-var ALIGN_SAFETY_MS = 4e3;
-var ALIGN_TOLERANCE_PX = 24;
-function centeredOffset(scroller, height) {
-  return Math.max(12, Math.round((scroller.clientHeight - height) / 2));
+
+// linker/ignoredOccurrences.ts
+var CONTEXT_RAW_WINDOW = 48;
+var CONTEXT_KEEP = 24;
+function normalizeOccurrenceContext(raw) {
+  return raw.replace(/!\[\[[^\]]*\]\]/g, "").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, "$2").replace(/\[\[([^\]]+)\]\]/g, "$1").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*_~=#>]/g, "").replace(/\s+/g, " ");
 }
-var ALIGN_STABLE_MS = 1e3;
-var DOM_WRITE_BUDGET = 6;
-var DOM_WRITE_TOTAL_BUDGET = 30;
-var selfInflictedUntil = 0;
-function markSelfInflictedLayout(ms = 500) {
-  selfInflictedUntil = Math.max(selfInflictedUntil, Date.now() + ms);
+function occurrenceContext(text, from, to) {
+  const rawBefore = text.slice(Math.max(0, from - CONTEXT_RAW_WINDOW), from);
+  const rawAfter = text.slice(to, to + CONTEXT_RAW_WINDOW);
+  return {
+    before: normalizeOccurrenceContext(rawBefore).trim().slice(-CONTEXT_KEEP),
+    after: normalizeOccurrenceContext(rawAfter).trim().slice(0, CONTEXT_KEEP)
+  };
 }
-function isSelfInflictedLayout() {
-  return Date.now() < selfInflictedUntil;
+function isIgnoredOccurrence(records, path, text, context) {
+  if (!records || records.length === 0)
+    return false;
+  return records.some((record) => record.path === path && record.text === text && record.before === context.before && record.after === context.after);
 }
-function createMathBusyWatcher(scroller) {
-  let lastCount = -1;
-  let changedAt = 0;
-  return () => {
-    const now = Date.now();
-    if (now - changedAt > 800) {
-      const n = scroller.querySelectorAll("mjx-container").length;
-      if (lastCount >= 0 && n !== lastCount)
-        changedAt = now;
-      lastCount = n;
+
+// src/ignoreOccurrence.ts
+function occurrenceRecordForAnchor(anchor, path, fallbackText = "") {
+  var _a2, _b2;
+  const text = anchor.getAttribute("origin-text") || fallbackText || anchor.textContent || "";
+  if (!text)
+    return null;
+  const editorEl = anchor.closest(".cm-editor");
+  if (editorEl) {
+    const cm = import_view.EditorView.findFromDOM(editorEl);
+    const from2 = parseInt(anchor.getAttribute("from") || "", 10);
+    if (cm && Number.isFinite(from2)) {
+      const context2 = occurrenceContext(cm.state.doc.toString(), from2, from2 + text.length);
+      return { path, text, ...context2 };
     }
-    return now - changedAt < 1200;
-  };
-}
-function headingRowElement(el) {
-  var _a2;
-  return (_a2 = el.closest(".cm-line, h1, h2, h3, h4, h5, h6")) != null ? _a2 : el;
-}
-function normalizeHeading(s) {
-  return s.replace(/^#+\s*/, "").replace(/[\u200B-\u200D\uFEFF]/g, "").replace(/\s+/g, " ").trim();
-}
-function findScrollableAncestor(node) {
-  let cur = node.parentElement;
-  while (cur) {
-    if (cur.clientHeight > 0 && cur.scrollHeight > cur.clientHeight + 1)
-      return cur;
-    cur = cur.parentElement;
   }
-  return null;
-}
-function findHeadingElement(scope, headingId) {
-  const want = normalizeHeading(headingId);
-  if (!want)
+  const block = (_a2 = anchor.closest("p, li, td, th, h1, h2, h3, h4, h5, h6")) != null ? _a2 : anchor.parentElement;
+  if (!block)
     return null;
-  const candidates = Array.from(scope.querySelectorAll(HEADING_SEL));
-  const textOf = (el) => {
-    var _a2, _b2;
-    return normalizeHeading((_b2 = (_a2 = el.getAttribute("data-heading")) != null ? _a2 : el.textContent) != null ? _b2 : "");
-  };
-  for (const el of candidates)
-    if (textOf(el) === want)
-      return el;
-  const wantSlug = want.replace(/\s+/g, "-").toLowerCase();
-  for (const el of candidates)
-    if (textOf(el).replace(/\s+/g, "-").toLowerCase() === wantSlug)
-      return el;
-  for (const el of candidates)
-    if (textOf(el).startsWith(want))
-      return el;
-  for (const el of candidates) {
-    const t2 = textOf(el);
-    if (t2 && want.endsWith(t2) && want.length - t2.length <= 8)
-      return el;
-  }
-  return null;
+  const range = anchor.ownerDocument.createRange();
+  range.setStart(block, 0);
+  range.setEndBefore(anchor);
+  const from = range.toString().length;
+  const context = occurrenceContext((_b2 = block.textContent) != null ? _b2 : "", from, from + text.length);
+  return { path, text, ...context };
 }
-function resolveHeadingTarget(app, el, headingText, file) {
+async function ignoreOccurrenceAtAnchor(plugin, anchor, path, fallbackText = "") {
   var _a2;
-  const want = normalizeHeading(headingText);
-  if (!want)
-    return null;
-  const sameHeading = (candidate) => {
-    if (candidate === want)
-      return true;
-    if (candidate.startsWith(want))
-      return true;
-    if (want.startsWith(candidate) && want.length - candidate.length <= 12)
-      return true;
-    return want.endsWith(candidate) && want.length - candidate.length <= 8;
-  };
-  const findLine = (file2) => {
-    var _a3, _b2, _c, _d;
-    const headings = (_b2 = (_a3 = app.metadataCache.getFileCache(file2)) == null ? void 0 : _a3.headings) != null ? _b2 : [];
-    const hit = (_d = (_c = headings.find((h) => normalizeHeading(h.heading) === want)) != null ? _c : headings.find((h) => normalizeHeading(h.heading).startsWith(want))) != null ? _d : headings.find((h) => sameHeading(normalizeHeading(h.heading)));
-    return hit ? hit.position.start.line : -1;
-  };
-  const targetFile = file != null ? file : null;
-  const candidates = [];
+  const record = occurrenceRecordForAnchor(anchor, path, fallbackText);
+  if (!record)
+    return;
+  const existing = (_a2 = plugin.settings.ignoredOccurrences) != null ? _a2 : [];
+  if (isIgnoredOccurrence(existing, record.path, record.text, record))
+    return;
+  await plugin.updateSettings({ ignoredOccurrences: [...existing, record] });
+  plugin.updateManager.update();
+}
+function hostMarkdownPath(app, element) {
+  var _a2, _b2, _c, _d;
   for (const leaf of app.workspace.getLeavesOfType("markdown")) {
     const view = leaf.view;
-    if (!(view instanceof import_obsidian5.MarkdownView))
-      continue;
-    const shown = view.file;
-    if (!shown)
-      continue;
-    const line = findLine(shown);
-    if (line < 0)
-      continue;
-    const preferred = el ? view.contentEl.contains(el) : !!targetFile && targetFile.path === shown.path;
-    candidates.push({ view, line, preferred });
+    if (((_a2 = view == null ? void 0 : view.containerEl) == null ? void 0 : _a2.contains(element)) && ((_b2 = view.file) == null ? void 0 : _b2.path))
+      return view.file.path;
   }
-  const pick = (_a2 = candidates.find((c) => c.preferred)) != null ? _a2 : candidates[0];
-  return pick ? { view: pick.view, line: pick.line } : null;
+  return (_d = (_c = app.workspace.getActiveFile()) == null ? void 0 : _c.path) != null ? _d : "";
 }
-function headingElementByLine(app, scope, headingId) {
-  var _a2;
-  const want = normalizeHeading(headingId);
-  if (!want)
-    return null;
-  const target = resolveHeadingTarget(app, scope, headingId, null);
-  if (!target)
-    return null;
-  const root = scope != null ? scope : activeDocument.body;
-  const cmEl = root.querySelector(".cm-editor");
-  const cm = cmEl ? import_view.EditorView.findFromDOM(cmEl) : null;
-  if (!cm)
-    return null;
-  const lineNumber = Math.min(target.line + 1, cm.state.doc.lines);
-  const source = normalizeHeading(cm.state.doc.line(lineNumber).text);
-  if (!source || source !== want && !source.startsWith(want) && !want.endsWith(source))
-    return null;
-  const pos = cm.state.doc.line(lineNumber).from;
-  const at = cm.domAtPos(pos);
-  const node = at.node.nodeType === Node.TEXT_NODE ? at.node.parentElement : at.node;
-  const row = (_a2 = node == null ? void 0 : node.closest(".cm-line")) != null ? _a2 : null;
-  if (!row)
-    return null;
-  try {
-    if (cm.state.doc.lineAt(cm.posAtDOM(row)).number !== lineNumber)
-      return null;
-  } catch (e) {
-    return null;
-  }
-  if (scope && scope.isConnected && !scope.contains(row))
-    return null;
-  return row;
-}
-function findHeadingAtTop(scope, allowGlobalFallback = true) {
-  const search = (root) => {
-    const headings = Array.from(root.querySelectorAll(HEADING_SEL));
-    let best = null;
-    let bestDist = Infinity;
-    for (const h of headings) {
-      const scroller = findScrollableAncestor(h);
-      if (!scroller)
-        continue;
-      const rect = h.getBoundingClientRect();
-      const top = rect.top - scroller.getBoundingClientRect().top;
-      const height = rect.height || 1;
-      if (top < -height - 8 || top > scroller.clientHeight - 24)
-        continue;
-      const dist = Math.abs(top);
-      if (dist < bestDist) {
-        bestDist = dist;
-        best = h;
-      }
-    }
-    return best;
-  };
-  if (scope && scope.isConnected) {
-    const inScope = search(scope);
-    if (inScope)
-      return inScope;
-  }
-  return allowGlobalFallback ? search(document.body) : null;
-}
-var HEADING_SEL = 'h1, h2, h3, h4, h5, h6, [data-heading], [class*="HyperMD-header"]';
-var MULTI_REFERENCE_HOVER_GRACE_MS = 400;
-var hoverUnlockTimers = /* @__PURE__ */ new WeakMap();
-var contextLockedLinks = /* @__PURE__ */ new Set();
-function clearContextLock(key) {
-  contextLockedLinks.delete(key);
-}
-var lastHoveredHeadingId = null;
-function setHoveredHeadingId(id) {
-  lastHoveredHeadingId = id;
-}
-function getHoveredHeadingId() {
-  return lastHoveredHeadingId;
-}
-function keepAligned(resolve, label, maxMs, alive, scrollEditor, onBaseline, mode = "hold") {
-  const abort = new AbortController();
-  const { signal } = abort;
-  const stop = () => abort.abort();
-  window.addEventListener("wheel", stop, { capture: true, passive: true, signal });
-  window.addEventListener("mousedown", stop, { capture: true, signal });
-  window.addEventListener("keydown", stop, { capture: true, signal });
-  const startedAt = Date.now();
-  let lastSignature = "";
-  let baseline = Number.NaN;
-  let stableSince = Date.now();
-  let settledInMs = -1;
-  let domWrites = 0;
-  let domWritesTotal = 0;
-  let imgs = [];
-  let imgsAt = 0;
-  let observed = null;
-  let ro = null;
-  let mathBusy = null;
-  let debounce = null;
-  let pending = null;
-  let rearm = null;
-  let safety = null;
-  const stopTimers = () => {
-    for (const t2 of [debounce, pending, rearm, safety]) {
-      if (t2 !== null)
-        window.clearTimeout(t2);
-    }
-    debounce = pending = rearm = safety = null;
-    ro == null ? void 0 : ro.disconnect();
-    ro = null;
-  };
-  signal.addEventListener("abort", stopTimers);
-  function schedule(delay) {
-    if (signal.aborted || pending !== null)
-      return;
-    pending = window.setTimeout(() => {
-      pending = null;
-      check();
-    }, delay);
-  }
-  function armSafety() {
-    if (safety !== null)
-      window.clearTimeout(safety);
-    safety = window.setTimeout(() => {
-      safety = null;
-      schedule(0);
-      armSafety();
-    }, ALIGN_SAFETY_MS);
-  }
-  function observe(scroller) {
-    var _a2;
-    const target = scroller ? (_a2 = scroller.firstElementChild) != null ? _a2 : scroller : null;
-    if (target === observed)
-      return;
-    ro == null ? void 0 : ro.disconnect();
-    ro = null;
-    observed = target;
-    mathBusy = scroller ? createMathBusyWatcher(scroller) : null;
-    if (target) {
-      ro = new ResizeObserver(() => {
-        if (debounce !== null)
-          window.clearTimeout(debounce);
-        debounce = window.setTimeout(() => {
-          debounce = null;
-          schedule(0);
-        }, ALIGN_DEBOUNCE_MS);
-      });
-      ro.observe(target);
-    }
-  }
-  function check() {
-    var _a2, _b2;
-    if (signal.aborted)
-      return;
-    if (!alive()) {
-      stop();
-      return;
-    }
-    if (Date.now() - startedAt > maxMs) {
-      stop();
-      return;
-    }
-    if (isSelfInflictedLayout()) {
-      schedule(ALIGN_DEBOUNCE_MS);
-      return;
-    }
-    let wrote = false;
-    let moved = false;
-    const found = resolve();
-    if (found) {
-      const scroller = findScrollableAncestor(found);
-      observe(scroller);
-      const headingText = (_b2 = (_a2 = found.getAttribute("data-heading")) != null ? _a2 : found.textContent) != null ? _b2 : "";
-      const inEditor = !!found.closest(".cm-editor");
-      const foundRect = headingRowElement(found).getBoundingClientRect();
-      const offset = scroller ? foundRect.top - scroller.getBoundingClientRect().top : 0;
-      if (scroller) {
-        const signature = scroller.scrollHeight + ":" + Math.round(scroller.scrollTop + offset);
-        if (signature !== lastSignature) {
-          if (Date.now() - stableSince >= ALIGN_STABLE_MS)
-            domWrites = 0;
-          lastSignature = signature;
-          stableSince = Date.now();
-          moved = true;
-        }
-        if (Date.now() - imgsAt > 1500) {
-          imgs = Array.from(scroller.querySelectorAll("img"));
-          imgsAt = Date.now();
-        }
-        const stillLoading = imgs.some((img) => !img.complete);
-        const settleReady = !stillLoading && !(mathBusy == null ? void 0 : mathBusy()) && Date.now() - stableSince >= ALIGN_STABLE_MS;
-        if (mode === "hold" && Number.isNaN(baseline) && (settleReady || Date.now() - startedAt > 3e3)) {
-          baseline = offset;
-          onBaseline == null ? void 0 : onBaseline(offset);
-        }
-        const desired = mode === "centre" ? centeredOffset(scroller, foundRect.height) : baseline;
-        const miss = Math.abs(offset - desired);
-        const impatient = Date.now() - startedAt > 2500;
-        if (miss > ALIGN_TOLERANCE_PX && (settleReady || impatient)) {
-          const handled = inEditor && scrollEditor ? scrollEditor(found, headingText) : false;
-          const withinBudget = domWrites < DOM_WRITE_BUDGET && domWritesTotal < DOM_WRITE_TOTAL_BUDGET;
-          if (handled || !inEditor || withinBudget) {
-            if (!handled) {
-              const maxTop = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
-              const want = Math.min(Math.max(0, scroller.scrollTop + offset - desired), maxTop);
-              if (Math.abs(want - scroller.scrollTop) >= 2) {
-                scroller.scrollTop = want;
-                if (inEditor) {
-                  domWrites++;
-                  domWritesTotal++;
-                }
-              }
-            }
-            lastSignature = "";
-            if (settledInMs < 0)
-              settledInMs = Date.now() - startedAt;
-            wrote = true;
-          }
-        }
-      }
-    }
-    if (wrote || moved) {
-      if (rearm !== null)
-        window.clearTimeout(rearm);
-      rearm = window.setTimeout(() => {
-        rearm = null;
-        schedule(0);
-      }, ALIGN_STABLE_MS + 200);
-    }
-  }
-  armSafety();
-  schedule(0);
-}
-function keepScrolledHeadingAligned(scope, label = "", maxMs = ALIGN_MAX_MS, scrollEditor, headingId, onBaseline, mode = "hold", resolveByName) {
-  let cached = null;
-  let pinnedId = null;
-  keepAligned(() => {
-    var _a2, _b2, _c, _d, _e;
-    if (cached && cached.isConnected)
-      return cached;
-    const lookupId = headingId != null ? headingId : pinnedId;
-    if (lookupId) {
-      const byName = (_c = (_b2 = (_a2 = scope && scope.isConnected ? findHeadingElement(scope, lookupId) : null) != null ? _a2 : findHeadingElement(document.body, lookupId)) != null ? _b2 : resolveByName == null ? void 0 : resolveByName(lookupId)) != null ? _c : null;
-      if (byName) {
-        cached = byName;
-        return cached;
-      }
-      return null;
-    }
-    const top = findHeadingAtTop(scope, false);
-    if (top && !headingId && !pinnedId) {
-      pinnedId = normalizeHeading((_e = (_d = top.getAttribute("data-heading")) != null ? _d : top.textContent) != null ? _e : "");
-    }
-    cached = top;
-    return cached;
-  }, label, maxMs, () => !scope || scope.isConnected, scrollEditor, onBaseline, mode);
-}
-function buildIndentBackground(view) {
-  const doc = view.state.doc;
-  const marks = [];
-  const done = /* @__PURE__ */ new Set();
-  const isIndented = (text) => text.startsWith("	") || /^ {2,}/.test(text);
-  for (const { from, to } of view.visibleRanges) {
-    const last = doc.lineAt(to).number;
-    for (let n = doc.lineAt(from).number; n <= last; n++) {
-      if (done.has(n))
-        continue;
-      done.add(n);
-      const line = doc.line(n);
-      if (!isIndented(line.text))
-        continue;
-      marks.push(import_view.Decoration.line({ class: "fakelink-indent-line" }).range(line.from));
-      if (n <= 1)
-        continue;
-      const above = doc.line(n - 1);
-      if (above.text.trim().length === 0 || isIndented(above.text))
-        continue;
-      marks.push(import_view.Decoration.line({ class: "fakelink-indent-above" }).range(above.from));
-    }
-  }
-  return import_view.Decoration.set(marks, true);
-}
-function isInTableCellEditor(el) {
-  return Boolean((el == null ? void 0 : el.closest(".cm-table-widget")) && (el == null ? void 0 : el.closest(".table-cell-wrapper")));
-}
-function isLinkingDisabledInNote(file, app, settings) {
-  var _a2, _b2;
-  const mode = (_a2 = settings.linkIgnoreMode) != null ? _a2 : "off";
-  if (mode === "off" || !file)
-    return false;
-  const cache = app.metadataCache.getFileCache(file);
-  if (!cache)
-    return false;
-  const fm = cache.frontmatter;
-  if (mode === "property") {
-    const prop = settings.linkIgnoreProperty;
-    if (!prop || !fm)
-      return false;
-    const raw = fm[prop];
-    return raw === true || typeof raw === "string" && raw.trim().toLowerCase() === "true";
-  }
-  const tag = settings.linkIgnoreTag;
-  if (!tag)
-    return false;
-  const want = tag.replace(/^#/, "").toLowerCase();
-  const candidates = [];
-  for (const t2 of (_b2 = cache.tags) != null ? _b2 : [])
-    candidates.push(t2.tag);
-  const fmTags = fm == null ? void 0 : fm.tags;
-  if (Array.isArray(fmTags)) {
-    for (const t2 of fmTags)
-      if (typeof t2 === "string")
-        candidates.push(t2);
-  } else if (typeof fmTags === "string") {
-    candidates.push(...fmTags.split(/[,\s]+/));
-  }
-  for (const raw of candidates) {
-    const name = raw.replace(/^#/, "").toLowerCase();
-    if (name === want || name.startsWith(want + "/"))
-      return true;
-  }
-  return false;
-}
-function patchDispatchClamp(cm) {
-  const cmAny = cm;
-  if (cmAny.__fkDispatchPatched)
-    return;
-  cmAny.__fkDispatchPatched = true;
-  const origDispatch = cm.dispatch.bind(cm);
-  cmAny.dispatch = (...args) => {
-    var _a2, _b2, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n;
-    try {
-      return origDispatch(...args);
-    } catch (e) {
-      const msg = String((_a2 = e == null ? void 0 : e.message) != null ? _a2 : "");
-      if (!msg.includes("outside of document"))
-        throw e;
-      const docLen = cm.state.doc.length;
-      const spec = (_b2 = args[0]) != null ? _b2 : {};
-      const sel = spec.selection;
-      if (!sel)
-        throw e;
-      const clamp = (v) => Math.min(Math.max(Number(v) || 0, 0), docLen);
-      const rawAnchor = (_g = (_f = (_e = (_d = (_c = sel.ranges) == null ? void 0 : _c[0]) == null ? void 0 : _d.from) != null ? _e : sel.anchor) != null ? _f : sel.from) != null ? _g : 0;
-      const rawHead = (_n = (_m = (_l = (_k = (_j = (_i = (_h = sel.ranges) == null ? void 0 : _h[0]) == null ? void 0 : _i.to) != null ? _j : sel.head) != null ? _k : sel.to) != null ? _l : sel.anchor) != null ? _m : sel.from) != null ? _n : 0;
-      if (rawAnchor >= 0 && rawAnchor <= docLen && rawHead >= 0 && rawHead <= docLen) {
-        throw e;
-      }
-      return origDispatch({
-        ...spec,
-        selection: { anchor: clamp(rawAnchor), head: clamp(rawHead) }
-      });
-    }
-  };
-}
-function patchAllEditorsDispatchClamp() {
-  const doc = typeof activeDocument !== "undefined" ? activeDocument : document;
-  Array.from(doc.querySelectorAll(".cm-editor")).forEach((el) => {
-    const cm = import_view.EditorView.findFromDOM(el);
-    if (cm)
-      patchDispatchClamp(cm);
+function addIgnoreOccurrenceMenuItem(menu, plugin, anchor, path, fallbackText = "") {
+  menu.addItem((item) => {
+    item.setTitle(t("Exclude this keyword here only")).setIcon("eye-off").onClick(() => {
+      void ignoreOccurrenceAtAnchor(plugin, anchor, path, fallbackText);
+    });
   });
 }
-function attachTableCellContextMenu(span, match) {
-  if (span.dataset.fkCellMenu === "1")
-    return;
-  span.dataset.fkCellMenu = "1";
-  span.classList.add("no-context-menu");
-  span.addEventListener("contextmenu", (e) => {
-    var _a2, _b2, _c;
-    e.preventDefault();
-    e.stopPropagation();
-    const holder = (_a2 = span.closest(".virtual-link-span")) != null ? _a2 : span;
-    holder.classList.add("virtual-link-hover-lock");
-    holder.dataset.fkContextLock = "1";
-    const lockKey = match.getLockKey();
-    contextLockedLinks.add(lockKey);
-    const unlock = () => {
-      contextLockedLinks.delete(lockKey);
-      delete holder.dataset.fkContextLock;
-      holder.classList.remove("virtual-link-hover-lock");
-    };
-    const menu = new import_obsidian5.Menu();
-    menu.addItem((item) => {
-      item.setTitle(t("Add to excluded keywords")).setIcon("ban").onClick(async () => {
-        if (match.originText) {
-          const newExcludedKeywords = [.../* @__PURE__ */ new Set([...match.settings.excludedKeywords, match.originText])];
-          await match.plugin.updateSettings({ excludedKeywords: newExcludedKeywords });
-          match.plugin.updateManager.update();
-        }
-      });
-    });
-    const hit = (_c = (_b2 = e.target) == null ? void 0 : _b2.closest) == null ? void 0 : _c.call(_b2, ".virtual-link-a");
-    const anchor = hit && span.contains(hit) ? hit : span.querySelector(".virtual-link-a");
-    if (anchor) {
-      const rawHref = getVirtualLinkRawPath(anchor);
-      const targetFile = match.plugin.app.vault.getAbstractFileByPath(rawHref.split("#")[0]);
-      if (targetFile instanceof import_obsidian5.TFile) {
-        menu.addItem((item) => {
-          item.setTitle(t("Convert to real link")).setIcon("link").onClick(() => {
-            convertVirtualLinkToReal(anchor, targetFile, match.plugin.app, match.settings);
-          });
-        });
-      }
-    }
-    menu.onHide(unlock);
-    menu.showAtMouseEvent(e);
-  }, true);
+
+// src/convertKeyword.ts
+var import_obsidian6 = require("obsidian");
+
+// src/batchConvert.ts
+var import_obsidian5 = require("obsidian");
+
+// linker/batchSelection.ts
+function pathsInFolder(paths, folderPath) {
+  const prefix = folderPath.replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
+  if (!prefix)
+    return [...paths];
+  return paths.filter((p) => p.replace(/\\/g, "/").startsWith(prefix + "/"));
 }
 
 // linker/scope.ts
-var import_obsidian6 = require("obsidian");
+var import_obsidian4 = require("obsidian");
 function topLevelFolders(app) {
-  return app.vault.getRoot().children.filter((child) => child instanceof import_obsidian6.TFolder).map((folder) => folder.path);
+  return app.vault.getRoot().children.filter((child) => child instanceof import_obsidian4.TFolder).map((folder) => folder.path);
 }
 function effectiveTopLevel(allTopLevel, settings) {
   return settings.scopeTopLevelAsScopes ? allTopLevel : [];
@@ -4354,23 +3304,1950 @@ function buildExcludedIntervals(text) {
     }
     i++;
   }
+  for (const [from, to] of findUrlRanges(text))
+    add(from, to);
   return tree;
 }
+function isCjkLike(ch) {
+  const code = ch.charCodeAt(0);
+  return code >= 12352 && code <= 12543 || code >= 13312 && code <= 19903 || code >= 19968 && code <= 40959 || code >= 44032 && code <= 55215 || code >= 63744 && code <= 64255 || code >= 55296 && code <= 56319;
+}
+function findUrlRanges(text) {
+  const ranges = [];
+  const candidate = /(?<![A-Za-z0-9_.-])(?:[A-Za-z][A-Za-z0-9+.-]+:\/\/|www\.)[^\s<>"'`\u3000-\u303f\uff01-\uff5e]+/g;
+  let match;
+  while ((match = candidate.exec(text)) !== null) {
+    const start = match.index;
+    let end = start + match[0].length;
+    for (let i = start; i < end; i++) {
+      if (!isCjkLike(text[i]))
+        continue;
+      const before = text.slice(start, i);
+      if (!/[/?#]/.test(before))
+        end = i;
+      break;
+    }
+    while (end > start) {
+      const last = text[end - 1];
+      if (".,;:!?".includes(last)) {
+        end--;
+        continue;
+      }
+      const opener = last === ")" ? "(" : last === "]" ? "[" : last === "}" ? "{" : "";
+      if (opener) {
+        const part = text.slice(start, end);
+        const opens = part.split(opener).length - 1;
+        const closes = part.split(last).length - 1;
+        if (closes > opens) {
+          end--;
+          continue;
+        }
+      }
+      break;
+    }
+    const url = text.slice(start, end);
+    const prefixEnd = url.startsWith("www.") ? 4 : url.indexOf("://") + 3;
+    if (end - start > prefixEnd && /[A-Za-z0-9]/.test(url.slice(prefixEnd))) {
+      ranges.push([start, end]);
+    }
+  }
+  return ranges;
+}
 function findClosingFence(text, from, ch, minLen) {
-  let i = from;
+  const lineStart = text.indexOf("\n", from);
+  if (lineStart === -1)
+    return -1;
+  let i = lineStart + 1;
   while (i < text.length) {
-    const lineStart = text.lastIndexOf("\n", i - 1) + 1;
-    let j = lineStart;
-    while (j < text.length && text[j] === ch)
+    let j = i;
+    while (j < text.length && (text[j] === " " || text[j] === "	"))
       j++;
-    if (j - lineStart >= minLen)
-      return lineStart;
+    let k = j;
+    while (k < text.length && text[k] === ch)
+      k++;
+    if (k - j >= minLen) {
+      let rest = k;
+      while (rest < text.length && (text[rest] === " " || text[rest] === "	" || text[rest] === "\r"))
+        rest++;
+      if (rest === text.length || text[rest] === "\n")
+        return j;
+    }
     const next = text.indexOf("\n", i);
     if (next === -1)
       return -1;
     i = next + 1;
   }
   return -1;
+}
+
+// linker/tableConversion.ts
+function getLineRange(text, index) {
+  const lineStart = text.lastIndexOf("\n", index - 1) + 1;
+  let lineEnd = text.indexOf("\n", index);
+  if (lineEnd === -1)
+    lineEnd = text.length;
+  return [lineStart, lineEnd];
+}
+function isInTableRow(text, index) {
+  const [lineStart, lineEnd] = getLineRange(text, index);
+  const line = text.slice(lineStart, lineEnd);
+  if (/^\s*(```|~~~)/.test(line))
+    return false;
+  return /(?<!\\)\|/.test(line);
+}
+function escapeTableLinkPipes(link) {
+  return link.replace(/\|/g, "\\|");
+}
+
+// src/batchConvert.ts
+var EMPTY_PATH_SET = /* @__PURE__ */ new Set();
+function dirname2(filePath) {
+  const normalized = filePath.replace(/\\/g, "/");
+  const lastSlash = normalized.lastIndexOf("/");
+  return lastSlash === -1 ? "" : normalized.slice(0, lastSlash);
+}
+function basename2(filePath) {
+  const normalized = filePath.replace(/\\/g, "/");
+  const lastSlash = normalized.lastIndexOf("/");
+  return lastSlash === -1 ? normalized : normalized.slice(lastSlash + 1);
+}
+function scanVirtualLinks(app, settings, plugin, text, sourcePath, rangeFrom, rangeTo, includeTables = false) {
+  var _a2, _b2, _c;
+  const cache = LinkerCache.getInstance(app, settings);
+  const cacheTree = cache.cache;
+  const excludedExtensions = settings.excludedExtensions;
+  const sourceNote = app.vault.getAbstractFileByPath(sourcePath);
+  const ownNote = settings.excludeLinksToOwnNote ? sourceNote : null;
+  const scopeList = effectiveScopes(resolveScopeConfig(app, settings));
+  const realLinkedPaths = scopeList.length > 0 && sourceNote && settings.scopeIncludeRealLinkTargets ? realLinkTargets(app, sourceNote) : EMPTY_PATH_SET;
+  cache.reset();
+  const excludedIntervals = buildExcludedIntervals(text);
+  const matches = [];
+  let id = 0;
+  let wordStart = 0;
+  for (let i = 0; i <= text.length; i++) {
+    const char = i < text.length ? text[i] : "\n";
+    const isWordBoundary = PrefixTree.checkWordBoundary(char);
+    if (settings.matchAnyPartsOfWords || settings.matchBeginningOfWords || isWordBoundary || cacheTree.hasWordEnd()) {
+      const currentNodes = cacheTree.getCurrentMatchNodes(i, ownNote, void 0, sourceNote);
+      for (const node of currentNodes) {
+        if (!PrefixTree.shouldAcceptWordMatch(settings, node.value, node.startsAtWordBoundary, isWordBoundary)) {
+          continue;
+        }
+        let nFrom = node.start;
+        let nTo = node.end;
+        let name = text.slice(nFrom, nTo);
+        if (node.canonicalKeyword) {
+          let s = nFrom;
+          let e = nTo;
+          while (s > 0 && /[A-Za-z]/.test(text[s - 1]))
+            s--;
+          while (e < text.length && /[A-Za-z]/.test(text[e]))
+            e++;
+          if (e > s) {
+            name = text.slice(s, e);
+            nFrom = s;
+            nTo = e;
+          }
+        }
+        if (excludedIntervals.search([nFrom, nTo]).length > 0)
+          continue;
+        if (!includeTables && isInTableRow(text, nFrom))
+          continue;
+        if (rangeFrom !== void 0 && rangeTo !== void 0) {
+          if (nTo <= rangeFrom || nFrom >= rangeTo)
+            continue;
+        }
+        const filteredFiles = Array.from(node.files).filter((file) => {
+          return !hasExcludedExtension(file.path, excludedExtensions) && isVisibleInScope(sourcePath, file.path, scopeList, realLinkedPaths);
+        });
+        if (filteredFiles.length === 0)
+          continue;
+        const vm = new VirtualMatch(id++, name, nFrom, nTo, filteredFiles, node.type, !isWordBoundary, settings, plugin, node.headerId);
+        filteredFiles.forEach((file) => {
+          const fileNodes = cacheTree.getCurrentMatchNodes(i, null, file, null);
+          if (fileNodes && fileNodes.length > 0 && fileNodes[0].headerId) {
+            vm.setFileHeaderId(file, fileNodes[0].headerId);
+          } else {
+            vm.setFileHeaderId(file, "");
+          }
+        });
+        matches.push(vm);
+      }
+      if (currentNodes.length === 0 && settings.enableStemming) {
+        let baseFrom = wordStart;
+        while (baseFrom < i && /\s/.test(text[baseFrom]))
+          baseFrom++;
+        const rawWord = text.slice(baseFrom, i);
+        if (rawWord.trim().length > 0) {
+          const maxOffset = settings.fuzzySlidingWindow ? Math.min(rawWord.length - 1, settings.fuzzySlidingWindowMaxOffset) : 0;
+          const scored = scoreFuzzyWindow({
+            cache: cacheTree,
+            settings,
+            text,
+            baseFrom,
+            endPos: i,
+            rawWord,
+            maxOffset,
+            isWordBoundary,
+            excludeFile: ownNote,
+            renderedFile: sourceNote,
+            isCovered: (checkFrom, checkTo) => {
+              if (excludedIntervals.search([checkFrom, checkTo]).length > 0)
+                return true;
+              if (!includeTables && isInTableRow(text, checkFrom))
+                return true;
+              if (rangeFrom !== void 0 && rangeTo !== void 0) {
+                if (checkTo <= rangeFrom || checkFrom >= rangeTo)
+                  return true;
+              }
+              return false;
+            }
+          });
+          const bestOffset = (_a2 = scored == null ? void 0 : scored.bestOffset) != null ? _a2 : -1;
+          const bestResults = (_b2 = scored == null ? void 0 : scored.bestResults) != null ? _b2 : null;
+          if (bestOffset >= 0) {
+            emitWinner: {
+              const offset = bestOffset;
+              const rawCandidate = rawWord.slice(offset);
+              const leadWs = rawCandidate.length - rawCandidate.replace(/^\s+/, "").length;
+              const candidate = rawCandidate.trim();
+              if (!candidate)
+                break emitWinner;
+              if (candidate.length < cacheTree.minFuzzyKeywordLen - 2)
+                break emitWinner;
+              if (candidate.length > cacheTree.maxFuzzyKeywordLen * 2 + 4)
+                break emitWinner;
+              const fuzzyResults = bestResults != null ? bestResults : [];
+              if (fuzzyResults.length > 0) {
+                const topSim = fuzzyResults[0].similarity;
+                const mergedFiles = [];
+                const seenPaths = /* @__PURE__ */ new Set();
+                const fuzzyFileHeaderIds = /* @__PURE__ */ new Map();
+                for (const fr of fuzzyResults) {
+                  if (fr.similarity < topSim)
+                    break;
+                  for (const f of fr.files) {
+                    if (seenPaths.has(f.path))
+                      continue;
+                    seenPaths.add(f.path);
+                    mergedFiles.push(f);
+                    if (fr.headerId)
+                      fuzzyFileHeaderIds.set(f.path, fr.headerId);
+                  }
+                }
+                const fFrom = baseFrom + offset + leadWs;
+                const fTo = i;
+                const fName = text.slice(fFrom, fTo);
+                const filteredFiles = mergedFiles.filter((file) => {
+                  return !hasExcludedExtension(file.path, excludedExtensions) && isVisibleInScope(sourcePath, file.path, scopeList, realLinkedPaths);
+                });
+                if (filteredFiles.length > 0) {
+                  const topFr = fuzzyResults[0];
+                  let fuzzyMatchType = 0 /* Note */;
+                  if (topFr.headerId) {
+                    fuzzyMatchType = 2 /* Header */;
+                  } else if (topFr.canonical) {
+                    const hasNoteMatch = filteredFiles.some((f) => f.basename.toLowerCase() === topFr.canonical.toLowerCase());
+                    if (!hasNoteMatch)
+                      fuzzyMatchType = 1 /* Alias */;
+                  }
+                  const vm = new VirtualMatch(id++, fName, fFrom, fTo, filteredFiles, fuzzyMatchType, false, settings, plugin, topFr.headerId);
+                  vm.isFuzzy = true;
+                  filteredFiles.forEach((file, index) => {
+                    if (index === 0)
+                      return;
+                    const ownHeaderId = fuzzyFileHeaderIds.get(file.path);
+                    if (ownHeaderId) {
+                      vm.setFileHeaderId(file, ownHeaderId);
+                      return;
+                    }
+                    const fileNodes = cacheTree.getCurrentMatchNodes(i, null, file, null);
+                    if (fileNodes && fileNodes.length > 0 && fileNodes[0].headerId) {
+                      vm.setFileHeaderId(file, fileNodes[0].headerId);
+                    } else {
+                      vm.setFileHeaderId(file, "");
+                    }
+                  });
+                  matches.push(vm);
+                  break emitWinner;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    if (isWordBoundary)
+      wordStart = i;
+    cacheTree.pushChar(char);
+  }
+  let sorted = VirtualMatch.sort(matches);
+  sorted = VirtualMatch.filterOverlapping(sorted, settings.onlyLinkOnce);
+  const ignoredHere = ((_c = settings.ignoredOccurrences) != null ? _c : []).filter((record) => record.path === sourcePath);
+  if (ignoredHere.length > 0) {
+    sorted = sorted.filter((m) => !isIgnoredOccurrence(ignoredHere, sourcePath, m.originText, occurrenceContext(text, m.from, m.to)));
+  }
+  const items = sorted.map((m) => {
+    const inTable = isInTableRow(text, m.from);
+    const multipleTargets = m.files.length > 1;
+    const replacement = buildReplacement(app, settings, m, sourcePath, inTable);
+    return {
+      from: m.from,
+      to: m.to,
+      displayText: m.originText,
+      replacement,
+      multipleTargets,
+      inTable
+    };
+  });
+  items.sort((a, b) => b.from - a.from);
+  return items;
+}
+function buildReplacement(app, settings, match, sourcePath, inTable) {
+  var _a2, _b2, _c;
+  const targetFile = (_a2 = match.sortedFiles()[0]) != null ? _a2 : match.files[0];
+  if (!targetFile)
+    return match.originText;
+  const text = match.originText;
+  const headerId = (_b2 = match.getFileHeaderId(targetFile)) != null ? _b2 : "";
+  const useMarkdownLinks = settings.useDefaultLinkStyleForConversion ? settings.defaultUseMarkdownLinks : settings.useMarkdownLinks;
+  const linkFormat = settings.useDefaultLinkStyleForConversion ? settings.defaultLinkFormat : settings.linkFormat;
+  let absolutePath = targetFile.path;
+  const relDir = relative(dirname2(sourcePath), dirname2(targetFile.path));
+  let relativePath = (relDir ? relDir + "/" : "") + basename2(targetFile.path);
+  relativePath = relativePath.replace(/\\/g, "/");
+  const replacementPath = app.metadataCache.fileToLinktext(targetFile, sourcePath);
+  const lastPart = (_c = replacementPath.split("/").pop()) != null ? _c : "";
+  const shortestFile = app.metadataCache.getFirstLinkpathDest(lastPart, "");
+  let shortestPath = (shortestFile == null ? void 0 : shortestFile.path) === targetFile.path ? lastPart : absolutePath;
+  const pathSuffix = headerId ? `#${headerId}` : "";
+  if (!replacementPath.endsWith(".md")) {
+    if (absolutePath.endsWith(".md"))
+      absolutePath = absolutePath.slice(0, -3);
+    if (shortestPath && shortestPath.endsWith(".md"))
+      shortestPath = shortestPath.slice(0, -3);
+    if (relativePath.endsWith(".md"))
+      relativePath = relativePath.slice(0, -3);
+  }
+  absolutePath += pathSuffix;
+  shortestPath += pathSuffix;
+  relativePath += pathSuffix;
+  const createLink = (replacementTarget, linkText, markdownStyle) => {
+    if (markdownStyle) {
+      return `[${linkText}](${replacementTarget})`;
+    }
+    return `[[${replacementTarget}|${linkText}]]`;
+  };
+  let replacement;
+  if (replacementPath === text && linkFormat === "shortest") {
+    const target = replacementPath + pathSuffix;
+    replacement = useMarkdownLinks ? `[${text}](${target})` : `[[${target}]]`;
+  } else if (linkFormat === "shortest") {
+    replacement = createLink(shortestPath || absolutePath, text, useMarkdownLinks);
+  } else if (linkFormat === "relative") {
+    replacement = createLink(relativePath, text, useMarkdownLinks);
+  } else {
+    replacement = createLink(absolutePath, text, useMarkdownLinks);
+  }
+  return inTable ? escapeTableLinkPipes(replacement) : replacement;
+}
+function applyReplacementsToString(text, items) {
+  const sorted = [...items].sort((a, b) => a.from - b.from);
+  let result = "";
+  let pos = 0;
+  for (const item of sorted) {
+    if (item.from < pos)
+      continue;
+    result += text.slice(pos, item.from) + item.replacement;
+    pos = item.to;
+  }
+  result += text.slice(pos);
+  return result;
+}
+var BatchConvertModal = class extends import_obsidian5.Modal {
+  constructor(app, settings, plugin, range, view) {
+    super(app);
+    this.items = [];
+    this.enabled = [];
+    this.text = "";
+    this.sourcePath = "";
+    this.range = null;
+    this.settings = settings;
+    this.plugin = plugin != null ? plugin : null;
+    this.range = range != null ? range : null;
+    this.view = view != null ? view : null;
+  }
+  onOpen() {
+    var _a2, _b2, _c, _d;
+    const { contentEl } = this;
+    this.modalEl.addClass("batch-convert-note-modal");
+    const view = (_a2 = this.view) != null ? _a2 : this.app.workspace.getActiveViewOfType(import_obsidian5.MarkdownView);
+    const editor = (_b2 = view == null ? void 0 : view.editor) != null ? _b2 : null;
+    if (!editor) {
+      contentEl.createEl("p", { text: t("Open a Markdown note first, then run this command.") });
+      return;
+    }
+    if (!this.settings.linkerActivated) {
+      contentEl.createEl("p", { text: t("Virtual links are disabled. Enable them in settings before batch conversion.") });
+      return;
+    }
+    this.text = editor.getValue();
+    this.sourcePath = (_d = (_c = view == null ? void 0 : view.file) == null ? void 0 : _c.path) != null ? _d : "";
+    if (this.range) {
+      const [from, to] = this.range;
+      if (from >= to) {
+        contentEl.createEl("p", { text: t("Select some text first, then run this command.") });
+        return;
+      }
+    }
+    this.renderList(contentEl);
+  }
+  onClose() {
+    this.items = [];
+    this.enabled = [];
+    this.text = "";
+    this.sourcePath = "";
+    this.contentEl.empty();
+  }
+  renderList(contentEl) {
+    var _a2;
+    contentEl.empty();
+    const [rangeFrom, rangeTo] = (_a2 = this.range) != null ? _a2 : [void 0, void 0];
+    this.items = scanVirtualLinks(this.app, this.settings, this.plugin, this.text, this.sourcePath, rangeFrom, rangeTo, this.settings.convertTableLinks);
+    this.enabled = this.items.map(() => true);
+    const scopeLabel = this.range ? t("in the selection") : t("in this note");
+    contentEl.createEl("h2", { text: t("Convert virtual links to real links") });
+    contentEl.createEl("p", {
+      text: t('Found {n} virtual links {scope}. Check the ones to convert, then click "Convert".').replace("{n}", String(this.items.length)).replace("{scope}", scopeLabel)
+    });
+    if (this.items.length === 0) {
+      contentEl.createEl("p", { text: t("No convertible virtual links found.") });
+      return;
+    }
+    const listEl = contentEl.createDiv({ cls: "batch-convert-list" });
+    this.items.forEach((item, idx) => {
+      const row = listEl.createDiv({ cls: "batch-convert-row" });
+      const defaultOn = !(item.multipleTargets && this.settings.skipMultipleTargets);
+      const label = row.createEl("label", { cls: "batch-convert-row-main" });
+      const toggle = label.createEl("input", { type: "checkbox", cls: "batch-convert-toggle" });
+      toggle.checked = defaultOn;
+      toggle.onchange = () => {
+        this.enabled[idx] = toggle.checked;
+      };
+      const rowText = label.createDiv({ cls: "batch-convert-row-text" });
+      rowText.createSpan({ cls: "batch-convert-keyword", text: item.displayText });
+      rowText.createEl("code", {
+        cls: "batch-convert-replacement",
+        text: item.multipleTargets ? t("Multiple targets \u2014 converts to the first target") : item.replacement
+      });
+      this.enabled[idx] = defaultOn;
+    });
+    const buttonBar = contentEl.createDiv({ cls: "batch-convert-buttons" });
+    const cancelBtn = buttonBar.createEl("button", { text: t("Cancel") });
+    cancelBtn.onclick = () => this.close();
+    const convertBtn = buttonBar.createEl("button", { text: t("Convert"), cls: "mod-cta" });
+    convertBtn.onclick = () => this.convert();
+  }
+  async convert() {
+    var _a2, _b2, _c;
+    const view = (_a2 = this.view) != null ? _a2 : this.app.workspace.getActiveViewOfType(import_obsidian5.MarkdownView);
+    const editor = (_b2 = view == null ? void 0 : view.editor) != null ? _b2 : null;
+    if (!editor)
+      return;
+    if ((view == null ? void 0 : view.file) && this.sourcePath && view.file.path !== this.sourcePath) {
+      new import_obsidian5.Notice(t("The note changed while the dialog was open. Run the command again."));
+      return;
+    }
+    const currentDoc = editor.getValue();
+    const applicable = [];
+    for (let idx = 0; idx < this.items.length; idx++) {
+      if (!this.enabled[idx])
+        continue;
+      const item = this.items[idx];
+      if (currentDoc.slice(item.from, item.to) !== item.displayText)
+        continue;
+      applicable.push(item);
+    }
+    const file = (_c = view == null ? void 0 : view.file) != null ? _c : null;
+    if (file && applicable.some((item) => item.inTable)) {
+      const newDoc = applyReplacementsToString(currentDoc, applicable);
+      await this.app.vault.modify(file, newDoc);
+    } else {
+      for (const item of applicable) {
+        editor.replaceRange(item.replacement, editor.offsetToPos(item.from), editor.offsetToPos(item.to));
+      }
+    }
+    new import_obsidian5.Notice(t("Converted {n} virtual links to real links.").replace("{n}", String(applicable.length)));
+    this.close();
+  }
+};
+var BatchConvertFilesModal = class extends import_obsidian5.Modal {
+  constructor(app, settings, plugin, files = [], scopeLabel = "") {
+    super(app);
+    this.files = [];
+    this.checked = /* @__PURE__ */ new Set();
+    this.settings = settings;
+    this.plugin = plugin != null ? plugin : null;
+    this.scopeLabel = scopeLabel;
+    this.replaceFiles(files);
+  }
+  replaceFiles(files) {
+    this.files = [];
+    const seen = /* @__PURE__ */ new Set();
+    for (const file of files) {
+      if (seen.has(file.path))
+        continue;
+      seen.add(file.path);
+      this.files.push(file);
+    }
+    this.files.sort((a, b) => a.path.localeCompare(b.path));
+    this.checked = new Set(this.files.map((f) => f.path));
+  }
+  addFiles(files) {
+    const known = new Set(this.files.map((f) => f.path));
+    for (const file of files) {
+      if (known.has(file.path))
+        continue;
+      known.add(file.path);
+      this.files.push(file);
+      this.checked.add(file.path);
+    }
+    this.files.sort((a, b) => a.path.localeCompare(b.path));
+  }
+  onOpen() {
+    const { contentEl } = this;
+    contentEl.empty();
+    this.modalEl.addClass("batch-convert-files-modal");
+    contentEl.addClass("batch-convert-files-modal");
+    contentEl.createEl("h2", { text: t("Convert virtual links in multiple notes") });
+    const intro = this.scopeLabel ? t('{scope}: check the notes to process, then click "Scan and convert". Links inside tables are not processed.').replace("{scope}", this.scopeLabel) : t('Click "Choose notes..." to add notes, check the ones to process, then click "Scan and convert". Links inside tables are not processed.');
+    contentEl.createEl("p", { text: intro });
+    const buttonBar = contentEl.createDiv({ cls: "batch-convert-buttons" });
+    const pickBtn = buttonBar.createEl("button", { text: t("Choose notes...") });
+    pickBtn.onclick = () => {
+      const picker = new FileMultiSuggestModal(this.app, this.files);
+      picker.onChoose((files) => {
+        this.addFiles(files);
+        this.renderSelected(contentEl);
+        this.updateButtonState(contentEl);
+      });
+      picker.open();
+    };
+    const scanBtn = buttonBar.createEl("button", {
+      text: t("Scan and convert"),
+      cls: "mod-cta batch-scan-button"
+    });
+    scanBtn.onclick = () => void this.scanAndConvert();
+    this.renderSelected(contentEl);
+    this.updateButtonState(contentEl);
+  }
+  updateButtonState(contentEl) {
+    const scanBtn = contentEl.querySelector(".batch-scan-button");
+    if (scanBtn)
+      scanBtn.disabled = this.checked.size === 0;
+    const countEl = contentEl.querySelector(".batch-selected-count");
+    if (countEl) {
+      countEl.setText(t("Selected {n} of {m} notes").replace("{n}", String(this.checked.size)).replace("{m}", String(this.files.length)));
+    }
+    const selectAll = contentEl.querySelector(".batch-select-all");
+    if (selectAll) {
+      selectAll.checked = this.files.length > 0 && this.checked.size === this.files.length;
+      selectAll.indeterminate = this.checked.size > 0 && this.checked.size < this.files.length;
+      selectAll.disabled = this.files.length === 0;
+    }
+  }
+  renderSelected(contentEl) {
+    const existing = contentEl.querySelector(".batch-selected-files");
+    if (existing)
+      existing.remove();
+    const box = contentEl.createDiv({ cls: "batch-selected-files" });
+    const header = box.createDiv({ cls: "batch-selected-header" });
+    const selectAllLabel = header.createEl("label", { cls: "batch-select-all-label" });
+    const selectAll = selectAllLabel.createEl("input", { type: "checkbox", cls: "batch-select-all" });
+    selectAllLabel.createSpan({ text: t("Select all") });
+    selectAll.onchange = () => {
+      if (selectAll.checked)
+        this.files.forEach((f) => this.checked.add(f.path));
+      else
+        this.checked.clear();
+      this.renderSelected(contentEl);
+      this.updateButtonState(contentEl);
+    };
+    header.createSpan({ cls: "batch-selected-count" });
+    if (this.files.length === 0) {
+      box.createEl("p", { cls: "batch-empty", text: t("No notes selected yet.") });
+      return;
+    }
+    const list = box.createEl("ul", { cls: "batch-selected-list" });
+    for (const f of this.files) {
+      const row = list.createEl("li", { cls: "batch-selected-row" });
+      const cb = row.createEl("input", { type: "checkbox" });
+      cb.checked = this.checked.has(f.path);
+      const applyToggle = () => {
+        if (cb.checked)
+          this.checked.add(f.path);
+        else
+          this.checked.delete(f.path);
+        this.updateButtonState(contentEl);
+      };
+      cb.onchange = applyToggle;
+      row.onclick = (event) => {
+        if (event.target === cb)
+          return;
+        cb.checked = !cb.checked;
+        applyToggle();
+      };
+      const pathEl = row.createSpan({ cls: "batch-selected-path" });
+      const slash = f.path.lastIndexOf("/");
+      if (slash >= 0) {
+        pathEl.createSpan({ cls: "batch-selected-dir", text: f.path.slice(0, slash + 1) });
+      }
+      pathEl.createSpan({ cls: "batch-selected-file", text: f.path.slice(slash + 1) });
+    }
+  }
+  async scanAndConvert() {
+    var _a2;
+    const targets = this.files.filter((file) => this.checked.has(file.path));
+    if (targets.length === 0) {
+      new import_obsidian5.Notice(t("Select at least one note first."));
+      return;
+    }
+    if (!this.settings.linkerActivated) {
+      new import_obsidian5.Notice(t("Virtual links are disabled. Enable them in the settings first."));
+      return;
+    }
+    let totalApplied = 0;
+    const errors = [];
+    for (const file of targets) {
+      try {
+        const content = await this.app.vault.read(file);
+        const items = scanVirtualLinks(this.app, this.settings, this.plugin, content, file.path);
+        const activeItems = items.filter((it) => !(it.multipleTargets && this.settings.skipMultipleTargets));
+        if (activeItems.length === 0)
+          continue;
+        const newContent = applyReplacementsToString(content, activeItems);
+        const openView = this.app.workspace.getLeavesOfType("markdown").map((l) => l.view).find((v) => {
+          var _a3;
+          return v instanceof import_obsidian5.MarkdownView && ((_a3 = v.file) == null ? void 0 : _a3.path) === file.path;
+        });
+        if (openView && openView.editor) {
+          const editor = openView.editor;
+          for (const item of activeItems) {
+            const cur = editor.getRange(editor.offsetToPos(item.from), editor.offsetToPos(item.to));
+            if (cur === item.displayText) {
+              editor.replaceRange(item.replacement, editor.offsetToPos(item.from), editor.offsetToPos(item.to));
+              totalApplied++;
+            }
+          }
+        } else {
+          await this.app.vault.modify(file, newContent);
+          totalApplied += activeItems.length;
+        }
+      } catch (e) {
+        errors.push(`${file.path}: ${e instanceof Error ? e.message : String(e)}`);
+      }
+    }
+    if (errors.length > 0) {
+      new import_obsidian5.Notice(t("Converted {n} links; {errors} files failed (see console).").replace("{n}", String(totalApplied)).replace("{errors}", String(errors.length)));
+      console.error("Batch convert files errors:", errors);
+    } else {
+      new import_obsidian5.Notice(t("Converted {n} virtual links across {files} notes.").replace("{n}", String(totalApplied)).replace("{files}", String(targets.length)));
+    }
+    (_a2 = this.plugin) == null ? void 0 : _a2.updateManager.update();
+    this.close();
+  }
+  onClose() {
+    this.files = [];
+    this.checked.clear();
+    this.contentEl.empty();
+  }
+};
+var FolderSuggestModal = class extends import_obsidian5.FuzzySuggestModal {
+  constructor() {
+    super(...arguments);
+    this.cb = () => {
+    };
+  }
+  getItems() {
+    return this.app.vault.getAllLoadedFiles().filter((f) => f instanceof import_obsidian5.TFolder);
+  }
+  getItemText(folder) {
+    return folder.path || "/";
+  }
+  onChoose(cb) {
+    this.cb = cb;
+  }
+  onChooseItem(folder) {
+    this.cb(folder);
+  }
+};
+function openFolderBatchConvert(app, settings, plugin, folder) {
+  const all = app.vault.getMarkdownFiles();
+  const wanted = new Set(pathsInFolder(all.map((f) => f.path), folder.path));
+  const files = all.filter((f) => wanted.has(f.path));
+  const modal = new BatchConvertFilesModal(app, settings, plugin, files, t("Folder: {name}").replace("{name}", folder.path || "/"));
+  modal.open();
+}
+function openVaultBatchConvert(app, settings, plugin) {
+  const modal = new BatchConvertFilesModal(app, settings, plugin, app.vault.getMarkdownFiles(), t("Entire vault"));
+  modal.open();
+}
+var FileMultiSuggestModal = class extends import_obsidian5.FuzzySuggestModal {
+  constructor(app, initial = []) {
+    super(app);
+    this.cb = () => {
+    };
+    this.chosen = [...initial];
+  }
+  getItems() {
+    return this.app.vault.getMarkdownFiles();
+  }
+  getItemText(file) {
+    return file.path;
+  }
+  onChoose(cb) {
+    this.cb = cb;
+  }
+  selectSuggestion(item, evt) {
+    this.onChooseSuggestion(item, evt);
+  }
+  onChooseItem(file, _evt) {
+    if (!this.chosen.includes(file))
+      this.chosen.push(file);
+    new import_obsidian5.Notice(t("Added: {path} ({n} total)").replace("{path}", file.path).replace("{n}", String(this.chosen.length)));
+    this.cb([...this.chosen]);
+  }
+};
+
+// linker/keywordLinks.ts
+function filterKeywordLinks(items, keyword, skipMultipleTargets) {
+  if (!keyword)
+    return [];
+  return items.filter((item) => item.displayText === keyword && !(item.multipleTargets && skipMultipleTargets));
+}
+
+// src/convertKeyword.ts
+async function convertKeywordInView(plugin, view, keyword) {
+  var _a2;
+  const file = view.file;
+  if (!keyword || !file)
+    return;
+  const app = plugin.app;
+  const settings = plugin.settings;
+  if (!settings.linkerActivated)
+    return;
+  const sourcePath = file.path;
+  const collect = (text2) => filterKeywordLinks(scanVirtualLinks(app, settings, plugin, text2, sourcePath, void 0, void 0, settings.convertTableLinks), keyword, settings.skipMultipleTargets);
+  if (((_a2 = view.getMode) == null ? void 0 : _a2.call(view)) === "source" && view.editor) {
+    const editor = view.editor;
+    const text2 = editor.getValue();
+    const items2 = collect(text2);
+    if (items2.length === 0) {
+      new import_obsidian6.Notice(t("No links of this keyword to convert in this document."));
+      return;
+    }
+    if (items2.some((item) => item.inTable)) {
+      await app.vault.modify(file, applyReplacementsToString(text2, items2));
+      new import_obsidian6.Notice(t("Converted {n} links of this keyword in this document.").replace("{n}", String(items2.length)));
+      return;
+    }
+    let applied = 0;
+    for (const item of items2) {
+      const current = editor.getRange(editor.offsetToPos(item.from), editor.offsetToPos(item.to));
+      if (current !== item.displayText)
+        continue;
+      editor.replaceRange(item.replacement, editor.offsetToPos(item.from), editor.offsetToPos(item.to));
+      applied++;
+    }
+    new import_obsidian6.Notice(t("Converted {n} links of this keyword in this document.").replace("{n}", String(applied)));
+    return;
+  }
+  const text = await app.vault.read(file);
+  const items = collect(text);
+  if (items.length === 0) {
+    new import_obsidian6.Notice(t("No links of this keyword to convert in this document."));
+    return;
+  }
+  await app.vault.modify(file, applyReplacementsToString(text, items));
+  new import_obsidian6.Notice(t("Converted {n} links of this keyword in this document.").replace("{n}", String(items.length)));
+}
+function addConvertKeywordMenuItem(menu, plugin, anchor, keyword) {
+  const view = findMarkdownViewForElement(anchor, plugin.app);
+  if (!keyword || !view)
+    return;
+  menu.addItem((item) => {
+    item.setTitle(t("Convert all links of this keyword in this document")).setIcon("check").onClick(() => {
+      void convertKeywordInView(plugin, view, keyword);
+    });
+  });
+}
+
+// linker/virtualLinkMatch.ts
+var import_obsidian7 = require("obsidian");
+
+// linker/targetKey.ts
+function targetKeyOf(path, headerId) {
+  return headerId ? `${path}#${headerId}` : path;
+}
+
+// linker/virtualLinkMatch.ts
+function createDetached(tag) {
+  const host = createFragment();
+  return host.createEl(tag);
+}
+function parseInternalLinkSyntax(app, text, currentFile) {
+  var _a2, _b2;
+  const tokens = [];
+  const regex = /(?:^|(?<![[\w]))((?:(?!\[\[)[^\s[\]|#\p{P}])+)(#(?:[^\s[\]|\p{P}]+)?)+(?:\|([^\s[\]|\p{P}]+))?/gu;
+  let m;
+  while ((m = regex.exec(text)) !== null) {
+    const full = m[0];
+    if (full.startsWith("[["))
+      continue;
+    let targetPart = full;
+    let aliasPart;
+    const pipeIdx = full.indexOf("|");
+    if (pipeIdx > 0) {
+      targetPart = full.slice(0, pipeIdx);
+      const alias = full.slice(pipeIdx + 1);
+      if (alias)
+        aliasPart = alias;
+    }
+    const hashIdx = targetPart.indexOf("#");
+    if (hashIdx <= 0)
+      continue;
+    let notePart = targetPart.slice(0, hashIdx);
+    const anchorPart = targetPart.slice(hashIdx + 1);
+    let dest = app.metadataCache.getFirstLinkpathDest((0, import_obsidian7.getLinkpath)(notePart), currentFile.path);
+    let prefixCut = 0;
+    if (!dest && notePart.length > 1) {
+      for (let cut = 1; cut < notePart.length; cut++) {
+        const candidate = notePart.slice(cut);
+        const d = app.metadataCache.getFirstLinkpathDest((0, import_obsidian7.getLinkpath)(candidate), currentFile.path);
+        if (d) {
+          dest = d;
+          notePart = candidate;
+          prefixCut = cut;
+          break;
+        }
+      }
+    }
+    if (!dest)
+      continue;
+    const displayText = aliasPart || notePart + "#" + anchorPart;
+    const blockIdx = anchorPart.indexOf("^");
+    const headingPath = blockIdx === -1 ? anchorPart : anchorPart.slice(0, blockIdx);
+    const blockId = blockIdx === -1 ? void 0 : anchorPart.slice(blockIdx + 1);
+    let headerId;
+    const headings = (_b2 = (_a2 = app.metadataCache.getFileCache(dest)) == null ? void 0 : _a2.headings) != null ? _b2 : [];
+    if (blockId) {
+      headerId = "^" + blockId;
+    } else if (headingPath && headings.length > 0) {
+      const segments = headingPath.split("#");
+      const lastSegment = segments[segments.length - 1].trim();
+      const heading = headings.find((h) => h.heading.trim().toLowerCase() === lastSegment.toLowerCase());
+      if (heading) {
+        headerId = heading.heading.trim();
+      } else {
+        continue;
+      }
+    } else {
+      continue;
+    }
+    tokens.push({ dest, displayText, headerId, index: m.index, prefixCut, length: full.length });
+  }
+  return tokens;
+}
+var VirtualMatch = class {
+  constructor(id, originText, from, to, files, type, isSubWord, settings, plugin, headerId, isBoldContext = false, isItalicContext = false, isHighlightContext = false, isTripleStarContext = false, isStrikethroughContext = false, isCommentContext = false, isInHeaderContext = false, isFuzzy = false) {
+    this.id = id;
+    this.originText = originText;
+    this.from = from;
+    this.to = to;
+    this.files = files;
+    this.type = type;
+    this.isSubWord = isSubWord;
+    this.settings = settings;
+    this.plugin = plugin;
+    this.headerId = headerId;
+    this.isBoldContext = isBoldContext;
+    this.isItalicContext = isItalicContext;
+    this.isHighlightContext = isHighlightContext;
+    this.isTripleStarContext = isTripleStarContext;
+    this.isStrikethroughContext = isStrikethroughContext;
+    this.isCommentContext = isCommentContext;
+    this.isInHeaderContext = isInHeaderContext;
+    this.isFuzzy = isFuzzy;
+    this.fileHeaderIds = /* @__PURE__ */ new Map();
+    this.fileContextDistances = /* @__PURE__ */ new Map();
+    if (headerId) {
+      for (const file of files) {
+        this.fileHeaderIds.set(file.path, headerId);
+      }
+    }
+  }
+  setFileContextDistance(path, distance) {
+    this.fileContextDistances.set(path, distance);
+  }
+  getFileContextDistance(path) {
+    return this.fileContextDistances.get(path);
+  }
+  setAlreadyLinkedFiles(files) {
+    this.alreadyLinkedFiles = files;
+  }
+  isMentioned(file) {
+    var _a2;
+    if ((_a2 = this.alreadyLinkedFiles) == null ? void 0 : _a2.has(file))
+      return true;
+    return this.fileContextDistances.has(file.path);
+  }
+  setFileHeaderId(file, headerId) {
+    this.fileHeaderIds.set(file.path, headerId);
+  }
+  getFileHeaderId(file) {
+    return this.fileHeaderIds.get(file.path);
+  }
+  clone(nextId) {
+    const copy = new VirtualMatch(nextId, this.originText, this.from, this.to, [...this.files], this.type, this.isSubWord, this.settings, this.plugin, this.headerId, this.isBoldContext, this.isItalicContext, this.isHighlightContext, this.isTripleStarContext, this.isStrikethroughContext, this.isCommentContext, this.isInHeaderContext, this.isFuzzy);
+    this.fileHeaderIds.forEach((headerId, path) => copy.fileHeaderIds.set(path, headerId));
+    this.fileContextDistances.forEach((distance, path) => copy.fileContextDistances.set(path, distance));
+    copy.alreadyLinkedFiles = this.alreadyLinkedFiles;
+    return copy;
+  }
+  targetKeys() {
+    return this.files.map((file) => targetKeyOf(file.path, this.getFileHeaderId(file)));
+  }
+  get isAlias() {
+    return this.type === 1 /* Alias */;
+  }
+  get isHiddenByReferenceLimit() {
+    return this.settings.maxReferencesToHideLink > 0 && this.files.length > this.settings.maxReferencesToHideLink;
+  }
+  getLockKey() {
+    return this.originText;
+  }
+  renderKey() {
+    var _a2, _b2, _c;
+    const s = this.settings;
+    const filePaths = this.files.map((f) => f.path).sort().join("");
+    const headerIds = this.files.map((f) => {
+      var _a3;
+      return `${f.path}=${(_a3 = this.fileHeaderIds.get(f.path)) != null ? _a3 : ""}`;
+    }).sort().join("");
+    const ctxDistances = this.files.map((f) => {
+      var _a3;
+      return `${f.path}=${(_a3 = this.fileContextDistances.get(f.path)) != null ? _a3 : ""}`;
+    }).sort().join("");
+    const linkedFlags = this.files.map((f) => {
+      var _a3;
+      return `${f.path}=${((_a3 = this.alreadyLinkedFiles) == null ? void 0 : _a3.has(f)) ? 1 : 0}`;
+    }).sort().join("");
+    return [
+      this.from,
+      this.to,
+      this.originText,
+      this.type,
+      this.isSubWord ? 1 : 0,
+      this.isFuzzy ? 1 : 0,
+      (_a2 = this.headerId) != null ? _a2 : "",
+      this.isBoldContext ? 1 : 0,
+      this.isItalicContext ? 1 : 0,
+      this.isHighlightContext ? 1 : 0,
+      this.isTripleStarContext ? 1 : 0,
+      this.isStrikethroughContext ? 1 : 0,
+      this.isCommentContext ? 1 : 0,
+      this.isInHeaderContext ? 1 : 0,
+      filePaths,
+      headerIds,
+      ctxDistances,
+      linkedFlags,
+      s.maxReferencesToHideLink,
+      s.maxReferenceCount,
+      s.suppressSuffixForSubWords ? 1 : 0,
+      s.applyDefaultLinkStyling ? 1 : 0,
+      s.disableVirtualLinkPreview ? 1 : 0,
+      s.alwaysShowMultipleReferences ? 1 : 0,
+      (_b2 = s.virtualLinkSuffix) != null ? _b2 : "",
+      (_c = s.virtualLinkAliasSuffix) != null ? _c : "",
+      s.headingAlignWatchSeconds
+    ].join("");
+  }
+  sortedFiles() {
+    return [...this.files].sort((a, b) => this.compareFiles(a, b));
+  }
+  compareFiles(a, b) {
+    var _a2, _b2, _c, _d;
+    const mentionedA = this.isMentioned(a);
+    const mentionedB = this.isMentioned(b);
+    if (mentionedA !== mentionedB)
+      return mentionedA ? -1 : 1;
+    const byType = this.getFileTypeOrder(a) - this.getFileTypeOrder(b);
+    if (byType !== 0)
+      return byType;
+    const da = this.fileContextDistances.get(a.path);
+    const db = this.fileContextDistances.get(b.path);
+    if (da !== void 0 && db !== void 0) {
+      if (da !== db)
+        return da - db;
+    } else if (da !== void 0) {
+      return -1;
+    } else if (db !== void 0) {
+      return 1;
+    }
+    return ((_b2 = (_a2 = b.stat) == null ? void 0 : _a2.mtime) != null ? _b2 : 0) - ((_d = (_c = a.stat) == null ? void 0 : _c.mtime) != null ? _d : 0);
+  }
+  getCompleteLinkElement(inTableCellEditor = false) {
+    if (this.settings.maxReferencesToHideLink > 0 && this.files.length > this.settings.maxReferencesToHideLink) {
+      const emptySpan = createDetached("span");
+      emptySpan.textContent = this.originText;
+      const tip = t("Matched {count} notes, over hide limit ({limit}); no link shown");
+      emptySpan.setAttribute("title", tip.replace("{count}", String(this.files.length)).replace("{limit}", String(this.settings.maxReferencesToHideLink)));
+      return emptySpan;
+    }
+    const sortedFiles = this.sortedFiles();
+    let visibleFiles = sortedFiles;
+    let hasMore = false;
+    if (this.settings.maxReferenceCount > 0 && sortedFiles.length > this.settings.maxReferenceCount) {
+      visibleFiles = sortedFiles.slice(0, this.settings.maxReferenceCount);
+      hasMore = true;
+    }
+    const span = this.getLinkRootSpan(inTableCellEditor);
+    const firstFile = visibleFiles.length > 0 ? visibleFiles[0] : void 0;
+    const firstPath = firstFile ? (0, import_obsidian7.getLinkpath)(firstFile.path) : "";
+    span.appendChild(this.getLinkAnchorElement(this.originText, firstPath, firstFile));
+    if (visibleFiles.length > 1) {
+      if (!this.isSubWord) {
+        span.appendChild(this.getMultipleReferencesIndicatorSpan());
+      }
+      span.appendChild(this.getMultipleReferencesSpan(visibleFiles, hasMore ? sortedFiles.length - visibleFiles.length : 0));
+    } else if (hasMore) {
+      span.appendChild(this.getOverflowIndicatorSpan(sortedFiles.length - visibleFiles.length));
+    }
+    if (!this.isSubWord || !this.settings.suppressSuffixForSubWords) {
+      const icon = this.getIconSpan();
+      if (icon)
+        span.appendChild(icon);
+    }
+    return span;
+  }
+  getFileTypeOrder(file) {
+    const key = this.originText.toLowerCase();
+    const base = file.basename.toLowerCase();
+    if (base === key)
+      return 0;
+    if (base.includes(key))
+      return 1;
+    const headerId = this.fileHeaderIds.get(file.path);
+    if (headerId) {
+      let hk = headerId.trim();
+      const ss = this.settings.headerMatchStartSymbol;
+      const es = this.settings.headerMatchEndSymbol;
+      if (ss && es && hk.startsWith(ss) && hk.endsWith(es)) {
+        const inner = hk.slice(ss.length, hk.length - es.length).trim();
+        if (inner)
+          hk = inner;
+      }
+      hk = hk.toLowerCase();
+      if (hk === key)
+        return 3;
+      if (PrefixTree.stripHeadingNumber(hk).trim().toLowerCase() === key)
+        return 4;
+      return 5;
+    }
+    return 2;
+  }
+  getLinkAnchorElement(linkText, href, file) {
+    const link = createDetached("a");
+    let headerIdToUse;
+    if (file) {
+      headerIdToUse = this.getFileHeaderId(file);
+    } else if (this.files.length > 0) {
+      headerIdToUse = this.getFileHeaderId(this.files[0]) || this.headerId;
+    } else {
+      headerIdToUse = this.headerId;
+    }
+    let fullPath = href;
+    if (headerIdToUse) {
+      link.href = `${href}#${headerIdToUse}`;
+      link.setAttribute("data-heading-id", headerIdToUse);
+      fullPath = `${href}#${headerIdToUse}`;
+    } else {
+      link.href = href;
+    }
+    link.setAttribute("data-href", fullPath);
+    link.textContent = linkText;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.setAttribute("from", this.from.toString());
+    link.setAttribute("to", this.to.toString());
+    link.setAttribute("origin-text", this.originText);
+    link.classList.add("virtual-link-a");
+    if (!this.settings.disableVirtualLinkPreview) {
+      link.classList.add("internal-link");
+    }
+    const titleFile = file || (this.files.length > 0 ? this.files[0] : void 0);
+    if (titleFile) {
+      link.title = t("Open note: {name}").replace("{name}", titleFile.basename);
+    }
+    link.onclick = (event) => {
+      var _a2, _b2;
+      event.preventDefault();
+      event.stopPropagation();
+      const targetFile = file || (this.files.length > 0 ? this.files[0] : null);
+      if (!targetFile)
+        return false;
+      const active = activeDocument.activeElement;
+      const inCellEditor = Boolean(active && active.closest(".table-cell-wrapper"));
+      const doNav = () => {
+        var _a3, _b3, _c, _d;
+        if (this.plugin && this.plugin.app) {
+          const clicked = event.target;
+          const scope = (_c = (_a3 = clicked == null ? void 0 : clicked.closest) == null ? void 0 : _a3.call(clicked, ".hover-popover")) != null ? _c : (_b3 = clicked == null ? void 0 : clicked.closest) == null ? void 0 : _b3.call(clicked, ".workspace-leaf");
+          patchAllEditorsDispatchClamp();
+          void this.plugin.app.workspace.openLinkText(fullPath, "", false, { active: true });
+          if (headerIdToUse) {
+            const alignWindow = Math.max(3e3, (this.settings.headingAlignWatchSeconds || 12) * 1e3);
+            const alreadyFramed = () => {
+              const el = findHeadingElement(document.body, headerIdToUse);
+              if (!el)
+                return false;
+              const sc = findScrollableAncestor(el);
+              if (!sc)
+                return false;
+              const r = el.getBoundingClientRect();
+              const sr = sc.getBoundingClientRect();
+              return r.top >= sr.top - 4 && r.bottom <= sr.bottom + 4;
+            };
+            if ((_d = clicked == null ? void 0 : clicked.closest) == null ? void 0 : _d.call(clicked, ".cm-editor")) {
+              let alignmentWorking = false;
+              let targetViewport;
+              const editorScroll = (el, headingText) => {
+                var _a4, _b4;
+                alignmentWorking = true;
+                if ((_b4 = (_a4 = this.plugin) == null ? void 0 : _a4.centerHeadingElement) == null ? void 0 : _b4.call(_a4, el, alignWindow, targetViewport))
+                  return true;
+                const target = resolveHeadingTarget(this.plugin.app, el, headingText, null);
+                if (!target)
+                  return false;
+                this.plugin.centerHeadingLine(target.view, target.line, alignWindow, targetViewport);
+                return true;
+              };
+              if (this.settings.alignHeadingAfterJump) {
+                keepScrolledHeadingAligned(scope, "click-editor", alignWindow, editorScroll, headerIdToUse, (o) => {
+                  targetViewport = o;
+                }, "centre", (id) => this.plugin ? headingElementByLine(this.plugin.app, scope, id) : null);
+              }
+              const abort = new AbortController();
+              const stop = () => abort.abort();
+              window.addEventListener("wheel", stop, { capture: true, passive: true, signal: abort.signal });
+              window.addEventListener("mousedown", stop, { capture: true, signal: abort.signal });
+              window.addEventListener("keydown", stop, { capture: true, signal: abort.signal });
+              for (const delay of [3e3, 8e3]) {
+                if (delay > alignWindow)
+                  break;
+                window.setTimeout(() => {
+                  if (abort.signal.aborted)
+                    return;
+                  if (!this.settings.alignHeadingAfterJump)
+                    return;
+                  if (alreadyFramed())
+                    return;
+                  if (alignmentWorking)
+                    return;
+                  if (findHeadingElement(document.body, headerIdToUse))
+                    return;
+                  void this.plugin.app.workspace.openLinkText(fullPath, "", false, { active: true });
+                }, delay);
+              }
+            } else {
+              if (this.settings.alignHeadingAfterJump) {
+                keepScrolledHeadingAligned(scope, "click", alignWindow, void 0, headerIdToUse, void 0, "centre", (id) => this.plugin ? headingElementByLine(this.plugin.app, scope, id) : null);
+              }
+            }
+          }
+        }
+      };
+      if (inCellEditor) {
+        active.blur();
+        (_b2 = (_a2 = this.plugin) == null ? void 0 : _a2.app.workspace.getActiveViewOfType(import_obsidian7.MarkdownView)) == null ? void 0 : _b2.editor.focus();
+        window.setTimeout(doNav, 250);
+      } else {
+        doNav();
+      }
+      return false;
+    };
+    return link;
+  }
+  getRootSpanClasses() {
+    const classes = ["virtual-link", "virtual-link-span"];
+    if (this.settings.applyDefaultLinkStyling) {
+      classes.push("virtual-link-default");
+    }
+    if (this.isFuzzy) {
+      classes.push(this.type === 2 /* Header */ ? "virtual-link-type-fuzzy-header" : "virtual-link-type-fuzzy-note");
+    } else if (this.type === 2 /* Header */) {
+      classes.push("virtual-link-type-header");
+    }
+    if (this.isBoldContext)
+      classes.push("virtual-link-in-bold");
+    if (this.isItalicContext)
+      classes.push("virtual-link-in-italic");
+    if (this.isHighlightContext)
+      classes.push("virtual-link-in-highlight");
+    if (this.isTripleStarContext)
+      classes.push("virtual-link-in-triple-star");
+    if (this.isStrikethroughContext)
+      classes.push("virtual-link-in-strikethrough");
+    if (this.isCommentContext)
+      classes.push("virtual-link-in-comment");
+    if (this.isInHeaderContext)
+      classes.push("virtual-link-in-header");
+    return classes;
+  }
+  getLinkRootSpan(inTableCellEditor = false) {
+    const span = createDetached("span");
+    span.classList.add(...this.getRootSpanClasses());
+    if (contextLockedLinks.has(this.getLockKey())) {
+      span.classList.add("virtual-link-hover-lock");
+      span.dataset.fkContextLock = "1";
+    }
+    span.addEventListener("mouseenter", () => {
+      const pending = hoverUnlockTimers.get(span);
+      if (pending !== void 0) {
+        window.clearTimeout(pending);
+        hoverUnlockTimers.delete(span);
+      }
+      span.classList.add("virtual-link-hover-lock");
+      const anchor = span.querySelector(".virtual-link-a");
+      const hid = anchor == null ? void 0 : anchor.getAttribute("data-heading-id");
+      setHoveredHeadingId(hid != null ? hid : null);
+    });
+    span.addEventListener("mouseleave", () => {
+      const pending = hoverUnlockTimers.get(span);
+      if (pending !== void 0)
+        window.clearTimeout(pending);
+      if (span.dataset.fkContextLock)
+        return;
+      hoverUnlockTimers.set(span, window.setTimeout(() => {
+        hoverUnlockTimers.delete(span);
+        span.classList.remove("virtual-link-hover-lock");
+      }, MULTI_REFERENCE_HOVER_GRACE_MS));
+    });
+    span.addEventListener("mousedown", (e) => {
+      if (e.button !== 2)
+        return;
+      contextLockedLinks.add(this.getLockKey());
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+    if (!this.isHighlightContext) {
+      let parent = span.parentElement;
+      while (parent) {
+        if (parent.tagName === "MARK") {
+          span.classList.add("virtual-link-in-highlight");
+          break;
+        }
+        parent = parent.parentElement;
+      }
+    }
+    if (inTableCellEditor) {
+      attachTableCellContextMenu(span, this);
+    }
+    return span;
+  }
+  getMultipleReferencesSpan(files, overflowCount = 0) {
+    const spanReferences = createDetached("span");
+    if (!this.settings.alwaysShowMultipleReferences) {
+      spanReferences.classList.add("multiple-files-references");
+    }
+    const fileList = files != null ? files : this.files;
+    if (!fileList || fileList.length === 0) {
+      return spanReferences;
+    }
+    fileList.forEach((file, index) => {
+      if (index === 0) {
+        const bracket = createDetached("span");
+        bracket.textContent = "[";
+        spanReferences.appendChild(bracket);
+      }
+      let linkText = ` ${index + 1} `;
+      if (index < fileList.length - 1) {
+        linkText += "|";
+      }
+      const linkHref = file.path;
+      const link = this.getLinkAnchorElement(linkText, linkHref, file);
+      spanReferences.appendChild(link);
+      if (index === fileList.length - 1) {
+        if (overflowCount > 0) {
+          const overflow = createDetached("span");
+          overflow.textContent = "|...";
+          overflow.setAttribute("title", t("{count} more references").replace("{count}", String(overflowCount)));
+          spanReferences.appendChild(overflow);
+        }
+        const bracket = createDetached("span");
+        bracket.textContent = "]";
+        spanReferences.appendChild(bracket);
+      }
+    });
+    return spanReferences;
+  }
+  getMultipleReferencesIndicatorSpan() {
+    const spanIndicator = createDetached("span");
+    spanIndicator.textContent = " [...]";
+    spanIndicator.classList.add("multiple-files-indicator");
+    return spanIndicator;
+  }
+  getOverflowIndicatorSpan(hiddenCount) {
+    const spanIndicator = createDetached("span");
+    spanIndicator.textContent = " [...]";
+    if (!this.settings.alwaysShowMultipleReferences) {
+      spanIndicator.classList.add("multiple-files-references");
+    }
+    spanIndicator.setAttribute("title", t("{count} more references").replace("{count}", String(hiddenCount)));
+    return spanIndicator;
+  }
+  getIconSpan() {
+    var _a2;
+    const suffix = this.isAlias ? this.settings.virtualLinkAliasSuffix : this.settings.virtualLinkSuffix;
+    if (((_a2 = suffix == null ? void 0 : suffix.length) != null ? _a2 : 0) > 0) {
+      const icon = createDetached("sup");
+      icon.textContent = suffix;
+      icon.classList.add("linker-suffix-icon");
+      return icon;
+    }
+    return null;
+  }
+  static compare(a, b) {
+    if (a.from === b.from) {
+      if (a.isFuzzy !== b.isFuzzy) {
+        return a.isFuzzy ? 1 : -1;
+      }
+      if (b.to === a.to) {
+        return b.files.length - a.files.length;
+      }
+      return b.to - a.to;
+    }
+    return a.from - b.from;
+  }
+  static sort(matches) {
+    return Array.from(matches).sort((a, b) => VirtualMatch.compare(a, b));
+  }
+  static filterAlreadyLinked(matches, linkedFiles, mode = "every") {
+    return matches.filter((match) => {
+      if (mode === "every") {
+        return !match.files.every((file) => linkedFiles.has(file));
+      } else {
+        return !match.files.some((file) => linkedFiles.has(file));
+      }
+    });
+  }
+  static filterOverlapping(matches, onlyLinkOnce = true, excludedIntervalTree) {
+    const matchesToDelete = /* @__PURE__ */ new Map();
+    const survivorIdsByFile = /* @__PURE__ */ new Map();
+    for (let i = 0; i < matches.length; i++) {
+      const addition = matches[i];
+      if (matchesToDelete.has(addition.id)) {
+        continue;
+      }
+      if (excludedIntervalTree) {
+        const overlaps = excludedIntervalTree.search([addition.from, addition.to]);
+        if (overlaps.length > 0) {
+          matchesToDelete.set(addition.id, true);
+          continue;
+        }
+      }
+      if (addition.isFuzzy) {
+        let yieldsToExact = false;
+        for (let j = i + 1; j < matches.length; j++) {
+          const other = matches[j];
+          if (other.from >= addition.to)
+            break;
+          if (!other.isFuzzy) {
+            yieldsToExact = true;
+            break;
+          }
+        }
+        if (yieldsToExact) {
+          matchesToDelete.set(addition.id, true);
+          continue;
+        }
+      }
+      for (let j = i + 1; j < matches.length; j++) {
+        const otherAddition = matches[j];
+        if (otherAddition.from >= addition.to) {
+          break;
+        }
+        matchesToDelete.set(otherAddition.id, true);
+      }
+      if (onlyLinkOnce) {
+        const paths = addition.files.map((f) => targetKeyOf(f.path, addition.getFileHeaderId(f)));
+        let covered = false;
+        if (paths.length > 0) {
+          const survivorSets = paths.map((p) => survivorIdsByFile.get(p));
+          if (survivorSets.every((s) => s !== void 0)) {
+            const first = survivorSets[0];
+            const rest = survivorSets.slice(1);
+            for (const id of first) {
+              if (rest.every((s) => s.has(id))) {
+                covered = true;
+                break;
+              }
+            }
+          }
+        }
+        if (covered) {
+          matchesToDelete.set(addition.id, true);
+          continue;
+        }
+        for (const p of paths) {
+          let s = survivorIdsByFile.get(p);
+          if (!s) {
+            s = /* @__PURE__ */ new Set();
+            survivorIdsByFile.set(p, s);
+          }
+          s.add(addition.id);
+        }
+      }
+    }
+    return matches.filter((match) => !matchesToDelete.has(match.id));
+  }
+};
+function getVirtualLinkRawPath(anchor) {
+  if (!anchor)
+    return "";
+  const raw = anchor.getAttribute("data-href");
+  if (raw)
+    return raw;
+  try {
+    return decodeURIComponent(anchor.getAttribute("href") || "");
+  } catch (e) {
+    return anchor.getAttribute("href") || "";
+  }
+}
+
+// linker/virtualLinkDom.ts
+var import_view2 = require("@codemirror/view");
+var ALIGN_MAX_MS = 12e3;
+var ALIGN_DEBOUNCE_MS = 150;
+var ALIGN_SAFETY_MS = 4e3;
+var ALIGN_TOLERANCE_PX = 24;
+function centeredOffset(scroller, height) {
+  return Math.max(12, Math.round((scroller.clientHeight - height) / 2));
+}
+var ALIGN_STABLE_MS = 1e3;
+var DOM_WRITE_BUDGET = 6;
+var DOM_WRITE_TOTAL_BUDGET = 30;
+var selfInflictedUntil = 0;
+function markSelfInflictedLayout(ms = 500) {
+  selfInflictedUntil = Math.max(selfInflictedUntil, Date.now() + ms);
+}
+function isSelfInflictedLayout() {
+  return Date.now() < selfInflictedUntil;
+}
+function createMathBusyWatcher(scroller) {
+  let lastCount = -1;
+  let changedAt = 0;
+  return () => {
+    const now = Date.now();
+    if (now - changedAt > 800) {
+      const n = scroller.querySelectorAll("mjx-container").length;
+      if (lastCount >= 0 && n !== lastCount)
+        changedAt = now;
+      lastCount = n;
+    }
+    return now - changedAt < 1200;
+  };
+}
+function headingRowElement(el) {
+  var _a2;
+  return (_a2 = el.closest(".cm-line, h1, h2, h3, h4, h5, h6")) != null ? _a2 : el;
+}
+function normalizeHeading(s) {
+  return s.replace(/^#+\s*/, "").replace(/[\u200B-\u200D\uFEFF]/g, "").replace(/\s+/g, " ").trim();
+}
+function findScrollableAncestor(node) {
+  let cur = node.parentElement;
+  while (cur) {
+    if (cur.clientHeight > 0 && cur.scrollHeight > cur.clientHeight + 1)
+      return cur;
+    cur = cur.parentElement;
+  }
+  return null;
+}
+function findHeadingElement(scope, headingId) {
+  const want = normalizeHeading(headingId);
+  if (!want)
+    return null;
+  const candidates = Array.from(scope.querySelectorAll(HEADING_SEL));
+  const textOf = (el) => {
+    var _a2, _b2;
+    return normalizeHeading((_b2 = (_a2 = el.getAttribute("data-heading")) != null ? _a2 : el.textContent) != null ? _b2 : "");
+  };
+  for (const el of candidates)
+    if (textOf(el) === want)
+      return el;
+  const wantSlug = want.replace(/\s+/g, "-").toLowerCase();
+  for (const el of candidates)
+    if (textOf(el).replace(/\s+/g, "-").toLowerCase() === wantSlug)
+      return el;
+  for (const el of candidates)
+    if (textOf(el).startsWith(want))
+      return el;
+  for (const el of candidates) {
+    const t2 = textOf(el);
+    if (t2 && want.endsWith(t2) && want.length - t2.length <= 8)
+      return el;
+  }
+  return null;
+}
+function resolveHeadingTarget(app, el, headingText, file) {
+  var _a2;
+  const want = normalizeHeading(headingText);
+  if (!want)
+    return null;
+  const sameHeading = (candidate) => {
+    if (candidate === want)
+      return true;
+    if (candidate.startsWith(want))
+      return true;
+    if (want.startsWith(candidate) && want.length - candidate.length <= 12)
+      return true;
+    return want.endsWith(candidate) && want.length - candidate.length <= 8;
+  };
+  const findLine = (file2) => {
+    var _a3, _b2, _c, _d;
+    const headings = (_b2 = (_a3 = app.metadataCache.getFileCache(file2)) == null ? void 0 : _a3.headings) != null ? _b2 : [];
+    const hit = (_d = (_c = headings.find((h) => normalizeHeading(h.heading) === want)) != null ? _c : headings.find((h) => normalizeHeading(h.heading).startsWith(want))) != null ? _d : headings.find((h) => sameHeading(normalizeHeading(h.heading)));
+    return hit ? hit.position.start.line : -1;
+  };
+  const targetFile = file != null ? file : null;
+  const candidates = [];
+  for (const leaf of app.workspace.getLeavesOfType("markdown")) {
+    const view = leaf.view;
+    if (!(view instanceof import_obsidian8.MarkdownView))
+      continue;
+    const shown = view.file;
+    if (!shown)
+      continue;
+    const line = findLine(shown);
+    if (line < 0)
+      continue;
+    const preferred = el ? view.contentEl.contains(el) : !!targetFile && targetFile.path === shown.path;
+    candidates.push({ view, line, preferred });
+  }
+  const pick = (_a2 = candidates.find((c) => c.preferred)) != null ? _a2 : candidates[0];
+  return pick ? { view: pick.view, line: pick.line } : null;
+}
+function headingElementByLine(app, scope, headingId) {
+  var _a2;
+  const want = normalizeHeading(headingId);
+  if (!want)
+    return null;
+  const target = resolveHeadingTarget(app, scope, headingId, null);
+  if (!target)
+    return null;
+  const root = scope != null ? scope : activeDocument.body;
+  const cmEl = root.querySelector(".cm-editor");
+  const cm = cmEl ? import_view2.EditorView.findFromDOM(cmEl) : null;
+  if (!cm)
+    return null;
+  const lineNumber = Math.min(target.line + 1, cm.state.doc.lines);
+  const source = normalizeHeading(cm.state.doc.line(lineNumber).text);
+  if (!source || source !== want && !source.startsWith(want) && !want.endsWith(source))
+    return null;
+  const pos = cm.state.doc.line(lineNumber).from;
+  const at = cm.domAtPos(pos);
+  const node = at.node.nodeType === Node.TEXT_NODE ? at.node.parentElement : at.node;
+  const row = (_a2 = node == null ? void 0 : node.closest(".cm-line")) != null ? _a2 : null;
+  if (!row)
+    return null;
+  try {
+    if (cm.state.doc.lineAt(cm.posAtDOM(row)).number !== lineNumber)
+      return null;
+  } catch (e) {
+    return null;
+  }
+  if (scope && scope.isConnected && !scope.contains(row))
+    return null;
+  return row;
+}
+function findHeadingAtTop(scope, allowGlobalFallback = true) {
+  const search = (root) => {
+    const headings = Array.from(root.querySelectorAll(HEADING_SEL));
+    let best = null;
+    let bestDist = Infinity;
+    for (const h of headings) {
+      const scroller = findScrollableAncestor(h);
+      if (!scroller)
+        continue;
+      const rect = h.getBoundingClientRect();
+      const top = rect.top - scroller.getBoundingClientRect().top;
+      const height = rect.height || 1;
+      if (top < -height - 8 || top > scroller.clientHeight - 24)
+        continue;
+      const dist = Math.abs(top);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = h;
+      }
+    }
+    return best;
+  };
+  if (scope && scope.isConnected) {
+    const inScope = search(scope);
+    if (inScope)
+      return inScope;
+  }
+  return allowGlobalFallback ? search(document.body) : null;
+}
+var HEADING_SEL = 'h1, h2, h3, h4, h5, h6, [data-heading], [class*="HyperMD-header"]';
+var MULTI_REFERENCE_HOVER_GRACE_MS = 400;
+var hoverUnlockTimers = /* @__PURE__ */ new WeakMap();
+var contextLockedLinks = /* @__PURE__ */ new Set();
+function clearContextLock(key) {
+  contextLockedLinks.delete(key);
+}
+var lastHoveredHeadingId = null;
+function setHoveredHeadingId(id) {
+  lastHoveredHeadingId = id;
+}
+function getHoveredHeadingId() {
+  return lastHoveredHeadingId;
+}
+function keepAligned(resolve, label, maxMs, alive, scrollEditor, onBaseline, mode = "hold") {
+  const abort = new AbortController();
+  const { signal } = abort;
+  const stop = () => abort.abort();
+  window.addEventListener("wheel", stop, { capture: true, passive: true, signal });
+  window.addEventListener("mousedown", stop, { capture: true, signal });
+  window.addEventListener("keydown", stop, { capture: true, signal });
+  const startedAt = Date.now();
+  let lastSignature = "";
+  let baseline = Number.NaN;
+  let stableSince = Date.now();
+  let settledInMs = -1;
+  let domWrites = 0;
+  let domWritesTotal = 0;
+  let imgs = [];
+  let imgsAt = 0;
+  let observed = null;
+  let ro = null;
+  let mathBusy = null;
+  let debounce = null;
+  let pending = null;
+  let rearm = null;
+  let safety = null;
+  const stopTimers = () => {
+    for (const t2 of [debounce, pending, rearm, safety]) {
+      if (t2 !== null)
+        window.clearTimeout(t2);
+    }
+    debounce = pending = rearm = safety = null;
+    ro == null ? void 0 : ro.disconnect();
+    ro = null;
+  };
+  signal.addEventListener("abort", stopTimers);
+  function schedule(delay) {
+    if (signal.aborted || pending !== null)
+      return;
+    pending = window.setTimeout(() => {
+      pending = null;
+      check();
+    }, delay);
+  }
+  function armSafety() {
+    if (safety !== null)
+      window.clearTimeout(safety);
+    safety = window.setTimeout(() => {
+      safety = null;
+      schedule(0);
+      armSafety();
+    }, ALIGN_SAFETY_MS);
+  }
+  function observe(scroller) {
+    var _a2;
+    const target = scroller ? (_a2 = scroller.firstElementChild) != null ? _a2 : scroller : null;
+    if (target === observed)
+      return;
+    ro == null ? void 0 : ro.disconnect();
+    ro = null;
+    observed = target;
+    mathBusy = scroller ? createMathBusyWatcher(scroller) : null;
+    if (target) {
+      ro = new ResizeObserver(() => {
+        if (debounce !== null)
+          window.clearTimeout(debounce);
+        debounce = window.setTimeout(() => {
+          debounce = null;
+          schedule(0);
+        }, ALIGN_DEBOUNCE_MS);
+      });
+      ro.observe(target);
+    }
+  }
+  function check() {
+    var _a2, _b2;
+    if (signal.aborted)
+      return;
+    if (!alive()) {
+      stop();
+      return;
+    }
+    if (Date.now() - startedAt > maxMs) {
+      stop();
+      return;
+    }
+    if (isSelfInflictedLayout()) {
+      schedule(ALIGN_DEBOUNCE_MS);
+      return;
+    }
+    let wrote = false;
+    let moved = false;
+    const found = resolve();
+    if (found) {
+      const scroller = findScrollableAncestor(found);
+      observe(scroller);
+      const headingText = (_b2 = (_a2 = found.getAttribute("data-heading")) != null ? _a2 : found.textContent) != null ? _b2 : "";
+      const inEditor = !!found.closest(".cm-editor");
+      const foundRect = headingRowElement(found).getBoundingClientRect();
+      const offset = scroller ? foundRect.top - scroller.getBoundingClientRect().top : 0;
+      if (scroller) {
+        const signature = scroller.scrollHeight + ":" + Math.round(scroller.scrollTop + offset);
+        if (signature !== lastSignature) {
+          if (Date.now() - stableSince >= ALIGN_STABLE_MS)
+            domWrites = 0;
+          lastSignature = signature;
+          stableSince = Date.now();
+          moved = true;
+        }
+        if (Date.now() - imgsAt > 1500) {
+          imgs = Array.from(scroller.querySelectorAll("img"));
+          imgsAt = Date.now();
+        }
+        const stillLoading = imgs.some((img) => !img.complete);
+        const settleReady = !stillLoading && !(mathBusy == null ? void 0 : mathBusy()) && Date.now() - stableSince >= ALIGN_STABLE_MS;
+        if (mode === "hold" && Number.isNaN(baseline) && (settleReady || Date.now() - startedAt > 3e3)) {
+          baseline = offset;
+          onBaseline == null ? void 0 : onBaseline(offset);
+        }
+        const desired = mode === "centre" ? centeredOffset(scroller, foundRect.height) : baseline;
+        const miss = Math.abs(offset - desired);
+        const impatient = Date.now() - startedAt > 2500;
+        if (miss > ALIGN_TOLERANCE_PX && (settleReady || impatient)) {
+          const handled = inEditor && scrollEditor ? scrollEditor(found, headingText) : false;
+          const withinBudget = domWrites < DOM_WRITE_BUDGET && domWritesTotal < DOM_WRITE_TOTAL_BUDGET;
+          if (handled || !inEditor || withinBudget) {
+            if (!handled) {
+              const maxTop = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+              const want = Math.min(Math.max(0, scroller.scrollTop + offset - desired), maxTop);
+              if (Math.abs(want - scroller.scrollTop) >= 2) {
+                scroller.scrollTop = want;
+                if (inEditor) {
+                  domWrites++;
+                  domWritesTotal++;
+                }
+              }
+            }
+            lastSignature = "";
+            if (settledInMs < 0)
+              settledInMs = Date.now() - startedAt;
+            wrote = true;
+          }
+        }
+      }
+    }
+    if (wrote || moved) {
+      if (rearm !== null)
+        window.clearTimeout(rearm);
+      rearm = window.setTimeout(() => {
+        rearm = null;
+        schedule(0);
+      }, ALIGN_STABLE_MS + 200);
+    }
+  }
+  armSafety();
+  schedule(0);
+}
+function keepScrolledHeadingAligned(scope, label = "", maxMs = ALIGN_MAX_MS, scrollEditor, headingId, onBaseline, mode = "hold", resolveByName) {
+  let cached = null;
+  let pinnedId = null;
+  keepAligned(() => {
+    var _a2, _b2, _c, _d, _e;
+    if (cached && cached.isConnected)
+      return cached;
+    const lookupId = headingId != null ? headingId : pinnedId;
+    if (lookupId) {
+      const byName = (_c = (_b2 = (_a2 = scope && scope.isConnected ? findHeadingElement(scope, lookupId) : null) != null ? _a2 : findHeadingElement(document.body, lookupId)) != null ? _b2 : resolveByName == null ? void 0 : resolveByName(lookupId)) != null ? _c : null;
+      if (byName) {
+        cached = byName;
+        return cached;
+      }
+      return null;
+    }
+    const top = findHeadingAtTop(scope, false);
+    if (top && !headingId && !pinnedId) {
+      pinnedId = normalizeHeading((_e = (_d = top.getAttribute("data-heading")) != null ? _d : top.textContent) != null ? _e : "");
+    }
+    cached = top;
+    return cached;
+  }, label, maxMs, () => !scope || scope.isConnected, scrollEditor, onBaseline, mode);
+}
+function buildIndentBackground(view) {
+  const doc = view.state.doc;
+  const marks = [];
+  const done = /* @__PURE__ */ new Set();
+  const isIndented = (text) => text.startsWith("	") || /^ {2,}/.test(text);
+  for (const { from, to } of view.visibleRanges) {
+    const last = doc.lineAt(to).number;
+    for (let n = doc.lineAt(from).number; n <= last; n++) {
+      if (done.has(n))
+        continue;
+      done.add(n);
+      const line = doc.line(n);
+      if (!isIndented(line.text))
+        continue;
+      marks.push(import_view2.Decoration.line({ class: "fakelink-indent-line" }).range(line.from));
+      if (n <= 1)
+        continue;
+      const above = doc.line(n - 1);
+      if (above.text.trim().length === 0 || isIndented(above.text))
+        continue;
+      marks.push(import_view2.Decoration.line({ class: "fakelink-indent-above" }).range(above.from));
+    }
+  }
+  return import_view2.Decoration.set(marks, true);
+}
+function isInTableCellEditor(el) {
+  return Boolean((el == null ? void 0 : el.closest(".cm-table-widget")) && (el == null ? void 0 : el.closest(".table-cell-wrapper")));
+}
+function isLinkingDisabledInNote(file, app, settings) {
+  var _a2, _b2;
+  const mode = (_a2 = settings.linkIgnoreMode) != null ? _a2 : "off";
+  if (mode === "off" || !file)
+    return false;
+  const cache = app.metadataCache.getFileCache(file);
+  if (!cache)
+    return false;
+  const fm = cache.frontmatter;
+  if (mode === "property") {
+    const prop = settings.linkIgnoreProperty;
+    if (!prop || !fm)
+      return false;
+    const raw = fm[prop];
+    return raw === true || typeof raw === "string" && raw.trim().toLowerCase() === "true";
+  }
+  const tag = settings.linkIgnoreTag;
+  if (!tag)
+    return false;
+  const want = tag.replace(/^#/, "").toLowerCase();
+  const candidates = [];
+  for (const t2 of (_b2 = cache.tags) != null ? _b2 : [])
+    candidates.push(t2.tag);
+  const fmTags = fm == null ? void 0 : fm.tags;
+  if (Array.isArray(fmTags)) {
+    for (const t2 of fmTags)
+      if (typeof t2 === "string")
+        candidates.push(t2);
+  } else if (typeof fmTags === "string") {
+    candidates.push(...fmTags.split(/[,\s]+/));
+  }
+  for (const raw of candidates) {
+    const name = raw.replace(/^#/, "").toLowerCase();
+    if (name === want || name.startsWith(want + "/"))
+      return true;
+  }
+  return false;
+}
+function patchDispatchClamp(cm) {
+  const cmAny = cm;
+  if (cmAny.__fkDispatchPatched)
+    return;
+  cmAny.__fkDispatchPatched = true;
+  const origDispatch = cm.dispatch.bind(cm);
+  cmAny.dispatch = (...args) => {
+    var _a2, _b2, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n;
+    try {
+      return origDispatch(...args);
+    } catch (e) {
+      const msg = String((_a2 = e == null ? void 0 : e.message) != null ? _a2 : "");
+      if (!msg.includes("outside of document"))
+        throw e;
+      const docLen = cm.state.doc.length;
+      const spec = (_b2 = args[0]) != null ? _b2 : {};
+      const sel = spec.selection;
+      if (!sel)
+        throw e;
+      const clamp = (v) => Math.min(Math.max(Number(v) || 0, 0), docLen);
+      const rawAnchor = (_g = (_f = (_e = (_d = (_c = sel.ranges) == null ? void 0 : _c[0]) == null ? void 0 : _d.from) != null ? _e : sel.anchor) != null ? _f : sel.from) != null ? _g : 0;
+      const rawHead = (_n = (_m = (_l = (_k = (_j = (_i = (_h = sel.ranges) == null ? void 0 : _h[0]) == null ? void 0 : _i.to) != null ? _j : sel.head) != null ? _k : sel.to) != null ? _l : sel.anchor) != null ? _m : sel.from) != null ? _n : 0;
+      if (rawAnchor >= 0 && rawAnchor <= docLen && rawHead >= 0 && rawHead <= docLen) {
+        throw e;
+      }
+      return origDispatch({
+        ...spec,
+        selection: { anchor: clamp(rawAnchor), head: clamp(rawHead) }
+      });
+    }
+  };
+}
+function patchAllEditorsDispatchClamp() {
+  const doc = typeof activeDocument !== "undefined" ? activeDocument : document;
+  Array.from(doc.querySelectorAll(".cm-editor")).forEach((el) => {
+    const cm = import_view2.EditorView.findFromDOM(el);
+    if (cm)
+      patchDispatchClamp(cm);
+  });
+}
+function attachTableCellContextMenu(span, match) {
+  if (span.dataset.fkCellMenu === "1")
+    return;
+  span.dataset.fkCellMenu = "1";
+  span.classList.add("no-context-menu");
+  span.addEventListener("contextmenu", (e) => {
+    var _a2, _b2, _c;
+    e.preventDefault();
+    e.stopPropagation();
+    const holder = (_a2 = span.closest(".virtual-link-span")) != null ? _a2 : span;
+    holder.classList.add("virtual-link-hover-lock");
+    holder.dataset.fkContextLock = "1";
+    const lockKey = match.getLockKey();
+    contextLockedLinks.add(lockKey);
+    const unlock = () => {
+      contextLockedLinks.delete(lockKey);
+      delete holder.dataset.fkContextLock;
+      holder.classList.remove("virtual-link-hover-lock");
+    };
+    const menu = new import_obsidian8.Menu();
+    menu.addItem((item) => {
+      item.setTitle(t("Add to excluded keywords")).setIcon("ban").onClick(async () => {
+        if (match.originText) {
+          const newExcludedKeywords = [.../* @__PURE__ */ new Set([...match.settings.excludedKeywords, match.originText])];
+          await match.plugin.updateSettings({ excludedKeywords: newExcludedKeywords });
+          match.plugin.updateManager.update();
+        }
+      });
+    });
+    const hit = (_c = (_b2 = e.target) == null ? void 0 : _b2.closest) == null ? void 0 : _c.call(_b2, ".virtual-link-a");
+    const anchor = hit && span.contains(hit) ? hit : span.querySelector(".virtual-link-a");
+    if (anchor) {
+      const ownerPath = hostMarkdownPath(match.plugin.app, span);
+      if (ownerPath)
+        addIgnoreOccurrenceMenuItem(menu, match.plugin, anchor, ownerPath, match.originText);
+      const rawHref = getVirtualLinkRawPath(anchor);
+      const targetFile = match.plugin.app.vault.getAbstractFileByPath(rawHref.split("#")[0]);
+      if (targetFile instanceof import_obsidian8.TFile) {
+        menu.addItem((item) => {
+          item.setTitle(t("Convert to real link")).setIcon("link").onClick(() => {
+            convertVirtualLinkToReal(anchor, targetFile, match.plugin.app, match.settings);
+          });
+        });
+      }
+      addConvertKeywordMenuItem(menu, match.plugin, anchor, match.originText);
+    }
+    menu.onHide(unlock);
+    menu.showAtMouseEvent(e);
+  }, true);
 }
 
 // linker/firstOccurrence.ts
@@ -4453,20 +5330,45 @@ function acceptsOccurrence(ctx, position, needle) {
   return PrefixTree.shouldAcceptWordMatch(ctx.settings, needle, startsAtWordBoundary, endsAtWordBoundary);
 }
 
+// linker/renderedBlocks.ts
+function refreshLivePreviewBlocks(instances) {
+  for (const block of Array.from(instances)) {
+    const container = block.containerEl;
+    if (!(container == null ? void 0 : container.isConnected))
+      continue;
+    if (!container.closest(".cm-editor"))
+      continue;
+    block.refresh();
+  }
+}
+
 // linker/readModeLinker.ts
-var EMPTY_PATH_SET = /* @__PURE__ */ new Set();
-var _GlossaryLinker = class extends import_obsidian7.MarkdownRenderChild {
+var EMPTY_PATH_SET2 = /* @__PURE__ */ new Set();
+var _GlossaryLinker = class extends import_obsidian9.MarkdownRenderChild {
   constructor(app, settings, context, containerEl, plugin) {
     super(containerEl);
     this.plugin = plugin;
     this.scopeList = [];
-    this.realLinkedPaths = EMPTY_PATH_SET;
+    this.realLinkedPaths = EMPTY_PATH_SET2;
     this.contextPrefixCache = /* @__PURE__ */ new Map();
     this.settings = settings;
     this.app = app;
     this.ctx = context;
     this.linkerCache = LinkerCache.getInstance(app, settings);
+    _GlossaryLinker.liveInstances.add(this);
+    this.register(() => {
+      _GlossaryLinker.liveInstances.delete(this);
+    });
     this.load();
+  }
+  static refreshRenderedBlocks() {
+    var _a2;
+    for (const linker of Array.from(_GlossaryLinker.liveInstances)) {
+      if (!((_a2 = linker.containerEl) == null ? void 0 : _a2.isConnected)) {
+        _GlossaryLinker.liveInstances.delete(linker);
+      }
+    }
+    refreshLivePreviewBlocks(_GlossaryLinker.liveInstances);
   }
   sharedFor(sourcePath) {
     const now = Date.now();
@@ -4536,10 +5438,20 @@ var _GlossaryLinker = class extends import_obsidian7.MarkdownRenderChild {
       }
     });
   }
+  refresh() {
+    this.clearExistingLinks();
+    this.contextPrefixCache.clear();
+    this.onload();
+  }
   findInternalLinkSyntaxMatches(text, currentFile, startId) {
     const matches = [];
     let id = startId;
+    const urlRanges = findUrlRanges(text);
     for (const tok of parseInternalLinkSyntax(this.app, text, currentFile)) {
+      const tokFrom = tok.index + tok.prefixCut;
+      const tokTo = tok.index + tok.length;
+      if (urlRanges.some(([urlFrom, urlTo]) => tokFrom < urlTo && tokTo > urlFrom))
+        continue;
       matches.push(new VirtualMatch(id++, tok.displayText, tok.index + tok.prefixCut, tok.index + tok.length, [tok.dest], 2 /* Header */, false, this.settings, this.plugin, tok.headerId));
     }
     return matches;
@@ -4611,7 +5523,7 @@ var _GlossaryLinker = class extends import_obsidian7.MarkdownRenderChild {
     return entry.prefix + (targetNode.textContent || "").slice(0, targetOffset);
   }
   onload() {
-    var _a2, _b2, _c, _d, _e, _f, _g, _h, _i, _j;
+    var _a2, _b2, _c, _d, _e, _f, _g, _h, _i, _j, _k, _l, _m, _n, _o;
     if (!this.settings.linkerActivated) {
       this.clearExistingLinks();
       return;
@@ -4626,7 +5538,7 @@ var _GlossaryLinker = class extends import_obsidian7.MarkdownRenderChild {
       }
     }
     const ignoreFile = this.app.vault.getAbstractFileByPath(this.ctx.sourcePath);
-    if (ignoreFile instanceof import_obsidian7.TFile && isLinkingDisabledInNote(ignoreFile, this.app, this.settings)) {
+    if (ignoreFile instanceof import_obsidian9.TFile && isLinkingDisabledInNote(ignoreFile, this.app, this.settings)) {
       this.clearExistingLinks();
       return;
     }
@@ -4639,7 +5551,7 @@ var _GlossaryLinker = class extends import_obsidian7.MarkdownRenderChild {
     }
     this.scopeList = effectiveScopes(resolveScopeConfig(this.app, this.settings));
     const scopeSource = this.app.vault.getAbstractFileByPath(this.ctx.sourcePath);
-    this.realLinkedPaths = this.scopeList.length > 0 && scopeSource instanceof import_obsidian7.TFile && this.settings.scopeIncludeRealLinkTargets ? realLinkTargets(this.app, scopeSource) : EMPTY_PATH_SET;
+    this.realLinkedPaths = this.scopeList.length > 0 && scopeSource instanceof import_obsidian9.TFile && this.settings.scopeIncludeRealLinkTargets ? realLinkTargets(this.app, scopeSource) : EMPTY_PATH_SET2;
     const tags = ["p", "li", "td", "th", "span", "em", "strong", "mark", "del", "s"];
     if (this.settings.allowLinksInHeaders) {
       tags.push("h1", "h2", "h3", "h4", "h5", "h6");
@@ -4652,7 +5564,7 @@ var _GlossaryLinker = class extends import_obsidian7.MarkdownRenderChild {
       const href = a.getAttribute("href") || "";
       if (!href)
         return;
-      const target = this.app.metadataCache.getFirstLinkpathDest((0, import_obsidian7.getLinkpath)(href), this.ctx.sourcePath);
+      const target = this.app.metadataCache.getFirstLinkpathDest((0, import_obsidian9.getLinkpath)(href), this.ctx.sourcePath);
       if (target)
         explicitlyLinkedFiles.add(target);
     });
@@ -4683,8 +5595,8 @@ var _GlossaryLinker = class extends import_obsidian7.MarkdownRenderChild {
               const isWordBoundary = PrefixTree.checkWordBoundary(char);
               if (this.settings.matchAnyPartsOfWords || this.settings.matchBeginningOfWords || isWordBoundary || this.linkerCache.cache.hasWordEnd()) {
                 const sourceFile = this.app.vault.getAbstractFileByPath(this.ctx.sourcePath);
-                const currentFile = this.settings.excludeLinksToOwnNote && sourceFile instanceof import_obsidian7.TFile ? sourceFile : null;
-                const currentNodes = this.linkerCache.cache.getCurrentMatchNodes(i, currentFile, void 0, sourceFile instanceof import_obsidian7.TFile ? sourceFile : null);
+                const currentFile = this.settings.excludeLinksToOwnNote && sourceFile instanceof import_obsidian9.TFile ? sourceFile : null;
+                const currentNodes = this.linkerCache.cache.getCurrentMatchNodes(i, currentFile, void 0, sourceFile instanceof import_obsidian9.TFile ? sourceFile : null);
                 if (currentNodes.length > 0) {
                   currentNodes.forEach((node) => {
                     if (!PrefixTree.shouldAcceptWordMatch(this.settings, node.value, node.startsAtWordBoundary, isWordBoundary)) {
@@ -4761,7 +5673,7 @@ var _GlossaryLinker = class extends import_obsidian7.MarkdownRenderChild {
                       maxOffset,
                       isWordBoundary,
                       excludeFile: currentFile,
-                      renderedFile: sourceFile instanceof import_obsidian7.TFile ? sourceFile : null,
+                      renderedFile: sourceFile instanceof import_obsidian9.TFile ? sourceFile : null,
                       isCovered: (checkFrom, checkTo) => {
                         for (let k = matches.length - 1; k >= 0; k--) {
                           const prev = matches[k];
@@ -4871,7 +5783,7 @@ var _GlossaryLinker = class extends import_obsidian7.MarkdownRenderChild {
             let internalMatches = [];
             if (this.settings.enableInternalLinkSyntax) {
               const sourceFile = this.app.vault.getAbstractFileByPath(this.ctx.sourcePath);
-              if (sourceFile instanceof import_obsidian7.TFile) {
+              if (sourceFile instanceof import_obsidian9.TFile) {
                 internalMatches = this.findInternalLinkSyntaxMatches(text, sourceFile, id);
                 id += internalMatches.length;
               }
@@ -4906,16 +5818,35 @@ var _GlossaryLinker = class extends import_obsidian7.MarkdownRenderChild {
               if (im.to > im.from)
                 excludedIntervalTree.insert([im.from, im.to - 1]);
             }
+            for (const [urlFrom, urlTo] of findUrlRanges(text)) {
+              if (!excludedIntervalTree)
+                excludedIntervalTree = new IntervalTree();
+              if (urlTo > urlFrom)
+                excludedIntervalTree.insert([urlFrom, urlTo - 1]);
+            }
+            const ignoredHere = ((_g = this.settings.ignoredOccurrences) != null ? _g : []).filter((record) => record.path === this.ctx.sourcePath);
+            if (ignoredHere.length > 0) {
+              const block = (_j = (_i = (_h = childNode.parentElement) == null ? void 0 : _h.closest("p, li, td, th, h1, h2, h3, h4, h5, h6")) != null ? _i : childNode.parentElement) != null ? _j : this.containerEl;
+              const blockText = (_k = block.textContent) != null ? _k : "";
+              const range = activeDocument.createRange();
+              range.setStart(block, 0);
+              range.setEndBefore(childNode);
+              const nodeStart = range.toString().length;
+              matches = matches.filter((match) => {
+                const context = occurrenceContext(blockText, nodeStart + match.from, nodeStart + match.to);
+                return !isIgnoredOccurrence(ignoredHere, this.ctx.sourcePath, match.originText, context);
+              });
+            }
             if (this.settings.excludeLinksToRealLinkedFiles) {
               matches = VirtualMatch.filterAlreadyLinked(matches, explicitlyLinkedFiles);
             }
             const section = this.settings.onlyLinkOnce ? this.resolveSectionInfo() : null;
             if (this.settings.onlyLinkOnce && !section) {
-              const nodeText = (_g = childNode.textContent) != null ? _g : "";
+              const nodeText = (_l = childNode.textContent) != null ? _l : "";
               const probe = nodeText.trim().slice(0, 40);
               const owner = this.app.workspace.getLeavesOfType("markdown").map((leaf) => leaf.view).find((view) => {
                 var _a3;
-                return view instanceof import_obsidian7.MarkdownView && ((_a3 = view.file) == null ? void 0 : _a3.path) === this.ctx.sourcePath;
+                return view instanceof import_obsidian9.MarkdownView && ((_a3 = view.file) == null ? void 0 : _a3.path) === this.ctx.sourcePath;
               });
               if (probe.length > 0 && owner) {
                 const text2 = owner.editor.getValue();
@@ -4924,7 +5855,7 @@ var _GlossaryLinker = class extends import_obsidian7.MarkdownRenderChild {
                   const cache = _GlossaryLinker.firstOccurrenceCache;
                   const ctx = cache && cache.text === text2 ? cache.ctx : buildFirstOccurrenceContext(text2, this.settings);
                   _GlossaryLinker.firstOccurrenceCache = { text: text2, ctx };
-                  const leading = (_i = (_h = nodeText.match(/^\s*/)) == null ? void 0 : _h[0].length) != null ? _i : 0;
+                  const leading = (_n = (_m = nodeText.match(/^\s*/)) == null ? void 0 : _m[0].length) != null ? _n : 0;
                   const base = located - leading;
                   matches = matches.filter((match) => isFirstOccurrence(ctx, base + match.from, match.originText));
                 }
@@ -4943,7 +5874,7 @@ var _GlossaryLinker = class extends import_obsidian7.MarkdownRenderChild {
               const ctx = cache && cache.text === text2 ? cache.ctx : buildFirstOccurrenceContext(text2, this.settings);
               _GlossaryLinker.firstOccurrenceCache = { text: text2, ctx };
               const sectionStart = lineStartOffset(text2, section.info.lineStart);
-              const nodeText = (_j = childNode.textContent) != null ? _j : "";
+              const nodeText = (_o = childNode.textContent) != null ? _o : "";
               const prefixBefore = this.getTextBeforeNode(section.root, childNode, 0);
               matches = matches.filter((match) => {
                 if (!isFirstOccurrence(ctx, sectionStart, match.originText))
@@ -4993,13 +5924,14 @@ GlossaryLinker.sharedTtlMs = 250;
 GlossaryLinker.firstOccurrenceCache = null;
 GlossaryLinker.calloutScan = /* @__PURE__ */ new Map();
 GlossaryLinker.sharedSets = /* @__PURE__ */ new Map();
+GlossaryLinker.liveInstances = /* @__PURE__ */ new Set();
 
 // linker/liveLinker.ts
 var import_language = require("@codemirror/language");
 var import_state = require("@codemirror/state");
-var import_view2 = require("@codemirror/view");
-var import_obsidian8 = require("obsidian");
-var EMPTY_PATH_SET2 = /* @__PURE__ */ new Set();
+var import_view3 = require("@codemirror/view");
+var import_obsidian10 = require("obsidian");
+var EMPTY_PATH_SET3 = /* @__PURE__ */ new Set();
 function isDescendant(parent, child, maxDepth = 10) {
   let node = child.parentNode;
   let depth = 0;
@@ -5035,7 +5967,7 @@ function collectSearchHits(text, query, offset, out) {
     }
   }
 }
-var VirtualLinkWidget = class extends import_view2.WidgetType {
+var VirtualLinkWidget = class extends import_view3.WidgetType {
   constructor(match, searchHits = []) {
     super();
     this.match = match;
@@ -5253,13 +6185,13 @@ var AutoLinkerPlugin = class {
     const ranges = [];
     try {
       const docLength = view.state.doc.length;
-      for (const source of view.state.facet(import_view2.EditorView.decorations)) {
+      for (const source of view.state.facet(import_view3.EditorView.decorations)) {
         const set = typeof source === "function" ? source(view) : source;
         if (!set)
           continue;
         set.between(0, docLength, (from, to, value) => {
           var _a2, _b2, _c;
-          if (!(value instanceof import_view2.Decoration))
+          if (!(value instanceof import_view3.Decoration))
             return;
           const spec = value.spec;
           const cls = (_c = (_b2 = spec == null ? void 0 : spec.class) != null ? _b2 : (_a2 = spec == null ? void 0 : spec.attributes) == null ? void 0 : _a2.class) != null ? _c : "";
@@ -5275,7 +6207,7 @@ var AutoLinkerPlugin = class {
   update(update, force = false) {
     var _a2, _b2, _c, _d;
     if (this.cachedActiveView === void 0) {
-      const v = (_a2 = this.app.workspace.getActiveViewOfType(import_obsidian8.MarkdownView)) != null ? _a2 : null;
+      const v = (_a2 = this.app.workspace.getActiveViewOfType(import_obsidian10.MarkdownView)) != null ? _a2 : null;
       this.cachedActiveView = v;
       if (v && !isInHoverPopover(v.containerEl)) {
         this.lastRealActiveView = v;
@@ -5411,13 +6343,18 @@ var AutoLinkerPlugin = class {
   findInternalLinkSyntaxMatches(text, rangeFrom, currentFile, startId = 0) {
     const matches = [];
     let id = startId;
+    const urlRanges = findUrlRanges(text);
     for (const tok of parseInternalLinkSyntax(this.app, text, currentFile)) {
+      const tokFrom = tok.index + tok.prefixCut;
+      const tokTo = tok.index + tok.length;
+      if (urlRanges.some(([urlFrom, urlTo]) => tokFrom < urlTo && tokTo > urlFrom))
+        continue;
       matches.push(new VirtualMatch(id++, tok.displayText, rangeFrom + tok.index + tok.prefixCut, rangeFrom + tok.index + tok.length, [tok.dest], 2 /* Header */, false, this.settings, this.plugin, tok.headerId));
     }
     return matches;
   }
   buildDecorations(view, viewIsActive = true) {
-    var _a2, _b2, _c, _d, _e, _f, _g, _h;
+    var _a2, _b2, _c, _d, _e, _f, _g, _h, _i, _j;
     const builder = new import_state.RangeSetBuilder();
     if (!this.settings.linkerActivated) {
       return builder.finish();
@@ -5435,7 +6372,7 @@ var AutoLinkerPlugin = class {
       mappedFile = (_d = this.fileForEditorView(view)) != null ? _d : isInHoverPopover(dom) ? this.app.workspace.getActiveFile() : (_c = (_b2 = this.lastRealActiveView) == null ? void 0 : _b2.file) != null ? _c : this.app.workspace.getActiveFile();
     }
     const scopes = effectiveScopes(resolveScopeConfig(this.app, this.settings));
-    const realLinkedPaths = scopes.length > 0 && mappedFile && this.settings.scopeIncludeRealLinkTargets ? realLinkTargets(this.app, mappedFile) : EMPTY_PATH_SET2;
+    const realLinkedPaths = scopes.length > 0 && mappedFile && this.settings.scopeIncludeRealLinkTargets ? realLinkTargets(this.app, mappedFile) : EMPTY_PATH_SET3;
     const excludedFolders = this.settings.excludedDirectoriesForLinking;
     if (excludedFolders.length > 0) {
       const path = (_f = (_e = mappedFile == null ? void 0 : mappedFile.parent) == null ? void 0 : _e.path) != null ? _f : "";
@@ -5786,12 +6723,23 @@ var AutoLinkerPlugin = class {
           }
         }
       }
+      for (const [urlFrom, urlTo] of findUrlRanges(text)) {
+        if (urlTo > urlFrom)
+          excludedIntervalTree.insert([from + urlFrom, from + urlTo - 1]);
+      }
       for (const im of internalMatches) {
         if (im.to > im.from)
           excludedIntervalTree.insert([im.from, im.to - 1]);
       }
       if (this.settings.excludeLinksToRealLinkedFiles) {
         matches = VirtualMatch.filterAlreadyLinked(matches, explicitlyLinkedFiles);
+      }
+      if (mappedFile && ((_j = (_i = this.settings.ignoredOccurrences) == null ? void 0 : _i.length) != null ? _j : 0) > 0 && this.settings.ignoredOccurrences.some((record) => record.path === mappedFile.path)) {
+        const docText = view.state.doc.toString();
+        matches = matches.filter((addition) => {
+          const context = occurrenceContext(docText, addition.from, addition.to);
+          return !isIgnoredOccurrence(this.settings.ignoredOccurrences, mappedFile.path, addition.originText, context);
+        });
       }
       if (this.settings.onlyLinkOnce) {
         const doc = view.state.doc;
@@ -5905,7 +6853,7 @@ var AutoLinkerPlugin = class {
             const isCurrent = officialHits.some(([currentFrom, currentTo]) => currentFrom < hitTo && currentTo > hitFrom);
             hitOffsets.push([relFrom, relTo, isCurrent]);
           }
-          builder.add(from2, to2, import_view2.Decoration.replace({
+          builder.add(from2, to2, import_view3.Decoration.replace({
             widget: new VirtualLinkWidget(addition, hitOffsets)
           }));
         }
@@ -5918,510 +6866,13 @@ var pluginSpec = {
   decorations: (value) => value.decorations
 };
 var liveLinkerPlugin = (app, settings, updateManager, plugin) => {
-  return import_view2.ViewPlugin.define((editorView) => {
+  return import_view3.ViewPlugin.define((editorView) => {
     return new AutoLinkerPlugin(editorView, app, settings, updateManager, plugin);
   }, pluginSpec);
 };
 
-// src/batchConvert.ts
-var import_obsidian9 = require("obsidian");
-var EMPTY_PATH_SET3 = /* @__PURE__ */ new Set();
-function dirname2(filePath) {
-  const normalized = filePath.replace(/\\/g, "/");
-  const lastSlash = normalized.lastIndexOf("/");
-  return lastSlash === -1 ? "" : normalized.slice(0, lastSlash);
-}
-function basename2(filePath) {
-  const normalized = filePath.replace(/\\/g, "/");
-  const lastSlash = normalized.lastIndexOf("/");
-  return lastSlash === -1 ? normalized : normalized.slice(lastSlash + 1);
-}
-function scanVirtualLinks(app, settings, plugin, text, sourcePath, rangeFrom, rangeTo) {
-  var _a2, _b2;
-  const cache = LinkerCache.getInstance(app, settings);
-  const cacheTree = cache.cache;
-  const excludedExtensions = settings.excludedExtensions;
-  const sourceNote = app.vault.getAbstractFileByPath(sourcePath);
-  const ownNote = settings.excludeLinksToOwnNote ? sourceNote : null;
-  const scopeList = effectiveScopes(resolveScopeConfig(app, settings));
-  const realLinkedPaths = scopeList.length > 0 && sourceNote && settings.scopeIncludeRealLinkTargets ? realLinkTargets(app, sourceNote) : EMPTY_PATH_SET3;
-  cache.reset();
-  const excludedIntervals = buildExcludedIntervals(text);
-  const matches = [];
-  let id = 0;
-  let wordStart = 0;
-  for (let i = 0; i <= text.length; i++) {
-    const char = i < text.length ? text[i] : "\n";
-    const isWordBoundary = PrefixTree.checkWordBoundary(char);
-    if (settings.matchAnyPartsOfWords || settings.matchBeginningOfWords || isWordBoundary || cacheTree.hasWordEnd()) {
-      const currentNodes = cacheTree.getCurrentMatchNodes(i, ownNote, void 0, sourceNote);
-      for (const node of currentNodes) {
-        if (!PrefixTree.shouldAcceptWordMatch(settings, node.value, node.startsAtWordBoundary, isWordBoundary)) {
-          continue;
-        }
-        let nFrom = node.start;
-        let nTo = node.end;
-        let name = text.slice(nFrom, nTo);
-        if (node.canonicalKeyword) {
-          let s = nFrom;
-          let e = nTo;
-          while (s > 0 && /[A-Za-z]/.test(text[s - 1]))
-            s--;
-          while (e < text.length && /[A-Za-z]/.test(text[e]))
-            e++;
-          if (e > s) {
-            name = text.slice(s, e);
-            nFrom = s;
-            nTo = e;
-          }
-        }
-        if (excludedIntervals.search([nFrom, nTo]).length > 0)
-          continue;
-        if (isInTableRow(text, nFrom))
-          continue;
-        if (rangeFrom !== void 0 && rangeTo !== void 0) {
-          if (nTo <= rangeFrom || nFrom >= rangeTo)
-            continue;
-        }
-        const filteredFiles = Array.from(node.files).filter((file) => {
-          return !hasExcludedExtension(file.path, excludedExtensions) && isVisibleInScope(sourcePath, file.path, scopeList, realLinkedPaths);
-        });
-        if (filteredFiles.length === 0)
-          continue;
-        const vm = new VirtualMatch(id++, name, nFrom, nTo, filteredFiles, node.type, !isWordBoundary, settings, plugin, node.headerId);
-        filteredFiles.forEach((file) => {
-          const fileNodes = cacheTree.getCurrentMatchNodes(i, null, file, null);
-          if (fileNodes && fileNodes.length > 0 && fileNodes[0].headerId) {
-            vm.setFileHeaderId(file, fileNodes[0].headerId);
-          } else {
-            vm.setFileHeaderId(file, "");
-          }
-        });
-        matches.push(vm);
-      }
-      if (currentNodes.length === 0 && settings.enableStemming) {
-        let baseFrom = wordStart;
-        while (baseFrom < i && /\s/.test(text[baseFrom]))
-          baseFrom++;
-        const rawWord = text.slice(baseFrom, i);
-        if (rawWord.trim().length > 0) {
-          const maxOffset = settings.fuzzySlidingWindow ? Math.min(rawWord.length - 1, settings.fuzzySlidingWindowMaxOffset) : 0;
-          const scored = scoreFuzzyWindow({
-            cache: cacheTree,
-            settings,
-            text,
-            baseFrom,
-            endPos: i,
-            rawWord,
-            maxOffset,
-            isWordBoundary,
-            excludeFile: ownNote,
-            renderedFile: sourceNote,
-            isCovered: (checkFrom, checkTo) => {
-              if (excludedIntervals.search([checkFrom, checkTo]).length > 0)
-                return true;
-              if (isInTableRow(text, checkFrom))
-                return true;
-              if (rangeFrom !== void 0 && rangeTo !== void 0) {
-                if (checkTo <= rangeFrom || checkFrom >= rangeTo)
-                  return true;
-              }
-              return false;
-            }
-          });
-          const bestOffset = (_a2 = scored == null ? void 0 : scored.bestOffset) != null ? _a2 : -1;
-          const bestResults = (_b2 = scored == null ? void 0 : scored.bestResults) != null ? _b2 : null;
-          if (bestOffset >= 0) {
-            emitWinner: {
-              const offset = bestOffset;
-              const rawCandidate = rawWord.slice(offset);
-              const leadWs = rawCandidate.length - rawCandidate.replace(/^\s+/, "").length;
-              const candidate = rawCandidate.trim();
-              if (!candidate)
-                break emitWinner;
-              if (candidate.length < cacheTree.minFuzzyKeywordLen - 2)
-                break emitWinner;
-              if (candidate.length > cacheTree.maxFuzzyKeywordLen * 2 + 4)
-                break emitWinner;
-              const fuzzyResults = bestResults != null ? bestResults : [];
-              if (fuzzyResults.length > 0) {
-                const topSim = fuzzyResults[0].similarity;
-                const mergedFiles = [];
-                const seenPaths = /* @__PURE__ */ new Set();
-                const fuzzyFileHeaderIds = /* @__PURE__ */ new Map();
-                for (const fr of fuzzyResults) {
-                  if (fr.similarity < topSim)
-                    break;
-                  for (const f of fr.files) {
-                    if (seenPaths.has(f.path))
-                      continue;
-                    seenPaths.add(f.path);
-                    mergedFiles.push(f);
-                    if (fr.headerId)
-                      fuzzyFileHeaderIds.set(f.path, fr.headerId);
-                  }
-                }
-                const fFrom = baseFrom + offset + leadWs;
-                const fTo = i;
-                const fName = text.slice(fFrom, fTo);
-                const filteredFiles = mergedFiles.filter((file) => {
-                  return !hasExcludedExtension(file.path, excludedExtensions) && isVisibleInScope(sourcePath, file.path, scopeList, realLinkedPaths);
-                });
-                if (filteredFiles.length > 0) {
-                  const topFr = fuzzyResults[0];
-                  let fuzzyMatchType = 0 /* Note */;
-                  if (topFr.headerId) {
-                    fuzzyMatchType = 2 /* Header */;
-                  } else if (topFr.canonical) {
-                    const hasNoteMatch = filteredFiles.some((f) => f.basename.toLowerCase() === topFr.canonical.toLowerCase());
-                    if (!hasNoteMatch)
-                      fuzzyMatchType = 1 /* Alias */;
-                  }
-                  const vm = new VirtualMatch(id++, fName, fFrom, fTo, filteredFiles, fuzzyMatchType, false, settings, plugin, topFr.headerId);
-                  vm.isFuzzy = true;
-                  filteredFiles.forEach((file, index) => {
-                    if (index === 0)
-                      return;
-                    const ownHeaderId = fuzzyFileHeaderIds.get(file.path);
-                    if (ownHeaderId) {
-                      vm.setFileHeaderId(file, ownHeaderId);
-                      return;
-                    }
-                    const fileNodes = cacheTree.getCurrentMatchNodes(i, null, file, null);
-                    if (fileNodes && fileNodes.length > 0 && fileNodes[0].headerId) {
-                      vm.setFileHeaderId(file, fileNodes[0].headerId);
-                    } else {
-                      vm.setFileHeaderId(file, "");
-                    }
-                  });
-                  matches.push(vm);
-                  break emitWinner;
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-    if (isWordBoundary)
-      wordStart = i;
-    cacheTree.pushChar(char);
-  }
-  let sorted = VirtualMatch.sort(matches);
-  sorted = VirtualMatch.filterOverlapping(sorted, settings.onlyLinkOnce);
-  const items = sorted.map((m) => {
-    const multipleTargets = m.files.length > 1;
-    const replacement = buildReplacement(app, settings, m, sourcePath);
-    return {
-      from: m.from,
-      to: m.to,
-      displayText: m.originText,
-      replacement,
-      multipleTargets
-    };
-  });
-  items.sort((a, b) => b.from - a.from);
-  return items;
-}
-function buildReplacement(app, settings, match, sourcePath) {
-  var _a2, _b2, _c;
-  const targetFile = (_a2 = match.sortedFiles()[0]) != null ? _a2 : match.files[0];
-  if (!targetFile)
-    return match.originText;
-  const text = match.originText;
-  const headerId = (_b2 = match.getFileHeaderId(targetFile)) != null ? _b2 : "";
-  const useMarkdownLinks = settings.useDefaultLinkStyleForConversion ? settings.defaultUseMarkdownLinks : settings.useMarkdownLinks;
-  const linkFormat = settings.useDefaultLinkStyleForConversion ? settings.defaultLinkFormat : settings.linkFormat;
-  let absolutePath = targetFile.path;
-  const relDir = relative(dirname2(sourcePath), dirname2(targetFile.path));
-  let relativePath = (relDir ? relDir + "/" : "") + basename2(targetFile.path);
-  relativePath = relativePath.replace(/\\/g, "/");
-  const replacementPath = app.metadataCache.fileToLinktext(targetFile, sourcePath);
-  const lastPart = (_c = replacementPath.split("/").pop()) != null ? _c : "";
-  const shortestFile = app.metadataCache.getFirstLinkpathDest(lastPart, "");
-  let shortestPath = (shortestFile == null ? void 0 : shortestFile.path) === targetFile.path ? lastPart : absolutePath;
-  const pathSuffix = headerId ? `#${headerId}` : "";
-  if (!replacementPath.endsWith(".md")) {
-    if (absolutePath.endsWith(".md"))
-      absolutePath = absolutePath.slice(0, -3);
-    if (shortestPath && shortestPath.endsWith(".md"))
-      shortestPath = shortestPath.slice(0, -3);
-    if (relativePath.endsWith(".md"))
-      relativePath = relativePath.slice(0, -3);
-  }
-  absolutePath += pathSuffix;
-  shortestPath += pathSuffix;
-  relativePath += pathSuffix;
-  const createLink = (replacementTarget, linkText, markdownStyle) => {
-    if (markdownStyle) {
-      return `[${linkText}](${replacementTarget})`;
-    }
-    const tableCell = isInTableText(text);
-    if (tableCell) {
-      const escapedText = linkText.replace(/[\\|]/g, "\\$&");
-      return `[[${replacementTarget}\\|${escapedText}]]`;
-    }
-    return `[[${replacementTarget}|${linkText}]]`;
-  };
-  if (replacementPath === text && linkFormat === "shortest") {
-    const target = replacementPath + pathSuffix;
-    return useMarkdownLinks ? `[${text}](${target})` : `[[${target}]]`;
-  }
-  if (linkFormat === "shortest") {
-    return createLink(shortestPath || absolutePath, text, useMarkdownLinks);
-  } else if (linkFormat === "relative") {
-    return createLink(relativePath, text, useMarkdownLinks);
-  } else {
-    return createLink(absolutePath, text, useMarkdownLinks);
-  }
-}
-function isInTableText(linkText) {
-  return /(?<!\\)\|/.test(linkText);
-}
-function getLineRange(text, index) {
-  const lineStart = text.lastIndexOf("\n", index - 1) + 1;
-  let lineEnd = text.indexOf("\n", index);
-  if (lineEnd === -1)
-    lineEnd = text.length;
-  return [lineStart, lineEnd];
-}
-function isInTableRow(text, index) {
-  const [lineStart, lineEnd] = getLineRange(text, index);
-  const line = text.slice(lineStart, lineEnd);
-  if (/^\s*(```|~~~)/.test(line))
-    return false;
-  return /(?<!\\)\|/.test(line);
-}
-function applyReplacementsToString(text, items) {
-  const sorted = [...items].sort((a, b) => a.from - b.from);
-  let result = "";
-  let pos = 0;
-  for (const item of sorted) {
-    if (item.from < pos)
-      continue;
-    result += text.slice(pos, item.from) + item.replacement;
-    pos = item.to;
-  }
-  result += text.slice(pos);
-  return result;
-}
-var BatchConvertModal = class extends import_obsidian9.Modal {
-  constructor(app, settings, plugin, range, view) {
-    super(app);
-    this.items = [];
-    this.enabled = [];
-    this.text = "";
-    this.sourcePath = "";
-    this.range = null;
-    this.settings = settings;
-    this.plugin = plugin != null ? plugin : null;
-    this.range = range != null ? range : null;
-    this.view = view != null ? view : null;
-  }
-  onOpen() {
-    var _a2, _b2, _c, _d;
-    const { contentEl } = this;
-    const view = (_a2 = this.view) != null ? _a2 : this.app.workspace.getActiveViewOfType(import_obsidian9.MarkdownView);
-    const editor = (_b2 = view == null ? void 0 : view.editor) != null ? _b2 : null;
-    if (!editor) {
-      contentEl.createEl("p", { text: t("Open a Markdown note first, then run this command.") });
-      return;
-    }
-    if (!this.settings.linkerActivated) {
-      contentEl.createEl("p", { text: t("Virtual links are currently disabled. Enable them in the settings before running the batch conversion.") });
-      return;
-    }
-    this.text = editor.getValue();
-    this.sourcePath = (_d = (_c = view == null ? void 0 : view.file) == null ? void 0 : _c.path) != null ? _d : "";
-    if (this.range) {
-      const [from, to] = this.range;
-      if (from >= to) {
-        contentEl.createEl("p", { text: t("Select some text first, then run this command.") });
-        return;
-      }
-    }
-    this.renderList(contentEl);
-  }
-  onClose() {
-    this.items = [];
-    this.enabled = [];
-    this.text = "";
-    this.sourcePath = "";
-    this.contentEl.empty();
-  }
-  renderList(contentEl) {
-    var _a2;
-    contentEl.empty();
-    const [rangeFrom, rangeTo] = (_a2 = this.range) != null ? _a2 : [void 0, void 0];
-    this.items = scanVirtualLinks(this.app, this.settings, this.plugin, this.text, this.sourcePath, rangeFrom, rangeTo);
-    this.enabled = this.items.map(() => true);
-    const scopeLabel = this.range ? t("in the selection") : t("in this note");
-    contentEl.createEl("h2", { text: t("Convert virtual links to real links") });
-    contentEl.createEl("p", {
-      text: t('Found {n} virtual links {scope}. Check the ones to convert, then click "Convert".').replace("{n}", String(this.items.length)).replace("{scope}", scopeLabel)
-    });
-    if (this.items.length === 0) {
-      contentEl.createEl("p", { text: t("No convertible virtual links found.") });
-      return;
-    }
-    const listEl = contentEl.createDiv({ cls: "batch-convert-list" });
-    this.items.forEach((item, idx) => {
-      const row = listEl.createDiv({ cls: "batch-convert-row" });
-      const toggle = new import_obsidian9.Setting(row).setName(item.displayText).setDesc(item.multipleTargets ? t("Multiple targets - will convert to the first target") : item.replacement);
-      const defaultOn = !(item.multipleTargets && this.settings.skipMultipleTargets);
-      toggle.addToggle((tc) => tc.setValue(defaultOn).onChange((v) => {
-        this.enabled[idx] = v;
-      }));
-      this.enabled[idx] = defaultOn;
-    });
-    const buttonBar = contentEl.createDiv({ cls: "batch-convert-buttons" });
-    const convertBtn = buttonBar.createEl("button", { text: t("Convert"), cls: "mod-cta" });
-    convertBtn.onclick = () => this.convert();
-    const cancelBtn = buttonBar.createEl("button", { text: t("Cancel") });
-    cancelBtn.onclick = () => this.close();
-  }
-  convert() {
-    var _a2, _b2;
-    const view = (_a2 = this.view) != null ? _a2 : this.app.workspace.getActiveViewOfType(import_obsidian9.MarkdownView);
-    const editor = (_b2 = view == null ? void 0 : view.editor) != null ? _b2 : null;
-    if (!editor)
-      return;
-    if ((view == null ? void 0 : view.file) && this.sourcePath && view.file.path !== this.sourcePath) {
-      new import_obsidian9.Notice(t("The note changed while the dialog was open. Please run the command again."));
-      return;
-    }
-    let applied = 0;
-    for (let idx = 0; idx < this.items.length; idx++) {
-      if (!this.enabled[idx])
-        continue;
-      const item = this.items[idx];
-      const currentText = editor.getRange(editor.offsetToPos(item.from), editor.offsetToPos(item.to));
-      if (currentText !== item.displayText)
-        continue;
-      editor.replaceRange(item.replacement, editor.offsetToPos(item.from), editor.offsetToPos(item.to));
-      applied++;
-    }
-    new import_obsidian9.Notice(t("Converted {n} virtual links to real links.").replace("{n}", String(applied)));
-    this.close();
-  }
-};
-var BatchConvertFilesModal = class extends import_obsidian9.Modal {
-  constructor(app, settings, plugin) {
-    super(app);
-    this.selectedFiles = [];
-    this.settings = settings;
-    this.plugin = plugin != null ? plugin : null;
-  }
-  onOpen() {
-    const { contentEl } = this;
-    contentEl.empty();
-    contentEl.createEl("h2", { text: t("Convert virtual links in multiple notes") });
-    contentEl.createEl("p", {
-      text: t('Steps: 1) click "Choose notes..."; 2) click each note to process in the search box (you can pick several - the chosen ones are listed below); 3) click "Scan and convert" to convert every virtual link in each note (links inside tables are not processed).')
-    });
-    const pickerBar = contentEl.createDiv({ cls: "batch-convert-buttons" });
-    const pickBtn = pickerBar.createEl("button", { text: t("Choose notes..."), cls: "mod-cta" });
-    pickBtn.onclick = () => {
-      const picker = new FileMultiSuggestModal(this.app);
-      picker.onChoose((files) => {
-        this.selectedFiles = files;
-        this.renderSelected(contentEl);
-      });
-      picker.open();
-    };
-    const scanBtn = pickerBar.createEl("button", { text: t("Scan and convert") });
-    scanBtn.onclick = () => this.scanAndConvert();
-  }
-  renderSelected(contentEl) {
-    const existing = contentEl.querySelector(".batch-selected-files");
-    if (existing)
-      existing.remove();
-    const box = contentEl.createDiv({ cls: "batch-selected-files" });
-    box.createEl("p", { text: t("Selected {n} notes:").replace("{n}", String(this.selectedFiles.length)) });
-    const list = box.createEl("ul");
-    for (const f of this.selectedFiles) {
-      list.createEl("li", { text: f.path });
-    }
-  }
-  async scanAndConvert() {
-    if (this.selectedFiles.length === 0) {
-      new import_obsidian9.Notice(t("Select at least one note first."));
-      return;
-    }
-    if (!this.settings.linkerActivated) {
-      new import_obsidian9.Notice(t("Virtual links are currently disabled. Enable them in the settings first."));
-      return;
-    }
-    let totalApplied = 0;
-    const errors = [];
-    for (const file of this.selectedFiles) {
-      try {
-        const content = await this.app.vault.read(file);
-        const items = scanVirtualLinks(this.app, this.settings, this.plugin, content, file.path);
-        const activeItems = items.filter((it) => !(it.multipleTargets && this.settings.skipMultipleTargets));
-        if (activeItems.length === 0)
-          continue;
-        const newContent = applyReplacementsToString(content, activeItems);
-        const openView = this.app.workspace.getLeavesOfType("markdown").map((l) => l.view).find((v) => {
-          var _a2;
-          return v instanceof import_obsidian9.MarkdownView && ((_a2 = v.file) == null ? void 0 : _a2.path) === file.path;
-        });
-        if (openView && openView.editor) {
-          const editor = openView.editor;
-          for (const item of activeItems) {
-            const cur = editor.getRange(editor.offsetToPos(item.from), editor.offsetToPos(item.to));
-            if (cur === item.displayText) {
-              editor.replaceRange(item.replacement, editor.offsetToPos(item.from), editor.offsetToPos(item.to));
-              totalApplied++;
-            }
-          }
-        } else {
-          await this.app.vault.modify(file, newContent);
-          totalApplied += activeItems.length;
-        }
-      } catch (e) {
-        errors.push(`${file.path}: ${e instanceof Error ? e.message : String(e)}`);
-      }
-    }
-    if (errors.length > 0) {
-      new import_obsidian9.Notice(t("Done. {n} links converted ({errors} files failed, see the console).").replace("{n}", String(totalApplied)).replace("{errors}", String(errors.length)));
-      console.error("Batch convert files errors:", errors);
-    } else {
-      new import_obsidian9.Notice(t("Done. Converted {n} virtual links across {files} notes.").replace("{n}", String(totalApplied)).replace("{files}", String(this.selectedFiles.length)));
-    }
-    this.close();
-  }
-  onClose() {
-    this.selectedFiles = [];
-    this.contentEl.empty();
-  }
-};
-var FileMultiSuggestModal = class extends import_obsidian9.FuzzySuggestModal {
-  constructor() {
-    super(...arguments);
-    this.chosen = [];
-    this.cb = () => {
-    };
-  }
-  getItems() {
-    return this.app.vault.getMarkdownFiles();
-  }
-  getItemText(file) {
-    return file.path;
-  }
-  onChoose(cb) {
-    this.cb = cb;
-  }
-  onChooseItem(file) {
-    if (!this.chosen.includes(file))
-      this.chosen.push(file);
-    new import_obsidian9.Notice(t("Added: {path} ({n} total)").replace("{path}", file.path).replace("{n}", String(this.chosen.length)));
-    this.cb([...this.chosen]);
-  }
-};
-
 // src/settingsTab.ts
-var import_obsidian10 = require("obsidian");
+var import_obsidian11 = require("obsidian");
 function toggleDef(name, key, opts = {}) {
   return { id: key, name, desc: opts.desc, visible: opts.visible, aliases: opts.aliases, control: { type: "toggle", key, disabled: opts.disabled } };
 }
@@ -6446,7 +6897,7 @@ function colorDef(name, key, opts = {}) {
 function groupDef(heading, items, visible) {
   return { type: "group", heading, items, visible };
 }
-var LinkerSettingTab = class extends import_obsidian10.PluginSettingTab {
+var LinkerSettingTab = class extends import_obsidian11.PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
     this.plugin = plugin;
@@ -6630,326 +7081,330 @@ var LinkerSettingTab = class extends import_obsidian10.PluginSettingTab {
     this.plugin.applyBackgroundStyles();
   }
   getSettingDefinitions() {
+    this.containerEl.addClass("fakelink-settings");
     const s = this.s;
     const adv = () => s.advancedSettings;
     return [
       groupDef(t("General"), [
         toggleDef(t("Show advanced settings"), "advancedSettings", {
-          desc: t("When enabled, advanced options are shown throughout the settings tab. Turn it off for a simpler view.")
+          desc: t("Show advanced options across the settings tab. Turn off for a simpler view.")
         }),
-        toggleDef(t("Activate virtual linker"), "linkerActivated", {
-          desc: t("To show/hide virtual links in the body of regular notes (paragraphs, lists, etc.), please turn on/off this toggle. Note: This toggle cannot control virtual links inside tables and Canvas (due to different rendering mechanisms). If virtual links in tables or Canvas are not displayed or show rendering glitches, do not toggle this switch \u2014 simply restart the plugin (via QuickAdd or other means).")
+        toggleDef(t("Enable virtual links"), "linkerActivated", {
+          desc: t("Show virtual links in regular note text (not tables/Canvas); restart the plugin if those glitch.")
         }),
         toggleDef(t("Auto-toggle activation status by mode"), "autoToggleByMode", {
-          desc: t("When enabled, the plugin will automatically activate in edit mode if inactive, and automatically deactivate in read mode if active")
+          desc: t("Automatically enable in edit mode and disable in read mode (also enables in Canvas).")
         })
       ]),
       groupDef(t("Matching behavior"), [
         toggleDef(t("Include aliases"), "includeAliases", {
-          desc: t("If enabled, the virtual linker will also match file aliases.")
+          desc: t("Also match file aliases.")
         }),
         toggleDef(t("Match any part of a word"), "matchAnyPartsOfWords", {
-          desc: t("When disabled, only complete word matches are linked. When enabled, any substring match will be linked. These matching options only affect space-separated scripts such as English; Chinese, Japanese and Korean always match as substrings.")
+          desc: t("Off: whole words only; on: any substring. Affects spaced languages only; CJK matches substrings.")
         }),
         toggleDef(t("Match the beginning of words"), "matchBeginningOfWords", {
-          desc: t("When enabled, word prefixes will be linked even without complete word matches."),
+          desc: t("Also match word prefixes, not only whole words."),
           visible: () => !s.matchAnyPartsOfWords
         }),
         toggleDef(t("Match the end of words"), "matchEndOfWords", {
-          desc: t("When enabled, word suffixes will be linked even without complete word matches."),
+          desc: t("Also match word suffixes, not only whole words."),
           visible: () => !s.matchAnyPartsOfWords
         }),
-        toggleDef(t("Suppress suffix for sub words"), "suppressSuffixForSubWords", {
-          desc: t("When enabled, the link suffix will only be shown for complete word matches, not partial matches."),
+        toggleDef(t("Hide suffix for partial matches"), "suppressSuffixForSubWords", {
+          desc: t("Show the link suffix only for whole-word matches, not partial matches."),
           visible: () => s.matchAnyPartsOfWords || s.matchBeginningOfWords
         }),
         toggleDef(t("Only link once"), "onlyLinkOnce", {
-          desc: t("When enabled, identical terms in the same note will only be linked once."),
+          desc: t("Link only the first occurrence of each keyword in a note."),
           visible: adv
         }),
-        toggleDef(t("Exclude links to real linked files"), "excludeLinksToRealLinkedFiles", {
-          desc: t("When enabled, terms that are already manually linked in the note will not be auto-linked."),
+        toggleDef(t("Skip terms already linked manually"), "excludeLinksToRealLinkedFiles", {
+          desc: t("Do not add a virtual link for a term that already has a manual link in the note."),
           visible: adv
         }),
-        toggleDef(t("Exclude self-links to the current note"), "excludeLinksToOwnNote", {
-          desc: t('If toggled, links to the note itself are excluded from the linker: its own name and aliases. Headings are a separate option, "Allow links to headers in the current note" in the Headers group.'),
+        toggleDef(t("Exclude links to the current note"), "excludeLinksToOwnNote", {
+          desc: t("Do not link the note's own name or aliases back to itself; headings have a separate option."),
           visible: adv
         }),
-        toggleDef(t("Fix ime typing issues"), "fixIMEProblem", {
-          desc: t('Recommended when typing non-latin scripts such as Chinese, Japanese or Korean with an IME: it keeps virtual linking from interfering with IME composition at the beginning of lines. Languages written without spaces (Chinese, Japanese, Korean) have no word boundaries, so the "match any part of a word" / beginning / end options do not apply to them - this option is the one that matters there and should stay on.'),
+        toggleDef(t("Fix IME typing issues"), "fixIMEProblem", {
+          desc: t("Stop virtual links interrupting IME composition at line start; recommended for CJK input, keep on."),
           visible: adv
         }),
-        toggleDef(t("Avoid linking in current line"), "excludeLinksInCurrentLine", {
-          desc: t("If activated, there will be no links in the current line."),
+        toggleDef(t("No links on the current line"), "excludeLinksInCurrentLine", {
+          desc: t("Do not show virtual links on the cursor line."),
           visible: adv
         })
       ]),
       groupDef(t("Headers"), [
         toggleDef(t("Include headers"), "includeHeaders", {
-          desc: t("When enabled, Markdown headings (lines starting with #) will also be included for virtual linking.")
+          desc: t("Also use Markdown headings (lines starting with #) as keywords.")
         }),
-        toggleDef(t("Allow links to headers in the current note"), "allowSameNoteHeaderLinks", {
-          desc: t('When enabled, body text can link to the headings of the note it is written in, independently of "Exclude self-links to the current note". A heading line still never links to its own note. Requires "Include headers".'),
+        toggleDef(t("Allow links to headings in the current note"), "allowSameNoteHeaderLinks", {
+          desc: t(`Link body text to this note's headings; heading lines never self-link. Requires "Include headers".`),
           disabled: () => !this.s.includeHeaders
         }),
-        toggleDef(t("Allow virtual links in headers"), "allowLinksInHeaders", {
-          desc: t("When enabled, virtual links will be displayed inside Markdown headings. Tip: use with Quick Switcher++ for header navigation.")
+        toggleDef(t("Show virtual links in headings"), "allowLinksInHeaders", {
+          desc: t("Render virtual links inside Markdown headings. Pairs with Quick Switcher++ for heading navigation.")
         }),
-        toggleDef(t("Enable header symbol keywords"), "headerMatchSymbols", {
-          desc: t("When enabled, text between start and end symbols in headers will be used as virtual link keywords. Tip: use EasyTyping to select text and add symbols."),
+        toggleDef(t("Enable heading symbol keywords"), "headerMatchSymbols", {
+          desc: t("Use text between the start and end symbols in headings as keywords; EasyTyping can add the symbols."),
           visible: adv
         }),
         textDef(t("Start symbol"), "headerMatchStartSymbol", {
-          desc: t("Symbol marking the start of the keyword in headers. Must be different from end symbol."),
+          desc: t("Symbol before the heading keyword. Must differ from the end symbol."),
           visible: () => s.advancedSettings && s.headerMatchSymbols
         }),
         textDef(t("End symbol"), "headerMatchEndSymbol", {
-          desc: t("Symbol marking the end of the keyword in headers. Must be different from start symbol."),
+          desc: t("Symbol after the heading keyword. Must differ from the start symbol."),
           visible: () => s.advancedSettings && s.headerMatchSymbols
         }),
-        toggleDef(t("Only match headers between symbols"), "headerMatchOnlyBetweenSymbols", {
-          desc: t("When enabled, only headers containing start and end symbols will produce virtual links. Unmarked headers will not produce virtual links."),
+        toggleDef(t("Only match headings with symbols"), "headerMatchOnlyBetweenSymbols", {
+          desc: t("Only headings containing both start and end symbols produce links; others are skipped."),
           visible: () => s.advancedSettings && s.headerMatchSymbols
         }),
         toggleDef(t("Auto-insert heading lock symbol"), "headerAutoAppendSuffix", {
-          desc: t("When enabled, a unique symbol is automatically placed at the front of new or modified header text, preventing accidental matching by regular body text.")
+          desc: t("Add the lock symbol to new or edited headings to avoid accidental body matches.")
         }),
         textDef(t("Heading lock symbol"), "headerAutoAppendSymbol", {
-          desc: t("The symbol placed at the front of header text (after # but before content). Use a rare character not found in normal text."),
+          desc: t("Symbol placed at the start of heading text (after #). Use a rare character."),
           visible: () => s.headerAutoAppendSuffix
         }),
         textAreaDef(t("Heading symbol whitelist"), "headingSymbolWhitelist", {
-          desc: t("Symbols in headings that are stripped from the virtual-link keyword (comma separated). Use this to decorate headings with markers (e.g. \u{1F525}) without those markers affecting matching.")
+          desc: t("Symbols stripped from heading keywords (comma separated), e.g. decorative markers like \u{1F525}.")
         }),
         toggleDef(t("Align heading (jump and preview)"), "alignHeadingAfterJump", {
-          desc: t("Centres the target heading after a jump, and inside hover previews. Jump: Obsidian already centres the heading when it navigates - clicking a real link shows this - so this only puts it back when content that finishes rendering later (a PDF embed, a page of display math) pushes it away. Preview: a popover opens at the position of the LINK, so the heading is often nowhere near the middle and is centred outright. Off by default: a real link jump is already correct, and most notes render without drifting.")
+          desc: t("Center target headings after a jump and in hover previews. Off by default; fixes late-render drift.")
         }),
         numberDef(t("Heading align watch window (seconds)"), "headingAlignWatchSeconds", {
-          desc: t("How long (in SECONDS) the heading keeps being watched after a jump, and while a hover preview stays open. Whenever the content above it changes height (a PDF or an image finishing, MathJax typesetting) the heading is put back - the watch is event-driven, so nothing polls while the page is quiet. After this many seconds the plugin stops following, so a change minutes later never moves your view. The number you type is the number of seconds (12 = 12 seconds); there is no conversion. Raise it for very slow notes (e.g. 60)."),
+          desc: t("Seconds to keep adjusting the heading after a jump or in preview as content above loads; then stops."),
           min: 3,
           max: 120,
           visible: () => s.alignHeadingAfterJump
         })
       ]),
       groupDef(t("Fuzzy matching"), [
-        toggleDef(t("Fuzzy meaning matching"), "enableStemming", {
-          desc: t('When enabled, keywords are normalized before matching so related forms link to the same note or heading. English: each word is reduced to its stem and irregular verbs are aligned (e.g. "He ran to the store" matches "he runs to the store"). Chinese: common function words are stripped (e.g. "\u6211\u7684\u9879\u76EE\u8BA1\u5212" matches "\u9879\u76EE\u8BA1\u5212"). Off by default.')
+        toggleDef(t("Enable fuzzy matching"), "enableStemming", {
+          desc: t("English stems + irregular verbs, Chinese function-word removal, plus fuzzy similarity. Off by default.")
         }),
         dropdownDef(t("Fuzzy matching language"), "stemmingLanguage", {
           "auto": t("Auto (by script)"),
           "en": t("English"),
           "zh": t("Chinese")
         }, {
-          desc: t(`Language used for fuzzy matching. "en" = English stemming + irregular verbs; "zh" = Chinese function-word stripping. Choose "auto" to apply both based on each keyword's script.`),
+          desc: t("Fuzzy matching language: English stems + irregular verbs, Chinese function words; Auto by script."),
           disabled: () => !s.enableStemming
         }),
         sliderDef(t("Fuzzy match similarity threshold"), "fuzzyMatchThreshold", 80, 100, 1, {
-          desc: t("When fuzzy matching is on, a word is linked only if its similarity to a normalized keyword is above this percentage. Range 80%-100%. Higher = stricter (fewer but more accurate links)."),
+          desc: t("Link a fuzzy match only at or above this similarity percentage (80\u2013100); higher is stricter."),
           disabled: () => !s.enableStemming
         }),
         sliderDef(t("Minimum keyword length for fuzzy matching"), "fuzzyMinLength", 1, 20, 1, {
-          desc: t("Titles or note names whose normalized length is longer than this are processed by fuzzy matching; those of this length or shorter are skipped (exact matching still works). This keeps fuzzy matching focused on long titles/notes, where inflected or fuzzy variants are common, and avoids false links on short words. Default 6 (Chinese: only titles longer than 6 characters). Range 1-20."),
+          desc: t("Fuzzy-match only names longer than this after normalization; exact matching still works. Default 6."),
           disabled: () => !s.enableStemming
         }),
         toggleDef(t("Sliding window for fuzzy matching"), "fuzzySlidingWindow", {
-          desc: t("Also try shorter suffixes of the text run, not just the whole run. Chinese has no spaces, so a term is usually glued to the words before it, and those extra characters drag the similarity below the threshold. Off by default; turn it on if you need terms embedded in Chinese text to match, at the cost of slower scrolling on long lines."),
+          desc: t("Also try text with leading characters stripped for Chinese-embedded terms; off by default, slower."),
           disabled: () => !s.enableStemming
         }),
-        sliderDef(t("Sliding window max offset"), "fuzzySlidingWindowMaxOffset", 2, 24, 1, {
-          desc: t("Maximum number of characters stripped from the front of a text run while searching for a fuzzy match. Lower values are faster but may miss a term buried more than this many characters after the last punctuation/space. Default 10."),
+        sliderDef(t("Sliding window max strip"), "fuzzySlidingWindowMaxOffset", 2, 24, 1, {
+          desc: t("Maximum characters stripped from the front of a text run when searching a fuzzy match. Default 10."),
           disabled: () => !s.enableStemming || !s.fuzzySlidingWindow
         })
       ]),
       groupDef(t("Case sensitivity"), [
         toggleDef(t("Case sensitive"), "matchCaseSensitive", {
-          desc: t("If activated, the matching is case sensitive.")
+          desc: t("Match letter case.")
         }),
-        numberDef(t("Capital letter percentage for automatic match case"), "capitalLetterProportionForAutomaticMatchCase", {
-          desc: t("The percentage (0 - 100) of capital letters in a file name or alias to be automatically considered as case sensitive."),
+        numberDef(t("Auto case-sensitive uppercase threshold"), "capitalLetterProportionForAutomaticMatchCase", {
+          desc: t("Treat a name or alias as case-sensitive when uppercase letters reach this percentage (0\u2013100)."),
           min: 0,
           max: 100,
           step: 0.1,
           visible: adv
         }),
         textDef(t("Tag to ignore case"), "tagToIgnoreCase", {
-          desc: t("By adding this tag to a file, the linker will ignore the case for the file."),
+          desc: t("Files with this tag match case-insensitively."),
           visible: () => s.advancedSettings && s.matchCaseSensitive
         }),
         textDef(t("Tag to match case"), "tagToMatchCase", {
-          desc: t("By adding this tag to a file, the linker will match the case for the file."),
+          desc: t("Files with this tag match case-sensitively."),
           visible: () => s.advancedSettings && !s.matchCaseSensitive
         }),
         textDef(t("Property name to ignore case"), "propertyNameToIgnoreCase", {
-          desc: t("By adding this property to a note, containing a list of names, the linker will ignore the case for the specified names / aliases. This way you can decide, which alias should be insensitive."),
+          desc: t("Names or aliases listed in this note property match case-insensitively."),
           visible: adv
         }),
         textDef(t("Property name to match case"), "propertyNameToMatchCase", {
-          desc: t("By adding this property to a note, containing a list of names, the linker will match the case for the specified names / aliases. This way you can decide, which alias should be case sensitive."),
+          desc: t("Names or aliases listed in this note property match case-sensitively."),
           visible: adv
         })
       ]),
       groupDef(t("Files"), [
         toggleDef(t("Include all files"), "includeAllFiles", {
-          desc: t("Include all files for the virtual linker.")
+          desc: t("Include all files, not just glossary folders.")
         }),
-        textAreaDef(t("Glossary linker directories"), "linkerDirectories", {
-          desc: t("Directories to include for the virtual linker (separated by new lines)."),
-          placeholder: t("List of directory names (separated by new line)"),
+        textAreaDef(t("Glossary folders"), "linkerDirectories", {
+          desc: t("Folders used as the glossary, one per line."),
+          placeholder: t("Directory names, one per line"),
           visible: () => !s.includeAllFiles
         }),
         textAreaDef(t("Excluded directories"), "excludedDirectories", {
-          desc: t("Directories from which files are to be excluded for the virtual linker (separated by new lines). Files in these directories will not create any virtual links in other files."),
-          placeholder: t("List of directory names (separated by new line)"),
+          desc: t("Files in these folders are not linked (unless tagged to include); one per line."),
+          placeholder: t("Directory names, one per line"),
           visible: () => s.advancedSettings && s.includeAllFiles
         }),
-        textAreaDef(t("Excluded directories for generating virtual links"), "excludedDirectoriesForLinking", {
-          desc: t("Directories in which the plugin will not create virtual links (separated by new lines)."),
-          placeholder: t("List of directory names (separated by new line)"),
+        textAreaDef(t("Folders that generate no virtual links"), "excludedDirectoriesForLinking", {
+          desc: t("Notes in these folders render no virtual links; one per line."),
+          placeholder: t("Directory names, one per line"),
           visible: adv
         }),
         toggleDef(t("Limit dictionary by folder"), "folderDictionaryIsolation", {
-          desc: t("Notes inside a folder range only link to notes of the same range, global notes, and the files they reference with a real link.")
+          desc: t("Notes in a range link only within the range, plus global notes and their real-link targets.")
         }),
-        toggleDef(t("Top-level folders have their own range by default"), "scopeTopLevelAsScopes", {
-          desc: t('When on, every top-level folder is its own range. When off, no top-level folder has one - list the folders you want under "Custom range folders" below.'),
+        toggleDef(t("Top-level folders as ranges by default"), "scopeTopLevelAsScopes", {
+          desc: t('On: each top-level folder is its own range. Off: list them under "Custom range folders" below.'),
           visible: () => s.folderDictionaryIsolation
         }),
         textAreaDef(t("Custom range folders"), "scopeCustom", {
-          desc: t('Folder paths that get their own dictionary range (one per line). A deeper path cancels the range of ALL its parent folders: writing "Work/Project A" turns "Work" and every folder above it back into plain folders (unrelated top-level ranges stay).'),
-          placeholder: t("Folder paths (separated by new line)"),
+          desc: t("Folders with their own range (one per line). A deeper path cancels all parent folder ranges."),
+          placeholder: t("Folder paths, one per line"),
           visible: () => s.folderDictionaryIsolation
         }),
-        toggleDef(t("Notes in a range may link to their real link targets"), "scopeIncludeRealLinkTargets", {
-          desc: t("A note inside a range may also link to a file it references with a real [[link]], even when that file lives in another range. Direct targets only - nothing cascades."),
+        toggleDef(t("Range notes may link to real-link targets"), "scopeIncludeRealLinkTargets", {
+          desc: t("Also link to files a note references with a real [[link]] in another range; direct targets only."),
           visible: () => s.folderDictionaryIsolation
         }),
-        dropdownDef(t("Single-note opt-out"), "linkIgnoreMode", {
+        dropdownDef(t("Disable links inside one note"), "linkIgnoreMode", {
           off: t("Off \u2014 no note can opt out"),
           tag: t("By tag"),
           property: t("By frontmatter property")
         }, {
-          desc: t('Lets one note switch off virtual links inside itself (the opposite of "linker-exclude", which stops it being linked from elsewhere). Pick one method; the matching field below is used.')
+          desc: t('Render no virtual links inside one note (opposite of "Exclude this file"); pick one method below.')
         }),
-        textDef(t("Opt-out tag name"), "linkIgnoreTag", {
-          desc: t('Used when the method is "By tag": a note carrying this tag renders no virtual links at all. Put it in the frontmatter (tags: [linker-ignore]) or anywhere in the note as #linker-ignore.'),
+        textDef(t("Opt-out tag"), "linkIgnoreTag", {
+          desc: t('Used with "By tag": notes with this tag render no links (frontmatter or inline, nested too).'),
           placeholder: "linker-ignore",
           visible: () => s.linkIgnoreMode === "tag"
         }),
-        textDef(t("Opt-out property name"), "linkIgnoreProperty", {
-          desc: t('Used when the method is "By frontmatter property": a note with this property set to true renders no virtual links at all. Usage: add "linker-ignore: true" to the note frontmatter.'),
+        textDef(t("Opt-out property"), "linkIgnoreProperty", {
+          desc: t('Used with "By frontmatter property": notes with this property set to true render no virtual links.'),
           placeholder: "linker-ignore",
           visible: () => s.linkIgnoreMode === "property"
         }),
         textDef(t("Tag to include file"), "tagToIncludeFile", {
-          desc: t("Tag to explicitly include the file for the linker."),
+          desc: t("Include a file even outside glossary folders (the exclude tag wins if both are set)."),
           visible: adv
         }),
         textDef(t("Tag to ignore file"), "tagToExcludeFile", {
-          desc: t("Tag to ignore the file for the linker."),
+          desc: t("Files with this tag are excluded from virtual linking."),
           visible: adv
         }),
         textAreaDef(t("Excluded file extensions"), "excludedExtensions", {
-          desc: t("File extensions to exclude from virtual linking (one per line or comma separated)"),
+          desc: t("File extensions excluded from virtual linking (one per line or comma separated)."),
           visible: adv
         })
       ]),
       groupDef(t("Exclusions"), [
         toggleDef(t("Auto-exclude renamed duplicates"), "autoExcludeContainedCopies", {
-          desc: t(`When enabled, if one note's file name fully contains another note's file name (e.g. "\u6559\u80B2\u6559\u5B66" and "\u6559\u80B2\u6559\u5B66\u9644\u4EF6") and both notes start with the same first sentence, the longer-named note is automatically excluded from virtual linking (treated like a linker-exclude note). This keeps a copied-and-renamed duplicate from producing links. Off by default.`),
+          desc: t("Exclude the longer name when its name contains another's and both share the first sentence. Off by default."),
           visible: adv
         }),
         textAreaDef(t("Exclude by file name prefix/suffix"), "filenameAffixExclusions", {
-          desc: t("Notes whose file name starts or ends with any of these words or symbols (comma separated) are excluded from virtual linking, like a linker-exclude note."),
-          placeholder: "e.g. \u526F\u672C, \u8349\u7A3F, _",
+          desc: t("Exclude notes whose name starts or ends with one of these words or symbols (comma separated)."),
+          placeholder: "\u5982\uFF1A\u526F\u672C\u3001\u8349\u7A3F\u3001_",
           visible: adv
         }),
         textAreaDef(t("Excluded keywords"), "excludedKeywords", {
-          desc: t("Keywords to exclude from virtual linking (comma separated). Files/aliases or headings matching these keywords will not be linked."),
+          desc: t("Keywords excluded from linking (comma separated); matching files, aliases or headings are skipped."),
           visible: adv
         }),
         toggleDef(t("Per-note excluded keywords"), "perNoteExcludeKeywords", {
-          desc: t(`When enabled, the global excluded keywords only apply to notes that opt in via a frontmatter property. When disabled, excluded keywords apply to all notes. Usage: add "fakelink-exclude: true" to a note's frontmatter to opt in for that note.`),
+          desc: t("Apply global excluded keywords only to notes that opt in via frontmatter; off applies to every note."),
           visible: () => !s.includeAllFiles || s.advancedSettings
         }),
         textDef(t("Frontmatter exclusion property"), "frontmatterExcludeProperty", {
-          desc: t("The frontmatter property name to check. Only notes with this property set to true will have the global excluded keywords applied. Default: fakelink-exclude."),
+          desc: t("Frontmatter property to check; default fakelink-exclude."),
           visible: () => s.perNoteExcludeKeywords
         }),
         toggleDef(t("Enable frontmatter exclude list"), "enableFrontmatterExcludeList", {
-          desc: t(`When enabled, each note can define excluded keywords in its frontmatter. These keywords will not be linked anywhere (added on top of the global excluded keywords). Usage: add "fakelink-exclude-keywords: [keyword1, keyword2]" or "fakelink-exclude-keywords: keyword1, keyword2" to a note's frontmatter.`),
+          desc: t("Let notes add excluded keywords in frontmatter (on top of the global list); property name below."),
           visible: adv
         }),
         textDef(t("Frontmatter exclude list property"), "frontmatterExcludeListProperty", {
-          desc: t("The frontmatter property name for per-note excluded keyword lists. Default: fakelink-exclude-keywords."),
+          desc: t("Frontmatter property for per-note excluded keyword lists; default fakelink-exclude-keywords."),
           visible: () => s.enableFrontmatterExcludeList
         }),
         toggleDef(t("No links in the cell being edited"), "tableLinkSuppression", {
-          desc: t("While a table cell is open for editing, no virtual links are rendered inside that cell, so the text stays plain and can be typed into normally. The other cells keep their links. Everything comes back when you leave the cell. Live Preview tables only.")
+          desc: t("Live Preview tables only: the edited cell hides virtual links; other cells keep theirs.")
         })
       ]),
       groupDef(t("Special syntax"), [
-        toggleDef(t("Bare internal link syntax"), "enableInternalLinkSyntax", {
-          desc: t('When enabled, plain text like "note#heading", "note#^block-id", or "note#heading|alias" is treated as a virtual link. Append "|alias" to set a custom display name. Links end at a space or punctuation; letters/digits directly after the alias become part of it, so add a space before them if needed.')
+        toggleDef(t("Unbracketed internal link syntax"), "enableInternalLinkSyntax", {
+          desc: t("Treat note#heading or note#^block-id as links; |alias sets the label; ends at space or punctuation.")
         }),
-        toggleDef(t("Context-aware header disambiguation"), "enableContextDisambiguation", {
-          desc: t("When a heading name exists in multiple notes, prefer the note whose file name (or alias) appears closest to the match in the current paragraph. This keeps links pointing to the most relevant note instead of listing all of them.")
+        toggleDef(t("Context-aware heading matching"), "enableContextDisambiguation", {
+          desc: t("For a heading in several notes, prefer the note whose name or alias appears nearest.")
         }),
         toggleDef(t("Exclude text between symbols"), "enableSymbolExclusion", {
-          desc: t('When enabled, text between the configured start and end symbols (e.g. { ... }) will not produce virtual links. Separate multiple symbol pairs with commas (e.g. start "{,\uFF08" end "},\uFF09"). Useful for pandoc citations or other special syntax.')
+          desc: t("Text between start and end symbols (e.g. { ... }) produces no links; separate pairs with commas.")
         }),
         textDef(t("Exclusion start symbol"), "excludeSymbolStart", {
-          desc: t("Symbol marking the start of the excluded text. Separate multiple symbols with commas (matched positionally with the end symbols). Each must differ from its corresponding end symbol."),
+          desc: t("Start symbol of excluded text; comma-separated symbols pair with end symbols by position."),
           visible: () => s.enableSymbolExclusion
         }),
         textDef(t("Exclusion end symbol"), "excludeSymbolEnd", {
-          desc: t("Symbol marking the end of the excluded text. Separate multiple symbols with commas (matched positionally with the start symbols). Each must differ from its corresponding start symbol."),
+          desc: t("End symbol of excluded text; comma-separated symbols pair with start symbols by position."),
           visible: () => s.enableSymbolExclusion
         })
       ]),
       groupDef(t("Line jumping"), [
         toggleDef(t("Jump to line on adv-uri click"), "jumpEnabled", {
-          desc: t('When enabled, FakeLink registers the obsidian://adv-uri protocol and handles line jumping itself, including links fired from external apps (e.g. a browser or a custom obsidianjump:// handler). Obsidian allows only ONE plugin to handle this protocol, so you must NOT enable the Advanced URI plugin at the same time \u2014 keep it disabled, otherwise one of the two plugins will fail to load. Generate line links via the right-click menu "Copy line link (adv-uri)".'),
+          desc: t("Handle adv-uri jumps (disable Advanced URI plugin; only one allowed). Copy line links via right-click menu."),
           visible: adv
         }),
-        toggleDef(t("Self-heal line links"), "lineLinkSelfHeal", {
-          desc: t("When enabled, copied line links also store the text of the target line. If the note is edited and line numbers drift, the jump re-finds the line by its text instead of landing on the wrong line. Works for both plain and aliased line links. Line links copied before enabling this have no anchor and keep the old behavior."),
+        toggleDef(t("Relocate moved lines by text"), "lineLinkSelfHeal", {
+          desc: t("Line links also store target line text, so jumps survive line shifts. Older links use line numbers."),
           visible: () => s.advancedSettings && s.jumpEnabled
         }),
         numberDef(t("Line jump wait limit (seconds)"), "lineJumpWaitSeconds", {
-          desc: t("The maximum time (in SECONDS) to wait for the target file to render before positioning the cursor. Small files jump almost immediately; large files wait up to this limit. The number you type is the number of seconds (8 = 8 seconds); 0 means do not wait."),
+          desc: t("Max seconds to wait for the target file to render before placing the cursor; 0 means no wait."),
           min: 0,
           max: 60,
           visible: () => s.advancedSettings && s.jumpEnabled
         }),
         toggleDef(t("Open in new tab"), "jumpOpenInNewTab", {
-          desc: t("When the target file is not already open, open it in a new tab. When off, the current tab is reused."),
+          desc: t("Open the target in a new tab if not already open; off reuses the current tab."),
           visible: () => s.advancedSettings && s.jumpEnabled
         })
       ]),
       groupDef(t("References"), [
         numberDef(t("Maximum references to show"), "maxReferenceCount", {
-          desc: t('The maximum number of reference markers [1][2]... shown after a virtual link. When a link has more references, a "..." indicator is shown.'),
+          desc: t('Maximum reference markers shown after a virtual link; more references show as "...".'),
           min: 1,
           max: 20
         }),
         numberDef(t("Hide link when references exceed"), "maxReferencesToHideLink", {
-          desc: t("When the total number of matching files (names + aliases + headers) exceeds this threshold, the virtual link will not be displayed."),
+          desc: t("Hide the virtual link when matching files (names, aliases, headings) exceed this count."),
           min: 1,
           max: 50
         }),
         toggleDef(t("Always show multiple references"), "alwaysShowMultipleReferences", {
-          desc: t("If toggled, if there are multiple matching notes, all references are shown behind the match. If not toggled, the references are only shown if hovering over the match.")
+          desc: t("Always show all references after a match; when off, they show on hover only.")
         })
       ]),
       groupDef(t("Conversion"), [
-        toggleDef(t("Skip links with multiple targets (batch convert)"), "skipMultipleTargets", {
-          desc: t('When using "Convert all virtual links to real links (preview)", virtual links that point to more than one note are skipped so you can convert them one by one manually. When off, they are included but unchecked by default and only the first target is converted.')
+        toggleDef(t("Skip multi-target links in batch convert"), "skipMultipleTargets", {
+          desc: t("Skip links with several targets in batch conversion; when off, convert them to the first target.")
+        }),
+        toggleDef(t("Convert links inside tables"), "convertTableLinks", {
+          desc: t('Let the current-note preview, selection conversion and "Convert all links of this keyword" convert links in table cells. Multi-note, folder and vault batch conversion still skips tables.')
         }),
         toggleDef(t("Use default link style for conversion"), "useDefaultLinkStyleForConversion", {
-          desc: t("If toggled, the default link style will be used for the conversion of virtual links to real links.")
+          desc: t("Use the default link style when converting virtual links to real links.")
         }),
         toggleDef(t("Use [[wikilinks]]"), "useWikilinks", {
-          desc: t("If toggled, the virtual links will be created as wikilinks instead of Markdown links."),
+          desc: t("Convert virtual links to wikilinks instead of Markdown links."),
           visible: () => !s.useDefaultLinkStyleForConversion
         }),
         dropdownDef(t("Link format"), "linkFormat", {
@@ -6957,80 +7412,80 @@ var LinkerSettingTab = class extends import_obsidian10.PluginSettingTab {
           "relative": t("Relative"),
           "absolute": t("Absolute")
         }, {
-          desc: t("The format of the generated links."),
+          desc: t("Path format for converted links."),
           visible: () => !s.useDefaultLinkStyleForConversion
         })
       ]),
       groupDef(t("Appearance"), [
         toggleDef(t("Background"), "backgroundHighlight", {
-          desc: t("Master switch for the look below. Each part of it can then be switched off separately with the toggles under it, so you keep only what you want instead of getting everything at once. Off by default; every colour is a CSS variable (--fakelink-...).")
+          desc: t("Master switch for the options below (off by default). Each part can be toggled separately.")
         }),
         toggleDef(t("Overall tint"), "backgroundTint", {
-          desc: t("The very faint background colour of the app surfaces (aliceblue in light themes, dark grey in dark ones). Also feeds Obsidian own --background-* variables, so themes that read them follow along."),
+          desc: t("Faint surface tint (aliceblue light, dark grey dark); overrides Obsidian --background-* variables."),
           visible: () => s.backgroundHighlight
         }),
         toggleDef(t("Line and block tint"), "backgroundLines", {
-          desc: t('Light blue background on list lines, on tab-indented lines (and the line above them), on tables and on callouts. All four use one colour - set its opacity with the strength slider below. Every callout type gets it, not just "note".'),
+          desc: t("Light blue tint on list, indented (and the line above), table and all callout types."),
           visible: () => s.backgroundHighlight
         }),
-        sliderDef(t("Background tint strength"), "backgroundLineOpacity", 0, 60, 1, {
-          desc: t("Opacity of the light blue tint on list / indented / table / callout lines. 10 is the default."),
+        sliderDef(t("Line and block tint strength"), "backgroundLineOpacity", 0, 60, 1, {
+          desc: t("Opacity of the light blue tint on list, indented, table and callout lines. Default 10."),
           visible: () => s.backgroundHighlight && s.backgroundLines
         }),
         toggleDef(t("Cursor line"), "backgroundCursorLine", {
-          desc: t("Marks the cursor line: its line number gets a colour chip and, when the pseudo-3D band is on, the line gets a subtle raised band. Also colours the caret."),
+          desc: t("Marks the cursor line: line-number chip, caret colour, and a raised band with pseudo-3D on."),
           visible: () => s.backgroundHighlight
         }),
         toggleDef(t("Pseudo-3D band"), "cursorLinePseudo3d", {
-          desc: t("Adds a subtle raised band across the cursor line (a light top edge and a dark bottom edge). Turn it off if the band moving with the caret feels tiring."),
+          desc: t("Adds a subtle raised band on the cursor line (light top, dark bottom). Turn off if distracting."),
           visible: () => s.backgroundHighlight && s.backgroundCursorLine
         }),
         colorDef(t("Cursor line colour"), "cursorLineColor", {
-          desc: t("Colour for the cursor-line line number chip and the pseudo-3D band. Leave empty to use the caret colour."),
+          desc: t("Colour for the line-number chip and the pseudo-3D band; leave empty to use the caret colour."),
           visible: () => s.backgroundHighlight && s.backgroundCursorLine
         }),
         sliderDef(t("Cursor line strength"), "cursorLineOpacity", 0, 100, 1, {
-          desc: t("Strength of the cursor-line marks (line number chip and the pseudo-3D band). 35 is the default."),
+          desc: t("Strength of the cursor-line marks (line number chip and pseudo-3D band). Default 35."),
           visible: () => s.backgroundHighlight && s.backgroundCursorLine
         }),
         toggleDef(t("Tab accent"), "backgroundTabAccent", {
-          desc: t("Makes the active tab header stand out: a raised background, an accent-coloured underline and label, a bolder label and a soft shadow."),
+          desc: t("Highlights the active tab: raised background, accent underline and label, bold text and soft shadow."),
           visible: () => s.backgroundHighlight
         }),
         toggleDef(t("Unfocused mask"), "backgroundUnfocusedMask", {
-          desc: t("Dims the workspace with a gentle mask while the Obsidian window is not focused, so it stays obvious which window you are typing into."),
+          desc: t("Dims the workspace while the Obsidian window is unfocused, so you can tell where you are typing."),
           visible: () => s.backgroundHighlight
         }),
         toggleDef(t("Color-only display"), "colorOnlyDisplay", {
-          desc: t("When enabled, virtual links are shown in a custom text color instead of the default background shadow.")
+          desc: t("Show virtual links in a custom text color instead of the default background shadow.")
         }),
         toggleDef(t("No hover preview for virtual links"), "disableVirtualLinkPreview", {
-          desc: t('When enabled, hovering a virtual link no longer opens a page preview / Hover Editor popover. Virtual links are rendered by this plugin rather than written in the note, so the popover can be unwanted while reading; clicking still opens the note. Off by default. Tip: to keep previews but only when you ask for them, turn on "Require Ctrl/Cmd to trigger" in the core Page preview plugin settings instead.')
+          desc: t("Disable hover preview for virtual links; clicking still opens them. Off by default.")
         }),
-        colorDef(t("Header link color"), "headerVirtualLinkColor", {
-          desc: t("Color for header virtual links (e.g., #517ea0).")
+        colorDef(t("Heading link color"), "headerVirtualLinkColor", {
+          desc: t("Color for heading virtual links (e.g. #517ea0).")
         }),
         colorDef(t("Note link color"), "noteVirtualLinkColor", {
-          desc: t("Color for note and alias virtual links (e.g., #c0392b).")
+          desc: t("Color for note and alias virtual links (e.g. #c0392b).")
         }),
         colorDef(t("Fuzzy link base color"), "fuzzyBaseColor", {
-          desc: t("Base color for fuzzy matches. It is mixed with the header / note color, so a fuzzy link looks like a tinted version of its exact-match counterpart.")
+          desc: t("Base color for fuzzy matches, mixed with the heading or note color.")
         }),
-        sliderDef(t("Fuzzy color mix"), "fuzzyColorMixRatio", 0, 100, 5, {
-          desc: t("How much of the fuzzy base color is mixed in. 0% = fuzzy links use the normal colors (feature off); 100% = fuzzy links use the base color only; 50% = an even blend, keeping the header/note hue while tinting it.")
+        sliderDef(t("Fuzzy color mix ratio"), "fuzzyColorMixRatio", 0, 100, 5, {
+          desc: t("Fuzzy base color mix: 0% normal colors, 50% even blend, 100% base color only.")
         }),
         toggleDef(t("Alternative display style"), "alternativeDisplayStyle", {
-          desc: t("When enabled, strikethrough is replaced with underline, and %%comments%% are collapsed into small dots that expand on the active line."),
+          desc: t("Replace strikethrough with underline; collapse %%comments%% to dots that expand on the active line."),
           visible: adv
         }),
         toggleDef(t("Apply default link styling"), "applyDefaultLinkStyling", {
-          desc: t("If toggled, the default link styling will be applied to virtual links. Furthermore, you can style the links yourself with a CSS-snippet affecting the class `virtual-link`. (Find the CSS snippet directory at Appearance -> CSS Snippets -> Open snippets folder)")
+          desc: t("Apply default link styling to virtual links; override via the .virtual-link CSS class.")
         }),
         textDef(t("Virtual link suffix"), "virtualLinkSuffix", {
-          desc: t("The suffix to add to auto generated virtual links.")
+          desc: t("Suffix appended to auto-generated virtual links.")
         }),
         textDef(t("Virtual link suffix for aliases"), "virtualLinkAliasSuffix", {
-          desc: t("The suffix to add to auto generated virtual links for aliases.")
+          desc: t("Suffix appended to virtual links matched through aliases.")
         })
       ])
     ];
@@ -7038,13 +7493,14 @@ var LinkerSettingTab = class extends import_obsidian10.PluginSettingTab {
 };
 
 // src/whatsNew.ts
-var import_obsidian11 = require("obsidian");
-var WHATS_NEW_VERSION = "1.24.39";
+var import_obsidian12 = require("obsidian");
+var WHATS_NEW_VERSION = "1.24.42";
 var WHATS_NEW = [
-  'Fixed a regression from 1.24.38: when a longer keyword started at the same position as a shorter one (for example an alias "\u5BB6\u7535\u96F6\u90E8\u4EF6" and a shorter alias "\u5BB6\u7535"), Live Preview linked only the shorter one. The duplicate check compared start positions instead of the match itself, so the longer match was dropped before the longest-match rule could see it.',
-  "Reading view and the editor now agree again: the whole alias wins."
+  'New right-click item "Convert all links of this keyword in this document": converts every virtual link with the same keyword in the current note, including table cells when enabled.',
+  'New setting "Convert links inside tables" (on by default): single-note conversion can now handle table cells and escapes the pipe character so tables stay intact. Multi-note, folder and vault batch conversion still skips tables.',
+  "The settings page and batch conversion dialogs have a cleaner layout and shorter copy, with consistent Chinese/English terminology."
 ];
-var WhatsNewModal = class extends import_obsidian11.Modal {
+var WhatsNewModal = class extends import_obsidian12.Modal {
   constructor(app, version) {
     super(app);
     this.version = version;
@@ -7053,13 +7509,13 @@ var WhatsNewModal = class extends import_obsidian11.Modal {
     const { contentEl } = this;
     contentEl.empty();
     contentEl.addClass("fakelink-whats-new");
-    contentEl.createEl("h2", { text: `${t("What is new")} \xB7 ${this.version}` });
+    contentEl.createEl("h2", { text: `${t("What's new")} \xB7 ${this.version}` });
     const list = contentEl.createEl("ul");
     list.addClass("fakelink-whats-new-list");
     for (const item of WHATS_NEW) {
       list.createEl("li", { text: t(item) });
     }
-    new import_obsidian11.Setting(contentEl).addButton((b) => b.setButtonText(t("See the full release notes")).setCta().onClick(() => {
+    new import_obsidian12.Setting(contentEl).addButton((b) => b.setButtonText(t("See full release notes")).setCta().onClick(() => {
       window.open(`https://github.com/godfatherlg/fakelink/releases/tag/${this.version}`, "_blank");
     }));
   }
@@ -7069,8 +7525,8 @@ var WhatsNewModal = class extends import_obsidian11.Modal {
 };
 
 // src/lineJump.ts
-var import_obsidian12 = require("obsidian");
-var import_view3 = require("@codemirror/view");
+var import_obsidian13 = require("obsidian");
+var import_view4 = require("@codemirror/view");
 async function getLineAnchor(app, file, lineZeroBased) {
   var _a2;
   try {
@@ -7096,9 +7552,9 @@ async function copyLineUri(app, settings, file, lineZeroBased) {
   }
   try {
     await navigator.clipboard.writeText(`[${line}](${uri})`);
-    new import_obsidian12.Notice(t("Line link copied"));
+    new import_obsidian13.Notice(t("Line link copied"));
   } catch (e) {
-    new import_obsidian12.Notice(t("Failed to copy line link"));
+    new import_obsidian13.Notice(t("Couldn't copy line link; please retry."));
   }
 }
 async function resolveLineByAnchor(app, settings, file, line, anchor) {
@@ -7150,7 +7606,7 @@ async function openFileOnly(app, settings, file) {
 }
 function alignTallLine(view, line, pass = 0) {
   const cmEl = view.contentEl.querySelector(".cm-editor");
-  const cm = cmEl ? import_view3.EditorView.findFromDOM(cmEl) : null;
+  const cm = cmEl ? import_view4.EditorView.findFromDOM(cmEl) : null;
   if (!cm)
     return;
   const scroller = cm.scrollDOM;
@@ -7169,7 +7625,7 @@ function alignTallLine(view, line, pass = 0) {
 }
 async function jumpToLine(app, settings, filepath, line, anchor) {
   const file = app.vault.getAbstractFileByPath(filepath);
-  if (!(file instanceof import_obsidian12.TFile))
+  if (!(file instanceof import_obsidian13.TFile))
     return;
   const wasAlreadyOpen = app.workspace.getLeavesOfType("markdown").some((l) => {
     var _a2;
@@ -7179,7 +7635,7 @@ async function jumpToLine(app, settings, filepath, line, anchor) {
   if (!leaf)
     return;
   const view = leaf.view;
-  if (!(view instanceof import_obsidian12.MarkdownView))
+  if (!(view instanceof import_obsidian13.MarkdownView))
     return;
   if (view.getMode() !== "source") {
     await leaf.setViewState({ type: "markdown", state: { file: file.path, mode: "source" } });
@@ -7198,7 +7654,7 @@ async function jumpToLine(app, settings, filepath, line, anchor) {
 }
 
 // src/contextMenu.ts
-var import_obsidian13 = require("obsidian");
+var import_obsidian14 = require("obsidian");
 var lastContextMenuEvent = null;
 var lastContextMenuAt = 0;
 function registerContextMenuEventCapture(plugin) {
@@ -7215,7 +7671,7 @@ function addContextMenuItem(plugin, menu, file, _source) {
   const updateManager = plugin.updateManager;
   const settings = plugin.settings;
   const fetcher = new LinkerMetaInfoFetcher(app, settings);
-  const isDirectory = app.vault.getAbstractFileByPath(file.path) instanceof import_obsidian13.TFolder;
+  const isDirectory = app.vault.getAbstractFileByPath(file.path) instanceof import_obsidian14.TFolder;
   if (!isDirectory) {
     const applyContextLock = (event) => {
       var _a2;
@@ -7255,6 +7711,10 @@ function addContextMenuItem(plugin, menu, file, _source) {
             }
           });
         });
+        const hostPath = hostMarkdownPath(app, linkElement) || (file instanceof import_obsidian14.TFile ? file.path : "");
+        if (hostPath) {
+          addIgnoreOccurrenceMenuItem(menu, plugin, linkElement, hostPath, linkElement.getAttribute("origin-text") || "");
+        }
         menu.addItem((item) => {
           item.setTitle(t("Convert to real link")).setIcon("link").onClick(() => {
             var _a3, _b2;
@@ -7264,9 +7724,10 @@ function addContextMenuItem(plugin, menu, file, _source) {
             convertVirtualLinkToReal(linkElement, target, app, settings);
           });
         });
+        addConvertKeywordMenuItem(menu, plugin, linkElement, linkElement.getAttribute("origin-text") || "");
       }
     };
-    const excludedByIndex = file instanceof import_obsidian13.TFile ? LinkerCache.getInstance(app, settings).cache.isFileExcluded(file) : true;
+    const excludedByIndex = file instanceof import_obsidian14.TFile ? LinkerCache.getInstance(app, settings).cache.isFileExcluded(file) : true;
     if (!excludedByIndex) {
       menu.addItem((item) => {
         item.setTitle(t("Exclude this file")).setIcon("trash").onClick(async () => {
@@ -7351,7 +7812,7 @@ function addContextMenuItem(plugin, menu, file, _source) {
         item.setTitle(t("Exclude this directory")).setIcon("trash").onClick(async () => {
           const target = file;
           const targetFolder = app.vault.getAbstractFileByPath(target.path);
-          if (!targetFolder || !(targetFolder instanceof import_obsidian13.TFolder)) {
+          if (!targetFolder || !(targetFolder instanceof import_obsidian14.TFolder)) {
             return;
           }
           const newExcludedDirs = Array.from(/* @__PURE__ */ new Set([...settings.excludedDirectories, targetFolder.name]));
@@ -7366,7 +7827,7 @@ function addContextMenuItem(plugin, menu, file, _source) {
         item.setTitle(t("Include this directory")).setIcon("plus").onClick(async () => {
           const target = file;
           const targetFolder = app.vault.getAbstractFileByPath(target.path);
-          if (!targetFolder || !(targetFolder instanceof import_obsidian13.TFolder)) {
+          if (!targetFolder || !(targetFolder instanceof import_obsidian14.TFolder)) {
             return;
           }
           const newExcludedDirs = settings.excludedDirectories.filter((dir) => dir !== targetFolder.name);
@@ -7381,7 +7842,7 @@ function addContextMenuItem(plugin, menu, file, _source) {
 }
 
 // src/embedReserve.ts
-var import_obsidian14 = require("obsidian");
+var import_obsidian15 = require("obsidian");
 function registerEmbedReservation(plugin) {
   const CACHE_KEY = "__fakelinkSizeCache2";
   const SIZE_CACHE_LIMIT = 1500;
@@ -7781,7 +8242,7 @@ function registerEmbedReservation(plugin) {
     if (!IMG_EXT.includes(ext))
       return;
     const file = plugin.app.vault.getAbstractFileByPath(path);
-    if (!(file instanceof import_obsidian14.TFile))
+    if (!(file instanceof import_obsidian15.TFile))
       return;
     const key = path + "\0" + file.stat.mtime;
     const known = plugin.imageSizes.get(key);
@@ -8020,6 +8481,7 @@ var DEFAULT_SETTINGS = {
   maxReferencesToHideLink: 10,
   alwaysShowMultipleReferences: false,
   excludedKeywords: [],
+  ignoredOccurrences: [],
   headerAutoAppendSuffix: false,
   headerAutoAppendSymbol: "\u2631",
   headingSymbolWhitelist: [],
@@ -8057,6 +8519,7 @@ var DEFAULT_SETTINGS = {
   fuzzySlidingWindow: false,
   fuzzySlidingWindowMaxOffset: 10,
   skipMultipleTargets: true,
+  convertTableLinks: true,
   enableSymbolExclusion: false,
   excludeSymbolStart: "{",
   excludeSymbolEnd: "}",
@@ -8069,7 +8532,7 @@ var DEFAULT_SETTINGS = {
   autoExcludeContainedCopies: false,
   filenameAffixExclusions: []
 };
-var _LinkerPlugin = class extends import_obsidian15.Plugin {
+var _LinkerPlugin = class extends import_obsidian16.Plugin {
   constructor() {
     super(...arguments);
     this.updateManager = new ExternalUpdateManager();
@@ -8100,7 +8563,7 @@ var _LinkerPlugin = class extends import_obsidian15.Plugin {
       }
       return;
     }
-    const activeView = this.app.workspace.getActiveViewOfType(import_obsidian15.MarkdownView);
+    const activeView = this.app.workspace.getActiveViewOfType(import_obsidian16.MarkdownView);
     if (!activeView)
       return;
     const isPreviewMode = activeView.getMode() === "preview";
@@ -8144,13 +8607,13 @@ var _LinkerPlugin = class extends import_obsidian15.Plugin {
   }
   centerHeadingLine(view, line, maxMs = 1e4, targetViewport) {
     const cmEl = view.contentEl.querySelector(".cm-editor");
-    const cm = cmEl ? import_view4.EditorView.findFromDOM(cmEl) : null;
+    const cm = cmEl ? import_view5.EditorView.findFromDOM(cmEl) : null;
     if (cm)
       this.centerCmLine(cm, line, maxMs, targetViewport);
   }
   centerHeadingElement(el, maxMs = 8e3, targetViewport) {
     const cmEl = el.closest(".cm-editor");
-    const cm = cmEl ? import_view4.EditorView.findFromDOM(cmEl) : null;
+    const cm = cmEl ? import_view5.EditorView.findFromDOM(cmEl) : null;
     if (!cm)
       return false;
     const scroller = cm.scrollDOM;
@@ -8402,7 +8865,7 @@ var _LinkerPlugin = class extends import_obsidian15.Plugin {
     this.registerCommands();
   }
   registerIndentBackground() {
-    this.registerEditorExtension(import_view4.ViewPlugin.fromClass(class {
+    this.registerEditorExtension(import_view5.ViewPlugin.fromClass(class {
       constructor(view) {
         this.decorations = buildIndentBackground(view);
       }
@@ -8414,7 +8877,7 @@ var _LinkerPlugin = class extends import_obsidian15.Plugin {
     }, { decorations: (v) => v.decorations }));
   }
   registerCommentSpaceTrim() {
-    this.registerEditorExtension(import_view4.EditorView.updateListener.of((update) => {
+    this.registerEditorExtension(import_view5.EditorView.updateListener.of((update) => {
       if (!this.settings.alternativeDisplayStyle || !update.docChanged)
         return;
       let minFrom = Infinity;
@@ -8470,7 +8933,7 @@ var _LinkerPlugin = class extends import_obsidian15.Plugin {
         update.view.dispatch({ changes });
       }
     }));
-    this.registerEditorExtension(import_view4.EditorView.updateListener.of((update) => {
+    this.registerEditorExtension(import_view5.EditorView.updateListener.of((update) => {
       if (!this.settings.headerAutoAppendSuffix || !update.docChanged)
         return;
       const symbol = this.settings.headerAutoAppendSymbol;
@@ -8565,6 +9028,7 @@ var _LinkerPlugin = class extends import_obsidian15.Plugin {
   }
   registerIndexWatchers() {
     this.updateManager.registerCallback((rebuildIndex) => {
+      GlossaryLinker.refreshRenderedBlocks();
       if (!rebuildIndex) {
         return;
       }
@@ -8581,7 +9045,7 @@ var _LinkerPlugin = class extends import_obsidian15.Plugin {
         this.updateManager.update();
       }, 800);
     };
-    const isNote = (file) => file instanceof import_obsidian15.TFile && file.extension === "md";
+    const isNote = (file) => file instanceof import_obsidian16.TFile && file.extension === "md";
     this.registerEvent(this.app.vault.on("create", (file) => {
       if (isNote(file))
         scheduleIndexRefresh();
@@ -8595,7 +9059,7 @@ var _LinkerPlugin = class extends import_obsidian15.Plugin {
         scheduleIndexRefresh();
     }));
     this.registerEvent(this.app.metadataCache.on("changed", (file) => {
-      if (!(file instanceof import_obsidian15.TFile) || file.extension !== "md")
+      if (!(file instanceof import_obsidian16.TFile) || file.extension !== "md")
         return;
       const linkerCache = LinkerCache.getInstance(this.app, this.settings);
       void linkerCache.cache.updateTree([file.path]).then(() => {
@@ -8613,7 +9077,7 @@ var _LinkerPlugin = class extends import_obsidian15.Plugin {
       context.addChild(new GlossaryLinker(this.app, this.settings, context, element, this));
     });
     this.registerEditorExtension(liveLinkerPlugin(this.app, this.settings, this.updateManager, this));
-    this.registerEditorExtension((0, import_view4.highlightActiveLineGutter)());
+    this.registerEditorExtension((0, import_view5.highlightActiveLineGutter)());
   }
   registerAdvUriProtocol() {
     if (this.advUriRegistered)
@@ -8640,7 +9104,7 @@ var _LinkerPlugin = class extends import_obsidian15.Plugin {
           return;
         if (!line || line < 1) {
           const file = this.app.vault.getAbstractFileByPath(filepath);
-          if (file instanceof import_obsidian15.TFile)
+          if (file instanceof import_obsidian16.TFile)
             void this.openFileOnly(file);
           return;
         }
@@ -8661,7 +9125,7 @@ var _LinkerPlugin = class extends import_obsidian15.Plugin {
   registerCommands() {
     this.addCommand({
       id: "toggle-virtual-linker",
-      name: t("Toggle virtual linker"),
+      name: t("Toggle virtual links"),
       callback: () => {
         void this.updateSettings({ linkerActivated: !this.settings.linkerActivated });
         this.updateManager.update();
@@ -8669,21 +9133,21 @@ var _LinkerPlugin = class extends import_obsidian15.Plugin {
     });
     this.addCommand({
       id: "toggle-header-marker",
-      name: t("Toggle header marker symbol"),
+      name: t("Toggle heading lock symbol"),
       callback: () => {
         void this.updateSettings({ headerAutoAppendSuffix: !this.settings.headerAutoAppendSuffix });
       }
     });
     this.addCommand({
       id: "convert-selected-virtual-links",
-      name: t("Convert all virtual links in selection to real links"),
+      name: t("Convert virtual links in selection to real links"),
       editorCallback: (editor, view) => {
         if (!editor.somethingSelected()) {
-          new import_obsidian15.Notice(t("Select some text first, then run this command."));
+          new import_obsidian16.Notice(t("Select some text first, then run this command."));
           return;
         }
         if (!this.settings.linkerActivated) {
-          new import_obsidian15.Notice(t("Virtual links are currently disabled. Enable them in the settings first."));
+          new import_obsidian16.Notice(t("Virtual links are disabled. Enable them in the settings first."));
           return;
         }
         const fromPos = editor.getCursor("from");
@@ -8696,7 +9160,7 @@ var _LinkerPlugin = class extends import_obsidian15.Plugin {
     });
     this.addCommand({
       id: "convert-all-virtual-links-preview",
-      name: t("Convert all virtual links in note to real links (preview)"),
+      name: t("Convert virtual links in note to real links (preview)"),
       editorCallback: (editor, view) => {
         const modal = new BatchConvertModal(this.app, this.settings, this, null, view);
         modal.open();
@@ -8704,10 +9168,28 @@ var _LinkerPlugin = class extends import_obsidian15.Plugin {
     });
     this.addCommand({
       id: "convert-multiple-files-virtual-links",
-      name: t("Convert all virtual links in multiple notes to real links"),
+      name: t("Convert virtual links in multiple notes to real links"),
       callback: () => {
         const modal = new BatchConvertFilesModal(this.app, this.settings, this);
         modal.open();
+      }
+    });
+    this.addCommand({
+      id: "convert-folder-virtual-links",
+      name: t("Convert all virtual links in a folder to real links"),
+      callback: () => {
+        const picker = new FolderSuggestModal(this.app);
+        picker.onChoose((folder) => {
+          openFolderBatchConvert(this.app, this.settings, this, folder);
+        });
+        picker.open();
+      }
+    });
+    this.addCommand({
+      id: "convert-vault-virtual-links",
+      name: t("Convert all virtual links in the entire vault to real links"),
+      callback: () => {
+        openVaultBatchConvert(this.app, this.settings, this);
       }
     });
   }
@@ -8824,7 +9306,7 @@ var _LinkerPlugin = class extends import_obsidian15.Plugin {
       try {
         await this.saveData(settingsToSave);
       } catch (e2) {
-        new import_obsidian15.Notice(t("Failed to save settings. The change may be lost when Obsidian reloads."));
+        new import_obsidian16.Notice(t("Failed to save settings. Changes may be lost after reload; please retry."));
       }
     }
   }
@@ -8835,7 +9317,7 @@ var _LinkerPlugin = class extends import_obsidian15.Plugin {
       this.previewRerenderTimer = null;
       this.app.workspace.getLeavesOfType("markdown").forEach((leaf) => {
         const view = leaf.view;
-        if (view instanceof import_obsidian15.MarkdownView && view.previewMode) {
+        if (view instanceof import_obsidian16.MarkdownView && view.previewMode) {
           view.previewMode.rerender(true);
         }
       });
@@ -8844,7 +9326,7 @@ var _LinkerPlugin = class extends import_obsidian15.Plugin {
   refreshOpenMarkdownViews() {
     this.app.workspace.iterateAllLeaves((leaf) => {
       const view = leaf.view;
-      if (!(view instanceof import_obsidian15.MarkdownView))
+      if (!(view instanceof import_obsidian16.MarkdownView))
         return;
       if (view.getMode() === "preview" && view.previewMode) {
         view.previewMode.rerender(true);

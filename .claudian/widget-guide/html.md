@@ -2,7 +2,7 @@
 
 ## Write the fence
 
-- Put the fence at the top level, unindented, with a blank line before and after the block. Open with three backticks followed by `claudian-widget title="Monthly revenue"`. Close on its own line. Use four backticks at both ends if the body contains three.
+- Put the fence on its own, unindented, with a blank line before and after the block. Open with three backticks followed by `claudian-widget title="Monthly revenue"`. Close on its own line. Use four backticks at both ends if the body contains three.
 - Give every widget a short plain-text title without double quotes or backticks. It names the frame for assistive technology. Put any visible heading in the markup.
 - Add `libs="chartjs"` to the opening line only when using Chart.js 4 (global `Chart`). It is the only bundled library.
 - Write an HTML fragment. Skip `<style>` unless you need custom CSS. Put any styles first, then markup with useful starting values, then a plain inline `<script>` if needed. Omit page wrappers. The reader sees the markup as it streams. Scripts run in order once the fence closes.

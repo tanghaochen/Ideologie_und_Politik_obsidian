@@ -36,5 +36,6 @@
     "changelogNotice": {
       "lastSeenVersion": "6.0.0"
     }
-  }
+  },
+  "wasReturnNoticeShown": true
 }
