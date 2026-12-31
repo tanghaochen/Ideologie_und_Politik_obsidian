@@ -25,6 +25,23 @@
             }
           },
           {
+            "id": "53cd2e64481b2bfa",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "电脑、软件、系统/ps-tang.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
+              },
+              "icon": "lucide-file",
+              "title": "ps-tang"
+            }
+          },
+          {
             "id": "3f2b87394926b690",
             "type": "leaf",
             "state": {
@@ -53,7 +70,8 @@
               "title": "1"
             }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -297,7 +315,7 @@
       "realclaudian:Open Claudian": false
     }
   },
-  "active": "a13473332335b5b0",
+  "active": "53cd2e64481b2bfa",
   "lastOpenFiles": [
     "电脑、软件、系统/创业项目/学习项目/记忆.md",
     "电脑、软件、系统/创业项目/学习项目/未命名思维导图.md",
