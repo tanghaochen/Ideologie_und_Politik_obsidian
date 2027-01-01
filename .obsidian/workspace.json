@@ -25,6 +25,35 @@
             }
           },
           {
+            "id": "1cead861431b1338",
+            "type": "leaf",
+            "state": {
+              "type": "mindmap",
+              "state": {
+                "file": "电脑、软件、系统/创业项目/学习项目/未命名思维导图.md"
+              },
+              "icon": "mindmap-tree",
+              "title": "未命名思维导图"
+            }
+          },
+          {
+            "id": "e97cab260f667642",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "电脑、软件、系统/创业项目/学习项目/未命名.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
+              },
+              "icon": "lucide-file",
+              "title": "未命名"
+            }
+          },
+          {
             "id": "53cd2e64481b2bfa",
             "type": "leaf",
             "state": {
@@ -71,7 +100,7 @@
             }
           }
         ],
-        "currentTab": 3
+        "currentTab": 2
       }
     ],
     "direction": "vertical"
@@ -315,12 +344,13 @@
       "realclaudian:Open Claudian": false
     }
   },
-  "active": "f69fa83cbe771939",
+  "active": "e97cab260f667642",
   "lastOpenFiles": [
-    "电脑、软件、系统/创业项目/学习项目/记忆.md",
-    "电脑、软件、系统/ps-tang.md",
     "电脑、软件、系统/创业项目/学习项目/未命名思维导图.md",
+    "电脑、软件、系统/创业项目/学习项目/未命名.md",
+    "电脑、软件、系统/创业项目/学习项目/记忆.md",
     "电脑、软件、系统/创业项目/学习项目/学习助手 · 自适应知识学习系统需求汇总.md",
+    "电脑、软件、系统/ps-tang.md",
     "语言学习/德语/AI学习记录/2026-12-28 训练摘要.md",
     "语言学习/德语/公共知识语法/介词.md",
     "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/05_专项训练记录/2026-12-26_混合测试.md",
@@ -349,7 +379,6 @@
     "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/05_专项训练记录/2026-12-21_自检与拼写扫描.md",
     "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/05_专项训练记录/2026-12-21_In第三格模板.md",
     "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/05_专项训练记录/2026-12-21_阳性第四格einen.md",
-    "语言学习/德语/公共知识语法/10句型/第一分词作定语.md",
     "_AI-Diagrams/简单逻辑学-论证流水线.excalidraw",
     "assets/形容词-20261224-02.png",
     "assets/形容词-20261224-01.png",
