@@ -30,9 +30,36 @@
               "icon": "excalidraw-icon",
               "title": "DW_EB_认知天性"
             }
+          },
+          {
+            "id": "112cd09141cd4e3a",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:E:/AI workpace/voice-relay/.agents/handoffs/agent-api-live-0101.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
+              },
+              "icon": "lucide-file",
+              "title": "agent-api-live-0101"
+            }
+          },
+          {
+            "id": "cb30793f7d019716",
+            "type": "leaf",
+            "state": {
+              "type": "empty",
+              "state": {},
+              "icon": "lucide-file",
+              "title": "新标签页"
+            }
           }
         ],
-        "currentTab": 1
+        "currentTab": 3
       }
     ],
     "direction": "vertical"
@@ -276,8 +303,9 @@
       "realclaudian:Open Claudian": false
     }
   },
-  "active": "cc2d9f9e14424b06",
+  "active": "cb30793f7d019716",
   "lastOpenFiles": [
+    "file:E:/AI workpace/voice-relay/.agents/handoffs/agent-api-live-0101.md",
     "电脑、软件、系统/创业项目/学习项目/Drawing 2027-01-02 00.12.29.excalidraw.md",
     "电脑、软件、系统/创业项目/学习项目/未命名.md",
     "电脑、软件、系统/创业项目/学习项目/记忆.md",
@@ -310,7 +338,6 @@
     "语言学习/德语/AI学习记录/专项训练档案/08_Anki候选与交接/ANKI_CANDIDATES_2026-12-21_coach001.jsonl",
     "语言学习/德语/AI学习记录/专项训练档案/08_Anki候选与交接",
     "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/05_专项训练记录/2026-12-21_自检与拼写扫描.md",
-    "语言学习/德语/AI学习记录/专项训练档案/B2训练档案/05_专项训练记录/2026-12-21_In第三格模板.md",
     "_AI-Diagrams/简单逻辑学-论证流水线.excalidraw",
     "assets/形容词-20261224-02.png",
     "assets/形容词-20261224-01.png",
